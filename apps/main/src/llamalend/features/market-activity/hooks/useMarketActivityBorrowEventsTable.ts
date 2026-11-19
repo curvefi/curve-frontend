@@ -4,26 +4,28 @@ import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/use
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { combineQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
-import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
-import type { MarketActivityProps } from '../types'
-import { toMarketActivityEventRow } from '../utils'
+import type { MarketBorrowActivityProps } from '../types'
+import { toMarketActivityBorrowEventRow } from '../utils'
 
-export const useMarketActivityEventsTable = ({
+export const useMarketActivityBorrowEventsTable = ({
   chainId,
   blockchainId,
   collateralToken,
   borrowToken,
   ammAddress: llamma,
   endpoint,
-}: MarketActivityProps) => {
+}: MarketBorrowActivityProps) => {
   const columnVisibility = useActivityVisibility({ hasValue: true })
   const { pagination, onPaginationChange, apiPage: page } = useManualPagination()
 
   const eventsQuery = useLlammaEvents({ blockchainId, llamma, endpoint, page, perPage: DEFAULT_PAGE_SIZE })
 
   const query = combineQueries([eventsQuery, loadingQ(llamma)], ({ events }) =>
-    events.map(event => toMarketActivityEventRow({ ...event, chainId, blockchainId, collateralToken, borrowToken })),
+    events.map(event =>
+      toMarketActivityBorrowEventRow({ ...event, chainId, blockchainId, collateralToken, borrowToken }),
+    ),
   )
 
   return {
