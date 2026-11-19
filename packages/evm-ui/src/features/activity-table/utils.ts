@@ -1,5 +1,6 @@
 import type { Timestamp } from '@curvefi/prices-api/timestamp'
 import { scanTxPath } from '@legacy-ui/utils'
+import type { Address } from '@primitives/address.utils'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
@@ -59,3 +60,7 @@ export const getSwapDeltas = (
     { ...sold, amount: -sold.amount, label: t`Sold` },
     { ...bought, label: t`Bought` },
   ].filter(({ amount }) => amount !== 0)
+
+/** Give each delta row a specific key in case the query updates with new data so rerendering works correctly. */
+export const getActivityDeltaKey = (label: string, address: Address | undefined, index: number) =>
+  JSON.stringify([label, address, index])
