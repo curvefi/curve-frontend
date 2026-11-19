@@ -6,8 +6,8 @@ import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
 import { MetricExpandedPanel } from '@ui/features/tables/MetricExpandedPanel'
 import { t } from '@ui/lib/i18n'
-import type { VaultActivityRow } from '../types'
-import { getVaultEventChange } from '../utils'
+import type { VaultActivityRow } from './types'
+import { getVaultEventChange } from './utils'
 
 export const VaultActivityExpandedPanel: ExpandedPanelComponent<VaultActivityRow> = ({ row: { original: event } }) => {
   const { amounts, valueColor } = getVaultEventChange(event)

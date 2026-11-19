@@ -1,7 +1,4 @@
 import type { Chain } from '@curvefi/prices-api'
-import type { VaultEvent } from '@curvefi/prices-api/llamalend'
-import type { LlammaEvent, LlammaTrade } from '@curvefi/prices-api/llamma'
-import type { AllPoolTrade, PoolLiquidityEvent } from '@curvefi/prices-api/pools'
 import type { Timestamp } from '@curvefi/prices-api/timestamp'
 import type { Token } from '@primitives/address.utils'
 import type { Nullish } from '@primitives/objects.utils'
@@ -11,35 +8,19 @@ import type { IconToken } from '@ui/components/TokenIcon'
 export type ActivityTokenDelta = {
   label: string
   token: IconToken | undefined
+  amount: number // Positive when the wallet receives tokens, negative when it sends them.
+  amountUsd: number | null
+}
+
+export type ActivityRow = {
+  chainId: number
   blockchainId: Chain
-  amount: number // positive when tokens go in, negative when they go out
-  amountUsd: number | Nullish
+  txHash: string | null
   timestamp: Timestamp
+  address: Token['address']
+  action: { label: string; color?: 'success' | 'error' }
+  valueUsd: number | Nullish
+  deltas: ActivityTokenDelta[]
+  /** Number of required deltas before breakdown presentation kicks in. In some cases, like swaps, having a breakdown at 2 tokens doesn't offer much value, as all swap info can be seen from the 'amounts' column. */
+  breakdownCutoff?: number
 }
-
-// LLAMMA Types (for lending/crvusd markets)
-export type MarketTradeRow = Omit<LlammaTrade, 'tokenBought' | 'tokenSold'> & {
-  chainId: number
-  blockchainId: Chain
-  tokenBought: IconToken
-  tokenSold: IconToken
-}
-export type MarketEventRow = LlammaEvent & {
-  chainId: number
-  blockchainId: Chain
-  collateralToken: IconToken | undefined
-  borrowToken: IconToken | undefined
-}
-
-export type VaultActivityProps = {
-  chainId: number
-  blockchainId: Chain
-  borrowToken: IconToken | undefined
-  vaultToken: IconToken | undefined
-}
-
-export type VaultActivityRow = VaultEvent & VaultActivityProps
-
-// Pool Types (for DEX pools)
-export type PoolTradeRow = AllPoolTrade & { chainId: number; blockchainId: Chain }
-export type PoolLiquidityRow = PoolLiquidityEvent & { chainId: number; blockchainId: Chain; poolTokens: Token[] }

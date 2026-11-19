@@ -5,10 +5,8 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 const { Spacing } = SizesAndSpaces
 
 /** Action label of a breakdown row, indented under the action of its parent row */
-export const BreakdownActionLabel = ({ label, color }: { label: string; color: 'success' | 'error' }) => (
+export const BreakdownActionLabelCell = ({ label }: { label: string }) => (
   <InlineTableCell sx={{ paddingInlineStart: Spacing.md }}>
-    <Typography variant="tableCellValue" color={color}>
-      ↳ {label}
-    </Typography>
+    <Typography variant="tableCellValue">↳ {label}</Typography>
   </InlineTableCell>
 )

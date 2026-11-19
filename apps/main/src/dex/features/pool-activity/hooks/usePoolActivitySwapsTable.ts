@@ -1,46 +1,43 @@
 import { useNetworkByChain } from '@/dex/entities/networks'
 import { usePoolTrades } from '@/dex/entities/pool-trades.query'
-import { ChainId } from '@/dex/types/main.types'
+import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
-import { POOL_TRADES_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-trades-columns'
+import { ACTIVITY_COLUMNS } from '@evm-ui/features/activity-table/columns/columns.definitions'
+import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
-import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
 import { useCurve } from '@evm-ui/features/connect-wallet'
-import type { Address } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
-import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
+import { toPoolActivitySwapRow } from '../utils'
 
-type UsePoolActivityProps = { chainId: ChainId; poolAddress: Address }
-
-/**
- * Hook to manage pool activity data for the ActivityTable component.
- * Handles fetching, transforming, and providing table configurations for pool trade events.
- */
-export const usePoolActivityTradesConfig = ({ chainId, poolAddress }: UsePoolActivityProps) => {
+/** Create an ActivityTable for pool swap events. */
+export const usePoolActivitySwapsTable = () => {
+  const { chainId, poolAddress } = usePoolContext()
   const { data: networkConfig } = useNetworkByChain({ chainId })
   const network = getPricesApiBlockchainId(networkConfig?.blockchainId)
   const { isHydrated } = useCurve()
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
-  const { tradesColumnVisibility } = usePoolActivityVisibility()
+  const columnVisibility = useActivityVisibility({ hasValue: true })
 
   const poolTrades = usePoolTrades({ blockchainId: network, poolAddress, page: apiPage, perPage: DEFAULT_PAGE_SIZE })
   const { data: tradesData } = poolTrades
 
   const pageCount = getPageCount(tradesData?.count, DEFAULT_PAGE_SIZE)
 
-  // Transform trades data with block explorer URLs
-  const tradesWithUrls = useCombinedQueries([poolTrades, loadingQ(isHydrated || undefined)], tradesData =>
-    maybe(network, blockchainId => tradesData.trades.map(trade => ({ ...trade, chainId, blockchainId }))),
+  const query = useCombinedQueries([poolTrades, loadingQ(isHydrated || undefined)], tradesData =>
+    maybe(network, blockchainId =>
+      tradesData.trades.map(trade => toPoolActivitySwapRow({ ...trade, chainId, blockchainId })),
+    ),
   )
 
   const table = useCurveTable({
-    query: tradesWithUrls,
-    columns: POOL_TRADES_COLUMNS,
-    state: { columnVisibility: tradesColumnVisibility, pagination },
+    query,
+    columns: ACTIVITY_COLUMNS,
+    state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
     onPaginationChange,

@@ -1,37 +1,36 @@
 import { useLlammaEvents } from '@/llamalend/queries/llamma-events.query'
-import type { LlammaEvent } from '@curvefi/prices-api/llamma'
-import { LLAMMA_EVENTS_COLUMNS } from '@evm-ui/features/activity-table/columns/llamma-events-columns'
-import { useLlammaActivityVisibility } from '@evm-ui/features/activity-table/hooks/useLlammaActivityVisibility'
+import { ACTIVITY_COLUMNS } from '@evm-ui/features/activity-table/columns/columns.definitions'
+import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { combineQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
 import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
-import type { LlammaActivityProps } from '../types'
+import type { MarketActivityProps } from '../types'
+import { toMarketActivityEventRow } from '../utils'
 
-export const useLlammaActivityEventsConfig = ({
+export const useMarketActivityEventsTable = ({
   chainId,
   blockchainId,
   collateralToken,
   borrowToken,
   ammAddress: llamma,
   endpoint,
-}: LlammaActivityProps) => {
-  const { eventsColumnVisibility } = useLlammaActivityVisibility()
+}: MarketActivityProps) => {
+  const columnVisibility = useActivityVisibility({ hasValue: true })
   const { pagination, onPaginationChange, apiPage: page } = useManualPagination()
 
   const eventsQuery = useLlammaEvents({ blockchainId, llamma, endpoint, page, perPage: DEFAULT_PAGE_SIZE })
 
-  // Transform events data with block explorer URLs
   const query = combineQueries([eventsQuery, loadingQ(llamma)], ({ events }) =>
-    events.map((event: LlammaEvent) => ({ ...event, chainId, blockchainId, collateralToken, borrowToken })),
+    events.map(event => toMarketActivityEventRow({ ...event, chainId, blockchainId, collateralToken, borrowToken })),
   )
 
   return {
     table: useCurveTable({
       query,
-      columns: LLAMMA_EVENTS_COLUMNS,
-      state: { columnVisibility: eventsColumnVisibility, pagination },
+      columns: ACTIVITY_COLUMNS,
+      state: { columnVisibility, pagination },
       manualPagination: true,
       pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
       onPaginationChange,

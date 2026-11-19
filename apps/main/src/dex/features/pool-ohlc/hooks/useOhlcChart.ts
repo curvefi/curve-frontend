@@ -20,7 +20,7 @@ type UseOhlcChartStateArgs = { chainId: ChainId; pricesApiPoolData: V2PoolDetail
 
 const selectDexOhlcData = (page: { ohlcData: LpPriceOhlcDataFormatted[] }) => page.ohlcData
 
-export const useOhlcChartState = ({ chainId, pricesApiPoolData }: UseOhlcChartStateArgs) => {
+export const useOhlcChart = ({ chainId, pricesApiPoolData }: UseOhlcChartStateArgs) => {
   const { address: userAddress, isConnecting, isConnected } = useConnection()
   const { connect } = useWallet()
   const { data: networkData } = useNetworkByChain({ chainId })

@@ -1,27 +1,25 @@
 import { usePoolLiquidityEvents } from '@/dex/entities/pool-liquidity.query'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
-import { POOL_LIQUIDITY_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-liquidity-columns'
+import { ACTIVITY_COLUMNS } from '@evm-ui/features/activity-table/columns/columns.definitions'
+import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
-import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { maybe } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
-import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
+import { toPoolActivityLiquidityRow } from '../utils'
 
-/**
- * Hook to manage pool activity events data for the ActivityTable component.
- * Handles fetching, transforming, and providing table configurations for pool liquidity events.
- */
-export const usePoolActivityEventsConfig = () => {
+/** Create an ActivityTable for pool liquidity events. */
+export const usePoolActivityLiquidityTable = () => {
   const { chainId, blockchainId, poolAddress, apiPool } = usePoolContext()
   const { isHydrated } = useCurve()
   const network = getPricesApiBlockchainId(blockchainId)
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
-  const { liquidityColumnVisibility } = usePoolActivityVisibility()
+  const columnVisibility = useActivityVisibility({ hasValue: false })
 
   const poolLiquidityEvents = usePoolLiquidityEvents({
     blockchainId: network,
@@ -33,19 +31,18 @@ export const usePoolActivityEventsConfig = () => {
 
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
-  // Transform liquidity data with block explorer URLs and pool tokens
-  const liquidityWithUrls = useCombinedQueries(
+  const query = useCombinedQueries(
     [poolLiquidityEvents, apiPool, loadingQ(isHydrated || undefined)],
     (liquidityData, { coins: poolTokens }) =>
       maybe(network, blockchainId =>
-        liquidityData.events.map(event => ({ ...event, chainId, blockchainId, poolTokens })),
+        liquidityData.events.map(event => toPoolActivityLiquidityRow({ ...event, chainId, blockchainId, poolTokens })),
       ),
   )
 
   const table = useCurveTable({
-    query: liquidityWithUrls,
-    columns: POOL_LIQUIDITY_COLUMNS,
-    state: { columnVisibility: liquidityColumnVisibility, pagination },
+    query,
+    columns: ACTIVITY_COLUMNS,
+    state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
     onPaginationChange,
