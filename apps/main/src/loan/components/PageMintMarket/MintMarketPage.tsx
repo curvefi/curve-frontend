@@ -3,7 +3,7 @@ import { useConnection } from 'wagmi'
 import { MarketContextProvider } from '@/llamalend/features/market-context'
 import { useIsInLiquidation } from '@/llamalend/features/market-position-details/hooks/useUserLiquidationStatus'
 import { PositionDetailsComposite } from '@/llamalend/features/market-position-details/PositionDetailsComposite'
-import { useUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
+import { useUserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { useLlamaMarket } from '@/llamalend/hooks/useLlamaMarket'
 import { useMarketTokens } from '@/llamalend/hooks/useMarketTokens'
 import { getControllerAddress } from '@/llamalend/llama.utils'
@@ -60,7 +60,7 @@ export const MintMarketPage = () => {
   const tokens = useMarketTokens({ blockchainId: network.blockchainId, market, apiMarket: apiMarket.data }) ?? {}
   const controllerAddress = getControllerAddress(market, apiMarket.data)
 
-  const collateralEvents = useUserCollateralEvents({
+  const collateralEvents = useUserBorrowEvents({
     app: MarketType.Mint,
     chainId,
     controllerAddress,
