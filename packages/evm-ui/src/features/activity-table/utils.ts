@@ -9,12 +9,6 @@ import type { ActivityTokenDelta } from './types'
 
 const PROCESSING_TIMEOUT_MS = REFRESH_INTERVAL['1h']
 
-/** Required amount of deltas before breakdown rows are being shown. */
-export const DEFAULT_BREAKDOWN_CUTOFF = 2
-
-/** Swap activity is most often limited to just 2 tokens, which can be represented in the 'amounts' column, so we only show breakdowns for 3+ tokens. */
-export const SWAP_BREAKDOWN_CUTOFF = 3
-
 export const getTransactionActions = (chainId: number, txHash?: string | null) =>
   notFalsy(
     maybe(
@@ -55,11 +49,10 @@ export const getChangeColor = (amount: number, positive: 'success' | 'error', ne
 export const getSwapDeltas = (
   sold: Omit<ActivityTokenDelta, 'label'>,
   bought: Omit<ActivityTokenDelta, 'label'>,
-): ActivityTokenDelta[] =>
-  [
-    { ...sold, amount: -sold.amount, label: t`Sold` },
-    { ...bought, label: t`Bought` },
-  ].filter(({ amount }) => amount !== 0)
+): ActivityTokenDelta[] => [
+  { ...sold, amount: -sold.amount, label: t`Sold` },
+  { ...bought, label: t`Bought` },
+]
 
 /** Give each delta row a specific key in case the query updates with new data so rerendering works correctly. */
 export const getActivityDeltaKey = (label: string, address: Address | undefined, index: number) =>

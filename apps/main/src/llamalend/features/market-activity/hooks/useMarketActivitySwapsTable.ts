@@ -2,16 +2,16 @@ import { isAddressEqual } from 'viem'
 import { useLlammaTrades } from '@/llamalend/queries/llamma-trades.query'
 import type { Chain } from '@curvefi/prices-api'
 import type { LlammaTrade } from '@curvefi/prices-api/llamma'
-import { ACTIVITY_COLUMNS } from '@evm-ui/features/activity-table/columns/columns.definitions'
+import { useActivityTable } from '@evm-ui/features/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import type { ActivityRow } from '@evm-ui/features/activity-table/types'
-import { getSwapDeltas, SWAP_BREAKDOWN_CUTOFF } from '@evm-ui/features/activity-table/utils'
+import { getSwapDeltas } from '@evm-ui/features/activity-table/utils'
 import type { Token } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { mapQuery, q } from '@ui/features/queries/util'
-import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
 
@@ -39,7 +39,6 @@ export const toActivityRow = ({
   timestamp,
   address,
   action: { label: t`Swap` },
-  breakdownCutoff: SWAP_BREAKDOWN_CUTOFF,
   valueUsd: null,
   deltas: getSwapDeltas({ token: tokenSold, amount: amountSold }, { token: tokenBought, amount: amountBought }),
 })
@@ -87,13 +86,12 @@ export const useMarketActivitySwapsTable = ({
     ),
   )
 
-  const table = useCurveTable({
+  const table = useActivityTable({
     query: q({
       data: activityQuery.data,
       isLoading: activityQuery.isLoading || !ammAddress,
       error: ammAddress ? activityQuery.error : null,
     }),
-    columns: ACTIVITY_COLUMNS,
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
