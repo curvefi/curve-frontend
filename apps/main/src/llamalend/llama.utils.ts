@@ -399,9 +399,8 @@ export const calculateMintMarketTvlUsd = ({ collateralAmountUsd }: { collateralA
   collateralAmountUsd
 
 /**
- * Sends a new transaction hash to the backend to update user events.
- * Note that the backend data will not be directly updated, but this will trigger a background refresh.
- * Therefore, we don't invalidate the `userLendCollateralEvents` query immediately after calling this function.
+ * Sends a new transaction hash to the backend, which imports that tx's events before responding.
+ * Refetch the collateral events once it resolves.
  */
 export const updateUserEventsApi = async (
   wallet: Wallet,

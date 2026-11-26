@@ -1,4 +1,5 @@
 import { useConfig, useConnection } from 'wagmi'
+import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { invalidateAllUserMarketDetails } from '@/llamalend/queries/user/invalidation'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useCurve } from '@evm-ui/features/connect-wallet'
@@ -62,16 +63,14 @@ export function useMarketMutation<TVariables extends object>({
     onSuccess: async (data, receipt, variables, context) => {
       const { market, wallet, userAddress } = context
       const tokenAddresses = mutationTokenAddresses?.(variables, context) ?? getDefaultAddresses(market)
+      const contractAddress = getControllerAddress(market)
 
       await Promise.allSettled([
-        updateUserEventsApi(wallet, { blockchainId }, market, receipt.transactionHash),
-        invalidateAllUserMarketDetails({
-          chainId,
-          marketId: market.id,
-          userAddress,
-          contractAddress: getControllerAddress(market),
-          blockchainId,
-        }),
+        // The backend imports the tx before responding: refetch the events only then, or they miss the new tx
+        updateUserEventsApi(wallet, { blockchainId }, market, receipt.transactionHash).finally(() =>
+          invalidateUserCollateralEvents({ userAddress, contractAddress, blockchainId }),
+        ),
+        invalidateAllUserMarketDetails({ chainId, marketId: market.id, userAddress, contractAddress, blockchainId }),
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
       ])
 
