@@ -7,8 +7,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Chain } from '@primitives/network.utils'
 import { ModalDialog } from '@ui/components/ModalDialog'
-import { Select } from '@ui/components/Select'
-import { Spinner } from '@ui/components/Spinner'
+import { SelectButton } from '@ui/components/SelectButton'
 import { ChainList } from '@ui/features/layout/switch-chain/ChainList'
 import { ChainSwitcherIcon } from '@ui/features/layout/switch-chain/ChainSwitcherIcon'
 import type { QueryProp } from '@ui/features/queries/util'
@@ -64,20 +63,11 @@ const SelectNetworkButton = ({
   onClick: () => void
   sx?: SxProps
 }) => (
-  <Select
-    value=""
-    onClick={disabled || loading ? undefined : onClick}
-    open={false}
-    disabled={disabled || loading}
-    displayEmpty
-    size="medium"
-    renderValue={() =>
-      loading || !chainId ? (
-        <Spinner useTheme={true} />
-      ) : (
-        <SelectNetworkValue blockchainId={requireBlockchainId(chainId)} />
-      )
-    }
+  <SelectButton
+    value={chainId && <SelectNetworkValue blockchainId={requireBlockchainId(chainId)} />}
+    loading={loading || !chainId}
+    disabled={disabled}
+    onClick={onClick}
     sx={sx}
   />
 )

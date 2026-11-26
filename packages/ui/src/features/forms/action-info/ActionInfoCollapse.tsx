@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import Collapse, { CollapseProps } from '@mui/material/Collapse'
 import Divider from '@mui/material/Divider'
 import Stack from '@mui/material/Stack'
+import { ACTION_INFO_GROUP_SX } from '@ui/features/forms/action-info/action-info.constants'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { ACTION_INFO_GROUP_SX } from './info-actions.helpers'
 
 const { Spacing } = SizesAndSpaces
 

@@ -2,24 +2,20 @@ import { LEVERAGE } from '@/llamalend/constants'
 import type { MarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
 import { RouteProvidersAccordion } from '@evm-ui/widgets/RouteProvider/RouteProvidersAccordion'
 import Collapse from '@mui/material/Collapse'
-import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
+import { ActionSettingsBox } from '@ui/features/forms/action-info/ActionSettingsBox'
 import { PriceImpactActionInfo } from '@ui/features/forms/action-info/PriceImpactActionInfo'
 import { SlippageToleranceActionInfo } from '@ui/features/forms/slippage/SlippageToleranceActionInfo'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
-import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import { borderStyle } from '@ui/lib/mui'
 import { getPriceImpactPercent, type PriceImpact } from '@ui/lib/price-impact.util'
 import { formatToken } from '@ui/lib/tokens'
-
-const { Spacing } = SizesAndSpaces
 
 /** Displays route and execution settings for LlamaLend leverage swaps. */
 export const LoanActionSettings = ({
@@ -47,10 +43,7 @@ export const LoanActionSettings = ({
 
   return (
     <Collapse in={show}>
-      <Stack
-        data-testid="loan-action-settings"
-        sx={{ backgroundColor: t => t.design.Layer[2].Fill, border: borderStyle, padding: Spacing.xs }}
-      >
+      <ActionSettingsBox testId="loan-action-settings">
         {routes && <RouteProvidersAccordion isExpanded={isRoutesOpen} onToggle={toggleRoutes} {...routes} />}
         {slippage && (
           <SlippageToleranceActionInfo
@@ -90,7 +83,7 @@ export const LoanActionSettings = ({
             testId="borrow-router-fee"
           />
         )}
-      </Stack>
+      </ActionSettingsBox>
     </Collapse>
   )
 }

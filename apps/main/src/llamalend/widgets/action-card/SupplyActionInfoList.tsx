@@ -2,15 +2,16 @@ import { NET_SUPPLY_RATE_TITLE, SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import { ACTION_INFO_GROUP_SX } from '@ui/features/forms/action-info/action-info.constants'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
+import { ActionInfoCollapse } from '@ui/features/forms/action-info/ActionInfoCollapse'
 import { ActionInfoGasEstimate, type TxGasInfo } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
 import { mapQuery, DISABLED_Q, type QueryProp } from '@ui/features/queries/util'
 import { useShowNetRate } from '@ui/features/storage/useLocalStorage'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
-import { ActionInfoCollapse } from './ActionInfoCollapse'
 import { useShouldShowNetRate } from './hooks/useShouldShowNetRate'
-import { formatAmount, ACTION_INFO_GROUP_SX } from './info-actions.helpers'
+import { formatAmount } from './info-actions.helpers'
 
 type SupplyActionInfoListProps = {
   isOpen: boolean

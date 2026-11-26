@@ -3,10 +3,7 @@ import type { Amount, Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, notFalsy, maybes } from '@primitives/objects.utils'
 import type { QueryProp } from '@ui/features/queries/util'
-import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimal } from '@ui/lib/decimal'
-
-const { Spacing } = SizesAndSpaces
 
 export const formatAmount = (value: Amount | Nullish, symbol?: string) =>
   value == null ? '-' : notFalsy(formatNumber(value, { abbreviate: true }), symbol).join(' ')
@@ -21,8 +18,6 @@ export const calculateLeverageCollateral = (totalCollateral: Decimal | Nullish, 
   (new BigNumber(leverage).isZero()
     ? '0' // when leverage is 0, e.g. full repay, the collateral needed is 0
     : decimal(new BigNumber(totalCollateral).minus(new BigNumber(totalCollateral).div(leverage))))
-
-export const ACTION_INFO_GROUP_SX = { gap: Spacing.sm }
 
 // Returns whether an action info should stay visible when its value differs from the reference value.
 export const isQueryValueDifferent = (value: QueryProp<Decimal | null> | undefined, comparedValue: Decimal | Nullish) =>
