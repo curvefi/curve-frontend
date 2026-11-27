@@ -1,6 +1,5 @@
 import { useConnection } from 'wagmi'
 import { useMarketContext } from '@/llamalend/features/market-context'
-import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { getTokenOrPair, getTokensQuery } from '@/llamalend/llama.utils'
 import { invalidateAllUserMarketDetails } from '@/llamalend/queries/user/invalidation'
 import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
@@ -82,12 +81,7 @@ export const MarketPageHeader = () => {
             {IS_DEVELOPMENT && marketId && controllerAddress && userAddress && (
               <IconButton
                 size="extraSmall"
-                onClick={() =>
-                  void Promise.all([
-                    invalidateAllUserMarketDetails({ chainId, marketId, userAddress, blockchainId }),
-                    invalidateUserCollateralEvents({ userAddress, blockchainId, contractAddress: controllerAddress }),
-                  ])
-                }
+                onClick={() => void invalidateAllUserMarketDetails({ chainId, marketId, userAddress, blockchainId })}
               >
                 <ReloadIcon />
               </IconButton>
