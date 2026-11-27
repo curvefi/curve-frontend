@@ -34,7 +34,7 @@ import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { combineQueryState } from '@ui/features/queries/combine'
 import { useQuery } from '@ui/features/queries/query-hooks'
 import { constQ, mapQuery, q, type Query, type QueryProp } from '@ui/features/queries/util'
-import { decimal, decimalMinus } from '@ui/lib/decimal'
+import { decimal, decimalMinus, decimalNegate } from '@ui/lib/decimal'
 import { getLeverageInfoFields } from '../../../widgets/action-card/hooks/getLeverageInfoFields'
 
 const remainingDebt = (debt: Decimal, repayAmount: Decimal) => {
@@ -139,6 +139,7 @@ export function RepayLoanInfoList({
             chainId: params.chainId,
             marketId: params.marketId,
             userAddress: params.userAddress,
+            collateralDelta: stateCollateral && decimalNegate(stateCollateral),
             expectedBorrowed: debt?.data,
           },
           isOpen,
