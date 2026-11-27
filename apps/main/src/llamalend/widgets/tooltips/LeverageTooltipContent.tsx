@@ -26,8 +26,7 @@ const getOpeningLeverageNotice = ({ data, error }: QueryProp<Decimal | null>) =>
       ? undefined
       : t`The opening leverage is only known when the position's first action is a recorded leverage zap.`
 
-/** `isZapLeveraged` is null on legacy mint markets: the prices API doesn't record their leverage zap */
-const UNTRACKED_LEVERAGE_NOTICE = t`Leverage isn't shown for this legacy market: its leverage history isn't recorded.`
+const UNTRACKED_LEVERAGE_NOTICE = t`Leverage isn't shown for this market: its leverage history isn't recorded.`
 
 export const OpeningLeverageTooltipContent = ({
   openingLeverage,
