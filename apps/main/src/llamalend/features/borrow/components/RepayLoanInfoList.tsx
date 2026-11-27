@@ -43,19 +43,16 @@ const remainingDebt = (debt: Decimal, repayAmount: Decimal) => {
 }
 
 function useRepayRemainingDebt(
-  {
-    params,
-    showLeverage,
-    prevDebt,
-  }: { params: RepayParams; showLeverage: boolean | undefined; prevDebt: Query<Decimal | null> },
-  { isFull, userBorrowed }: Pick<RepayFormData, 'userBorrowed' | 'isFull'>,
+  { params, prevDebt }: { params: RepayParams; prevDebt: Query<Decimal | null> },
+  { isFull, userBorrowed, stateCollateral }: Pick<RepayFormData, 'userBorrowed' | 'isFull' | 'stateCollateral'>,
   enabled: boolean,
 ) {
   const expectedBorrowed = useRepayExpectedBorrowed(params, enabled)
   const prev = prevDebt.data
+  // Repaying from collateral (zap V2 or legacy deleverage) also repays the debt bought by selling that collateral
   const debt: QueryProp<Decimal | null> = isFull
     ? constQ('0')
-    : showLeverage
+    : +(stateCollateral ?? 0)
       ? {
           data: prev && expectedBorrowed.data && remainingDebt(prev, expectedBorrowed.data.totalBorrowed),
           ...combineQueryState(prevDebt, expectedBorrowed),
@@ -115,8 +112,8 @@ export function RepayLoanInfoList({
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
   const { debt, debtDelta } = useRepayRemainingDebt(
-    { params, showLeverage, prevDebt },
-    { isFull, userBorrowed },
+    { params, prevDebt },
+    { isFull, userBorrowed, stateCollateral },
     isOpen,
   )
 
