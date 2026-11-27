@@ -1,16 +1,18 @@
-import { isAddressEqual } from 'viem'
+import { getAddress, isAddressEqual } from 'viem'
 import { useLlammaTrades } from '@/llamalend/queries/llamma-trades.query'
 import type { Chain } from '@curvefi/prices-api'
 import type { LlammaTrade } from '@curvefi/prices-api/llamma'
-import { useActivityTable } from '@evm-ui/features/activity-table/hooks/useActivityTable'
-import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/useActivityVisibility'
-import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
-import type { ActivityRow } from '@evm-ui/features/activity-table/types'
-import { getSwapDeltas } from '@evm-ui/features/activity-table/utils'
+import { evmAddressDisplay } from '@evm-ui/utils'
+import { scanTxPath } from '@legacy-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { mapQuery, q } from '@ui/features/queries/util'
+import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
+import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
+import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
+import type { ActivityRow } from '@ui/features/tables/activity-table/types'
+import { getSwapDeltas } from '@ui/features/tables/activity-table/utils'
 import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
@@ -87,6 +89,7 @@ export const useMarketActivitySwapsTable = ({
   )
 
   const table = useActivityTable({
+    meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath } },
     query: q({
       data: activityQuery.data,
       isLoading: activityQuery.isLoading || !ammAddress,

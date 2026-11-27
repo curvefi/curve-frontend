@@ -1,8 +1,15 @@
-import type { Chain } from '@curvefi/prices-api'
 import type { Timestamp } from '@curvefi/prices-api/timestamp'
 import type { Token } from '@primitives/address.utils'
 import type { Nullish } from '@primitives/objects.utils'
+import type { TableMeta } from '@tanstack/react-table'
 import type { IconToken } from '@ui/components/TokenIcon'
+import type { CurveTableFeatures } from '@ui/features/tables/data-table.utils'
+import type { AddressDisplay } from '@ui/lib/address'
+
+export type ActivityDisplay = AddressDisplay & {
+  formatAddress: (address: string) => string
+  scanTxPath: (chainId: number, txHash: string) => string | undefined
+}
 
 /** A single token delta of an activity event, used to render one row per token */
 export type ActivityTokenDelta = {
@@ -18,7 +25,7 @@ export type ActivityTokenDelta = {
 
 export type ActivityRow = {
   chainId: number
-  blockchainId: Chain
+  blockchainId: string
   txHash: string | null
   timestamp: Timestamp
   address: Token['address']
@@ -27,3 +34,5 @@ export type ActivityRow = {
   valueUsd: number | Nullish
   deltas: ActivityTokenDelta[]
 }
+
+export type ActivityTableMeta = TableMeta<CurveTableFeatures, ActivityRow> & { addressDisplay: ActivityDisplay }

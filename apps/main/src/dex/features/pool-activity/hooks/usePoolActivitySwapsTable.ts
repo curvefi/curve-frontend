@@ -1,17 +1,20 @@
+import { getAddress } from 'viem'
 import { useNetworkByChain } from '@/dex/entities/networks'
 import { usePoolTrades } from '@/dex/entities/pool-trades.query'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId, type Chain } from '@curvefi/prices-api'
 import type { AllPoolTrade } from '@curvefi/prices-api/pools'
-import { useActivityTable } from '@evm-ui/features/activity-table/hooks/useActivityTable'
-import { useActivityVisibility } from '@evm-ui/features/activity-table/hooks/useActivityVisibility'
-import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
-import type { ActivityRow } from '@evm-ui/features/activity-table/types'
-import { getSwapDeltas } from '@evm-ui/features/activity-table/utils'
 import { useCurve } from '@evm-ui/features/connect-wallet'
+import { evmAddressDisplay } from '@evm-ui/utils'
+import { scanTxPath } from '@legacy-ui/utils'
 import { maybe } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
+import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
+import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
+import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
+import type { ActivityRow } from '@ui/features/tables/activity-table/types'
+import { getSwapDeltas } from '@ui/features/tables/activity-table/utils'
 import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
@@ -63,6 +66,7 @@ export const usePoolActivitySwapsTable = () => {
   )
 
   const table = useActivityTable({
+    meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath } },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,
