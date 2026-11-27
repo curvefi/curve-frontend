@@ -1,20 +1,27 @@
 import { useMemo } from 'react'
 import type { MarketTokens } from '@/llamalend/llama.utils'
+import { getUserMarketCollateralEvents as getCrvUsdUserCollateralEvents } from '@curvefi/prices-api/crvusd'
+import { getUserMarketCollateralEvents as getLendUserCollateralEvents } from '@curvefi/prices-api/lending'
 import type { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
 import type { UserContractQuery } from '@evm-ui/queries/query-types'
 import { MarketType } from '@evm-ui/types/market'
 import { BlockchainIds } from '@evm-ui/utils/network'
-import type { Address } from '@primitives/address.utils'
+import type { Address, Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, pick } from '@primitives/objects.utils'
+import type { DefaultError, QueryKey } from '@tanstack/react-query'
+import { queryClient } from '@ui/features/queries/query-client'
+import type { QueryOptions } from '@ui/features/queries/query-hooks'
 import { q, type QueryProp } from '@ui/features/queries/util'
 import { decimalDiv } from '@ui/lib/decimal'
 import { type ApiCollateralEvent, getOpeningLeverage } from '../collateral-events.utils'
 import {
+  getUserCrvUsdCollateralEventsOptions,
   invalidateUserCrvUsdCollateralEventsQuery,
   useUserCrvUsdCollateralEventsQuery,
 } from '../queries/user-crvusd-collateral-events'
 import {
+  getUserLendCollateralEventsOptions,
   invalidateUserLendCollateralEventsQuery,
   useUserLendCollateralEventsQuery,
 } from '../queries/user-lend-collateral-events'
@@ -134,3 +141,30 @@ export const useUserCollateralEvents = ({
 
 export const invalidateUserCollateralEvents = (params: UserContractQuery) =>
   Promise.all([invalidateUserLendCollateralEventsQuery(params), invalidateUserCrvUsdCollateralEventsQuery(params)])
+
+/**
+ * Clears the query, then fills it with `fetchEvents`. While it runs every consumer shows loading: a plain refetch would
+ * show the old history, and a refetch started meanwhile joins this one instead of starting its own.
+ */
+const refetchInPlace = <TData, TKey extends QueryKey>(
+  options: QueryOptions<TData, DefaultError, TData, TKey>,
+  fetchEvents: () => Promise<TData>,
+) => {
+  queryClient.getQueryCache().find({ queryKey: options.queryKey, exact: true })?.reset()
+  return queryClient.fetchQuery({ ...options, queryFn: fetchEvents })
+}
+
+/**
+ * Refetches the events through `new_tx`: the prices API imports that transaction before it responds, so the events
+ * include it, leverage zap marker included.
+ */
+export const refetchUserCollateralEventsWithTx = (marketType: MarketType, params: UserContractQuery, txHash: Hex) => {
+  const { userAddress, blockchainId, contractAddress } = params
+  return marketType === MarketType.Lend
+    ? refetchInPlace(getUserLendCollateralEventsOptions(params), () =>
+        getLendUserCollateralEvents(userAddress, blockchainId, contractAddress, txHash),
+      )
+    : refetchInPlace(getUserCrvUsdCollateralEventsOptions(params), () =>
+        getCrvUsdUserCollateralEvents(userAddress, blockchainId, contractAddress, txHash),
+      )
+}

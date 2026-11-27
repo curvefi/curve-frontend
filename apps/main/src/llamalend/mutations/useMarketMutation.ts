@@ -1,13 +1,14 @@
 import { useConfig, useConnection } from 'wagmi'
-import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
+import { refetchUserCollateralEventsWithTx } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { invalidateAllUserMarketDetails } from '@/llamalend/queries/user/invalidation'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { type TransactionContext, useEvmMutation, type EvmMutationOptions } from '@evm-ui/queries/useEvmMutation'
+import { MarketType } from '@evm-ui/types/market'
 import type { Address } from '@primitives/address.utils'
 import { type Nullish, assert } from '@primitives/objects.utils'
-import { getControllerAddress, getMarket, getTokens, updateUserEventsApi } from '../llama.utils'
+import { getControllerAddress, getMarket, getTokens, isLendMarket } from '../llama.utils'
 import type { MarketTemplate } from '../llamalend.types'
 
 /** Context created in onMutate, extends the base transaction context with market and api */
@@ -61,16 +62,17 @@ export function useMarketMutation<TVariables extends object>({
       userAddress: assert(userAddress, 'Missing userAddress'),
     }),
     onSuccess: async (data, receipt, variables, context) => {
-      const { market, wallet, userAddress } = context
+      const { market, userAddress } = context
       const tokenAddresses = mutationTokenAddresses?.(variables, context) ?? getDefaultAddresses(market)
       const contractAddress = getControllerAddress(market)
 
       await Promise.allSettled([
-        // The backend imports the tx before responding: refetch the events only then, or they miss the new tx
-        updateUserEventsApi(wallet, { blockchainId }, market, receipt.transactionHash).finally(() =>
-          invalidateUserCollateralEvents({ userAddress, contractAddress, blockchainId }),
+        refetchUserCollateralEventsWithTx(
+          isLendMarket(market) ? MarketType.Lend : MarketType.Mint,
+          { userAddress, contractAddress, blockchainId },
+          receipt.transactionHash,
         ),
-        invalidateAllUserMarketDetails({ chainId, marketId: market.id, userAddress, contractAddress, blockchainId }),
+        invalidateAllUserMarketDetails({ chainId, marketId: market.id, userAddress, blockchainId }),
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
       ])
 
