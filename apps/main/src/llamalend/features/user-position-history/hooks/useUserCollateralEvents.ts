@@ -170,4 +170,4 @@ const invalidateCrvUsdEvents = (params: UserContractQuery, txHash?: Hex) =>
  * that transaction before it responds, so the events include it, leverage zap marker included.
  */
 export const invalidateUserCollateralEvents = (marketType: MarketType, params: UserContractQuery, txHash?: Hex) =>
-  (marketType === MarketType.Lend ? invalidateLendEvents : invalidateCrvUsdEvents)(params, txHash)
+  ({ [MarketType.Lend]: invalidateLendEvents, [MarketType.Mint]: invalidateCrvUsdEvents })[marketType](params, txHash)
