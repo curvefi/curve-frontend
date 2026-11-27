@@ -1,7 +1,4 @@
-import {
-  invalidateUserCollateralEvents,
-  refetchUserCollateralEventsWithTx,
-} from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
+import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { invalidateUserVaultEventsQuery } from '@/llamalend/features/user-position-history/queries/user-vault-events'
 import { getControllerAddress, getMarket, getVaultAddress, isLendMarket } from '@/llamalend/llama.utils'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -30,13 +27,7 @@ export const invalidateAllUserMarketDetails = ({
   ;(market as LendMarketTemplate)?.userPosition?.clearCache?.()
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: [{ chainId, marketId }] }),
-    txHash
-      ? refetchUserCollateralEventsWithTx(
-          isLendMarket(market) ? MarketType.Lend : MarketType.Mint,
-          eventsParams,
-          txHash,
-        )
-      : invalidateUserCollateralEvents(eventsParams),
+    invalidateUserCollateralEvents(isLendMarket(market) ? MarketType.Lend : MarketType.Mint, eventsParams, txHash),
     isLendMarket(market) &&
       invalidateUserVaultEventsQuery({ userAddress, blockchainId, contractAddress: getVaultAddress(market) }),
     invalidateAllUserMintMarkets(userAddress),

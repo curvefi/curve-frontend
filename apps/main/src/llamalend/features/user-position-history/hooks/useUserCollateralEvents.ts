@@ -139,9 +139,6 @@ export const useUserCollateralEvents = ({
   )
 }
 
-export const invalidateUserCollateralEvents = (params: UserContractQuery) =>
-  Promise.all([invalidateUserLendCollateralEventsQuery(params), invalidateUserCrvUsdCollateralEventsQuery(params)])
-
 /**
  * Clears the query, then fills it with `fetchEvents`. While it runs every consumer shows loading: a plain refetch would
  * show the old history, and a refetch started meanwhile joins this one instead of starting its own.
@@ -154,17 +151,23 @@ const refetchInPlace = <TData, TKey extends QueryKey>(
   return queryClient.fetchQuery({ ...options, queryFn: fetchEvents })
 }
 
-/**
- * Refetches the events through `new_tx`: the prices API imports that transaction before it responds, so the events
- * include it, leverage zap marker included.
- */
-export const refetchUserCollateralEventsWithTx = (marketType: MarketType, params: UserContractQuery, txHash: Hex) => {
-  const { userAddress, blockchainId, contractAddress } = params
-  return marketType === MarketType.Lend
+const invalidateLendEvents = (params: UserContractQuery, txHash?: Hex) =>
+  txHash
     ? refetchInPlace(getUserLendCollateralEventsOptions(params), () =>
-        getLendUserCollateralEvents(userAddress, blockchainId, contractAddress, txHash),
+        getLendUserCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
       )
-    : refetchInPlace(getUserCrvUsdCollateralEventsOptions(params), () =>
-        getCrvUsdUserCollateralEvents(userAddress, blockchainId, contractAddress, txHash),
+    : invalidateUserLendCollateralEventsQuery(params)
+
+const invalidateCrvUsdEvents = (params: UserContractQuery, txHash?: Hex) =>
+  txHash
+    ? refetchInPlace(getUserCrvUsdCollateralEventsOptions(params), () =>
+        getCrvUsdUserCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
       )
-}
+    : invalidateUserCrvUsdCollateralEventsQuery(params)
+
+/**
+ * Invalidates the user's collateral events. With `txHash` they're refetched through `new_tx`: the prices API imports
+ * that transaction before it responds, so the events include it, leverage zap marker included.
+ */
+export const invalidateUserCollateralEvents = (marketType: MarketType, params: UserContractQuery, txHash?: Hex) =>
+  (marketType === MarketType.Lend ? invalidateLendEvents : invalidateCrvUsdEvents)(params, txHash)
