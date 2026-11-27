@@ -12,6 +12,7 @@ import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
+import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { useMarketContext } from '../../market-context'
 
 export type RepayTokenOption = TokenOption & { field: 'stateCollateral' | 'userBorrowed' }
@@ -78,7 +79,8 @@ export const useRepayTokens = ({
     isEquityLeverage ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
   )
   const field = isLeveraged === true ? 'stateCollateral' : isLeveraged === false ? 'userBorrowed' : undefined
-  const defaultToken = tokens.find(t => t.field === field)
+  // keep the default while the events reload after a transaction, or it would override the user's choice once loaded
+  const defaultToken = usePreviousValue(tokens.find(t => t.field === field))
   const [token, setToken] = useState(defaultToken)
   const [previousDefaultToken, setPreviousDefaultToken] = useState(defaultToken)
   if (!Object.is(previousDefaultToken, defaultToken)) {

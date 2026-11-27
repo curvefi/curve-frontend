@@ -23,11 +23,14 @@ export const invalidateAllUserMarketDetails = ({
   txHash,
 }: UserMarketQuery<IChainId> & Pick<UserContractQuery, 'blockchainId'> & { txHash?: Hex }) => {
   const market = getMarket(marketId)
-  const eventsParams = { userAddress, blockchainId, contractAddress: getControllerAddress(market) }
   ;(market as LendMarketTemplate)?.userPosition?.clearCache?.()
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: [{ chainId, marketId }] }),
-    invalidateUserCollateralEvents(isLendMarket(market) ? MarketType.Lend : MarketType.Mint, eventsParams, txHash),
+    invalidateUserCollateralEvents(
+      isLendMarket(market) ? MarketType.Lend : MarketType.Mint,
+      { userAddress, blockchainId, contractAddress: getControllerAddress(market) },
+      txHash,
+    ),
     isLendMarket(market) &&
       invalidateUserVaultEventsQuery({ userAddress, blockchainId, contractAddress: getVaultAddress(market) }),
     invalidateAllUserMintMarkets(userAddress),

@@ -47,6 +47,7 @@ import { useCallbackSync, useFormSync, useOnChangeCallback } from '@ui/features/
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { futureOrCurrentQ, mapQuery, q, type QueryProp, type Range } from '@ui/features/queries/util'
+import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { decimalSum } from '@ui/lib/decimal'
 import { IS_DEVELOPMENT } from '@ui/lib/env'
 import { useMarketContext } from '../../market-context'
@@ -143,17 +144,21 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
   const isEquityLeverage = useLlamalendEquityLeverage()
-  const positionLeverageEnabled = maybe(
-    leverageProviders,
-    providers =>
-      providers.length > 0 &&
-      maybe(collateralEvents.data, events =>
-        isEquityLeverage ? !!events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
-      ),
+  // Kept while the events reload after a transaction, or the reload would re-apply it over the user's choice
+  const positionLeverageEnabled = usePreviousValue(
+    maybe(
+      leverageProviders,
+      providers =>
+        providers.length > 0 &&
+        maybe(collateralEvents.data, events =>
+          isEquityLeverage ? !!events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
+        ),
+    ),
   )
+  const isZapLeveraged = usePreviousValue(collateralEvents.data?.isZapLeveraged)
   // Apply history changes without overwriting the user's leverage choice on form reset.
   useEffect(
-    () => updateForm({ leverageEnabled: positionLeverageEnabled }, { mode: 'automatic' }),
+    () => updateForm({ leverageEnabled: positionLeverageEnabled ?? undefined }, { mode: 'automatic' }),
     [positionLeverageEnabled, updateForm],
   )
 
@@ -218,7 +223,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     // todo: delete this if users do not complain about it, for now dev-only feature
     showUserBorrowed: isLeverageEnabled && !!canLeverageUserBorrowed(market) && IS_DEVELOPMENT,
     isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
-    isZapLeveraged: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
+    isZapLeveraged: isEquityLeverage && !!isZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)

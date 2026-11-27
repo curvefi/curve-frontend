@@ -148,7 +148,7 @@ const refetchInPlace = <TData, TKey extends QueryKey>(
   fetchEvents: () => Promise<TData>,
 ) => {
   queryClient.getQueryCache().find({ queryKey: options.queryKey, exact: true })?.reset()
-  return queryClient.fetchQuery({ ...options, queryFn: fetchEvents })
+  return queryClient.query({ ...options, queryFn: fetchEvents })
 }
 
 const invalidateLendEvents = (params: UserContractQuery, txHash?: Hex) =>
