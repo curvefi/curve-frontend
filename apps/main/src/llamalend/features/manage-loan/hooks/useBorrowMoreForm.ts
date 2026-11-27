@@ -175,7 +175,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
 
   const isLeverageEnabled = isLeverageBorrowMore(market, values.leverageEnabled)
   const expectedCollateral = useBorrowMoreExpectedCollateral(params, values.leverageEnabled)
-  const collateralLeverage = useBorrowMoreLeverage(params)
+  const collateralLeverage = useBorrowMoreLeverage(params, !isEquityLeverage)
   const equityLeverage = useBorrowMoreEquityLeverage(params)
   return {
     form,
