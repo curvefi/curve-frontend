@@ -2,6 +2,7 @@
 import type { Address } from 'viem'
 import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
+import { getTestMarket } from '@cy/support/helpers/llamalend/markets'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
 import {
   checkDepositSubmit,
@@ -38,7 +39,7 @@ const testCases: {
   { title: 'fills and cannot submit (max deposit limit)', maxDeposit: '5' },
   {
     title: 'fills and cannot submit (market alert)',
-    disabledMarketController: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86',
+    disabledMarketController: getTestMarket('one-way-market-30').controller,
   },
 ]
 

@@ -4,11 +4,12 @@ import {
   shouldLoadLendVaultDetails,
 } from '@cy/support/helpers/llamalend/market-details.helpers'
 import { blockUnmockedApis } from '@cy/support/helpers/llamalend/market-list-mocks'
+import { getMarketPath, getTestMarket, getVaultPath } from '@cy/support/helpers/llamalend/markets'
 import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
 
-const LEND_MARKET = '0x23F5a668A9590130940eF55964ead9787976f2CC'
+const LEND_MARKET = getTestMarket('one-way-market-12')
 
 const [WIDTH, HEIGHT, BREAKPOINT] = oneViewport()
 
@@ -36,7 +37,7 @@ describe('Lend app', () => {
   })
 
   describe('lend market details', () => {
-    const url = `/lend/ethereum/markets/${LEND_MARKET}`
+    const url = getMarketPath(LEND_MARKET)
     it('with a wallet', () => {
       cy.visit(url)
       shouldLoadLendBorrowDetails({ breakpoint: BREAKPOINT, hasWallet: true })
@@ -53,7 +54,7 @@ describe('Lend app', () => {
   })
 
   describe('vault market details', () => {
-    const url = `/lend/ethereum/markets/${LEND_MARKET}/vault`
+    const url = getVaultPath(LEND_MARKET)
     it('with a wallet', () => {
       cy.visit(url)
       shouldLoadLendVaultDetails({ breakpoint: BREAKPOINT, hasWallet: true })

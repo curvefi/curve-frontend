@@ -146,7 +146,7 @@ describe('Lend Market Supply', () => {
   })
 
   it('claims rewards', () => {
-    const { gaugeAddress } = market
+    const { supplyGaugeAddress: gaugeAddress } = market
     prepareClaimRewards({ vnet: getVirtualNetwork(), userAddress: address, gaugeAddress })
     cy.mount(<SupplyTestWrapper tab="claim" />)
     claimSupplyRewards({ vnet: getVirtualNetwork(), userAddress: address, gaugeAddress, hasApi })

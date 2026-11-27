@@ -9,9 +9,9 @@ import {
   submitCollateralRemoveForm,
   touchCollateralForm,
 } from '@cy/support/helpers/llamalend/collateral.helpers'
-import { oneLoanTestMarket } from '@cy/support/helpers/llamalend/create-loan.helpers'
 import { LlammalendTestCase } from '@cy/support/helpers/llamalend/LlammalendTestCase'
 import { setupTenderlyLoan } from '@cy/support/helpers/llamalend/loan-setup.helpers'
+import { getMarketLabel, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import { createVirtualTestnet } from '@cy/support/helpers/tenderly'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
@@ -20,107 +20,103 @@ import { MarketType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { recordValues } from '@primitives/objects.utils'
 
-const testCases = recordValues(MarketType).map(type => oneLoanTestMarket(type))
+const testCases = recordValues(MarketType).map(oneLoanTestMarket)
 
 describe('Collateral forms', () => {
-  testCases.forEach(
-    ({
-      borrow,
-      borrowedAddress,
-      borrowedDecimals,
-      chainId,
-      collateral,
-      collateralAddress,
-      collateralDecimals,
-      controllerAddress,
+  testCases.forEach(market => {
+    const {
       id,
-      label,
-      marketType,
-    }) =>
-      describe(label, () => {
-        skipTestsAfterFailure() // the remove collateral test needs the collateral to be added first
+      chainId,
+      controller: controllerAddress,
+      collateral: { address: collateralAddress, decimals: collateralDecimals },
+      borrowed: { address: borrowedAddress, decimals: borrowedDecimals },
+      amounts: { collateral, borrow },
+    } = market
+    const marketType = getMarketType(market)
+    describe(getMarketLabel(market), () => {
+      skipTestsAfterFailure() // the remove collateral test needs the collateral to be added first
 
-        const hasApi = oneBool() // tests must work with or without api access
-        const privateKey = generatePrivateKey()
-        const { address } = privateKeyToAccount(privateKey)
-        const getVirtualNetwork = createVirtualTestnet(uuid => ({
-          slug: `collateral-integration-${uuid}`,
-          display_name: `CollateralIntegration (${uuid})`,
-          chain_id: chainId,
-          fork_config: { block_number: 'latest' },
-        }))
+      const hasApi = oneBool() // tests must work with or without api access
+      const privateKey = generatePrivateKey()
+      const { address } = privateKeyToAccount(privateKey)
+      const getVirtualNetwork = createVirtualTestnet(uuid => ({
+        slug: `collateral-integration-${uuid}`,
+        display_name: `CollateralIntegration (${uuid})`,
+        chain_id: chainId,
+        fork_config: { block_number: 'latest' },
+      }))
 
-        const addAmount = '0.01' as Decimal
-        const removeAmount = '0.005' as Decimal
-        const collateralAfterAdd: Decimal = `${+collateral + +addAmount}`
-        const collateralAfterRemove: Decimal = `${+collateralAfterAdd - +removeAmount}`
-        let onPricesUpdated: ReturnType<typeof cy.stub>
-        const CollateralTest = ({ tab }: { tab: 'add-collateral' | 'remove-collateral' }) => (
-          <LlammalendTestCase
-            type="loan"
-            tab={tab}
-            vnet={getVirtualNetwork()}
-            account={privateKey}
-            chainId={chainId}
-            marketId={id}
-            userAddress={address}
-            onPricesUpdated={onPricesUpdated}
-            marketType={marketType}
-          />
-        )
+      const addAmount = '0.01' as Decimal
+      const removeAmount = '0.005' as Decimal
+      const collateralAfterAdd: Decimal = `${+collateral + +addAmount}`
+      const collateralAfterRemove: Decimal = `${+collateralAfterAdd - +removeAmount}`
+      let onPricesUpdated: ReturnType<typeof cy.stub>
+      const CollateralTest = ({ tab }: { tab: 'add-collateral' | 'remove-collateral' }) => (
+        <LlammalendTestCase
+          type="loan"
+          tab={tab}
+          vnet={getVirtualNetwork()}
+          account={privateKey}
+          chainId={chainId}
+          marketId={id}
+          userAddress={address}
+          onPricesUpdated={onPricesUpdated}
+          marketType={marketType}
+        />
+      )
 
-        before(() => {
-          const vnet = getVirtualNetwork()
-          const { adminRpcUrl, publicRpcUrl } = getRpcUrls(vnet)
+      before(() => {
+        const vnet = getVirtualNetwork()
+        const { adminRpcUrl, publicRpcUrl } = getRpcUrls(vnet)
 
-          setupLlv2BorrowingLiquidity({
-            adminRpcUrl,
-            publicRpcUrl,
-            chainId,
-            controllerAddress,
-            borrowedAddress,
-            borrowedDecimals,
-          })
-          setupTenderlyLoan({
-            vnet,
-            userAddress: address,
-            collateralAddress,
-            controllerAddress,
-            collateral,
-            collateralDecimals,
-            borrow,
-            borrowedDecimals,
-            range: 10n,
-            collateralFundingMultiplier: 2n,
-          })
+        setupLlv2BorrowingLiquidity({
+          adminRpcUrl,
+          publicRpcUrl,
+          chainId,
+          controllerAddress,
+          borrowedAddress,
+          borrowedDecimals,
         })
-
-        beforeEach(() => {
-          onPricesUpdated = cy.stub().as('onPricesUpdated')
-          setupLlammalendTestCaseMocks({ hasApi })
+        setupTenderlyLoan({
+          vnet,
+          userAddress: address,
+          collateralAddress,
+          controllerAddress,
+          collateral,
+          collateralDecimals,
+          borrow,
+          borrowedDecimals,
+          range: 10n,
+          collateralFundingMultiplier: 2n,
         })
+      })
 
-        it('adds collateral', () => {
-          cy.mount(<CollateralTest tab="add-collateral" />)
+      beforeEach(() => {
+        onPricesUpdated = cy.stub().as('onPricesUpdated')
+        setupLlammalendTestCaseMocks({ hasApi })
+      })
 
-          getCollateralInput('add-collateral-input').type(addAmount)
-          checkCollateralDetailsLoaded({ current: collateral, future: collateralAfterAdd, hasApi })
+      it('adds collateral', () => {
+        cy.mount(<CollateralTest tab="add-collateral" />)
 
-          submitCollateralAddForm()
-          touchCollateralForm('add-collateral-input')
-          checkCurrentCollateral(collateralAfterAdd)
-        })
+        getCollateralInput('add-collateral-input').type(addAmount)
+        checkCollateralDetailsLoaded({ current: collateral, future: collateralAfterAdd, hasApi })
 
-        it('removes collateral', () => {
-          cy.mount(<CollateralTest tab="remove-collateral" />)
+        submitCollateralAddForm()
+        touchCollateralForm('add-collateral-input')
+        checkCurrentCollateral(collateralAfterAdd)
+      })
 
-          getCollateralInput('remove-collateral-input').type(removeAmount)
-          checkCollateralDetailsLoaded({ current: collateralAfterAdd, future: collateralAfterRemove, hasApi })
+      it('removes collateral', () => {
+        cy.mount(<CollateralTest tab="remove-collateral" />)
 
-          submitCollateralRemoveForm()
-          touchCollateralForm('remove-collateral-input')
-          checkCurrentCollateral(collateralAfterRemove)
-        })
-      }),
-  )
+        getCollateralInput('remove-collateral-input').type(removeAmount)
+        checkCollateralDetailsLoaded({ current: collateralAfterAdd, future: collateralAfterRemove, hasApi })
+
+        submitCollateralRemoveForm()
+        touchCollateralForm('remove-collateral-input')
+        checkCurrentCollateral(collateralAfterRemove)
+      })
+    })
+  })
 })
