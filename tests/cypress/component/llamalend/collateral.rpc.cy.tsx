@@ -11,7 +11,7 @@ import {
 } from '@cy/support/helpers/llamalend/collateral.helpers'
 import { LlammalendTestCase } from '@cy/support/helpers/llamalend/LlammalendTestCase'
 import { setupTenderlyLoan } from '@cy/support/helpers/llamalend/loan-setup.helpers'
-import { getMarketLabel, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets'
+import { getMarketTitle, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import { createVirtualTestnet } from '@cy/support/helpers/tenderly'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
@@ -30,10 +30,10 @@ describe('Collateral forms', () => {
       controller: controllerAddress,
       collateral: { address: collateralAddress, decimals: collateralDecimals },
       borrowed: { address: borrowedAddress, decimals: borrowedDecimals },
-      amounts: { collateral, borrow },
+      loanAmounts: { collateral, borrow },
     } = market
     const marketType = getMarketType(market)
-    describe(getMarketLabel(market), () => {
+    describe(getMarketTitle(market), () => {
       skipTestsAfterFailure() // the remove collateral test needs the collateral to be added first
 
       const hasApi = oneBool() // tests must work with or without api access

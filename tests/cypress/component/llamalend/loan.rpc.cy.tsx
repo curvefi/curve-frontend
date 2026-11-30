@@ -1,5 +1,6 @@
 import { BigNumber } from 'bignumber.js'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
+import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { oneBool } from '@cy/support/generators'
 import { checkCurrentDebt, checkDebt } from '@cy/support/helpers/llamalend/action-info.helpers'
 import { setupLlv2BorrowingLiquidity } from '@cy/support/helpers/llamalend/borrow-cap.helpers'
@@ -18,12 +19,7 @@ import {
 } from '@cy/support/helpers/llamalend/create-loan.helpers'
 import { hasLeveragedBorrowMore, LOAN_KINDS } from '@cy/support/helpers/llamalend/kinds'
 import { LlammalendTestCase, type LlammalendTestCaseProps } from '@cy/support/helpers/llamalend/LlammalendTestCase'
-import {
-  getMarketLabel,
-  getMarketType,
-  hasLeverageOption,
-  oneLoanTestMarket,
-} from '@cy/support/helpers/llamalend/markets'
+import { getMarketTitle, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import {
   checkRepayDetailsLoaded,
@@ -73,12 +69,12 @@ testCases.forEach(market => {
     controller: controllerAddress,
     collateral: { address: tokenAddress },
     borrowed: { address: borrowedAddress, decimals: borrowedDecimals, symbol: borrowedSymbol },
-    amounts: { collateral, borrow, borrowMore, repay },
+    loanAmounts: { collateral, borrow, borrowMore, repay },
   } = market
   const marketType = getMarketType(market)
-  const hasLeverage = hasLeverageOption(market)
+  const hasLeverage = !!isLeverageAllowed(chainId, controllerAddress)
   const hasLeverageManagement = hasLeveragedBorrowMore(LOAN_KINDS[market.kind])
-  describe(getMarketLabel(market), () => {
+  describe(getMarketTitle(market), () => {
     skipTestsAfterFailure()
 
     const debtAfterBorrowMore = new BigNumber(borrow).plus(borrowMore).toFixed() as Decimal

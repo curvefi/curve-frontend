@@ -17,10 +17,8 @@ import {
 } from '@cy/support/helpers/llamalend/supply/stake.helpers'
 import {
   pickSupplyTestMarket,
-  SUPPLY_DEPOSIT,
-  SUPPLY_PARTIAL_WITHDRAW,
+  type PickedSupplyMarket,
   SUPPLY_TEST_CHAIN_ID,
-  type SupplyTestMarket,
 } from '@cy/support/helpers/llamalend/supply/supply-markets.helpers'
 import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
 import {
@@ -57,9 +55,10 @@ describe('Lend Market Supply', () => {
     fork_config: { block_number: 'latest' },
   }))
 
-  let market: SupplyTestMarket // picked once the fork exists
-  const suppliedAfterDeposit = SUPPLY_DEPOSIT
-  const suppliedAfterPartialWithdraw = new BigNumber(SUPPLY_DEPOSIT).minus(SUPPLY_PARTIAL_WITHDRAW).toFixed() as Decimal
+  let market: PickedSupplyMarket // picked once the fork exists
+  const suppliedAfterDeposit = () => market.supplyAmounts.deposit
+  const suppliedAfterPartialWithdraw = () =>
+    new BigNumber(market.supplyAmounts.deposit).minus(market.supplyAmounts.partialWithdraw).toFixed() as Decimal
   const SupplyTestWrapper = ({ tab }: Pick<LlammalendTestCaseProps, 'tab'>) => (
     <LlammalendTestCase
       type="supply"
@@ -87,24 +86,24 @@ describe('Lend Market Supply', () => {
 
   it('deposits into the vault', () => {
     cy.mount(<SupplyTestWrapper tab="deposit" />)
-    writeDepositForm({ amount: SUPPLY_DEPOSIT })
-    checkDepositDetailsLoaded({ suppliedAssets: SUPPLY_DEPOSIT, prevSuppliedAssets: '0', hasApi })
+    writeDepositForm({ amount: market.supplyAmounts.deposit })
+    checkDepositDetailsLoaded({ suppliedAssets: market.supplyAmounts.deposit, prevSuppliedAssets: '0', hasApi })
     submitDepositForm({})
     touchDepositForm()
-    checkCurrentSuppliedAmount(suppliedAfterDeposit)
+    checkCurrentSuppliedAmount(suppliedAfterDeposit())
   })
 
   it('partially withdraws from the vault', () => {
     cy.mount(<SupplyTestWrapper tab="withdraw" />)
-    writeWithdrawForm({ amount: SUPPLY_PARTIAL_WITHDRAW })
+    writeWithdrawForm({ amount: market.supplyAmounts.partialWithdraw })
     checkWithdrawDetailsLoaded({
-      suppliedAssets: suppliedAfterPartialWithdraw,
-      prevSuppliedAssets: suppliedAfterDeposit,
+      suppliedAssets: suppliedAfterPartialWithdraw(),
+      prevSuppliedAssets: suppliedAfterDeposit(),
       hasApi,
     })
     submitWithdrawForm()
     touchWithdrawForm()
-    checkCurrentSuppliedAmount(suppliedAfterPartialWithdraw)
+    checkCurrentSuppliedAmount(suppliedAfterPartialWithdraw())
   })
 
   it('redeems the remaining vault balance', () => {
@@ -112,7 +111,7 @@ describe('Lend Market Supply', () => {
     selectMaxSupplyInput('withdraw')
     checkWithdrawDetailsLoaded({
       suppliedAssets: '0',
-      prevSuppliedAssets: suppliedAfterPartialWithdraw,
+      prevSuppliedAssets: suppliedAfterPartialWithdraw(),
       expectedButtonText: 'Withdraw All',
       hasApi,
     })
@@ -123,11 +122,11 @@ describe('Lend Market Supply', () => {
 
   it('deposits into the vault again', () => {
     cy.mount(<SupplyTestWrapper tab="deposit" />)
-    writeDepositForm({ amount: SUPPLY_DEPOSIT })
-    checkDepositDetailsLoaded({ suppliedAssets: SUPPLY_DEPOSIT, prevSuppliedAssets: '0', hasApi })
+    writeDepositForm({ amount: market.supplyAmounts.deposit })
+    checkDepositDetailsLoaded({ suppliedAssets: market.supplyAmounts.deposit, prevSuppliedAssets: '0', hasApi })
     submitDepositForm({})
     touchDepositForm()
-    checkCurrentSuppliedAmount(suppliedAfterDeposit)
+    checkCurrentSuppliedAmount(suppliedAfterDeposit())
   })
 
   it('stakes into the gauge', () => {
@@ -135,14 +134,14 @@ describe('Lend Market Supply', () => {
     selectMaxSupplyInput('stake')
     checkStakeDetailsLoaded({
       prevVaultShares: '0',
-      suppliedAssets: suppliedAfterDeposit,
+      suppliedAssets: suppliedAfterDeposit(),
       prevSuppliedAssets: '0',
       expectedButtonText: 'Approve & Stake',
       hasApi,
     })
     submitStakeForm()
     touchStakeForm()
-    checkCurrentStakedAmount({ expectedAmountSupplied: suppliedAfterDeposit })
+    checkCurrentStakedAmount({ expectedAmountSupplied: suppliedAfterDeposit() })
   })
 
   it('claims rewards', () => {
@@ -155,7 +154,7 @@ describe('Lend Market Supply', () => {
   it('unstakes from the gauge', () => {
     cy.mount(<SupplyTestWrapper tab="unstake" />)
     selectMaxSupplyInput('unstake')
-    checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit, supplyApr: market.supplyApr, hasApi })
+    checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit(), supplyApr: market.supplyApr, hasApi })
     submitUnstakeForm()
     touchUnstakeForm()
     checkCurrentStakedAmount({ expectedAmountSupplied: '0' })

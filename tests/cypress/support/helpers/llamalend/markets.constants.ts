@@ -1,19 +1,14 @@
-import { isLeverageAllowed } from '@/llamalend/llama.utils'
-import { DEPRECATED_LLAMAS, MARKETS_ALERTS } from '@/llamalend/markets.constants'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
-import { oneOf } from '@cy/support/generators'
-import type { AppRoute } from '@cy/support/routes'
-import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
-import { MarketType } from '@evm-ui/types/market'
-import { requireBlockchainId } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
-import { LOAN_KINDS, type LoanKind } from './kinds'
+import type { LoanKind } from './kinds'
 
 type TestToken = { address: Address; symbol: string; decimals: number }
 
-type LoanAmounts = { collateral: Decimal; borrow: Decimal; borrowMore: Decimal; repay: Decimal }
+export type LoanAmounts = { collateral: Decimal; borrow: Decimal; borrowMore: Decimal; repay: Decimal }
+
+export type SupplyAmounts = { deposit: Decimal; partialWithdraw: Decimal }
 
 export type TestMarket = {
   id: string // llamalend.js id
@@ -22,9 +17,10 @@ export type TestMarket = {
   controller: Address
   collateral: TestToken
   borrowed: TestToken
-  /** Loan tests only run on markets with amounts, the others are used by page and supply tests */
-  amounts?: LoanAmounts
-  supplyGaugeAddress?: Address // lend only
+  /** Loan tests only use markets with loan amounts, they depend on the collateral price */
+  loanAmounts?: LoanAmounts
+  supplyGaugeAddress?: Address
+  supplyAmounts?: SupplyAmounts
 }
 
 const token = (symbol: string, address: Address, decimals = 18): TestToken => ({ address, symbol, decimals })
@@ -51,8 +47,11 @@ const wstGBP = token('wstGBP', '0x57C3571f10767E49C9d7b60feb6c67804783B7aE')
 
 const chainId = Chain.Ethereum
 
-const mint = (id: string, kind: LoanKind, controller: Address, collateral: TestToken, amounts?: LoanAmounts) =>
-  ({ id, chainId, kind, controller, collateral, borrowed: crvUSD, amounts }) satisfies TestMarket
+/** Supply amounts depend on the borrowed token, every supply market lends crvUSD for now */
+const CRVUSD_SUPPLY_AMOUNTS: SupplyAmounts = { deposit: '12.5', partialWithdraw: '2.5' }
+
+const mint = (id: string, kind: LoanKind, controller: Address, collateral: TestToken, loanAmounts?: LoanAmounts) =>
+  ({ id, chainId, kind, controller, collateral, borrowed: crvUSD, loanAmounts }) satisfies TestMarket
 
 const lend = (
   id: string,
@@ -60,10 +59,21 @@ const lend = (
   controller: Address,
   collateral: TestToken,
   supplyGaugeAddress: Address,
-  amounts?: LoanAmounts,
-) => ({ id, chainId, kind, controller, collateral, borrowed: crvUSD, supplyGaugeAddress, amounts }) satisfies TestMarket
+  loanAmounts?: LoanAmounts,
+) =>
+  ({
+    id,
+    chainId,
+    kind,
+    controller,
+    collateral,
+    borrowed: crvUSD,
+    loanAmounts,
+    supplyGaugeAddress,
+    supplyAmounts: CRVUSD_SUPPLY_AMOUNTS,
+  }) satisfies TestMarket
 
-/** Every real market the tests use. `market-catalog.rpc.cy.ts` checks each entry against the chain. */
+/** Every real market the tests use. Read it through the getters in markets.utils.ts. */
 export const TEST_MARKETS: readonly TestMarket[] = [
   mint('sfrxeth2', 'MintLegacy', '0xEC0820EfafC41D8943EE8dE495fC9Ba8495B15cf', sfrxETH, {
     collateral: '0.1',
@@ -231,48 +241,3 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0x7C76bba79bd81343d60b222263fEAf48f995B9ee',
   ),
 ]
-
-export const getTestMarket = (id: string) => {
-  const market = TEST_MARKETS.find(m => m.id === id)
-  if (!market) throw new Error(`Market ${id} is not in TEST_MARKETS`)
-  return market
-}
-
-export const getMarketType = ({ kind }: TestMarket) => LOAN_KINDS[kind].marketType
-
-/** Shown in test titles, so a failure names the market */
-export const getMarketLabel = (market: TestMarket) =>
-  `${market.collateral.symbol}/${market.borrowed.symbol} (${market.id})`
-
-export const getMarketPath = (market: TestMarket) => {
-  const blockchainId = requireBlockchainId(market.chainId)
-  return (
-    getMarketType(market) === MarketType.Lend
-      ? lendPages.market({ blockchainId, marketId: market.controller })
-      : crvUsdPages.market({ blockchainId, collateralId: market.id })
-  ) as AppRoute
-}
-
-export const getVaultPath = (market: TestMarket) =>
-  lendPages.vault({ blockchainId: requireBlockchainId(market.chainId), marketId: market.controller }) as AppRoute
-
-/** Deprecated markets and markets with an alert can't take new loans or deposits */
-export const isActiveMarket = (market: TestMarket) => {
-  const marketType = getMarketType(market)
-  return (
-    !DEPRECATED_LLAMAS[marketType][requireBlockchainId(market.chainId)]?.[market.controller] &&
-    !MARKETS_ALERTS[marketType][market.chainId]?.[market.controller]
-  )
-}
-
-/** The leverage toggle shows when the contracts support leverage and the market is on the allowlist */
-export const hasLeverageOption = (market: TestMarket) =>
-  LOAN_KINDS[market.kind].leverageType !== null && !!isLeverageAllowed(market.chainId, market.controller)
-
-type LoanTestMarket = TestMarket & { amounts: LoanAmounts }
-
-const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket => !!market.amounts && isActiveMarket(market)
-
-/** One random active market with loan amounts, seeded and replayable with TEST_SEED */
-export const oneLoanTestMarket = (marketType: MarketType) =>
-  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(market => getMarketType(market) === marketType))

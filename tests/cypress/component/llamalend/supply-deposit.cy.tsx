@@ -2,7 +2,7 @@
 import type { Address } from 'viem'
 import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
-import { getTestMarket } from '@cy/support/helpers/llamalend/markets'
+import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
 import {
   checkDepositSubmit,

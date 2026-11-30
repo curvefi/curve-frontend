@@ -4,7 +4,6 @@ import {
   erc20Abi,
   formatUnits,
   http,
-  isAddressEqual,
   parseAbi,
   parseUnits,
   type PublicClient,
@@ -15,28 +14,16 @@ import { oneOf } from '@cy/support/generators'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import type { CreateVirtualTestnetResponse } from '@cy/support/helpers/tenderly/vnet-create'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
-import { MarketType, MarketVersion } from '@evm-ui/types/market'
+import { MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, GAUGE_CONTROLLER } from '@evm-ui/utils'
-import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
 import { LOAN_KINDS } from '../kinds'
-import { getMarketType, isActiveMarket, TEST_MARKETS, type TestMarket } from '../markets'
+import { getSupplyTestMarkets, type SupplyTestMarket } from '../markets.utils'
 import { CRVUSD_DECIMALS } from './supply-setup.helpers'
 
 export const SUPPLY_TEST_CHAIN_ID: LlamaChainId = Chain.Ethereum
-export const SUPPLY_DEPOSIT: Decimal = '12.5'
-export const SUPPLY_PARTIAL_WITHDRAW: Decimal = '2.5'
 
-type SupplyMarket = TestMarket & { supplyGaugeAddress: Address }
-
-/** Lend markets lending crvUSD with a supply gauge, so funding and amounts are the same for every market */
-const isSupplyMarket = (market: TestMarket): market is SupplyMarket =>
-  getMarketType(market) === MarketType.Lend &&
-  isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) &&
-  !!market.supplyGaugeAddress &&
-  isActiveMarket(market)
-
-export type SupplyTestMarket = SupplyMarket & { supplyApr: number }
+export type PickedSupplyMarket = SupplyTestMarket & { supplyApr: number }
 
 const CONTROLLER_V2_ABI = parseAbi([
   'function available_balance() view returns (uint256)',
@@ -82,18 +69,18 @@ const getFreeLiquidityV2 = async (client: PublicClient, controllerAddress: Addre
   return available - adminFees
 }
 
-const getFreeLiquidity = (client: PublicClient, { kind, controller }: SupplyMarket) =>
+const getFreeLiquidity = (client: PublicClient, { kind, controller }: SupplyTestMarket) =>
   LOAN_KINDS[kind].version === MarketVersion.v1
     ? client.readContract({ address: CRVUSD_ADDRESS, abi: erc20Abi, functionName: 'balanceOf', args: [controller] })
     : getFreeLiquidityV2(client, controller)
 
 /** The test withdraws its whole deposit, which needs that much unborrowed crvUSD in the market */
-const hasWithdrawableLiquidity = async (client: PublicClient, market: SupplyMarket) =>
-  (await getFreeLiquidity(client, market)) >= parseUnits(SUPPLY_DEPOSIT, CRVUSD_DECIMALS)
+const hasWithdrawableLiquidity = async (client: PublicClient, market: SupplyTestMarket) =>
+  (await getFreeLiquidity(client, market)) >= parseUnits(market.supplyAmounts.deposit, CRVUSD_DECIMALS)
 
-const getSupplyTestMarkets = async (client: PublicClient) => {
+const getEligibleSupplyMarkets = async (client: PublicClient) => {
   const { timestamp } = await client.getBlock()
-  const markets = TEST_MARKETS.filter(isSupplyMarket)
+  const markets = getSupplyTestMarkets()
   const isEligible = await Promise.all(
     markets.map(
       async market =>
@@ -115,7 +102,7 @@ export const pickSupplyTestMarket = (vnet: CreateVirtualTestnetResponse) =>
       transport: http(getRpcUrls(vnet).publicRpcUrl),
       batch: { multicall: true },
     })
-    const markets = await getSupplyTestMarkets(client)
+    const markets = await getEligibleSupplyMarkets(client)
     expect(markets, 'crvUSD lend markets with CRV emissions').to.have.length.greaterThan(0)
     const market = oneOf(...markets)
     const vaultAddress = await client.readContract({
@@ -124,5 +111,5 @@ export const pickSupplyTestMarket = (vnet: CreateVirtualTestnetResponse) =>
       functionName: 'lp_token',
     })
     const supplyApr = await client.readContract({ address: vaultAddress, abi: VAULT_ABI, functionName: 'lend_apr' })
-    return { ...market, supplyApr: Number(formatUnits(supplyApr, 18)) }
+    return { ...market, supplyApr: Number(formatUnits(supplyApr, 18)) } satisfies PickedSupplyMarket
   })

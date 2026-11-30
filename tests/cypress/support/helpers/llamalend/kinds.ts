@@ -1,14 +1,25 @@
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
 
-/** How a market opens leverage: the mint V0 zap, ZapV2, or ZapV2 with controller approval. */
-export type LeverageType = 'v0' | 'zapV2' | 'zapV2Delegated' | null
+type LeverageSpec = {
+  borrowMore: boolean
+  repayFromCollateral: 'deleverage' | 'zapV2'
+  calldataLimit: boolean
+  controllerApproval: boolean
+}
+
+/** What each way of opening leverage supports. A new leverage type must fill in every capability. */
+const LEVERAGE_TYPES = {
+  // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
+  v0: { borrowMore: false, repayFromCollateral: 'deleverage', calldataLimit: false, controllerApproval: false },
+  zapV2: { borrowMore: true, repayFromCollateral: 'zapV2', calldataLimit: true, controllerApproval: false },
+  zapV2Delegated: { borrowMore: true, repayFromCollateral: 'zapV2', calldataLimit: false, controllerApproval: true },
+} as const satisfies Record<string, LeverageSpec>
+
+type LeverageType = keyof typeof LEVERAGE_TYPES | null
 
 type LoanKindSpec = { marketType: MarketType; version: MarketVersion; leverageType: LeverageType }
 
-/**
- * What a market's contracts support. Mint markets are all v1 today, but share the shape so mint v2 can be added.
- * Whether a test uses leverage is a test-case option, so "no leverage" is not a kind.
- */
+/** What a market's contracts support. */
 export const LOAN_KINDS = {
   MintLegacy: { marketType: MarketType.Mint, version: MarketVersion.v1, leverageType: 'v0' }, // ZAP_V0_MINT_MARKETS
   MintZap: { marketType: MarketType.Mint, version: MarketVersion.v1, leverageType: 'zapV2Delegated' }, // factory mint
@@ -20,6 +31,5 @@ export const LOAN_KINDS = {
 
 export type LoanKind = keyof typeof LOAN_KINDS
 
-/** Borrow more never uses the V0 zap, so only ZapV2 markets borrow more with leverage. */
 export const hasLeveragedBorrowMore = ({ leverageType }: LoanKindSpec) =>
-  leverageType === 'zapV2' || leverageType === 'zapV2Delegated'
+  !!leverageType && LEVERAGE_TYPES[leverageType].borrowMore

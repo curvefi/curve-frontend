@@ -198,6 +198,12 @@ const config = [
               importNames: ['ZAP_V0_MINT_MARKETS'],
               message: 'Use isZapV0MintMarket from llama.utils instead of reading the V0 zap mint markets directly.',
             },
+            {
+              regex: '(^|/)markets\\.constants(?:\\.ts)?$',
+              importNames: ['TEST_MARKETS'],
+              message:
+                'Use the getters in tests/cypress/support/helpers/llamalend/markets.utils instead of filtering TEST_MARKETS.',
+            },
           ],
         },
       ],
@@ -242,10 +248,7 @@ const config = [
   },
 
   // Override (replaces legacy `overrides`)
-  {
-    files: ['tests/cypress/**/*.{ts,tsx}'],
-    rules: { 'local/no-redundant-cypress-assertion': 'error' },
-  },
+  { files: ['tests/cypress/**/*.{ts,tsx}'], rules: { 'local/no-redundant-cypress-assertion': 'error' } },
   {
     files: ['apps/**', 'packages/**'],
     ignores: ['packages/evm-ui/src/features/forms/**', 'packages/ui/src/features/forms/**'],

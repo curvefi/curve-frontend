@@ -1,15 +1,11 @@
+import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { mockMerklCampaigns } from '@cy/support/helpers/lending-mocks'
 import {
   checkLoanDetailsLoaded,
   checkLoanRangeSlider,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/create-loan.helpers'
-import {
-  getMarketLabel,
-  getMarketPath,
-  hasLeverageOption,
-  oneLoanTestMarket,
-} from '@cy/support/helpers/llamalend/markets'
+import { getMarketTitle, getMarketPath, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { MarketType } from '@evm-ui/types/market'
 import { recordValues } from '@primitives/objects.utils'
 
@@ -21,13 +17,14 @@ describe('Create loan', () => {
   testCases.forEach(market => {
     const {
       chainId,
-      amounts: { collateral, borrow },
+      controller,
+      loanAmounts: { collateral, borrow },
     } = market
-    const hasLeverage = hasLeverageOption(market)
+    const hasLeverage = !!isLeverageAllowed(chainId, controller)
     const leverageEnabled = hasLeverage && false // "max_borrowable" query always fails because of the 'fake' e2e account :(
     const expectError = 'maximum collateral amount'
 
-    it(getMarketLabel(market), () => {
+    it(getMarketTitle(market), () => {
       cy.visit(getMarketPath(market), { onBeforeLoad: win => (win.CypressTestConnectorChain = chainId) })
       writeCreateLoanForm({ collateral, borrow, leverageEnabled, hasLeverage })
       checkLoanDetailsLoaded({ leverageEnabled, expectError })

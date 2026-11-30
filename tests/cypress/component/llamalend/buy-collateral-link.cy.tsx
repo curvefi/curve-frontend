@@ -3,7 +3,7 @@ import { BuyCollateralLink } from '@/llamalend/features/borrow/components/BuyCol
 import { fetchTokenMetadata } from '@/llamalend/queries/token-metadata.query'
 import { oneOf } from '@cy/support/generators'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
-import { getTestMarket } from '@cy/support/helpers/llamalend/markets'
+import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import { seedErc20BalanceForAddresses } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'

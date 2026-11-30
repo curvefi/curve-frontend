@@ -4,10 +4,12 @@ import {
   shouldLoadLendVaultDetails,
 } from '@cy/support/helpers/llamalend/market-details.helpers'
 import { blockUnmockedApis } from '@cy/support/helpers/llamalend/market-list-mocks'
-import { getMarketPath, getTestMarket, getVaultPath } from '@cy/support/helpers/llamalend/markets'
+import { getMarketPath, getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
+import { lendPages } from '@evm-ui/shared/routes'
+import { requireBlockchainId } from '@evm-ui/utils'
 
 const LEND_MARKET = getTestMarket('one-way-market-12')
 
@@ -54,7 +56,10 @@ describe('Lend app', () => {
   })
 
   describe('vault market details', () => {
-    const url = getVaultPath(LEND_MARKET)
+    const url = lendPages.vault({
+      blockchainId: requireBlockchainId(LEND_MARKET.chainId),
+      marketId: LEND_MARKET.controller,
+    })
     it('with a wallet', () => {
       cy.visit(url)
       shouldLoadLendVaultDetails({ breakpoint: BREAKPOINT, hasWallet: true })
