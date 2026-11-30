@@ -1,7 +1,5 @@
-import { BigNumber } from 'bignumber.js'
 import type { Decimal } from '@primitives/decimal.utils'
 import {
-  getSupplyInputBalanceValueAttr,
   checkSupplyActionInfoValues,
   checkSupplySubmitButtonText,
   submitSupplyForm,
@@ -13,11 +11,6 @@ import {
 
 export const submitStakeForm = (options: SupplySubmitOptions = {}) =>
   submitSupplyForm({ form: 'stake', message: 'Stake successful!', approvalMessage: 'Approved stake', ...options })
-
-export const readStakeAvailableAssets = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
-  getSupplyInputBalanceValueAttr({ type: 'stake', isMocked })
-    .should(balanceValue => expect(new BigNumber(balanceValue || '0').gt(0)).to.equal(true))
-    .then(balanceValue => balanceValue as Decimal)
 
 /**
  * Fill in the stake form with the specified underlying asset value.

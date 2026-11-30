@@ -22,7 +22,7 @@ export const createClaimScenario = ({
   const estimateGasClaimCrv = createStub(`${77_000}`)
   const estimateGasClaimRewards = createStub(`${99_000}`)
 
-  const { market, sharedStubs } = createBaseSupplyMarket({
+  const { market } = createBaseSupplyMarket({
     chainId,
     walletBalances: { collateral: '0', borrowed: '0', vaultShares: '0', gauge: '0' },
     currentApy: '0.0400',
@@ -59,7 +59,6 @@ export const createClaimScenario = ({
       },
     },
     stubs: {
-      ...sharedStubs,
       claimableCrv: claimableCrvStub,
       claimableRewards: claimableRewardsStub,
       estimateGasClaimCrv,

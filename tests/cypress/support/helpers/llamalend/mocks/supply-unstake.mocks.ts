@@ -40,7 +40,7 @@ export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: nu
     assertPreSubmit: () => {
       expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
       expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-      expect(conversions.convertToShares).to.have.been.calledWithExactly(amount)
+      if (!isFull) expect(conversions.convertToShares).to.have.been.calledWithExactly(amount)
       expect(estimateGasUnstake).to.have.been.calledWithExactly(unstakeShares)
       expect(unstake.callCount).to.equal(0)
     },

@@ -80,7 +80,7 @@ export const createStakeScenario = ({
     assertPreSubmit: () => {
       expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
       expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-      expect(conversions.convertToShares).to.have.been.calledWithExactly(amount)
+      if (!isFull) expect(conversions.convertToShares).to.have.been.calledWithExactly(amount)
       expect(stakeIsApproved).to.have.been.calledWithExactly(stakeShares)
       if (approved) {
         expect(estimateGasStake).to.have.been.calledWithExactly(stakeShares)

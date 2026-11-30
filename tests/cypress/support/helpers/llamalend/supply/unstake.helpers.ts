@@ -1,6 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import {
-  getSupplyInputBalanceValueAttr,
   checkSupplyActionInfoValues,
   checkSupplySubmitButtonText,
   submitSupplyForm,
@@ -10,11 +9,6 @@ import {
 
 export const submitUnstakeForm = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
   submitSupplyForm({ form: 'unstake', message: 'Unstake successful!', isMocked })
-
-export const readUnstakeAvailableAssets = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
-  getSupplyInputBalanceValueAttr({ type: 'unstake', isMocked })
-    .should(value => expect(Number(value)).gt(0))
-    .then(value => value as Decimal)
 
 /**
  * Fill in the unstake form with the specified underlying asset value.

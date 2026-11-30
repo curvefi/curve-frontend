@@ -136,8 +136,5 @@ export const createBaseSupplyMarket = ({
     },
   })
 
-  return {
-    market,
-    sharedStubs: { statsRates, statsFutureRates, walletBalances: walletBalancesStub, convertToAssets, convertToShares },
-  }
+  return { market, sharedStubs: { statsRates, statsFutureRates, walletBalances: walletBalancesStub } }
 }
