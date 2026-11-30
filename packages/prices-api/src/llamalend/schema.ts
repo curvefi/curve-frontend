@@ -71,6 +71,7 @@ const market = z
     collateral_token: marketToken,
     borrowed_token: marketToken,
     leverage: z.number().nullable(),
+    max_equity_leverage: z.number().nullable(),
     extra_reward_apr: z.array(extraRewardApr),
     created_at: timestamp,
     max_ltv: z.number().nullable(),
