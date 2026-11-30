@@ -13,12 +13,7 @@ import { useRepayIsApproved } from '@/llamalend/queries/repay/repay-is-approved.
 import { useRepayPrices } from '@/llamalend/queries/repay/repay-prices.query'
 import { useUserCurrentLeverage } from '@/llamalend/queries/user/user-current-leverage.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
-import type {
-  RepayCalculatedValues,
-  RepayFormData,
-  RepayFormValues,
-  RepayParams,
-} from '@/llamalend/queries/validation/repay.types'
+import type { RepayCalculatedValues, RepayFormValues, RepayParams } from '@/llamalend/queries/validation/repay.types'
 import { useBorrowRates } from '@/llamalend/widgets/action-card/hooks/useBorrowRates'
 import { usePrevLoanState } from '@/llamalend/widgets/action-card/hooks/usePrevLoanState'
 import { LoanActionInfoList } from '@/llamalend/widgets/action-card/LoanActionInfoList'
@@ -40,20 +35,19 @@ const remainingDebt = (debt: Decimal, repayAmount: Decimal) => decimalMax(decima
 
 function useRepayRemainingDebt(
   { params, prevDebt }: { params: RepayParams; prevDebt: Query<Decimal | null> },
-  { isFull, userBorrowed }: Pick<RepayFormData, 'userBorrowed' | 'isFull'>,
   enabled: boolean,
 ) {
   const expectedBorrowed = useRepayExpectedBorrowed(params, enabled)
   const prev = prevDebt.data
   // Repaying from collateral (zap V2 or legacy deleverage) also repays the debt bought by selling that collateral
-  const debt: QueryProp<Decimal | null> = isFull
+  const debt: QueryProp<Decimal | null> = params.isFull
     ? constQ('0')
     : +(params.stateCollateral ?? 0)
       ? {
           data: prev && expectedBorrowed.data && remainingDebt(prev, expectedBorrowed.data.totalBorrowed),
           ...combineQueryState(prevDebt, expectedBorrowed),
         }
-      : mapQuery(prevDebt, () => prev && remainingDebt(prev, userBorrowed ?? '0'))
+      : mapQuery(prevDebt, () => prev && remainingDebt(prev, params.userBorrowed ?? ZERO))
   return { debt, debtDelta: maybes([debt.data, prev], decimalMinus) }
 }
 
@@ -91,7 +85,6 @@ export function RepayLoanInfoList({
     params,
     params: { isFull },
     isTouched,
-    values: { userBorrowed },
   },
   isInSoftLiquidation,
 }: {
@@ -108,7 +101,7 @@ export function RepayLoanInfoList({
   const isEquityLeverage = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
-  const { debt, debtDelta } = useRepayRemainingDebt({ params, prevDebt }, { isFull, userBorrowed }, isOpen)
+  const { debt, debtDelta } = useRepayRemainingDebt({ params, prevDebt }, isOpen)
 
   return (
     <LoanActionInfoList
