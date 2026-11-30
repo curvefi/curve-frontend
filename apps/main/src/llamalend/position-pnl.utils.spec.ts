@@ -30,6 +30,8 @@ const event = ({
   n1: 0,
   n2: 0,
   oraclePrice,
+  collateralPriceUsd: null,
+  borrowedPriceUsd: null,
   isPositionClosed,
   timestamp: fromDate(new Date(0)),
   txHash: '0x0',
