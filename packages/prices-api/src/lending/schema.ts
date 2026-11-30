@@ -93,6 +93,10 @@ export const leverage = z
   })
   .transform(camelizeKeys)
 
+export const tokenUsdPrice = z
+  .object({ address, usd_price: z.number(), last_updated: timestamp })
+  .transform(camelizeKeys)
+
 const userCollateralEvent = z
   .object({
     dt: timestamp,
@@ -111,6 +115,8 @@ const userCollateralEvent = z
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),
+    collateral_price_usd: z.number().nullable(),
+    borrowed_price_usd: z.number().nullable(),
     is_position_closed: z.boolean(),
   })
   .transform(camelizeKeys)
@@ -138,6 +144,8 @@ export const getUserCollateralEventsResponse = z
     count: z.number(),
     pagination: z.number().nullable(),
     page: z.number().nullable(),
+    current_collateral_price: tokenUsdPrice.nullable(),
+    current_borrowed_price: tokenUsdPrice.nullable(),
     data: z.array(userCollateralEvent),
   })
   .transform(camelizeKeys)
