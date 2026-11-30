@@ -140,8 +140,8 @@ export const useUserCollateralEvents = ({
 }
 
 /**
- * Clears the query, then fills it with `fetchEvents`. While it runs every consumer shows loading: a plain refetch would
- * show the old history, and a refetch started meanwhile joins this one instead of starting its own.
+ * Clears the query, then fills it with `fetchEvents`. Without it, the UI would keep showing the history from before the
+ * transaction until the backend has imported it.
  */
 const refetchInPlace = <TData, TKey extends QueryKey>(
   options: QueryOptions<TData, DefaultError, TData, TKey>,
@@ -152,7 +152,8 @@ const refetchInPlace = <TData, TKey extends QueryKey>(
     ...options,
     queryFn: fetchEvents,
     /**
-     * Only the first attempt is sure to use `fetchEvents`. Clearing the query re-renders its components, which put the plain fetch function back, so a retry would silently load the history without the transaction.
+     * Only the first attempt is sure to use `fetchEvents`. By the time of a retry, the query's components have
+     * re-rendered and put back the old fetch function, so a retry would silently load the history without the transaction.
      */
     retry: false,
   })
