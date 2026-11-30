@@ -203,7 +203,7 @@ export const SliderInput = <T extends Decimal | DecimalRangeValue>({
   /** Second input's value */
   const currentSecond = isRange ? (displayValue as DecimalRangeValue)?.[1] : (displayValue as Decimal | undefined)
 
-  const renderInput = (inputValue: Decimal | undefined, index: 0 | 1) => (
+  const renderInput = ({ inputValue, index }: { inputValue: Decimal | undefined; index: 0 | 1 }) => (
     <NumericTextField
       size={sliderInputSizeMap[size]}
       value={inputValue}
@@ -252,9 +252,9 @@ export const SliderInput = <T extends Decimal | DecimalRangeValue>({
     >
       {layoutDirection === 'row' ? (
         <>
-          {isRange && renderInput(currentFirst, 0)}
+          {isRange && renderInput({ inputValue: currentFirst, index: 0 })}
           {renderSlider}
-          {renderInput(currentSecond, 1)}
+          {renderInput({ inputValue: currentSecond, index: 1 })}
         </>
       ) : (
         <>
@@ -269,8 +269,8 @@ export const SliderInput = <T extends Decimal | DecimalRangeValue>({
               flexGrow: 1,
             }}
           >
-            {isRange && renderInput(currentFirst, 0)}
-            {renderInput(currentSecond, 1)}
+            {isRange && renderInput({ inputValue: currentFirst, index: 0 })}
+            {renderInput({ inputValue: currentSecond, index: 1 })}
           </Stack>
         </>
       )}

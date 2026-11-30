@@ -21,9 +21,17 @@ import '@ui/styles/fonts.css'
 
 const cryptoCurve = createTwoCryptoCurve([20_000_000, 180], 110_000, 40, 0.001)!
 const tokenProfile = liquidityProfile(cryptoCurve, [1, 0])!
-const usdProfile = valueLiquidityProfile(tokenProfile, 111_124.75, 1)
+const usdProfile = valueLiquidityProfile({
+  profile: tokenProfile,
+  inputTokenUsdPrice: 111_124.75,
+  outputTokenUsdPrice: 1,
+})
 const stableCurve = createStableSwapCurve([1_400_000, 600_000], [1, 1], 200)!
-const stableProfile = valueLiquidityProfile(liquidityProfile(stableCurve, [1, 0])!, 1, 1)
+const stableProfile = valueLiquidityProfile({
+  profile: liquidityProfile(stableCurve, [1, 0])!,
+  inputTokenUsdPrice: 1,
+  outputTokenUsdPrice: 1,
+})
 const loadingQuery = { ...constQ(undefined), isLoading: true }
 const chartProps: LiquidityDensityChartProps = {
   userAddress: undefined,
@@ -170,7 +178,9 @@ allViewports().forEach(([VIEWPORT_WIDTH, VIEWPORT_HEIGHT, BREAKPOINT]) => {
       const outputTokenUsdPrice = 0.98
       const centerPrice = usdProfile.spot / 1.0245
       mountChart({
-        profile: constQ(valueLiquidityProfile(tokenProfile, 111_124.75, outputTokenUsdPrice)),
+        profile: constQ(
+          valueLiquidityProfile({ profile: tokenProfile, inputTokenUsdPrice: 111_124.75, outputTokenUsdPrice }),
+        ),
         centerPrice: constQ(centerPrice * outputTokenUsdPrice),
         oraclePrice: constQ(chartProps.oraclePrice.data! * outputTokenUsdPrice),
       })

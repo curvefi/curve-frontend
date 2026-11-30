@@ -16,7 +16,7 @@ type PoolInfo = {
 
 export const { useQuery: usePoolInfo, fetchQuery: fetchPoolInfo } = queryFactory({
   queryKey: ({ network, pool }: PoolParams) => ({ name: 'pool_info', network, pool }) as const,
-  queryFn: ({ network, pool }: PoolQuery) => readContract<PoolInfo>(network, pool, 'pool_info'),
+  queryFn: ({ network, pool }: PoolQuery) => readContract<PoolInfo>({ network, contractId: pool, method: 'pool_info' }),
   category: 'dex.poolParams',
   validationSuite: poolValidationSuite,
 })

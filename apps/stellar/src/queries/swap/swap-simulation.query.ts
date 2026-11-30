@@ -47,11 +47,11 @@ export const {
     expectedOutput,
     slippage,
   }: SwapQuery) =>
-    simulateContractCall<bigint>(
+    simulateContractCall<bigint>({
       network,
-      pool,
-      'exchange',
-      [
+      contractId: pool,
+      method: 'exchange',
+      args: [
         account,
         fromIndex,
         toIndex,
@@ -60,7 +60,7 @@ export const {
         account,
       ],
       account,
-    ),
+    }),
   category: 'stellar.transaction',
   validationSuite: swapValidationSuite,
 })

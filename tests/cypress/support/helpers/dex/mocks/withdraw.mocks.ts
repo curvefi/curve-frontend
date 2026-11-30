@@ -117,6 +117,7 @@ export const createWithdrawScenario = ({
       rawBalance: parseUnits(tokenAddress === lpToken ? lpBalance : '10', decimals),
       decimals,
     })
+    // eslint-disable-next-line local/no-magic-arguments -- Use a $1 token price throughout this withdrawal fixture.
     setTokenUsdRateQueryData({ chainId, tokenAddress }, 1)
   })
   setGasInfo({ chainId })

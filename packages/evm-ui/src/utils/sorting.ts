@@ -3,9 +3,9 @@ import { type DeepKeys } from '@tanstack/table-core'
 
 /**
  * Get all unique string values from a field in an array of objects and sort them alphabetically.
- * TODO: validate T[K] is string with typescript. DeepKeys makes it hard to do this.
+ * TODO: validate selected values are strings. DeepKeys makes it hard to do this.
  */
-export const getUniqueSortedStrings = <T, K extends DeepKeys<T>>(data: T[], field: K) => {
+export const getUniqueSortedStrings = <T>(data: T[], field: DeepKeys<T>) => {
   const values = data.map(d => get(d, field) as string)
   return sortedUniq(sortBy(values, val => val.toLowerCase()))
 }

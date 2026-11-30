@@ -22,7 +22,15 @@ export type ExpectedLpQuery = QuoteQuery & {
 }
 export type ExpectedLpParams = FieldsOf<DeepPartial<ExpectedLpQuery>>
 
-export const validateAmount = (field: string, amount: Decimal | Nullish, required = false) => {
+export const validateAmount = ({
+  field,
+  amount,
+  required = false,
+}: {
+  field: string
+  amount: Decimal | Nullish
+  required?: boolean
+}) => {
   test(field, 'Enter a valid non-negative amount', () => {
     enforce(required ? amount : amount || '0')
       .isDecimal({ decimal_digits: '0,' })
@@ -31,7 +39,7 @@ export const validateAmount = (field: string, amount: Decimal | Nullish, require
 }
 
 export const validateLpAmount = (lpAmount: Decimal | Nullish) => {
-  validateAmount('lpAmount', lpAmount)
+  validateAmount({ field: 'lpAmount', amount: lpAmount })
   test('lpAmount', 'Enter an LP amount', () => {
     enforce(lpAmount).isDecimal().gt(0)
   })
@@ -51,7 +59,7 @@ export const validateLiquidityInputs = ({
     enforce(decimals?.length).isNumber().gte(limits.tokens.min).lte(limits.tokens.max).equals(amounts?.length)
     decimals?.forEach(precision => enforce(precision).isNumber())
   })
-  each(notFalsyArray(amounts), (amount, index) => validateAmount(poolAmountField(index), amount))
+  each(notFalsyArray(amounts), (amount, index) => validateAmount({ field: poolAmountField(index), amount }))
   test('root', isDeposit ? 'Enter an amount to deposit' : 'Enter an amount to withdraw', () => {
     enforce(maybe(amounts, amounts => notFalsy(...amounts).filter(amount => +amount > 0).length)).gt(0)
   })

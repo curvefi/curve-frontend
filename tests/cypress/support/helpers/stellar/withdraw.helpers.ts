@@ -32,13 +32,13 @@ export const seedPoolAndTransferMostLpToIssuer = async (pool: StellarContract, c
   )
   const amount = decimalMultiply(balance, oneDecimal(0.9, 0.95))
   await sendStellarTransaction(
-    await simulateContractCall<void>(
-      TEST_NETWORK,
-      pool,
-      'transfer',
-      [deployer.address, issuer.address, BigInt(toWei(amount, LP_TOKEN_DECIMALS))],
-      deployer.address,
-    ),
+    await simulateContractCall<void>({
+      network: TEST_NETWORK,
+      contractId: pool,
+      method: 'transfer',
+      args: [deployer.address, issuer.address, BigInt(toWei(amount, LP_TOKEN_DECIMALS))],
+      account: deployer.address,
+    }),
   )
 }
 

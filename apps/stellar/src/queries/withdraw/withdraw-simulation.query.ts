@@ -59,11 +59,11 @@ export const {
   }: WithdrawSimulationQuery) => {
     // todo: use switch
     if (mode === 'balanced') {
-      return simulateContractCall<bigint[]>(
+      return simulateContractCall<bigint[]>({
         network,
-        pool,
-        'remove_liquidity',
-        [
+        contractId: pool,
+        method: 'remove_liquidity',
+        args: [
           account,
           BigInt(toWei(lpAmount!, LP_TOKEN_DECIMALS)),
           amounts.map((amount, index) =>
@@ -73,27 +73,27 @@ export const {
           false, // Do not sweep admin fees as part of the user's withdrawal.
         ],
         account,
-      )
+      })
     }
     if (mode === 'unbalanced') {
-      return simulateContractCall<bigint>(
+      return simulateContractCall<bigint>({
         network,
-        pool,
-        'remove_liquidity_imbalance',
-        [
+        contractId: pool,
+        method: 'remove_liquidity_imbalance',
+        args: [
           account,
           toBigIntArray(toWeiArray(amounts, decimals)).map(amount => amount ?? 0n),
           BigInt(toWei(calculateMaximumBurn(expectedLp, slippage), LP_TOKEN_DECIMALS)),
           account,
         ],
         account,
-      )
+      })
     }
-    return simulateContractCall<bigint>(
+    return simulateContractCall<bigint>({
       network,
-      pool,
-      'remove_liquidity_one_coin',
-      [
+      contractId: pool,
+      method: 'remove_liquidity_one_coin',
+      args: [
         account,
         BigInt(toWei(lpAmount!, LP_TOKEN_DECIMALS)),
         tokenIndex!,
@@ -106,7 +106,7 @@ export const {
         account,
       ],
       account,
-    )
+    })
   },
   category: 'stellar.transaction',
   validationSuite: withdrawSimulationValidationSuite,

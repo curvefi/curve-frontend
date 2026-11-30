@@ -108,11 +108,15 @@ export const liquidityProfile = (
 }
 
 /** Convert density and pair prices to USD without solving the curve again. */
-export const valueLiquidityProfile = (
-  { samples, pair, low, high, spot }: LiquidityProfile,
-  inputTokenUsdPrice: number,
-  outputTokenUsdPrice: number,
-): LiquidityProfile => ({
+export const valueLiquidityProfile = ({
+  profile: { samples, pair, low, high, spot },
+  inputTokenUsdPrice,
+  outputTokenUsdPrice,
+}: {
+  profile: LiquidityProfile
+  inputTokenUsdPrice: number
+  outputTokenUsdPrice: number
+}): LiquidityProfile => ({
   pair,
   low: low * outputTokenUsdPrice,
   high: high * outputTokenUsdPrice,

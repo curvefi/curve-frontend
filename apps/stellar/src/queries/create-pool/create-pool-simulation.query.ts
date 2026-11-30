@@ -71,11 +71,11 @@ export const { useQuery: useCreatePoolSimulation, fetchQuery: fetchCreatePoolSim
       priceOracleAveragingWindow,
       wasmHash,
     } = params
-    return simulateContractCall<{ pool: StellarContract }>(
+    return simulateContractCall<{ pool: StellarContract }>({
       network,
-      factory,
-      'deploy_plain_pool',
-      [
+      contractId: factory,
+      method: 'deploy_plain_pool',
+      args: [
         account,
         encodeContractValue(
           {
@@ -102,7 +102,7 @@ export const { useQuery: useCreatePoolSimulation, fetchQuery: fetchCreatePoolSim
         ),
       ],
       account,
-    )
+    })
   },
   validationSuite: createPoolValidationSuite,
   category: 'stellar.transaction',

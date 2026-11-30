@@ -193,7 +193,7 @@ export const FormClaim = ({ seed }: TransferProps) => {
     // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [chainId, pool, slippageConfirmed, signerAddress, formValues, formStatus, seed.data])
 
-  const handleBtnClick = (isClaimCrv: boolean, isClaimRewards: boolean) => {
+  const handleBtnClick = ({ isClaimCrv, isClaimRewards }: Pick<FormStatus, 'isClaimCrv' | 'isClaimRewards'>) => {
     setTxInfoBar(null)
     setSlippageConfirmed(false)
 
@@ -248,7 +248,7 @@ export const FormClaim = ({ seed }: TransferProps) => {
                 disabled={!!formStatus.error}
                 variant="filled"
                 size="large"
-                onClick={() => handleBtnClick(true, false)}
+                onClick={() => handleBtnClick({ isClaimCrv: true, isClaimRewards: false })}
               >
                 {getClaimText(formValues, formStatus, 'claimCrvButton')}
               </Button>
@@ -258,7 +258,7 @@ export const FormClaim = ({ seed }: TransferProps) => {
                 disabled={!!formStatus.error}
                 variant="filled"
                 size="large"
-                onClick={() => handleBtnClick(false, true)}
+                onClick={() => handleBtnClick({ isClaimCrv: false, isClaimRewards: true })}
               >
                 {t`Claim Rewards`}
               </Button>

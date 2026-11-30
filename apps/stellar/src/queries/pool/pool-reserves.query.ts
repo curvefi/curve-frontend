@@ -14,7 +14,9 @@ export const {
   queryKey: ({ network, pool, decimals }: PoolDecimalsParams) =>
     ({ name: 'get_balances', network, pool, decimals }) as const,
   queryFn: async ({ network, pool, decimals }: PoolDecimalsQuery) =>
-    zip(await readContract<bigint[]>(network, pool, 'get_balances'), decimals).map(([value, d]) => fromWei(value, d)),
+    zip(await readContract<bigint[]>({ network, contractId: pool, method: 'get_balances' }), decimals).map(
+      ([value, d]) => fromWei(value, d),
+    ),
   category: 'dex.pool',
   validationSuite: poolDecimalsValidationSuite,
 })

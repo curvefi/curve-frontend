@@ -49,7 +49,15 @@ const validateResetSupported = (marketId: MarketTemplate | string | Nullish) => 
   })
 }
 
-const validateAmount = (field: keyof ResetInputs, label: string, value: Decimal | Nullish) => {
+const validateAmount = ({
+  field,
+  label,
+  value,
+}: {
+  field: keyof ResetInputs
+  label: string
+  value: Decimal | Nullish
+}) => {
   skipWhen(value == null, () => {
     test(field, `${label} must be a non-negative number`, () => {
       enforce(value).isDecimal().gte(0)
@@ -113,8 +121,8 @@ const resetValidationGroup = (
 ) => {
   validateResetAvailable(resetAvailable, { requireLoaded: requireLoadedAvailability })
   skipWhen(!resetAvailable, () => {
-    validateAmount('convertedBorrowed', 'Converted collateral', convertedBorrowed)
-    validateAmount('userBorrowed', 'Wallet amount', userBorrowed)
+    validateAmount({ field: 'convertedBorrowed', label: 'Converted collateral', value: convertedBorrowed })
+    validateAmount({ field: 'userBorrowed', label: 'Wallet amount', value: userBorrowed })
     validateMaxUserBorrowed(userBorrowed, maxBorrowed)
     validateMinimumResetAmount(userBorrowed, minBorrowed)
     validateMaxDebtReduction(convertedBorrowed, userBorrowed, maxTotalBorrowed)

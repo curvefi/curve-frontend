@@ -39,7 +39,8 @@ export const useTokenSelectorData = (
 
   const balances = useTokenBalances(
     { chainId, userAddress, tokenAddresses: enabled ? tokenAddresses : [] },
-    false, // disabled, rely on prefetchTokenBalances (only care for query observers, don't invoke queryFn for each token)
+    // eslint-disable-next-line local/no-magic-arguments -- Only subscribe to balances; prefetchTokenBalances handles fetching.
+    false,
   )
 
   // Only fetch prices for tokens the user has a balance of

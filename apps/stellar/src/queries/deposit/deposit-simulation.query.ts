@@ -25,18 +25,18 @@ export const {
       maxAmounts,
     }) as const,
   queryFn: ({ network, pool, account, amounts, decimals, expectedLp, slippage }: DepositQuery) =>
-    simulateContractCall<bigint>(
+    simulateContractCall<bigint>({
       network,
-      pool,
-      'add_liquidity',
-      [
+      contractId: pool,
+      method: 'add_liquidity',
+      args: [
         account,
         toBigIntArray(toWeiArray(amounts, decimals)).map(amount => amount ?? 0n),
         BigInt(toWei(calculateMinimumMint(expectedLp, slippage), LP_TOKEN_DECIMALS)),
         account,
       ],
       account,
-    ),
+    }),
   category: 'stellar.transaction',
   validationSuite: depositValidationSuite,
 })

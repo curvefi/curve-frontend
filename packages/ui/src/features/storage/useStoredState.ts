@@ -49,6 +49,7 @@ function runMigration<T>({
   }
   const newValue = migrate?.(oldValue, initialValue) ?? initialValue
   set(newKey, newValue)
+  // eslint-disable-next-line local/no-magic-arguments -- Null removes the old storage key after migration.
   set(oldKey, null)
   console.info(`Migrated storage key ${oldKey} to ${newKey}`, { oldValue, newValue })
   return true // migration ran

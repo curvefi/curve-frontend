@@ -103,6 +103,7 @@ export const useActiveSection = <T extends string>(
       if (hashScrollRef.current) return
       // Clear the hash at the top so the first section becomes active.
       if (!section && window.scrollY <= activationTop && hash) {
+        // eslint-disable-next-line local/no-magic-arguments -- Clear the hash on the current route without triggering scrolling.
         navigate('.', { replace: true, resetScroll: false, hashScrollIntoView: false, hash: '' })
         return
       }

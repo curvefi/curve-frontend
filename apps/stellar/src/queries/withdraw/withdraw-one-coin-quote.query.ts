@@ -16,7 +16,12 @@ export const { useQuery: useWithdrawOneCoinQuote, invalidate: invalidateWithdraw
       quote: burns =>
         Promise.all(
           burns.map(burn =>
-            readContract<bigint>(network, pool, 'calc_withdraw_one_coin', [burn, index]).catch(error => {
+            readContract<bigint>({
+              network,
+              contractId: pool,
+              method: 'calc_withdraw_one_coin',
+              args: [burn, index],
+            }).catch(error => {
               if (error instanceof NoRetryError) return null // don't stop just because one burn amount reverted
               throw error
             }),

@@ -13,8 +13,8 @@ export const { useQuery: usePoolRates, invalidate: invalidatePoolRates } = query
   queryKey: ({ network, pool, decimals }: PoolDecimalsParams) =>
     ({ name: 'stored_rates', network, pool, decimals }) as const,
   queryFn: async ({ network, pool, decimals }: PoolDecimalsQuery) =>
-    zip(await readContract<bigint[]>(network, pool, 'stored_rates'), decimals).map(([value, decimals]) =>
-      fromWei(value, RATE_DECIMALS - decimals),
+    zip(await readContract<bigint[]>({ network, contractId: pool, method: 'stored_rates' }), decimals).map(
+      ([value, decimals]) => fromWei(value, RATE_DECIMALS - decimals),
     ),
   category: 'dex.pool',
   validationSuite: poolDecimalsValidationSuite,

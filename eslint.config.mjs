@@ -20,6 +20,7 @@ import { noComponentTooltipCallbackRule } from './.eslint/no-component-tooltip-c
 import { noJsxStringLiteralBracesRule } from './.eslint/no-jsx-string-literal-braces.rule.mjs'
 import { noQueryComponentPropsRule } from './.eslint/no-query-component-props.rule.mjs'
 import { noMutableArrayMethodsRule } from './.eslint/no-mutable-array-methods.rule.mjs'
+import { noMagicArgumentsRule } from './.eslint/no-magic-arguments.rule.mjs'
 import { noRedundantTernaryRule } from './.eslint/no-redundant-ternary.rule.mjs'
 import { noRedundantCypressAssertionRule } from './.eslint/no-redundant-cypress-assertion.rule.mjs'
 import { noRouterNavigateOnClickRule } from './.eslint/no-router-navigate-on-click.rule.mjs'
@@ -83,6 +84,7 @@ const config = [
           'no-jsx-string-literal-braces': noJsxStringLiteralBracesRule,
           'no-query-component-props': noQueryComponentPropsRule,
           'no-mutable-array-methods': noMutableArrayMethodsRule,
+          'no-magic-arguments': noMagicArgumentsRule,
           'no-redundant-ternary': noRedundantTernaryRule,
           'no-redundant-cypress-assertion': noRedundantCypressAssertionRule,
           'no-router-navigate-on-click': noRouterNavigateOnClickRule,
@@ -114,6 +116,7 @@ const config = [
       'local/no-jsx-string-literal-braces': 'error',
       'local/no-query-component-props': 'error',
       'local/no-mutable-array-methods': 'error',
+      'local/no-magic-arguments': 'error',
       'local/no-redundant-ternary': 'error',
       'local/no-router-navigate-on-click': 'error',
       'local/no-single-line-named-functions': 'error',
