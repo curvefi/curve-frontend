@@ -102,6 +102,7 @@ export function RepayLoanInfoList({
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
   const { debt, debtDelta } = useRepayRemainingDebt({ params, prevDebt }, isOpen)
+  const collateralDelta = decimalNegate(params.stateCollateral)
 
   return (
     <LoanActionInfoList
@@ -125,7 +126,7 @@ export function RepayLoanInfoList({
             chainId: params.chainId,
             marketId: params.marketId,
             userAddress: params.userAddress,
-            collateralDelta: params.stateCollateral && decimalNegate(params.stateCollateral),
+            collateralDelta,
             expectedBorrowed: debt?.data,
           },
           isOpen,
@@ -143,6 +144,7 @@ export function RepayLoanInfoList({
         isEquityLeverage,
         equityLeverage: useRepayEquityLeverage(params, debt, isOpen),
         prevCollateral,
+        collateralDelta,
         leverageTotalCollateral: mapQuery(prevCollateral, prev =>
           isFull ? ZERO : decimalMinus(prev, params.stateCollateral ?? ZERO),
         ),
