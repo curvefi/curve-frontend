@@ -5,11 +5,10 @@ import { POOL_LIQUIDITY_COLUMNS } from '@evm-ui/features/activity-table/columns/
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
 import { useCurve } from '@evm-ui/features/connect-wallet'
-import { getPageCount } from '@evm-ui/utils'
 import { maybe } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
-import { DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
 /**

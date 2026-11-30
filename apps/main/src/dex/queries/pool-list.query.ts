@@ -1,7 +1,7 @@
 import { listLitePoolChains, listPoolChains, listPools, type ListPoolsParams } from '@curvefi/prices-api/pools'
 import { chainValidationSuite } from '@evm-ui/queries/validation/chain-validation'
-import { getPageCount } from '@evm-ui/utils/pagination'
 import { queryFactory } from '@ui/features/queries/factory'
+import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { ACTIVE_POOL_DAYS, MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from '@ui/lib/time'
 import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'

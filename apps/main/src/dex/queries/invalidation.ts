@@ -1,7 +1,7 @@
 import type { PoolParams, UserChainParams, UserPoolParams } from '@evm-ui/queries/query-types'
 import { resetCampaignsExternal } from '@ui/features/campaigns/campaigns-external.query'
 import { resetCampaignsPoolsMerkl } from '@ui/features/campaigns/campaigns-pools-merkl.query'
-import { resetLitePoolList } from '@ui/features/pool-list/lite-pool-list.query'
+import { resetLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 import { queryClient } from '@ui/features/queries/query-client'
 import { invalidateDepositBonus } from './deposit/deposit-bonus.query'
 import { invalidateDepositExpectedLp } from './deposit/deposit-expected.query'

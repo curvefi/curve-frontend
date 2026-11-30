@@ -12,18 +12,18 @@ import {
   createTableHook,
   filterFn_includesString,
   globalFilteringFeature,
+  type RowData,
   rowExpandingFeature,
+  type RowModel,
   rowPaginationFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
   sortFn_text,
-  tableFeatures,
-  tableOptions,
-  type RowData,
-  type RowModel,
   type Table,
+  tableFeatures,
   type TableFeatures,
   type TableMeta,
+  tableOptions,
   type TableOptions,
 } from '@tanstack/react-table'
 import { QueryProp } from '@ui/features/queries/util'
@@ -111,6 +111,10 @@ export const getAlignment = (type?: 'numeric') => (type == 'numeric' ? 'right' :
 
 /** Get the typography variant for the cell based on the column definition. */
 export const getCellVariant = (variant?: TypographyVariantKey) => variant ?? 'tableCellValue'
+
+/** Compute page count from total item count and page size. */
+export const getPageCount = (totalCount: number | undefined, pageSize: number) =>
+  totalCount ? Math.ceil(totalCount / pageSize) : 0
 
 // The following datatable size code lives in the util file, because at the moment of writing we have both DataTable and LegacyDataTable.
 // TODO: move to the final DataTable.tsx component once we remove the LegacyDataTable and make sure there are no circular dependencies with the other files in the DataTable folder.

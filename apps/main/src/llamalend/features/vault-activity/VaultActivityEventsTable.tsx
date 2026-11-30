@@ -7,14 +7,18 @@ import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useMa
 import { VaultActivityExpandedPanel } from '@evm-ui/features/activity-table/panels/VaultActivityExpandedPanel'
 import type { VaultActivityProps, VaultActivityRow } from '@evm-ui/features/activity-table/types'
 import { getVaultEventChange } from '@evm-ui/features/activity-table/utils'
-import { getPageCount } from '@evm-ui/utils'
 import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
 import Typography from '@mui/material/Typography'
 import { recordEntries } from '@primitives/objects.utils'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { useMappedQuery } from '@ui/features/queries/util'
 import { AddressCell } from '@ui/features/tables/AddressCell'
-import { createAppColumnHelper, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import {
+  getPageCount,
+  createAppColumnHelper,
+  DEFAULT_PAGE_SIZE,
+  useCurveTable,
+} from '@ui/features/tables/data-table.utils'
 import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { useIsMobile } from '@ui/hooks/useBreakpoints'
 import { t } from '@ui/lib/i18n'
