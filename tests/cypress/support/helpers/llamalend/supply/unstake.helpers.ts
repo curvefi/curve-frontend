@@ -8,11 +8,11 @@ import {
   writeSupplyInput,
 } from './supply.helpers'
 
-export const submitUnstakeForm = (isMocked = false) =>
-  submitSupplyForm('unstake', { message: 'Unstake successful!' }, isMocked)
+export const submitUnstakeForm = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
+  submitSupplyForm({ form: 'unstake', message: 'Unstake successful!', isMocked })
 
-export const readUnstakeAvailableAssets = (isMocked = false) =>
-  getSupplyInputBalanceValueAttr('unstake', isMocked)
+export const readUnstakeAvailableAssets = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
+  getSupplyInputBalanceValueAttr({ type: 'unstake', isMocked })
     .should(value => expect(Number(value)).gt(0))
     .then(value => value as Decimal)
 
@@ -57,7 +57,7 @@ export function checkUnstakeDetailsLoaded({
     hasApi,
     isMocked,
   })
-  checkSupplySubmitButtonText('unstake', expectedButtonText, isMocked)
+  checkSupplySubmitButtonText({ type: 'unstake', buttonText: expectedButtonText, isMocked })
 }
 
 /**

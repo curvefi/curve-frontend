@@ -1,116 +1,86 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-import type { Address } from 'viem'
 import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
+import { createDepositScenario } from '@cy/support/helpers/llamalend/mocks/supply-deposit.mocks'
 import {
   checkDepositSubmit,
-  checkMaxDeposit,
   submitDepositForm,
   writeDepositForm,
 } from '@cy/support/helpers/llamalend/supply/deposit.helpers'
-import { createDepositScenario } from '@cy/support/helpers/llamalend/supply/supply-test-scenarios.helpers'
-import { checkSupplyActionInfoValues } from '@cy/support/helpers/llamalend/supply/supply.helpers'
+import {
+  checkSupplyActionInfoValues,
+  checkSupplyFormReset,
+  checkSupplyInputValidation,
+} from '@cy/support/helpers/llamalend/supply/supply.helpers'
 import {
   llamaNetworks,
-  setupMockedLlamalendComponentTest,
   setGasInfo,
   setLlamaApi,
+  setupMockedLlamalendComponentTest,
 } from '@cy/support/helpers/llamalend/test-context.helpers'
-import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
-import { t } from '@ui/lib/i18n'
 
 const chainId = Chain.Ethereum
-
-const testCases: {
+const testCases: (Omit<Parameters<typeof createDepositScenario>[0], 'chainId'> & {
   title: string
-  approved?: boolean
-  buttonText?: string
-  disabledMarketController?: Address
-  maxDeposit?: Decimal
-  solvencyPercent?: number
-}[] = [
-  { title: 'fills and submits (already approved)' },
-  { approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Deposit' },
-  { title: 'fills and submits after low solvency confirmation', solvencyPercent: 95 },
-  { title: 'fills and cannot submit (very low solvency market)', solvencyPercent: 85 },
-  { title: 'fills and cannot submit (max deposit limit)', maxDeposit: '5' },
+  validate?: boolean
+  confirmLowSolvency?: boolean
+})[] = [
+  { title: 'validates amounts, fills and submits (already approved)', validate: true },
+  { title: 'fills, approves, and submits', approved: false },
+  { title: 'caps Max by the wallet balance', maxLimitedBy: 'wallet', useMax: true },
+  { title: 'caps Max by the vault limit', maxLimitedBy: 'vault', useMax: true, validate: true },
   {
-    title: 'fills and cannot submit (market alert)',
-    disabledMarketController: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86',
+    title: 'confirms a deposit at the low solvency boundary',
+    solvencyPercent: SOLVENCY_THRESHOLDS.low,
+    confirmLowSolvency: true,
   },
+  { title: 'submits without confirmation at the solvent boundary', solvencyPercent: SOLVENCY_THRESHOLDS.solvent },
+  { title: 'blocks deposits below the low solvency boundary', solvencyPercent: SOLVENCY_THRESHOLDS.low - 1 },
+  { title: 'blocks deposits for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' },
 ]
 
 describe('DepositForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   testCases.forEach(
-    ({
-      approved = true,
-      title,
-      buttonText = t`Deposit`,
-      disabledMarketController,
-      maxDeposit,
-      solvencyPercent = 100,
-    }) => {
+    ({ title, useMax, validate, approved = true, solvencyPercent, confirmLowSolvency, controller, ...options }) => {
       it(title, () => {
-        const { input, market, llamaApi, expected, stubs } = createDepositScenario({
-          chainId,
-          approved,
-          controller: disabledMarketController,
-          maxDeposit,
-          solvencyPercent,
-        })
-
+        const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } =
+          createDepositScenario({ chainId, approved, useMax, solvencyPercent, controller, ...options })
         setLlamaApi(llamaApi)
         setGasInfo({ chainId })
-
         cy.mount(
           <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
             <DepositForm networks={llamaNetworks} />
           </MockLoanTestWrapper>,
         )
 
-        writeDepositForm({ amount: input.amount })
-        checkMaxDeposit(maxDeposit)
+        if (validate) {
+          checkSupplyInputValidation({ type: 'deposit', max: expected.max })
+          cy.then(assertBlocked)
+        }
+        if (useMax) {
+          cy.get('[data-testid="supply-deposit-input"] [data-testid="input-chip-100%"]').click()
+          cy.get('[data-testid="supply-deposit-input"] input').should('have.attr', 'data-value', input.amount)
+        } else {
+          writeDepositForm({ amount: input.amount })
+        }
+        const blocked = !!controller || expected.solvencyPercent < SOLVENCY_THRESHOLDS.low
         checkDepositSubmit({
-          buttonText,
-          withDisabledAlert: !!disabledMarketController,
-          maxDeposit,
-          solvencyPercent,
+          buttonText: approved ? 'Deposit' : 'Approve & Deposit',
+          withDisabledAlert: !!controller,
+          solvencyPercent: expected.solvencyPercent,
           isMocked: true,
         })
-        // When `maxDeposit` is set, the entered amount exceeds the max, so the test stops after validating the disabled state.
-        // This avoids adding custom expectations for action info values in this scenario.
-        if (maxDeposit) return
+        if (blocked) {
+          cy.then(assertBlocked)
+          return
+        }
         checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-
-        cy.then(() => {
-          expect(stubs.walletBalances).to.have.been.calledWithExactly(...expected.walletBalances)
-          expect(stubs.statsRates).to.have.been.calledWithExactly(...expected.marketRates)
-          expect(stubs.statsFutureRates).to.have.been.calledWithExactly(...expected.futureRates)
-          expect(stubs.previewDeposit).to.have.been.calledWithExactly(...expected.previewDeposit)
-          expect(stubs.depositIsApproved).to.have.been.calledWithExactly(...expected.isApproved)
-          if (approved) {
-            expect(stubs.estimateGasDeposit).to.have.been.calledWithExactly(...expected.estimateGas)
-            expect(stubs.estimateGasDepositApprove).to.not.have.been.called
-          } else {
-            expect(stubs.estimateGasDepositApprove).to.have.been.calledWithExactly(...expected.estimateGasApprove)
-          }
-        })
-
-        // A market alert or very low solvency blocks submission, so the test stops after validating the disabled state and action infos.
-        if (disabledMarketController || solvencyPercent < SOLVENCY_THRESHOLDS.low) return
-
-        submitDepositForm({ solvencyPercent, isMocked: true }).then(() => {
-          expect(stubs.deposit).to.have.been.calledWithExactly(...expected.submit)
-          if (approved) {
-            expect(stubs.depositApprove).to.not.have.been.called
-          } else {
-            expect(stubs.depositApprove).to.have.been.calledWithExactly(...expected.approve)
-          }
-        })
+        cy.then(assertPreSubmit)
+        submitDepositForm({ confirmLowSolvency, isMocked: true }).then(assertSubmit)
+        checkSupplyFormReset({ type: 'deposit' })
       })
     },
   )

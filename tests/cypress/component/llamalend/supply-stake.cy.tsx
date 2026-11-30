@@ -1,14 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import { StakeForm } from '@/llamalend/features/supply/components/StakeForm'
+import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
+import { createStakeScenario } from '@cy/support/helpers/llamalend/mocks/supply-stake.mocks'
+import { checkStakeSubmit, submitStakeForm, writeStakeForm } from '@cy/support/helpers/llamalend/supply/stake.helpers'
 import {
-  checkStakeSubmit,
-  readStakeAvailableAssets,
-  submitStakeForm,
-  writeStakeForm,
-} from '@cy/support/helpers/llamalend/supply/stake.helpers'
-import { createStakeScenario } from '@cy/support/helpers/llamalend/supply/supply-test-scenarios.helpers'
-import { checkSupplyActionInfoValues } from '@cy/support/helpers/llamalend/supply/supply.helpers'
+  checkSupplyActionInfoValues,
+  checkSupplyFormReset,
+  checkSupplyInputValidation,
+  getSupplyInputBalanceValueAttr,
+  selectMaxSupplyInput,
+} from '@cy/support/helpers/llamalend/supply/supply.helpers'
 import {
   llamaNetworks,
   setupMockedLlamalendComponentTest,
@@ -18,62 +19,79 @@ import {
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
-const testCases: { approved: boolean; title: string; buttonText: string; hasGauge?: boolean; gaugeKilled?: boolean }[] =
-  [
-    { approved: true, title: 'fills and submits (already approved)', buttonText: 'Stake' },
-    { approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Stake' },
-    { approved: true, title: 'fills and cannot submit (no gauge)', buttonText: '', hasGauge: false },
-    { approved: true, title: 'warns and still submits (killed gauge)', buttonText: 'Stake', gaugeKilled: true },
-  ]
+const testCases: (Omit<Parameters<typeof createStakeScenario>[0], 'chainId'> & {
+  title: string
+  validate?: boolean
+  confirmLowSolvency?: boolean
+})[] = [
+  { title: 'validates amounts, fills and submits (already approved)', validate: true },
+  { title: 'fills, approves, and submits', approved: false },
+  { title: 'stakes the exact share balance with Max', isFull: true, approved: false },
+  { title: 'blocks staking without a gauge', hasGauge: false },
+  { title: 'warns and still submits with a killed gauge', gaugeKilled: true },
+  {
+    title: 'confirms staking at the low solvency boundary',
+    solvencyPercent: SOLVENCY_THRESHOLDS.low,
+    confirmLowSolvency: true,
+  },
+  { title: 'blocks staking below the low solvency boundary', solvencyPercent: SOLVENCY_THRESHOLDS.low - 1 },
+  { title: 'blocks staking for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' },
+]
 
 describe('StakeForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ approved, title, buttonText, hasGauge, gaugeKilled }) => {
-    it(title, () => {
-      const { input, market, llamaApi, expected, stubs } = createStakeScenario({
-        chainId,
-        approved,
-        hasGauge,
-        gaugeKilled,
-      })
+  testCases.forEach(
+    ({
+      title,
+      validate,
+      approved = true,
+      isFull = false,
+      hasGauge,
+      solvencyPercent,
+      confirmLowSolvency,
+      ...options
+    }) => {
+      it(title, () => {
+        const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } = createStakeScenario(
+          { chainId, approved, isFull, hasGauge, solvencyPercent, ...options },
+        )
+        setLlamaApi(llamaApi)
+        setGasInfo({ chainId })
+        cy.mount(
+          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
+            <StakeForm networks={llamaNetworks} />
+          </MockLoanTestWrapper>,
+        )
 
-      setLlamaApi(llamaApi)
-      setGasInfo({ chainId })
-
-      cy.mount(
-        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-          <StakeForm networks={llamaNetworks} />
-        </MockLoanTestWrapper>,
-      )
-
-      readStakeAvailableAssets(true)
-      writeStakeForm({ assets: input.amount })
-      checkStakeSubmit({ buttonText, hasGauge, gaugeKilled, isMocked: true })
-      // stop test if no gauge because no gas estimation and submit disabled
-      if (!hasGauge) return
-      checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-
-      cy.then(() => {
-        expect(stubs.walletBalances).to.have.been.calledWithExactly(...expected.walletBalances)
-        expect(stubs.statsRates).to.have.been.calledWithExactly(...expected.marketRates)
-        expect(stubs.convertToShares).to.have.been.calledWithExactly(...expected.convertToShares)
-        expect(stubs.stakeIsApproved).to.have.been.calledWithExactly(...expected.isApproved)
-        if (approved) {
-          expect(stubs.estimateGasStake).to.have.been.calledWithExactly(...expected.estimateGas)
-        } else {
-          expect(stubs.estimateGasStakeApprove).to.have.been.calledWithExactly(...expected.estimateGasApprove)
+        getSupplyInputBalanceValueAttr({ type: 'stake', isMocked: true }).should('equal', expected.max)
+        if (validate) {
+          checkSupplyInputValidation({ type: 'stake', max: expected.max })
+          cy.then(assertBlocked)
         }
-      })
-
-      submitStakeForm(true).then(() => {
-        expect(stubs.stake).to.have.been.calledWithExactly(...expected.submit)
-        if (approved) {
-          expect(stubs.stakeApprove).to.not.have.been.called
-        } else {
-          expect(stubs.stakeApprove).to.have.been.calledWithExactly(...expected.approve)
+        if (isFull) selectMaxSupplyInput({ type: 'stake', isMocked: true })
+        else writeStakeForm({ assets: input.amount })
+        if (options.controller || expected.solvencyPercent < SOLVENCY_THRESHOLDS.low) {
+          cy.get('[data-testid="alert-disable-form"]').should('be.visible')
+          cy.get('[data-testid="supply-stake-submit-button"]').should('not.exist')
+          cy.then(assertBlocked)
+          return
         }
+        checkStakeSubmit({
+          buttonText: approved ? 'Stake' : 'Approve & Stake',
+          hasGauge,
+          gaugeKilled: options.gaugeKilled,
+          isMocked: true,
+        })
+        if (hasGauge === false) {
+          cy.then(assertBlocked)
+          return
+        }
+        checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
+        cy.then(assertPreSubmit)
+        submitStakeForm({ confirmLowSolvency, isMocked: true }).then(assertSubmit)
+        checkSupplyFormReset({ type: 'stake' })
       })
-    })
-  })
+    },
+  )
 })
