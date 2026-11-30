@@ -148,7 +148,10 @@ const refetchInPlace = <TData, TKey extends QueryKey>(
   fetchEvents: () => Promise<TData>,
 ) => {
   queryClient.getQueryCache().find({ queryKey: options.queryKey, exact: true })?.reset()
-  return queryClient.query({ ...options, queryFn: fetchEvents })
+  // No retries: only the first attempt is sure to use `fetchEvents`. Clearing the query re-renders its components,
+  // which put the plain fetch function back, so a retry would silently load the history without the transaction.
+  // On failure we'd rather show the error.
+  return queryClient.query({ ...options, queryFn: fetchEvents, retry: false })
 }
 
 const invalidateLendEvents = (params: UserContractQuery, txHash?: Hex) =>

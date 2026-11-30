@@ -155,7 +155,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
         ),
     ),
   )
-  const isZapLeveraged = usePreviousValue(collateralEvents.data?.isZapLeveraged)
+  const isZapLeveraged = usePreviousValue(maybe(collateralEvents.data, events => !!events.isZapLeveraged))
   // Apply history changes without overwriting the user's leverage choice on form reset.
   useEffect(
     () => updateForm({ leverageEnabled: positionLeverageEnabled ?? undefined }, { mode: 'automatic' }),
