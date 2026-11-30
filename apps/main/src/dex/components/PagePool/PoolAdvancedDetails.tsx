@@ -115,7 +115,7 @@ export const PoolAdvancedDetails = () => {
             ),
             mapQuery(metadata, pool => getApiPoolType(pool.poolType, pool.coins.length)),
             mapQuery(apiPool, pool => getApiPoolType(pool.registryType ?? pool.poolType, pool.nCoins)),
-            mapQuery(litePool, pool => maybe(pool, pool => getApiPoolType(pool.registryId, pool.coins?.length))),
+            mapQuery(litePool, pool => getApiPoolType(pool.registryId, pool.coins?.length)),
           ),
           type =>
             notFalsy(
@@ -124,7 +124,7 @@ export const PoolAdvancedDetails = () => {
                 mapQuery(poolQuery, pool => pool.isMeta),
                 mapQuery(metadata, pool => pool.metapool),
                 mapQuery(apiPool, pool => pool.isMetapool ?? pool.metapool),
-                mapQuery(litePool, pool => pool?.isMetaPool),
+                mapQuery(litePool, pool => pool.isMetaPool),
               ).data && t`Metapool`,
               poolAddress &&
                 basePools.data?.some(basePool => isAddressEqual(basePool.pool as Address, poolAddress)) &&

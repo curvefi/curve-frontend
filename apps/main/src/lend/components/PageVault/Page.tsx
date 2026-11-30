@@ -53,7 +53,7 @@ export const Page = () => {
     marketQuery,
   )
   const hasPosition = mapQuery(
-    useUserBalances({ marketId: mapQuery(marketQuery, m => m?.id), chainId, userAddress }),
+    useUserBalances({ marketId: mapQuery(marketQuery, m => m.id), chainId, userAddress }),
     balances => +(balances.totalShares ?? 0) > 0,
   )
   const events = useUserVaultEvents({
@@ -81,7 +81,11 @@ export const Page = () => {
             content: market ? (
               <VaultTabs />
             ) : (
-              marketQuery.error && <AlertDisableForm>{marketQuery.error.message}</AlertDisableForm>
+              (!!marketQuery.error || market === null) && (
+                <AlertDisableForm>
+                  {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
+                </AlertDisableForm>
+              )
             ),
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
           }}

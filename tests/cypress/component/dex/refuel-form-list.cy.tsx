@@ -1,6 +1,7 @@
 import { RefuelFormList } from '@/dex/features/manage-pool/components/RefuelFormList'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
-import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
+import { getActionInfo, getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { constQ } from '@ui/features/queries/util'
 
 type RefuelFormListProps = Parameters<typeof RefuelFormList>[0]
@@ -24,10 +25,11 @@ describe('RefuelFormList', () => {
   it('shows empty projections until an amount is entered', () => {
     mountRefuelFormList(baseProps)
 
-    getActionValue('refuel-size-action-info', 'ui.render').should('equal', '-')
-    getActionValue('refuel-weekly-action-info', 'ui.render').should('equal', '-')
-    getActionValue('refuel-bi-weekly-action-info', 'ui.render').should('equal', '-')
-    getActionValue('refuel-monthly-action-info', 'ui.render').should('equal', '-')
+    ;['size', 'weekly', 'bi-weekly', 'monthly'].map(name =>
+      getActionInfo(`refuel-${name}-action-info`, 'ui.render')
+        .not('.MuiSkeleton-root *', TIMEOUTS['ui.render'])
+        .should('have.text', '-'),
+    )
   })
 
   it('calculates the pool share and yearly projections from token amounts', () => {

@@ -60,7 +60,7 @@ export const PoolLiquidityDensityChart = () => {
       outputSymbol={outputSymbol}
       oraclePrice={combineQueries([oraclePrice, outputTokenUsdPrice], (price, usdRate) => price * usdRate)}
       centerPrice={combineQueries(
-        [mapQuery(profile, p => p?.centerPrice), outputTokenUsdPrice],
+        [mapQuery(profile, p => p.centerPrice), outputTokenUsdPrice],
         whenPresent((price, usdRate) => price * usdRate),
       )}
       action={

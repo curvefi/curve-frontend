@@ -11,7 +11,7 @@ import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
 import { curvePoolValidationSuite } from '@evm-ui/queries/validation/pool-validation'
 import { isValidAddress } from '@evm-ui/utils'
-import { maybe, notFalsy } from '@primitives/objects.utils'
+import { notFalsy } from '@primitives/objects.utils'
 import { litePoolToRowData } from '@ui/features/pool-list/utils'
 import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
 import { fulfilledValue } from '../utils'
@@ -174,19 +174,18 @@ const { useQuery: usePoolRewardsApyQuery, invalidate: invalidatePoolRewardsApy }
 
 export { invalidatePoolRewardsApy }
 
+// todo: usePoolRewardsApyQuery does not fail but returns 0, that disables the fallback
 export const usePoolRewardsApy = (params: PoolParams<ChainId>) =>
   fallbackQ(
     q(usePoolRewardsApyQuery(params, useCurve().curveApi?.isNoRPC === false)),
     mapQuery(usePoolPricesApi(params, params.chainId == null || !isLiteChain(params.chainId)), poolPricesApiRewardsApy),
-    mapQuery(useLitePool(params), pool =>
-      maybe(pool, pool => {
-        const { gauges, ...rates } = litePoolToRowData(pool)
-        return poolPricesApiRewardsApy({
-          ...rates,
-          gauges: gauges.map(gauge => gauge.address),
-          crvApr: pool.gaugeIsKilled ? 0 : rates.crvApr,
-          crvAprBoosted: pool.gaugeIsKilled ? 0 : rates.crvAprBoosted,
-        })
-      }),
-    ),
+    mapQuery(useLitePool(params), pool => {
+      const { gauges, ...rates } = litePoolToRowData(pool)
+      return poolPricesApiRewardsApy({
+        ...rates,
+        gauges: gauges.map(gauge => gauge.address),
+        crvApr: pool.gaugeIsKilled ? 0 : rates.crvApr,
+        crvAprBoosted: pool.gaugeIsKilled ? 0 : rates.crvAprBoosted,
+      })
+    }),
   )

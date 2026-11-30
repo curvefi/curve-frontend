@@ -136,13 +136,13 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
   const supplyGaugeAddress = getGaugeAddress(market.data, apiMarket.data)
   const borrowGaugeAddress = fallbackQ(
     q(useMarketBorrowGaugeAddress({ chainId, marketId: market.data?.id })),
-    mapQuery(apiMarket, market => market?.borrowGaugeAddress ?? undefined),
+    mapQuery(apiMarket, market => market.borrowGaugeAddress ?? undefined),
   ).data
   const vaultAddress = getVaultAddress(market.data, apiMarket.data) ?? undefined
   const monetaryPolicyAddress = getMonetaryPolicy(market.data, apiMarket.data)
   const oracleAddress = fallbackQ(
     q(useMarketOracleAddress({ chainId, marketId: market.data?.id })),
-    mapQuery(apiMarket, market => market?.oracleAddress),
+    mapQuery(apiMarket, market => market.oracleAddress),
   ).data
 
   const infraAddressItems = notFalsy<AddressItem>(

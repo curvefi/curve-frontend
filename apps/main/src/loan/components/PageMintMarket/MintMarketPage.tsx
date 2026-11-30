@@ -45,7 +45,7 @@ export const MintMarketPage = () => {
   const marketQuery = useMintMarket({ chainId, rMarket: rCollateralId })
   const { data: market } = marketQuery
 
-  const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m?.id), userAddress: address }
+  const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m.id), userAddress: address }
   const loanExists = q(useLoanExists(queryParams))
 
   const network = networks[chainId]
@@ -99,7 +99,11 @@ export const MintMarketPage = () => {
                 ) : (
                   <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
                 ))
-              : marketQuery.error && <AlertDisableForm>{marketQuery.error.message}</AlertDisableForm>,
+              : (marketQuery.error || market === null) && (
+                  <AlertDisableForm>
+                    {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
+                  </AlertDisableForm>
+                ),
           }}
           header={<MarketPageHeader />}
           {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}

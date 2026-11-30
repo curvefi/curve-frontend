@@ -18,7 +18,7 @@ export const useBandsData = ({
   market: QueryProp<MarketTemplate | null>
   enabled?: boolean
 }) => {
-  const marketId = mapQuery(market, m => m?.id)
+  const marketId = mapQuery(market, m => m.id)
   const { address: userAddress } = useConnection()
   const loanExists = q(useLoanExists({ chainId, marketId, userAddress }, enabled))
   const liquidationBand = q(useMarketLiquidationBand({ chainId, marketId }, enabled))

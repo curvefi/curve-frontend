@@ -44,7 +44,7 @@ export const createPoolContextValue = ({
     mapQuery(
       litePool,
       pool =>
-        pool?.coins && {
+        pool.coins && {
           tokens: pool.coins.map(({ symbol, address }) => symbol || shortenAddress(address)),
           tokenAddresses: pool.coins.map(({ address }) => address),
           tokenAddressesAll: pool.coins.map(({ address }) => address),
@@ -63,17 +63,17 @@ export const createPoolContextValue = ({
     name: fallbackQ(
       mapQuery(pool, pool => pool.name),
       mapQuery(apiPool, pool => pool.name),
-      mapQuery(litePool, pool => pool?.name ?? pool?.symbol ?? undefined),
+      mapQuery(litePool, pool => pool.name ?? pool.symbol),
     ),
     lpTokenAddress: fallbackQ(
       mapQuery(pool, pool => pool.lpToken),
       mapQuery(apiPool, pool => pool.lpTokenAddress),
-      mapQuery(litePool, pool => pool?.lpTokenAddress ?? undefined),
+      mapQuery(litePool, pool => pool.lpTokenAddress),
     ),
     gaugeAddress: fallbackQ(
       mapQuery(pool, pool => pool.gauge.address),
       mapQuery(apiPool, pool => pool.gauges[0]),
-      mapQuery(litePool, pool => pool?.gaugeAddress ?? undefined),
+      mapQuery(litePool, pool => pool.gaugeAddress),
     ),
     // A generic query helper function that turns QueryProp<T> into { [K in keyof T]: QueryProp<T[K]> } isn't worth it (we'd still have to enumerate all props for typing to work)
     // Might actually replace these 3 different queries with just tokenQuery in a future commit?

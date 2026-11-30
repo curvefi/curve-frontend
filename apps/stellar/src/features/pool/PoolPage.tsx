@@ -86,12 +86,12 @@ export const PoolPage = () => {
             backHref={StellarPages.pools({ network })}
             title={fallbackQ(
               q(tokenName),
-              mapQuery(litePool, pool => pool?.name ?? pool?.symbol ?? undefined),
+              mapQuery(litePool, pool => pool.name ?? pool.symbol ?? undefined),
             )}
             tokens={fallbackQ(
               combineQueries([tokenAddresses, ...(tokens ?? [])], (_, ...tokens) => tokens),
               mapQuery(litePool, pool =>
-                pool?.coins?.map(({ address, symbol }) => ({
+                pool.coins?.map(({ address, symbol }) => ({
                   address,
                   symbol: symbol || shortenAddress(asStellarContract(address)),
                 })),

@@ -40,8 +40,8 @@ export const ActionInfoGasEstimate = ({
     value={mapQuery(
       gas,
       data =>
-        maybe(data?.estGasCostUsd, value => formatNumber(value, 'usd.notional')) ??
-        maybe(data?.estGasCost, amount => formatToken(amount, data?.nativeSymbol, 'amount')),
+        maybe(data.estGasCostUsd, value => formatNumber(value, 'usd.notional')) ??
+        maybe(data.estGasCost, amount => formatToken(amount, data.nativeSymbol, 'amount')),
     )}
     valueTooltip={gas.data?.tooltip}
     valueLeft={<FireIcon sx={{ width: IconSize.xs, height: IconSize.xs }} />}

@@ -122,9 +122,9 @@ export const LoanActionInfoList = ({
   const shouldShowNetBorrowApr = useShouldShowNetRate({
     tokenSymbol: collateralSymbol,
     prevNetRate: prevNetBorrowApr,
-    prevRate: prevRates && mapQuery(prevRates, d => d?.borrowApr),
+    prevRate: prevRates && mapQuery(prevRates, d => d.borrowApr),
     netRate: netBorrowApr,
-    rate: rates && mapQuery(rates, d => d?.borrowApr),
+    rate: rates && mapQuery(rates, d => d.borrowApr),
     defaultValue: useShowNetRate('borrow'),
   })
 
@@ -151,8 +151,8 @@ export const LoanActionInfoList = ({
           {(rates ?? prevRates) && (
             <ActionInfo
               label={BORROW_RATE_TITLE}
-              value={mapQuery(prevRates ?? DISABLED_Q, data => maybe(data?.borrowApr, formatCappedRatePercent))}
-              futureValue={mapQuery(rates ?? DISABLED_Q, data => maybe(data?.borrowApr, formatCappedRatePercent))}
+              value={mapQuery(prevRates ?? DISABLED_Q, data => maybe(data.borrowApr, formatCappedRatePercent))}
+              futureValue={mapQuery(rates ?? DISABLED_Q, data => maybe(data.borrowApr, formatCappedRatePercent))}
               size="small"
               testId="borrow-apr"
             />

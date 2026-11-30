@@ -19,7 +19,6 @@ import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
-import { maybe } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { combineQueries } from '@ui/features/queries/combine'
@@ -97,7 +96,7 @@ export const LegacyBorrowInformation = ({
       <Metric
         category={BORROW_METRIC_CATEGORY}
         label={t`Liquidation threshold`}
-        value={mapQuery(userPrices, p => p?.[1])}
+        value={mapQuery(userPrices, p => p[1])}
         valueOptions={{ abbreviate: false, unit: { symbol: priceUnit, position: 'suffix' } }}
         valueTooltip={{
           title: t`Liquidation Threshold (LT)`,
@@ -111,9 +110,10 @@ export const LegacyBorrowInformation = ({
           ),
           ...BORROW_METRIC_TOOLTIP,
         }}
-        notional={mapQuery(rangeToLiquidation, v =>
-          maybe(v, value => ({ value, unit: { symbol: `% distance to LT`, position: 'suffix' as const } })),
-        )}
+        notional={mapQuery(rangeToLiquidation, value => ({
+          value,
+          unit: { symbol: `% distance to LT`, position: 'suffix' as const },
+        }))}
       />
       {leverage && (
         <Metric
@@ -143,9 +143,7 @@ export const LegacyBorrowInformation = ({
           value={carryApr.current}
           valueOptions={{ unit: 'percentage', fallback: UNAVAILABLE_NOTATION }}
           valueTooltip={{ title: t`Carry APR`, body: <CarryAprTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
-          notional={mapQuery(carryApr.yieldMultiplier, multiplier =>
-            maybe(multiplier, value => `${formatNumber(value, 'multiplier')} ${t`yield`}`),
-          )}
+          notional={mapQuery(carryApr.yieldMultiplier, value => `${formatNumber(value, 'multiplier')} ${t`yield`}`)}
         />
       )}
     </MetricsGrid>

@@ -33,7 +33,7 @@ export function usePoolComposition({
   const reservesQuery = usePoolReserves({ network, pool, decimals: precision })
   const reserves = q({ data: reservesQuery.data, ...combineQueryState(reservesQuery, precision) })
   const usdRates = useTokenUsdRates({ network, tokenAddresses: tokenAddresses.data })
-  const apiComposition = mapQuery(litePool, pool => maybe(pool, litePoolToComposition))
+  const apiComposition = mapQuery(litePool, litePoolToComposition)
   const prices = tokenAddresses.data?.map(address =>
     fallbackQ(
       usdRates[address],

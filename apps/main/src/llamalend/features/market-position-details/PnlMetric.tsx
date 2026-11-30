@@ -19,7 +19,7 @@ type PnlMetricProps = Pick<PositionPnlAndEquityQueries, 'pnl'> & {
 /** PNL (ROI %) in the borrowed token, with its USD value */
 export const PnlMetric = ({ pnl, borrowSymbol, collateralSymbol, borrowUsdRate, showNotional }: PnlMetricProps) => {
   const pnlMetric = tokenMetric({
-    value: mapQuery(pnl, pnl => pnl?.debt.pnl ?? null),
+    value: mapQuery(pnl, pnl => pnl.debt.pnl ?? null),
     symbol: borrowSymbol,
     ...(showNotional && { usdRate: borrowUsdRate }),
   })

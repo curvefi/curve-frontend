@@ -51,7 +51,7 @@ export const LendMarketPage = () => {
   const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
 
   const network = networks[chainId]
-  const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m?.id), userAddress }
+  const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m.id), userAddress }
   const loanExists = q(useLoanExists(queryParams))
   const { data: collateralRewardsEnabled } = useMarketCollateralRewardsEnabled(queryParams)
   const showCollateralClaim = collateralRewardsEnabled === true
@@ -109,7 +109,11 @@ export const LendMarketPage = () => {
                 ) : (
                   <CreateLoanTabs onPricesUpdated={setPreviewPrices} showCollateralClaim={showCollateralClaim} />
                 ))
-              : marketQuery.error && <AlertDisableForm>{marketQuery.error.message}</AlertDisableForm>,
+              : (!!marketQuery.error || market === null) && (
+                  <AlertDisableForm>
+                    {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
+                  </AlertDisableForm>
+                ),
           }}
           header={<MarketPageHeader />}
           {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}

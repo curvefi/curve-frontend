@@ -77,7 +77,7 @@ export const useAdvancedDetailsData = ({
             value: calculateMintMarketTvlUsd({ collateralAmountUsd: +collateral * collateralUsdRate }),
           })),
         ),
-    mapQuery(apiMarket, market => maybe(market, ({ tvl }) => ({ value: tvl }))),
+    mapQuery(apiMarket, ({ tvl }) => ({ value: tvl })),
   )
 
   return {
@@ -99,25 +99,23 @@ export const useAdvancedDetailsData = ({
           borrowedUsdRate,
         }),
       ),
-      mapQuery(apiMarket, market =>
-        maybe(market, ({ assets, totalCollateralUsd }) => ({
-          collateralSymbol: assets.collateral.symbol,
-          totalCollateral: decimal(assets.collateral.balance ?? 0),
-          borrowedSymbol: assets.borrowed.symbol,
-          totalBorrowed: decimal(assets.borrowed.balance ?? 0),
-          combinedCollateralUsdValue: totalCollateralUsd,
-          collateralUsdRate: maybes([assets.collateral.balance, assets.collateral.balanceUsd], (balance, balanceUsd) =>
-            balance ? balanceUsd / balance : undefined,
-          ),
-          borrowedUsdRate: maybes([assets.borrowed.balance, assets.borrowed.balanceUsd], (balance, balanceUsd) =>
-            balance ? balanceUsd / balance : undefined,
-          ),
-        })),
-      ),
+      mapQuery(apiMarket, ({ assets, totalCollateralUsd }) => ({
+        collateralSymbol: assets.collateral.symbol,
+        totalCollateral: decimal(assets.collateral.balance ?? 0),
+        borrowedSymbol: assets.borrowed.symbol,
+        totalBorrowed: decimal(assets.borrowed.balance ?? 0),
+        combinedCollateralUsdValue: totalCollateralUsd,
+        collateralUsdRate: maybes([assets.collateral.balance, assets.collateral.balanceUsd], (balance, balanceUsd) =>
+          balance ? balanceUsd / balance : undefined,
+        ),
+        borrowedUsdRate: maybes([assets.borrowed.balance, assets.borrowed.balanceUsd], (balance, balanceUsd) =>
+          balance ? balanceUsd / balance : undefined,
+        ),
+      })),
     ),
     maxLeverage: fallbackQ(
-      mapQuery(maxLeverage, leverage => maybe(leverage, value => ({ value }))),
-      mapQuery(apiMaxLeverage, leverage => maybe(leverage, value => ({ value }))),
+      mapQuery(maxLeverage, value => ({ value })),
+      mapQuery(apiMaxLeverage, value => ({ value })),
     ),
     maxReturnOnEquity: fallbackQ(
       combineQueries([maxLeverage, snapshots], (leverage, snapshots) =>
@@ -138,14 +136,12 @@ export const useAdvancedDetailsData = ({
         borrowCap,
         borrowSymbol: borrowToken?.symbol,
       })),
-      mapQuery(apiMarket, market =>
-        maybe(market, ({ debtCeiling, liquidity }) => ({
-          available: decimal(liquidity),
-          totalAssets: maybe(debtCeiling, decimal),
-          borrowCap: maybe(debtCeiling, decimal),
-          borrowSymbol: borrowToken?.symbol,
-        })),
-      ),
+      mapQuery(apiMarket, ({ debtCeiling, liquidity }) => ({
+        available: decimal(liquidity),
+        totalAssets: maybe(debtCeiling, decimal),
+        borrowCap: maybe(debtCeiling, decimal),
+        borrowSymbol: borrowToken?.symbol,
+      })),
     ),
     totalBorrowers: mapQuery(marketOverview, ({ totalBorrowers }) => totalBorrowers),
     borrowedUsdRate: q(borrowedUsdRate),

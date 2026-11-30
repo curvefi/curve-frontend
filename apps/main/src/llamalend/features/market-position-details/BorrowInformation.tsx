@@ -93,7 +93,7 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
             body: <DistanceToRangeTooltipContent userPrices={q(userPrices)} params={params} priceUnit={priceUnit} />,
             ...BORROW_METRIC_TOOLTIP,
           }}
-          {...(isDetailsOpen && { notional: mapQuery(userPrices, prices => maybe(prices, formatRangePrices)) })}
+          {...(isDetailsOpen && { notional: mapQuery(userPrices, formatRangePrices) })}
         />
         {isPositionPnl && (
           <Metric
@@ -149,9 +149,7 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
             carryApr &&
             // markets without collateral yield have no multiplier and shouldn't render the notional line
             carryApr.yieldMultiplier.data !== null && {
-              notional: mapQuery(carryApr.yieldMultiplier, multiplier =>
-                maybe(multiplier, value => `${formatNumber(value, 'multiplier')} ${t`yield`}`),
-              ),
+              notional: mapQuery(carryApr.yieldMultiplier, value => `${formatNumber(value, 'multiplier')} ${t`yield`}`),
             })}
         />
       </MetricsGrid>

@@ -36,7 +36,7 @@ export const usePoolComposition = () => {
           }),
       }
     }),
-    mapQuery(litePool, pool => maybe(pool, litePoolToComposition)),
+    mapQuery(litePool, litePoolToComposition),
   )
 
   return {

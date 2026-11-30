@@ -314,7 +314,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
                 tvl={fallbackQ(
                   mapQuery(tvl, tvl => amount(tvl)),
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
-                  mapQuery(litePool, pool => amount(pool?.tvl)),
+                  mapQuery(litePool, pool => amount(pool.tvl)),
                 )}
                 volume24h={fallbackQ(
                   mapQuery(volume, volume => amount(volume)),
@@ -336,7 +336,11 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
               <FormTabs menu={legacyMenu} params={tabParams} defaultValue={defaultTab} />
             )
           ) : (
-            pool.error && <AlertDisableForm>{pool.error.message}</AlertDisableForm>
+            (pool.error || pool.data === null) && (
+              <AlertDisableForm>
+                {pool.error?.message ?? t`Transactions are unavailable for this pool.`}
+              </AlertDisableForm>
+            )
           ),
         }}
       >

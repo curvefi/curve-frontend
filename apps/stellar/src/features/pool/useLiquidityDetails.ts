@@ -42,7 +42,7 @@ export const useLiquidityDetails = (
     ),
   )
   const lpValue = combineQueries(
-    [balance, mapQuery(litePool, pool => pool?.lpTokenPrice ?? undefined)],
+    [balance, mapQuery(litePool, pool => pool.lpTokenPrice ?? undefined)],
     whenPresent(decimalMultiply),
   )
 
