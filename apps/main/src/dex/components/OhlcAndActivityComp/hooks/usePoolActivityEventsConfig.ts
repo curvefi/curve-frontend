@@ -6,7 +6,7 @@ import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useMa
 import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
 import { DEFAULT_PAGE_SIZE } from '@evm-ui/features/activity-table/utils'
 import { getPageCount } from '@evm-ui/utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, whenPresent } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
@@ -33,9 +33,12 @@ export const usePoolActivityEventsConfig = () => {
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
   // Transform liquidity data with block explorer URLs and pool tokens
-  const liquidityWithUrls = useCombinedQueries([poolLiquidityEvents, apiPool], (liquidityData, { coins: poolTokens }) =>
-    maybe(network, blockchainId =>
-      liquidityData.events.map(event => ({ ...event, chainId, blockchainId, poolTokens })),
+  const liquidityWithUrls = useCombinedQueries(
+    [poolLiquidityEvents, apiPool],
+    whenPresent((liquidityData, pool) =>
+      maybe(network, blockchainId =>
+        liquidityData.events.map(event => ({ ...event, chainId, blockchainId, poolTokens: pool.coins })),
+      ),
     ),
   )
 

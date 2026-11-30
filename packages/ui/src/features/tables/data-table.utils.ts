@@ -97,7 +97,7 @@ const EMPTY_ARRAY: never[] = []
 export const useCurveTable = <TData extends RowData>({
   query: { data, isLoading, error },
   ...tableOptions
-}: Omit<TableOptions<CurveTableFeatures, TData>, 'data' | 'features'> & { query: QueryProp<TData[]> }) => ({
+}: Omit<TableOptions<CurveTableFeatures, TData>, 'data' | 'features'> & { query: QueryProp<TData[] | null> }) => ({
   ...useAppTable({ ...tableOptions, data: data ?? EMPTY_ARRAY }),
   isLoading,
   error,

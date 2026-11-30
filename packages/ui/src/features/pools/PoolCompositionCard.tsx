@@ -21,8 +21,8 @@ export const PoolCompositionCard = ({
   totalUsd,
   children,
 }: {
-  rows: QueryProp<PoolCompositionRow[]>
-  totalUsd: QueryProp<Decimal>
+  rows: QueryProp<PoolCompositionRow[] | null>
+  totalUsd: QueryProp<Decimal | null>
   children?: ReactNode
 }) => {
   const isMobile = useIsMobile()

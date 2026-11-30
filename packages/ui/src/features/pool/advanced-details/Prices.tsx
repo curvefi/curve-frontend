@@ -11,7 +11,7 @@ import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
 export type PricesProps = {
-  tokenSymbols: string[] | undefined
+  tokenSymbols: string[] | Nullish
   tokenAddresses: Address[] | undefined
   priceOracleData?: Amount[] | undefined
   priceScaleData?: Amount[] | undefined

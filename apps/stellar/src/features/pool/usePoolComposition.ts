@@ -9,7 +9,7 @@ import type { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenUsdRates } from '@/stellar/queries/token/token-usd-rate.query'
 import type { LitePool } from '@curvefi/prices-api/pools'
 import { zip } from '@primitives/array.utils'
-import { maybe, maybes } from '@primitives/objects.utils'
+import { maybe, maybes, whenPresent } from '@primitives/objects.utils'
 import type { PoolCompositionRow } from '@ui/features/pools/pool-composition/columns/columns.definitions'
 import { litePoolToComposition } from '@ui/features/pools/pool-composition/lite-pool-composition'
 import { combineQueries, combineQueryState } from '@ui/features/queries/combine'
@@ -45,10 +45,15 @@ export function usePoolComposition({
   )
 
   const amountsUsd = maybes([reserves.data, prices], (amounts, prices) =>
-    zip(amounts, prices).map(([amount, price]) => combineQueries([toQuery(amount, reserves), price], decimalMultiply)),
+    zip(amounts, prices).map(([amount, price]) =>
+      combineQueries([toQuery(amount, reserves), price], whenPresent(decimalMultiply)),
+    ),
   )
-  const totalUsd = combineQueries([tokenAddresses, reserves, ...(prices ?? [])], (_, amounts, ...rates) =>
-    decimalSum(...zip(amounts, rates).map(([amount, rate]) => decimalMultiply(amount, rate))),
+  const totalUsd = combineQueries(
+    [tokenAddresses, reserves, ...(prices ?? [])],
+    whenPresent((_, amounts, ...rates) =>
+      decimalSum(...zip(amounts, rates).map(([amount, rate]) => decimalMultiply(amount, rate))),
+    ),
   )
 
   const rows = q({
@@ -73,7 +78,7 @@ export function usePoolComposition({
             amount: toQuery(amount, reserves),
             price: q(price),
             amountUsd,
-            marketShare: combineQueries([amountUsd, totalUsd], decimalPercent),
+            marketShare: combineQueries([amountUsd, totalUsd], whenPresent(decimalPercent)),
           }),
         ),
     ),

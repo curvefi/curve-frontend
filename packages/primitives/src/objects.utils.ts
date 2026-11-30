@@ -82,5 +82,11 @@ export const maybe = <T, R>(value: T, mapper: (value: NonNullable<T>) => R) =>
       ? R | undefined
       : R
 
+/** Returns null if any argument is null; otherwise calls the mapper. */
+export const whenPresent =
+  <T extends unknown[], R>(mapper: (...values: T) => R) =>
+  (...values: { [K in keyof T]: T[K] | null }) =>
+    values.some(value => value === null) ? null : mapper(...(values as T))
+
 export const changedKeys = <T>(updates: Partial<T>, prevValues: T, isEqual: (a: unknown, b: unknown) => boolean) =>
   objectKeys(updates).filter(key => !isEqual(prevValues[key], updates[key]))

@@ -22,7 +22,7 @@ export type OhlcChartProps = AllOrNone<ConnectionProps> & {
   chartHeight: number
   series: QueryProp<OhlcSeries>
   emptyState: Omit<ChartEmptyState<OhlcSeries>, 'isEmpty'>
-  liquidationRange?: LiquidationRanges
+  liquidationRange?: LiquidationRanges | null
   selectedChartKey: string | undefined
   timeOption: TimeOption
   refetchPricesData: () => Promise<unknown> | void

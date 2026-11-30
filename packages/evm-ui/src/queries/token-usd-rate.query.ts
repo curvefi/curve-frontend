@@ -125,7 +125,7 @@ type UseTokenOptions = ReturnType<typeof getTokenUsdRateQueryOptions>
 
 /** Hook to fetch USD rates for multiple tokens on a specific blockchain. */
 export const useTokenUsdRates = (
-  { chainId, tokenAddresses = [] }: ChainParams & { tokenAddresses?: string[] },
+  { chainId, tokenAddresses = [] }: ChainParams & { tokenAddresses?: string[] | null },
   enabled?: boolean,
 ) => {
   const uniqueAddresses = useMemo(() => Array.from(new Set(tokenAddresses)), [tokenAddresses])

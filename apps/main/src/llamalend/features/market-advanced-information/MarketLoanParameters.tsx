@@ -24,7 +24,7 @@ export const MarketLoanParameters = ({
   chainId: IChainId
   marketId: string | undefined
   apiMarket: QueryProp<LlamaMarket | null>
-  maxLeverage?: QueryProp<{ value: Decimal } | { value: number }>
+  maxLeverage?: QueryProp<{ value: Decimal } | { value: number } | null>
   maxReturnOnEquity?: QueryProp<MaxReturnOnEquity>
 }) => {
   const parameters = useMarketParameters({ chainId, marketId })

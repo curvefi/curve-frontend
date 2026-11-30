@@ -22,8 +22,8 @@ export const createPoolContextValue = ({
   chainId: number
   blockchainId: string
   userAddress: Address | undefined
-  pool: QueryProp<PoolTemplate>
-  apiPool: QueryProp<V2PoolDetails>
+  pool: QueryProp<PoolTemplate | null>
+  apiPool: QueryProp<V2PoolDetails | null>
   litePool: QueryProp<LitePool | null>
   poolAddress: Address
   api: CurveApi | null

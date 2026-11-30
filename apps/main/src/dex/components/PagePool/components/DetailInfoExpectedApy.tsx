@@ -20,7 +20,7 @@ export const DetailInfoExpectedApy = ({
 }: {
   crvApr: number | undefined
   lpTokenAmount: string
-  pool: QueryProp<PoolTemplate>
+  pool: QueryProp<PoolTemplate | null>
 }) => {
   const { data: staked } = usePoolTotalStaked({
     chainId: pool?.curve.chainId,

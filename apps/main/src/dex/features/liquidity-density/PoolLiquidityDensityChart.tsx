@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useConnection } from 'wagmi'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { useWallet } from '@evm-ui/features/connect-wallet'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, whenPresent } from '@primitives/objects.utils'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { valueLiquidityProfile } from '@ui/features/pools/liquidity-density/profile'
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
@@ -44,7 +44,10 @@ export const PoolLiquidityDensityChart = () => {
   } = pairs.find(({ pair }) => isEqual(pair, selectedPair)) ?? pairs[0] ?? {}
 
   const { profile, oraclePrice, inputTokenUsdPrice, outputTokenUsdPrice } = usePoolLiquidityDensity(pair)
-  const valuedProfile = useCombinedQueries([profile, inputTokenUsdPrice, outputTokenUsdPrice], valueLiquidityProfile)
+  const valuedProfile = useCombinedQueries(
+    [profile, inputTokenUsdPrice, outputTokenUsdPrice],
+    whenPresent(valueLiquidityProfile),
+  )
 
   return (
     <LiquidityDensityChart
@@ -58,7 +61,7 @@ export const PoolLiquidityDensityChart = () => {
       oraclePrice={combineQueries([oraclePrice, outputTokenUsdPrice], (price, usdRate) => price * usdRate)}
       centerPrice={combineQueries(
         [mapQuery(profile, p => p?.centerPrice), outputTokenUsdPrice],
-        (price, usdRate) => price * usdRate,
+        whenPresent((price, usdRate) => price * usdRate),
       )}
       action={
         <ChartSelect

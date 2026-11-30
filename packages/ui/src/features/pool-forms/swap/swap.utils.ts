@@ -12,7 +12,7 @@ export const isLowExchangeRate = (exchangeRate: string | undefined) =>
 
 /** Rate-bearing tokens don't need to trade 1:1; only check the selected pair's normalized rates. */
 export const getLowExchangeRateWarning = (
-  lowRate: QueryProp<boolean>,
+  lowRate: QueryProp<boolean | null>,
   storedRates: Query<Decimal[] | null>,
   { fromIndex, toIndex }: Pick<SwapFormValues, 'fromIndex' | 'toIndex'>,
 ) =>

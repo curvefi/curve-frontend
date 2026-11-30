@@ -9,12 +9,17 @@ import type { ChainId } from '@/dex/types/main.types'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import type { Address } from '@primitives/address.utils'
 import { zip } from '@primitives/array.utils'
+import { whenPresent } from '@primitives/objects.utils'
 import type { LiquidityDetailsData } from '@ui/features/pools/liquidity-details/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q, toQuery, type QueryProp } from '@ui/features/queries/util'
 import { decimalPercent, decimalSum } from '@ui/lib/decimal'
 
-export type UseLiquidityDetailsParams = { chainId: ChainId; poolAddress: Address; tokenAddresses: QueryProp<Address[]> }
+export type UseLiquidityDetailsParams = {
+  chainId: ChainId
+  poolAddress: Address
+  tokenAddresses: QueryProp<Address[] | null>
+}
 
 export const useLiquidityDetails = ({
   chainId,
@@ -50,12 +55,15 @@ export const useLiquidityDetails = ({
       userLpShare: mapQuery(userShare, ({ lpShare }) => lpShare),
     },
     metrics: { ...(showBoost && { boost: q(userBoost) }), lpTokenTotal, positionValue: q(userLiquidityUsd) },
-    rows: combineQueries([tokenAddresses, userBalances], (addresses, balances) =>
-      zip(addresses, balances).map(([address, amount]) => ({
-        address,
-        symbol: mapQuery(tokens, tokens => getToken(tokens, address)?.symbol),
-        amount: toQuery(amount, userBalances),
-      })),
+    rows: combineQueries(
+      [tokenAddresses, userBalances],
+      whenPresent((addresses, balances) =>
+        zip(addresses, balances).map(([address, amount]) => ({
+          address,
+          symbol: mapQuery(tokens, tokens => getToken(tokens, address)?.symbol),
+          amount: toQuery(amount, userBalances),
+        })),
+      ),
     ),
   }
 }

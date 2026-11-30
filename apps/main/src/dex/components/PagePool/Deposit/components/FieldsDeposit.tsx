@@ -125,7 +125,7 @@ export const FieldsDeposit = ({
   )
 
   const { address: userAddress } = useConnection()
-  const userPoolBalances = useTokenBalances({ chainId, userAddress, tokenAddresses })
+  const userPoolBalances = useTokenBalances({ chainId, userAddress, tokenAddresses: tokenAddresses ?? [] })
   const tokenCount = useMemo(() => countBy(tokens), [tokens])
 
   return (

@@ -15,7 +15,7 @@ import { useCurve } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { PageBlacklist } from '@ui/features/layout/PageBlacklist'
 import { PageState } from '@ui/features/layout/PageState'
-import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
+import { fallbackQ, q } from '@ui/features/queries/util'
 import { useParams } from '@ui/hooks/router'
 import { t } from '@ui/lib/i18n'
 import { CURVE_SOCIALS } from '@ui/lib/resource.constants'
@@ -60,7 +60,7 @@ export const PagePool = () => {
       continueUrl={ROUTE.pools({ blockchainId: props.network })}
       userAddress={curveApi?.signerAddress}
     >
-      <PoolContextProvider network={network} pool={mapQuery(pool, data => data ?? undefined)} poolAddress={poolAddress}>
+      <PoolContextProvider network={network} pool={q(pool)} poolAddress={poolAddress}>
         <Transfer params={props} />
       </PoolContextProvider>
     </PageState>

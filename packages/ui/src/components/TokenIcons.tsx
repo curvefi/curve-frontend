@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import type { Nullish } from '@primitives/objects.utils'
 import { IconStack } from '@ui/components/IconStack'
 import { toValue } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -46,7 +47,7 @@ const getTooltip = ({ symbol, lpCoins }: IconToken) => {
 
 export type TokenIconsProps = {
   blockchainId: string
-  tokens: IconToken[] | undefined
+  tokens: IconToken[] | Nullish
   /** Size of the complete token group, not the individual token icons. */
   size?: TokenIconsSize
   showChainIcon?: boolean
@@ -78,7 +79,7 @@ export function TokenIcons({
   overflowMode = 'counter',
 }: TokenIconsProps) {
   // Trivial base case of zero tokens.
-  if (tokens.length === 0) {
+  if (!tokens?.length) {
     return null
   }
 

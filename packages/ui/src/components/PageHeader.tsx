@@ -25,8 +25,8 @@ export const PageHeader = ({
   rightItems,
   backHref,
 }: {
-  title: QueryProp<string>
-  subtitle?: QueryProp<string>
+  title: QueryProp<string | null>
+  subtitle?: QueryProp<string | null>
   disableUpperCase?: boolean
   backHref?: string
   icon?: ReactNode

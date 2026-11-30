@@ -43,7 +43,7 @@ export const SwapForm = ({
   max: QueryProp<Decimal>
   canSwapWrapped: boolean
   poolAlert?: { severity: AlertColor; message: ReactNode }
-  lowExchangeRate: QueryProp<boolean>
+  lowExchangeRate: QueryProp<boolean | null>
   lowRateModal: Omit<ComponentProps<typeof LowExchangeRateModal>, 'disabled'>
 }) => (
   <Form onSubmit={onSubmit} footer={footer}>

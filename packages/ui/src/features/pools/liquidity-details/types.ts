@@ -18,5 +18,5 @@ export type LiquidityDetailsData = {
     unstakedBalance?: QueryProp<Decimal>
     unstakedPercent?: QueryProp<Decimal>
   }
-  rows: QueryProp<BalancedWithdrawRow[]>
+  rows: QueryProp<BalancedWithdrawRow[] | null>
 }

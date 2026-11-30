@@ -16,8 +16,8 @@ const { Spacing } = SizesAndSpaces
 
 type FooterRowProps = {
   visibleColumns: Column<CurveTableFeatures, PoolCompositionRow>[]
-  totalUsd: QueryProp<Decimal>
-  hasBalance: QueryProp<boolean>
+  totalUsd: QueryProp<Decimal | null>
+  hasBalance: QueryProp<boolean | null>
 }
 
 type FooterCellProps = FooterRowProps & { columnId: PoolCompositionColumnId }

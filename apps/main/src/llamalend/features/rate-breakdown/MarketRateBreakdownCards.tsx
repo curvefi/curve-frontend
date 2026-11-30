@@ -87,7 +87,7 @@ export const RateBreakdownTable = ({
   query,
 }: {
   rateType: MarketRateType
-  query: QueryProp<RateBreakdownData>
+  query: QueryProp<RateBreakdownData | null>
 }) => {
   const { columns, title, emptyTitle, errorTitle, totalTitle, getTotalColor, getTotalNote } =
     RATE_BREAKDOWN_CONFIG[rateType]

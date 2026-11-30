@@ -18,7 +18,7 @@ export const PoolContextProvider = ({
 }: {
   children: ReactNode
   network: { chainId: number; blockchainId: string }
-  pool: QueryProp<PoolTemplate>
+  pool: QueryProp<PoolTemplate | null>
   /** Should come from the URL, so is not an async query depending on pool data */
   poolAddress: Address
 }) => {

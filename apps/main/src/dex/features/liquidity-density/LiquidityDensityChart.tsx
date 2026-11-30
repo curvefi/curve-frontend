@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import type { Address } from '@primitives/address.utils'
+import { whenPresent } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { formatCategory } from '@ui/components/metric.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
@@ -31,7 +32,7 @@ const CHART_HEIGHT = Height.chart.sm
 export type LiquidityPriceMarker = {
   key: string
   label: string
-  value: QueryProp<number>
+  value: QueryProp<number | null>
   color: string
   dash: number[]
 }
@@ -39,12 +40,12 @@ export type LiquidityPriceMarker = {
 export type LiquidityDensityChartProps = ConnectionProps & {
   userAddress: Address | undefined
   /** Density, sampled prices, range bounds and spot are valued in USD. */
-  profile: QueryProp<LiquidityProfile>
+  profile: QueryProp<LiquidityProfile | null>
   inputSymbol: string
   outputSymbol: string
   /** Reference prices in USD per input token. */
   oraclePrice: QueryProp<number>
-  centerPrice: QueryProp<number>
+  centerPrice: QueryProp<number | null>
   action: ReactNode
 }
 
@@ -140,8 +141,9 @@ export const LiquidityDensityChart = ({
           category="dex.liquidityDensity"
           label={t`Current price deviation`}
           labelTooltip={{ title: t`Absolute percentage distance of the current price from the center of liquidity.` }}
-          value={combineQueries([profile, centerPrice], ({ spot }, center) =>
-            center > 0 ? Math.abs(spot / center - 1) * 100 : undefined,
+          value={combineQueries(
+            [profile, centerPrice],
+            whenPresent((profile, center) => (center > 0 ? Math.abs(profile.spot / center - 1) * 100 : undefined)),
           )}
           valueOptions={formatCategory('percent.value')}
           testId="liquidity-density-deviation"

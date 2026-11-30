@@ -8,7 +8,7 @@ import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import type { LitePool } from '@curvefi/prices-api/pools'
 import { zip } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, whenPresent } from '@primitives/objects.utils'
 import { scaleReserves } from '@ui/features/pool-forms/balanced-amounts.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
 import type { LiquidityDetailsData } from '@ui/features/pools/liquidity-details/types'
@@ -20,7 +20,7 @@ import { usePoolTokens } from './usePoolTokens'
 export const useLiquidityDetails = (
   { network, pool }: PoolQuery,
   litePool: QueryProp<LitePool | null>,
-  totalUsd: QueryProp<Decimal>,
+  totalUsd: QueryProp<Decimal | null>,
 ): LiquidityDetailsData => {
   const { address: account } = useWallet()
   const params = { network, pool }
@@ -35,12 +35,15 @@ export const useLiquidityDetails = (
     (balance, supply, reserves, ...decimals) =>
       +supply ? scaleReserves(reserves, decimals, balance, supply) : undefined,
   )
-  const underlyingValue = combineQueries([totalUsd, balance, supply], (totalUsd, balance, supply) =>
-    +supply ? decimalDiv(decimalMultiply(totalUsd, balance), supply) : undefined,
+  const underlyingValue = combineQueries(
+    [totalUsd, balance, supply],
+    whenPresent((totalUsd, balance, supply) =>
+      +supply ? decimalDiv(decimalMultiply(totalUsd, balance), supply) : undefined,
+    ),
   )
   const lpValue = combineQueries(
     [balance, mapQuery(litePool, pool => pool?.lpTokenPrice ?? undefined)],
-    decimalMultiply,
+    whenPresent(decimalMultiply),
   )
 
   return {

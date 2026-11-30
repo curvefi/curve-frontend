@@ -20,7 +20,7 @@ type MarketParametersProps = {
   marketType: MarketType
   apiMarket: QueryProp<LlamaMarket | null>
   tokens: MarketTokensOrEmpty
-  maxLeverage?: QueryProp<{ value: Decimal } | { value: number }>
+  maxLeverage?: QueryProp<{ value: Decimal } | { value: number } | null>
   maxReturnOnEquity?: QueryProp<MaxReturnOnEquity>
 }
 
