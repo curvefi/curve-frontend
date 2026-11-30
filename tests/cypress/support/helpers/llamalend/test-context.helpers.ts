@@ -3,6 +3,7 @@ import { networks as lendNetworks } from '@/lend/networks'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { mockLendingSnapshots } from '@cy/support/helpers/lending-mocks'
+import { mockTokenMetadata } from '@cy/support/helpers/tokens'
 import { globalLibs } from '@evm-ui/features/connect-wallet/lib/utils'
 import { type GasInfo, type GasInfoQueryOptions, setGasInfoAndUpdateLib } from '@evm-ui/queries/gas-info.query'
 import { setTokenUsdRateQueryData } from '@evm-ui/queries/token-usd-rate.query'
@@ -19,7 +20,7 @@ export const resetLlamaTestContext = () => {
   globalLibs.hydrated = {}
 }
 
-export const setupMockedLlamalendComponentTest = () => {
+export const setupMockedComponentTest = () => {
   resetLlamaTestContext()
   const unsubscribe = queryClient.getQueryCache().subscribe(event => {
     if (event.type !== 'updated' || (event.action.type !== 'failed' && event.action.type !== 'error')) return
@@ -36,9 +37,14 @@ export const setupMockedLlamalendComponentTest = () => {
   blockUnmockedApis(req => {
     throw new Error(`Unmocked API request: ${req.method} ${req.url}`)
   })
+}
+
+export const setupMockedLlamalendComponentTest = () => {
+  setupMockedComponentTest()
   cy.intercept('https://prices.curve.finance/v1/crvusd/markets/*/*/snapshots*', { fixture: 'minting-snapshots.json' })
   mockLendingSnapshots('ethereum')
   mockCollateralEvents()
+  mockTokenMetadata()
   cy.intercept({ pathname: '/api/merkl/v1/opportunities' }, { body: [] })
 }
 

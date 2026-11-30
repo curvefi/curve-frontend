@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { getActivityToken } from '@/llamalend/llama.utils'
+import { getAddress } from 'viem'
 import { useMarketVaultEvents } from '@/llamalend/queries/market/market-vault-events.query'
 import { ActivityTable } from '@evm-ui/features/activity-table/ActivityTable'
 import { LlammaTokenAmount } from '@evm-ui/features/activity-table/cells/LlammaTokenAmount'
@@ -31,6 +31,7 @@ const VAULT_ACTIVITY_COLUMNS = columnHelper.columns([
     header: t`Address`,
     cell: ({ row }) => (
       <AddressCell
+        formatAddress={getAddress}
         address={row.original.provider}
         explorerUrl={scanAddressPath(row.original.chainId, row.original.provider)}
       />
@@ -120,14 +121,7 @@ export const VaultActivityEventsTable = ({ chainId, blockchainId, borrowToken, v
     query: useMappedQuery(
       eventsQuery,
       useCallback(
-        ({ events }) =>
-          events.map(event => ({
-            ...event,
-            chainId,
-            blockchainId,
-            borrowToken: getActivityToken(blockchainId, borrowToken),
-            vaultToken: getActivityToken(blockchainId, vaultToken),
-          })),
+        ({ events }) => events.map(event => ({ ...event, chainId, blockchainId, borrowToken, vaultToken })),
         [chainId, blockchainId, borrowToken, vaultToken],
       ),
     ),
