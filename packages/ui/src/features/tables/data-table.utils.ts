@@ -32,6 +32,9 @@ import type { TypographyVariantKey } from '@ui/features/themes/typography'
 
 const { Sizing, Spacing } = SizesAndSpaces
 
+export const DEFAULT_PAGE_SIZE = 50
+export const DEFAULT_PAGE_START_INDEX = 1
+
 /** css class to hide elements on desktop unless the row is hovered */
 export const DESKTOP_ONLY_HOVER_CLASS = 'desktop-only-on-hover'
 
