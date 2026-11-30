@@ -25,7 +25,7 @@ export const useScrvUsdDepositForm = ({ chainId }: { chainId: ChainId }) => {
     onSubmit: onMutationSubmit,
     isPending,
     error,
-  } = useScrvUsdDepositMutation({ chainId, userAddress, onReset: () => inputs.reset(defaultValues) })
+  } = useScrvUsdDepositMutation({ chainId, userAddress, onReset: () => inputs.reset() })
 
   const max = { ...mapQuery(userBalances, ({ crvUSD }) => crvUSD), fieldName: 'maxDepositAmount' as const }
   const form = useFormValidation({

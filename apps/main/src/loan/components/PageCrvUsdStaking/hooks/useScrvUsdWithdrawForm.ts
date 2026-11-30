@@ -26,7 +26,7 @@ export const useScrvUsdWithdrawForm = ({ chainId }: { chainId: ChainId }) => {
     onSubmit: onMutationSubmit,
     isPending,
     error,
-  } = useScrvUsdWithdrawMutation({ chainId, userAddress, onReset: () => inputs.reset(defaultValues) })
+  } = useScrvUsdWithdrawMutation({ chainId, userAddress, onReset: () => inputs.reset() })
   const max = { ...mapQuery(userBalances, ({ scrvUSD }) => scrvUSD), fieldName: 'maxWithdrawAmount' as const }
 
   const form = useFormValidation({
