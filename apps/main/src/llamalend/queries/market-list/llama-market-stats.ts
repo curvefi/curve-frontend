@@ -1,7 +1,10 @@
 import { uniqBy } from 'lodash'
 import { useMemo } from 'react'
 import { getEquity } from '@/llamalend/equity-leverage.utils'
-import { getPositionEventsSummaryOptions } from '@/llamalend/features/user-position-history/queries/position-events-summary'
+import {
+  getPositionCapitalOptions,
+  getPositionEventsSummaryOptions,
+} from '@/llamalend/features/user-position-history/queries/position-events-summary'
 import { getPositionHealth, getPositionHealthThresholds, getRangePrices } from '@/llamalend/health.utils'
 import {
   getDisplayLegacyHealth,
@@ -177,6 +180,16 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
     ),
     combine: results => results.map(q),
   })
+  const capitalQueries = useQueries({
+    queries: eventsEntries.map(({ market: { type, controllerAddress, blockchainId } }) =>
+      getPositionCapitalOptions(
+        type,
+        { contractAddress: controllerAddress, userAddress, blockchainId },
+        isPositionPnlEnabled,
+      ),
+    ),
+    combine: results => results.map(q),
+  })
   const tokenPriceQueries = useQueries({
     queries: useMemo(() => tokenPriceEntries.map(params => getTokenUsdRateQueryOptions(params)), [tokenPriceEntries]),
     combine: results => results.map(q),
@@ -185,6 +198,7 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
   return useMemo(() => {
     const statsByMarket = new Map(statsEntries.map(({ market }, index) => [market, statsQueries[index]]))
     const eventsByMarket = new Map(eventsEntries.map(({ market }, index) => [market, eventsQueries[index]]))
+    const capitalByMarket = new Map(eventsEntries.map(({ market }, index) => [market, capitalQueries[index]]))
     const pricesByToken = new Map(
       tokenPriceEntries.map((entry, index) => [getTokenPriceKey(entry), tokenPriceQueries[index]]),
     )
@@ -201,12 +215,8 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
         collateral: getPriceQuery(market.blockchainId, market.assets.collateral.address),
       }
       const events = eventsByMarket.get(market) ?? DISABLED_Q
-      const pnl = combineQueries(
-        [stats, mapQuery(events, ({ capital }) => capital)],
-        ({ equity, oraclePrice }, capital) =>
-          maybes([equity, oraclePrice], (equity, oraclePrice) =>
-            getPositionPnlAndRoi({ equity, oraclePrice, capital }),
-          ),
+      const pnl = combineQueries([stats, capitalByMarket.get(market) ?? DISABLED_Q], ({ position }, capital) =>
+        maybe(position, position => getPositionPnlAndRoi(position, capital)),
       )
       return {
         ...market,
@@ -228,5 +238,14 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
         },
       }
     })
-  }, [markets, statsEntries, statsQueries, eventsEntries, eventsQueries, tokenPriceEntries, tokenPriceQueries])
+  }, [
+    markets,
+    statsEntries,
+    statsQueries,
+    eventsEntries,
+    eventsQueries,
+    capitalQueries,
+    tokenPriceEntries,
+    tokenPriceQueries,
+  ])
 }

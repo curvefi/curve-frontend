@@ -1,4 +1,4 @@
-import { type PositionCapital, toPositionCapital } from '@/llamalend/position-pnl.utils'
+import { toPositionCapital } from '@/llamalend/position-pnl.utils'
 import type { UserContractParams } from '@evm-ui/queries/query-types'
 import { MarketType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -11,7 +11,6 @@ import { getUserCrvUsdCollateralEventsOptions } from './user-crvusd-collateral-e
 import { getUserLendCollateralEventsOptions } from './user-lend-collateral-events'
 
 type PositionEventsSummary = {
-  capital: PositionCapital
   /** Null when the history can't tell */
   isZapLeveraged: boolean | null
   openingLeverage: Decimal | Nullish
@@ -20,7 +19,6 @@ type PositionEventsSummary = {
 const toPositionEventsSummary =
   (params: UserContractParams) =>
   <TData extends { events: ApiCollateralEvent[] }>(data: TData): PositionEventsSummary => ({
-    capital: toPositionCapital(data),
     isZapLeveraged: getIsZapLeveraged(data.events, params),
     openingLeverage: getOpeningLeverage(data.events),
   })
@@ -31,7 +29,7 @@ const selectFromEvents = <TData extends { events: ApiCollateralEvent[] }, TKey e
   select: (data: TData) => TResult,
 ): QueryOptions<TData, DefaultError, TResult, TKey> => ({ ...options, select })
 
-/** Own capital, whether the borrow went through the leverage zap and the opening leverage, selected from the collateral events query */
+/** Whether the borrow went through the leverage zap and the opening leverage, selected from the collateral events query */
 export const getPositionEventsSummaryOptions = (
   marketType: MarketType,
   params: UserContractParams,
@@ -46,6 +44,13 @@ export const getPositionEventsSummaryOptions = (
       getUserCrvUsdCollateralEventsOptions(params, enabled),
       toPositionEventsSummary(params),
     ),
+  })[marketType]
+
+/** Own capital, selected apart from the summary so a missing market price fails only the PNL */
+export const getPositionCapitalOptions = (marketType: MarketType, params: UserContractParams, enabled?: boolean) =>
+  ({
+    [MarketType.Lend]: selectFromEvents(getUserLendCollateralEventsOptions(params, enabled), toPositionCapital),
+    [MarketType.Mint]: selectFromEvents(getUserCrvUsdCollateralEventsOptions(params, enabled), toPositionCapital),
   })[marketType]
 
 export const usePositionCapital = (marketType: MarketType, params: UserContractParams, enabled?: boolean) =>
