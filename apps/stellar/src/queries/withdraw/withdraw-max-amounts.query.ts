@@ -20,13 +20,16 @@ export const { useQuery: useWithdrawMaxAmount, invalidate: invalidateWithdrawMax
   queryFn: async ({ network, pool, index, decimals, lpAmount }: WithdrawMaxQuery) => {
     if (!+lpAmount) return ZERO // contract doesn't allow zero burn
     const burn = BigInt(toWei(lpAmount, LP_TOKEN_DECIMALS))
-    return fromWei(await readContract<bigint>(network, pool, 'calc_withdraw_one_coin', [burn, index]), decimals)
+    return fromWei(
+      await readContract<bigint>({ network, contractId: pool, method: 'calc_withdraw_one_coin', args: [burn, index] }),
+      decimals,
+    )
   },
   category: 'dex.deposit',
   validationSuite: createValidationSuite(({ network, pool, index, decimals, lpAmount }: WithdrawMaxQuery) => {
     validatePool({ network, pool })
     validateTokenDecimals({ decimals })
-    validateAmount('lpAmount', lpAmount, true)
+    validateAmount({ field: 'lpAmount', amount: lpAmount, required: true })
     test('index', 'Invalid pool token index', () => {
       enforce(index).isNumber().condition(Number.isInteger).gte(0).lt(8)
     })

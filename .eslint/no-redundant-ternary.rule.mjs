@@ -67,7 +67,7 @@ export const noRedundantTernaryRule = {
     messages: { redundant: 'Prefer `{{test}} || {{alternate}}` instead of `{{test}} ? {{test}} : {{alternate}}`.' },
   },
   create: context => ({
-    ConditionalExpression(node) {
+    ConditionalExpression: node => {
       const { test, consequent, alternate } = node
       // Only report if test and consequent are identical
       if (areNodesEqual(test, consequent)) {

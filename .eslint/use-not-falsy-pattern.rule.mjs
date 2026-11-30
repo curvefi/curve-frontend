@@ -104,7 +104,7 @@ export const useNotFalsyPatternRule = {
     },
   },
 
-  create(context) {
+  create: context => {
     const sourceCode = context.sourceCode
     const services = sourceCode.parserServices
     if (!services?.program || !services.esTreeNodeToTSNodeMap) return {}
@@ -270,7 +270,7 @@ export const useNotFalsyPatternRule = {
     }
 
     return {
-      CallExpression(node) {
+      CallExpression: node => {
         if (
           node.optional ||
           node.callee.type !== 'MemberExpression' ||
@@ -299,7 +299,7 @@ export const useNotFalsyPatternRule = {
         if (predicate) context.report({ node, messageId: predicate === 'compound' ? 'compactThenFilter' : 'compact' })
       },
 
-      ConditionalExpression(node) {
+      ConditionalExpression: node => {
         const parts = conditionalParts(node)
         if (!parts) return
         const polarity = truthinessPolarity(node.test, parts.element)

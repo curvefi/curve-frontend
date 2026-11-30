@@ -16,7 +16,12 @@ export const { useQuery: usePoolRegistration } = queryFactory({
     ({ name: 'pool-registration', network, pool, factory }) as const,
   queryFn: async ({ network, pool, factory }: PoolRegistrationQuery) =>
     allowedFactories(network).has(factory)
-      ? readContract<{ pool: StellarContract } | null>(network, factory, 'pool_registration_by_address', [pool])
+      ? readContract<{ pool: StellarContract } | null>({
+          network,
+          contractId: factory,
+          method: 'pool_registration_by_address',
+          args: [pool],
+        })
       : null,
   category: 'dex.poolParams',
   validationSuite: poolRegistrationValidationSuite,

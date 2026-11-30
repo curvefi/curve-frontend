@@ -11,7 +11,11 @@ import { LiquidityDensityChart } from './LiquidityDensityChart'
 const cryptoCurve = createTwoCryptoCurve([20_000_000, 180], 110_000, 40, 0.001)!
 const cryptoProfile = liquidityProfile(cryptoCurve, [1, 0])!
 const stableCurve = createStableSwapCurve([1_400_000, 600_000], [1, 1], 200)!
-const stableProfile = valueLiquidityProfile(liquidityProfile(stableCurve, [1, 0])!, 1, 1)
+const stableProfile = valueLiquidityProfile({
+  profile: liquidityProfile(stableCurve, [1, 0])!,
+  inputTokenUsdPrice: 1,
+  outputTokenUsdPrice: 1,
+})
 const loadingQuery = { ...constQ(undefined), isLoading: true }
 const missingUsdRateQuery = { ...constQ(undefined), error: new globalThis.Error('Unable to load token USD rate') }
 const queryClient = new QueryClient()
@@ -32,7 +36,9 @@ const meta = {
     isConnected: true,
     isConnecting: false,
     connect: fn<() => Promise<void>>().mockResolvedValue(undefined),
-    profile: constQ(valueLiquidityProfile(cryptoProfile, 111_124.75, 1)),
+    profile: constQ(
+      valueLiquidityProfile({ profile: cryptoProfile, inputTokenUsdPrice: 111_124.75, outputTokenUsdPrice: 1 }),
+    ),
     inputSymbol: 'WBTC',
     outputSymbol: 'USDC',
     centerPrice: constQ(peakPrice(cryptoCurve, [1, 0])),
@@ -58,7 +64,9 @@ export const StableSwap: Story = {
 
 export const DepeggedQuote: Story = {
   args: {
-    profile: constQ(valueLiquidityProfile(cryptoProfile, 111_124.75, 0.98)),
+    profile: constQ(
+      valueLiquidityProfile({ profile: cryptoProfile, inputTokenUsdPrice: 111_124.75, outputTokenUsdPrice: 0.98 }),
+    ),
     centerPrice: constQ(peakPrice(cryptoCurve, [1, 0])! * 0.98),
     oraclePrice: constQ(109_500 * 0.98),
   },

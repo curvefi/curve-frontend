@@ -90,11 +90,11 @@ export const stableHookCallbacksRule = {
   create: context => {
     const localHookNames = new Map(Object.entries(hooksWithStableCallbacks))
     return {
-      ImportSpecifier(node) {
+      ImportSpecifier: node => {
         const hook = hooksWithStableCallbacks[node.imported.name]
         if (hook) localHookNames.set(node.local.name, hook)
       },
-      CallExpression(node) {
+      CallExpression: node => {
         const hook = getStableCallbackHook(node, localHookNames)
         const callback = hook && getCallback(node, hook)
         if (

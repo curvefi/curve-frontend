@@ -2,6 +2,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { formatChartAxisNumber } from '@ui/features/charts/chart.utils'
 import { Duration } from '@ui/features/themes/design/0_primitives'
+import { t } from '@ui/lib/i18n'
 import { generateOracleReferenceLines, generateRangeBoundaryLines, type HorizontalLine } from './horizontalLines'
 import type {
   BandsChartOption,
@@ -49,6 +50,7 @@ const getPriceMax = (
 
 const LINE_WIDTH = 0.5
 const [ENABLE_OUTLINE, DISABLE_OUTLINE] = [true, false]
+const TRANSPARENT = 'transparent' as const
 
 // ECharts renders larger z values above smaller ones. The current range lines
 // need to sit above bands for readability, but lines inside the new range are
@@ -138,7 +140,7 @@ const createCustomRectSeries = (
       shape: { x: left, y: paddedTop, width, height: paddedHeight },
       style: {
         fill: color,
-        stroke: isSoftLiquidationBand && enableSoftLiquidationOutline ? softLiquidationBandOutlineColor : 'transparent',
+        stroke: isSoftLiquidationBand && enableSoftLiquidationOutline ? softLiquidationBandOutlineColor : TRANSPARENT,
         lineWidth: isSoftLiquidationBand && enableSoftLiquidationOutline ? 1 : 0,
       },
     }
@@ -315,7 +317,7 @@ export const getChartOptions = (
       axisPointer: { type: 'shadow', axis: 'y', snap: true, shadowStyle: { opacity: 0.1 } },
       formatter: tooltipFormatter,
       appendTo: 'body',
-      backgroundColor: 'transparent',
+      backgroundColor: TRANSPARENT,
       borderWidth: 0,
       padding: 0,
       // ECharts sets white-space: nowrap on the tooltip container by default; override to allow wrapping
@@ -423,7 +425,7 @@ export const getChartOptions = (
 
       const marketSeries = {
         ...createCustomRectSeries(
-          'Market Collateral',
+          t`Market Collateral`,
           palette.marketBandColor,
           palette.liquidationBandOutlineColor,
           marketSeriesData,
@@ -434,7 +436,7 @@ export const getChartOptions = (
 
       const userCollateralSeries = {
         ...createCustomRectSeries(
-          'User Collateral',
+          t`User Collateral`,
           palette.userCollateralShareColor,
           palette.liquidationBandOutlineColor,
           userCollateralSeriesData,
@@ -445,7 +447,7 @@ export const getChartOptions = (
 
       const userBorrowedSeries = {
         ...createCustomRectSeries(
-          'User Borrowed',
+          t`User Borrowed`,
           palette.userBorrowedShareColor,
           palette.liquidationBandOutlineColor,
           userBorrowedSeriesData,
@@ -456,8 +458,8 @@ export const getChartOptions = (
 
       const outlineSeries = {
         ...createCustomRectSeries(
-          'Soft Liquidation Outline',
-          'transparent',
+          t`Soft Liquidation Outline`,
+          TRANSPARENT,
           palette.liquidationBandOutlineColor,
           outlineSeriesData,
           ENABLE_OUTLINE,

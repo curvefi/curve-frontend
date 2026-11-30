@@ -44,7 +44,11 @@ export const PoolLiquidityDensityChart = () => {
   } = pairs.find(({ pair }) => isEqual(pair, selectedPair)) ?? pairs[0] ?? {}
 
   const { profile, oraclePrice, inputTokenUsdPrice, outputTokenUsdPrice } = usePoolLiquidityDensity(pair)
-  const valuedProfile = useCombinedQueries([profile, inputTokenUsdPrice, outputTokenUsdPrice], valueLiquidityProfile)
+  const valuedProfile = useCombinedQueries(
+    [profile, inputTokenUsdPrice, outputTokenUsdPrice],
+    (profile, inputTokenUsdPrice, outputTokenUsdPrice) =>
+      valueLiquidityProfile({ profile, inputTokenUsdPrice, outputTokenUsdPrice }),
+  )
 
   return (
     <LiquidityDensityChart

@@ -7,6 +7,7 @@ import { dayjs } from '@evm-ui/utils/dayjs'
 
 const CHAIN_ID = 1
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const DAYS_IN_YEAR = 365
 
 const calcRoundedUnlockTime = (days: number, currentUnlockTime: number) =>
   Math.floor(dayjs.utc(currentUnlockTime).add(days, 'day').valueOf() / WEEK_MS) * WEEK_MS
@@ -18,7 +19,7 @@ export const createExtendLockScenario = (): {
   unlockTime: number
 } => {
   let estimatedDays = 0
-  const unlockTime = calcRoundedUnlockTime(365, dayjs.utc().valueOf())
+  const unlockTime = calcRoundedUnlockTime(DAYS_IN_YEAR, dayjs.utc().valueOf())
   const estimateIncreaseUnlockTime = cy.stub().callsFake((days: number) => {
     estimatedDays = days
     return Promise.resolve(143_000)

@@ -7,12 +7,12 @@ export const { getQueryOptions: getFactoryImplementationQueryOptions } = queryFa
   queryKey: ({ network, factory, implementationIndex, coinCount }: FactoryImplementationParams) =>
     ({ name: 'deployable-pool-implementation', network, factory, implementationIndex, coinCount }) as const,
   queryFn: async ({ network, factory, implementationIndex, coinCount }: FactoryImplementationQuery) => {
-    const implementation = await readContract<{ wasm_hash: Uint8Array; deployable: boolean } | null>(
+    const implementation = await readContract<{ wasm_hash: Uint8Array; deployable: boolean } | null>({
       network,
-      factory,
-      'implementation',
-      [coinCount, implementationIndex],
-    )
+      contractId: factory,
+      method: 'implementation',
+      args: [coinCount, implementationIndex],
+    })
     return implementation?.deployable
       ? { factory, implementationIndex, coinCount, wasmHash: Array.from(implementation.wasm_hash) }
       : null

@@ -9,7 +9,7 @@ export const {
   fetchQuery: fetchTokenSymbol,
 } = queryFactory({
   queryKey: ({ network, token }: TokenParams) => ({ name: 'symbol', network, token }) as const,
-  queryFn: ({ network, token }: TokenQuery) => readContract<string>(network, token, 'symbol'),
+  queryFn: ({ network, token }: TokenQuery) => readContract<string>({ network, contractId: token, method: 'symbol' }),
   category: 'dex.poolParams',
   validationSuite: tokenValidationSuite,
 })

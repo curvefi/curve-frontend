@@ -28,13 +28,13 @@ export const seedTestPool = async (pool: StellarContract, { coins, deployer: { a
     }),
   )
   return retryTestnetSetup(async () => {
-    const transaction = await simulateContractCall<bigint>(
-      TEST_NETWORK,
-      pool,
-      'add_liquidity',
-      [account, amounts, 0n, account],
+    const transaction = await simulateContractCall<bigint>({
+      network: TEST_NETWORK,
+      contractId: pool,
+      method: 'add_liquidity',
+      args: [account, amounts, 0n, account],
       account,
-    )
+    })
     return sendStellarTransaction(transaction)
   })
 }

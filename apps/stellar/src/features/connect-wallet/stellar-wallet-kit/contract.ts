@@ -30,13 +30,19 @@ const encodeContractArgument = (value: ContractArgument): xdr.ScVal =>
           typeof value === 'bigint' ? { type: 'i128' } : typeof value === 'number' ? { type: 'u32' } : {},
         )
 
-export async function simulateContractCall<T>(
-  network: StellarNetwork,
-  contractId: StellarContract,
-  method: string,
-  args: ContractArgument[] = [],
-  account?: StellarAddress,
-) {
+export async function simulateContractCall<T>({
+  network,
+  contractId,
+  method,
+  args = [],
+  account,
+}: {
+  network: StellarNetwork
+  contractId: StellarContract
+  method: string
+  args?: ContractArgument[]
+  account?: StellarAddress
+}) {
   const { rpcUrl, networkPassphrase, allowHttp } = STELLAR_NETWORKS[network]
   const transaction = await retry(
     () =>
@@ -63,12 +69,17 @@ export async function simulateContractCall<T>(
   return transaction
 }
 
-export const readContract = async <T>(
-  network: StellarNetwork,
-  contractId: StellarContract,
-  method: string,
-  args: ContractArgument[] = [],
-) => (await simulateContractCall<T>(network, contractId, method, args)).result
+export const readContract = async <T>({
+  network,
+  contractId,
+  method,
+  args = [],
+}: {
+  network: StellarNetwork
+  contractId: StellarContract
+  method: string
+  args?: ContractArgument[]
+}) => (await simulateContractCall<T>({ network, contractId, method, args })).result
 
 export const isContractAddress = (address: string): address is StellarContract => StrKey.isValidContract(address)
 

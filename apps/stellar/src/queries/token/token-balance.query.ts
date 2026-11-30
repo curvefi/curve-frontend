@@ -17,7 +17,7 @@ export const {
     ({ name: 'balance', network, token, account, decimals }) as const,
   queryFn: async ({ network, token, account, decimals }: BalanceQuery) =>
     fromWei(
-      await readContract<bigint>(network, token, 'balance', [account]).catch(error => {
+      await readContract<bigint>({ network, contractId: token, method: 'balance', args: [account] }).catch(error => {
         // Stellar asset contracts throw instead of returning zero when the account has no trustline.
         if ((error as Error).message.includes('trustline entry is missing for account')) return 0n
         throw error

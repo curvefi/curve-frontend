@@ -50,9 +50,11 @@ const runEndpointCase = async (endpoint: EndpointCase, annotate: TestContext['an
     const result = await fetchTracker.run(endpoint.run)
     expect(result).toBeDefined()
   } catch (error) {
+    // eslint-disable-next-line local/no-magic-arguments -- Vitest's annotation type is positional.
     await annotate(`PRICES_API_TEST_SEED=${ENDPOINT_TEST_SEED}`, 'endpoint-seed')
 
     if (fetchTracker.urls.length > 0) {
+      // eslint-disable-next-line local/no-magic-arguments -- Vitest's annotation type is positional.
       await annotate(formatTrackedFetchUrls(fetchTracker.urls), 'endpoint-url')
     }
 

@@ -44,6 +44,7 @@ const {
  * The route-by-id query is write-through only, so this hook must never enable fetching.
  * A disabled useQuery still creates/subscribes an observer for that queryKey; it just does not auto-fetch.
  */
+// eslint-disable-next-line local/no-magic-arguments -- Subscribe to the route cache without invoking its write-through-only queryFn.
 export const usePinRouteById = (routeId: string | undefined) => useRouteByIdQuery({ routeId }, false)
 
 /**

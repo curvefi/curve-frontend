@@ -133,7 +133,7 @@ export const checkSupplyActionInfoValues = ({
     if (supplyApr) {
       const expectedAssets =
         +prevSuppliedAssets * (1 + (supplyApr * REWARD_ACCRUAL_SECONDS * REFRESH_INTERVAL['1s']) / TIME_FRAMES.YEAR_MS)
-      // Allow one cent for display rounding and the APR estimate's compounding difference.
+      // eslint-disable-next-line local/no-magic-arguments -- Allow one cent for display rounding and APR estimation.
       getActionValue('supply-amount', category, 'previous').should(closeTo(expectedAssets, 0.01))
     } else {
       getActionValue('supply-amount', category, 'previous').should(

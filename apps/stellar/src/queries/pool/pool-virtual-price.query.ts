@@ -9,7 +9,7 @@ import { fromWei } from '@ui/lib/decimal'
 export const { useQuery: usePoolVirtualPrice, invalidate: invalidatePoolVirtualPrice } = queryFactory({
   queryKey: ({ network, pool }: PoolParams) => ({ name: 'get_virtual_price', network, pool }) as const,
   queryFn: async ({ network, pool }: PoolQuery) =>
-    fromWei(await readContract<bigint>(network, pool, 'get_virtual_price'), LP_TOKEN_DECIMALS),
+    fromWei(await readContract<bigint>({ network, contractId: pool, method: 'get_virtual_price' }), LP_TOKEN_DECIMALS),
   category: 'dex.pool',
   validationSuite: poolValidationSuite,
 })

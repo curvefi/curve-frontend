@@ -39,7 +39,7 @@ const validateSwapAmount = ({ inputAmount, outputAmount }: SwapInputs, field: Sw
   test(field, 'Enter an amount to swap', () => {
     enforce(amount).isDecimal().gt(0)
   })
-  validateAmount(field, amount)
+  validateAmount({ field, amount })
 }
 
 const validateBalance = ({ inputAmount, maxAmount }: Pick<SwapParams, 'inputAmount' | 'maxAmount'>) => {

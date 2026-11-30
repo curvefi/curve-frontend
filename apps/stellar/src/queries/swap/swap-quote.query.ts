@@ -71,11 +71,12 @@ export const {
       decimals,
     })
     return fromWei(
-      await readContract<bigint>(network, pool, QUOTE_METHODS[editedSide], [
-        fromIndex,
-        toIndex,
-        BigInt(toWei(amount, amountDecimals)),
-      ]),
+      await readContract<bigint>({
+        network,
+        contractId: pool,
+        method: QUOTE_METHODS[editedSide],
+        args: [fromIndex, toIndex, BigInt(toWei(amount, amountDecimals))],
+      }),
       calculatedDecimals,
     )
   },

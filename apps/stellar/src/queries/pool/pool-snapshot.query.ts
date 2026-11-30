@@ -30,7 +30,7 @@ export const { useQuery: usePoolSnapshot, invalidate: invalidatePoolSnapshot } =
   queryKey: ({ network, pool }: PoolParams) => ({ name: 'pool_snapshot', network, pool, version: 2 }) as const,
   queryFn: async ({ network, pool }: PoolQuery) => {
     const [snapshot, { scales, coin_decimals }] = await Promise.all([
-      readContract<PoolSnapshot>(network, pool, 'pool_snapshot'),
+      readContract<PoolSnapshot>({ network, contractId: pool, method: 'pool_snapshot' }),
       fetchPoolInfo({ network, pool }),
     ])
     const { initial_scaled_amplification, target_scaled_amplification, ramp_start_time, ramp_end_time } =

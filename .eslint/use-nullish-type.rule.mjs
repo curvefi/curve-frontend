@@ -73,7 +73,7 @@ export const useNullishTypeRule = {
         context.report({
           node,
           messageId: 'useNullish',
-          fix(fixer) {
+          fix: fixer => {
             // Leave commented unions and shadowed names for manual correction.
             if (source.getCommentsInside(node).length) return null
             const variable = findVariable(source.getScope(node), name)

@@ -28,7 +28,7 @@ export const noJsxStringLiteralBracesRule = {
     messages: { unnecessary: 'Use `{{name}}="{{value}}"` instead of `{{name}}={{{source}}}`.' },
   },
   create: context => ({
-    JSXAttribute(node) {
+    JSXAttribute: node => {
       if (
         node.value?.type !== 'JSXExpressionContainer' ||
         node.value.expression.type !== 'Literal' ||

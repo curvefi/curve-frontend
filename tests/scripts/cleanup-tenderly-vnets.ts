@@ -19,7 +19,7 @@ async function promptAccount() {
   const controller = new AbortController()
   input.once('close', () => controller.abort())
 
-  async function question(label: string, secret = false) {
+  async function question(label: string, { secret = false }: { secret?: boolean } = {}) {
     hidden = secret
     const prompt = `${label}: `
     if (secret) process.stdout.write(prompt)
@@ -32,7 +32,7 @@ async function promptAccount() {
   try {
     const accountSlug = await question('Tenderly account slug')
     const projectSlug = await question('Tenderly project slug')
-    const accessKey = await question('Tenderly API key', true)
+    const accessKey = await question('Tenderly API key', { secret: true })
     return { accountSlug, projectSlug, accessKey }
   } catch (error) {
     if (controller.signal.aborted) {

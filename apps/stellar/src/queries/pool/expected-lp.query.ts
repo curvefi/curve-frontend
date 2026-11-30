@@ -51,10 +51,12 @@ export const { useQuery: useExpectedLp, invalidate: invalidateExpectedLp } = que
       return decimalRound(lpAmount!, LP_TOKEN_DECIMALS)
     }
     return fromWei(
-      await readContract<bigint>(network, pool, 'calc_token_amount', [
-        toBigIntArray(toWeiArray(amounts, decimals)).map(amount => amount ?? 0n),
-        isDeposit,
-      ]),
+      await readContract<bigint>({
+        network,
+        contractId: pool,
+        method: 'calc_token_amount',
+        args: [toBigIntArray(toWeiArray(amounts, decimals)).map(amount => amount ?? 0n), isDeposit],
+      }),
       LP_TOKEN_DECIMALS,
     )
   },

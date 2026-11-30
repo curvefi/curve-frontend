@@ -143,7 +143,7 @@ export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values:
   const { amount, poolReserve, slippage } = values
   const params = getOneCoinWithdrawParams(values)
   validateSlippage({ slippage })
-  validateAmount('amount', amount, true)
+  validateAmount({ field: 'amount', amount, required: true })
   test('amount', 'Enter an amount to withdraw', () => {
     enforce(amount)
       .isDecimal({ decimal_digits: `0,${values.decimals?.[values.tokenIndex] ?? 0}` })
