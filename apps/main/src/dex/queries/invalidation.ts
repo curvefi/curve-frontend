@@ -2,19 +2,26 @@ import type { PoolParams, UserChainParams, UserPoolParams } from '@evm-ui/querie
 import { resetCampaignsExternal } from '@ui/features/campaigns/campaigns-external.query'
 import { resetCampaignsPoolsMerkl } from '@ui/features/campaigns/campaigns-pools-merkl.query'
 import { resetLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
+import {
+  getPoolListRootQueryKey,
+  resetPoolChains,
+  resetLitePoolChains,
+} from '@ui/features/pool-list/queries/pool-list.query'
+import {
+  resetUserFullPoolPositions,
+  invalidateUserFullPoolPositions,
+} from '@ui/features/pool-list/queries/user-full-pool-positions.query'
 import { queryClient } from '@ui/features/queries/query-client'
 import { invalidateDepositBonus } from './deposit/deposit-bonus.query'
 import { invalidateDepositExpectedLp } from './deposit/deposit-expected.query'
 import { resetPoolAddresses } from './pool-addresses.query'
 import { invalidatePoolCurrencyReserves } from './pool-currency-reserves.query'
 import { invalidatePoolGaugeStatus } from './pool-gauge-status.query'
-import { getPoolListRootQueryKey, resetPoolChains, resetLitePoolChains } from './pool-list.query'
 import { invalidatePoolParameters } from './pool-parameters.query'
 import { invalidatePoolRewardsApy } from './pool-rewards-apy.query'
 import { invalidatePoolTotalStaked } from './pool-total-staked.query'
 import { invalidateSwapPriceImpact } from './swap/swap-price-impact.query'
 import { invalidateSwapQuote } from './swap/swap-quote.query'
-import { resetUserFullPoolPositions, invalidateUserFullPoolPositions } from './user-full-pool-positions.query'
 import { resetUserLitePoolPositions, invalidateUserLitePoolPositions } from './user-lite-pool-positions.query'
 import { invalidateUserPoolBalancesQuery } from './user-pool-balances.query'
 import { invalidateUserPoolBoostQuery, resetUserPoolBoostQuery } from './user-pool-boost.query'

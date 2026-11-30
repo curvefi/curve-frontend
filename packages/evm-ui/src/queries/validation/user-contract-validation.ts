@@ -1,6 +1,6 @@
 import type { ContractParams, ContractQuery, UserParams, UserQuery } from '@evm-ui/queries/query-types'
-import { contractValidationGroup } from '@evm-ui/queries/validation/contract-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
+import { contractValidationGroup } from '@ui/lib/validation/contract-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
 export type UserContractParams = UserParams & ContractParams
