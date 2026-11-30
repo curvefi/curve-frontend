@@ -248,6 +248,19 @@ describe('capital', () => {
       'No market price on 1970-01-01',
     ))
 
+  it('prices the collateral in the borrowed token, not in USD', () =>
+    expectPnl(
+      getPositionPnlAndRoi(
+        { collateral: '10', convertedBorrowed: '0', debt: '10000' },
+        toPositionCapital({
+          events: [{ ...event({ collateralChange: 10, loanChange: 10_000, price: 1980 }), borrowedPriceUsd: 0.99 }],
+          currentCollateralPrice: usdPrice(2178),
+          currentBorrowedPrice: usdPrice(0.99),
+        }),
+      ),
+      { pnl: 2000, roi: 10, pnlC: 0.4545, roiC: 4.55 },
+    ))
+
   it('needs no market price without events in the open position', () =>
     expect(capitalAt([event({ loanChange: -1000, price: null, isPositionClosed: true })], null)).toBeNull())
 })
