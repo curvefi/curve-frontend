@@ -1,10 +1,9 @@
 import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { invalidateUserVaultEventsQuery } from '@/llamalend/features/user-position-history/queries/user-vault-events'
-import { getControllerAddress, getMarket, getVaultAddress, isLendMarket } from '@/llamalend/llama.utils'
+import { getControllerAddress, getMarket, getMarketType, getVaultAddress, isLendMarket } from '@/llamalend/llama.utils'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import type { UserContractQuery, UserMarketQuery } from '@evm-ui/queries/query-types'
-import { MarketType } from '@evm-ui/types/market'
 import type { Hex } from '@primitives/address.utils'
 import { queryClient } from '@ui/features/queries/query-client'
 import { invalidateUserLendingSupplies, invalidateAllUserLendingVaults } from '../market-list/lending-vaults'
@@ -27,7 +26,7 @@ export const invalidateAllUserMarketDetails = ({
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: [{ chainId, marketId }] }),
     invalidateUserCollateralEvents(
-      isLendMarket(market) ? MarketType.Lend : MarketType.Mint,
+      getMarketType(market),
       { userAddress, blockchainId, contractAddress: getControllerAddress(market) },
       txHash,
     ),
