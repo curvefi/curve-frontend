@@ -58,7 +58,7 @@ export function usePoolComposition({
         zip(addresses, symbols, amounts, amountsUsd, prices).map(
           ([address, symbol, amount, amountUsd, price]): PoolCompositionRow => ({
             source: {
-              address: asAddress(address),
+              token: { address: asAddress(address) },
               blockchainId: network,
               iconPosition: 'left',
               primary: fallbackQ(
@@ -89,7 +89,12 @@ export function usePoolComposition({
       rows,
       mapQuery(apiComposition, ({ tokens }) =>
         tokens?.map<PoolCompositionRow>(token => ({
-          source: { address: token.tokenAddress, blockchainId: network, iconPosition: 'left', primary: token.token },
+          source: {
+            token: { address: token.tokenAddress },
+            blockchainId: network,
+            iconPosition: 'left',
+            primary: token.token,
+          },
           displayAddress: shortenAddress(asStellarContract(token.tokenAddress)),
           amount: constQ(token.balance),
           price: constQ(token.usdRate),

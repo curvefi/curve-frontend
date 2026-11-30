@@ -42,7 +42,12 @@ export const usePoolComposition = () => {
   return {
     rows: mapQuery(composition, ({ tokens }) =>
       tokens?.map<PoolCompositionRow>(({ token, tokenAddress, balance, balanceUsd, percentShareInPool, usdRate }) => ({
-        source: { address: getAddress(tokenAddress), blockchainId, iconPosition: 'left' as const, primary: token },
+        source: {
+          token: { address: getAddress(tokenAddress) },
+          blockchainId,
+          iconPosition: 'left' as const,
+          primary: token,
+        },
         displayAddress: shortenAddress(tokenAddress),
         explorerUrl: scanTokenPath(chainId, tokenAddress),
         marketShare: constQ(maybe(percentShareInPool, x => +x)),
