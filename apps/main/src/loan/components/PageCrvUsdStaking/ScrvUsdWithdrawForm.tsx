@@ -52,7 +52,12 @@ export const ScrvUsdWithdrawForm = ({ network }: NetworkUrlParams) => {
         label={params.isFull ? t`Redeem` : t`Withdraw`}
         testId="scrvusd-withdraw-submit-button"
       />
-      <FormAlerts error={error} formErrors={formErrors} handledErrors={['withdrawAmount']} userAddress={userAddress} />
+      <FormAlerts
+        error={error}
+        formErrors={formErrors}
+        handledErrors={['withdrawAmount', 'maxWithdrawAmount']}
+        userAddress={userAddress}
+      />
     </Form>
   )
 }

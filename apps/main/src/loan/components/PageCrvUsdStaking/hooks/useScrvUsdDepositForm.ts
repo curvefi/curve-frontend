@@ -53,7 +53,7 @@ export const useScrvUsdDepositForm = ({ chainId }: { chainId: ChainId }) => {
     error: error ?? form.error,
     formErrors: form.formState.visibleErrors,
     max,
-    onApproveInfiniteToggle: () => form.update({ approveInfinite: !approveInfinite }),
+    onApproveInfiniteToggle: () => form.update({ approveInfinite: !approveInfinite }, { mode: 'immediate' }),
     onSubmit: form.handleSubmit(onMutationSubmit),
   }
 }

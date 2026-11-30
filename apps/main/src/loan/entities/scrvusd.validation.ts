@@ -103,9 +103,12 @@ export const scrvUsdDepositFormValidationSuite = createValidationSuite(
       test('depositAmount', 'Deposit amount must be a positive number', () => {
         enforce(depositAmount).isDecimal().gt(0)
       })
+      test('maxDepositAmount', 'Maximum deposit amount must be available', () => {
+        enforce(maxDepositAmount).isDecimal()
+      })
     })
     skipWhen(depositAmount == null || maxDepositAmount == null, () => {
-      test('depositAmount', `Amount exceeds maximum of ${maxDepositAmount}`, () => {
+      test('maxDepositAmount', `Amount exceeds maximum of ${maxDepositAmount}`, () => {
         enforce(depositAmount).lte(maxDepositAmount!)
       })
     })
@@ -146,7 +149,7 @@ export const scrvUsdWithdrawFormValidationSuite = createValidationSuite(
       })
     })
     skipWhen(withdrawAmount == null || maxWithdrawAmount == null, () => {
-      test('withdrawAmount', `Amount exceeds maximum of ${maxWithdrawAmount}`, () => {
+      test('maxWithdrawAmount', `Amount exceeds maximum of ${maxWithdrawAmount}`, () => {
         enforce(withdrawAmount).lte(maxWithdrawAmount!)
       })
     })
