@@ -1,6 +1,7 @@
 import { skipWhen, test } from 'vest'
 import { getMarket, hasGauge, hasVault, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
+import { validateIsFull } from '@/llamalend/queries/validation/borrow-fields.validation'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import type { MarketParams, UserMarketParams, UserMarketQuery } from '@evm-ui/queries/query-types'
 import { marketIdValidationSuite } from '@evm-ui/queries/validation/market-id-validation'
@@ -214,9 +215,10 @@ const validateUserVaultShares = (
 
 // Form validation suite (for real-time form validation)
 export const withdrawFormValidationSuite = createValidationSuite(
-  ({ withdrawAmount = '0', maxWithdrawAmount }: WithdrawForm) => {
+  ({ withdrawAmount = '0', maxWithdrawAmount, isFull }: WithdrawForm) => {
     validateWithdrawAmount(withdrawAmount)
     validateWithdrawMaxAmount(withdrawAmount, maxWithdrawAmount)
+    validateIsFull(isFull)
   },
 )
 
@@ -231,6 +233,7 @@ const withdrawValidationGroup = <IChainId extends number>({
 export const withdrawValidationSuite = createValidationSuite((params: WithdrawParams) => {
   userMarketValidationSuite.run(params)
   withdrawValidationGroup(params)
+  validateIsFull(params.isFull)
   validateUserVaultShares(params.userVaultShares, { sharesRequired: !!params.isFull })
 })
 

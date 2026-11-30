@@ -1,4 +1,5 @@
 import { WithdrawForm } from '@/llamalend/features/supply/components/WithdrawForm'
+import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
 import { createWithdrawScenario } from '@cy/support/helpers/llamalend/mocks/supply-withdraw.mocks'
 import {
@@ -17,6 +18,7 @@ import {
   setLlamaApi,
 } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
+import { queryClient } from '@ui/features/queries/query-client'
 
 const chainId = Chain.Ethereum
 const testCases: (Omit<Parameters<typeof createWithdrawScenario>[0], 'chainId'> & {
@@ -37,6 +39,35 @@ const testCases: (Omit<Parameters<typeof createWithdrawScenario>[0], 'chainId'> 
 
 describe('WithdrawForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
+
+  it('blocks Max and direct submission when maxRedeem fails', () => {
+    const { market, llamaApi, expected, assertBlocked } = createWithdrawScenario({ chainId, useMax: true })
+    const error = new Error('maxRedeem failed')
+    setLlamaApi(llamaApi)
+    setGasInfo({ chainId })
+    cy.mount(
+      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
+        <WithdrawForm networks={llamaNetworks} />
+      </MockLoanTestWrapper>,
+    )
+
+    getSupplyInputBalanceValueAttr({ type: 'withdraw', isMocked: true }).should('equal', expected.max)
+    selectMaxSupplyInput({ type: 'withdraw', isMocked: true })
+    cy.get('[data-testid="supply-withdraw-submit-button"]').should('not.be.disabled')
+    cy.then(() =>
+      queryClient
+        .getQueryCache()
+        .find({ queryKey: [{ name: 'maxRedeem', chainId, marketId: market.id, userAddress: TEST_ADDRESS }] })!
+        .setState({ data: undefined, status: 'error', error }),
+    )
+    cy.get('[data-testid="loan-alert-error-message"]').should('contain.text', error.message)
+    cy.get('[data-testid="supply-withdraw-submit-button"]')
+      .should('not.have.class', 'MuiButton-loading')
+      .and('be.disabled')
+      .closest('form')
+      .submit()
+    cy.then(assertBlocked)
+  })
 
   testCases.forEach(({ title, validate, useMax = false, ...options }) => {
     it(title, () => {
