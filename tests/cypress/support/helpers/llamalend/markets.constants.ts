@@ -8,7 +8,7 @@ type TestToken = { address: Address; symbol: string; decimals: number }
 
 export type LoanAmounts = { collateral: Decimal; borrow: Decimal; borrowMore: Decimal; repay: Decimal }
 
-export type SupplyAmounts = { deposit: Decimal; partialWithdraw: Decimal }
+type SupplyAmounts = { deposit: Decimal; partialWithdraw: Decimal }
 
 export type TestMarket = {
   id: string // llamalend.js id
@@ -17,10 +17,8 @@ export type TestMarket = {
   controller: Address
   collateral: TestToken
   borrowed: TestToken
-  /** Loan tests only use markets with loan amounts, they depend on the collateral price */
   loanAmounts?: LoanAmounts
-  supplyGaugeAddress?: Address
-  supplyAmounts?: SupplyAmounts
+  supply?: { gaugeAddress: Address; amounts: SupplyAmounts }
 }
 
 const token = (symbol: string, address: Address, decimals = 18): TestToken => ({ address, symbol, decimals })
@@ -69,8 +67,7 @@ const lend = (
     collateral,
     borrowed: crvUSD,
     loanAmounts,
-    supplyGaugeAddress,
-    supplyAmounts: CRVUSD_SUPPLY_AMOUNTS,
+    supply: { gaugeAddress: supplyGaugeAddress, amounts: CRVUSD_SUPPLY_AMOUNTS },
   }) satisfies TestMarket
 
 /** Every real market the tests use. Read it through the getters in markets.utils.ts. */

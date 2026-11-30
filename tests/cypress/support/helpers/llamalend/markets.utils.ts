@@ -5,15 +5,14 @@ import type { AppRoute } from '@cy/support/routes'
 import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
-import type { Address } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
 import { LOAN_KINDS } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
-import { TEST_MARKETS, type LoanAmounts, type SupplyAmounts, type TestMarket } from './markets.constants'
+import { TEST_MARKETS, type LoanAmounts, type TestMarket } from './markets.constants'
 
 export type LoanTestMarket = TestMarket & { loanAmounts: LoanAmounts }
 
-export type SupplyTestMarket = TestMarket & { supplyGaugeAddress: Address; supplyAmounts: SupplyAmounts }
+export type SupplyTestMarket = TestMarket & { supply: NonNullable<TestMarket['supply']> }
 
 export const getTestMarket = (id: string) =>
   assert(
@@ -51,13 +50,12 @@ const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket =>
 export const oneLoanTestMarket = (marketType: MarketType) =>
   oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(market => getMarketType(market) === marketType))
 
-// the supply tests fund the wallet with crvUSD
-const isSupplyTestMarket = (market: TestMarket): market is SupplyTestMarket =>
-  getMarketType(market) === MarketType.Lend &&
-  isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) &&
-  !!market.supplyGaugeAddress &&
-  !!market.supplyAmounts &&
-  isActiveMarket(market)
-
-/** Active crvUSD lend markets with a supply gauge. Gauge emissions and liquidity are checked on the fork. */
-export const getSupplyTestMarkets = () => TEST_MARKETS.filter(isSupplyTestMarket)
+/**
+ * Active lend markets with a supply gauge, lending crvUSD because the supply tests fund the wallet with it.
+ * Gauge emissions and liquidity are checked on the fork.
+ */
+export const getSupplyTestMarkets = () =>
+  TEST_MARKETS.filter(
+    (market): market is SupplyTestMarket =>
+      !!market.supply && isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) && isActiveMarket(market),
+  )

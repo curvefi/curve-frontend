@@ -23,8 +23,6 @@ import { CRVUSD_DECIMALS } from './supply-setup.helpers'
 
 export const SUPPLY_TEST_CHAIN_ID: LlamaChainId = Chain.Ethereum
 
-export type PickedSupplyMarket = SupplyTestMarket & { supplyApr: number }
-
 const CONTROLLER_V2_ABI = parseAbi([
   'function available_balance() view returns (uint256)',
   'function admin_fees() view returns (uint256)',
@@ -76,7 +74,7 @@ const getFreeLiquidity = (client: PublicClient, { kind, controller }: SupplyTest
 
 /** The test withdraws its whole deposit, which needs that much unborrowed crvUSD in the market */
 const hasWithdrawableLiquidity = async (client: PublicClient, market: SupplyTestMarket) =>
-  (await getFreeLiquidity(client, market)) >= parseUnits(market.supplyAmounts.deposit, CRVUSD_DECIMALS)
+  (await getFreeLiquidity(client, market)) >= parseUnits(market.supply.amounts.deposit, CRVUSD_DECIMALS)
 
 const getEligibleSupplyMarkets = async (client: PublicClient) => {
   const { timestamp } = await client.getBlock()
@@ -84,7 +82,7 @@ const getEligibleSupplyMarkets = async (client: PublicClient) => {
   const isEligible = await Promise.all(
     markets.map(
       async market =>
-        (await hasCrvEmissions(client, market.supplyGaugeAddress, timestamp)) &&
+        (await hasCrvEmissions(client, market.supply.gaugeAddress, timestamp)) &&
         (await hasWithdrawableLiquidity(client, market)),
     ),
   )
@@ -106,10 +104,10 @@ export const pickSupplyTestMarket = (vnet: CreateVirtualTestnetResponse) =>
     expect(markets, 'crvUSD lend markets with CRV emissions').to.have.length.greaterThan(0)
     const market = oneOf(...markets)
     const vaultAddress = await client.readContract({
-      address: market.supplyGaugeAddress,
+      address: market.supply.gaugeAddress,
       abi: GAUGE_ABI,
       functionName: 'lp_token',
     })
     const supplyApr = await client.readContract({ address: vaultAddress, abi: VAULT_ABI, functionName: 'lend_apr' })
-    return { ...market, supplyApr: Number(formatUnits(supplyApr, 18)) } satisfies PickedSupplyMarket
+    return { market, supplyApr: Number(formatUnits(supplyApr, 18)) }
   })

@@ -2,6 +2,7 @@ import { BigNumber } from 'bignumber.js'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { oneBool } from '@cy/support/generators'
 import { LlammalendTestCase, type LlammalendTestCaseProps } from '@cy/support/helpers/llamalend/LlammalendTestCase'
+import type { SupplyTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import { claimSupplyRewards, prepareClaimRewards } from '@cy/support/helpers/llamalend/supply/claim.helpers'
 import {
@@ -15,11 +16,7 @@ import {
   submitStakeForm,
   touchStakeForm,
 } from '@cy/support/helpers/llamalend/supply/stake.helpers'
-import {
-  pickSupplyTestMarket,
-  type PickedSupplyMarket,
-  SUPPLY_TEST_CHAIN_ID,
-} from '@cy/support/helpers/llamalend/supply/supply-markets.helpers'
+import { pickSupplyTestMarket, SUPPLY_TEST_CHAIN_ID } from '@cy/support/helpers/llamalend/supply/supply-markets.helpers'
 import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
 import {
   checkCurrentStakedAmount,
@@ -55,10 +52,11 @@ describe('Lend Market Supply', () => {
     fork_config: { block_number: 'latest' },
   }))
 
-  let market: PickedSupplyMarket // picked once the fork exists
-  const suppliedAfterDeposit = () => market.supplyAmounts.deposit
+  let market: SupplyTestMarket // picked once the fork exists
+  let supplyApr: number
+  const suppliedAfterDeposit = () => market.supply.amounts.deposit
   const suppliedAfterPartialWithdraw = () =>
-    new BigNumber(market.supplyAmounts.deposit).minus(market.supplyAmounts.partialWithdraw).toFixed() as Decimal
+    new BigNumber(market.supply.amounts.deposit).minus(market.supply.amounts.partialWithdraw).toFixed() as Decimal
   const SupplyTestWrapper = ({ tab }: Pick<LlammalendTestCaseProps, 'tab'>) => (
     <LlammalendTestCase
       type="supply"
@@ -74,7 +72,7 @@ describe('Lend Market Supply', () => {
 
   before(() => {
     pickSupplyTestMarket(getVirtualNetwork()).then(picked => {
-      market = picked
+      ;({ market, supplyApr } = picked)
       cy.task('log', `Supply test market: ${market.id}`)
     })
     fundUserWithCrvUsd({ vnet: getVirtualNetwork(), userAddress: address, crvUsdAmount: '1000', ethAmount: '1' })
@@ -86,8 +84,8 @@ describe('Lend Market Supply', () => {
 
   it('deposits into the vault', () => {
     cy.mount(<SupplyTestWrapper tab="deposit" />)
-    writeDepositForm({ amount: market.supplyAmounts.deposit })
-    checkDepositDetailsLoaded({ suppliedAssets: market.supplyAmounts.deposit, prevSuppliedAssets: '0', hasApi })
+    writeDepositForm({ amount: market.supply.amounts.deposit })
+    checkDepositDetailsLoaded({ suppliedAssets: market.supply.amounts.deposit, prevSuppliedAssets: '0', hasApi })
     submitDepositForm({})
     touchDepositForm()
     checkCurrentSuppliedAmount(suppliedAfterDeposit())
@@ -95,7 +93,7 @@ describe('Lend Market Supply', () => {
 
   it('partially withdraws from the vault', () => {
     cy.mount(<SupplyTestWrapper tab="withdraw" />)
-    writeWithdrawForm({ amount: market.supplyAmounts.partialWithdraw })
+    writeWithdrawForm({ amount: market.supply.amounts.partialWithdraw })
     checkWithdrawDetailsLoaded({
       suppliedAssets: suppliedAfterPartialWithdraw(),
       prevSuppliedAssets: suppliedAfterDeposit(),
@@ -122,8 +120,8 @@ describe('Lend Market Supply', () => {
 
   it('deposits into the vault again', () => {
     cy.mount(<SupplyTestWrapper tab="deposit" />)
-    writeDepositForm({ amount: market.supplyAmounts.deposit })
-    checkDepositDetailsLoaded({ suppliedAssets: market.supplyAmounts.deposit, prevSuppliedAssets: '0', hasApi })
+    writeDepositForm({ amount: market.supply.amounts.deposit })
+    checkDepositDetailsLoaded({ suppliedAssets: market.supply.amounts.deposit, prevSuppliedAssets: '0', hasApi })
     submitDepositForm({})
     touchDepositForm()
     checkCurrentSuppliedAmount(suppliedAfterDeposit())
@@ -145,7 +143,7 @@ describe('Lend Market Supply', () => {
   })
 
   it('claims rewards', () => {
-    const { supplyGaugeAddress: gaugeAddress } = market
+    const { gaugeAddress } = market.supply
     prepareClaimRewards({ vnet: getVirtualNetwork(), userAddress: address, gaugeAddress })
     cy.mount(<SupplyTestWrapper tab="claim" />)
     claimSupplyRewards({ vnet: getVirtualNetwork(), userAddress: address, gaugeAddress, hasApi })
@@ -154,7 +152,7 @@ describe('Lend Market Supply', () => {
   it('unstakes from the gauge', () => {
     cy.mount(<SupplyTestWrapper tab="unstake" />)
     selectMaxSupplyInput('unstake')
-    checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit(), supplyApr: market.supplyApr, hasApi })
+    checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit(), supplyApr, hasApi })
     submitUnstakeForm()
     touchUnstakeForm()
     checkCurrentStakedAmount({ expectedAmountSupplied: '0' })
