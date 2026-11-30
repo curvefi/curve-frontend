@@ -45,7 +45,6 @@ export const {
       case 'zapV2':
         return (await impl.repayExpectedBorrowed(...args)) as RepayExpectedBorrowedResult
       case 'deleverage': {
-        // `stablecoins` is already the amount of the best route
         const { stablecoins } = await impl.repayStablecoins(...args)
         return { totalBorrowed: stablecoins as Decimal }
       }

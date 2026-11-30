@@ -148,20 +148,24 @@ const refetchInPlace = <TData, TKey extends QueryKey>(
   fetchEvents: () => Promise<TData>,
 ) => {
   queryClient.getQueryCache().find({ queryKey: options.queryKey, exact: true })?.reset()
-  // No retries: only the first attempt is sure to use `fetchEvents`. Clearing the query re-renders its components,
-  // which put the plain fetch function back, so a retry would silently load the history without the transaction.
-  // On failure we'd rather show the error.
-  return queryClient.query({ ...options, queryFn: fetchEvents, retry: false })
+  return queryClient.query({
+    ...options,
+    queryFn: fetchEvents,
+    /**
+     * Only the first attempt is sure to use `fetchEvents`. Clearing the query re-renders its components, which put the plain fetch function back, so a retry would silently load the history without the transaction.
+     */
+    retry: false,
+  })
 }
 
-const invalidateLendEvents = (params: UserContractQuery, txHash?: Hex) =>
+const invalidateUserLendEvents = (params: UserContractQuery, txHash?: Hex) =>
   txHash
     ? refetchInPlace(getUserLendCollateralEventsOptions(params), () =>
         getLendUserCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
       )
     : invalidateUserLendCollateralEventsQuery(params)
 
-const invalidateCrvUsdEvents = (params: UserContractQuery, txHash?: Hex) =>
+const invalidateUserMintEvents = (params: UserContractQuery, txHash?: Hex) =>
   txHash
     ? refetchInPlace(getUserCrvUsdCollateralEventsOptions(params), () =>
         getCrvUsdUserCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
@@ -170,7 +174,10 @@ const invalidateCrvUsdEvents = (params: UserContractQuery, txHash?: Hex) =>
 
 /**
  * Invalidates the user's collateral events. With `txHash` they're refetched through `new_tx`: the prices API imports
- * that transaction before it responds, so the events include it, leverage zap marker included.
+ * that transaction before it responds, so the events include it.
  */
 export const invalidateUserCollateralEvents = (marketType: MarketType, params: UserContractQuery, txHash?: Hex) =>
-  ({ [MarketType.Lend]: invalidateLendEvents, [MarketType.Mint]: invalidateCrvUsdEvents })[marketType](params, txHash)
+  ({ [MarketType.Lend]: invalidateUserLendEvents, [MarketType.Mint]: invalidateUserMintEvents })[marketType](
+    params,
+    txHash,
+  )
