@@ -29,7 +29,10 @@ export const PnlTooltipContent = ({ debt, collateral }: { debt?: TokenPnl; colla
     <TooltipDescription
       text={t`ROI (return on investment): PNL as a percentage of what you invested, including what you borrowed to your wallet.`}
     />
-    <TooltipDescription text={t`PNL is not available on markets without the V2 leverage zap.`} />
+    <TooltipDescription text={t`PNL values your collateral at its market price, not the oracle price.`} />
+    <TooltipDescription
+      text={t`PNL is not available on the first crvUSD markets: sfrxETH, wstETH, WBTC, ETH, sfrxETH v2 and tBTC.`}
+    />
     {maybe(debt, debt => (
       <TooltipItems secondary>
         <TokenPnlItem {...debt} />
