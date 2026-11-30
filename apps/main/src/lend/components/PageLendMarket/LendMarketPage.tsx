@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useConnection } from 'wagmi'
 import { MarketInformationComposite } from '@/lend/components/MarketInformationComposite'
 import { CreateLoanTabs } from '@/lend/components/PageLendMarket/CreateLoanTabs'
@@ -12,7 +12,8 @@ import { useIsInLiquidation } from '@/llamalend/features/market-position-details
 import { PositionDetailsComposite } from '@/llamalend/features/market-position-details/PositionDetailsComposite'
 import { useUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { useLlamaMarket } from '@/llamalend/hooks/useLlamaMarket'
-import { getControllerAddress, getTokens, hasResetPosition } from '@/llamalend/llama.utils'
+import { useMarketTokens } from '@/llamalend/hooks/useMarketTokens'
+import { getControllerAddress, hasResetPosition } from '@/llamalend/llama.utils'
 import { useMarketCollateralRewardsEnabled } from '@/llamalend/queries/market/market-collateral-rewards-enabled.query'
 import { useLoanExists } from '@/llamalend/queries/user/user-loan-exists.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
@@ -29,18 +30,18 @@ import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPag
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
 import type { Range } from '@ui/features/queries/util'
-import { mapQuery } from '@ui/features/queries/util'
+import { mapQuery, q } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { useParams } from '@ui/hooks/router'
 import { t } from '@ui/lib/i18n'
 import { useLendMarket } from '../../hooks/useLendMarket'
-import { CampaignRewardsBanner } from '../CampaignRewardsBanner'
+import { MarketCampaignRewardsBanner } from '../MarketCampaignRewardsBanner'
 
 const MARKET_SECTIONS = getMarketSections({ rateType: MarketRateType.Borrow })
 
 export const LendMarketPage = () => {
   const params = useParams<MarketUrlParams>()
-  const { rMarket, chainId } = parseMarketParams(params)
+  const { marketId: rMarket, chainId } = parseMarketParams(params)
   const marketQuery = useLendMarket({ chainId, rMarket })
   const { data: market } = marketQuery
   const { address: userAddress } = useConnection()
@@ -50,7 +51,7 @@ export const LendMarketPage = () => {
 
   const network = networks[chainId]
   const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m?.id), userAddress }
-  const { data: loanExists, isLoading: isLoanExistsLoading } = useLoanExists(queryParams)
+  const loanExists = q(useLoanExists(queryParams))
   const { data: collateralRewardsEnabled } = useMarketCollateralRewardsEnabled(queryParams)
   const showCollateralClaim = collateralRewardsEnabled === true
 
@@ -64,7 +65,7 @@ export const LendMarketPage = () => {
     },
     marketQuery,
   )
-  const tokens = useMemo(() => getTokens(market, apiMarket.data) ?? {}, [apiMarket.data, market])
+  const tokens = useMarketTokens({ blockchainId: network.blockchainId, market, apiMarket: apiMarket.data }) ?? {}
   const controllerAddress = getControllerAddress(market, apiMarket.data)
   const collateralEvents = useUserCollateralEvents({
     chainId,
@@ -74,7 +75,7 @@ export const LendMarketPage = () => {
     tokens,
   })
   const showReset = useMarketResetPosition() && hasResetPosition(market)
-  const { data: isLiquidation, isLoading: isLiquidationLoading } = useIsInLiquidation(queryParams, !!loanExists)
+  const { data: isLiquidation, isLoading: isLiquidationLoading } = useIsInLiquidation(queryParams, !!loanExists.data)
 
   return (
     <PageState
@@ -94,9 +95,9 @@ export const LendMarketPage = () => {
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
             content:
               !query.isLoading &&
-              !isLoanExistsLoading &&
-              !(loanExists && isLiquidationLoading) &&
-              (loanExists ? (
+              !loanExists.isLoading &&
+              !(loanExists.data && isLiquidationLoading) &&
+              (loanExists.data ? (
                 <ManageLoanTabs
                   onPricesUpdated={setPreviewPrices}
                   collateralEvents={collateralEvents}
@@ -114,7 +115,7 @@ export const LendMarketPage = () => {
           <MarketBanners
             chainId={chainId}
             market={market}
-            rewardsBanner={<CampaignRewardsBanner chainId={chainId} market={market} />}
+            rewardsBanner={<MarketCampaignRewardsBanner chainId={chainId} market={market} />}
           />
           <MarketSection id="position-details">
             <PositionDetailsComposite

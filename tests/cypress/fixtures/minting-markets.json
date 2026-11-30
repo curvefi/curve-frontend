@@ -18,6 +18,7 @@
           "debt_ceiling": 174073.4413314184,
           "borrowable": -18549.635862366835,
           "leverage": 0,
+          "max_equity_leverage": 0,
           "pending_fees": 18549.635862366835,
           "collected_fees": 172190.9307192066,
           "collateral_amount": 158.69274312862743,
@@ -26,12 +27,14 @@
           "collateral_token": {
             "symbol": "sfrxETH",
             "address": "0xac3E018457B222d93114458476f3E3416Abbe38F",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "stablecoin_token": {
             "symbol": "crvUSD",
             "address": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "created_at": "2025-01-01T00:00:00.000Z",
           "max_ltv": 0.8,
@@ -67,6 +70,7 @@
           "debt_ceiling": 150000000,
           "borrowable": 145604044.43997076,
           "leverage": 0,
+          "max_equity_leverage": 0,
           "pending_fees": 1732.0738145295481,
           "collected_fees": 6977379.984621132,
           "collateral_amount": 3204.3026948619963,
@@ -75,12 +79,14 @@
           "collateral_token": {
             "symbol": "wstETH",
             "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "stablecoin_token": {
             "symbol": "crvUSD",
             "address": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "created_at": "2025-01-01T00:00:00.000Z",
           "max_ltv": 0.8,
@@ -116,6 +122,7 @@
           "debt_ceiling": 200000000.00000003,
           "borrowable": 170759868.45789874,
           "leverage": 0,
+          "max_equity_leverage": 0,
           "pending_fees": 9930.393149356307,
           "collected_fees": 5968035.596323085,
           "collateral_amount": 632.92716333,
@@ -124,12 +131,14 @@
           "collateral_token": {
             "symbol": "WBTC",
             "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-            "decimals": 8
+            "decimals": 8,
+            "lp_coins": null
           },
           "stablecoin_token": {
             "symbol": "crvUSD",
             "address": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "created_at": "2025-01-01T00:00:00.000Z",
           "max_ltv": 0.8,
@@ -165,6 +174,7 @@
           "debt_ceiling": 200000000.00000003,
           "borrowable": 179130864.96063116,
           "leverage": 0,
+          "max_equity_leverage": 0,
           "pending_fees": 6989.453890899149,
           "collected_fees": 4879978.852828198,
           "collateral_amount": 11897.831740339434,
@@ -173,12 +183,14 @@
           "collateral_token": {
             "symbol": "WETH",
             "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "stablecoin_token": {
             "symbol": "crvUSD",
             "address": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "created_at": "2025-01-01T00:00:00.000Z",
           "max_ltv": 0.8,
@@ -214,6 +226,7 @@
           "debt_ceiling": 50000000,
           "borrowable": 41636416.5860332,
           "leverage": 0,
+          "max_equity_leverage": 0,
           "pending_fees": 3430.678776803918,
           "collected_fees": 1708029.610412792,
           "collateral_amount": 4419.64947425191,
@@ -222,12 +235,14 @@
           "collateral_token": {
             "symbol": "sfrxETH",
             "address": "0xac3E018457B222d93114458476f3E3416Abbe38F",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "stablecoin_token": {
             "symbol": "crvUSD",
             "address": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "created_at": "2025-01-01T00:00:00.000Z",
           "max_ltv": 0.8,
@@ -263,6 +278,7 @@
           "debt_ceiling": 50000000,
           "borrowable": 41962149.6344166,
           "leverage": 0,
+          "max_equity_leverage": 0,
           "pending_fees": 2808.8622262746676,
           "collected_fees": 702963.8381835253,
           "collateral_amount": 198.42359489039472,
@@ -271,12 +287,14 @@
           "collateral_token": {
             "symbol": "tBTC",
             "address": "0x18084fbA666a33d37592fA2633fD49a74DD93a88",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "stablecoin_token": {
             "symbol": "crvUSD",
             "address": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
-            "decimals": 18
+            "decimals": 18,
+            "lp_coins": null
           },
           "created_at": "2025-01-01T00:00:00.000Z",
           "max_ltv": 0.8,
