@@ -11,6 +11,6 @@ export const tokenValidationGroup = ({ chainId, tokenAddress }: TokenParams) =>
         .message('Token address is required')
         .isNotEmpty()
         .message('Invalid token address')
-        .isAddress()
+        .isEvmAddress()
     })
   })

@@ -42,7 +42,7 @@ const validateAddressList = ({
   skipWhen(!addresses, () => {
     test(fieldName, `${fieldName} must contain valid EVM addresses`, () => {
       enforce(addresses).isArray().isNotEmpty()
-      addresses?.forEach(address => enforce(address).isAddress())
+      addresses?.forEach(address => enforce(address).isEvmAddress())
     })
   })
 
@@ -62,10 +62,10 @@ export const routerApiValidation = createValidationSuite(
   }: RoutesQuery) => {
     chainValidationGroup({ chainId })
     test('tokenIn', 'Invalid tokenIn address', () => {
-      enforce(tokenIn).isAddress()
+      enforce(tokenIn).isEvmAddress()
     })
     test('tokenOut', 'Invalid tokenOut address', () => {
-      enforce(tokenOut).isAddress()
+      enforce(tokenOut).isEvmAddress()
     })
     test('amount', 'Provide either amountIn or amountOut (not both)' + ` Got ${amountIn} and ${amountOut}`, () => {
       enforce(!!Number(amountIn) !== !!Number(amountOut)).isTruthy()
