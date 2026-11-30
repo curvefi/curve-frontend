@@ -14,26 +14,27 @@ import { type FieldsOf } from '@ui/lib/validation/types'
 
 export type DepositMutation = { depositAmount: Decimal }
 
-type CalculatedDepositValues = { maxDepositAmount: Decimal | undefined }
-export type DepositForm = AllowUndefined<DepositMutation, 'depositAmount'> & CalculatedDepositValues
+export type DepositFormValues = AllowUndefined<DepositMutation, 'depositAmount'>
+export type DepositCalculatedValues = { maxDepositAmount?: Decimal }
+export type DepositForm = DepositFormValues & DepositCalculatedValues
 
 export type DepositQuery<ChainId = number> = UserMarketQuery<ChainId> & DepositMutation
 export type DepositParams<ChainId = number> = FieldsOf<DepositQuery<ChainId>>
 
 export type WithdrawMutation = { withdrawAmount: Decimal; isFull: boolean; userVaultShares: Decimal }
 
-type CalculatedWithdrawValues = { maxWithdrawAmount: Decimal | undefined }
-export type WithdrawForm = AllowUndefined<WithdrawMutation, 'withdrawAmount' | 'userVaultShares'> &
-  CalculatedWithdrawValues
+export type WithdrawFormValues = { withdrawAmount: Decimal | undefined }
+export type WithdrawCalculatedValues = { maxWithdrawAmount?: Decimal; userVaultShares?: Decimal; isFull?: boolean }
+export type WithdrawForm = WithdrawFormValues & WithdrawCalculatedValues
 
 export type WithdrawQuery<ChainId = number> = UserMarketQuery<ChainId> & WithdrawMutation
 export type WithdrawParams<ChainId = number> = FieldsOf<WithdrawQuery<ChainId>>
 
 export type StakeMutation = { stakeShares: Decimal; isFull: boolean }
 
-type CalculatedStakeValues = { maxStakeAssets: Decimal | undefined }
-export type StakeForm = AllowUndefined<StakeMutation, 'stakeShares'> &
-  CalculatedStakeValues & { stakeAssets: Decimal | undefined }
+export type StakeFormValues = { stakeAssets: Decimal | undefined; isFull: boolean }
+export type StakeCalculatedValues = { maxStakeAssets?: Decimal; stakeShares?: Decimal }
+export type StakeForm = StakeFormValues & StakeCalculatedValues
 
 export type StakeQuery<ChainId = number> = UserMarketQuery<ChainId> & StakeMutation
 export type StakeParams<ChainId = number> = FieldsOf<StakeQuery<ChainId>>
@@ -42,9 +43,9 @@ export type StakeFormParams<ChainId = number> = FieldsOf<StakeFormQuery<ChainId>
 
 export type UnstakeMutation = { unstakeShares: Decimal; isFull: boolean }
 
-type CalculatedUnstakeValues = { maxUnstakeAssets: Decimal | undefined }
-export type UnstakeForm = AllowUndefined<UnstakeMutation, 'unstakeShares'> &
-  CalculatedUnstakeValues & { unstakeAssets: Decimal | undefined }
+export type UnstakeFormValues = { unstakeAssets: Decimal | undefined; isFull: boolean }
+export type UnstakeCalculatedValues = { maxUnstakeAssets?: Decimal; unstakeShares?: Decimal }
+export type UnstakeForm = UnstakeFormValues & UnstakeCalculatedValues
 
 export type UnstakeQuery<ChainId = number> = UserMarketQuery<ChainId> & UnstakeMutation
 export type UnstakeParams<ChainId = number> = FieldsOf<UnstakeQuery<ChainId>>

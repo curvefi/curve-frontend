@@ -23,7 +23,6 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
     params,
     isPending,
     onSubmit,
-    isDisabled,
     userAddress,
     borrowToken,
     withdrawError,
@@ -63,8 +62,8 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId}
-        disabled={isDisabled}
+        loading={!marketId || form.isLoading}
+        disabled={form.isDisabled}
         label={isFull.data ? t`Withdraw All` : t`Withdraw`}
         testId={`${TEST_ID_PREFIX}-submit-button`}
       />

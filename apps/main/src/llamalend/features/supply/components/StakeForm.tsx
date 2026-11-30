@@ -29,7 +29,6 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
     isPending,
     isLoading,
     onSubmit,
-    isDisabled,
     userAddress,
     borrowToken,
     error,
@@ -63,7 +62,7 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
         testId={`${TEST_ID_PREFIX}-input`}
         network={network}
         positionBalance={{ position: max, tooltip: t`Vault share value` }}
-        onValueChange={value => updateForm({ isFull: value === max.data })}
+        onValueChange={value => updateForm({ isFull: value === max.data }, { mode: 'immediate' })}
       />
 
       {gauge?.status === 'inactive' && <AlertGaugeKilled />}
@@ -71,7 +70,7 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
       <EvmFormButton
         pending={isPending}
         loading={isLoading}
-        disabled={isDisabled}
+        disabled={form.isDisabled}
         label={[isApproved.data === false && t`Approve`, t`Stake`]}
         testId={`${TEST_ID_PREFIX}-submit-button`}
       >

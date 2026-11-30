@@ -25,7 +25,6 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
     params,
     isPending,
     onSubmit,
-    isDisabled,
     borrowToken,
     unstakeError,
     formErrors,
@@ -55,14 +54,14 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
         testId={`${TEST_ID_PREFIX}-input`}
         network={network}
         positionBalance={{ position: max, tooltip: t`Staked amount` }}
-        onValueChange={value => updateForm({ isFull: value === max.data })}
+        onValueChange={value => updateForm({ isFull: value === max.data }, { mode: 'immediate' })}
       />
       {Number(max.data) > 0 && <AlertUnstakeOnly />}
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId}
-        disabled={isDisabled}
+        loading={!marketId || form.isLoading}
+        disabled={form.isDisabled}
         label={t`Unstake`}
         testId={`${TEST_ID_PREFIX}-submit-button`}
       />

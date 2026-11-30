@@ -24,7 +24,6 @@ export const DepositForm = <ChainId extends IChainId>({ networks }: DepositFormP
     isPending,
     isLoading,
     onSubmit,
-    isDisabled,
     userAddress,
     borrowToken,
     error,
@@ -61,7 +60,7 @@ export const DepositForm = <ChainId extends IChainId>({ networks }: DepositFormP
       <EvmFormButton
         pending={isPending}
         loading={isLoading}
-        disabled={isDisabled}
+        disabled={form.isDisabled}
         label={[isApproved.data === false && t`Approve`, t`Deposit`]}
         testId={`${TEST_ID_PREFIX}-submit-button`}
         connectWalletTestId="form-market-page"
