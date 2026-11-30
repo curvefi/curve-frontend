@@ -1,51 +1,53 @@
 import { useConnection } from 'wagmi'
 import { useScrvUsdUserBalances } from '@/loan/entities/scrvusd-userBalances.query'
 import { useScrvUsdWithdrawMutation } from '@/loan/entities/scrvusd-withdraw.mutation'
-import { type ScrvUsdWithdrawForm, scrvUsdWithdrawFormValidationSuite } from '@/loan/entities/scrvusd.validation'
+import {
+  type ScrvUsdUserParams,
+  type ScrvUsdWithdrawFormValues,
+  scrvUsdWithdrawFormValidationSuite,
+} from '@/loan/entities/scrvusd.validation'
 import type { ChainId } from '@/loan/types/loan.types'
 import { maybes } from '@primitives/objects.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { decimalEqual } from '@ui/lib/decimal'
 
-const userDefaultValues = { withdrawAmount: undefined }
-
-const emptyWithdrawForm = (): ScrvUsdWithdrawForm => ({
-  ...userDefaultValues,
-  isFull: undefined,
-  maxWithdrawAmount: undefined,
-})
+const defaultValues = { withdrawAmount: undefined }
 
 export const useScrvUsdWithdrawForm = ({ chainId }: { chainId: ChainId }) => {
   const { address: userAddress } = useConnection()
-  const form = useForm<ScrvUsdWithdrawForm>({
-    defaultValues: emptyWithdrawForm(),
-    validation: scrvUsdWithdrawFormValidationSuite,
+  const inputs = useFormValues<ScrvUsdWithdrawFormValues, ScrvUsdUserParams>({
+    defaultValues,
+    context: { chainId, userAddress },
   })
-  const { maxWithdrawAmount, withdrawAmount, isFull } = form.values
-  const [params, isDebouncing] = useFormDebounce(
-    { chainId, userAddress, maxWithdrawAmount, withdrawAmount, isFull },
-    userDefaultValues,
-  )
-  const userBalances = useScrvUsdUserBalances({ chainId, userAddress })
+  const userBalances = useScrvUsdUserBalances(inputs.params)
   const {
     onSubmit: onMutationSubmit,
     isPending,
     error,
-  } = useScrvUsdWithdrawMutation({ chainId, userAddress, onReset: () => form.reset(userDefaultValues) })
+  } = useScrvUsdWithdrawMutation({ chainId, userAddress, onReset: () => inputs.reset(defaultValues) })
   const max = { ...mapQuery(userBalances, ({ scrvUSD }) => scrvUSD), fieldName: 'maxWithdrawAmount' as const }
 
-  useFormSync(form, { maxWithdrawAmount: max.data })
-  useFormSync(form, { isFull: maybes([withdrawAmount, max.data], (val, max) => decimalEqual(val, max)) })
+  const form = useFormValidation({
+    inputs,
+    validation: scrvUsdWithdrawFormValidationSuite,
+    computed: {
+      maxWithdrawAmount: max,
+      isFull: mapQuery(max, max => maybes([inputs.values.withdrawAmount, max], decimalEqual)),
+    },
+    isSubmitting: isPending,
+    disabled: !userAddress,
+  })
 
   return {
     form,
-    params,
+    params: form.params,
     isPending,
-    isDisabled: !userAddress || !form.formState.isValid || isPending || isDebouncing,
+    isLoading: form.isLoading,
+    isDisabled: form.isDisabled,
     userAddress,
-    error,
+    error: error ?? form.error,
     formErrors: form.formState.visibleErrors,
     max,
     positionBalance: mapQuery(userBalances, ({ scrvUSD }) => scrvUSD),

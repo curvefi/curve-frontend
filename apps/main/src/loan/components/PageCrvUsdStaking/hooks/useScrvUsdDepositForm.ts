@@ -1,39 +1,45 @@
-import { useCallback } from 'react'
 import { useConnection } from 'wagmi'
 import { useScrvUsdDepositIsApproved } from '@/loan/entities/scrvusd-deposit-is-approved.query'
 import { useScrvUsdDepositMutation } from '@/loan/entities/scrvusd-deposit.mutation'
 import { useScrvUsdUserBalances } from '@/loan/entities/scrvusd-userBalances.query'
-import { type ScrvUsdDepositForm, scrvUsdDepositFormValidationSuite } from '@/loan/entities/scrvusd.validation'
+import {
+  type ScrvUsdDepositFormValues,
+  type ScrvUsdUserParams,
+  scrvUsdDepositFormValidationSuite,
+} from '@/loan/entities/scrvusd.validation'
 import { type ChainId } from '@/loan/types/loan.types'
-import { useForm, useFormSync } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 
-const userDefaultValues = { depositAmount: undefined, approveInfinite: false }
-
-const emptyDepositForm = (): ScrvUsdDepositForm => ({ ...userDefaultValues, maxDepositAmount: undefined })
+const defaultValues = { depositAmount: undefined, approveInfinite: false }
 
 export const useScrvUsdDepositForm = ({ chainId }: { chainId: ChainId }) => {
   const { address: userAddress } = useConnection()
-  const form = useForm<ScrvUsdDepositForm>({
-    defaultValues: emptyDepositForm(),
-    validation: scrvUsdDepositFormValidationSuite,
+  const inputs = useFormValues<ScrvUsdDepositFormValues, ScrvUsdUserParams>({
+    defaultValues,
+    context: { chainId, userAddress },
   })
-  const { depositAmount, maxDepositAmount, approveInfinite } = form.values
-  const [params, isDebouncing] = useFormDebounce(
-    { chainId, userAddress, depositAmount, maxDepositAmount, approveInfinite },
-    userDefaultValues,
-  )
-  const userBalances = useScrvUsdUserBalances({ chainId, userAddress })
-  const isApproved = useScrvUsdDepositIsApproved(params, form.formState.isValid)
+  const userBalances = useScrvUsdUserBalances(inputs.params)
   const {
     onSubmit: onMutationSubmit,
     isPending,
     error,
-  } = useScrvUsdDepositMutation({ chainId, userAddress, onReset: () => form.reset(userDefaultValues) })
+  } = useScrvUsdDepositMutation({ chainId, userAddress, onReset: () => inputs.reset(defaultValues) })
 
   const max = { ...mapQuery(userBalances, ({ crvUSD }) => crvUSD), fieldName: 'maxDepositAmount' as const }
-  useFormSync(form, { maxDepositAmount: max.data })
+  const form = useFormValidation({
+    inputs,
+    validation: scrvUsdDepositFormValidationSuite,
+    computed: { maxDepositAmount: max },
+    isSubmitting: isPending,
+    disabled: !userAddress,
+  })
+  const {
+    params,
+    values: { approveInfinite },
+  } = form
+  const isApproved = useScrvUsdDepositIsApproved(params, form.formState.isValid)
 
   return {
     form,
@@ -41,15 +47,13 @@ export const useScrvUsdDepositForm = ({ chainId }: { chainId: ChainId }) => {
     approveInfinite,
     isApproved,
     isPending,
-    isDisabled: !userAddress || !form.formState.isValid || isPending || isDebouncing || isApproved.isLoading,
+    isLoading: form.isLoading,
+    isDisabled: form.isDisabled,
     userAddress,
-    error,
+    error: error ?? form.error,
     formErrors: form.formState.visibleErrors,
     max,
-    onApproveInfiniteToggle: useCallback(
-      () => form.update({ approveInfinite: !approveInfinite }),
-      [approveInfinite, form],
-    ),
+    onApproveInfiniteToggle: () => form.update({ approveInfinite: !approveInfinite }),
     onSubmit: form.handleSubmit(onMutationSubmit),
   }
 }

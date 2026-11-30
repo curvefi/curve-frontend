@@ -14,8 +14,19 @@ import { ScrvUsdWithdrawInfoList } from './ScrvUsdWithdrawInfoList'
 export const ScrvUsdWithdrawForm = ({ network }: NetworkUrlParams) => {
   const { isConnected } = useConnection()
   const chainId = networksIdMapper[network]
-  const { form, params, isPending, isDisabled, userAddress, error, formErrors, max, positionBalance, onSubmit } =
-    useScrvUsdWithdrawForm({ chainId })
+  const {
+    form,
+    params,
+    isPending,
+    isLoading,
+    isDisabled,
+    userAddress,
+    error,
+    formErrors,
+    max,
+    positionBalance,
+    onSubmit,
+  } = useScrvUsdWithdrawForm({ chainId })
   const networkConfig = networks[chainId]
 
   return (
@@ -35,6 +46,7 @@ export const ScrvUsdWithdrawForm = ({ network }: NetworkUrlParams) => {
       />
       <EvmFormButton
         pending={isPending}
+        loading={isLoading}
         disabled={isDisabled}
         connectWalletTestId="scrvusd-withdraw-connect-wallet-button"
         label={params.isFull ? t`Redeem` : t`Withdraw`}

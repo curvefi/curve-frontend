@@ -5,7 +5,6 @@ import { llamaApiValidationGroup } from '@evm-ui/queries/validation/curve-api-va
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { Nullish } from '@primitives/objects.utils'
-import type { AllowUndefined } from '@ui/features/queries/util'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
@@ -16,11 +15,11 @@ export type ScrvUsdDepositQuery = ScrvUsdUserQuery & { depositAmount: Decimal; m
 
 export type ScrvUsdDepositMutation = { depositAmount: Decimal; approveInfinite: boolean }
 
-export type ScrvUsdDepositForm = {
-  depositAmount: Decimal | undefined
-  approveInfinite: boolean
-  maxDepositAmount: Decimal | undefined
-}
+export type ScrvUsdDepositFormValues = { depositAmount: Decimal | undefined; approveInfinite: boolean }
+
+export type ScrvUsdDepositCalculatedValues = { maxDepositAmount: Decimal }
+
+export type ScrvUsdDepositForm = ScrvUsdDepositFormValues & Partial<ScrvUsdDepositCalculatedValues>
 
 export type ScrvUsdWithdrawQuery = ScrvUsdUserQuery & {
   withdrawAmount: Decimal
@@ -34,7 +33,11 @@ export type ScrvUsdWithdrawMutation = {
   maxWithdrawAmount: Decimal
 }
 
-export type ScrvUsdWithdrawForm = AllowUndefined<ScrvUsdWithdrawMutation>
+export type ScrvUsdWithdrawFormValues = { withdrawAmount: Decimal | undefined }
+
+export type ScrvUsdWithdrawCalculatedValues = { maxWithdrawAmount: Decimal; isFull: boolean }
+
+export type ScrvUsdWithdrawForm = ScrvUsdWithdrawFormValues & Partial<ScrvUsdWithdrawCalculatedValues>
 
 export type ScrvUsdUserParams = FieldsOf<ScrvUsdUserQuery>
 export type ScrvUsdDepositParams = FieldsOf<ScrvUsdDepositQuery>
