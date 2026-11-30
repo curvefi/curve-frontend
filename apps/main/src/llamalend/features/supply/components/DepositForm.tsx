@@ -20,14 +20,12 @@ export const DepositForm = <ChainId extends IChainId>({ networks }: DepositFormP
   const network = networks[chainId]
   const {
     form,
-    params,
     isPending,
     isLoading,
     onSubmit,
     userAddress,
     borrowToken,
     error,
-    formErrors,
     isApproved,
     max,
     disabledAlert,
@@ -40,7 +38,7 @@ export const DepositForm = <ChainId extends IChainId>({ networks }: DepositFormP
       footer={
         <DepositSupplyInfoList
           form={form}
-          params={params}
+          params={form.params}
           tokens={{ borrowToken }}
           controllerAddress={controllerAddress}
         />
@@ -68,7 +66,12 @@ export const DepositForm = <ChainId extends IChainId>({ networks }: DepositFormP
         {disabledAlert && <AlertDisableForm>{disabledAlert.message}</AlertDisableForm>}
       </EvmFormButton>
       <LowSolvencyActionModal {...solvencyModal} action="deposit" tokenSymbol={borrowToken?.symbol} />
-      <FormAlerts error={error} formErrors={formErrors} handledErrors={['depositAmount']} userAddress={userAddress} />
+      <FormAlerts
+        error={error}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['depositAmount', 'maxDepositAmount']}
+        userAddress={userAddress}
+      />
     </Form>
   )
 }

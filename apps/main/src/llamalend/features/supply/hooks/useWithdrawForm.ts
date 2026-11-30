@@ -43,12 +43,9 @@ export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { net
     isSubmitting: isPending,
     disabled: isFull.isLoading,
   })
-  const { values, params, formState } = form
 
   return {
     form,
-    values,
-    params,
     isPending,
     onSubmit: form.handleSubmit(onSubmit),
     userAddress,
@@ -56,7 +53,6 @@ export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { net
     withdrawError: withdrawError ?? form.error,
     max,
     maxStakedShares,
-    formErrors: formState.visibleErrors,
     isFull,
   }
 }

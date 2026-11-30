@@ -61,12 +61,9 @@ export const useUnstakeForm = <ChainId extends LlamaChainId>({ network }: { netw
     computed: { maxUnstakeAssets, unstakeShares: inputs.params.isFull ? maxUnstakeShares : convertedUnstakeShares },
     isSubmitting: isPending,
   })
-  const { values, params, formState } = form
 
   return {
     form,
-    values,
-    params,
     isPending,
     onSubmit: form.handleSubmit(onSubmit),
     userAddress,
@@ -74,6 +71,5 @@ export const useUnstakeForm = <ChainId extends LlamaChainId>({ network }: { netw
     collateralToken,
     unstakeError: unstakeError ?? form.error,
     max: maxUnstakeAssets,
-    formErrors: formState.visibleErrors,
   }
 }

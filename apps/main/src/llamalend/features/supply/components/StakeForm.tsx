@@ -24,15 +24,12 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
 
   const {
     form,
-    form: { update: updateForm },
-    params,
     isPending,
     isLoading,
     onSubmit,
     userAddress,
     borrowToken,
     error,
-    formErrors,
     isApproved,
     gauge,
     max,
@@ -46,7 +43,7 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
       footer={
         <StakeSupplyInfoList
           form={form}
-          params={params}
+          params={form.params}
           tokens={{ borrowToken }}
           controllerAddress={controllerAddress}
         />
@@ -62,7 +59,7 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
         testId={`${TEST_ID_PREFIX}-input`}
         network={network}
         positionBalance={{ position: max, tooltip: t`Vault share value` }}
-        onValueChange={value => updateForm({ isFull: value === max.data }, { mode: 'immediate' })}
+        onValueChange={value => form.update({ isFull: value === max.data }, { mode: 'immediate' })}
       />
 
       {gauge?.status === 'inactive' && <AlertGaugeKilled />}
@@ -81,8 +78,8 @@ export const StakeForm = <ChainId extends IChainId>({ networks }: StakeFormProps
 
       <FormAlerts
         error={error}
-        formErrors={formErrors}
-        handledErrors={['stakeAssets', 'stakeShares']}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['stakeAssets', 'stakeShares', 'maxStakeAssets']}
         userAddress={userAddress}
       />
     </Form>

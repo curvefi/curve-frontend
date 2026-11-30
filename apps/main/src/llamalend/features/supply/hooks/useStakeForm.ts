@@ -74,7 +74,6 @@ export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { networ
     isSubmitting: isPending,
     disabled: !!disabledAlert || !gauge,
   })
-  const { values, params, formState } = form
 
   const { onSubmit, solvencyModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
@@ -84,8 +83,6 @@ export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { networ
 
   return {
     form,
-    values,
-    params,
     isPending,
     isLoading: !marketId || form.isLoading || formActions.isLoading,
     onSubmit,
@@ -94,9 +91,8 @@ export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { networ
     collateralToken,
     error: formActions.error ?? stakeError ?? form.error,
     max: maxStakeAssets,
-    isApproved: q(useStakeIsApproved(params)),
+    isApproved: q(useStakeIsApproved(form.params)),
     gauge,
-    formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
   }

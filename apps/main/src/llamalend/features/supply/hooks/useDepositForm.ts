@@ -47,7 +47,6 @@ export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { netw
     isSubmitting: isPending,
     disabled: !!disabledAlert,
   })
-  const { params, formState } = form
 
   const { onSubmit, solvencyModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
@@ -57,7 +56,6 @@ export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { netw
 
   return {
     form,
-    params,
     isPending,
     isLoading: !marketId || form.isLoading || formActions.isLoading,
     onSubmit,
@@ -65,8 +63,7 @@ export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { netw
     borrowToken,
     error: formActions.error ?? depositError ?? form.error,
     max,
-    isApproved: q(useDepositIsApproved(params)),
-    formErrors: formState.visibleErrors,
+    isApproved: q(useDepositIsApproved(form.params)),
     disabledAlert,
     solvencyModal,
   }

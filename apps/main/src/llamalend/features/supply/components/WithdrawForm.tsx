@@ -18,19 +18,8 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
   const { chainId, marketId, controllerAddress } = useMarketContext<ChainId>()
   const network = networks[chainId]
 
-  const {
-    form,
-    params,
-    isPending,
-    onSubmit,
-    userAddress,
-    borrowToken,
-    withdrawError,
-    formErrors,
-    max,
-    maxStakedShares,
-    isFull,
-  } = useWithdrawForm({ network })
+  const { form, isPending, onSubmit, userAddress, borrowToken, withdrawError, max, maxStakedShares, isFull } =
+    useWithdrawForm({ network })
 
   return (
     <Form
@@ -38,7 +27,7 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
       footer={
         <WithdrawSupplyInfoList
           form={form}
-          params={params}
+          params={form.params}
           tokens={{ borrowToken }}
           controllerAddress={controllerAddress}
         />
@@ -70,8 +59,8 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
 
       <FormAlerts
         error={withdrawError}
-        formErrors={formErrors}
-        handledErrors={['withdrawAmount']}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['withdrawAmount', 'maxWithdrawAmount']}
         userAddress={userAddress}
       />
     </Form>

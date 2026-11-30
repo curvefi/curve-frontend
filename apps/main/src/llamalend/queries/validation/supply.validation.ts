@@ -107,8 +107,11 @@ const validateDepositAmount = (
 }
 
 const validateDepositMaxAmount = (amount: Decimal | Nullish, maxAmount: Decimal | Nullish) => {
+  test('maxDepositAmount', 'Maximum deposit amount must be calculated', () => {
+    enforce(maxAmount).isDecimal()
+  })
   skipWhen(amount == null || maxAmount == null, () => {
-    test('depositAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
+    test('maxDepositAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
       enforce(amount).lte(maxAmount!)
     })
   })
@@ -183,8 +186,11 @@ const validateWithdrawAmount = (
 }
 
 const validateWithdrawMaxAmount = (amount: Decimal | Nullish, maxAmount: Decimal | Nullish) => {
+  test('maxWithdrawAmount', 'Maximum withdraw amount must be calculated', () => {
+    enforce(maxAmount).isDecimal()
+  })
   skipWhen(amount == null || maxAmount == null, () => {
-    test('withdrawAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
+    test('maxWithdrawAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
       enforce(amount).lte(maxAmount!)
     })
   })
@@ -256,8 +262,11 @@ const validateStakeShares = (shares: Decimal | Nullish) => {
 }
 
 const validateStakeMaxAssets = (assets: Decimal | Nullish, maxAssets: Decimal | Nullish) => {
+  test('maxStakeAssets', 'Maximum stake amount must be calculated', () => {
+    enforce(maxAssets).isDecimal()
+  })
   skipWhen(assets == null || maxAssets == null, () => {
-    test('stakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
+    test('maxStakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
       enforce(assets).lte(maxAssets!)
     })
   })
@@ -305,8 +314,11 @@ const validateUnstakeShares = (shares: Decimal | Nullish) => {
 }
 
 const validateUnstakeMaxAssets = (assets: Decimal | Nullish, maxAssets: Decimal | Nullish) => {
+  test('maxUnstakeAssets', 'Maximum unstake amount must be calculated', () => {
+    enforce(maxAssets).isDecimal()
+  })
   skipWhen(assets == null || maxAssets == null, () => {
-    test('unstakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
+    test('maxUnstakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
       enforce(assets).lte(maxAssets!)
     })
   })
