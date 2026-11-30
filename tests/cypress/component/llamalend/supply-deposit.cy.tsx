@@ -79,7 +79,7 @@ describe('DepositForm (mocked)', () => {
         }
         checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
         cy.then(assertPreSubmit)
-        submitDepositForm({ confirmLowSolvency, isMocked: true }).then(assertSubmit)
+        submitDepositForm({ confirmLowSolvency, assertBlocked, isMocked: true }).then(assertSubmit)
         checkSupplyFormReset({ type: 'deposit' })
       })
     },

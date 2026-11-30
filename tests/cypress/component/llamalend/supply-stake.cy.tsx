@@ -89,7 +89,7 @@ describe('StakeForm (mocked)', () => {
         }
         checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
         cy.then(assertPreSubmit)
-        submitStakeForm({ confirmLowSolvency, isMocked: true }).then(assertSubmit)
+        submitStakeForm({ confirmLowSolvency, assertBlocked, isMocked: true }).then(assertSubmit)
         checkSupplyFormReset({ type: 'stake' })
       })
     },

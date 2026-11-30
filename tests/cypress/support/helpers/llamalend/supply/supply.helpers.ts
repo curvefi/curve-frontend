@@ -13,7 +13,7 @@ import {
 
 type SupplyFormType = 'deposit' | 'withdraw' | 'stake' | 'unstake'
 type SupplyInputOptions = { type: SupplyFormType; isMocked?: boolean }
-export type SupplySubmitOptions = { isMocked?: boolean; confirmLowSolvency?: boolean }
+export type SupplySubmitOptions = { isMocked?: boolean; confirmLowSolvency?: boolean; assertBlocked?: () => void }
 export type SupplyActionType = SupplyFormType | 'claim-crv-rewards' | 'claim-other-rewards'
 export const REWARD_ACCRUAL_SECONDS = TIME_FRAMES.WEEK
 
@@ -24,6 +24,10 @@ export const checkSupplyInputValidation = ({ type, max }: { type: SupplyFormType
   getSupplyInput(type).should('have.value', '')
   cy.get(`[data-testid="supply-${type}-submit-button"]`).should('be.disabled')
   writeSupplyInput({ type, amount: '0' })
+  cy.get(`[data-testid="supply-${type}-input"] [data-testid="helper-message-error"]`).should(
+    'contain.text',
+    'amount must be a positive number',
+  )
   cy.get(`[data-testid="supply-${type}-submit-button"]`).should('be.disabled')
   writeSupplyInput({ type, amount: decimalSum(max, '1') })
   cy.get(`[data-testid="supply-${type}-input"] [data-testid="helper-message-error"]`)
@@ -81,6 +85,7 @@ export const submitSupplyForm = ({
   form,
   isMocked = false,
   confirmLowSolvency = false,
+  assertBlocked,
   ...toastOptions
 }: SupplySubmitOptions & ToastOptions & { form: SupplyActionType }) =>
   submitAndExpectToast(
@@ -88,6 +93,7 @@ export const submitSupplyForm = ({
       cy.get(`[data-testid="supply-${form}-submit-button"]`).click(TIMEOUTS['ui.interaction'])
       if (confirmLowSolvency) {
         cy.get('[data-testid="low-solvency-action-submit-button"]').should('be.disabled')
+        if (assertBlocked) cy.then(assertBlocked)
         cy.get('[data-testid="low-solvency-action-checkbox"]').click()
         cy.get('[data-testid="low-solvency-action-submit-button"]').click()
       }
