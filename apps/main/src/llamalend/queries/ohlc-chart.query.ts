@@ -130,7 +130,7 @@ export const useLlammaOhlcQuery = ({
       const ohlc = await getOHLC(
         {
           endpoint,
-          blockchainId: assert(chain, t`Cannot fetch LLAMMA OHLC data without a chain.`),
+          blockchainId: chain!, // validated via `enabled` prop
           llamma: llamma.data!, // validated via `enabled` prop
           interval,
           units,

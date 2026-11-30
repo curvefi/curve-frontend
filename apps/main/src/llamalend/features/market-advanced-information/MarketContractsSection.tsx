@@ -25,7 +25,7 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
-import { maybe, notFalsy } from '@primitives/objects.utils'
+import { maybe, notFalsy, type Nullish } from '@primitives/objects.utils'
 import { ExternalLink } from '@ui/components/ExternalLink'
 import { GaugeStatusLabel } from '@ui/components/GaugeStatusLabel'
 import { SectionContentCard } from '@ui/components/SectionContentCard'
@@ -35,7 +35,7 @@ import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { ActionInfo, type ActionInfoProps } from '@ui/features/forms/action-info/ActionInfo'
 import { AddressActionInfo } from '@ui/features/forms/action-info/AddressActionInfo'
 import { combineQueries } from '@ui/features/queries/combine'
-import { fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, q, type QueryOrValue, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { MarketIdRow } from './MarketParameterRows'
@@ -45,7 +45,7 @@ const { Spacing } = SizesAndSpaces
 type AddressItem = {
   key: string
   label: ReactNode
-  address: Address | undefined
+  address: QueryOrValue<Address | Nullish>
   labelTooltip?: ActionInfoProps['labelTooltip']
 }
 
@@ -152,14 +152,14 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
 
   const infraAddressItems = notFalsy<AddressItem>(
     oracleAddress && { key: 'oracle', label: t`Oracle`, address: oracleAddress as Address },
-    hasContractData && { key: 'amm', label: t`AMM`, address: getAmmAddress(market.data, apiMarket.data) },
+    hasContractData && { key: 'amm', label: t`AMM`, address: getAmmAddress(market.data, apiMarket.data) ?? null },
     vaultAddress && { key: 'vault', label: t`Vault`, address: vaultAddress },
     hasContractData && {
       key: 'controller',
       label: t`Controller`,
-      address: getControllerAddress(market.data, apiMarket.data),
+      address: getControllerAddress(market.data, apiMarket.data) ?? null,
     },
-    (market.data ?? monetaryPolicyAddress) && {
+    monetaryPolicyAddress && {
       key: 'monetary-policy',
       label: t`Monetary Policy`,
       labelTooltip: {
