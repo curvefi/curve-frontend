@@ -29,7 +29,7 @@ export type ActivityRow = {
   txHash: string | null
   timestamp: Timestamp
   address: Token['address']
-  action: { label: string; color?: 'success' | 'warning' | 'error' }
+  action: { label: string; color?: 'warning' | 'error' }
   /** Use undefined when the row has no USD summary, or null when its historical price is missing. */
   valueUsd: number | Nullish
   deltas: ActivityTokenDelta[]
