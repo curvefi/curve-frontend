@@ -10,7 +10,7 @@ const { Spacing } = SizesAndSpaces
 export const BreakdownActionLabelCell = ({ label }: { label: string }) => (
   <InlineTableCell>
     <Typography variant="tableCellValue" color="textSecondary">
-      <Stack direction="row" sx={{ gap: Spacing.xs, alignItems: 'center' }}>
+      <Stack component="span" direction="row" sx={{ gap: Spacing.xs, alignItems: 'center' }}>
         <IndentIcon fontSize="small" />
         {label}
       </Stack>
