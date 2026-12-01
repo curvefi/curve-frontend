@@ -102,12 +102,13 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
     zapAddress,
     slippage,
   }
-  const routesEnabled = enabled && !!providers?.length
+
+  const routesEnabled = !!slippage && !!providers?.length && !!marketAddress.data && enabled // enforce slippage & blacklist, not required at API level
   const { queries: routeQueries, onRefresh } = useRouterQueries<TData, GasQueryKey>(
     params,
     getRouteGasOptions,
     providers,
-    routesEnabled && !!slippage, // enforce slippage, important for ZapV2 but not required for API
+    routesEnabled,
   )
   const queries = useShallowData(routeQueries)
 

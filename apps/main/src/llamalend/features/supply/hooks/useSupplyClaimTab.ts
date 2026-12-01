@@ -10,7 +10,7 @@ import { CLAIM_TAB_COLUMNS } from '../components/columns/column.definitions'
 import { useClaimableTokens } from './useClaimableTokens'
 
 export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, crvTokenAddress, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, crvTokenAddress, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
 
   const params = useMemo(
@@ -70,6 +70,8 @@ export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { n
     onSubmitRewards,
     isCrvPending: isClaimCrvPending,
     isRewardsPending: isClaimRewardsPending,
+    isCrvLoading: isClaimCrvPending || marketQuery.isLoading,
+    isRewardsLoading: isClaimRewardsPending || marketQuery.isLoading,
     error: claimCrvError ?? claimRewardsError ?? claimableCrvError ?? claimableRewardsError ?? usdRateError,
   }
 }

@@ -15,11 +15,13 @@ type UnstakeFormProps<ChainId extends IChainId> = { networks: NetworkDict<ChainI
 const TEST_ID_PREFIX = 'supply-unstake'
 
 export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormProps<ChainId>) => {
-  const { chainId, marketQuery, controllerAddress } = useMarketContext<ChainId>()
+  const { chainId, controllerAddress } = useMarketContext<ChainId>()
   const network = networks[chainId]
   const blockchainId = network.blockchainId
 
-  const { form, isPending, onSubmit, borrowToken, unstakeError, max, userAddress } = useUnstakeForm({ network })
+  const { form, isPending, isLoading, onSubmit, borrowToken, unstakeError, max, userAddress } = useUnstakeForm({
+    network,
+  })
 
   return (
     <Form
@@ -49,7 +51,7 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
 
       <EvmFormButton
         pending={isPending}
-        loading={marketQuery.isLoading || form.isLoading}
+        loading={isLoading}
         disabled={form.isDisabled}
         label={t`Unstake`}
         testId={`${TEST_ID_PREFIX}-submit-button`}
