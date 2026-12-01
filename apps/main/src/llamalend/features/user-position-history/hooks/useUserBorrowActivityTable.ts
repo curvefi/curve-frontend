@@ -28,21 +28,19 @@ const toActivityRow = ({
   const blockchainId = BlockchainIds[chainId]
   if (!blockchainId) return
 
-  const deltas = notFalsy<ActivityTokenDelta>(
-    !!collateralChange && {
-      label: t`Collateral`,
-      token: collateralToken,
-      amount: collateralChange,
-      amountUsd: collateralChangeUsd ?? null,
-    },
-    !!loanChange && {
-      label: t`Debt`,
-      token: borrowToken,
-      amount: loanChange,
-      amountUsd: loanChangeUsd ?? null,
-      amountColor: loanChange > 0 ? 'error' : 'success',
-    },
-  )
+  // Don't use maybe because the changes can be `null` or `0` as well.
+  const collateral: ActivityTokenDelta | undefined = collateralChange
+    ? { label: t`Collateral`, token: collateralToken, amount: collateralChange, amountUsd: collateralChangeUsd ?? null }
+    : undefined
+  const debt: ActivityTokenDelta | undefined = loanChange
+    ? {
+        label: t`Debt`,
+        token: borrowToken,
+        amount: loanChange,
+        amountUsd: loanChangeUsd ?? null,
+        amountColor: loanChange > 0 ? 'error' : 'success',
+      }
+    : undefined
 
   return {
     chainId,
@@ -51,8 +49,9 @@ const toActivityRow = ({
     timestamp,
     address,
     action: { label: type },
-    valueUsd: deltas[1]?.amountUsd,
-    deltas,
+    // Fall back to collateral only when debt is unchanged so pending debt prices still show as processing.
+    valueUsd: (debt ?? collateral)?.amountUsd,
+    deltas: notFalsy(collateral, debt),
   }
 }
 
