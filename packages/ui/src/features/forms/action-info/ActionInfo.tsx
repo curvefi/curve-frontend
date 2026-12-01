@@ -47,7 +47,7 @@ export type ActionInfoProps = {
 
   /** Current Query whose data is the primary value to display and copy. */
   value: QueryOrValue<ReactNode>
-  /** Query whose data is the expected value after the action. */
+  /** Expected value after the action: undefined falls back to the current value; null displays '-'. */
   futureValue?: QueryOrValue<ReactNode>
   /** Custom color for the current value text. */
   currentValueColor?: TypographyProps['color']
@@ -137,7 +137,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
 
   const error = givenFutureValue?.error ?? valueError
   const isLoading = valueLoading || givenFutureValue?.isLoading
-  const futureValue = givenFutureValue?.data ?? givenCurrentValue
+  const futureValue = givenFutureValue.data === undefined ? givenCurrentValue : givenFutureValue.data
   const value = futureValue === givenCurrentValue ? null : givenCurrentValue
   const skeletonDimensions = Array.isArray(skeleton)
     ? { width: skeleton[0], height: skeleton[1] }

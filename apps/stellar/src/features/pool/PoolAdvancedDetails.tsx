@@ -37,7 +37,7 @@ export const PoolAdvancedDetails = ({
       isLoading={isInfoLoading || isSnapshotLoading}
       info={{
         poolType: fallbackQ(
-          mapQuery(litePool, pool => notFalsy(STELLAR_POOL_TYPE_LABEL, pool?.isMetaPool && t`Metapool`).join(', ')),
+          mapQuery(litePool, pool => notFalsy(STELLAR_POOL_TYPE_LABEL, pool.isMetaPool && t`Metapool`).join(', ')),
           constQ(STELLAR_POOL_TYPE_LABEL),
         ),
       }}

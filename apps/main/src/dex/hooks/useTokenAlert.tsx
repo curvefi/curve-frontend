@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { PoolAlert } from '@/dex/types/main.types'
-import { notFalsy } from '@primitives/objects.utils'
+import { notFalsy, type Nullish } from '@primitives/objects.utils'
 import { InlineLink } from '@ui/components/InlineLink'
 import { t, Trans } from '@ui/lib/i18n'
 
@@ -206,8 +206,8 @@ export const TOKEN_ALERTS: Record<string, PoolAlert> = {
 
 const getTokenAlertByAddress = (tokenAddress: string) => TOKEN_ALERTS[tokenAddress.toLowerCase()] ?? null
 
-const getTokenAlert = (tokenAddressAll: readonly string[] | undefined): PoolAlert | null =>
+const getTokenAlert = (tokenAddressAll: readonly string[] | Nullish): PoolAlert | null =>
   notFalsy(...(tokenAddressAll ?? []).map(getTokenAlertByAddress))[0] ?? null
 
-export const useTokenAlert = (tokenAddressAll: readonly string[] | undefined): PoolAlert | null =>
+export const useTokenAlert = (tokenAddressAll: readonly string[] | Nullish): PoolAlert | null =>
   useMemo(() => getTokenAlert(tokenAddressAll), [tokenAddressAll])

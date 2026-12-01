@@ -88,18 +88,12 @@ export const futureOrCurrentQ = <T>(future: QueryProp<T>, current: QueryProp<T>)
 
 /**
  * Maps a Query type to extract partial data from it.
- * Preserves error and loading states while transforming the data.
+ * Preserves null, undefined, error and loading states; selectors only receive non-null data.
  */
 export const mapQuery = <TSource, TResult>(
   { data, isLoading, error }: Query<TSource>,
-  selector: (data: TSource) => TResult | undefined,
-) =>
-  q({
-    isLoading,
-    // eslint-disable-next-line local/use-maybe-pattern -- queries may return null, but not undefined
-    data: data === undefined ? undefined : selector(data),
-    error,
-  })
+  selector: (data: NonNullable<TSource>) => TResult | undefined,
+) => q({ isLoading, data: data == null ? data : selector(data), error }) as QueryProp<TResult | Extract<TSource, null>>
 
 /** Creates a QueryProp constant data, no loading or error state. */
 export const constQ = <T>(data: T) => q({ data, isLoading: false, error: null })
@@ -119,7 +113,7 @@ export const DISABLED_Q = constQ(undefined)
 /** Hook similar to mapQuery for queries that need memoization */
 export const useMappedQuery = <TSource, TResult>(
   { isLoading, error, data }: Query<TSource>,
-  selector: (data: TSource) => TResult,
+  selector: (data: NonNullable<TSource>) => TResult,
 ) => useMemo(() => mapQuery({ isLoading, data, error }, selector), [data, selector, isLoading, error])
 
 /** a list of keys for query objects, i.e., data, isLoading, error */

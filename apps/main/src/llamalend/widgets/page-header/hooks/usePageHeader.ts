@@ -126,7 +126,7 @@ const useBorrowRate = ({
     [
       marketRates,
       snapshot,
-      useCollateralYields({ chainId, marketId: mapQuery(marketQuery, m => m?.id), marketType, controllerAddress }),
+      useCollateralYields({ chainId, marketId: mapQuery(marketQuery, m => m.id), marketType, controllerAddress }),
       marketQuery,
     ],
     ({ borrowApr }, snapshots, collateralYields): BorrowRate => ({
@@ -142,14 +142,14 @@ const useBorrowRate = ({
     }),
   )
 
-  const useApiMarket = !!apiMarket.data && !marketQuery.data
   const { averageRate: averageApr, averageTotalBorrowRate: totalAverageBorrowApr } = useMarketRateHistory(
     apiMarket.data,
     { type: MarketRateType.Borrow, category: RATE_CATEGORY },
-    useApiMarket,
+    !!apiMarket.data,
   )
-  const apiBorrowRate = mapQuery(apiMarket, market =>
-    maybe(market, (d): BorrowRate => ({
+  const apiBorrowRate = mapQuery(
+    apiMarket,
+    (d): BorrowRate => ({
       rate: d.rates.borrowApr,
       averageRate: averageApr,
       averageCategory: RATE_CATEGORY,
@@ -157,14 +157,13 @@ const useBorrowRate = ({
       totalBorrowRate: d.rates.borrowTotalApr,
       totalAverageBorrowRate: totalAverageBorrowApr,
       extraRewards: borrowCampaigns,
-    })),
+    }),
   )
 
   return fallbackQ(onChainBorrowRate, apiBorrowRate)
 }
 
 const useSupplyRate = ({
-  useApiMarket,
   marketRates,
   snapshot,
   marketQuery,
@@ -175,7 +174,6 @@ const useSupplyRate = ({
   campaigns,
 }: {
   chainId: number
-  useApiMarket: boolean
   marketRates: QueryProp<MarketRates>
   snapshot: QueryProp<LendingSnapshot[] | CrvUsdSnapshot[]>
   marketQuery: QueryProp<MarketTemplate | null>
@@ -184,12 +182,12 @@ const useSupplyRate = ({
   marketType: MarketType
   campaigns: CampaignRewards[]
 }) => {
-  const marketId = mapQuery(marketQuery, m => m?.id)
+  const marketId = mapQuery(marketQuery, m => m.id)
   const enabled = marketType === MarketType.Lend
   const apiSupplySnapshots = useMarketRateHistory<LendingSnapshot>(
     apiMarket.data,
     { type: MarketRateType.Supply, category: RATE_CATEGORY },
-    useApiMarket && enabled,
+    !!apiMarket.data && enabled,
   )
   const onChainRewards = useMarketVaultOnChainRewards({ chainId, marketId }, enabled)
 
@@ -209,27 +207,25 @@ const useSupplyRate = ({
         category: RATE_CATEGORY,
       }),
   )
-  const apiSupplyRate = mapQuery(apiMarket, market =>
-    maybe(market, ({ rates, assets }) =>
-      buildSupplyRate({
-        supplyApy: rates.lendApy,
-        rebasingYieldApy: assets.borrowed.rebasingYield,
-        marketOnChainRewards: {
-          crvRates:
-            maybes([rates.lendCrvAprUnboosted, rates.lendCrvAprBoosted], (min, max) => [min, max] as Range<number>) ??
-            null,
-          rewardsApr: rates.incentives.map(({ percentage, title, address }) => ({
-            apy: percentage,
-            symbol: title,
-            tokenAddress: address,
-          })),
-        },
-        lendingSnapshots: apiSupplySnapshots.snapshots ?? undefined,
-        campaigns: apiSupplyCampaigns,
-        blockchainId,
-        category: RATE_CATEGORY,
-      }),
-    ),
+  const apiSupplyRate = mapQuery(apiMarket, ({ rates, assets }) =>
+    buildSupplyRate({
+      supplyApy: rates.lendApy,
+      rebasingYieldApy: assets.borrowed.rebasingYield,
+      marketOnChainRewards: {
+        crvRates:
+          maybes([rates.lendCrvAprUnboosted, rates.lendCrvAprBoosted], (min, max) => [min, max] as Range<number>) ??
+          null,
+        rewardsApr: rates.incentives.map(({ percentage, title, address }) => ({
+          apy: percentage,
+          symbol: title,
+          tokenAddress: address,
+        })),
+      },
+      lendingSnapshots: apiSupplySnapshots.snapshots ?? undefined,
+      campaigns: apiSupplyCampaigns,
+      blockchainId,
+      category: RATE_CATEGORY,
+    }),
   )
   return enabled ? fallbackQ(onChainSupplyRate, apiSupplyRate) : undefined
 }
@@ -244,7 +240,7 @@ export const useAvailableLiquidity = ({
   apiMarket: QueryProp<LlamaMarket | null>
 }) => {
   const borrowTokenAddress = mapQuery(getTokensQuery(marketQuery, apiMarket), t => t.borrowToken.address)
-  const capAndAvailable = useMarketCapAndAvailable({ chainId, marketId: mapQuery(marketQuery, m => m?.id) })
+  const capAndAvailable = useMarketCapAndAvailable({ chainId, marketId: mapQuery(marketQuery, m => m.id) })
   const borrowUsdRate = useTokenUsdRate({ chainId, tokenAddress: borrowTokenAddress })
 
   const onChainLiquidity = combineQueries([capAndAvailable, marketQuery], ({ available, totalAssets }) => ({
@@ -253,13 +249,11 @@ export const useAvailableLiquidity = ({
   }))
   const value = fallbackQ(
     mapQuery(onChainLiquidity, d => d.value),
-    mapQuery(apiMarket, d => d?.liquidity),
+    mapQuery(apiMarket, d => d.liquidity),
   )
   const total = fallbackQ(
     mapQuery(onChainLiquidity, d => d.total),
-    mapQuery(apiMarket, market =>
-      maybe(market, d => ({ Lend: d.assets.collateral.balance, Mint: d.debtCeiling })[d.type]),
-    ),
+    mapQuery(apiMarket, d => ({ Lend: d.assets.collateral.balance, Mint: d.debtCeiling })[d.type]),
   )
   return {
     value,
@@ -297,9 +291,8 @@ export const usePageHeaderRates = () => {
     blockchainId,
     range: { kind: 'limit', limit: RATE_WINDOW },
   })
-  const marketRates = q(useMarketRates({ chainId, marketId: mapQuery(marketQuery, m => m?.id) }))
+  const marketRates = q(useMarketRates({ chainId, marketId: mapQuery(marketQuery, m => m.id) }))
   const campaigns = useCampaigns({ blockchainId, controllerAddress, vaultAddress, marketType })
-  const useApiMarket = !!apiMarket.data && !marketQuery.data
 
   return {
     borrowRate: useBorrowRate({
@@ -316,7 +309,6 @@ export const usePageHeaderRates = () => {
       marketRates,
       marketQuery,
       apiMarket,
-      useApiMarket,
       snapshot,
       marketType,
       chainId,

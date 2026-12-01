@@ -5,12 +5,10 @@ import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { POOL_TRADES_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-trades-columns'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
-import { useCurve } from '@evm-ui/features/connect-wallet'
 import type { Address } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
-import { loadingQ } from '@ui/features/queries/util'
-import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
 type UsePoolActivityProps = { chainId: ChainId; poolAddress: Address }
@@ -22,7 +20,6 @@ type UsePoolActivityProps = { chainId: ChainId; poolAddress: Address }
 export const usePoolActivityTradesConfig = ({ chainId, poolAddress }: UsePoolActivityProps) => {
   const { data: networkConfig } = useNetworkByChain({ chainId })
   const network = getPricesApiBlockchainId(networkConfig?.blockchainId)
-  const { isHydrated } = useCurve()
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
   const { tradesColumnVisibility } = usePoolActivityVisibility()
@@ -33,7 +30,7 @@ export const usePoolActivityTradesConfig = ({ chainId, poolAddress }: UsePoolAct
   const pageCount = getPageCount(tradesData?.count, DEFAULT_PAGE_SIZE)
 
   // Transform trades data with block explorer URLs
-  const tradesWithUrls = useCombinedQueries([poolTrades, loadingQ(isHydrated || undefined)], tradesData =>
+  const tradesWithUrls = useCombinedQueries([poolTrades], tradesData =>
     maybe(network, blockchainId => tradesData.trades.map(trade => ({ ...trade, chainId, blockchainId }))),
   )
 

@@ -16,7 +16,7 @@ export const DetailInfoEstLpTokens = ({
 }: {
   formLpTokenExpected: FormLpTokenExpected
   maxSlippage: string
-  pool: QueryProp<PoolTemplate>
+  pool: QueryProp<PoolTemplate | null>
 }) => {
   const referenceAsset = pool.data?.referenceAsset
   const showTooltip = referenceAsset && referenceAsset !== 'CRYPTO'

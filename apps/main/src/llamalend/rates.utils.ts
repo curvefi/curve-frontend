@@ -58,10 +58,12 @@ export const formatReturnOnEquity = (
   collateralApy: QueryProp<number | null>,
 ) =>
   mapQuery(
-    combineQueries([leverage ?? DISABLED_Q, rates ?? DISABLED_Q, collateralApy], (leverage, rates, collateralApy) =>
-      maybes([leverage, collateralApy, rates?.borrowApy], (leverage, collateralApy, borrowApy) =>
-        getReturnOnEquity(+leverage, collateralApy, +borrowApy),
-      ),
+    combineQueries(
+      [leverage ?? DISABLED_Q, rates ?? DISABLED_Q, collateralApy],
+      (leverage, rates, collateralApy) =>
+        maybes([leverage, collateralApy, rates?.borrowApy], (leverage, collateralApy, borrowApy) =>
+          getReturnOnEquity(+leverage, collateralApy, +borrowApy),
+        ) ?? null,
     ),
     returnOnEquity => formatNumber(returnOnEquity, 'percent.rate'),
   )

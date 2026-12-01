@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, maybe } from '@primitives/objects.utils'
-import { type QueryProp, type Range, useMappedQuery } from '@ui/features/queries/util'
+import { useCombinedQueries } from '@ui/features/queries/combine'
+import { constQ, type QueryProp, type Range } from '@ui/features/queries/util'
 import type { LiquidationRanges, LlammaLiquididationRange, LpPriceOhlcDataFormatted, OraclePriceData } from '../types'
 
 type TimeSeriesData = LpPriceOhlcDataFormatted[] | OraclePriceData[]
@@ -31,10 +32,10 @@ export const useLiquidationRange = ({
   currentPrices,
   newPrices,
 }: UseLiquidationRangeProps) =>
-  useMappedQuery(
-    currentPrices,
+  useCombinedQueries(
+    [currentPrices, constQ(chartData), constQ(fallbackData)], // also runs for null prices so new loans get preview bands
     useCallback(
-      (currentPrices): LiquidationRanges => {
+      (currentPrices, chartData, fallbackData): LiquidationRanges => {
         const timeSeriesData: TimeSeriesData = chartData.length > 0 ? chartData : [...fallbackData]
 
         if (timeSeriesData.length === 0) {
@@ -51,6 +52,6 @@ export const useLiquidationRange = ({
           new: newPrices && newPrices.length >= 2 ? formatRange(newPrices) : null,
         }
       },
-      [chartData, fallbackData, newPrices],
+      [newPrices],
     ),
   )

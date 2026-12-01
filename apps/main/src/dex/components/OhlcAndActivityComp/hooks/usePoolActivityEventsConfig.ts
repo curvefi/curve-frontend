@@ -4,11 +4,9 @@ import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { POOL_LIQUIDITY_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-liquidity-columns'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
-import { useCurve } from '@evm-ui/features/connect-wallet'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, whenPresent } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
-import { loadingQ } from '@ui/features/queries/util'
-import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
 /**
@@ -17,7 +15,6 @@ import { t } from '@ui/lib/i18n'
  */
 export const usePoolActivityEventsConfig = () => {
   const { chainId, blockchainId, poolAddress, apiPool } = usePoolContext()
-  const { isHydrated } = useCurve()
   const network = getPricesApiBlockchainId(blockchainId)
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
@@ -35,11 +32,12 @@ export const usePoolActivityEventsConfig = () => {
 
   // Transform liquidity data with block explorer URLs and pool tokens
   const liquidityWithUrls = useCombinedQueries(
-    [poolLiquidityEvents, apiPool, loadingQ(isHydrated || undefined)],
-    (liquidityData, { coins: poolTokens }) =>
+    [poolLiquidityEvents, apiPool],
+    whenPresent((liquidityData, pool) =>
       maybe(network, blockchainId =>
-        liquidityData.events.map(event => ({ ...event, chainId, blockchainId, poolTokens })),
+        liquidityData.events.map(event => ({ ...event, chainId, blockchainId, poolTokens: pool.coins })),
       ),
+    ),
   )
 
   const table = useCurveTable({

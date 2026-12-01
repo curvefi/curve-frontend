@@ -20,6 +20,7 @@ import { getChainId, getCollateralListPathname } from '@/loan/utils/utilsRouter'
 import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
+import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
@@ -44,7 +45,7 @@ export const MintMarketPage = () => {
   const marketQuery = useMintMarket({ chainId, rMarket: rCollateralId })
   const { data: market } = marketQuery
 
-  const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m?.id), userAddress: address }
+  const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m.id), userAddress: address }
   const loanExists = q(useLoanExists(queryParams))
 
   const network = networks[chainId]
@@ -52,6 +53,7 @@ export const MintMarketPage = () => {
     {
       network: params.network,
       rMarket: rCollateralId,
+      marketType: MarketType.Mint,
       userAddress: address,
       enableDeprecatedMarkets: useUserProfileStore(state => state.showDeprecatedMarkets),
     },
@@ -85,19 +87,23 @@ export const MintMarketPage = () => {
         <DetailPageLayout
           formTabs={{
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
-            content:
-              !query.isLoading &&
-              !loanExists.isLoading &&
-              !(loanExists.data && isLiquidationLoading) &&
-              (loanExists.data ? (
-                <ManageLoanTabs
-                  onPricesUpdated={setPreviewPrices}
-                  collateralEvents={collateralEvents}
-                  isLiquidation={!!isLiquidation}
-                />
-              ) : (
-                <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
-              )),
+            content: market
+              ? !loanExists.isLoading &&
+                !(loanExists.data && isLiquidationLoading) &&
+                (loanExists.data ? (
+                  <ManageLoanTabs
+                    onPricesUpdated={setPreviewPrices}
+                    collateralEvents={collateralEvents}
+                    isLiquidation={!!isLiquidation}
+                  />
+                ) : (
+                  <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
+                ))
+              : (marketQuery.error ?? market === null) && (
+                  <AlertDisableForm>
+                    {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
+                  </AlertDisableForm>
+                ),
           }}
           header={<MarketPageHeader />}
           {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}

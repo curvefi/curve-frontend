@@ -20,7 +20,7 @@ export const UserPosition = ({
   totalUsd,
   network,
   pool,
-}: PoolQuery & { litePool: QueryProp<LitePool | null>; totalUsd: QueryProp<Decimal> }) => {
+}: PoolQuery & { litePool: QueryProp<LitePool | null>; totalUsd: QueryProp<Decimal | null> }) => {
   const details = useLiquidityDetails({ network, pool }, litePool, totalUsd)
   return (
     details.hasPosition && (

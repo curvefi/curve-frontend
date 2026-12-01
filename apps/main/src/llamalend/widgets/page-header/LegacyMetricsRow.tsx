@@ -26,8 +26,8 @@ export const LegacyMetricsRow = ({
   collateral,
   borrowToken,
 }: {
-  borrowRate: QueryProp<BorrowRate>
-  supplyRate?: QueryProp<SupplyRate>
+  borrowRate: QueryProp<BorrowRate | null>
+  supplyRate?: QueryProp<SupplyRate | null>
   availableLiquidity: AvailableLiquidity
   marketType: MarketType
   collateral: { symbol: string } | undefined

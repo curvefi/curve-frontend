@@ -9,7 +9,7 @@ export const useSwapFormActions = ({
   onConfirmed,
 }: {
   handleSubmit: UseFormHandleSubmit<SwapFormValues>
-  lowExchangeRate: QueryProp<boolean>
+  lowExchangeRate: QueryProp<boolean | null>
   onConfirmed: (values: SwapFormValues) => void
 }) => {
   const [isOpen, open, close] = useSwitch(false)

@@ -1,8 +1,8 @@
-import { notFalsy } from '@primitives/objects.utils'
+import { notFalsy, type Nullish } from '@primitives/objects.utils'
 import type { FieldValues, UseFormHandleSubmit } from './form.types'
 
 type FormAction = {
-  isRequired: boolean | undefined
+  isRequired: boolean | Nullish
   isOpen: boolean
   open: () => void
   close: () => void

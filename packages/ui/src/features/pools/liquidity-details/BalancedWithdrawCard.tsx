@@ -20,7 +20,7 @@ export const BalancedWithdrawCard = ({
   rows,
 }: {
   blockchainId: string
-  rows: QueryProp<BalancedWithdrawRow[]>
+  rows: QueryProp<BalancedWithdrawRow[] | null>
 }) => (
   <Card size="extraSmall" variant="inline">
     <CardHeader title={t`Balanced withdraw amount`} />

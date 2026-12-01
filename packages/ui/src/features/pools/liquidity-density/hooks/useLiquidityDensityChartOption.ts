@@ -17,7 +17,7 @@ export const useLiquidityDensityChartOption = ({
   liquidityLabel,
   tooltipFormatter,
 }: {
-  profile: QueryProp<LiquidityProfile>
+  profile: QueryProp<LiquidityProfile | null>
   markers: LiquidityPriceMarker[]
   liquidityLabel: string
   tooltipFormatter: (params: unknown) => HTMLElement | string

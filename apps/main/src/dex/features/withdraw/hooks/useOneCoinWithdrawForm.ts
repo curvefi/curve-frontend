@@ -17,7 +17,7 @@ import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useWithdrawQuoteQueries } from '@ui/features/pool-forms/withdraw/useWithdrawQuoteQueries'
 import { oneCoinWithdrawDefaultValues as userDefaultValues } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
-import { mapQuery } from '@ui/features/queries/util'
+import { mapQuery, toQuery } from '@ui/features/queries/util'
 import { decimalEqual } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useWithdrawMutation } from '../withdraw.mutation'
@@ -75,7 +75,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     inputs,
     validation: oneCoinWithdrawFormValidationSuite,
     computed: {
-      decimals: mapQuery(poolQuery, () => decimals),
+      decimals: toQuery(decimals, poolQuery),
       supply,
       maxLpAmount: lpBalance,
       poolReserve: mapQuery(reserves, reserves => reserves[index]),

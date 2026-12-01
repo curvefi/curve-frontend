@@ -42,6 +42,7 @@ export const useYieldBreakdown = ({ chainId, poolAddress }: { chainId: ChainId; 
 
   const gaugeStatus = usePoolGaugeStatus({ chainId, poolAddress })
   const breakdown = combineQueries([rewards, campaigns], (rewards, campaigns) => {
+    if (!rewards) return null
     const [unboostedCrvRate, maxBoostCrvRate] = gaugeStatus.data === 'inactive' ? [] : rewards.crv
     const crvRateRange = maybes([unboostedCrvRate, maxBoostCrvRate], (unboostedRate, boostedRate) => ({
       unboostedRate,

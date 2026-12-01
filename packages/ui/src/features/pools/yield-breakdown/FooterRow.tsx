@@ -19,8 +19,8 @@ const { Spacing } = SizesAndSpaces
 
 type FooterRowProps = {
   visibleColumns: Column<CurveTableFeatures, YieldBreakdownRow>[]
-  maxBoostTotal: QueryProp<number | undefined>
-  total: QueryProp<Amount | undefined>
+  maxBoostTotal: QueryProp<number | null>
+  total: QueryProp<Amount | null>
   totalTooltip?: ReactNode
 }
 

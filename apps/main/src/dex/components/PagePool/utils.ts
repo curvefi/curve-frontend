@@ -2,7 +2,7 @@ import type { EstimatedGas, Slippage, TransferTabsParams } from '@/dex/component
 import { shortenTokenName } from '@/dex/utils'
 import type { IDict } from '@curvefi/api/lib/interfaces'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 import type { SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 
 export type Amount = { value: string; touched?: boolean; token: string; tokenAddress: string }
@@ -40,7 +40,7 @@ export const DEFAULT_SLIPPAGE: Slippage = {
 
 export const DEFAULT_ESTIMATED_GAS: EstimatedGas = { loading: false, estimatedGas: null, error: null }
 
-export const getSlippageType = <T extends PoolTemplate | undefined>(pool: T) =>
+export const getSlippageType = <T extends PoolTemplate | Nullish>(pool: T) =>
   maybe(pool, (pool): SlippageType => (pool.isCrypto ? 'crypto' : 'stable'))
 
 export const getDepositTabAlert = ({ poolAlert }: TransferTabsParams) => poolAlert?.isDisableDeposit && poolAlert

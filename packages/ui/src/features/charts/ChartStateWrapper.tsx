@@ -68,7 +68,7 @@ export const ChartStateWrapper = <T,>({
         userAddress={userAddress}
       />
     </Box>
-  ) : data === undefined || isEmpty(data) ? (
+  ) : data == null || isEmpty(data) ? (
     <Stack sx={{ alignItems: 'center', justifyContent: 'center', flexGrow: 1, padding: Spacing.md, minHeight: height }}>
       <EmptyStateCard {...connectionProps} {...emptyState} title={emptyState.title ?? t`No chart data found`} />
     </Stack>

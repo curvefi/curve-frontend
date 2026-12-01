@@ -6,6 +6,7 @@ import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import type { Decimal } from '@primitives/decimal.utils'
+import { whenPresent } from '@primitives/objects.utils'
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery } from '@ui/features/queries/util'
@@ -28,17 +29,18 @@ export const usePoolLiquidityDensity = ([inputCoin, outputCoin]: LiquidityPair, 
   const storedRates = usePoolStoredRates({ ...params, isWrapped: true }, enabled)
   const invariant = usePoolInvariant(params, enabled)
   const amplification = usePoolAmplification(params, enabled)
-  const inputAmount = combineQueries([pool, balances], (pool, balances) =>
-    liquidityProbeAmount(pool, balances, inputCoin),
+  const inputAmount = combineQueries([pool, balances], (...results) =>
+    whenPresent(liquidityProbeAmount)(...results, inputCoin),
   )
   const quote = usePoolLiquidityQuote({ ...params, inputCoin, outputCoin, inputAmount }, enabled)
 
   const onchainProfile = useCombinedQueries(
-    [pool, balances, parameters, storedRates, invariant, amplification, metadata, quote, inputAmount],
-    (...results) => processConnectedLiquidity(...results, [inputCoin, outputCoin]),
+    [pool, inputAmount, balances, parameters, storedRates, invariant, amplification, metadata, quote],
+    (pool, inputAmount, ...results) =>
+      pool && inputAmount && processConnectedLiquidity(pool, ...results, inputAmount, [inputCoin, outputCoin]),
   )
-  const apiProfile = useCombinedQueries([apiPool, metadata, snapshots], (pool, metadata, snapshots) =>
-    processApiLiquidity(pool, metadata, snapshots, [inputCoin, outputCoin]),
+  const apiProfile = useCombinedQueries([apiPool, metadata, snapshots], (...results) =>
+    whenPresent(processApiLiquidity)(...results, [inputCoin, outputCoin]),
   )
 
   return {

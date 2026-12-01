@@ -14,13 +14,13 @@ import { formatToken } from '@ui/lib/tokens'
 import { PoolCompositionColumnId } from './columns.enum'
 
 export type PoolCompositionRow = {
-  source: Omit<TokenInfoTokenIconProps, 'primary'> & { primary: QueryOrValue<string> }
+  source: Omit<TokenInfoTokenIconProps, 'primary'> & { primary: QueryOrValue<string | null> }
   displayAddress: string
   explorerUrl?: string
-  marketShare: QueryProp<Amount>
+  marketShare: QueryProp<Amount | null>
   amount: QueryProp<Amount>
-  amountUsd: QueryProp<Amount>
-  price: QueryProp<number>
+  amountUsd: QueryProp<Amount | null>
+  price: QueryProp<number | null>
 }
 
 const columnHelper = createAppColumnHelper<PoolCompositionRow>()

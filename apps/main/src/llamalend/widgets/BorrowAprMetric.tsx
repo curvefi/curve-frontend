@@ -10,7 +10,7 @@ import type { BorrowRate } from './page-header/hooks/usePageHeader'
 import { HeaderTooltipOptions } from './tooltips/tooltip.utils'
 
 type BorrowAprMetricProps = {
-  borrowRate: QueryProp<BorrowRate>
+  borrowRate: QueryProp<BorrowRate | null>
   collateralSymbol: string | Nullish
   alignment?: MetricProps['alignment']
 }

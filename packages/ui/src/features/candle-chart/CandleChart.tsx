@@ -138,7 +138,7 @@ type Props = {
   chartHeight: number
   ohlcData: LpPriceOhlcDataFormatted[] | undefined
   oraclePriceData?: OraclePriceData[]
-  liquidationRange?: LiquidationRanges
+  liquidationRange?: LiquidationRanges | null
   timeOption: string
   colors: ChartColors
   fetchMoreChartData: () => Promise<unknown>

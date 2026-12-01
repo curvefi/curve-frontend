@@ -38,7 +38,7 @@ const getPoolUserPosition = (
   depositsUsd: mapQuery(tokenRate, price => decimalMultiply(position.totalBalance, price)),
   boost,
   claimables: mapQuery(claimables, pools => pools[position.address]),
-  claimablesUsd: mapQuery(claimables, data => claimablesTotalUsd(data?.[position.address])),
+  claimablesUsd: mapQuery(claimables, data => claimablesTotalUsd(data[position.address])),
 })
 
 export const useUserPositionsTable = (

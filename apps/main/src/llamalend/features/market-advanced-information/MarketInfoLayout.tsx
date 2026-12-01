@@ -22,7 +22,7 @@ const MarketInfoSections = ({
   maxLeverage,
   maxReturnOnEquity,
 }: {
-  maxLeverage?: QueryProp<{ value: Decimal } | { value: number }>
+  maxLeverage?: QueryProp<{ value: Decimal } | { value: number } | null>
   maxReturnOnEquity?: QueryProp<MaxReturnOnEquity>
 }) => {
   const { chainId, blockchainId, marketId, marketType, marketQuery, apiMarket, tokens } = useMarketContext()

@@ -15,8 +15,8 @@ export const PoolDetailsHeader = ({
   backHref,
   rightItems,
 }: {
-  title: QueryProp<string>
-  tokens: QueryProp<Token[]>
+  title: QueryProp<string | null>
+  tokens: QueryProp<Token[] | null>
   blockchainId: string
   backHref: string
   rightItems: ReactNode

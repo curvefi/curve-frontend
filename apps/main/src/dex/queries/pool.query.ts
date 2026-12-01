@@ -9,7 +9,6 @@ import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
 import { curvePoolValidationSuite } from '@evm-ui/queries/validation/pool-validation'
-import { FetchError } from '@primitives/fetch.utils'
 import { queryClient } from '@ui/features/queries/query-client'
 
 const NAME = 'pool'
@@ -61,12 +60,15 @@ async function loadPool({ chainId, poolAddress }: PoolQuery, curveApi: CurveApi,
   if (visiting.has(poolAddress)) throw new Error(`Circular base pool dependency for pool ${poolAddress}`)
   visiting.add(poolAddress)
 
-  const data = toPoolData(await fetchPoolPricesApi({ chainId, poolAddress }))
+  const apiPool = await fetchPoolPricesApi({ chainId, poolAddress })
+  if (!apiPool) return null
+  const data = toPoolData(apiPool)
 
   // Sequential because parallel tree traversal bookkeeping becomes more complex, and `getRequiredBasePools` returns either 0 or 1 pools at most.
   for (const baseAddress of curveApi.getRequiredBasePools(data)) {
     try {
-      await loadPool({ chainId, poolAddress: getAddress(baseAddress) }, curveApi, visiting)
+      if (!(await loadPool({ chainId, poolAddress: getAddress(baseAddress) }, curveApi, visiting)))
+        throw new Error(`Base pool ${baseAddress} not found`)
     } catch (error) {
       // A missing base does not mean the requested pool is missing.
       throw new Error(`Unable to load base pool ${baseAddress} for pool ${poolAddress}`, { cause: error })
@@ -79,14 +81,7 @@ async function loadPool({ chainId, poolAddress }: PoolQuery, curveApi: CurveApi,
 
 export const { useQuery: usePool } = hydratedQueryFactory({
   queryKey: ({ chainId, poolAddress }: PoolParams) => ({ name: NAME, chainId, poolAddress }) as const,
-  queryFn: async (params: PoolQuery) => {
-    try {
-      return await loadPool(params, requireLib('curveApi'))
-    } catch (error) {
-      if (error instanceof FetchError && error.status === 404) return null
-      throw error
-    }
-  },
+  queryFn: (params: PoolQuery) => loadPool(params, requireLib('curveApi')),
   validationSuite: curvePoolValidationSuite,
   category: 'global.no-persist',
   disableLog: true, // PoolTemplate has circular references that the Cypress query logger cannot serialize.

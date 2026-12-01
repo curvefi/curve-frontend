@@ -45,7 +45,7 @@ import { dexPages } from '@evm-ui/shared/routes'
 import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
-import { maybe, maybes } from '@primitives/objects.utils'
+import { maybe, maybes, whenPresent } from '@primitives/objects.utils'
 import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
@@ -218,8 +218,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     chainId,
     blockchainId,
     poolAddress,
+    name,
     pool,
     apiPool,
+    litePool,
     api: curve,
     isWrapped,
     setIsWrapped,
@@ -293,11 +295,14 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         header={
           <PoolDetailsHeader
             backHref={dexPages.pools({ blockchainId })}
-            title={mapQuery(pool, pool => pool.name)}
-            tokens={combineQueries([tokens, tokenAddresses], (tokens, tokenAddresses) =>
-              zip(tokens, tokenAddresses)
-                .filter(([, address]) => address)
-                .map(([symbol, address]) => ({ symbol, address })),
+            title={name}
+            tokens={combineQueries(
+              [tokens, tokenAddresses],
+              whenPresent((tokens, tokenAddresses) =>
+                zip(tokens, tokenAddresses)
+                  .filter(([, address]) => address)
+                  .map(([symbol, address]) => ({ symbol, address })),
+              ),
             )}
             blockchainId={blockchainId}
             rightItems={
@@ -309,6 +314,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
                 tvl={fallbackQ(
                   mapQuery(tvl, tvl => amount(tvl)),
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
+                  mapQuery(litePool, pool => amount(pool.tvl)),
                 )}
                 volume24h={fallbackQ(
                   mapQuery(volume, volume => amount(volume)),
@@ -319,14 +325,22 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
           />
         }
         formTabs={{
-          content: newPoolForms ? (
-            seed.data == null ? (
-              seed.error && <AlertDisableForm>{seed.error.message}</AlertDisableForm>
+          content: pool.data ? (
+            newPoolForms ? (
+              seed.data == null ? (
+                seed.error && <AlertDisableForm>{seed.error.message}</AlertDisableForm>
+              ) : (
+                <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
+              )
             ) : (
-              <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
+              <FormTabs menu={legacyMenu} params={tabParams} defaultValue={defaultTab} />
             )
           ) : (
-            <FormTabs menu={legacyMenu} params={tabParams} defaultValue={defaultTab} />
+            (pool.error ?? pool.data === null) && (
+              <AlertDisableForm>
+                {pool.error?.message ?? t`Transactions are unavailable for this pool.`}
+              </AlertDisableForm>
+            )
           ),
         }}
       >

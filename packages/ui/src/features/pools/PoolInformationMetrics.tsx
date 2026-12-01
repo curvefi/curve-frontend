@@ -8,7 +8,7 @@ import { t } from '@ui/lib/i18n'
 const METRIC_CATEGORY = 'dex.poolInformation'
 
 export type PoolInformationMetricsProps = {
-  liquidityUtilization: QueryProp<Decimal>
+  liquidityUtilization: QueryProp<Decimal | null>
   gaugeTotalSupply: QueryProp<Decimal>
   totalStakedPercent: QueryProp<Decimal>
 }

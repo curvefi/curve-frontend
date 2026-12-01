@@ -54,7 +54,7 @@ export type PoolSwapSlice = {
     fetchIgnoreExchangeRateCheck: (pool: PoolTemplate) => Promise<boolean>
     fetchExchangeOutput: (activeKey: string, storedActiveKey: string, config: Config, curve: CurveApi, pool: PoolTemplate, formValues: FormValues, maxSlippage: string) => Promise<void>
     fetchMaxAmount: (activeKey: string, config: Config, curve: CurveApi, pool: PoolTemplate, formValues: FormValues, maxSlippage: string) => Promise<string>
-    setFormValues: (config: Config, curve: CurveApi | null, pool: PoolTemplate | undefined, updatedFormValues: Partial<FormValues>, isGetMaxFrom: boolean | null, isSeed: boolean | Nullish, maxSlippage: string) => Promise<void>
+    setFormValues: (config: Config, curve: CurveApi | null, pool: PoolTemplate | Nullish, updatedFormValues: Partial<FormValues>, isGetMaxFrom: boolean | null, isSeed: boolean | Nullish, maxSlippage: string) => Promise<void>
 
     // steps
     fetchEstGasApproval: (activeKey: string, chainId: ChainId, pool: PoolTemplate, formValues: FormValues, maxSlippage: string) => Promise<FnStepEstGasApprovalResponse | undefined>

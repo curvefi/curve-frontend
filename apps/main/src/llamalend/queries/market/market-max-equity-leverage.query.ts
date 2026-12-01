@@ -40,11 +40,11 @@ export const useMaxLeverage = ({
   apiMarket,
 }: MarketParams & { marketQuery: QueryProp<MarketTemplate | null>; apiMarket: QueryProp<LlamaMarket | null> }) => {
   const isEquityLeverage = useLlamalendEquityLeverage()
-  const params = { chainId, marketId, range: mapQuery(marketQuery, m => m?.minBands) }
+  const params = { chainId, marketId, range: mapQuery(marketQuery, m => m.minBands) }
   const maxLegacyLeverage = useMarketMaxLeverage(params, !isEquityLeverage)
   const maxEquityLeverage = useMarketMaxEquityLeverage(params, isEquityLeverage)
   return {
     onChain: isEquityLeverage ? maxEquityLeverage : maxLegacyLeverage,
-    api: mapQuery(apiMarket, market => (isEquityLeverage ? market?.maxEquityLeverage : market?.maxLegacyLeverage)),
+    api: mapQuery(apiMarket, market => (isEquityLeverage ? market.maxEquityLeverage : market.maxLegacyLeverage)),
   }
 }
