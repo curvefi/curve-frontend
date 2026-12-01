@@ -9,9 +9,6 @@ import type { ActivityTokenDelta, MarketEventRow, PoolLiquidityRow } from './typ
 
 const PROCESSING_TIMEOUT_MS = REFRESH_INTERVAL['1h']
 
-export const DEFAULT_PAGE_SIZE = 50
-export const DEFAULT_PAGE_START_INDEX = 1
-
 export const getVaultEventChange = ({ deposit, withdrawal }: VaultEvent) => {
   const sign = deposit ? 1 : -1
   return { amounts: deposit ?? withdrawal, sign, valueColor: sign > 0 ? 'success' : 'error' } as const

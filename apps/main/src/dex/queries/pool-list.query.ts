@@ -1,8 +1,7 @@
 import { listLitePoolChains, listPoolChains, listPools, type ListPoolsParams } from '@curvefi/prices-api/pools'
-import type { ChainParams, ChainQuery } from '@evm-ui/queries/query-types'
 import { chainValidationSuite } from '@evm-ui/queries/validation/chain-validation'
-import { getPageCount } from '@evm-ui/utils'
 import { queryFactory } from '@ui/features/queries/factory'
+import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { ACTIVE_POOL_DAYS, MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from '@ui/lib/time'
 import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
@@ -23,7 +22,7 @@ type PoolListRequestParams = Pick<
   | 'sortBy'
   | 'sortDirection'
 >
-type PoolListQuery = ChainQuery &
+type PoolListQuery = Pick<ListPoolsParams, 'chainId'> &
   PoolListRequestParams & { pageSize?: ListPoolsParams['pagination']; activePoolsFilter?: boolean }
 type PoolListParams = FieldsOf<PoolListQuery>
 
@@ -37,7 +36,8 @@ const applyActivePoolsFilter = (params: ListPoolsParams): ListPoolsParams => ({
   ),
 })
 
-export const getPoolListRootQueryKey = ({ chainId }: ChainParams) => ({ name: 'listPools', chainId }) as const
+export const getPoolListRootQueryKey = ({ chainId }: Pick<PoolListParams, 'chainId'>) =>
+  ({ name: 'listPools', chainId }) as const
 
 export const { useQuery: usePoolList } = queryFactory({
   queryKey: ({
