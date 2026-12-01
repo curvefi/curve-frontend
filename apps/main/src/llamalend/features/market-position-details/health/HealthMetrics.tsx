@@ -7,7 +7,7 @@ import {
 import { formatAmount } from '@/llamalend/widgets/action-card/info-actions.helpers'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
-import { formatNumber } from '@primitives/number.utils'
+import { formatNumber, PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { Badge } from '@ui/components/Badge'
 import { Metric } from '@ui/components/Metric'
@@ -50,7 +50,7 @@ export const HealthMetric = ({ position, thresholds }: HealthMetricProps) => {
         <Badge
           data-testid="health-details-status-badge"
           size="extraSmall"
-          {...(data ? POSITION_STATUS_BADGE[data.status] : { label: t`Loading` })}
+          {...(data ? POSITION_STATUS_BADGE[data.status] : { label: PLACEHOLDER_TEXT })}
         />
       </WithSkeleton>
     </Stack>

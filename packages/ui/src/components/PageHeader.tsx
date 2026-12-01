@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { RouterLink } from '@ui/components/RouterLink'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
@@ -53,7 +54,7 @@ export const PageHeader = ({
                 {...(title && { 'data-testid': 'page-header-title' })}
                 sx={{ overflowWrap: 'anywhere', ...(disableUpperCase && { textTransform: 'none' }) }}
               >
-                {titleLoading ? 'Page header' /** For skeleton width inference */ : title}
+                {titleLoading ? PLACEHOLDER_TEXT : title}
               </Typography>
             </WithSkeleton>
 
@@ -63,7 +64,7 @@ export const PageHeader = ({
           {maybe(subtitle, ({ data, isLoading }) => (
             <WithSkeleton loading={isLoading}>
               <Typography variant="bodyXsRegular" color="textSecondary">
-                {isLoading ? 'Page subtitle' /** For skeleton width inference */ : data}
+                {isLoading ? PLACEHOLDER_TEXT : data}
               </Typography>
             </WithSkeleton>
           ))}

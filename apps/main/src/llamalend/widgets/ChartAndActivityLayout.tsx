@@ -14,7 +14,7 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import type { Amount } from '@primitives/decimal.utils'
-import { formatNumber } from '@primitives/number.utils'
+import { formatNumber, PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
@@ -233,7 +233,7 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
         title={
           // The skeleton is put inside the card header's title typography which gives it color. Sorry for the hack!
           <WithSkeleton loading={isMarketLoading} sx={{ ...(isMarketLoading && { color: 'transparent' }) }}>
-            {tokenPair || t`Card Title`}
+            {isMarketLoading ? PLACEHOLDER_TEXT : tokenPair}
           </WithSkeleton>
         }
         action={

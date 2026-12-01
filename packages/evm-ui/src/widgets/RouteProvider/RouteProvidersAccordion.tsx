@@ -4,6 +4,7 @@ import { RouteComparisonChip } from '@evm-ui/widgets/RouteProvider/RouteComparis
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { Accordion } from '@ui/components/Accordion'
@@ -72,7 +73,7 @@ export const RouteProvidersAccordion = ({
                 {Icon && <Icon />}
                 <WithSkeleton loading={allLoading}>
                   <Typography variant="bodyXsRegular" color="textPrimary">
-                    {selectedRouter ? RouteProviderLabels[selectedRouter] : t`Loading routes`}
+                    {selectedRouter ? RouteProviderLabels[selectedRouter] : allLoading && PLACEHOLDER_TEXT}
                   </Typography>
                 </WithSkeleton>
                 {selectedRoute && (

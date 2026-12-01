@@ -3,7 +3,7 @@ import AlertTitle from '@mui/material/AlertTitle'
 import MenuItem from '@mui/material/MenuItem'
 import MenuList from '@mui/material/MenuList'
 import Typography from '@mui/material/Typography'
-import { PLACEHOLDER } from '@primitives/number.utils'
+import { PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { Skeleton } from '@ui/components/Skeleton'
 import { type QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
@@ -13,7 +13,7 @@ import { t } from '@ui/lib/i18n'
 const TokenOptionSkeleton = () => (
   <Skeleton>
     <MenuItem>
-      <Typography variant="bodyMBold">{PLACEHOLDER}</Typography>
+      <Typography variant="bodyMBold">{PLACEHOLDER_TEXT}</Typography>
     </MenuItem>
   </Skeleton>
 )

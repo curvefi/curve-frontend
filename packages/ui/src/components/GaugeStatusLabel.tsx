@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { Badge, type BadgeProps } from '@ui/components/Badge'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
@@ -35,7 +36,7 @@ export const GaugeStatusLabel = ({
       <WithSkeleton query={status}>
         <Badge
           size="extraSmall"
-          {...(status.data ? GAUGE_STATUS_BADGE[status.data] : { label: t`Loading` })}
+          {...(status.data ? GAUGE_STATUS_BADGE[status.data] : { label: PLACEHOLDER_TEXT })}
           data-testid={testId}
         />
       </WithSkeleton>
