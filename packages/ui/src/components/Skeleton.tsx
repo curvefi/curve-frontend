@@ -1,19 +1,20 @@
 // eslint-disable-next-line no-restricted-imports -- Implements the shared Skeleton.
 import MuiSkeleton, { type SkeletonProps as MuiSkeletonProps } from '@mui/material/Skeleton'
-import { PLACEHOLDER } from '@primitives/number.utils'
 import { Sizing } from '@ui/features/themes/design/0_primitives'
 
 type SkeletonPreset = Pick<MuiSkeletonProps, 'width' | 'height' | 'variant'>
 
 /** Choose a category by the placeholder's role. Omitted dimensions follow the child or surrounding layout. */
 const SKELETON_CATEGORIES = {
+  'content.text': { width: '10ch' },
+  'content.amount': { width: '7ch' },
+  'content.usd': { width: '5ch' },
   'content.block': { variant: 'rectangular' },
   'content.fullWidth': { variant: 'rectangular', width: '100%' },
   'content.tokenIcon': { variant: 'circular' },
   'table.value': { width: Sizing[700] },
   'table.rewardIcon': { variant: 'circular', width: Sizing[200], height: Sizing[200] },
   'header.tokenIcon': { variant: 'circular', width: Sizing[500], height: Sizing[500] },
-  'actionInfo.value': { width: `${PLACEHOLDER.toString().length}ch`, height: '1rem' },
 } as const satisfies Record<string, SkeletonPreset>
 
 export type SkeletonProps = Omit<MuiSkeletonProps, 'width' | 'height' | 'variant'> & {

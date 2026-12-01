@@ -5,7 +5,6 @@ import { getUnitOptions, type Unit } from './units.util'
 // Sometimes API returns overflowed USD values. Don't show them!
 const MAX_USD_VALUE = 100_000_000_000_000 // $ 100T 🤑
 
-export const [PLACEHOLDER, PLACEHOLDER_USD, PLACEHOLDER_TEXT] = [0.00001, 0.001, `Loading...`]
 export const UNAVAILABLE_NOTATION = '-'
 
 /** Locale used for consistent number formatting across the application */

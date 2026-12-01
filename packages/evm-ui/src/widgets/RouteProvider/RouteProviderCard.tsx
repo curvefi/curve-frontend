@@ -10,13 +10,13 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { formatNumber, PLACEHOLDER, PLACEHOLDER_USD } from '@primitives/number.utils'
+import { formatNumber } from '@primitives/number.utils'
 import { maybes } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { SelectableCard } from '@ui/components/SelectableCard'
+import { Skeleton } from '@ui/components/Skeleton'
 import { Tooltip } from '@ui/components/Tooltip'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
 import type { QueryProp } from '@ui/features/queries/util'
 import { LoadingAnimation } from '@ui/features/themes/design/0_primitives'
@@ -70,16 +70,14 @@ export const RouteProviderCard = ({
         >
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: Spacing.xxs }}>
-              <WithSkeleton loading={isLoading}>
-                <Typography
-                  variant="tableCellValueStrong"
-                  component="p"
-                  color="textPrimary"
-                  data-testid="route-provider-amount"
-                >
-                  {isLoading ? PLACEHOLDER : formatNumber(out, 'token.amount')}
-                </Typography>
-              </WithSkeleton>
+              <Typography
+                variant="tableCellValueStrong"
+                component="p"
+                color="textPrimary"
+                data-testid="route-provider-amount"
+              >
+                {isLoading ? <Skeleton category="content.amount" /> : formatNumber(out, 'token.amount')}
+              </Typography>
               {toTokenSymbol && (
                 <Typography variant="bodyXsRegular" component="span" color="textSecondary">
                   {toTokenSymbol}
@@ -95,16 +93,16 @@ export const RouteProviderCard = ({
           </Stack>
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Stack direction="row" sx={{ gap: Spacing.xxs, alignItems: 'center' }}>
-              <WithSkeleton loading={isLoading}>
-                <Typography variant="bodyXsRegular" color="textTertiary" data-testid="route-provider-usd">
-                  {isLoading || usdRate.isLoading
-                    ? PLACEHOLDER_USD
-                    : (maybes(
-                        [out, usdRate.data],
-                        (out, usd) => `~${formatNumber(parseFloat(out) * usd, 'usd.notional')}`,
-                      ) ?? t`No route available`)}
-                </Typography>
-              </WithSkeleton>
+              <Typography variant="bodyXsRegular" color="textTertiary" data-testid="route-provider-usd">
+                {isLoading || usdRate.isLoading ? (
+                  <Skeleton category="content.usd" />
+                ) : (
+                  (maybes(
+                    [out, usdRate.data],
+                    (out, usd) => `~${formatNumber(parseFloat(out) * usd, 'usd.notional')}`,
+                  ) ?? t`No route available`)
+                )}
+              </Typography>
               {isFetching && <ReloadIcon sx={{ ...LoadingAnimation, width: IconSize.xxs, height: IconSize.xxs }} />}
             </Stack>
             <Stack direction="row" sx={{ gap: Spacing.sm, alignItems: 'center' }}>

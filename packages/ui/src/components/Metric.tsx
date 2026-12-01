@@ -9,12 +9,12 @@ import {
   defaultNumberFormatter,
   formatNumber,
   type NumberFormatOptions,
-  PLACEHOLDER_USD,
   UNAVAILABLE_NOTATION,
 } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
+import { Skeleton } from '@ui/components/Skeleton'
 import { Spinner } from '@ui/components/Spinner'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
@@ -215,19 +215,21 @@ const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
   <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
     {error && <ErrorIconButton size="extraExtraSmall" error={error} />}
     {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
-    <WithSkeleton loading={isLoading && data == null}>
-      <Typography variant="highlightXsNotional" color="textTertiary">
-        {data == null
-          ? isLoading
-            ? formatNumber(PLACEHOLDER_USD, 'usd.notional')
-            : !error && UNAVAILABLE_NOTATION
-          : typeof data === 'string'
-            ? data // `Decimal` values must be formatted beforehand.
-            : typeof data === 'number'
-              ? formatNumber(data, { abbreviate: true })
-              : formatNumber(data.value, { abbreviate: true, ...data })}
-      </Typography>
-    </WithSkeleton>
+    <Typography variant="highlightXsNotional" color="textTertiary">
+      {data == null ? (
+        isLoading ? (
+          <Skeleton category="content.usd" />
+        ) : (
+          !error && UNAVAILABLE_NOTATION
+        )
+      ) : typeof data === 'string' ? (
+        data // `Decimal` values must be formatted beforehand.
+      ) : typeof data === 'number' ? (
+        formatNumber(data, { abbreviate: true })
+      ) : (
+        formatNumber(data.value, { abbreviate: true, ...data })
+      )}
+    </Typography>
   </Stack>
 )
 

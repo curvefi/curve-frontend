@@ -1,6 +1,5 @@
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import { PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { Skeleton } from '@ui/components/Skeleton'
 import { FormContent } from '@ui/features/forms/components/FormContent'
 import { BUTTON_FORM_SIZE } from '@ui/features/forms/constants'
@@ -14,7 +13,9 @@ const menu = [
     value: 'tab',
     label: (
       <Skeleton category="content.block">
-        <Typography variant="buttonTabsM">{PLACEHOLDER_TEXT}</Typography>
+        <Typography variant="buttonTabsM">
+          <Skeleton category="content.text" />
+        </Typography>
       </Skeleton>
     ),
     component: () => (

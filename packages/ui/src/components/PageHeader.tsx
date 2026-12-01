@@ -2,10 +2,9 @@ import type { ReactNode } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { PLACEHOLDER_TEXT } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { RouterLink } from '@ui/components/RouterLink'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { Skeleton } from '@ui/components/Skeleton'
 import type { QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { ArrowLeft } from '@ui/icons/ArrowLeft'
@@ -47,26 +46,22 @@ export const PageHeader = ({
 
         <Stack>
           <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: Spacing.xs }}>
-            <WithSkeleton loading={titleLoading}>
-              {/* headingSBold uppercases text by default but some titles must preserve token symbol casing. */}
-              <Typography
-                variant="headingSBold"
-                {...(title && { 'data-testid': 'page-header-title' })}
-                sx={{ overflowWrap: 'anywhere', ...(disableUpperCase && { textTransform: 'none' }) }}
-              >
-                {titleLoading ? PLACEHOLDER_TEXT : title}
-              </Typography>
-            </WithSkeleton>
+            {/* headingSBold uppercases text by default but some titles must preserve token symbol casing. */}
+            <Typography
+              variant="headingSBold"
+              {...(title && { 'data-testid': 'page-header-title' })}
+              sx={{ overflowWrap: 'anywhere', ...(disableUpperCase && { textTransform: 'none' }) }}
+            >
+              {titleLoading ? <Skeleton category="content.text" /> : title}
+            </Typography>
 
             {titleItems}
           </Stack>
 
           {maybe(subtitle, ({ data, isLoading }) => (
-            <WithSkeleton loading={isLoading}>
-              <Typography variant="bodyXsRegular" color="textSecondary">
-                {isLoading ? PLACEHOLDER_TEXT : data}
-              </Typography>
-            </WithSkeleton>
+            <Typography variant="bodyXsRegular" color="textSecondary">
+              {isLoading ? <Skeleton category="content.text" /> : data}
+            </Typography>
           ))}
         </Stack>
       </Stack>

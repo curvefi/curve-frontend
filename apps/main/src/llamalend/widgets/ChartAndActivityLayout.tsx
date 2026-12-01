@@ -14,12 +14,12 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import type { Amount } from '@primitives/decimal.utils'
-import { formatNumber, PLACEHOLDER_TEXT } from '@primitives/number.utils'
+import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
+import { Skeleton } from '@ui/components/Skeleton'
 import { Tabs } from '@ui/components/Tabs/Tabs'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
 import type { TimeOption } from '@ui/features/candle-chart/types'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
@@ -230,12 +230,7 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
   return (
     <Card size="small" data-testid="market-price-chart">
       <CardHeader
-        title={
-          // The skeleton is put inside the card header's title typography which gives it color. Sorry for the hack!
-          <WithSkeleton loading={isMarketLoading} sx={{ ...(isMarketLoading && { color: 'transparent' }) }}>
-            {isMarketLoading ? PLACEHOLDER_TEXT : tokenPair}
-          </WithSkeleton>
-        }
+        title={isMarketLoading ? <Skeleton category="content.text" /> : tokenPair}
         action={
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
             <ChartSelect

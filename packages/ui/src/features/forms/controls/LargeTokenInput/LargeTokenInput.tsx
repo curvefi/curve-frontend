@@ -104,7 +104,7 @@ export type LargeTokenInputProps = {
   message?: string | ReactNode
 
   /** Optional label explaining what the input is all about. */
-  label?: string
+  label?: ReactNode
 
   /** Name attribute for the input element, useful for form handling and identification. */
   name: string

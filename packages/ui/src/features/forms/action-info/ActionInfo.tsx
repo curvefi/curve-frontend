@@ -188,7 +188,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
               >
                 <ValueDecorator value={valueLeft} size={size} valueColor={valueColor} testId={`${testId}-left`} />
 
-                <WithSkeleton loading={isLoading} category="actionInfo.value">
+                <WithSkeleton loading={isLoading} category="content.amount">
                   <ValueTypography
                     size={size}
                     valueColor={valueColor}
