@@ -52,6 +52,34 @@ export async function getOracle(
   return Schema.getOracleResponse.parse(response)
 }
 
+export const MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE = 20
+
+export type GetMarketCollateralEventsParams = {
+  endpoint: Schema.Endpoint
+  blockchainId: Chain
+  controller: Address
+  page?: number
+  perPage?: number
+}
+
+export async function getMarketCollateralEvents(
+  { endpoint: endpointParam, blockchainId, controller, page = 1, perPage = 10 }: GetMarketCollateralEventsParams,
+  options?: Options,
+) {
+  const host = getHost(options)
+  Schema.endpoint.parse(endpointParam)
+  const params = new URLSearchParams({
+    page: page.toString(),
+    per_page: Math.min(perPage, MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE).toString(),
+  })
+  const response = await fetch(
+    `${host}/v1/${endpointParam}/collateral_events/${blockchainId}/${controller}?${params}`,
+    { signal: options?.signal },
+  )
+
+  return Schema.getMarketCollateralEventsResponse.parse(response)
+}
+
 export async function getUserMarketCollateralEvents(
   userAddr: Address,
   blockchainId: Chain,

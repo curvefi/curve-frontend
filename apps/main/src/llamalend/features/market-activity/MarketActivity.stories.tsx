@@ -9,10 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import {
-  type MarketBorrowEventRow,
-  toActivityRow as toBorrowActivityRow,
-} from './hooks/useMarketActivityBorrowEventsTable'
+import { toActivityRow as toBorrowActivityRow } from './hooks/useMarketActivityBorrowEventsTable'
 import { type MarketSwapRow, toActivityRow as toSwapActivityRow } from './hooks/useMarketActivitySwapsTable'
 
 const { Spacing } = SizesAndSpaces
@@ -54,53 +51,77 @@ const generateLlammaTrades = (count: number, collateralToken: Token, borrowToken
   })
 }
 
-// Llamma Events Mock Data Generator
-const generateLlammaEvents = (count: number, collateralToken: Token, borrowToken: Token): MarketBorrowEventRow[] => {
-  const now = Date.now()
-
-  return Array.from({ length: count }, (_, i) => {
-    const isDeposit = i % 3 !== 2 // 2/3 deposits, 1/3 withdrawals
-    const hasBorrowedTokens = i % 2 === 0 // half of the withdrawals return both collateral and borrowed tokens
-
-    const event = {
-      provider: generateAddress(6000 + i),
-      blockNumber: 19000000 + i * 60,
-      timestamp: fromDate(new Date(now - i * 3600000)), // 1 hour apart
-      txHash: generateTxHash(6000 + i),
-      blockchainId: 'ethereum',
-      chainId: Chain.Ethereum,
-      collateralToken,
-      borrowToken,
-    } as const
-
-    return isDeposit
-      ? {
-          ...event,
-          type: 'deposit',
-          deposit: {
-            amount: Math.random() * 10 + 0.5,
-            amountUsd: i === 0 ? null : i === 1 ? 0 : 2500,
-            n1: Math.floor(Math.random() * 50),
-            n2: Math.floor(Math.random() * 50) + 50,
-          },
-          withdrawal: null,
-        }
-      : {
-          ...event,
-          type: 'withdrawal',
-          deposit: null,
-          withdrawal: {
-            amountBorrowed: hasBorrowedTokens ? Math.random() * 5000 + 100 : 0,
-            amountBorrowedUsd: hasBorrowedTokens ? 1000 : 0,
-            amountCollateral: Math.random() * 2 + 0.1,
-            amountCollateralUsd: i === 2 ? null : 3000,
-          },
-        }
-  })
+const MOCK_USER = generateAddress(6000)
+const borrow = {
+  type: 'Borrow',
+  collateralChange: 1.5,
+  collateralChangeUsd: 3750,
+  loanChange: 2500,
+  loanChangeUsd: 2500,
+} as const
+const repay = { type: 'Repay', loanChange: -500, loanChangeUsd: -500 } as const
+const zap = {
+  user: MOCK_USER,
+  userCollateral: 0,
+  userBorrowed: 0,
+  userCollateralFromBorrowed: null,
+  debt: null,
+  leverageCollateral: null,
+  stateCollateralUsed: null,
+  borrowedFromStateCollateral: null,
+  userCollateralUsed: null,
+  borrowedFromUserCollateral: null,
+}
+const liquidationRepay = {
+  ...repay,
+  isClosed: true,
+  isPositionClosed: true,
+  collateralChange: -0.5,
+  collateralChangeUsd: -1250,
+  liquidation: {
+    user: MOCK_USER,
+    liquidator: generateAddress(6001),
+    collateralReceived: 0.5,
+    stablecoinReceived: 0,
+    debt: 500,
+  },
 }
 
+const collateralEvents = [
+  borrow,
+  { ...borrow, collateralChange: 0.2, collateralChangeUsd: null, loanChange: 0, loanChangeUsd: 0 },
+  { type: 'RemoveCollateral', collateralChange: -0.3, collateralChangeUsd: -750, loanChange: null },
+  { ...borrow, leverage: { ...zap, eventType: 'Deposit', userCollateral: 1, debt: 2500, leverageCollateral: 0.5 } },
+  {
+    ...repay,
+    collateralChange: -0.2,
+    collateralChangeUsd: -500,
+    leverage: { ...zap, eventType: 'Repay', stateCollateralUsed: 0.2, borrowedFromStateCollateral: 500 },
+  },
+  repay,
+  { ...repay, isInSoftLiquidation: true },
+  liquidationRepay,
+  { ...liquidationRepay, liquidation: { ...liquidationRepay.liquidation, liquidator: MOCK_USER } },
+] as const
+
 const swapsQuery = constQ(generateLlammaTrades(20, COLLATERAL_TOKEN, BORROW_TOKEN).map(toSwapActivityRow))
-const eventsQuery = constQ(generateLlammaEvents(15, COLLATERAL_TOKEN, BORROW_TOKEN).map(toBorrowActivityRow))
+const STORY_TIMESTAMP = Date.now()
+const eventsQuery = constQ(
+  collateralEvents.map((event, index) =>
+    toBorrowActivityRow({
+      user: MOCK_USER,
+      isClosed: false,
+      isPositionClosed: false,
+      timestamp: fromDate(new Date(STORY_TIMESTAMP - index * 1800000)),
+      txHash: generateTxHash(6000 + index),
+      blockchainId: 'ethereum',
+      chainId: Chain.Ethereum,
+      collateralToken: COLLATERAL_TOKEN,
+      borrowToken: BORROW_TOKEN,
+      ...event,
+    }),
+  ),
+)
 
 const meta: Meta = {
   title: 'Llamalend/Features/MarketActivity',
