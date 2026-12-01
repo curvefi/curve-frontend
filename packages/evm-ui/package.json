@@ -23,13 +23,13 @@
     "@metamask/connect-evm": "2.1.1",
     "@safe-global/safe-apps-provider": "0.18.6",
     "@safe-global/safe-apps-sdk": "9.1.0",
-    "@sentry/react": "11.9.0",
+    "@sentry/react": "11.19.0",
     "@supercharge/promise-pool": "3.3.0",
-    "@walletconnect/ethereum-provider": "2.26.0",
+    "@walletconnect/ethereum-provider": "2.26.1",
     "dayjs": "1.11.23",
     "ethers": "6.17.0",
-    "viem": "2.57.7",
-    "wagmi": "3.7.9"
+    "viem": "2.58.8",
+    "wagmi": "3.7.11"
   },
   "devDependencies": {
     "@types/lodash": "4.17.27",

@@ -14,16 +14,16 @@
     "@chromatic-com/storybook": "5.6.0",
     "@curvefi/evm-ui": "workspace:^",
     "@curvefi/ui": "workspace:^",
-    "@storybook/addon-a11y": "10.6.5",
-    "@storybook/addon-docs": "10.6.5",
-    "@storybook/addon-themes": "10.6.5",
-    "@storybook/react-vite": "10.6.5",
-    "@vitejs/plugin-react": "6.1.2",
+    "@storybook/addon-a11y": "10.6.9",
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-themes": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
+    "@vitejs/plugin-react": "6.3.0",
     "main": "workspace:^",
     "stellar": "workspace:^",
-    "storybook": "10.6.5",
-    "vite": "8.3.5",
+    "storybook": "10.6.9",
+    "vite": "8.4.0",
     "vite-plugin-svgr": "5.2.0",
-    "wrangler": "4.154.0"
+    "wrangler": "4.169.0"
   }
 }
