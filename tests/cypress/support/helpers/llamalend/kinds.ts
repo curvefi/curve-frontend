@@ -7,7 +7,7 @@ type LeverageSpec = {
   controllerApproval: boolean
 }
 
-/** What each way of opening leverage supports. A new leverage type must fill in every capability. */
+/** What each way of opening leverage supports. */
 const LEVERAGE_TYPES = {
   // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
   v0: { borrowMore: false, repayFromCollateral: 'deleverage', calldataLimit: false, controllerApproval: false },
@@ -33,3 +33,6 @@ export type LoanKind = keyof typeof LOAN_KINDS
 
 export const hasLeveragedBorrowMore = ({ leverageType }: LoanKindSpec) =>
   !!leverageType && LEVERAGE_TYPES[leverageType].borrowMore
+
+export const canRepayFromCollateral = ({ leverageType }: LoanKindSpec) =>
+  !!leverageType && !!LEVERAGE_TYPES[leverageType].repayFromCollateral

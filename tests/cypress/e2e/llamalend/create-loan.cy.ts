@@ -18,7 +18,9 @@ describe('Create loan', () => {
     const {
       chainId,
       controller,
-      loanAmounts: { collateral, borrow },
+      loan: {
+        amounts: { collateral, borrow },
+      },
     } = market
     const hasLeverage = !!isLeverageAllowed(chainId, controller)
     const leverageEnabled = hasLeverage && false // "max_borrowable" query always fails because of the 'fake' e2e account :(

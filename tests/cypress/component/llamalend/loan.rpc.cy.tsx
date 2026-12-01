@@ -17,9 +17,14 @@ import {
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/create-loan.helpers'
-import { hasLeveragedBorrowMore, LOAN_KINDS } from '@cy/support/helpers/llamalend/kinds'
 import { LlammalendTestCase, type LlammalendTestCaseProps } from '@cy/support/helpers/llamalend/LlammalendTestCase'
-import { getMarketTitle, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+import {
+  getMarketTitle,
+  getMarketType,
+  hasBorrowMoreLeverage,
+  hasRepayTokenDropdown,
+  oneLoanTestMarket,
+} from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import {
   checkRepayDetailsLoaded,
@@ -69,11 +74,12 @@ testCases.forEach(market => {
     controller: controllerAddress,
     collateral: { address: tokenAddress },
     borrowed: { address: borrowedAddress, decimals: borrowedDecimals, symbol: borrowedSymbol },
-    loanAmounts: { collateral, borrow, borrowMore, repay },
+    loan: {
+      amounts: { collateral, borrow, borrowMore, repay },
+    },
   } = market
   const marketType = getMarketType(market)
   const hasLeverage = !!isLeverageAllowed(chainId, controllerAddress)
-  const hasLeverageManagement = hasLeveragedBorrowMore(LOAN_KINDS[market.kind])
   describe(getMarketTitle(market), () => {
     skipTestsAfterFailure()
 
@@ -148,7 +154,7 @@ testCases.forEach(market => {
 
     it(`borrows more`, () => {
       cy.mount(<LoanTestWrapper tab="borrow-more" />)
-      writeBorrowMoreForm({ debt: borrowMore, leverageEnabled, hasLeverageManagement }) // todo: implement add collateral in some markets
+      writeBorrowMoreForm({ debt: borrowMore, leverageEnabled, hasBorrowMoreLeverage: hasBorrowMoreLeverage(market) }) // todo: implement add collateral in some markets
       checkBorrowMoreDetailsLoaded({
         expectedCurrentDebt: borrow,
         expectedFutureDebt: debtAfterBorrowMore,
@@ -159,12 +165,16 @@ testCases.forEach(market => {
       submitBorrowMoreForm().then(() => expect(onPricesUpdated).to.be.called)
       touchBorrowMoreForm() // make sure the new debt is shown
       checkCurrentDebt(debtAfterBorrowMore)
-      checkLeverageCheckbox({ leverageEnabled, hasLeverage: hasLeverageManagement })
+      checkLeverageCheckbox({ leverageEnabled, hasLeverage: hasBorrowMoreLeverage(market) })
     })
 
     it(`repays the loan`, () => {
       cy.mount(<LoanTestWrapper tab="repay" />)
-      selectRepayToken({ symbol: borrowedSymbol, tokenAddress: borrowedAddress, hasLeverageManagement })
+      selectRepayToken({
+        symbol: borrowedSymbol,
+        tokenAddress: borrowedAddress,
+        hasRepayTokenDropdown: hasRepayTokenDropdown(market),
+      })
       writeRepayLoanForm({ amount: repay })
       checkRepayDetailsLoaded({
         debt: { current: debtAfterBorrowMore, future: debtAfterRepay, symbol: borrowedSymbol },

@@ -6,7 +6,7 @@ import type { LoanKind } from './kinds'
 
 type TestToken = { address: Address; symbol: string; decimals: number }
 
-export type LoanAmounts = { collateral: Decimal; borrow: Decimal; borrowMore: Decimal; repay: Decimal }
+type LoanAmounts = { collateral: Decimal; borrow: Decimal; borrowMore: Decimal; repay: Decimal }
 
 type SupplyAmounts = { deposit: Decimal; partialWithdraw: Decimal }
 
@@ -17,7 +17,7 @@ export type TestMarket = {
   controller: Address
   collateral: TestToken
   borrowed: TestToken
-  loanAmounts?: LoanAmounts
+  loan?: { amounts: LoanAmounts }
   supply?: { gaugeAddress: Address; amounts: SupplyAmounts }
 }
 
@@ -49,7 +49,15 @@ const chainId = Chain.Ethereum
 const CRVUSD_SUPPLY_AMOUNTS: SupplyAmounts = { deposit: '12.5', partialWithdraw: '2.5' }
 
 const mint = (id: string, kind: LoanKind, controller: Address, collateral: TestToken, loanAmounts?: LoanAmounts) =>
-  ({ id, chainId, kind, controller, collateral, borrowed: crvUSD, loanAmounts }) satisfies TestMarket
+  ({
+    id,
+    chainId,
+    kind,
+    controller,
+    collateral,
+    borrowed: crvUSD,
+    loan: loanAmounts && { amounts: loanAmounts },
+  }) satisfies TestMarket
 
 const lend = (
   id: string,
@@ -66,7 +74,7 @@ const lend = (
     controller,
     collateral,
     borrowed: crvUSD,
-    loanAmounts,
+    loan: loanAmounts && { amounts: loanAmounts },
     supply: { gaugeAddress: supplyGaugeAddress, amounts: CRVUSD_SUPPLY_AMOUNTS },
   }) satisfies TestMarket
 
