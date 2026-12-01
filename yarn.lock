@@ -487,15 +487,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@curvefi/api@npm:2.72.10":
-  version: 2.72.10
-  resolution: "@curvefi/api@npm:2.72.10"
+"@curvefi/api@npm:2.72.12":
+  version: 2.72.12
+  resolution: "@curvefi/api@npm:2.72.12"
   dependencies:
     "@curvefi/ethcall": "npm:6.0.20"
     bignumber.js: "npm:^10.0.2"
-    ethers: "npm:^6.16.0"
+    ethers: "npm:^6.17.0"
     memoizee: "npm:^0.4.17"
-  checksum: 10c0/a6ffabe73511b0299445a2f4aad4886de6e5ab7f6b48cde62b6e0484c3259b91fdc248ac39d9723bb8b7bdbddfbec1b3da439a54bebb08af696473dd8cc35711
+  checksum: 10c0/d7b96983810f4b46d50ca5966a427dc807c42e44e6a909c558fc609a1f79b66f61a7d6126f9a99c6eb8ce9afb64656125e36a436c84764689790119611dd2c69
   languageName: node
   linkType: hard
 
@@ -553,9 +553,9 @@ __metadata:
   resolution: "@curvefi/evm-ui@workspace:packages/evm-ui"
   dependencies:
     "@coinbase/wallet-sdk": "npm:4.4.0"
-    "@curvefi/api": "npm:2.72.10"
+    "@curvefi/api": "npm:2.72.12"
     "@curvefi/legacy-ui": "workspace:^"
-    "@curvefi/llamalend-api": "npm:2.7.5"
+    "@curvefi/llamalend-api": "npm:2.7.6"
     "@curvefi/ui": "workspace:^"
     "@metamask/connect-evm": "npm:2.1.1"
     "@safe-global/safe-apps-provider": "npm:0.18.6"
@@ -583,15 +583,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@curvefi/llamalend-api@npm:2.7.5":
-  version: 2.7.5
-  resolution: "@curvefi/llamalend-api@npm:2.7.5"
+"@curvefi/llamalend-api@npm:2.7.6":
+  version: 2.7.6
+  resolution: "@curvefi/llamalend-api@npm:2.7.6"
   dependencies:
     "@curvefi/ethcall": "npm:6.0.20"
     bignumber.js: "npm:9.3.1"
     ethers: "npm:6.17.0"
     memoizee: "npm:0.4.17"
-  checksum: 10c0/315369fd2f4387b448c4d855ba3a8fb9612356b02db9dcf2015da7cca5d479987d28b50cbeddab8e0b993022d49168cb66949c4aaf1d2d169c879cdc37d94bd4
+  checksum: 10c0/75ff00e72b883e0c7674e411f83276bf62dc82758b5682999bad682a8572fab1446f0938d32a43848284d6caddd2ed407f5fcba19c0d27a9fb929178dbec594d
   languageName: node
   linkType: hard
 
@@ -10129,7 +10129,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ethers@npm:6.17.0, ethers@npm:^6.16.0":
+"ethers@npm:6.17.0, ethers@npm:^6.17.0":
   version: 6.17.0
   resolution: "ethers@npm:6.17.0"
   dependencies:
@@ -13694,7 +13694,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "router-api@workspace:apps/router-api"
   dependencies:
-    "@curvefi/api": "npm:2.72.10"
+    "@curvefi/api": "npm:2.72.12"
     "@curvefi/api-server": "workspace:^"
     "@curvefi/prices-api": "workspace:^"
     bignumber.js: "npm:10.0.2"
