@@ -30,7 +30,7 @@ export function WithdrawSupplyInfoList<ChainId extends IChainId>({
   form,
   controllerAddress,
 }: WithdrawSupplyInfoListProps<ChainId>) {
-  const { chainId, marketId, userAddress, withdrawAmount, isFull } = params
+  const { chainId, marketId, userAddress, withdrawAmount } = params
   const isOpen = form.isTouched('withdrawAmount')
 
   const { prevRates, rates, prevNetSupplyApy, netSupplyApy } = useSupplyRates(
@@ -46,10 +46,8 @@ export function WithdrawSupplyInfoList<ChainId extends IChainId>({
       isOpen={isOpen}
       suppliedSymbol={tokens.borrowToken?.symbol}
       prevVaultShares={mapQuery(userBalances, d => d.totalShares)}
-      vaultShares={combineQueries(
-        [userBalances, expectedWithdrawShares],
-        ({ depositedShares, totalShares }, expectedWithdrawShares) =>
-          maybes([totalShares, isFull ? depositedShares : expectedWithdrawShares], decimalMinus),
+      vaultShares={combineQueries([userBalances, expectedWithdrawShares], ({ totalShares }, shares) =>
+        maybes([totalShares, shares], decimalMinus),
       )}
       prevSuppliedAssets={mapQuery(userBalances, d => d.totalSharesAmount)}
       suppliedAssets={mapQuery(userBalances, d => maybes([d.totalSharesAmount, withdrawAmount], decimalMinus))}

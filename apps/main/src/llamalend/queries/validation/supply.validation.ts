@@ -212,7 +212,9 @@ export const withdrawFormValidationSuite = createValidationSuite(
   ({ withdrawAmount = '0', maxWithdrawAmount, userVaultShares, expectedWithdrawShares, isFull }: WithdrawForm) => {
     validateWithdrawAmount(withdrawAmount)
     validateWithdrawMaxAmount(withdrawAmount, maxWithdrawAmount)
-    validateUserVaultShares(userVaultShares)
+    test('userVaultShares', 'Vault share balance must be a non-negative number', () => {
+      enforce(userVaultShares).isDecimal().gte(0)
+    })
     validateIsFull(isFull)
     test('expectedWithdrawShares', 'Withdrawal share amount must be calculated', () => {
       enforce(expectedWithdrawShares).isDecimal().gt(0)

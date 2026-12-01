@@ -45,12 +45,7 @@ export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { net
   const form = useFormValidation<WithdrawFormValues, UserMarketParams<ChainId>, WithdrawCalculatedValues>({
     inputs,
     validation: withdrawFormValidationSuite,
-    computed: {
-      maxWithdrawAmount: max,
-      userVaultShares,
-      expectedWithdrawShares: isFull.data ? userVaultShares : expectedWithdrawShares,
-      isFull,
-    },
+    computed: { maxWithdrawAmount: max, userVaultShares, expectedWithdrawShares, isFull },
     isSubmitting: isPending,
     disabled: isFull.isLoading,
   })
