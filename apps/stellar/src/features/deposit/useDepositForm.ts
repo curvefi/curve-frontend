@@ -11,75 +11,50 @@ import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { depositFormValidationSuite } from '@/stellar/queries/validation/deposit.validation'
-import type { Decimal } from '@primitives/decimal.utils'
-import { maybe } from '@primitives/objects.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
-import { getPoolAmounts, getPoolDefaultValues, type PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { fromEntries, maybe } from '@primitives/objects.utils'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { getPoolAmounts, getPoolDefaultValues, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { DepositForm, DepositFormQuery } from './types'
-
-const formOptions = {
-  validation: depositFormValidationSuite,
-  defaultValues: {
-    isBalanced: false,
-    isWrapped: false,
-    tokenIndex: 0,
-    decimals: undefined,
-    supply: undefined,
-    expectedLp: undefined,
-    slippage: STELLAR_DEFAULT_SLIPPAGE,
-  },
-}
+import type { DepositCalculatedValues, DepositFormContext, DepositFormValues } from './types'
 
 export function useDepositForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
   const { address: account, connect, isConnected, isConnecting } = useWallet()
   const config = usePoolConfig(poolParams)
-  const supply = usePoolSupply(poolParams)
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const tokenCount = tokenAddresses.data?.length
 
-  const { tokens, decimalsData, maxAmounts } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
-  const reserves = usePoolReserves({ ...poolParams, decimals: decimalsData })
   const userDefaultValues = useMemo(
     () => ({ ...maybe(tokenCount, getPoolDefaultValues), isBalanced: false }),
     [tokenCount],
   )
-  const form = useForm<DepositForm>({
-    ...formOptions,
-    defaultValues: { ...formOptions.defaultValues, ...userDefaultValues },
+  const inputs = useFormValues<DepositFormValues, DepositFormContext>({
+    defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0, slippage: STELLAR_DEFAULT_SLIPPAGE },
+    context: { network, pool, account },
   })
-  const { formState, reset, values } = form
+  const { reset } = inputs
 
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues])
 
-  const [params, isDebouncing] = useFormDebounce<DepositFormQuery, PoolAmountField>(
-    {
-      ...values,
-      network,
-      pool,
-      account,
-      tokenCount,
-      decimals: decimalsData,
-      slippage: values.slippage,
-      supply: supply.data,
-      maxAmounts: maxAmounts?.map(q => q.data),
-    },
-    userDefaultValues,
-  )
-  const expectedLp = useExpectedLp({ ...params, amounts: getPoolAmounts(params, params.tokenCount), isDeposit: true })
-  useFormSync(form, { decimals: decimalsData, supply: supply.data, expectedLp: expectedLp.data })
-  const priceImpact = useDepositPriceImpact(
-    { ...params, amounts: getPoolAmounts(params, params.tokenCount) },
-    q(expectedLp),
-  )
+  const { tokens, decimals: tokenDecimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses }) ?? {}
+  const decimals = combineQueries([config, ...(tokenDecimals ?? [])], (_, ...decimals) => decimals)
+  const supply = usePoolSupply(inputs.params)
+  const queryParams = {
+    ...inputs.params,
+    decimals: decimals.data,
+    supply: supply.data,
+    amounts: getPoolAmounts(inputs.params, tokenCount),
+  }
+  const expectedLp = useExpectedLp({ ...queryParams, isDeposit: true })
+  const priceImpact = useDepositPriceImpact(queryParams, expectedLp)
   const isSeed = mapQuery(supply, supply => !+supply)
 
   const {
     onSubmit,
-    isPending: isDepositing,
+    isPending,
     error: depositError,
   } = useDepositMutation({
     ...poolParams,
@@ -89,24 +64,34 @@ export function useDepositForm(poolParams: PoolQuery) {
     onReset: () => reset(userDefaultValues),
   })
 
-  const isPending = formState.isSubmitting || isDepositing
+  const form = useFormValidation<DepositFormValues, DepositFormContext, DepositCalculatedValues>({
+    inputs,
+    validation: depositFormValidationSuite,
+    computed: {
+      decimals,
+      supply,
+      expectedLp,
+      isSeed,
+      ...fromEntries(maxAmounts?.map((max, index) => [poolMaxAmountField(index), max]) ?? []),
+    },
+    isSubmitting: isPending,
+    disabled: shouldBlockTransaction(priceImpact, isSeed.data !== true),
+  })
+
   return {
     form,
-    reserves: q(reserves),
-    params,
+    decimals,
+    isSeed,
+    reserves: q(usePoolReserves(form.params)),
+    params: { ...form.params, tokenCount, maxAmounts: maxAmounts?.map(q => q.data) },
     onSubmit: form.handleSubmit(onSubmit),
     isPending,
     inputsDisabled: isPending,
-    isDisabled:
-      isPending || isDebouncing || !formState.isValid || shouldBlockTransaction(priceImpact, isSeed.data !== true),
-    isLoading: isPending || config.isLoading || priceImpact.isLoading,
+    isLoading: form.isLoading || priceImpact.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
-    error: depositError,
-    formErrors: formState.visibleErrors,
-    onSlippageChange: (newSlippage: Decimal) => form.update({ slippage: newSlippage }),
+    error: depositError ?? form.error,
     tokens,
     maxAmounts,
-    isSeed,
   }
 }
