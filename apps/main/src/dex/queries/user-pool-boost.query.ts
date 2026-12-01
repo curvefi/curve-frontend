@@ -54,7 +54,7 @@ export const { useQuery: useUserPoolBoosts } = hydratedQueryFactory({
 
     test('poolAddresses', 'Pool addresses must contain valid EVM addresses', () => {
       enforce(params.poolAddresses).isArray()
-      params.poolAddresses?.forEach(address => enforce(address).isAddress())
+      params.poolAddresses?.forEach(address => enforce(address).isEvmAddress())
     })
   }),
 })

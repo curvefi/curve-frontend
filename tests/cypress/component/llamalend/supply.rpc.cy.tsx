@@ -109,7 +109,7 @@ describe('Lend Market Supply', () => {
 
   it('redeems the remaining vault balance', () => {
     cy.mount(<SupplyTestWrapper tab="withdraw" />)
-    selectMaxSupplyInput('withdraw')
+    selectMaxSupplyInput({ type: 'withdraw' })
     checkWithdrawDetailsLoaded({
       suppliedAssets: '0',
       prevSuppliedAssets: suppliedAfterPartialWithdraw,
@@ -132,7 +132,7 @@ describe('Lend Market Supply', () => {
 
   it('stakes into the gauge', () => {
     cy.mount(<SupplyTestWrapper tab="stake" />)
-    selectMaxSupplyInput('stake')
+    selectMaxSupplyInput({ type: 'stake' })
     checkStakeDetailsLoaded({
       prevVaultShares: '0',
       suppliedAssets: suppliedAfterDeposit,
@@ -154,7 +154,7 @@ describe('Lend Market Supply', () => {
 
   it('unstakes from the gauge', () => {
     cy.mount(<SupplyTestWrapper tab="unstake" />)
-    selectMaxSupplyInput('unstake')
+    selectMaxSupplyInput({ type: 'unstake' })
     checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit, supplyApr: market.supplyApr, hasApi })
     submitUnstakeForm()
     touchUnstakeForm()

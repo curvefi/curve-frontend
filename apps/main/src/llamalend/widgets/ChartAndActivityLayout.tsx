@@ -7,8 +7,6 @@ import { useMarketContext } from '@/llamalend/features/market-context'
 import { VaultActivityEventsTable } from '@/llamalend/features/vault-activity/VaultActivityEventsTable'
 import type { LlammaOhlcChartMode } from '@/llamalend/hooks/useLlammaOhlcChartStateModel'
 import type { VaultActivityProps } from '@evm-ui/features/activity-table/types'
-import { OhlcChart, type OhlcChartProps } from '@evm-ui/features/candle-chart/OhlcChart'
-import type { TimeOption } from '@evm-ui/features/candle-chart/types'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
@@ -22,6 +20,8 @@ import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { Tabs } from '@ui/components/Tabs/Tabs'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
+import type { TimeOption } from '@ui/features/candle-chart/types'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartHeader, type ChartSelections } from '@ui/features/charts/ChartHeader'
@@ -231,8 +231,9 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
     <Card size="small" data-testid="market-price-chart">
       <CardHeader
         title={
-          <WithSkeleton loading={isMarketLoading} width="7rem" height="2lh">
-            {tokenPair}
+          // The skeleton is put inside the card header's title typography which gives it color. Sorry for the hack!
+          <WithSkeleton loading={isMarketLoading} sx={{ ...(isMarketLoading && { color: 'transparent' }) }}>
+            {tokenPair || t`Card Title`}
           </WithSkeleton>
         }
         action={

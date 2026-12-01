@@ -20,6 +20,7 @@ export const ScrvUsdDepositForm = ({ network }: NetworkUrlParams) => {
     approveInfinite,
     isApproved,
     isPending,
+    isLoading,
     isDisabled,
     userAddress,
     error,
@@ -57,12 +58,18 @@ export const ScrvUsdDepositForm = ({ network }: NetworkUrlParams) => {
       />
       <EvmFormButton
         pending={isPending}
+        loading={isLoading}
         disabled={isDisabled}
         connectWalletTestId="scrvusd-deposit-connect-wallet-button"
         label={[isApproved.data === false && t`Approve`, t`Deposit`]}
         testId="scrvusd-deposit-submit-button"
       />
-      <FormAlerts error={error} formErrors={formErrors} handledErrors={['depositAmount']} userAddress={userAddress} />
+      <FormAlerts
+        error={error}
+        formErrors={formErrors}
+        handledErrors={['depositAmount', 'maxDepositAmount']}
+        userAddress={userAddress}
+      />
     </Form>
   )
 }
