@@ -34,15 +34,15 @@ const getAction = ({
     }
   }
 
-  const color = isInSoftLiquidation ? 'warning' : undefined
+  const warning = isInSoftLiquidation ? t`In soft liquidation` : undefined
   switch (type) {
     case 'Borrow':
-      if (loanChange === 0) return { label: t`Add collateral`, color }
-      return { label: leverage ? t`Leveraged borrow` : t`Borrow`, color }
+      if (loanChange === 0) return { label: t`Add collateral`, warning }
+      return { label: leverage ? t`Leveraged borrow` : t`Borrow`, warning }
     case 'RemoveCollateral':
-      return { label: t`Remove collateral`, color }
+      return { label: t`Remove collateral`, warning }
     case 'Repay':
-      return { label: leverage ? t`Repay with collateral` : t`Repay`, color }
+      return { label: leverage ? t`Repay with collateral` : t`Repay`, warning }
   }
 }
 
