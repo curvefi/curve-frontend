@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { maybe } from '@primitives/objects.utils'
 import { RouterLink } from '@ui/components/RouterLink'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import type { QueryProp } from '@ui/features/queries/util'
@@ -59,13 +60,13 @@ export const PageHeader = ({
             {titleItems}
           </Stack>
 
-          {subtitle && (
-            <WithSkeleton loading={subtitle.isLoading}>
+          {maybe(subtitle, ({ data, isLoading }) => (
+            <WithSkeleton loading={isLoading}>
               <Typography variant="bodyXsRegular" color="textSecondary">
-                {subtitle.data ?? 'Page subtitle' /** For skeleton width inference */}
+                {isLoading ? 'Page subtitle' /** For skeleton width inference */ : data}
               </Typography>
             </WithSkeleton>
-          )}
+          ))}
         </Stack>
       </Stack>
     </Stack>
