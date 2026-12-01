@@ -1,8 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { leverage } from '../lending/schema'
-import { address, camelizeKeys, chain, decimal, lpCoins, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),

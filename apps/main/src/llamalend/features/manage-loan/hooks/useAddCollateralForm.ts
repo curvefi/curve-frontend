@@ -38,7 +38,7 @@ export const useAddCollateralForm = <ChainId extends LlamaChainId>({
   const { onSubmit, isPending, error } = useAddCollateralMutation({
     marketId,
     network,
-    onReset: () => inputs.reset(defaultValues),
+    onReset: () => inputs.reset(),
     userAddress,
   })
 

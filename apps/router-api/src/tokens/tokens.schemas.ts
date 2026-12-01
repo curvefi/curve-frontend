@@ -1,5 +1,5 @@
 import { API_PREFIX } from '@api-server/routes.constants'
-import { ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
+import { EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 
 export const TOKENS_PATH = `${API_PREFIX}router/v1/tokens`
 
@@ -27,7 +27,7 @@ const tokenMetadataSchema = {
 const tokensResponseSchema = {
   type: 'object',
   additionalProperties: false,
-  patternProperties: { [ADDRESS_HEX_PATTERN.source]: tokenMetadataSchema },
+  patternProperties: { [EVM_ADDRESS_HEX_PATTERN.source]: tokenMetadataSchema },
 } as const
 
 export const TokensOpts = {

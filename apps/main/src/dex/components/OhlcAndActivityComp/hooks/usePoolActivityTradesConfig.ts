@@ -5,12 +5,10 @@ import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { POOL_TRADES_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-trades-columns'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
-import { DEFAULT_PAGE_SIZE } from '@evm-ui/features/activity-table/utils'
-import { getPageCount } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
-import { useCurveTable } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
 type UsePoolActivityProps = { chainId: ChainId; poolAddress: Address }

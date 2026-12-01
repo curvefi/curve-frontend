@@ -10,14 +10,7 @@ export type ApiCollateralEvent = LendingUserCollateralEvent | CrvUsdUserCollater
 export const getOpenPositionEvents = (events: ApiCollateralEvent[]) =>
   events.slice(events.findLastIndex(e => e.isPositionClosed) + 1)
 
-const isZapDeposit = ({ leverage }: ApiCollateralEvent) => leverage?.eventType === 'Deposit'
-
-/**
- * Whether the open position deposited through the leverage zap. Only events after the last closed position count, so a
- * closed leveraged loan doesn't mark a new plain borrow.
- */
-export const hasZapBorrowInOpenPosition = (events: ApiCollateralEvent[]) =>
-  getOpenPositionEvents(events).some(isZapDeposit)
+export const isZapDeposit = ({ leverage }: ApiCollateralEvent) => leverage?.eventType === 'Deposit'
 
 /**
  * The leverage the open position opened at: the equity leverage of its first event when that is a zap deposit.

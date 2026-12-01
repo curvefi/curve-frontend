@@ -1,16 +1,16 @@
 import { UnstakeForm } from '@/llamalend/features/supply/components/UnstakeForm'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createUnstakeScenario } from '@cy/support/helpers/llamalend/supply/supply-test-scenarios.helpers'
+import { createUnstakeScenario } from '@cy/support/helpers/llamalend/mocks/supply-unstake.mocks'
 import {
   checkSupplyActionInfoValues,
   checkSupplyAlert,
+  checkSupplyFormReset,
+  checkSupplyInputValidation,
   checkSupplySubmitButtonText,
+  getSupplyInputBalanceValueAttr,
+  selectMaxSupplyInput,
 } from '@cy/support/helpers/llamalend/supply/supply.helpers'
-import {
-  readUnstakeAvailableAssets,
-  submitUnstakeForm,
-  writeUnstakeForm,
-} from '@cy/support/helpers/llamalend/supply/unstake.helpers'
+import { submitUnstakeForm, writeUnstakeForm } from '@cy/support/helpers/llamalend/supply/unstake.helpers'
 import {
   llamaNetworks,
   setupMockedLlamalendComponentTest,
@@ -20,37 +20,41 @@ import {
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
+const testCases = [
+  { title: 'validates amounts, fills and submits', isFull: false },
+  { title: 'unstakes the exact share balance with Max', isFull: true },
+]
 
 describe('UnstakeForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  it('fills and submits', () => {
-    const { input, market, llamaApi, expected, stubs } = createUnstakeScenario({ chainId })
+  testCases.forEach(({ title, isFull }) => {
+    it(title, () => {
+      const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } = createUnstakeScenario(
+        { chainId, isFull },
+      )
+      setLlamaApi(llamaApi)
+      setGasInfo({ chainId })
+      cy.mount(
+        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
+          <UnstakeForm networks={llamaNetworks} />
+        </MockLoanTestWrapper>,
+      )
 
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId })
-
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <UnstakeForm networks={llamaNetworks} />
-      </MockLoanTestWrapper>,
-    )
-
-    checkSupplyAlert(expected.alert)
-    readUnstakeAvailableAssets(true)
-    writeUnstakeForm({ assets: input.amount })
-    checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-    checkSupplySubmitButtonText('unstake', 'Unstake', true)
-
-    cy.then(() => {
-      expect(stubs.walletBalances).to.have.been.calledWithExactly(...expected.walletBalances)
-      expect(stubs.statsRates).to.have.been.calledWithExactly(...expected.marketRates)
-      expect(stubs.convertToShares).to.have.been.calledWithExactly(...expected.convertToShares)
-      expect(stubs.estimateGasUnstake).to.have.been.calledWithExactly(...expected.estimateGas)
-    })
-
-    submitUnstakeForm(true).then(() => {
-      expect(stubs.unstake).to.have.been.calledWithExactly(...expected.submit)
+      checkSupplyAlert('alert-unstake-only')
+      getSupplyInputBalanceValueAttr({ type: 'unstake', isMocked: true }).should('equal', expected.max)
+      if (isFull) {
+        selectMaxSupplyInput({ type: 'unstake', isMocked: true })
+      } else {
+        checkSupplyInputValidation({ type: 'unstake', max: expected.max })
+        cy.then(assertBlocked)
+        writeUnstakeForm({ assets: input.amount })
+      }
+      checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
+      checkSupplySubmitButtonText({ type: 'unstake', buttonText: 'Unstake', isMocked: true })
+      cy.then(assertPreSubmit)
+      submitUnstakeForm({ isMocked: true }).then(assertSubmit)
+      checkSupplyFormReset({ type: 'unstake' })
     })
   })
 })

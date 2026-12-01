@@ -45,7 +45,7 @@ export const useRemoveCollateralForm = <
   const { onSubmit, isPending, error } = useRemoveCollateralMutation({
     marketId,
     network,
-    onReset: () => inputs.reset(defaultValues),
+    onReset: () => inputs.reset(),
     userAddress,
   })
 

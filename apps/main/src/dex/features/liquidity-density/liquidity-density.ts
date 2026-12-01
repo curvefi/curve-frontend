@@ -1,6 +1,4 @@
 import { maxBy, minBy } from 'lodash'
-import type { PoolParameters } from '@/dex/queries/pool-parameters.query'
-import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import type { PoolMetadata, PoolSnapshot, V2PoolDetails } from '@curvefi/prices-api/pools'
 import { zip } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -25,6 +23,8 @@ const QUOTE_PROBE_DIVISOR = '1000000'
 const MAX_RELATIVE_QUOTE_ERROR = 0.01
 
 type LiquidityFamily = 'stableswap' | 'twocrypto' | 'twocrypto-legacy' | 'fxswap' | 'tricrypto' | 'tricrypto-legacy'
+type PoolParameters = { A: string; fee: string; gamma?: string; priceScale?: string[] }
+type PoolFlags = { isLending: boolean; isLlamma: boolean; isCrypto: boolean; isMeta: boolean }
 
 export type PoolLiquidityResult = LiquidityProfile & {
   family: LiquidityFamily
@@ -61,7 +61,7 @@ export const processApiLiquidity = (
 
 /** flet-curve-demo/src/ui/pool_detail.py: _quoted_price uses one millionth of the input reserve. */
 export const liquidityProbeAmount = (
-  { isLending, isLlamma, wrappedDecimals }: PoolTemplate,
+  { isLending, isLlamma, wrappedDecimals }: Pick<PoolFlags, 'isLending' | 'isLlamma'> & { wrappedDecimals: number[] },
   balances: Decimal[],
   inputCoin: number,
 ) =>
@@ -81,7 +81,7 @@ const quotedPrice = ({ fee }: PoolParameters, inputAmount: Decimal, outputAmount
       )
 
 const createLiquidityCandidates = (
-  { isCrypto, isMeta }: Pick<PoolTemplate, 'isCrypto' | 'isMeta'>,
+  { isCrypto, isMeta }: Pick<PoolFlags, 'isCrypto' | 'isMeta'>,
   balances: Decimal[],
   parameters: PoolParameters,
   storedRates: Decimal[] | null,
@@ -143,7 +143,7 @@ const createLiquidityCandidates = (
 
 /** Returns no profile for unsupported data, solver failures, or a curve that does not match the quote. */
 export const processConnectedLiquidity = (
-  { isLending, isLlamma, isCrypto, isMeta }: PoolTemplate,
+  { isLending, isLlamma, isCrypto, isMeta }: PoolFlags,
   poolBalances: Decimal[],
   parameters: PoolParameters,
   storedRates: Decimal[] | null,
