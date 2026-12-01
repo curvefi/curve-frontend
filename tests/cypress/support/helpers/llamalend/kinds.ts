@@ -1,4 +1,6 @@
+import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
+import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
   borrowMore: boolean
@@ -31,8 +33,14 @@ export const LOAN_KINDS = {
 
 export type LoanKind = keyof typeof LOAN_KINDS
 
-export const hasLeveragedBorrowMore = ({ leverageType }: LoanKindSpec) =>
-  !!leverageType && LEVERAGE_TYPES[leverageType].borrowMore
+/** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
+const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => {
+  const { leverageType } = LOAN_KINDS[kind]
+  return leverageType && isLeverageAllowed(chainId, controller) ? LEVERAGE_TYPES[leverageType] : null
+}
 
-export const canRepayFromCollateral = ({ leverageType }: LoanKindSpec) =>
-  !!leverageType && !!LEVERAGE_TYPES[leverageType].repayFromCollateral
+/** The borrow more form shows the leverage checkbox */
+export const hasBorrowMoreLeverage = (market: TestMarket) => !!getMarketLeverage(market)?.borrowMore
+
+/** The repay form lets the user pick between the borrowed token and the position collateral */
+export const hasRepayTokenDropdown = (market: TestMarket) => !!getMarketLeverage(market)?.repayFromCollateral

@@ -1,5 +1,4 @@
 import { isAddressEqual } from 'viem'
-import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { DEPRECATED_LLAMAS, MARKETS_ALERTS } from '@/llamalend/markets.constants'
 import { oneOf } from '@cy/support/generators'
 import type { AppRoute } from '@cy/support/routes'
@@ -7,7 +6,7 @@ import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
-import { canRepayFromCollateral, hasLeveragedBorrowMore, LOAN_KINDS } from './kinds'
+import { LOAN_KINDS } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
 import { TEST_MARKETS, type TestMarket } from './markets.constants'
 
@@ -34,16 +33,6 @@ const MARKET_PATHS: Record<MarketType, (market: TestMarket, blockchainId: string
 
 export const getMarketPath = (market: TestMarket) =>
   MARKET_PATHS[getMarketType(market)](market, requireBlockchainId(market.chainId)) as AppRoute
-
-const isLeverageOnAllowlist = ({ chainId, controller }: TestMarket) => !!isLeverageAllowed(chainId, controller)
-
-/** The borrow more form shows the leverage checkbox */
-export const hasBorrowMoreLeverage = (market: TestMarket) =>
-  hasLeveragedBorrowMore(LOAN_KINDS[market.kind]) && isLeverageOnAllowlist(market)
-
-/** The repay form lets the user pick between the borrowed token and the position collateral */
-export const hasRepayTokenDropdown = (market: TestMarket) =>
-  canRepayFromCollateral(LOAN_KINDS[market.kind]) && isLeverageOnAllowlist(market)
 
 /** Deprecated markets and markets with an alert can't take new loans or deposits */
 const isActiveMarket = (market: TestMarket) => {

@@ -17,14 +17,9 @@ import {
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/create-loan.helpers'
+import { hasBorrowMoreLeverage, hasRepayTokenDropdown } from '@cy/support/helpers/llamalend/kinds'
 import { LlammalendTestCase, type LlammalendTestCaseProps } from '@cy/support/helpers/llamalend/LlammalendTestCase'
-import {
-  getMarketTitle,
-  getMarketType,
-  hasBorrowMoreLeverage,
-  hasRepayTokenDropdown,
-  oneLoanTestMarket,
-} from '@cy/support/helpers/llamalend/markets.utils'
+import { getMarketTitle, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import {
   checkRepayDetailsLoaded,
