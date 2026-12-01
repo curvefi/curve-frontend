@@ -42,11 +42,7 @@ const toActivityRow = ({
     action: actions[type],
     valueUsd: undefined,
     deltas: notFalsy(
-      maybe(amount, amount => ({
-        label: t`Amount`,
-        token: borrowToken,
-        amount: Number(amount),
-      })),
+      maybe(amount, amount => ({ label: t`Amount`, token: borrowToken, amount: Number(amount) })),
       { label: t`Shares`, token: vaultToken, amount: Number(shareChange) },
     ),
   }
