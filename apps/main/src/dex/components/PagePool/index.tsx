@@ -336,7 +336,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
               <FormTabs menu={legacyMenu} params={tabParams} defaultValue={defaultTab} />
             )
           ) : (
-            (pool.error || pool.data === null) && (
+            (pool.error ?? pool.data === null) && (
               <AlertDisableForm>
                 {pool.error?.message ?? t`Transactions are unavailable for this pool.`}
               </AlertDisableForm>

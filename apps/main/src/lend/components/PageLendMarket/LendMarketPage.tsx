@@ -109,7 +109,7 @@ export const LendMarketPage = () => {
                 ) : (
                   <CreateLoanTabs onPricesUpdated={setPreviewPrices} showCollateralClaim={showCollateralClaim} />
                 ))
-              : (!!marketQuery.error || market === null) && (
+              : (marketQuery.error ?? market === null) && (
                   <AlertDisableForm>
                     {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
                   </AlertDisableForm>

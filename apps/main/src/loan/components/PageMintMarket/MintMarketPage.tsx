@@ -99,7 +99,7 @@ export const MintMarketPage = () => {
                 ) : (
                   <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
                 ))
-              : (marketQuery.error || market === null) && (
+              : (marketQuery.error ?? market === null) && (
                   <AlertDisableForm>
                     {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
                   </AlertDisableForm>

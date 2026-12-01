@@ -81,7 +81,7 @@ export const Page = () => {
             content: market ? (
               <VaultTabs />
             ) : (
-              (!!marketQuery.error || market === null) && (
+              (marketQuery.error ?? market === null) && (
                 <AlertDisableForm>
                   {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
                 </AlertDisableForm>
