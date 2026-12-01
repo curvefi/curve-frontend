@@ -37,7 +37,7 @@ const getAction = ({
   const warning = isInSoftLiquidation ? t`In soft liquidation` : undefined
   switch (type) {
     case 'Borrow':
-      if (loanChange === 0) return { label: t`Add collateral`, warning }
+      if ((loanChange ?? 0) === 0) return { label: t`Add collateral`, warning }
       return { label: leverage ? t`Leveraged borrow` : t`Borrow`, warning }
     case 'RemoveCollateral':
       return { label: t`Remove collateral`, warning }
