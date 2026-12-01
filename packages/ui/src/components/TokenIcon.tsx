@@ -121,7 +121,7 @@ export const TokenIcon = ({
         position: 'relative', // to position overlay icons on top of the token icon
       }}
     >
-      <WithSkeleton loading={isLoading} variant="circular">
+      <WithSkeleton loading={isLoading} category="content.tokenIcon">
         <Tooltip title={tooltip} placement="top">
           {coins.length > 1 ? (
             // The design only covers two tokens, so the first two are shown as one icon split in half

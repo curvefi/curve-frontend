@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { maybe } from '@primitives/objects.utils'
 import { RouterLink } from '@ui/components/RouterLink'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import type { QueryProp } from '@ui/features/queries/util'
@@ -49,23 +50,23 @@ export const PageHeader = ({
               {/* headingSBold uppercases text by default but some titles must preserve token symbol casing. */}
               <Typography
                 variant="headingSBold"
-                {...(!titleLoading && { 'data-testid': 'page-header-title' })}
+                {...(title && { 'data-testid': 'page-header-title' })}
                 sx={{ overflowWrap: 'anywhere', ...(disableUpperCase && { textTransform: 'none' }) }}
               >
-                {title ?? 'Page header' /** For skeleton width inference */}
+                {titleLoading ? 'Page header' /** For skeleton width inference */ : title}
               </Typography>
             </WithSkeleton>
 
             {titleItems}
           </Stack>
 
-          {subtitle && (
-            <WithSkeleton loading={subtitle.isLoading}>
+          {maybe(subtitle, ({ data, isLoading }) => (
+            <WithSkeleton loading={isLoading}>
               <Typography variant="bodyXsRegular" color="textSecondary">
-                {subtitle.data ?? 'Page subtitle' /** For skeleton width inference */}
+                {isLoading ? 'Page subtitle' /** For skeleton width inference */ : data}
               </Typography>
             </WithSkeleton>
-          )}
+          ))}
         </Stack>
       </Stack>
     </Stack>
