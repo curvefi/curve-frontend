@@ -78,7 +78,7 @@ describe('Pool Swap (RPC)', () => {
         />
       </PoolTestCase>,
     )
-    if (isWrapped) cy.get('[data-testid="pool-swap-wrapped-checkbox"] input').check()
+    if (isWrapped) cy.get('[data-testid="pool-swap-wrapped-checkbox"] input', TIMEOUTS['tenderly.contractRead']).check()
     selectPoolSwapCoin('pay', from.address)
     selectPoolSwapCoin('receive', to.address)
     ;(['pay', 'receive'] as const).forEach(side => {

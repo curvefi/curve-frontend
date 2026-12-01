@@ -49,10 +49,10 @@ export const PageHeader = ({
               {/* headingSBold uppercases text by default but some titles must preserve token symbol casing. */}
               <Typography
                 variant="headingSBold"
-                {...(!titleLoading && { 'data-testid': 'page-header-title' })}
+                {...(title && { 'data-testid': 'page-header-title' })}
                 sx={{ overflowWrap: 'anywhere', ...(disableUpperCase && { textTransform: 'none' }) }}
               >
-                {title ?? 'Page header' /** For skeleton width inference */}
+                {titleLoading ? 'Page header' /** For skeleton width inference */ : title}
               </Typography>
             </WithSkeleton>
 
