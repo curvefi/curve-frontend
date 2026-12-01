@@ -9,6 +9,7 @@ type SkeletonPreset = Pick<MuiSkeletonProps, 'width' | 'height' | 'variant'>
 const SKELETON_CATEGORIES = {
   'content.block': { variant: 'rectangular' },
   'content.fullWidth': { variant: 'rectangular', width: '100%' },
+  'content.tokenIcon': { variant: 'circular' },
   'table.value': { width: Sizing[700] },
   'table.rewardIcon': { variant: 'circular', width: Sizing[200], height: Sizing[200] },
   'header.tokenIcon': { variant: 'circular', width: Sizing[500], height: Sizing[500] },
