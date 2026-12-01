@@ -1,6 +1,7 @@
 import { useMaxWithdrawTokenValues } from '@/llamalend/features/supply/hooks/useMaxWithdraw'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useWithdrawMutation } from '@/llamalend/mutations/withdraw.mutation'
+import { useWithdrawExpectedVaultShares } from '@/llamalend/queries/supply/supply-expected-vault-shares.query'
 import {
   type WithdrawCalculatedValues,
   type WithdrawFormValues,
@@ -29,6 +30,11 @@ export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { net
     userVaultShares,
     isFull,
   } = useMaxWithdrawTokenValues({ params: inputs.params })
+  const expectedWithdrawShares = useWithdrawExpectedVaultShares({
+    ...inputs.params,
+    userVaultShares: userVaultShares.data,
+    isFull: isFull.data,
+  })
 
   const {
     onSubmit,
@@ -39,7 +45,12 @@ export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { net
   const form = useFormValidation<WithdrawFormValues, UserMarketParams<ChainId>, WithdrawCalculatedValues>({
     inputs,
     validation: withdrawFormValidationSuite,
-    computed: { maxWithdrawAmount: max, userVaultShares, isFull },
+    computed: {
+      maxWithdrawAmount: max,
+      userVaultShares,
+      expectedWithdrawShares: isFull.data ? userVaultShares : expectedWithdrawShares,
+      isFull,
+    },
     isSubmitting: isPending,
     disabled: isFull.isLoading,
   })

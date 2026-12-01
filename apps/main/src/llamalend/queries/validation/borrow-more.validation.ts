@@ -39,10 +39,10 @@ export type BorrowMoreMutation = {
   routeId: string | undefined
 }
 
-export type BorrowMoreCalculatedValues = { maxDebt?: Decimal; maxCollateral?: Decimal; maxBorrowed?: Decimal }
+export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal; maxBorrowed: Decimal }
 
 export type BorrowMoreFormValues = AllowUndefined<BorrowMoreMutation, 'userCollateral' | 'userBorrowed' | 'debt'>
-export type BorrowMoreForm = BorrowMoreFormValues & BorrowMoreCalculatedValues
+export type BorrowMoreForm = BorrowMoreFormValues & AllowUndefined<BorrowMoreCalculatedValues>
 
 export type BorrowMoreQuery<ChainId = number> = UserMarketQuery<ChainId> &
   BorrowMoreMutation &

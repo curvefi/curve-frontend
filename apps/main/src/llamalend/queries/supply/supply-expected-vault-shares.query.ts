@@ -23,9 +23,9 @@ export const { useQuery: useDepositExpectedVaultShares } = queryFactory({
 })
 
 /**
- * Queries the removable vault shares when withdrawing a specific amount.
+ * Queries the expected vault shares burned when withdrawing a specific amount.
  */
-export const { useQuery: useWithdrawRemovableVaultShares } = queryFactory({
+export const { useQuery: useWithdrawExpectedVaultShares } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress, withdrawAmount }: WithdrawParams) =>
     ({ name: 'previewWithdraw', chainId, marketId, userAddress, withdrawAmount }) as const,
   queryFn: async ({ marketId, withdrawAmount }: WithdrawQuery) =>
