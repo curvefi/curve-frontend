@@ -2,9 +2,11 @@ import { createPublicClient, erc20Abi, formatUnits, http, type Address } from 'v
 import { CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS } from '@/loan/constants'
 import { CRVUSD_DECIMALS } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
-import { TIMEOUTS } from '@cy/support/timeout-categories'
+import { getTimeoutCategory, TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
+import { formatNumber } from '@primitives/number.utils'
 import { decimalCompare, decimalMinus } from '@ui/lib/decimal'
+import { formatToken } from '@ui/lib/tokens'
 import { DECIMAL_REGEX, getActionValue, getMetricValue } from './action-info.helpers'
 
 type ScrvUsdFormType = 'deposit' | 'withdraw'
@@ -12,7 +14,7 @@ type ScrvUsdFormType = 'deposit' | 'withdraw'
 const getScrvUsdInput = (type: ScrvUsdFormType) =>
   cy.get(`[data-testid="scrvusd-${type}-input"] input[type="text"]`, TIMEOUTS['ui.render'])
 
-const writeScrvUsdDepositForm = (amount: Decimal) => writeScrvUsdInput('deposit', amount)
+export const writeScrvUsdDepositForm = ({ amount }: { amount: Decimal }) => writeScrvUsdInput('deposit', amount)
 const writeScrvUsdWithdrawForm = (amount: Decimal) => writeScrvUsdInput('withdraw', amount)
 
 const writeScrvUsdInput = (type: ScrvUsdFormType, amount: Decimal) => {
@@ -29,8 +31,9 @@ export const writeInvalidThenValidScrvUsdDeposit = ({
   invalidAmount: Decimal
   validAmount: Decimal
 }) => {
-  writeScrvUsdDepositForm(invalidAmount)
+  writeScrvUsdDepositForm({ amount: invalidAmount })
   checkMaxAmountError()
+  cy.get('[data-testid="scrvusd-deposit-submit-button"]').should('be.disabled')
   getScrvUsdInput('deposit').clear()
   getScrvUsdInput('deposit').type(validAmount)
   getScrvUsdInput('deposit').blur()
@@ -45,6 +48,7 @@ export const writeInvalidThenValidScrvUsdWithdraw = ({
 }) => {
   writeScrvUsdWithdrawForm(invalidAmount)
   checkMaxAmountError()
+  cy.get('[data-testid="scrvusd-withdraw-submit-button"]').should('be.disabled')
   getScrvUsdInput('withdraw').clear()
   getScrvUsdInput('withdraw').type(validAmount)
   getScrvUsdInput('withdraw').blur()
@@ -52,7 +56,7 @@ export const writeInvalidThenValidScrvUsdWithdraw = ({
 
 const checkMaxAmountError = () => cy.contains('Amount exceeds maximum of', TIMEOUTS['ui.render']).should('be.visible')
 
-export const setScrvUsdInfiniteAllowance = (approveInfinite: boolean) => {
+export const setScrvUsdInfiniteAllowance = ({ approveInfinite }: { approveInfinite: boolean }) => {
   cy.get('[data-testid="scrvusd-infinite-allowance"] input[role="switch"]', TIMEOUTS['ui.render']).should(
     'not.be.checked',
   )
@@ -97,15 +101,15 @@ const checkNoFormErrors = () => {
   cy.get('body').should('not.contain', 'Amount exceeds maximum of')
 }
 
-const checkLoadedActionValue = (testId: string) =>
-  getActionValue(testId, 'tenderly.simulation').should(value => {
+const checkLoadedActionValue = ({ testId, isMocked }: { testId: string; isMocked: boolean }) =>
+  getActionValue(testId, getTimeoutCategory('tenderly', 'simulation', isMocked)).should(value => {
     expect(value).to.be.a('string').and.not.equal('').and.not.equal('-')
     expect(value).not.to.contain('...')
   })
 
-const checkLoadedUsdActionValue = (testId: string) => {
-  checkLoadedActionValue(testId)
-  getActionValue(testId, 'tenderly.simulation').should('contain', '$')
+const checkLoadedUsdActionValue = ({ testId, isMocked }: { testId: string; isMocked: boolean }) => {
+  checkLoadedActionValue({ testId, isMocked })
+  getActionValue(testId, getTimeoutCategory('tenderly', 'simulation', isMocked)).should('contain', '$')
 }
 
 type PositionDetailsState = 'zero' | 'positive'
@@ -126,61 +130,121 @@ export const checkScrvUsdPositionDetails = (expected: PositionDetailsState) => {
   getMetricValue('scrvusd-position-apy', 'tenderly.contractRead').should('match', DECIMAL_REGEX)
 }
 
-export const checkScrvUsdDepositDetailsLoaded = () => {
+export const checkScrvUsdDepositDetailsLoaded = ({ isMocked = false }: { isMocked?: boolean } = {}) => {
   cy.get('[data-testid="scrvusd-deposit-action-info-list"]', TIMEOUTS['ui.render']).should('be.visible')
-  getActionValue('scrvusd-deposit-exchange-rate', 'tenderly.simulation')
+  getActionValue('scrvusd-deposit-exchange-rate', getTimeoutCategory('tenderly', 'simulation', isMocked))
     .should('contain', '1 crvUSD =')
     .and('contain', 'scrvUSD')
     .and('not.contain', '...')
   getActionValue('scrvusd-deposit-to-vault', 'ui.render').should('contain', 'scrvUSD').and('not.contain', '...')
   cy.get('[data-testid="scrvusd-infinite-allowance"]', TIMEOUTS['ui.render']).should('be.visible')
   cy.get('[data-testid="scrvusd-infinite-allowance"] input[role="switch"]', TIMEOUTS['ui.render']).should('exist')
-  checkLoadedUsdActionValue('scrvusd-deposit-estimated-tx-cost')
+  checkLoadedUsdActionValue({ testId: 'scrvusd-deposit-estimated-tx-cost', isMocked })
   checkNoFormErrors()
 }
 
-export const checkScrvUsdWithdrawDetailsLoaded = () => {
+export const checkScrvUsdWithdrawDetailsLoaded = ({ isMocked = false }: { isMocked?: boolean } = {}) => {
   cy.get('[data-testid="scrvusd-withdraw-action-info-list"]', TIMEOUTS['ui.render']).should('be.visible')
-  checkLoadedActionValue('scrvusd-withdraw-receive')
-  getActionValue('scrvusd-withdraw-receive', 'tenderly.simulation', 'right').should('contain', 'crvUSD')
-  getActionValue('scrvusd-deposit-exchange-rate', 'tenderly.simulation')
+  checkLoadedActionValue({ testId: 'scrvusd-withdraw-receive', isMocked })
+  getActionValue('scrvusd-withdraw-receive', getTimeoutCategory('tenderly', 'simulation', isMocked), 'right').should(
+    'contain',
+    'crvUSD',
+  )
+  getActionValue('scrvusd-deposit-exchange-rate', getTimeoutCategory('tenderly', 'simulation', isMocked))
     .should('contain', '1 crvUSD =')
     .and('contain', 'scrvUSD')
     .and('not.contain', '...')
-  checkLoadedUsdActionValue('estimated-tx-cost')
+  checkLoadedUsdActionValue({ testId: 'estimated-tx-cost', isMocked })
   checkNoFormErrors()
 }
 
-export const submitScrvUsdDepositForm = () => {
-  cy.get('[data-testid="scrvusd-deposit-submit-button"]', TIMEOUTS['tenderly.allowance']).should(button =>
-    expect(button.text()).to.be.oneOf(['Approve & Deposit', 'Deposit']),
+export const checkScrvUsdActionInfoValues = ({
+  type,
+  exchangeRate,
+  received,
+  isMocked = false,
+}: {
+  type: ScrvUsdFormType
+  exchangeRate: Decimal
+  received: Decimal
+  isMocked?: boolean
+}) => {
+  const category = getTimeoutCategory('tenderly', 'simulation', isMocked)
+  if (type === 'deposit') checkScrvUsdDepositDetailsLoaded({ isMocked })
+  else checkScrvUsdWithdrawDetailsLoaded({ isMocked })
+  getActionValue('scrvusd-deposit-exchange-rate', category).should(
+    'equal',
+    `1 crvUSD = ${formatNumber(exchangeRate, 'token.amount')} scrvUSD`,
   )
-  return submitAndExpectToast(
-    () => cy.get('[data-testid="scrvusd-deposit-submit-button"]', TIMEOUTS['ui.interaction']).click(),
-    { message: 'Deposit successful!', approvalMessage: 'Approved deposit' },
-    'tenderly.submit',
+  getActionValue(type === 'deposit' ? 'scrvusd-deposit-to-vault' : 'scrvusd-withdraw-receive', category).should(
+    'equal',
+    type === 'deposit' ? formatToken(received, 'scrvUSD', 'amount') : formatNumber(received, 'token.amount'),
   )
 }
 
-export const submitScrvUsdWithdrawForm = (expectedButtonText: 'Withdraw' | 'Redeem') => {
-  cy.get('[data-testid="scrvusd-withdraw-submit-button"]', TIMEOUTS['tenderly.allowance']).should(
-    'have.text',
-    expectedButtonText,
+export const checkScrvUsdFormReset = (type: ScrvUsdFormType) => {
+  getScrvUsdInput(type).should('have.value', '')
+  cy.get(`[data-testid="scrvusd-${type}-submit-button"]`).should('be.disabled')
+  cy.get(`[data-testid="scrvusd-${type}-action-info-list"]`).should('not.be.visible')
+  if (type === 'deposit')
+    cy.get('[data-testid="scrvusd-infinite-allowance"] input[role="switch"]').should('not.be.checked')
+  checkNoFormErrors()
+}
+
+export const checkScrvUsdSubmitButton = ({
+  type,
+  buttonText,
+  isMocked = false,
+}: {
+  type: ScrvUsdFormType
+  buttonText: string
+  isMocked?: boolean
+}) =>
+  cy
+    .get(
+      `[data-testid="scrvusd-${type}-submit-button"]`,
+      TIMEOUTS[getTimeoutCategory('tenderly', 'allowance', isMocked)],
+    )
+    .should('have.text', buttonText)
+    .and('not.be.disabled')
+
+export const submitScrvUsdDepositForm = ({ isMocked = false }: { isMocked?: boolean } = {}) => {
+  cy.get(
+    '[data-testid="scrvusd-deposit-submit-button"]',
+    TIMEOUTS[getTimeoutCategory('tenderly', 'allowance', isMocked)],
+  ).should(button => expect(button.text()).to.be.oneOf(['Approve & Deposit', 'Deposit']))
+  return submitAndExpectToast(
+    () => cy.get('[data-testid="scrvusd-deposit-submit-button"]', TIMEOUTS['ui.interaction']).click(),
+    { message: 'Deposit successful!', approvalMessage: 'Approved deposit' },
+    getTimeoutCategory('tenderly', 'submit', isMocked),
   )
+}
+
+export const submitScrvUsdWithdrawForm = ({
+  buttonText,
+  isMocked = false,
+}: {
+  buttonText: 'Withdraw' | 'Redeem'
+  isMocked?: boolean
+}) => {
+  checkScrvUsdSubmitButton({ type: 'withdraw', buttonText, isMocked })
   return submitAndExpectToast(
     () => cy.get('[data-testid="scrvusd-withdraw-submit-button"]', TIMEOUTS['ui.interaction']).click(),
     { message: 'Withdraw successful!' },
-    'tenderly.submit',
+    getTimeoutCategory('tenderly', 'submit', isMocked),
   )
 }
 
 export const selectMaxScrvUsdWithdraw = () =>
   cy.get('[data-testid="input-chip-100%"]', TIMEOUTS['ui.interaction']).click({ force: true })
 
-export const readScrvUsdWithdrawBalance = () =>
+export const readScrvUsdWithdrawBalance = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
   cy
-    .get('[data-testid="scrvusd-withdraw-input"] [data-testid="balance-value"]', TIMEOUTS['tenderly.balances'])
-    .invoke(TIMEOUTS['tenderly.balances'], 'attr', 'data-value')
+    .get(
+      '[data-testid="scrvusd-withdraw-input"] [data-testid="balance-value"]',
+      TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)],
+    )
+    .invoke(TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)], 'attr', 'data-value')
     .should(balance => expect(balance).to.be.a('string').and.not.equal('')) as Cypress.Chainable<Decimal>
 
 export const checkScrvUsdWithdrawBalanceGreaterThan = (expectedMinimum: Decimal) =>
