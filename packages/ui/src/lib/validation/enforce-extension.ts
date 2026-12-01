@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports -- This module initializes the shared enforce instance.
 import { enforce as vestEnforce } from 'vest'
 import { isPricesApiChain } from '@curvefi/prices-api'
-import { ADDRESS_HEX_PATTERN, ZERO_ADDRESS } from '@primitives/address.utils'
+import { EVM_ADDRESS_HEX_PATTERN, STELLAR_ADDRESS_PATTERN, ZERO_ADDRESS } from '@primitives/address.utils'
 
 // Copied from https://github.com/validatorjs/validator.js/blob/3c857088d58197453957a2b924dfedea328003b6/src/lib/isDecimal.js#L19
 function isDecimal<T>(value: T, options?: { decimal_digits?: string }): boolean {
@@ -21,9 +21,13 @@ const customMatchers = {
     pass: isDecimal(value, options),
     message: () => 'Must be a valid decimal number',
   }),
+  isEvmAddress: <T>(value: T) => ({
+    pass: typeof value === 'string' && EVM_ADDRESS_HEX_PATTERN.test(value),
+    message: () => 'Must be a valid EVM address',
+  }),
   isAddress: <T>(value: T) => ({
-    pass: typeof value === 'string' && ADDRESS_HEX_PATTERN.test(value),
-    message: () => 'Must be a valid Ethereum address',
+    pass: typeof value === 'string' && (EVM_ADDRESS_HEX_PATTERN.test(value) || STELLAR_ADDRESS_PATTERN.test(value)),
+    message: () => 'Must be a valid EVM or Stellar address',
   }),
   isNotZeroAddress: <T>(value: T) => ({
     pass: value !== ZERO_ADDRESS,

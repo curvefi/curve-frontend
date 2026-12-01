@@ -1,7 +1,10 @@
 import { group, test } from 'vest'
-import type { ChainNameParams } from '@evm-ui/queries/query-types'
+import type { Chain } from '@curvefi/prices-api'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import type { FieldsOf } from '@ui/lib/validation/types'
+
+type ChainNameParams = FieldsOf<{ blockchainId: Chain }>
 
 export const pricesApiChainNameValidationGroup = ({ blockchainId }: ChainNameParams) =>
   group('chainNameValidation', () => {

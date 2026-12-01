@@ -8,31 +8,25 @@ import {
   type AssetsToSharesParams,
   type AssetsToSharesQuery,
   requireVault,
-  type StakeForm,
-  type StakeFormParams,
+  type StakeCalculatedValues,
+  type StakeFormValues,
   stakeFormValidationSuite,
   userSupplyVaultAssetsValidationSuite,
 } from '@/llamalend/queries/validation/supply.validation'
 import { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useLowSolvencyAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { MarketType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { queryFactory } from '@ui/features/queries/factory'
 import { mapQuery, q } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { useMarketContext } from '../../market-context'
 import { useVaultUserBalances } from './useVaultUserBalances'
 
 const userDefaultValues = { stakeAssets: undefined }
-
-const emptyStakeForm = (): StakeForm => ({
-  ...userDefaultValues,
-  stakeShares: undefined,
-  isFull: false,
-  maxStakeAssets: undefined,
-})
 
 const { useQuery: useStakeAssetsToShares } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress, assets }: AssetsToSharesParams) =>
@@ -49,65 +43,56 @@ export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { networ
   const gaugeStatus = useMarketSupplyGaugeStatus({ chainId, marketId })
   const gauge = gaugeAddress && gaugeAddress !== zeroAddress ? { status: gaugeStatus.data } : undefined
   const marketAlert = useMarketAlert(chainId, controllerAddress, MarketType.Lend)
+  const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType: MarketType.Lend, chainId })
+  const disabledAlert = (marketAlert?.isDepositDisabled ? marketAlert : undefined) ?? lowSolvency.disabledAlert
 
   const { borrowToken, collateralToken } = tokens
 
-  const userBalances = useVaultUserBalances({ chainId, marketId, userAddress })
+  const inputs = useFormValues<StakeFormValues, UserMarketParams<ChainId>>({
+    defaultValues: { ...userDefaultValues, isFull: false },
+    context: { chainId, marketId, userAddress },
+  })
+  const userBalances = useVaultUserBalances(inputs.params)
   const maxStakeAssets = {
     ...mapQuery(userBalances, d => d.depositedSharesAmount),
     fieldName: 'maxStakeAssets' as const,
   }
   const maxStakeShares = mapQuery(userBalances, d => d.depositedShares)
 
-  const form = useForm<StakeForm>({ validation: stakeFormValidationSuite, defaultValues: emptyStakeForm() })
-
-  const { values, formState } = form
-  const convertedStakeShares = useStakeAssetsToShares({ chainId, marketId, userAddress, assets: values.stakeAssets })
-  const stakeShares = values.isFull ? maxStakeShares.data : convertedStakeShares.data
-  useFormSync(form, { maxStakeAssets: maxStakeAssets.data, stakeShares })
-
-  const [params, isDebouncing] = useFormDebounce(
-    {
-      chainId,
-      marketId,
-      userAddress,
-      stakeAssets: values.stakeAssets,
-      stakeShares,
-      isFull: values.isFull,
-    } satisfies StakeFormParams<ChainId>,
-    userDefaultValues,
-  )
+  const convertedStakeShares = useStakeAssetsToShares({ ...inputs.params, assets: inputs.params.stakeAssets })
 
   const {
     onSubmit: stake,
-    isPending: isStaking,
+    isPending,
     error: stakeError,
-  } = useStakeMutation({ marketId, network, onReset: () => form.reset(userDefaultValues), userAddress })
+  } = useStakeMutation({ marketId, network, onReset: () => inputs.reset(userDefaultValues), userAddress })
 
-  const { onSubmit, solvencyModal, solvencyAlert, ...formActions } = marketFormActions({
+  const form = useFormValidation<StakeFormValues, UserMarketParams<ChainId>, StakeCalculatedValues>({
+    inputs,
+    validation: stakeFormValidationSuite,
+    computed: { maxStakeAssets, stakeShares: inputs.params.isFull ? maxStakeShares : convertedStakeShares },
+    isSubmitting: isPending,
+    disabled: !!disabledAlert || !gauge,
+  })
+
+  const { onSubmit, solvencyModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
-    lowSolvency: useLowSolvencyAction({ controllerAddress, marketType: MarketType.Lend, chainId }),
+    lowSolvency,
     onConfirmed: stake,
   })
 
-  const disabledAlert = (marketAlert?.isDepositDisabled ? marketAlert : undefined) ?? solvencyAlert
-  const isPending = formState.isSubmitting || isStaking
   return {
     form,
-    values,
-    params,
     isPending,
-    isLoading: isPending || marketQuery.isLoading || formActions.isLoading,
+    isLoading: marketQuery.isLoading || form.isLoading || formActions.isLoading,
     onSubmit,
-    isDisabled: !!disabledAlert || !formState.isValid || !gauge || isPending || isDebouncing,
     userAddress,
     borrowToken,
     collateralToken,
-    error: formActions.error ?? stakeError,
+    error: formActions.error ?? stakeError ?? form.error,
     max: maxStakeAssets,
-    isApproved: q(useStakeIsApproved(params)),
+    isApproved: q(useStakeIsApproved(form.params)),
     gauge,
-    formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
   }

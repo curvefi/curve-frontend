@@ -44,7 +44,7 @@ export const useResetPositionForm = <ChainId extends LlamaChainId>({
   const { onSubmit, isPending, error } = useResetMutation({
     network: networks[chainId],
     marketId,
-    onReset: () => inputs.reset(defaultValues),
+    onReset: () => inputs.reset(),
     userAddress,
   })
 
