@@ -66,7 +66,13 @@ export const toActivityRow = (event: MarketBorrowEventRow): ActivityRow => {
     ? { label: t`Collateral`, token: collateralToken, amount: collateralChange, amountUsd: collateralChangeUsd ?? null }
     : undefined
   const debt: ActivityTokenDelta | undefined = loanChange
-    ? { label: t`Debt`, token: borrowToken, amount: loanChange, amountUsd: loanChangeUsd ?? null }
+    ? {
+        label: t`Debt`,
+        token: borrowToken,
+        amount: loanChange,
+        amountUsd: loanChangeUsd ?? null,
+        amountColor: loanChange > 0 ? 'error' : 'success',
+      }
     : undefined
   const action = getAction(event)
 
