@@ -1,6 +1,6 @@
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import type { PaginationState } from '@tanstack/react-table'
-import { DEFAULT_PAGE_SIZE } from '../utils'
+import { DEFAULT_PAGE_SIZE } from '@ui/features/tables/data-table.utils'
 
 /**
  * Hook to manage manual pagination state for TanStack Table.

@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, maybe, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, hex, lpCoins, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, leverage, lpCoins, timestamp } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),
@@ -365,22 +365,7 @@ const collateralEvent = z
       })
       .transform(camelizeKeys)
       .nullable(),
-    leverage: z
-      .object({
-        event_type: z.string(),
-        user: address,
-        user_borrowed: z.number(),
-        user_collateral: z.number(),
-        user_collateral_from_borrowed: z.number().nullable(),
-        user_collateral_used: z.number().nullable(),
-        debt: z.number().nullable(),
-        leverage_collateral: z.number().nullable(),
-        state_collateral_used: z.number().nullable(),
-        borrowed_from_state_collateral: z.number().nullable(),
-        borrowed_from_user_collateral: z.number().nullable(),
-      })
-      .transform(camelizeKeys)
-      .nullable(),
+    leverage: leverage.nullable(),
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),

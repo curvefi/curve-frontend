@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { afterAll, beforeAll, describe, expect, it, type TestOptions } from 'vitest'
-import { ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
+import { EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 import { assert, type PartialRecord } from '@primitives/objects.utils'
 import { type RouteProvider, type RouterRouteResponse } from '@primitives/router.utils'
 import { toWei } from '../../src/router.utils'
@@ -9,7 +9,7 @@ import { createRouterApiServer } from '../../src/server'
 
 process.loadEnvFile(new URL('../../.env', import.meta.url))
 
-const ADDRESS_REGEX = new RegExp(ADDRESS_HEX_PATTERN)
+const ADDRESS_REGEX = new RegExp(EVM_ADDRESS_HEX_PATTERN)
 
 const CHAIN_ID_ETHEREUM = '1'
 const ETHEREUM_USDC = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
@@ -222,7 +222,7 @@ const failureCases: Record<string, FailureCase> = {
       statusCode: 400,
       code: 'FST_ERR_VALIDATION',
       error: 'Bad Request',
-      message: `querystring/tokenIn/0 must match pattern "${ADDRESS_HEX_PATTERN.source}"`,
+      message: `querystring/tokenIn/0 must match pattern "${EVM_ADDRESS_HEX_PATTERN.source}"`,
     },
   },
   'invalid chainId': {

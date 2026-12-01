@@ -19,19 +19,7 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
   const network = networks[chainId]
   const blockchainId = network.blockchainId
 
-  const {
-    form,
-    form: { update: updateForm },
-    params,
-    isPending,
-    onSubmit,
-    isDisabled,
-    borrowToken,
-    unstakeError,
-    formErrors,
-    max,
-    userAddress,
-  } = useUnstakeForm({ network })
+  const { form, isPending, onSubmit, borrowToken, unstakeError, max, userAddress } = useUnstakeForm({ network })
 
   return (
     <Form
@@ -39,7 +27,7 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
       footer={
         <UnstakeSupplyInfoList
           form={form}
-          params={params}
+          params={form.params}
           borrowToken={borrowToken}
           controllerAddress={controllerAddress}
         />
@@ -55,22 +43,22 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
         testId={`${TEST_ID_PREFIX}-input`}
         network={network}
         positionBalance={{ position: max, tooltip: t`Staked amount` }}
-        onValueChange={value => updateForm({ isFull: value === max.data })}
+        onValueChange={value => form.update({ isFull: value === max.data }, { mode: 'immediate' })}
       />
       {Number(max.data) > 0 && <AlertUnstakeOnly />}
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId}
-        disabled={isDisabled}
+        loading={!marketId || form.isLoading}
+        disabled={form.isDisabled}
         label={t`Unstake`}
         testId={`${TEST_ID_PREFIX}-submit-button`}
       />
 
       <FormAlerts
         error={unstakeError}
-        formErrors={formErrors}
-        handledErrors={['unstakeAssets', 'unstakeShares']}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['unstakeAssets', 'unstakeShares', 'maxUnstakeAssets']}
         userAddress={userAddress}
       />
     </Form>
