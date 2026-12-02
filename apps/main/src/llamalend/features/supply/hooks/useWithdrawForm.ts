@@ -16,7 +16,7 @@ import { useMarketContext } from '../../market-context'
 const userDefaultValues = { withdrawAmount: undefined }
 
 export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, tokens, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
   const { borrowToken } = tokens
 
@@ -53,6 +53,7 @@ export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { net
   return {
     form,
     isPending,
+    isLoading: marketQuery.isLoading || form.isLoading,
     onSubmit: form.handleSubmit(onSubmit),
     userAddress,
     borrowToken,

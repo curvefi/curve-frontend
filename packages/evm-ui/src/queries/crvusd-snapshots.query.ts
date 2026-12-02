@@ -1,11 +1,11 @@
 import { getSnapshots, type Snapshot } from '@curvefi/prices-api/crvusd'
 import type { ContractQuery } from '@evm-ui/queries/query-types'
-import { contractValidationSuite } from '@evm-ui/queries/validation/contract-validation'
 import type { TimeOption } from '@evm-ui/queries/validation/time-option-validation'
 import { NoRetryError, queryFactory } from '@ui/features/queries/factory'
+import { fetchDailySnapshotHistory } from '@ui/features/queries/time-series-history.query'
 import { TIME_OPTION_MS } from '@ui/lib/time'
+import { contractValidationSuite } from '@ui/lib/validation/contract-validation'
 import { type FieldsOf } from '@ui/lib/validation/types'
-import { fetchDailySnapshotHistory } from './time-series-history.query'
 
 export type CrvUsdSnapshot = Snapshot
 type Query = ContractQuery & { timeOption?: TimeOption; limit?: number }
