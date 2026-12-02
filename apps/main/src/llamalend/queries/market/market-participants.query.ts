@@ -1,9 +1,9 @@
 import { getMarketEndpoint } from '@/llamalend/llama.utils'
 import { getMarketBorrowers, getVaultDepositors, type PaginatedOptions } from '@curvefi/prices-api/llamalend'
 import type { ContractQuery } from '@evm-ui/queries/query-types'
-import { contractValidationSuite } from '@evm-ui/queries/validation/contract-validation'
 import { MarketType } from '@evm-ui/types/market'
 import { queryFactory } from '@ui/features/queries/factory'
+import { contractValidationSuite } from '@ui/lib/validation/contract-validation'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
 type MarketParticipantsQuery = ContractQuery & Required<Pick<PaginatedOptions, 'page' | 'perPage'>>

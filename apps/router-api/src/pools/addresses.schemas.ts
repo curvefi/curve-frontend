@@ -1,5 +1,5 @@
 import { API_PREFIX } from '@api-server/routes.constants'
-import { ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
+import { EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 
 export const ADDRESSES_PATH = `${API_PREFIX}router/v1/pools/addresses`
 
@@ -14,7 +14,7 @@ const addressesQuerySchema = {
 
 const addressesResponseSchema = {
   type: 'array',
-  items: { type: 'string', pattern: ADDRESS_HEX_PATTERN.source },
+  items: { type: 'string', pattern: EVM_ADDRESS_HEX_PATTERN.source },
 } as const
 
 export const AddressesOpts = {

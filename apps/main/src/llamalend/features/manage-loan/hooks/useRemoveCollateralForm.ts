@@ -30,7 +30,7 @@ export const useRemoveCollateralForm = <
   network: NetworkDef<NetworkName, ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
 }) => {
-  const { market, marketId, tokens, userAddress } = useMarketContext<ChainId>()
+  const { market, marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
 
   const collateralToken = tokens?.collateralToken
@@ -69,6 +69,7 @@ export const useRemoveCollateralForm = <
     values,
     params,
     isPending,
+    isLoading: marketQuery.isLoading || form.isLoading,
     userAddress,
     onSubmit: form.handleSubmit(onSubmit),
     error: error ?? form.error,

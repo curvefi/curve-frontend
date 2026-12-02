@@ -2,67 +2,58 @@ import { useMaxWithdrawTokenValues } from '@/llamalend/features/supply/hooks/use
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useWithdrawMutation } from '@/llamalend/mutations/withdraw.mutation'
 import {
-  type WithdrawForm,
+  type WithdrawCalculatedValues,
+  type WithdrawFormValues,
   withdrawFormValidationSuite,
-  WithdrawParams,
 } from '@/llamalend/queries/validation/supply.validation'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
-import { useForm } from '@ui/features/forms'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
+import type { UserMarketParams } from '@evm-ui/queries/query-types'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useMarketContext } from '../../market-context'
 
 const userDefaultValues = { withdrawAmount: undefined }
 
-const emptyWithdrawForm = (): WithdrawForm => ({
-  ...userDefaultValues,
-  userVaultShares: undefined,
-  maxWithdrawAmount: undefined,
-  isFull: false,
-})
-
 export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, tokens, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
   const { borrowToken } = tokens
 
-  const form = useForm<WithdrawForm>({ validation: withdrawFormValidationSuite, defaultValues: emptyWithdrawForm() })
-
-  const { values, formState } = form
-  const [params, isDebouncing] = useFormDebounce(
-    {
-      chainId,
-      marketId,
-      userAddress,
-      withdrawAmount: values.withdrawAmount,
-      isFull: values.isFull,
-      userVaultShares: values.userVaultShares,
-    } satisfies WithdrawParams<ChainId>,
-    userDefaultValues,
-  )
-
-  const { maxWithdrawAmount: max, maxStakedShares, isFull } = useMaxWithdrawTokenValues({ params, form })
+  const inputs = useFormValues<WithdrawFormValues, UserMarketParams<ChainId>>({
+    defaultValues: userDefaultValues,
+    context: { chainId, marketId, userAddress },
+  })
+  const {
+    maxWithdrawAmount: max,
+    maxStakedShares,
+    userVaultShares,
+    isFull,
+  } = useMaxWithdrawTokenValues({ params: inputs.params })
 
   const {
     onSubmit,
-    isPending: isWithdrawing,
+    isPending,
     error: withdrawError,
-  } = useWithdrawMutation({ marketId, network, onReset: () => form.reset(userDefaultValues), userAddress })
+  } = useWithdrawMutation({ marketId, network, onReset: () => inputs.reset(userDefaultValues), userAddress })
 
-  const isPending = formState.isSubmitting || isWithdrawing
+  const form = useFormValidation<WithdrawFormValues, UserMarketParams<ChainId>, WithdrawCalculatedValues>({
+    inputs,
+    validation: withdrawFormValidationSuite,
+    computed: { maxWithdrawAmount: max, userVaultShares, isFull },
+    isSubmitting: isPending,
+    disabled: isFull.isLoading,
+  })
 
   return {
     form,
-    values,
-    params,
     isPending,
+    isLoading: marketQuery.isLoading || form.isLoading,
     onSubmit: form.handleSubmit(onSubmit),
-    isDisabled: !formState.isValid || isPending || isDebouncing || isFull.isLoading,
     userAddress,
     borrowToken,
-    withdrawError,
+    withdrawError: withdrawError ?? form.error,
     max,
     maxStakedShares,
-    formErrors: formState.visibleErrors,
     isFull,
   }
 }

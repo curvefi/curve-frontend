@@ -1,12 +1,13 @@
 import { paginate } from '@curvefi/prices-api/paginate'
 import { getUserPoolPositions, MAX_USER_POOL_PAGE_SIZE } from '@curvefi/prices-api/pools'
-import type { UserChainParams, UserChainQuery } from '@evm-ui/queries/query-types'
-import { chainValidationGroup } from '@evm-ui/queries/validation/chain-validation'
-import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { queryFactory } from '@ui/features/queries/factory'
 import type { QueryData } from '@ui/features/queries/util'
 import { decimalDiv, decimalSum } from '@ui/lib/decimal'
-import { createValidationSuite } from '@ui/lib/validation/lib'
+import { userPoolApiValidationSuite } from '@ui/lib/validation/contract-validation'
+import type { FieldsOf } from '@ui/lib/validation/types'
+
+type UserChainQuery = Pick<Parameters<typeof getUserPoolPositions>[0], 'chainId' | 'userAddress'>
+type UserChainParams = FieldsOf<UserChainQuery>
 
 export const {
   useQuery: useUserFullPoolPositions,
@@ -26,10 +27,7 @@ export const {
       totalBalance: decimalDiv(decimalSum(position.lpBalance, position.gaugeBalance), '1e18'),
     }))
   },
-  validationSuite: createValidationSuite((params: UserChainParams) => {
-    chainValidationGroup(params)
-    userAddressValidationGroup(params)
-  }),
+  validationSuite: userPoolApiValidationSuite,
   category: 'dex.user',
 })
 
