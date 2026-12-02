@@ -1,4 +1,4 @@
-import { skipWhen, test } from 'vest'
+import { each, skipWhen, test } from 'vest'
 import type {
   DepositCalculatedValues,
   DepositForm,
@@ -30,7 +30,7 @@ const validateAmounts = ({
   test('root', 'Amounts must match pool token count', () => {
     enforce(amounts?.length).equals(decimals?.length)
   })
-  amounts?.forEach((amount, index) => {
+  each(amounts ?? [], (amount, index) => {
     test(poolAmountField(index), 'Enter a valid non-negative amount', () => {
       enforce(amount).isDecimal({ decimal_digits: '0,' }).gte(0)
     })
@@ -53,7 +53,7 @@ export const depositFormValidationSuite = createValidationSuite(
     test('expectedLp', 'Deposit quote must be positive', () => {
       enforce(expectedLp).isDecimal().gt(0)
     })
-    amounts?.forEach((amount, index) => {
+    each(amounts ?? [], (amount, index) => {
       const maxAmount = values[poolMaxAmountField(index)]
       skipWhen(!Number(amount), () => {
         test(poolMaxAmountField(index), 'Token balance is required', () => {
