@@ -27,7 +27,7 @@ export const MobileFormTabsDrawer = ({ children, tabs, onSelectTab, omitFormButt
         sx={{
           position: 'sticky',
           bottom: 0,
-          zIndex: t => t.zIndex.appBar - 2,
+          zIndex: t => t.zIndex.mobileStepper,
           gap: Spacing['3xs'],
           backgroundColor: t => t.design.Layer[1].Fill,
         }}

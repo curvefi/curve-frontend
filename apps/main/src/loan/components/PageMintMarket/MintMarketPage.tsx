@@ -20,7 +20,7 @@ import { getChainId, getCollateralListPathname } from '@/loan/utils/utilsRouter'
 import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
@@ -99,9 +99,7 @@ export const MintMarketPage = () => {
                   <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
                 ))
               : (marketQuery.error ?? market === null) && (
-                  <AlertDisableForm>
-                    {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
-                  </AlertDisableForm>
+                  <FormError error={marketQuery.error} label={t`Transactions are unavailable for this market.`} />
                 ),
           }}
           header={<MarketPageHeader />}
