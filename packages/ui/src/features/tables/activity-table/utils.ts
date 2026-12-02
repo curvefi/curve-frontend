@@ -11,16 +11,11 @@ const PROCESSING_TIMEOUT_MS = REFRESH_INTERVAL['1h']
 export const getTransactionActions = (txUrl: string) =>
   [{ id: 'view-transaction', label: t`View Transaction`, href: txUrl, size: 'extraSmall', color: 'ghost' }] as const
 
-export type ActivityUsdValueProps = {
-  amount: number
-  amountUsd: number | Nullish
-  timestamp: Timestamp
-  isSold?: boolean
-}
+export type ActivityUsdValueProps = { amount: number; amountUsd: number | Nullish; timestamp: Timestamp }
 
 /** Historical USD prices can arrive after activity amounts. Show Processing for up to one hour. */
 export const formatActivityUsdValue = (
-  { amount, amountUsd, timestamp, isSold = false }: ActivityUsdValueProps,
+  { amount, amountUsd, timestamp }: ActivityUsdValueProps,
   currentDate: Date,
   format: 'usd.amount' | 'usd.notional' = 'usd.notional',
 ) =>
@@ -28,7 +23,7 @@ export const formatActivityUsdValue = (
     ? amount && currentDate.getTime() < timestamp + PROCESSING_TIMEOUT_MS
       ? t`Processing`
       : UNAVAILABLE_NOTATION
-    : formatNumber(isSold ? -amountUsd : amountUsd, format)
+    : formatNumber(amountUsd, format)
 
 export const getChangeColor = (amount: number, positive: 'success' | 'error', negative: 'success' | 'error') =>
   amount > 0 ? positive : amount < 0 ? negative : 'textPrimary'
