@@ -28,14 +28,15 @@ import { type LegendItem } from '@ui/features/charts/LegendSet'
 import { ToggleBandsChartButton } from '@ui/features/charts/ToggleBandsChartButton'
 import { fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { useBandsChartVisible } from '@ui/features/storage/useLocalStorage'
+import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TabItem } from '@ui/hooks/useTabs'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { getTokenPairUnit } from '@ui/lib/tokens'
-import { BorrowEventsTab } from '../features/market-activity/BorrowEventsTab'
-import { SupplyEventsTab } from '../features/market-activity/SupplyEventsTab'
-import { SwapsTab as MarketBorrowActivitySwapsTab } from '../features/market-activity/SwapsTab'
+import { useMarketActivityBorrowEventsTable } from '../features/market-activity/hooks/useMarketActivityBorrowEventsTable'
+import { useMarketActivitySupplyEventsTable } from '../features/market-activity/hooks/useMarketActivitySupplyEventsTable'
+import { useMarketActivitySwapsTable } from '../features/market-activity/hooks/useMarketActivitySwapsTable'
 import type { MarketBorrowActivityProps, MarketSupplyActivityProps } from '../features/market-activity/types'
 import { useMarketOraclePrice } from '../queries/market/market-oracle-price.query'
 import { useMarketPrice } from '../queries/market/market-price.query'
@@ -77,13 +78,23 @@ type ChartAndActivityLayoutProps = {
   activity: MarketBorrowActivityProps
 }
 
+const SwapsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
+  <ActivityTable {...useMarketActivitySwapsTable(activity)} />
+)
+const BorrowEventsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
+  <ActivityTable {...useMarketActivityBorrowEventsTable(activity)} />
+)
+const SupplyEventsTab = ({ activity }: { activity: MarketSupplyActivityProps }) => (
+  <ActivityTable {...useMarketActivitySupplyEventsTable(activity)} />
+)
+
 type MarketActivityTabsParams<T extends MarketRateType> = { activity: ActivityProp[T] }
 
 const MARKET_ACTIVITY_MENU: {
   [K in MarketRateType]: readonly Omit<TabItem<string, MarketActivityTabsParams<K>>, 'subTabs'>[]
 } = {
   [MarketRateType.Borrow]: [
-    { value: 'trades', label: t`Swaps`, component: MarketBorrowActivitySwapsTab },
+    { value: 'trades', label: t`Swaps`, component: SwapsTab },
     { value: 'events', label: t`Activity`, component: BorrowEventsTab },
   ],
   [MarketRateType.Supply]: [{ value: 'events', label: t`Activity`, component: SupplyEventsTab }],
@@ -97,7 +108,7 @@ const LEGACY_CHART_AND_ACTIVITY_MENU = [
       <LegacyMarketPriceChartLayout chart={chart} bands={bands} />
     ),
   },
-  { value: 'trades', label: t`Swaps`, component: MarketBorrowActivitySwapsTab },
+  { value: 'trades', label: t`Swaps`, component: SwapsTab },
   { value: 'events', label: t`Activity`, component: BorrowEventsTab },
 ]
 
