@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack'
 import { SwipeableDrawer } from '@ui/components/SwipeableDrawer/SwipeableDrawer'
 import type { TabOption } from '@ui/components/Tabs/TabsSwitcher'
 import { BUTTON_FORM_SIZE } from '@ui/features/forms/constants'
+import { MobileFormBottomBar } from '@ui/features/forms/MobileFormBottomBar'
 import { MUI_BUTTON_SIZE } from '@ui/features/themes/components/button/mui-button'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { applySxProps } from '@ui/lib/mui'
@@ -21,17 +22,7 @@ export const MobileFormTabsDrawer = ({ children, tabs, onSelectTab, omitFormButt
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Stack
-        data-testid="form-market-page"
-        direction="row"
-        sx={{
-          position: 'sticky',
-          bottom: 0,
-          zIndex: t => t.zIndex.mobileStepper,
-          gap: Spacing['3xs'],
-          backgroundColor: t => t.design.Layer[1].Fill,
-        }}
-      >
+      <MobileFormBottomBar data-testid="form-market-page" direction="row" sx={{ gap: Spacing['3xs'] }}>
         {tabs.map(({ value, label, disabled }) => (
           <Button
             key={value}
@@ -46,7 +37,7 @@ export const MobileFormTabsDrawer = ({ children, tabs, onSelectTab, omitFormButt
             {label}
           </Button>
         ))}
-      </Stack>
+      </MobileFormBottomBar>
       <SwipeableDrawer keepMounted open={open} setOpen={setOpen}>
         <Stack
           data-testid="mobile-form-drawer"
