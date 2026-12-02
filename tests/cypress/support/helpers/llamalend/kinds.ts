@@ -22,7 +22,7 @@ type LeverageType = keyof typeof LEVERAGE_TYPES | null
 type LoanKindSpec = { marketType: MarketType; version: MarketVersion; leverageType: LeverageType }
 
 /** What a market's contracts support. */
-export const LOAN_KINDS = {
+const LOAN_KINDS = {
   MintLegacy: { marketType: MarketType.Mint, version: MarketVersion.v1, leverageType: 'v0' }, // ZAP_V0_MINT_MARKETS
   MintZap: { marketType: MarketType.Mint, version: MarketVersion.v1, leverageType: 'zapV2Delegated' }, // factory mint
   LendNoZap: { marketType: MarketType.Lend, version: MarketVersion.v1, leverageType: null }, // Ethereum ids < 9
@@ -38,3 +38,5 @@ export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => 
   const { leverageType } = LOAN_KINDS[kind]
   return leverageType && isLeverageAllowed(chainId, controller) ? LEVERAGE_TYPES[leverageType] : null
 }
+export const getMarketType = ({ kind }: TestMarket) => LOAN_KINDS[kind].marketType
+export const getMarketVersion = ({ kind }: TestMarket) => LOAN_KINDS[kind].version

@@ -17,7 +17,7 @@ import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, GAUGE_CONTROLLER } from '@evm-ui/utils'
 import { Chain } from '@primitives/network.utils'
-import { LOAN_KINDS } from '../kinds'
+import { getMarketVersion } from '../kinds'
 import { getSupplyTestMarkets, type SupplyTestMarket } from '../markets.utils'
 import { CRVUSD_DECIMALS } from './supply-setup.helpers'
 
@@ -67,10 +67,15 @@ const getFreeLiquidityV2 = async (client: PublicClient, controllerAddress: Addre
   return available - adminFees
 }
 
-const getFreeLiquidity = (client: PublicClient, { kind, controller }: SupplyTestMarket) =>
-  LOAN_KINDS[kind].version === MarketVersion.v1
-    ? client.readContract({ address: CRVUSD_ADDRESS, abi: erc20Abi, functionName: 'balanceOf', args: [controller] })
-    : getFreeLiquidityV2(client, controller)
+const getFreeLiquidity = (client: PublicClient, market: SupplyTestMarket) =>
+  getMarketVersion(market) === MarketVersion.v1
+    ? client.readContract({
+        address: CRVUSD_ADDRESS,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: [market.controller],
+      })
+    : getFreeLiquidityV2(client, market.controller)
 
 /** The test withdraws its whole deposit, which needs that much unborrowed crvUSD in the market */
 const hasWithdrawableLiquidity = async (client: PublicClient, market: SupplyTestMarket) =>

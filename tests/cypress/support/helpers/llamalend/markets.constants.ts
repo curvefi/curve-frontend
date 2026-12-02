@@ -12,7 +12,7 @@ type SupplyAmounts = { deposit: Decimal; partialWithdraw: Decimal }
 
 export type TestMarket = {
   id: string // llamalend.js id
-  chainId: LlamaChainId // Ethereum only for now
+  chainId: LlamaChainId
   kind: LoanKind
   controller: Address
   collateral: TestToken
@@ -43,7 +43,7 @@ const reusdsfrx = token('reusdsfrx', '0xed785Af60bEd688baa8990cD5c4166221599A441
 const WOUSD = token('WOUSD', '0xD2af830E8CBdFed6CC11Bab697bB25496ed6FA62')
 const wstGBP = token('wstGBP', '0x57C3571f10767E49C9d7b60feb6c67804783B7aE')
 
-const chainId = Chain.Ethereum
+const chainId = Chain.Ethereum // Ethereum only for now
 
 /** Supply amounts depend on the borrowed token, every supply market lends crvUSD for now */
 const CRVUSD_SUPPLY_AMOUNTS: SupplyAmounts = { deposit: '12.5', partialWithdraw: '2.5' }
@@ -78,7 +78,7 @@ const lend = (
     supply: { gaugeAddress: supplyGaugeAddress, amounts: CRVUSD_SUPPLY_AMOUNTS },
   }) satisfies TestMarket
 
-/** Every real market the tests use. Read it through the getters in markets.utils.ts. */
+/** Every real market the tests use */
 export const TEST_MARKETS: readonly TestMarket[] = [
   mint('sfrxeth2', 'MintLegacy', '0xEC0820EfafC41D8943EE8dE495fC9Ba8495B15cf', sfrxETH, {
     collateral: '0.1',

@@ -17,9 +17,9 @@ import {
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/create-loan.helpers'
-import { getMarketLeverage } from '@cy/support/helpers/llamalend/kinds'
+import { getMarketLeverage, getMarketType } from '@cy/support/helpers/llamalend/kinds'
 import { LlammalendTestCase, type LlammalendTestCaseProps } from '@cy/support/helpers/llamalend/LlammalendTestCase'
-import { getMarketTitle, getMarketType, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import {
   checkRepayDetailsLoaded,
@@ -75,6 +75,7 @@ testCases.forEach(market => {
   } = market
   const marketType = getMarketType(market)
   const hasLeverage = !!isLeverageAllowed(chainId, controllerAddress)
+  const hasBorrowMoreLeverage = !!getMarketLeverage(market)?.borrowMore
   describe(getMarketTitle(market), () => {
     skipTestsAfterFailure()
 
@@ -149,11 +150,7 @@ testCases.forEach(market => {
 
     it(`borrows more`, () => {
       cy.mount(<LoanTestWrapper tab="borrow-more" />)
-      writeBorrowMoreForm({
-        debt: borrowMore,
-        leverageEnabled,
-        hasBorrowMoreLeverage: !!getMarketLeverage(market)?.borrowMore,
-      }) // todo: implement add collateral in some markets
+      writeBorrowMoreForm({ debt: borrowMore, leverageEnabled, hasBorrowMoreLeverage }) // todo: implement add collateral in some markets
       checkBorrowMoreDetailsLoaded({
         expectedCurrentDebt: borrow,
         expectedFutureDebt: debtAfterBorrowMore,
@@ -164,7 +161,7 @@ testCases.forEach(market => {
       submitBorrowMoreForm().then(() => expect(onPricesUpdated).to.be.called)
       touchBorrowMoreForm() // make sure the new debt is shown
       checkCurrentDebt(debtAfterBorrowMore)
-      checkLeverageCheckbox({ leverageEnabled, hasLeverage: !!getMarketLeverage(market)?.borrowMore })
+      checkLeverageCheckbox({ leverageEnabled, hasLeverage: hasBorrowMoreLeverage })
     })
 
     it(`repays the loan`, () => {

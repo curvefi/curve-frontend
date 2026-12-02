@@ -6,7 +6,7 @@ import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
-import { LOAN_KINDS } from './kinds'
+import { getMarketType } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
 import { TEST_MARKETS, type TestMarket } from './markets.constants'
 
@@ -19,8 +19,6 @@ export const getTestMarket = (id: string) =>
     TEST_MARKETS.find(market => market.id === id),
     `Market ${id} is not in TEST_MARKETS`,
   )
-
-export const getMarketType = ({ kind }: TestMarket) => LOAN_KINDS[kind].marketType
 
 /** Shown in test titles, so a failure names the market */
 export const getMarketTitle = (market: TestMarket) =>
