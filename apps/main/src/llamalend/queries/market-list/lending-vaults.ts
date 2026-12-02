@@ -9,7 +9,6 @@ import {
 import { paginate } from '@curvefi/prices-api/paginate'
 import type { ChainNameQuery, UserParams, UserQuery } from '@evm-ui/queries/query-types'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import { pricesApiChainNameValidationGroup } from '@evm-ui/queries/validation/prices-chain-validation'
 import {
   type UserContractParams,
   type UserContractQuery,
@@ -19,6 +18,7 @@ import type { Address } from '@primitives/address.utils'
 import { type Nullish, fromEntries } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { pricesApiChainNameValidationGroup } from '@ui/lib/validation/prices-chain-validation'
 import { type FieldsOf } from '@ui/lib/validation/types'
 
 type UserChainNameQuery = UserQuery & ChainNameQuery
