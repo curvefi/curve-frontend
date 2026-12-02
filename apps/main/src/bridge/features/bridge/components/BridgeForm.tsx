@@ -30,7 +30,7 @@ export const BridgeForm = ({
   const {
     form,
     values: { fromChainId, amount },
-    loading,
+    isLoading,
     isDebouncing,
     walletBalance,
     supportedNetworks,
@@ -76,7 +76,7 @@ export const BridgeForm = ({
         walletBalance={walletBalance}
         inputBalanceUsd={inputBalanceUsd}
         bridgeDisabledAlert={bridgeDisabledAlert}
-        loading={!supportedNetworks.length || loading}
+        loading={isLoading}
         isDebouncing={isDebouncing}
         isPending={isPending}
         isApproved={isApproved?.data}

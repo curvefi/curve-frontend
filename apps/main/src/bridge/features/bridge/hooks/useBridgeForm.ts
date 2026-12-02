@@ -115,7 +115,7 @@ export const useBridgeForm = ({ chainId, networks }: { chainId: number; networks
     form,
     values,
     isDebouncing,
-    loading: crvUsdBalanceLoading || capacityLoading, // Primarily to make sure validation setup is done
+    isLoading: !supportedNetworks.length || crvUsdBalanceLoading || capacityLoading,
     walletBalance,
     supportedNetworks,
     userAddress,
