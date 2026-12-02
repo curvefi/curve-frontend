@@ -1,4 +1,3 @@
-import { usePoolLiquidityEvents } from '@/dex/entities/pool-liquidity.query'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { POOL_LIQUIDITY_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-liquidity-columns'
@@ -6,6 +5,7 @@ import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useMa
 import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks/usePoolActivityVisibility'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { maybe } from '@primitives/objects.utils'
+import { usePoolLiquidityEvents } from '@ui/features/pools/queries/pool-liquidity.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
 import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
