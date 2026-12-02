@@ -1,7 +1,7 @@
 import { getRateCurve, type RateCurve } from '@curvefi/prices-api/lending'
 import type { ContractQuery } from '@evm-ui/queries/query-types'
-import { contractValidationSuite } from '@evm-ui/queries/validation/contract-validation'
 import { NoRetryError, queryFactory } from '@ui/features/queries/factory'
+import { contractValidationSuite } from '@ui/lib/validation/contract-validation'
 import { type FieldsOf } from '@ui/lib/validation/types'
 
 type Query = ContractQuery

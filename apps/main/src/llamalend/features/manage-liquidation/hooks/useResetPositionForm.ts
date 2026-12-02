@@ -25,6 +25,7 @@ export const useResetPositionForm = <ChainId extends LlamaChainId>({
   const {
     chainId,
     market,
+    marketQuery: { isLoading },
     marketId,
     tokens: { borrowToken, collateralToken },
     userAddress,
@@ -43,7 +44,7 @@ export const useResetPositionForm = <ChainId extends LlamaChainId>({
   const { onSubmit, isPending, error } = useResetMutation({
     network: networks[chainId],
     marketId,
-    onReset: () => inputs.reset(defaultValues),
+    onReset: () => inputs.reset(),
     userAddress,
   })
 
@@ -67,7 +68,7 @@ export const useResetPositionForm = <ChainId extends LlamaChainId>({
     values,
     params,
     isPending,
-    isLoading: !market || form.isLoading,
+    isLoading: isLoading || form.isLoading,
     isDisabled: form.isDisabled,
     userAddress,
     onSubmit: form.handleSubmit(onSubmit),

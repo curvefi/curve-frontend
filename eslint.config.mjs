@@ -167,9 +167,9 @@ const config = [
         'warn',
         {
           paths: [
-            ...['Accordion', 'Tabs', 'Slider', 'Tooltip', 'Select'].map(component => ({
+            ...['Accordion', 'Tabs', 'Slider', 'Tooltip', 'Select', 'Skeleton'].map(component => ({
               name: `@mui/material/${component}`,
-              message: `Use \`import { ${component} } from '@evm-ui/shared/ui/${component}'\` instead.`,
+              message: `Use \`import { ${component} } from the @ui package instead.`,
             })),
             {
               name: '@mui/material/Chip',

@@ -25,7 +25,7 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
-import { maybe, notFalsy } from '@primitives/objects.utils'
+import { maybe, notFalsy, type Nullish } from '@primitives/objects.utils'
 import { ExternalLink } from '@ui/components/ExternalLink'
 import { GaugeStatusLabel } from '@ui/components/GaugeStatusLabel'
 import { SectionContentCard } from '@ui/components/SectionContentCard'
@@ -35,7 +35,7 @@ import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { ActionInfo, type ActionInfoProps } from '@ui/features/forms/action-info/ActionInfo'
 import { AddressActionInfo } from '@ui/features/forms/action-info/AddressActionInfo'
 import { combineQueries } from '@ui/features/queries/combine'
-import { q, type QueryProp } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, q, type QueryOrValue, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { MarketIdRow } from './MarketParameterRows'
@@ -45,7 +45,7 @@ const { Spacing } = SizesAndSpaces
 type AddressItem = {
   key: string
   label: ReactNode
-  address: Address | undefined
+  address: QueryOrValue<Address | Nullish>
   labelTooltip?: ActionInfoProps['labelTooltip']
 }
 
@@ -98,7 +98,7 @@ const MarketDataSkeleton = ({
   apiMarket,
   children,
 }: Pick<MarketContractsProps, 'market' | 'apiMarket'> & { children: ReactNode }) => (
-  <WithSkeleton loading={!market.data && !apiMarket.data} variant="rectangular" height="4lh" width="100%">
+  <WithSkeleton loading={fallbackQ(market, apiMarket).isLoading} category="content.fullWidth">
     <Stack>{children}</Stack>
   </WithSkeleton>
 )
@@ -143,7 +143,7 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
 
   const hasContractData = !!market.data || !!apiMarket.data
   const contractsLoading =
-    !hasContractData || (!!market.data && (oracleAddressIsLoading || borrowGaugeAddressIsLoading))
+    fallbackQ(market, apiMarket).isLoading || (!!market.data && (oracleAddressIsLoading || borrowGaugeAddressIsLoading))
   const supplyGaugeAddress = getGaugeAddress(market.data, apiMarket.data)
   const borrowGaugeAddress = market.data ? onChainBorrowGaugeAddress : null // todo: the prices API should return the borrow gauge
   const vaultAddress = getVaultAddress(market.data, apiMarket.data) ?? undefined
@@ -152,14 +152,14 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
 
   const infraAddressItems = notFalsy<AddressItem>(
     oracleAddress && { key: 'oracle', label: t`Oracle`, address: oracleAddress as Address },
-    hasContractData && { key: 'amm', label: t`AMM`, address: getAmmAddress(market.data, apiMarket.data) },
+    hasContractData && { key: 'amm', label: t`AMM`, address: getAmmAddress(market.data, apiMarket.data) ?? null },
     vaultAddress && { key: 'vault', label: t`Vault`, address: vaultAddress },
     hasContractData && {
       key: 'controller',
       label: t`Controller`,
-      address: getControllerAddress(market.data, apiMarket.data),
+      address: getControllerAddress(market.data, apiMarket.data) ?? null,
     },
-    (market.data ?? monetaryPolicyAddress) && {
+    monetaryPolicyAddress && {
       key: 'monetary-policy',
       label: t`Monetary Policy`,
       labelTooltip: {
@@ -206,7 +206,7 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
       <Card size="extraSmall" variant="inline">
         <CardHeader title={t`Contracts`} />
         <CardContent component={SectionContentCard}>
-          <WithSkeleton loading={contractsLoading} variant="rectangular" height="8lh" width="100%">
+          <WithSkeleton loading={contractsLoading} category="content.fullWidth">
             <Stack spacing={Spacing.sm}>
               <Stack>
                 {infraAddressItems.map(({ key, label, labelTooltip, address }) => (
@@ -221,7 +221,13 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
                   />
                 ))}
               </Stack>
-              <MarketIdRow chainId={chainId} marketId={market.data?.id ?? apiMarket.data?.controllerAddress} />
+              <MarketIdRow
+                chainId={chainId}
+                marketId={fallbackQ(
+                  mapQuery(market, m => m?.id),
+                  mapQuery(apiMarket, m => m?.controllerAddress),
+                )}
+              />
             </Stack>
           </WithSkeleton>
         </CardContent>

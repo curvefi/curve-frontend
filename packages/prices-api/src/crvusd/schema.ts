@@ -1,8 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { leverage } from '../lending/schema'
-import { address, camelizeKeys, chain, decimal, lpCoins, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),
@@ -46,6 +45,7 @@ const market = z
     debt_ceiling: z.number(),
     borrowable: z.number(),
     leverage: z.number().nullable(),
+    max_equity_leverage: z.number().nullable(),
     pending_fees: z.number(),
     collected_fees: z.number(),
     collateral_amount: z.number(),
