@@ -17,7 +17,7 @@ import { BaseRateTooltipContent } from '@ui/features/pools/BaseRateTooltipConten
 import { CrvRateTooltipContent } from '@ui/features/pools/CrvRateTooltipContent'
 import type { YieldBreakdownRow } from '@ui/features/pools/yield-breakdown/types'
 import { combineQueryState } from '@ui/features/queries/combine'
-import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
+import { constQ, DISABLED_Q, fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
 type YieldBreakdownData = {
@@ -51,7 +51,7 @@ export const useYieldBreakdown = ({
     !!missingTokenRates.data?.length,
   )
 
-  const { data: crvPrice } = useTokenUsdRate({ chainId: Chain.Ethereum, tokenAddress: MAINNET_CRV_ADDRESS })
+  const crvPrice = q(useTokenUsdRate({ chainId: Chain.Ethereum, tokenAddress: MAINNET_CRV_ADDRESS }))
 
   const gaugeStatus = usePoolGaugeStatus({ chainId, poolAddress })
   const [unboostedCrvRate, maxBoostCrvRate] = gaugeStatus.data === 'inactive' ? [0, 0] : (crv.data ?? [null, null])
@@ -69,7 +69,10 @@ export const useYieldBreakdown = ({
       chainId,
       blockchainId: network.blockchainId,
       reward,
-      fallbackPrice: fallbackTokenRates[reward.tokenAddress]?.data,
+      price: fallbackQ(
+        mapQuery(other, () => reward.tokenPrice),
+        fallbackTokenRates[reward.tokenAddress] ?? DISABLED_Q,
+      ),
     }),
   )
   const campaignRows = getCampaignRows({ chainId, campaigns: aprCampaigns })
@@ -148,13 +151,13 @@ const getCrvRows = ({ rate, maxBoostRate, price }: Pick<YieldBreakdownRow, 'rate
 const getRewardRow = ({
   chainId,
   blockchainId,
-  reward: { apy: rate, symbol, tokenAddress, tokenPrice },
-  fallbackPrice,
+  reward: { apy: rate, symbol, tokenAddress },
+  price,
 }: {
   chainId: number
   blockchainId: string
   reward: RewardOther
-  fallbackPrice: number | undefined
+  price: QueryProp<number | null>
 }): YieldBreakdownRow => {
   const address = getAddress(tokenAddress)
   return {
@@ -162,7 +165,7 @@ const getRewardRow = ({
     address,
     displayAddress: shortenAddress(address),
     explorerUrl: scanTokenPath(chainId, tokenAddress),
-    price: tokenPrice ?? fallbackPrice,
+    price,
     rate,
   }
 }
@@ -179,7 +182,7 @@ const getCampaignRows = ({ chainId, campaigns }: { chainId: number; campaigns: C
         address: maybe(reward.address, getAddress),
         displayAddress: maybe(reward.address, shortenAddress),
         explorerUrl: scanAddressPath(chainId, reward.address),
-        price: reward.price,
+        price: constQ(reward.price),
         rate: reward.value,
       },
     ),
