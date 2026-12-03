@@ -1,8 +1,8 @@
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { Badge, type BadgeProps } from '@ui/components/Badge'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
-import { Skeleton } from '@ui/components/Skeleton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import type { QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -36,7 +36,11 @@ export const GaugeStatusLabel = ({
       <WithSkeleton query={status}>
         <Badge
           size="extraSmall"
-          {...(status.data ? GAUGE_STATUS_BADGE[status.data] : { label: <Skeleton category="content.text" /> })}
+          {...(status.data
+            ? GAUGE_STATUS_BADGE[status.data]
+            : status.isLoading
+              ? GAUGE_STATUS_BADGE.inactive
+              : { label: UNAVAILABLE_NOTATION })}
           data-testid={testId}
         />
       </WithSkeleton>

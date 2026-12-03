@@ -4,7 +4,9 @@ import Stack from '@mui/material/Stack'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
-import { Skeleton } from '@ui/components/Skeleton'
+import { PLACEHOLDERS } from '@ui/components/Skeleton'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
+import { q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { ArrowsHorizontalIcon } from '@ui/icons/ArrowsHorizontalIcon'
 import { applySxProps, type SxProps } from '@ui/lib/mui'
@@ -91,9 +93,12 @@ export const ChartHeader = <TChartKey extends string, TTimeOption extends string
         )}
         {/* Show the active selection title or Select dropdown menu based on the chartOptionVariant */}
         {chartOptionVariant === 'buttons-group' || hasSingleOption || isLoading ? (
-          <Typography variant="bodySBold">
-            {isLoading ? <Skeleton category="content.text" /> : foundChartOption?.activeTitle}
-          </Typography>
+          <TypographySkeleton
+            query={q({ data: foundChartOption?.activeTitle, isLoading, error: null })}
+            placeholder={PLACEHOLDERS.chartTitle}
+            fallback={null}
+            variant="bodySBold"
+          />
         ) : (
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.sm }}>
             <ChartSelect

@@ -1,8 +1,9 @@
-import Typography from '@mui/material/Typography'
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { Skeleton } from '@ui/components/Skeleton'
+import { PLACEHOLDERS } from '@ui/components/Skeleton'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
+import { q } from '@ui/features/queries/util'
 import type { SxProps } from '@ui/lib/mui'
 
 /**
@@ -22,21 +23,19 @@ export const BalanceAmount = <T extends Amount>({
   testId?: string
   sx?: SxProps
 }) => (
-  <Typography
+  <TypographySkeleton
+    query={q({ data: children, isLoading: loading, error: null })}
+    placeholder={PLACEHOLDERS.amount}
+    format={value => formatNumber(value, 'token.compact')}
     className="balance"
     variant="highlightXs"
     {...(children != null && { 'data-testid': testId })}
     data-value={children ?? ''}
+    skeletonSx={sx}
     sx={{
       ...VERTICAL_CENTER_TEXT,
       color: t => t.design.Inputs.Text[disabled ? 'Disabled' : children == null ? 'MetaSubtle' : 'Value'],
       ...sx,
     }}
-  >
-    {loading ? (
-      <Skeleton category="content.amount" sx={{ display: 'inline-block' }} />
-    ) : (
-      formatNumber(children, 'token.compact')
-    )}
-  </Typography>
+  />
 )

@@ -18,8 +18,9 @@ import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
-import { Skeleton } from '@ui/components/Skeleton'
+import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Tabs } from '@ui/components/Tabs/Tabs'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
 import type { TimeOption } from '@ui/features/candle-chart/types'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
@@ -230,7 +231,15 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
   return (
     <Card size="small" data-testid="market-price-chart">
       <CardHeader
-        title={isMarketLoading ? <Skeleton category="content.text" /> : tokenPair}
+        title={
+          <TypographySkeleton
+            query={q({ data: tokenPair, isLoading: isMarketLoading, error: null })}
+            placeholder={PLACEHOLDERS.tokenPair}
+            fallback={null}
+            component="span"
+            variant="inherit"
+          />
+        }
         action={
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
             <ChartSelect

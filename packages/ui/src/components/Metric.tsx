@@ -9,14 +9,14 @@ import {
   defaultNumberFormatter,
   formatNumber,
   type NumberFormatOptions,
-  UNAVAILABLE_NOTATION,
 } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
-import { Skeleton } from '@ui/components/Skeleton'
+import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Spinner } from '@ui/components/Spinner'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
 import { type MakeOptional, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
@@ -211,25 +211,23 @@ const MetricValue = ({ value, valueOptions = {}, change, size, copyValue, toolti
   )
 }
 
-const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
+const Notional = (query: QueryProp<NotionalValue>) => (
   <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
-    {error && <ErrorIconButton size="extraExtraSmall" error={error} />}
-    {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
-    <Typography variant="highlightXsNotional" color="textTertiary">
-      {data == null ? (
-        isLoading ? (
-          <Skeleton category="content.usd" />
-        ) : (
-          !error && UNAVAILABLE_NOTATION
-        )
-      ) : typeof data === 'string' ? (
-        data // `Decimal` values must be formatted beforehand.
-      ) : typeof data === 'number' ? (
-        formatNumber(data, { abbreviate: true })
-      ) : (
-        formatNumber(data.value, { abbreviate: true, ...data })
-      )}
-    </Typography>
+    {query.error && <ErrorIconButton size="extraExtraSmall" error={query.error} />}
+    {query.isLoading && query.data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
+    <TypographySkeleton
+      query={query}
+      placeholder={formatNumber(PLACEHOLDERS.usd, 'usd.notional')}
+      format={data =>
+        typeof data === 'string'
+          ? data // `Decimal` values must be formatted beforehand.
+          : typeof data === 'number'
+            ? formatNumber(data, { abbreviate: true })
+            : formatNumber(data.value, { abbreviate: true, ...data })
+      }
+      variant="highlightXsNotional"
+      color="textTertiary"
+    />
   </Stack>
 )
 

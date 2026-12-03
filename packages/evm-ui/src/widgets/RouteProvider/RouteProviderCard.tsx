@@ -15,10 +15,11 @@ import { maybes } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { SelectableCard } from '@ui/components/SelectableCard'
-import { Skeleton } from '@ui/components/Skeleton'
+import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Tooltip } from '@ui/components/Tooltip'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import type { QueryProp } from '@ui/features/queries/util'
+import { q, type QueryProp } from '@ui/features/queries/util'
 import { LoadingAnimation } from '@ui/features/themes/design/0_primitives'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { FireIcon } from '@ui/icons/FireIcon'
@@ -70,14 +71,15 @@ export const RouteProviderCard = ({
         >
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: Spacing.xxs }}>
-              <Typography
+              <TypographySkeleton
+                query={q({ data: out, isLoading, error })}
+                placeholder={PLACEHOLDERS.amount}
+                format={value => formatNumber(value, 'token.amount')}
                 variant="tableCellValueStrong"
                 component="p"
                 color="textPrimary"
                 data-testid="route-provider-amount"
-              >
-                {isLoading ? <Skeleton category="content.amount" /> : formatNumber(out, 'token.amount')}
-              </Typography>
+              />
               {toTokenSymbol && (
                 <Typography variant="bodyXsRegular" component="span" color="textSecondary">
                   {toTokenSymbol}
@@ -93,16 +95,19 @@ export const RouteProviderCard = ({
           </Stack>
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Stack direction="row" sx={{ gap: Spacing.xxs, alignItems: 'center' }}>
-              <Typography variant="bodyXsRegular" color="textTertiary" data-testid="route-provider-usd">
-                {isLoading || usdRate.isLoading ? (
-                  <Skeleton category="content.usd" />
-                ) : (
-                  (maybes(
-                    [out, usdRate.data],
-                    (out, usd) => `~${formatNumber(parseFloat(out) * usd, 'usd.notional')}`,
-                  ) ?? t`No route available`)
-                )}
-              </Typography>
+              <TypographySkeleton
+                query={q({
+                  data: maybes([out, usdRate.data], (out, usd) => parseFloat(out) * usd),
+                  isLoading: isLoading || usdRate.isLoading,
+                  error: error ?? usdRate.error,
+                })}
+                placeholder={PLACEHOLDERS.usd}
+                format={value => `~${formatNumber(value, 'usd.notional')}`}
+                fallback={t`No route available`}
+                variant="bodyXsRegular"
+                color="textTertiary"
+                data-testid="route-provider-usd"
+              />
               {isFetching && <ReloadIcon sx={{ ...LoadingAnimation, width: IconSize.xxs, height: IconSize.xxs }} />}
             </Stack>
             <Stack direction="row" sx={{ gap: Spacing.sm, alignItems: 'center' }}>

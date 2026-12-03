@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
-import Typography, { type TypographyProps } from '@mui/material/Typography'
-import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
+import type { TypographyProps } from '@mui/material/Typography'
 import { type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { applySxProps, SxProps } from '@ui/lib/mui'
 import { ErrorIconButton } from './ErrorIconButton'
-import { Skeleton } from './Skeleton'
+import { PLACEHOLDERS } from './Skeleton'
 import { Spinner } from './Spinner'
 import { TokenIcon, type Size, type TokenIconProps } from './TokenIcon'
+import { TypographySkeleton } from './TypographySkeleton'
 
 const { Spacing } = SizesAndSpaces
 
@@ -42,16 +42,14 @@ type TokenInfoCustomIconProps = TokenInfoBaseProps & {
 export type TokenInfoProps = TokenInfoTokenIconProps | TokenInfoCustomIconProps
 
 const TokenInfoItem = ({
-  value: { data, error, isLoading },
+  value,
   iconSize,
   ...typographyProps
 }: { value: QueryProp<ReactNode>; iconSize: IconButtonProps['size'] } & Pick<TypographyProps, 'variant' | 'color'>) => (
   <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xxs }}>
-    {error && <ErrorIconButton error={error} size={iconSize} />}
-    {isLoading && data != null && <Spinner size={16} sx={{ margin: 0 }} />}
-    <Typography {...typographyProps} noWrap>
-      {data ?? (isLoading ? <Skeleton category="content.amount" /> : !error && UNAVAILABLE_NOTATION)}
-    </Typography>
+    {value.error && <ErrorIconButton error={value.error} size={iconSize} />}
+    {value.isLoading && value.data != null && <Spinner size={16} sx={{ margin: 0 }} />}
+    <TypographySkeleton query={value} placeholder={PLACEHOLDERS.amount} {...typographyProps} noWrap />
   </Stack>
 )
 

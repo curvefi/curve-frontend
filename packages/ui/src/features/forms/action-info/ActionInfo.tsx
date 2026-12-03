@@ -4,10 +4,11 @@ import Stack, { type StackProps } from '@mui/material/Stack'
 import Typography, { type TypographyProps } from '@mui/material/Typography'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
+import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import { IconButtonIconSize } from '@ui/features/themes/components/button/mui-icon-button'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
@@ -79,24 +80,24 @@ type ValueDecoratorProps = Pick<ActionInfoProps, 'size' | 'value' | 'valueColor'
 const ValueTypography = ({
   size = DEFAULT_SIZE,
   valueColor,
-  children,
   testId,
   value,
+  copyValue,
   onClick,
-}: ValueDecoratorProps & { children: ReactNode; onClick?: () => void }) => {
-  const { error, data } = toQuery(value)
+}: ValueDecoratorProps & { copyValue?: string; onClick?: () => void }) => {
+  const query = toQuery(value)
   return (
-    <Typography
+    <TypographySkeleton
+      query={query}
+      placeholder={PLACEHOLDERS.amount}
       variant={valueSize[size]}
-      color={error ? 'error' : (valueColor ?? 'textPrimary')}
+      color={query.error ? 'error' : (valueColor ?? 'textPrimary')}
       component="div"
       data-testid={testId}
-      data-value={data}
+      data-value={copyValue ?? query.data}
       onClick={onClick}
       sx={onClick && { cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-    >
-      {children}
-    </Typography>
+    />
   )
 }
 
@@ -136,7 +137,6 @@ export const ActionInfo = (props: ActionInfoProps) => {
   const isLoading = valueLoading || givenFutureValue?.isLoading
   const futureValue = givenFutureValue?.data ?? givenCurrentValue
   const value = futureValue === givenCurrentValue ? null : givenCurrentValue
-  const displayedValue = error ? '' : (futureValue ?? '-')
 
   const copyToClipboard = useCopyToClipboard({ copyText: copyValue, format })
 
@@ -188,17 +188,14 @@ export const ActionInfo = (props: ActionInfoProps) => {
               >
                 <ValueDecorator value={valueLeft} size={size} valueColor={valueColor} testId={`${testId}-left`} />
 
-                <WithSkeleton loading={isLoading} category="content.amount">
-                  <ValueTypography
-                    size={size}
-                    valueColor={valueColor}
-                    testId={`${testId}-value`}
-                    value={copyValue ?? futureValue}
-                    onClick={copyValue && !isLoading && !error ? copyToClipboard : undefined}
-                  >
-                    {displayedValue}
-                  </ValueTypography>
-                </WithSkeleton>
+                <ValueTypography
+                  size={size}
+                  valueColor={valueColor}
+                  testId={`${testId}-value`}
+                  value={q({ data: error ? undefined : futureValue, isLoading, error })}
+                  copyValue={copyValue}
+                  onClick={copyValue && !isLoading && !error ? copyToClipboard : undefined}
+                />
               </Stack>
             </Tooltip>
           </Stack>

@@ -2,13 +2,23 @@
 import MuiSkeleton, { type SkeletonProps as MuiSkeletonProps } from '@mui/material/Skeleton'
 import { Sizing } from '@ui/features/themes/design/0_primitives'
 
+// eslint-disable-next-line react-refresh/only-export-components
+export const PLACEHOLDERS = {
+  amount: 0.00001,
+  usd: 0.001,
+  pageTitle: 'Page header',
+  pageSubtitle: 'Page subtitle',
+  chartTitle: 'Chart title',
+  tokenPair: 'crvUSD/BTC',
+  tokenSymbol: 'crvUSD',
+  inputLabel: 'Deposit',
+  tabLabel: 'Deposit',
+} as const
+
 type SkeletonPreset = Pick<MuiSkeletonProps, 'width' | 'height' | 'variant'>
 
 /** Choose a category by the placeholder's role. Omitted dimensions follow the child or surrounding layout. */
 const SKELETON_CATEGORIES = {
-  'content.text': { width: '10ch' },
-  'content.amount': { width: '7ch' },
-  'content.usd': { width: '5ch' },
   'content.block': { variant: 'rectangular' },
   'content.fullWidth': { variant: 'rectangular', width: '100%' },
   'content.tokenIcon': { variant: 'circular' },

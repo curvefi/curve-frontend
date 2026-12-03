@@ -8,7 +8,8 @@ import { notFalsy } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { Accordion } from '@ui/components/Accordion'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
-import { Skeleton } from '@ui/components/Skeleton'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
+import { q } from '@ui/features/queries/util'
 import { LoadingAnimation } from '@ui/features/themes/design/0_primitives'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { ReloadIcon } from '@ui/icons/ReloadIcon'
@@ -70,13 +71,16 @@ export const RouteProvidersAccordion = ({
             (selectedRouter || allLoading ? (
               <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
                 {Icon && <Icon />}
-                <Typography variant="bodyXsRegular" color="textPrimary">
-                  {allLoading ? (
-                    <Skeleton category="content.text" />
-                  ) : (
-                    selectedRouter && RouteProviderLabels[selectedRouter]
-                  )}
-                </Typography>
+                <TypographySkeleton
+                  query={q({
+                    data: selectedRouter && RouteProviderLabels[selectedRouter],
+                    isLoading: allLoading,
+                    error: null,
+                  })}
+                  placeholder={RouteProviderLabels.curve}
+                  variant="bodyXsRegular"
+                  color="textPrimary"
+                />
                 {selectedRoute && (
                   <RouteComparisonChip maxAmountOut={maxAmountOut} amountOut={selectedRoute.amountOut} />
                 )}
