@@ -24,7 +24,7 @@ type YieldBreakdownData = {
   rows: YieldBreakdownRow[]
   total: number | null
   maxBoostTotal: number | null
-  tooltipData: ReturnType<typeof getNetRateTooltipData> | null
+  tooltipData?: ReturnType<typeof getNetRateTooltipData>
 }
 
 /** Prices keep their own query state because a USD price failure doesn't invalidate an APR. */
@@ -86,36 +86,38 @@ export const useYieldBreakdown = ({
   const maxBoostTotal =
     maybe(crvRateRange, ({ unboostedRate, boostedRate }) => total - unboostedRate + boostedRate) ?? null
 
-  if (baseRate == null || other.data == null || unboostedCrvRate == null || campaigns.data == null)
-    return q({ data: { rows, total, maxBoostTotal, tooltipData: null }, ...state })
-
   return q({
     data: {
       rows,
       total,
       maxBoostTotal,
-      tooltipData: {
-        blockchainId: network.blockchainId,
-        baseRate,
-        netRate: total,
-        maxNetRate: maxBoostTotal,
-        crvRateRange: maxBoostTotal && maxBoostTotal !== total ? (crvRateRange ?? null) : null,
-        incentiveItems:
-          unboostedCrvRate || other.data.length || aprCampaigns.length
-            ? {
-                incentivesRate: total - baseRate,
-                unboostedCrvRate,
-                extraRewards: other.data.map(({ apy: apr, name, symbol, tokenAddress }) => ({
-                  address: getAddress(tokenAddress),
-                  apr,
-                  name,
-                  symbol,
-                })),
-                campaigns: aprCampaigns,
-              }
-            : null,
-        pointsCampaigns,
-      },
+      ...maybes(
+        [baseRate, other.data, unboostedCrvRate, campaigns.data],
+        (baseRate, otherRewards, unboostedCrvRate) => ({
+          tooltipData: {
+            blockchainId: network.blockchainId,
+            baseRate,
+            netRate: total,
+            maxNetRate: maxBoostTotal,
+            crvRateRange: maxBoostTotal && maxBoostTotal !== total ? (crvRateRange ?? null) : null,
+            incentiveItems:
+              unboostedCrvRate || otherRewards.length || aprCampaigns.length
+                ? {
+                    incentivesRate: total - baseRate,
+                    unboostedCrvRate,
+                    extraRewards: otherRewards.map(({ apy: apr, name, symbol, tokenAddress }) => ({
+                      address: getAddress(tokenAddress),
+                      apr,
+                      name,
+                      symbol,
+                    })),
+                    campaigns: aprCampaigns,
+                  }
+                : null,
+            pointsCampaigns,
+          },
+        }),
+      ),
     },
     ...state,
   })
