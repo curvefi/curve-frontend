@@ -38,7 +38,7 @@ const { useQuery: useStakeAssetsToShares } = queryFactory({
 })
 
 export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, controllerAddress, tokens, gaugeAddress, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, controllerAddress, tokens, gaugeAddress, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
   const gaugeStatus = useMarketSupplyGaugeStatus({ chainId, marketId })
   const gauge = gaugeAddress && gaugeAddress !== zeroAddress ? { status: gaugeStatus.data } : undefined
@@ -84,7 +84,7 @@ export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { networ
   return {
     form,
     isPending,
-    isLoading: !marketId || form.isLoading || formActions.isLoading,
+    isLoading: marketQuery.isLoading || form.isLoading || formActions.isLoading,
     onSubmit,
     userAddress,
     borrowToken,

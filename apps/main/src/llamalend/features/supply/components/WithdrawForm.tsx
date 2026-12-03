@@ -15,11 +15,21 @@ type WithdrawFormProps<ChainId extends IChainId> = { networks: NetworkDict<Chain
 const TEST_ID_PREFIX = 'supply-withdraw'
 
 export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFormProps<ChainId>) => {
-  const { chainId, marketId, controllerAddress } = useMarketContext<ChainId>()
+  const { chainId, controllerAddress } = useMarketContext<ChainId>()
   const network = networks[chainId]
 
-  const { form, isPending, onSubmit, userAddress, borrowToken, withdrawError, max, maxStakedShares, isFull } =
-    useWithdrawForm({ network })
+  const {
+    form,
+    isPending,
+    isLoading,
+    onSubmit,
+    userAddress,
+    borrowToken,
+    withdrawError,
+    max,
+    maxStakedShares,
+    isFull,
+  } = useWithdrawForm({ network })
 
   return (
     <Form
@@ -51,7 +61,7 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId || form.isLoading}
+        loading={isLoading}
         disabled={form.isDisabled}
         label={isFull.data ? t`Withdraw All` : t`Withdraw`}
         testId={`${TEST_ID_PREFIX}-submit-button`}
