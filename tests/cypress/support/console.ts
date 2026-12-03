@@ -2,25 +2,24 @@ import { pick } from '@primitives/objects.utils'
 
 const formatConsoleArgument = (arg: unknown) => {
   if (!arg || typeof arg !== 'object') return arg
-  const seen = new WeakSet<object>()
-
-  const serializeObject = (value: object) => {
-    seen.add(value)
-    return Object.prototype.toString.call(value) === '[object Error]'
-      ? { ...value, ...pick(value as Error, 'name', 'message', 'stack', 'cause') }
-      : value
-  }
+  let ancestors: { value: object; serialized: object }[] = []
 
   try {
-    return JSON.stringify(arg, (_, value: unknown) =>
-      typeof value === 'bigint'
-        ? value.toString()
-        : !value || typeof value !== 'object'
-          ? value
-          : seen.has(value)
-            ? '[Circular]'
-            : serializeObject(value),
-    )
+    return JSON.stringify(arg, function (_, value: unknown) {
+      if (typeof value === 'bigint') return value.toString()
+      if (!value || typeof value !== 'object') return value
+
+      ancestors = ancestors.slice(0, ancestors.findLastIndex(ancestor => ancestor.serialized === this) + 1)
+      if (ancestors.some(ancestor => ancestor.value === value)) return '[Circular]'
+
+      const serialized =
+        Object.prototype.toString.call(value) === '[object Error]'
+          ? { ...value, ...pick(value as Error, 'name', 'message', 'stack', 'cause') }
+          : value
+
+      ancestors = [...ancestors, { value, serialized }]
+      return serialized
+    })
   } catch (error) {
     return `[Unserializable console argument: ${error}]`
   }
@@ -30,6 +29,9 @@ const formatConsoleArgument = (arg: unknown) => {
 export const serializeConsole = (console: Console) => {
   for (const level of ['log', 'info', 'warn', 'error', 'debug'] as const) {
     const original = console[level].bind(console)
-    console[level] = (...args: unknown[]) => original(...args.map(formatConsoleArgument))
+    console[level] = (...args: unknown[]) => {
+      const formatted = args.map(formatConsoleArgument)
+      original(...(typeof args[0] !== 'string' && typeof formatted[0] === 'string' ? ['%s', ...formatted] : formatted))
+    }
   }
 }
