@@ -10,6 +10,7 @@ import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useAc
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
 import type { ActivityRow, ActivityTokenDelta } from '@ui/features/tables/activity-table/types'
+import { getChangeColor } from '@ui/features/tables/activity-table/utils'
 import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
@@ -68,7 +69,7 @@ export const toActivityRow = (event: MarketBorrowEventRow): ActivityRow => {
         token: borrowToken,
         amount: loanChange,
         amountUsd: loanChangeUsd ?? null,
-        amountColor: loanChange > 0 ? 'error' : 'success',
+        amountColor: getChangeColor(loanChange, 'error', 'success'),
       }
     : undefined
   const action = getAction(event)

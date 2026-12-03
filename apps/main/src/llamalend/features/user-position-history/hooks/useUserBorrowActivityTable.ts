@@ -8,6 +8,7 @@ import { ActivityColumnId } from '@ui/features/tables/activity-table/columns/col
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
 import type { ActivityRow, ActivityTokenDelta } from '@ui/features/tables/activity-table/types'
+import { getChangeColor } from '@ui/features/tables/activity-table/utils'
 import { DEFAULT_PAGE_SIZE } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { ParsedUserBorrowEvent } from './useUserBorrowEvents'
@@ -34,7 +35,7 @@ const toActivityRow = ({
         token: borrowToken,
         amount: loanChange,
         amountUsd: loanChangeUsd ?? null,
-        amountColor: loanChange > 0 ? 'error' : 'success',
+        amountColor: getChangeColor(loanChange, 'error', 'success'),
       }
     : undefined
 
