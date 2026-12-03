@@ -238,15 +238,18 @@ describe('capital', () => {
     expect(pnlAt([], { collateral: 10, debt: 10_000, price: 2000 })).toBeNull()
   })
 
-  it('fails without a current market price', () =>
-    expect(() => capitalAt([event({ collateralChange: 10, loanChange: 10_000, price: 2000 })], null)).toThrow(
-      'No market price now',
-    ))
+  it.each([null, 0])('is null with a current market price of %s', price =>
+    expect(capitalAt([event({ collateralChange: 10, loanChange: 10_000, price: 2000 })], price)).toBeNull(),
+  )
 
-  it('fails without the market price of an open event, naming its date', () =>
-    expect(() => capitalAt([event({ collateralChange: 10, loanChange: 10_000, price: null })])).toThrow(
-      'No market price on 1970-01-01',
-    ))
+  it.each([null, 0])('is null when one open event has a market price of %s', price =>
+    expect(
+      capitalAt([
+        event({ collateralChange: 10, loanChange: 10_000, price: 2000 }),
+        event({ collateralChange: 1, price }),
+      ]),
+    ).toBeNull(),
+  )
 
   it('prices the collateral in the borrowed token, not in USD', () =>
     expectPnl(
@@ -261,8 +264,12 @@ describe('capital', () => {
       { pnl: 2000, roi: 10, pnlC: 0.4545, roiC: 4.55 },
     ))
 
-  it('needs no market price without events in the open position', () =>
-    expect(capitalAt([event({ loanChange: -1000, price: null, isPositionClosed: true })], null)).toBeNull())
+  it('needs no market price for events of a closed position', () => {
+    const open = event({ collateralChange: 10, loanChange: 10_000, price: 2000 })
+    expect(capitalAt([event({ loanChange: -1000, price: null, isPositionClosed: true }), open])).toEqual(
+      capitalAt([open]),
+    )
+  })
 })
 
 describe('ROI', () => {

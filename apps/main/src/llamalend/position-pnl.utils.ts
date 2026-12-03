@@ -32,8 +32,7 @@ type Capital = {
 
 /**
  * Own capital of the open position in the debt token, and in the collateral token at each event's market price.
- * `marketPrice` is the current market price (debt token per collateral token) the PNL values the position at,
- * so the PNL can't be computed at the oracle price. Null when the open position has no events.
+ * `marketPrice` is the current market price (debt token per collateral token) the PNL values the position at.
  */
 export type PositionCapital = { debt: Capital; collateral: Capital; marketPrice: Decimal } | null
 
@@ -54,14 +53,9 @@ type PricedEvent = ApiCollateralEvent & { marketPrice: Decimal }
 
 const toDecimal = (value: number | Nullish) => decimal(value) ?? ZERO
 
-const positive = (value: number | Nullish) => ((value ?? 0) > 0 ? decimal(value) : undefined)
-
-/** Collateral USD price over borrowed USD price. Throws without both prices: the PNL has no oracle fallback. */
-const toMarketPrice = (collateralUsd: number | Nullish, borrowedUsd: number | Nullish, when: string): Decimal => {
-  const price = maybes([positive(collateralUsd), positive(borrowedUsd)], decimalDiv)
-  if (!price) throw new Error(`No market price ${when}`)
-  return price
-}
+/** Collateral USD price over borrowed USD price. A price of 0 counts as missing. */
+const toMarketPrice = (collateralUsd: number | Nullish, borrowedUsd: number | Nullish) =>
+  maybes([decimal(collateralUsd || null), decimal(borrowedUsd || null)], decimalDiv)
 
 /** For events whose borrowed tokens never reach the wallet (zaps, liquidations): only the flow counts */
 const ownFlow = (flow: Decimal): EventFlow => ({ flow, walletBorrowed: ZERO })
@@ -118,7 +112,7 @@ const getEventFlow = (event: PricedEvent): EventFlow =>
 
 /**
  * Folds the collateral events of the open position into its own capital, each event at its market price.
- * Null when the open position has no events. Runs as the events query `select`, so a missing price becomes the query's error.
+ * Null when the open position has no events, or when an event's or the current market price is missing.
  */
 export const toPositionCapital = ({
   events,
@@ -130,23 +124,28 @@ export const toPositionCapital = ({
 >): PositionCapital => {
   const openEvents = getOpenPositionEvents(events)
   if (!openEvents.length) return null
-  const flows = openEvents.map(event => {
-    const marketPrice = toMarketPrice(
-      event.collateralPriceUsd,
-      event.borrowedPriceUsd,
-      `on ${new Date(event.timestamp).toISOString().slice(0, 10)}`,
-    )
-    return { marketPrice, ...getEventFlow({ ...event, marketPrice }) }
-  })
-  const sum = (toValue: (flow: (typeof flows)[number]) => Decimal) => decimalSum(...flows.map(toValue))
-  return {
-    debt: { netInvested: sum(({ flow }) => flow), walletBorrowed: sum(({ walletBorrowed }) => walletBorrowed) },
-    collateral: {
-      netInvested: sum(({ flow, marketPrice }) => decimalDiv(flow, marketPrice)),
-      walletBorrowed: sum(({ walletBorrowed, marketPrice }) => decimalDiv(walletBorrowed, marketPrice)),
-    },
-    marketPrice: toMarketPrice(currentCollateralPrice?.usdPrice, currentBorrowedPrice?.usdPrice, 'now'),
-  }
+  const eventFlows = openEvents.map(event =>
+    maybe(toMarketPrice(event.collateralPriceUsd, event.borrowedPriceUsd), marketPrice => ({
+      marketPrice,
+      ...getEventFlow({ ...event, marketPrice }),
+    })),
+  )
+  return (
+    maybes(
+      [toMarketPrice(currentCollateralPrice?.usdPrice, currentBorrowedPrice?.usdPrice), ...eventFlows],
+      (currentMarketPrice, ...flows) => {
+        const sum = (toValue: (flow: (typeof flows)[number]) => Decimal) => decimalSum(...flows.map(toValue))
+        return {
+          debt: { netInvested: sum(({ flow }) => flow), walletBorrowed: sum(({ walletBorrowed }) => walletBorrowed) },
+          collateral: {
+            netInvested: sum(({ flow, marketPrice }) => decimalDiv(flow, marketPrice)),
+            walletBorrowed: sum(({ walletBorrowed, marketPrice }) => decimalDiv(walletBorrowed, marketPrice)),
+          },
+          marketPrice: currentMarketPrice,
+        }
+      },
+    ) ?? null
+  )
 }
 
 const getPnlAndRoi = (equity: Decimal, { netInvested, walletBorrowed }: Capital): PnlAndRoi => {
