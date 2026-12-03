@@ -8,8 +8,8 @@ import { getActivityTableMeta } from '../table-meta'
 import type { ActivityRow } from '../types'
 
 export const ActivityTimeCell = ({ row, table }: CellContext<CurveTableFeatures, ActivityRow>) => {
-  const { timestamp, chainId, txHash, address } = row.original
-  const { addressDisplay, userAddress } = getActivityTableMeta(table)
+  const { timestamp, txHash, address } = row.original
+  const { addressDisplay, chainId, userAddress } = getActivityTableMeta(table)
   // Can't use Viem's `isAddressEqual` because this should also work for Stellar. Typing refactor is a TODO.
   const isUserActivity = address.toLowerCase() === userAddress?.toLowerCase()
 

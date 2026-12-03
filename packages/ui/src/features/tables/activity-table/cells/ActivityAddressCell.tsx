@@ -5,8 +5,11 @@ import { getActivityTableMeta } from '../table-meta'
 import type { ActivityRow } from '../types'
 
 export const ActivityAddressCell = ({ row, table }: CellContext<CurveTableFeatures, ActivityRow>) => {
-  const { address, chainId } = row.original
-  const { formatAddress, scanAddressPath } = getActivityTableMeta(table).addressDisplay
+  const { address } = row.original
+  const {
+    chainId,
+    addressDisplay: { formatAddress, scanAddressPath },
+  } = getActivityTableMeta(table)
 
   return (
     <AddressCell

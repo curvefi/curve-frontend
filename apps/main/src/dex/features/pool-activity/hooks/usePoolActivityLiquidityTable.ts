@@ -1,13 +1,11 @@
 import { getAddress } from 'viem'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
-import type { Chain } from '@curvefi/prices-api'
 import type { PoolLiquidityEvent } from '@curvefi/prices-api/pools'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import { scanTxPath } from '@legacy-ui/utils'
 import type { Token } from '@primitives/address.utils'
-import { maybe } from '@primitives/objects.utils'
 import { usePoolLiquidityEvents } from '@ui/features/pools/queries/pool-liquidity.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
@@ -18,11 +16,9 @@ import type { ActivityRow } from '@ui/features/tables/activity-table/types'
 import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
-export type PoolLiquidityRow = PoolLiquidityEvent & { chainId: number; blockchainId: Chain; poolTokens: Token[] }
+export type PoolLiquidityRow = PoolLiquidityEvent & { poolTokens: Token[] }
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   time: timestamp,
   provider: address,
@@ -33,8 +29,6 @@ export const toActivityRow = ({
   const isAdd = eventType === 'AddLiquidity'
 
   return {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     address,
@@ -72,13 +66,16 @@ export const usePoolActivityLiquidityTable = () => {
   const query = useCombinedQueries(
     [poolLiquidityEvents, apiPool, loadingQ(isHydrated || undefined)],
     (liquidityData, { coins: poolTokens }) =>
-      maybe(network, blockchainId =>
-        liquidityData.events.map(event => toActivityRow({ ...event, chainId, blockchainId, poolTokens })),
-      ),
+      liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
   )
 
   const table = useActivityTable({
-    meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
+    meta: {
+      chainId,
+      blockchainId,
+      addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
+      userAddress,
+    },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,

@@ -16,8 +16,7 @@ import type { MarketBorrowActivityProps } from '../types'
 
 const PAGE_SIZE = MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE
 
-type MarketBorrowEventRow = MarketCollateralEvent &
-  Pick<MarketBorrowActivityProps, 'chainId' | 'blockchainId' | 'collateralToken' | 'borrowToken'>
+type MarketBorrowEventRow = MarketCollateralEvent & Pick<MarketBorrowActivityProps, 'collateralToken' | 'borrowToken'>
 
 const getAction = ({
   type,
@@ -48,8 +47,6 @@ const getAction = ({
 
 export const toActivityRow = (event: MarketBorrowEventRow): ActivityRow => {
   const {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     user: address,
@@ -77,8 +74,6 @@ export const toActivityRow = (event: MarketBorrowEventRow): ActivityRow => {
   const action = getAction(event)
 
   return {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     address,
@@ -106,12 +101,17 @@ export const useMarketActivityBorrowEventsTable = ({
     perPage: PAGE_SIZE,
   })
   const query = mapQuery(eventsQuery, ({ events }) =>
-    events.map(event => toActivityRow({ ...event, chainId, blockchainId, collateralToken, borrowToken })),
+    events.map(event => toActivityRow({ ...event, collateralToken, borrowToken })),
   )
 
   return {
     table: useActivityTable({
-      meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
+      meta: {
+        chainId,
+        blockchainId,
+        addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
+        userAddress,
+      },
       query,
       state: { columnVisibility, pagination },
       manualPagination: true,

@@ -46,8 +46,6 @@ const generateLlammaTrades = (count: number, collateralToken: Token, borrowToken
       blockNumber: 19000000 + i * 75,
       timestamp: fromDate(new Date(now - i * 1800000)), // 30 minutes apart
       txHash: generateTxHash(5000 + i),
-      blockchainId: 'ethereum',
-      chainId: Chain.Ethereum,
     }
   })
 }
@@ -115,14 +113,18 @@ const eventsQuery = constQ(
       isPositionClosed: false,
       timestamp: fromDate(new Date(STORY_TIMESTAMP - index * 1800000)),
       txHash: generateTxHash(6000 + index),
-      blockchainId: 'ethereum',
-      chainId: Chain.Ethereum,
       collateralToken: COLLATERAL_TOKEN,
       borrowToken: BORROW_TOKEN,
       ...event,
     }),
   ),
 )
+
+const activityMeta = {
+  chainId: Chain.Ethereum,
+  blockchainId: 'ethereum',
+  addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
+}
 
 const meta: Meta = {
   title: 'Llamalend/Features/MarketActivity',
@@ -147,14 +149,14 @@ export const LendMarketActivity: StoryObj<typeof meta> = {
     <Stack sx={{ gap: Spacing.md }}>
       <ActivityStoryTable
         query={swapsQuery}
-        addressDisplay={{ ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }}
+        meta={activityMeta}
         hasValue={false}
         emptyTitle="No AMM trades found."
         errorTitle="Could not load AMM trades."
       />
       <ActivityStoryTable
         query={eventsQuery}
-        addressDisplay={{ ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }}
+        meta={activityMeta}
         emptyTitle="No activity data found."
         errorTitle="Could not load activity data."
       />

@@ -1,7 +1,6 @@
 import { getAddress } from 'viem'
-import { useNetworkByChain } from '@/dex/entities/networks'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { getPricesApiBlockchainId, type Chain } from '@curvefi/prices-api'
+import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import type { AllPoolTrade } from '@curvefi/prices-api/pools'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { evmAddressDisplay } from '@evm-ui/utils'
@@ -18,11 +17,9 @@ import { getSwapDeltas } from '@ui/features/tables/activity-table/utils'
 import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 
-export type PoolSwapRow = AllPoolTrade & { chainId: number; blockchainId: Chain }
+export type PoolSwapRow = AllPoolTrade
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   time: timestamp,
   buyer: address,
@@ -33,8 +30,6 @@ export const toActivityRow = ({
   tokensBoughtUsd,
   tokenBought,
 }: PoolSwapRow): ActivityRow => ({
-  chainId,
-  blockchainId,
   txHash,
   timestamp,
   address,
@@ -48,9 +43,8 @@ export const toActivityRow = ({
 
 /** Create an ActivityTable for pool swap events. */
 export const usePoolActivitySwapsTable = () => {
-  const { chainId, poolAddress, userAddress } = usePoolContext()
-  const { data: networkConfig } = useNetworkByChain({ chainId })
-  const network = getPricesApiBlockchainId(networkConfig?.blockchainId)
+  const { chainId, blockchainId, poolAddress, userAddress } = usePoolContext()
+  const network = getPricesApiBlockchainId(blockchainId)
   const { isHydrated } = useCurve()
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
@@ -62,11 +56,16 @@ export const usePoolActivitySwapsTable = () => {
   const pageCount = getPageCount(tradesData?.count, DEFAULT_PAGE_SIZE)
 
   const query = useCombinedQueries([poolTrades, loadingQ(isHydrated || undefined)], tradesData =>
-    maybe(network, blockchainId => tradesData.trades.map(trade => toActivityRow({ ...trade, chainId, blockchainId }))),
+    tradesData.trades.map(toActivityRow),
   )
 
   const table = useActivityTable({
-    meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
+    meta: {
+      chainId,
+      blockchainId,
+      addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
+      userAddress,
+    },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,

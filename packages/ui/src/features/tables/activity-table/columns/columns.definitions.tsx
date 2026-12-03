@@ -5,6 +5,7 @@ import { ActivityTimeCell } from '../cells/ActivityTimeCell'
 import { ActivityUsdValueCell } from '../cells/ActivityUsdValueCell'
 import { TokenDeltaAmountCell } from '../cells/TokenDeltaAmountCell'
 import { IndentBox } from '../IndentBox'
+import { getActivityTableMeta } from '../table-meta'
 import type { ActivityRow } from '../types'
 import { ActivityColumnId } from './columns.enum'
 import { ACTIVITY_TITLES } from './columns.titles'
@@ -38,11 +39,9 @@ export const ACTIVITY_COLUMNS = columnHelper.columns([
   columnHelper.display({
     id: ActivityColumnId.Amount,
     header: ACTIVITY_TITLES[ActivityColumnId.Amount],
-    cell: ({
-      row: {
-        original: { blockchainId, deltas },
-      },
-    }) => <TokenDeltaAmountCell blockchainId={blockchainId} deltas={deltas} />,
+    cell: ({ row, table }) => (
+      <TokenDeltaAmountCell blockchainId={getActivityTableMeta(table).blockchainId} deltas={row.original.deltas} />
+    ),
     meta: { type: 'numeric' },
   }),
   columnHelper.display({

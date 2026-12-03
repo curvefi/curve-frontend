@@ -13,11 +13,9 @@ import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.
 import { t } from '@ui/lib/i18n'
 import type { MarketSupplyActivityProps } from '../types'
 
-export type MarketSupplyEventRow = VaultEvent & MarketSupplyActivityProps
+export type MarketSupplyEventRow = VaultEvent & Pick<MarketSupplyActivityProps, 'borrowToken' | 'vaultToken'>
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   timestamp,
   provider: address,
@@ -31,8 +29,6 @@ export const toActivityRow = ({
   const action: ActivityRow['action'] = { label: deposit ? t`Deposit` : withdrawal ? t`Withdrawal` : '' }
 
   return {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     address,
@@ -63,12 +59,17 @@ export const useMarketActivitySupplyEventsTable = ({
     perPage: DEFAULT_PAGE_SIZE,
   })
   const query = mapQuery(eventsQuery, ({ events }) =>
-    events.map(event => toActivityRow({ ...event, chainId, blockchainId, borrowToken, vaultToken })),
+    events.map(event => toActivityRow({ ...event, borrowToken, vaultToken })),
   )
 
   return {
     table: useActivityTable({
-      meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
+      meta: {
+        chainId,
+        blockchainId,
+        addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
+        userAddress,
+      },
       query,
       state: { columnVisibility, pagination },
       manualPagination: true,

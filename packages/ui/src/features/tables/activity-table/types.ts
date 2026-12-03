@@ -24,8 +24,6 @@ export type ActivityTokenDelta = {
 }
 
 export type ActivityRow = {
-  chainId: number
-  blockchainId: string
   txHash: string | null
   timestamp: Timestamp
   address: Token['address']
@@ -36,6 +34,8 @@ export type ActivityRow = {
 }
 
 export type ActivityTableMeta = TableMeta<CurveTableFeatures, ActivityRow> & {
+  chainId: number
+  blockchainId: string
   addressDisplay: ActivityDisplay
   userAddress?: Address
 }
