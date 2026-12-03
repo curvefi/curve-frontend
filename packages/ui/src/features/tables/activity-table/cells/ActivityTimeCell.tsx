@@ -16,10 +16,7 @@ export const ActivityTimeCell = ({ row, table }: CellContext<CurveTableFeatures,
   return (
     <Stack direction="row">
       {isUserActivity && <UserPositionIndicator tooltipTitle={t`Your activity`} />}
-      <RelativeTimeCell
-        timestamp={new Date(timestamp)}
-        txUrl={txHash ? addressDisplay.scanTxPath(chainId, txHash) : undefined}
-      />
+      <RelativeTimeCell timestamp={new Date(timestamp)} txUrl={txHash && addressDisplay.scanTxPath(chainId, txHash)} />
     </Stack>
   )
 }

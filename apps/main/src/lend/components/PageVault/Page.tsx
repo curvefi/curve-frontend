@@ -17,6 +17,7 @@ import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMar
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
 import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
+import { FormError } from '@ui/features/forms/FormError'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
@@ -76,7 +77,13 @@ export const Page = () => {
       >
         <DetailPageLayout
           formTabs={{
-            content: query.data && <VaultTabs />,
+            content: market ? (
+              <VaultTabs />
+            ) : (
+              (marketQuery.error ?? market === null) && (
+                <FormError error={marketQuery.error} label={t`Transactions are unavailable for this market.`} />
+              )
+            ),
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
           }}
           header={<MarketPageHeader />}

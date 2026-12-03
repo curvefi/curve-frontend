@@ -20,6 +20,7 @@ import { getChainId, getCollateralListPathname } from '@/loan/utils/utilsRouter'
 import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
+import { FormError } from '@ui/features/forms/FormError'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
@@ -85,19 +86,21 @@ export const MintMarketPage = () => {
         <DetailPageLayout
           formTabs={{
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
-            content:
-              !query.isLoading &&
-              !loanExists.isLoading &&
-              !(loanExists.data && isLiquidationLoading) &&
-              (loanExists.data ? (
-                <ManageLoanTabs
-                  onPricesUpdated={setPreviewPrices}
-                  collateralEvents={collateralEvents}
-                  isLiquidation={!!isLiquidation}
-                />
-              ) : (
-                <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
-              )),
+            content: market
+              ? !loanExists.isLoading &&
+                !(loanExists.data && isLiquidationLoading) &&
+                (loanExists.data ? (
+                  <ManageLoanTabs
+                    onPricesUpdated={setPreviewPrices}
+                    collateralEvents={collateralEvents}
+                    isLiquidation={!!isLiquidation}
+                  />
+                ) : (
+                  <CreateLoanTabs onPricesUpdated={setPreviewPrices} />
+                ))
+              : (marketQuery.error ?? market === null) && (
+                  <FormError error={marketQuery.error} label={t`Transactions are unavailable for this market.`} />
+                ),
           }}
           header={<MarketPageHeader />}
           {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}

@@ -1,7 +1,7 @@
 import type { Chain } from '@curvefi/prices-api'
-import { contractValidationGroup } from '@evm-ui/queries/validation/contract-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import type { Address } from '@primitives/address.utils'
+import { contractValidationGroup } from '@ui/lib/validation/contract-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { pricesApiChainNameValidationGroup } from '@ui/lib/validation/prices-chain-validation'
 

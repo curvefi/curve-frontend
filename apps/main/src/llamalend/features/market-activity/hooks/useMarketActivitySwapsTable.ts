@@ -8,7 +8,7 @@ import { scanTxPath } from '@legacy-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
-import { mapQuery, q } from '@ui/features/queries/util'
+import { mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
@@ -92,11 +92,7 @@ export const useMarketActivitySwapsTable = ({
 
   const table = useActivityTable({
     meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
-    query: q({
-      data: activityQuery.data,
-      isLoading: activityQuery.isLoading || !ammAddress,
-      error: ammAddress ? activityQuery.error : null,
-    }),
+    query: activityQuery,
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,

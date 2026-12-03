@@ -1,19 +1,30 @@
 import { usePoolActivityLiquidityTable } from '@/dex/features/pool-activity/hooks/usePoolActivityLiquidityTable'
 import { usePoolActivitySwapsTable } from '@/dex/features/pool-activity/hooks/usePoolActivitySwapsTable'
-import { LiquidityTab } from '@/dex/features/pool-activity/LiquidityTab'
-import { SwapsTab } from '@/dex/features/pool-activity/SwapsTab'
 import { ChartTab } from '@/dex/features/pool-ohlc/ChartTab'
 import { useOhlcChart, type UseOhlcChartArgs } from '@/dex/features/pool-ohlc/hooks/useOhlcChart'
 import Stack from '@mui/material/Stack'
 import { Tabs } from '@ui/components/Tabs/Tabs'
 import { constQ } from '@ui/features/queries/util'
+import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import type { ActivityDisplay } from '@ui/features/tables/activity-table/types'
 import { t } from '@ui/lib/i18n'
 
 const menu = [
   { value: 'chart', label: t`Chart`, component: ChartTab },
-  { value: 'swaps', label: t`Swaps`, component: SwapsTab },
-  { value: 'liquidity', label: t`Liquidity`, component: LiquidityTab },
+  {
+    value: 'swaps',
+    label: t`Swaps`,
+    component: ({ swapsTable }: { swapsTable: ReturnType<typeof usePoolActivitySwapsTable> }) => (
+      <ActivityTable {...swapsTable} />
+    ),
+  },
+  {
+    value: 'liquidity',
+    label: t`Liquidity`,
+    component: ({ liquidityTable }: { liquidityTable: ReturnType<typeof usePoolActivityLiquidityTable> }) => (
+      <ActivityTable {...liquidityTable} />
+    ),
+  },
 ]
 
 export const OhlcAndActivity = ({

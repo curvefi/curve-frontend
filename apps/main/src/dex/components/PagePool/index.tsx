@@ -50,7 +50,7 @@ import { scanTxPath } from '@legacy-ui/utils'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
@@ -331,7 +331,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         formTabs={{
           content: newPoolForms ? (
             seed.data == null ? (
-              seed.error && <AlertDisableForm>{seed.error.message}</AlertDisableForm>
+              seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
               <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
             )

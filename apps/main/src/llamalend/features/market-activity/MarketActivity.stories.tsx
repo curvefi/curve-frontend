@@ -5,6 +5,7 @@ import { scanTxPath } from '@legacy-ui/utils'
 import Stack from '@mui/material/Stack'
 import type { Address, Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
+import { range } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
@@ -26,7 +27,7 @@ const BORROW_TOKEN: Token = { symbol: 'crvUSD', address: '0xf939E0A03FB07F59A733
 const generateLlammaTrades = (count: number, collateralToken: Token, borrowToken: Token): MarketSwapRow[] => {
   const now = Date.now()
 
-  return Array.from({ length: count }, (_, i) => {
+  return range(count).map(i => {
     const isBuy = i % 2 === 0
     const amountSold = Math.random() * 5 + 0.1
     const amountBought = Math.random() * 10000 + 500

@@ -4,6 +4,7 @@ import { evmAddressDisplay } from '@evm-ui/utils'
 import { scanTxPath } from '@legacy-ui/utils'
 import type { Address, Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
+import { range } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
@@ -40,7 +41,7 @@ const generatePoolTrades = (count: number): PoolSwapRow[] => {
   const tokens = [USDT_TOKEN, WBTC_TOKEN, WETH_TOKEN]
   const now = Date.now()
 
-  return Array.from({ length: count }, (_, i) => {
+  return range(count).map(i => {
     const soldIndex = i % 3
     const boughtIndex = (i + 1) % 3
     const tokenSold = tokens[soldIndex]
@@ -92,7 +93,7 @@ const generatePoolLiquidity = (count: number): PoolLiquidityRow[] => {
   ] satisfies Pick<PoolLiquidityRow, 'eventType' | 'tokenAmounts'>[]
   const now = Date.now()
 
-  return Array.from({ length: count }, (_, i) => ({
+  return range(count).map(i => ({
     ...events[i % events.length],
     fees: [Math.random() * 10, Math.random() * 0.001, Math.random() * 0.01],
     tokenSupply: 1000000 + Math.random() * 500000,

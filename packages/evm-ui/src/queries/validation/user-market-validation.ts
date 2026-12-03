@@ -1,5 +1,5 @@
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
-import { chainValidationGroup } from '@evm-ui/queries/validation/chain-validation'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { llamaApiValidationGroup } from './curve-api-validation'
 import { evmAddressValidationGroup } from './evm-address-validation'

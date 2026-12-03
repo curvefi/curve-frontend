@@ -17,7 +17,6 @@ import {
   validateUserCollateral,
 } from '@/llamalend/queries/validation/borrow-fields.validation'
 import type { UserMarketQuery } from '@evm-ui/queries/query-types'
-import { chainValidationGroup } from '@evm-ui/queries/validation/chain-validation'
 import { llamaApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { marketIdValidationGroup } from '@evm-ui/queries/validation/market-id-validation'
@@ -25,6 +24,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import type { AllowUndefined } from '@ui/features/queries/util'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
@@ -39,10 +39,10 @@ export type BorrowMoreMutation = {
   routeId: string | undefined
 }
 
-export type BorrowMoreCalculatedValues = { maxDebt?: Decimal; maxCollateral?: Decimal; maxBorrowed?: Decimal }
+export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal; maxBorrowed: Decimal }
 
 export type BorrowMoreFormValues = AllowUndefined<BorrowMoreMutation, 'userCollateral' | 'userBorrowed' | 'debt'>
-export type BorrowMoreForm = BorrowMoreFormValues & BorrowMoreCalculatedValues
+export type BorrowMoreForm = BorrowMoreFormValues & AllowUndefined<BorrowMoreCalculatedValues>
 
 export type BorrowMoreQuery<ChainId = number> = UserMarketQuery<ChainId> &
   BorrowMoreMutation &

@@ -1,4 +1,4 @@
-import { useWithdrawRemovableVaultShares } from '@/llamalend/queries/supply/supply-expected-vault-shares.query'
+import { useWithdrawExpectedVaultShares } from '@/llamalend/queries/supply/supply-expected-vault-shares.query'
 import { useWithdrawEstimateGas } from '@/llamalend/queries/supply/supply-withdraw-estimate-gas.query'
 import type {
   WithdrawCalculatedValues,
@@ -30,7 +30,7 @@ export function WithdrawSupplyInfoList<ChainId extends IChainId>({
   form,
   controllerAddress,
 }: WithdrawSupplyInfoListProps<ChainId>) {
-  const { chainId, marketId, userAddress, withdrawAmount, isFull } = params
+  const { chainId, marketId, userAddress, withdrawAmount } = params
   const isOpen = form.isTouched('withdrawAmount')
 
   const { prevRates, rates, prevNetSupplyApy, netSupplyApy } = useSupplyRates(
@@ -39,17 +39,15 @@ export function WithdrawSupplyInfoList<ChainId extends IChainId>({
   )
 
   const userBalances = useVaultUserBalances({ chainId, marketId, userAddress }, isOpen)
-  const removableVaultShares = useWithdrawRemovableVaultShares(params, isOpen)
+  const expectedWithdrawShares = useWithdrawExpectedVaultShares(params, isOpen)
 
   return (
     <SupplyActionInfoList
       isOpen={isOpen}
       suppliedSymbol={tokens.borrowToken?.symbol}
       prevVaultShares={mapQuery(userBalances, d => d.totalShares)}
-      vaultShares={combineQueries(
-        [userBalances, removableVaultShares],
-        ({ depositedShares, totalShares }, removableVaultShares) =>
-          maybes([totalShares, isFull ? depositedShares : removableVaultShares], decimalMinus),
+      vaultShares={combineQueries([userBalances, expectedWithdrawShares], ({ totalShares }, shares) =>
+        maybes([totalShares, shares], decimalMinus),
       )}
       prevSuppliedAssets={mapQuery(userBalances, d => d.totalSharesAmount)}
       suppliedAssets={mapQuery(userBalances, d => maybes([d.totalSharesAmount, withdrawAmount], decimalMinus))}
