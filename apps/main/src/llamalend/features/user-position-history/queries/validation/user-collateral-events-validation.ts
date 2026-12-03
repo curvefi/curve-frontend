@@ -1,9 +1,9 @@
 import type { Chain } from '@curvefi/prices-api'
 import { contractValidationGroup } from '@evm-ui/queries/validation/contract-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import { pricesApiChainNameValidationGroup } from '@evm-ui/queries/validation/prices-chain-validation'
 import type { Address } from '@primitives/address.utils'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { pricesApiChainNameValidationGroup } from '@ui/lib/validation/prices-chain-validation'
 
 type UserCollateralEventsValidationParams = {
   blockchainId: Chain

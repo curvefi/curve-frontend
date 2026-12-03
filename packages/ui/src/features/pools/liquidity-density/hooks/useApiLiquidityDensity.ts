@@ -1,14 +1,14 @@
 import { maxBy } from 'lodash'
-import { usePoolMetadata } from '@/dex/entities/pool-metadata.query'
-import { usePoolSnapshots } from '@/dex/entities/pool-snapshots.query'
 import type { Chain } from '@curvefi/prices-api'
 import type { V2PoolDetails } from '@curvefi/prices-api/pools'
 import type { Address } from '@primitives/address.utils'
+import { processApiLiquidity } from '@ui/features/pools/liquidity-density/liquidity-density'
+import { pairOraclePrice } from '@ui/features/pools/liquidity-density/pool-oracle-price'
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
+import { usePoolMetadata } from '@ui/features/pools/queries/pool-metadata.query'
+import { usePoolSnapshots } from '@ui/features/pools/queries/pool-snapshots.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
-import { processApiLiquidity } from '../liquidity-density'
-import { pairOraclePrice } from '../pool-oracle-price'
 
 export const useApiLiquidityDensity = (
   {

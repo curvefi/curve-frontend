@@ -1,7 +1,7 @@
 import { isEqual } from 'lodash'
 import { useMemo, useState } from 'react'
 import { maybe } from '@primitives/objects.utils'
-import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
+import type { LiquidityPair } from '../types'
 
 export const useLiquidityPair = (coins: string[] | undefined) => {
   // Default to pricing the second coin in the first.

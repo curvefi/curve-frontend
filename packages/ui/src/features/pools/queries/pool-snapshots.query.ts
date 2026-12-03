@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { getPoolSnapshots, type GetPoolSnapshotsParams } from '@curvefi/prices-api/pools'
-import { contractValidationGroup } from '@evm-ui/queries/validation/contract-validation'
 import { queryFactory } from '@ui/features/queries/factory'
 import { TIME_FRAMES } from '@ui/lib/time'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { pricesApiContractValidationGroup } from '@ui/lib/validation/prices-api-validation'
 import { type FieldsOf } from '@ui/lib/validation/types'
 
 type PoolSnapshotsParams = FieldsOf<GetPoolSnapshotsParams>
@@ -17,7 +17,7 @@ const { useQuery: usePoolSnapshotsQuery } = queryFactory({
   queryFn: async ({ blockchainId, poolAddress, start, end, unit = 'none' }: GetPoolSnapshotsParams) =>
     getPoolSnapshots({ blockchainId, poolAddress, start, end, unit }),
   validationSuite: createValidationSuite(({ blockchainId, poolAddress }: PoolSnapshotsParams) => {
-    contractValidationGroup({ blockchainId, contractAddress: poolAddress })
+    pricesApiContractValidationGroup({ blockchainId, contractAddress: poolAddress })
   }),
   category: 'dex.pools',
 })

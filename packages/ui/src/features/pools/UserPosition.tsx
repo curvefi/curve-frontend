@@ -11,9 +11,9 @@ const Content = ({ children }: { children: ReactNode }) => (
   <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill }}>{children}</Stack>
 )
 
-export const UserPosition = ({ blockchainId, ...details }: LiquidityDetailsData & { blockchainId: string }) =>
-  details.hasPosition && (
+export const UserPosition = ({ blockchainId, ...liquidityDetails }: LiquidityDetailsData & { blockchainId: string }) =>
+  liquidityDetails.hasPosition && (
     <Stack>
-      <Tabs menu={menu} params={{ blockchainId, ...details }} ContentWrapper={Content} />
+      <Tabs menu={menu} params={{ blockchainId, ...liquidityDetails }} ContentWrapper={Content} />
     </Stack>
   )

@@ -1,6 +1,6 @@
 import { getPoolV2 } from '@curvefi/prices-api/pools'
-import { poolApiValidationSuite } from '@evm-ui/queries/validation/contract-validation'
 import { queryFactory } from '@ui/features/queries/factory'
+import { poolApiValidationSuite } from '@ui/lib/validation/prices-api-validation'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
 type PoolQuery = Parameters<typeof getPoolV2>[0]

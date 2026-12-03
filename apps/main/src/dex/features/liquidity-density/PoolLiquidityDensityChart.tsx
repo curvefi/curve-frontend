@@ -1,16 +1,16 @@
 import type { Address } from '@primitives/address.utils'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import type { ConnectionProps } from '@ui/features/connect-wallet/ConnectWalletButton'
+import type { useLiquidityPair } from '@ui/features/pools/liquidity-density/hooks/useLiquidityPair'
+import type { PoolLiquidityResult } from '@ui/features/pools/liquidity-density/liquidity-density'
 import { LiquidityDensityChart } from '@ui/features/pools/liquidity-density/LiquidityDensityChart'
 import { valueLiquidityProfile } from '@ui/features/pools/liquidity-density/profile'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import type { useLiquidityPair } from './hooks/useLiquidityPair'
-import type { PoolLiquidityResult } from './liquidity-density'
 
 export const PoolLiquidityDensityChart = ({
-  coins,
+  isLoading,
   pairSelection: { inputSymbol, outputSymbol, selectProps },
   profile,
   oraclePrice,
@@ -19,7 +19,7 @@ export const PoolLiquidityDensityChart = ({
   ...connection
 }: ConnectionProps & {
   userAddress: Address | undefined
-  coins: QueryProp<string[]>
+  isLoading: boolean
   pairSelection: ReturnType<typeof useLiquidityPair>
   profile: QueryProp<PoolLiquidityResult>
   oraclePrice: QueryProp<number>
@@ -31,7 +31,7 @@ export const PoolLiquidityDensityChart = ({
   return (
     <LiquidityDensityChart
       {...connection}
-      profile={combineQueries([coins, valuedProfile], (_coins, profile) => profile)}
+      profile={valuedProfile}
       inputSymbol={inputSymbol}
       outputSymbol={outputSymbol}
       oraclePrice={combineQueries([oraclePrice, outputTokenUsdPrice], (price, usdRate) => price * usdRate)}
@@ -39,9 +39,7 @@ export const PoolLiquidityDensityChart = ({
         [mapQuery(profile, p => p?.centerPrice), outputTokenUsdPrice],
         (price, usdRate) => price * usdRate,
       )}
-      action={
-        <ChartSelect {...selectProps} isLoading={coins.isLoading} inputProps={{ 'aria-label': t`Liquidity pair` }} />
-      }
+      action={<ChartSelect {...selectProps} isLoading={isLoading} inputProps={{ 'aria-label': t`Liquidity pair` }} />}
     />
   )
 }

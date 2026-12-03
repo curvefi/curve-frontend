@@ -1,4 +1,4 @@
-import { EvmPoolLiquidityDensityChart } from '@/dex/features/liquidity-density/EvmPoolLiquidityDensityChart'
+import { LiquidityDensityChart } from '@/dex/features/liquidity-density/LiquidityDensityChart'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { usePoolComposition } from '@/dex/features/pool-information/hooks/usePoolComposition'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
@@ -9,7 +9,7 @@ export const PoolComposition = () => {
   const { chainId } = usePoolContext()
   return (
     <PoolCompositionCard {...usePoolComposition()}>
-      {useLiquidityDensityChart() && !isLiteChain(chainId) && <EvmPoolLiquidityDensityChart />}
+      {useLiquidityDensityChart() && !isLiteChain(chainId) && <LiquidityDensityChart />}
     </PoolCompositionCard>
   )
 }

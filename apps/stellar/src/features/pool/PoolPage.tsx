@@ -15,6 +15,7 @@ import { PageState } from '@ui/features/layout/PageState'
 import { PoolCompositionCard } from '@ui/features/pools/PoolCompositionCard'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
+import { UserPosition } from '@ui/features/pools/UserPosition'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { useLocation, useParams } from '@ui/hooks/router'
@@ -29,7 +30,6 @@ import { useLiquidityDetails } from './useLiquidityDetails'
 import { useLitePool } from './useLitePool'
 import { usePoolComposition } from './usePoolComposition'
 import { usePoolTokens } from './usePoolTokens'
-import { UserPosition } from './UserPosition'
 
 const menu = [
   {
