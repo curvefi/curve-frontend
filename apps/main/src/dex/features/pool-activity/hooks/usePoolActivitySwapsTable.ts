@@ -1,10 +1,8 @@
-import { getAddress } from 'viem'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import type { AllPoolTrade } from '@curvefi/prices-api/pools'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import { maybe } from '@primitives/objects.utils'
 import { usePoolTrades } from '@ui/features/pools/queries/pool-trades.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
@@ -60,12 +58,7 @@ export const usePoolActivitySwapsTable = () => {
   )
 
   const table = useActivityTable({
-    meta: {
-      chainId,
-      blockchainId,
-      addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
-      userAddress,
-    },
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,

@@ -1,9 +1,8 @@
-import { getAddress, isAddressEqual } from 'viem'
+import { isAddressEqual } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketCollateralEvents } from '@/llamalend/queries/market/market-collateral-events.query'
 import { type MarketCollateralEvent, MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE } from '@curvefi/prices-api/lending'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { loadingQ, mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
@@ -107,12 +106,7 @@ export const useMarketActivityBorrowEventsTable = ({
 
   return {
     table: useActivityTable({
-      meta: {
-        chainId,
-        blockchainId,
-        addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
-        userAddress,
-      },
+      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
       query,
       state: { columnVisibility, pagination },
       manualPagination: true,

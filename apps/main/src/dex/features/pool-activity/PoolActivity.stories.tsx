@@ -1,7 +1,5 @@
-import { getAddress } from 'viem'
 import { fromDate } from '@curvefi/prices-api/timestamp'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import type { Address, Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { range } from '@primitives/objects.utils'
@@ -105,11 +103,7 @@ const generatePoolLiquidity = (count: number): PoolLiquidityRow[] => {
 
 const swapsQuery = constQ(generatePoolTrades(20).map(toSwapActivityRow))
 const liquidityQuery = constQ(generatePoolLiquidity(15).map(toLiquidityActivityRow))
-const activityMeta = {
-  chainId: Chain.Ethereum,
-  blockchainId: 'ethereum',
-  addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
-}
+const activityMeta = { chainId: Chain.Ethereum, blockchainId: 'ethereum', addressDisplay: evmAddressDisplay }
 
 const meta: Meta = {
   title: 'DEX/Features/PoolActivity',

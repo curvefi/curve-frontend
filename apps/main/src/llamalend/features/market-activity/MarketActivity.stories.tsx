@@ -1,7 +1,5 @@
-import { getAddress } from 'viem'
 import { fromDate } from '@curvefi/prices-api/timestamp'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import Stack from '@mui/material/Stack'
 import type { Address, Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
@@ -120,11 +118,7 @@ const eventsQuery = constQ(
   ),
 )
 
-const activityMeta = {
-  chainId: Chain.Ethereum,
-  blockchainId: 'ethereum',
-  addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
-}
+const activityMeta = { chainId: Chain.Ethereum, blockchainId: 'ethereum', addressDisplay: evmAddressDisplay }
 
 const meta: Meta = {
   title: 'Llamalend/Features/MarketActivity',

@@ -1,9 +1,7 @@
-import { getAddress } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketSupplyEvents } from '@/llamalend/queries/market/market-supply-events.query'
 import type { VaultEvent } from '@curvefi/prices-api/llamalend'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import { mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
@@ -64,12 +62,7 @@ export const useMarketActivitySupplyEventsTable = ({
 
   return {
     table: useActivityTable({
-      meta: {
-        chainId,
-        blockchainId,
-        addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
-        userAddress,
-      },
+      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
       query,
       state: { columnVisibility, pagination },
       manualPagination: true,

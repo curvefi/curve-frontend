@@ -1,7 +1,5 @@
-import { getAddress } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { ActivityColumnId } from '@ui/features/tables/activity-table/columns/columns.enum'
@@ -60,7 +58,7 @@ export const useUserBorrowActivityTable = (eventsQuery: QueryProp<ParsedUserBorr
 
   return {
     table: useActivityTable({
-      meta: { chainId, blockchainId, addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath } },
+      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay },
       query,
       state: { columnVisibility },
       initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE } },

@@ -1,9 +1,8 @@
-import { getAddress, isAddressEqual } from 'viem'
+import { isAddressEqual } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useLlammaTrades } from '@/llamalend/queries/llamma-trades.query'
 import type { LlammaTrade } from '@curvefi/prices-api/llamma'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { mapQuery } from '@ui/features/queries/util'
@@ -79,12 +78,7 @@ export const useMarketActivitySwapsTable = ({
   )
 
   const table = useActivityTable({
-    meta: {
-      chainId,
-      blockchainId,
-      addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath },
-      userAddress,
-    },
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query: activityQuery,
     state: { columnVisibility, pagination },
     manualPagination: true,
