@@ -24,7 +24,7 @@ const query = constQ<ActivityRow[]>([
     txHash: '1234567890abcdef'.repeat(4),
     timestamp: fromDate(new Date()),
     action: { label: 'Deposit' },
-    valueUsd: undefined,
+    valueUsd: null,
     deltas: [
       {
         label: 'Deposited',
