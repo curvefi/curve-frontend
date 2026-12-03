@@ -14,13 +14,8 @@ const columnHelper = createAppColumnHelper<ActivityRow>()
 
 export const ACTIVITY_COLUMNS = columnHelper.columns([
   columnHelper.display({
-    id: ActivityColumnId.Time,
-    header: ACTIVITY_TITLES[ActivityColumnId.Time],
-    cell: ActivityTimeCell,
-  }),
-  columnHelper.display({
     id: ActivityColumnId.Action,
-    header: () => <IndentBox isColumnHeader>{ACTIVITY_TITLES[ActivityColumnId.Action]}</IndentBox>,
+    header: () => <IndentBox>{ACTIVITY_TITLES[ActivityColumnId.Action]}</IndentBox>,
     cell: ActivityActionCell,
   }),
   columnHelper.display({
@@ -48,6 +43,12 @@ export const ACTIVITY_COLUMNS = columnHelper.columns([
     id: ActivityColumnId.Address,
     header: ACTIVITY_TITLES[ActivityColumnId.Address],
     cell: ActivityAddressCell,
+    meta: { type: 'numeric' },
+  }),
+  columnHelper.display({
+    id: ActivityColumnId.Time,
+    header: ACTIVITY_TITLES[ActivityColumnId.Time],
+    cell: ActivityTimeCell,
     meta: { type: 'numeric' },
   }),
 ])

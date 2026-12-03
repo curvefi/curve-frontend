@@ -22,7 +22,7 @@ export const RelativeTimeCell = ({
   const copyTxHash = useCopyToClipboard({ copyText: txHash ?? undefined })
 
   return (
-    <InlineTableCell sx={{ whiteSpace: 'nowrap' }}>
+    <InlineTableCell sx={{ alignItems: 'end', whiteSpace: 'nowrap' }}>
       <Tooltip
         title={formatDate(timestamp, 'long')}
         body={txUrl && <ExternalLink href={txUrl} label={t`View on explorer`} />}
