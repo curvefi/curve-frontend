@@ -16,6 +16,28 @@ import { t } from '@ui/lib/i18n'
 
 export type PoolLiquidityRow = PoolLiquidityEvent & { poolTokens: Token[] }
 
+const REMOVE_LABEL = t`Remove liquidity`
+const REMOVE_DELTA_LABEL = t`Remove`
+
+const EVENT_LABELS: Record<PoolLiquidityEvent['eventType'], string> = {
+  AddLiquidity: t`Add liquidity`,
+  RemoveLiquidity: REMOVE_LABEL,
+  RemoveLiquidityOne: REMOVE_LABEL,
+  RemoveLiquidityImbalance: REMOVE_LABEL,
+}
+const EVENT_LABELS_DELTA: Record<PoolLiquidityEvent['eventType'], string> = {
+  AddLiquidity: t`Add`,
+  RemoveLiquidity: REMOVE_DELTA_LABEL,
+  RemoveLiquidityOne: REMOVE_DELTA_LABEL,
+  RemoveLiquidityImbalance: REMOVE_DELTA_LABEL,
+}
+const FLIP_AMOUNT_SIGN: Record<PoolLiquidityEvent['eventType'], boolean> = {
+  AddLiquidity: false,
+  RemoveLiquidity: true,
+  RemoveLiquidityOne: true,
+  RemoveLiquidityImbalance: true,
+}
+
 export const toActivityRow = ({
   txHash,
   time: timestamp,
@@ -23,24 +45,20 @@ export const toActivityRow = ({
   eventType,
   tokenAmounts,
   poolTokens,
-}: PoolLiquidityRow): ActivityRow => {
-  const isAdd = eventType === 'AddLiquidity'
-
-  return {
-    txHash,
-    timestamp,
-    address,
-    action: isAdd ? { label: t`Add liquidity` } : { label: t`Remove liquidity` },
-    valueUsd: null,
-    deltas: tokenAmounts
-      .map((amount, index) => ({
-        label: isAdd ? t`Add` : t`Remove`,
-        token: poolTokens[index],
-        amount: isAdd ? amount : -amount,
-      }))
-      .filter(({ amount }) => amount !== 0),
-  }
-}
+}: PoolLiquidityRow): ActivityRow => ({
+  txHash,
+  timestamp,
+  address,
+  action: { label: EVENT_LABELS[eventType] },
+  valueUsd: null,
+  deltas: tokenAmounts
+    .map((amount, index) => ({
+      label: EVENT_LABELS_DELTA[eventType],
+      token: poolTokens[index],
+      amount: FLIP_AMOUNT_SIGN[eventType] ? amount : -amount,
+    }))
+    .filter(({ amount }) => amount !== 0),
+})
 
 /** Create an ActivityTable for pool liquidity events. */
 export const usePoolActivityLiquidityTable = () => {
