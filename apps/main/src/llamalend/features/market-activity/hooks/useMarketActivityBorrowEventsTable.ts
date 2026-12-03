@@ -1,7 +1,7 @@
 import { isAddressEqual } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketCollateralEvents } from '@/llamalend/queries/market/market-collateral-events.query'
-import { type MarketCollateralEvent, MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE } from '@curvefi/prices-api/lending'
+import type { MarketCollateralEvent } from '@curvefi/prices-api/lending'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { loadingQ, mapQuery } from '@ui/features/queries/util'
@@ -10,11 +10,9 @@ import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
 import type { ActivityRow, ActivityTokenDelta } from '@ui/features/tables/activity-table/types'
 import { getChangeColor } from '@ui/features/tables/activity-table/utils'
-import { getPageCount } from '@ui/features/tables/data-table.utils'
+import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
-
-const PAGE_SIZE = MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE
 
 type MarketBorrowEventRow = MarketCollateralEvent & Pick<MarketBorrowActivityProps, 'collateralToken' | 'borrowToken'>
 
@@ -92,13 +90,13 @@ export const useMarketActivityBorrowEventsTable = ({
 }: MarketBorrowActivityProps) => {
   const { controllerAddress, userAddress } = useMarketContext()
   const columnVisibility = useActivityVisibility({ hasValue: true })
-  const { pagination, onPaginationChange, apiPage: page } = useManualPagination(PAGE_SIZE)
+  const { pagination, onPaginationChange, apiPage: page } = useManualPagination()
   const eventsQuery = useMarketCollateralEvents({
     blockchainId,
     controller: loadingQ(controllerAddress),
     endpoint,
     page,
-    perPage: PAGE_SIZE,
+    perPage: DEFAULT_PAGE_SIZE,
   })
   const query = mapQuery(eventsQuery, ({ events }) =>
     events.map(event => toActivityRow({ ...event, collateralToken, borrowToken })),
@@ -110,7 +108,7 @@ export const useMarketActivityBorrowEventsTable = ({
       query,
       state: { columnVisibility, pagination },
       manualPagination: true,
-      pageCount: getPageCount(eventsQuery.data?.count, PAGE_SIZE),
+      pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
       onPaginationChange,
     }),
     emptyState: { title: t`No activity data found.` },
