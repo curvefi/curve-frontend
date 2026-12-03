@@ -16,9 +16,9 @@
   },
   "dependencies": {
     "@coinbase/wallet-sdk": "4.4.0",
-    "@curvefi/api": "2.72.10",
+    "@curvefi/api": "2.72.13",
     "@curvefi/legacy-ui": "workspace:^",
-    "@curvefi/llamalend-api": "2.7.5",
+    "@curvefi/llamalend-api": "2.7.7",
     "@curvefi/ui": "workspace:^",
     "@metamask/connect-evm": "2.1.1",
     "@safe-global/safe-apps-provider": "0.18.6",

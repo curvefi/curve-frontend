@@ -1,5 +1,4 @@
 import { useNetworkByChain } from '@/dex/entities/networks'
-import { usePoolTrades } from '@/dex/entities/pool-trades.query'
 import { ChainId } from '@/dex/types/main.types'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { POOL_TRADES_COLUMNS } from '@evm-ui/features/activity-table/columns/pool-trades-columns'
@@ -8,6 +7,7 @@ import { usePoolActivityVisibility } from '@evm-ui/features/activity-table/hooks
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import type { Address } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
+import { usePoolTrades } from '@ui/features/pools/queries/pool-trades.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { loadingQ } from '@ui/features/queries/util'
 import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'

@@ -36,7 +36,7 @@ export const getBalancedWalletAmounts = (reserves: Decimal[], decimals: number[]
       balance: decimalRound(balance, decimals),
     }))
     .filter(({ balance }) => +balance)
-  if (!first) return balances.map(() => '0')
+  if (!first) return balances.map<Decimal>(() => '0')
 
   const { balance, reserve } = rest.reduce((limitingToken, currentToken) => {
     const limitingBalanceProduct = decimalMultiply(limitingToken.balance, currentToken.reserve)

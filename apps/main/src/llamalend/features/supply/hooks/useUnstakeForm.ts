@@ -31,7 +31,7 @@ const { useQuery: useUnstakeAssetsToShares } = queryFactory({
 })
 
 export const useUnstakeForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, tokens, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
 
   const { borrowToken, collateralToken } = tokens
@@ -65,6 +65,7 @@ export const useUnstakeForm = <ChainId extends LlamaChainId>({ network }: { netw
   return {
     form,
     isPending,
+    isLoading: marketQuery.isLoading || form.isLoading,
     onSubmit: form.handleSubmit(onSubmit),
     userAddress,
     borrowToken,

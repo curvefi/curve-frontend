@@ -3,11 +3,11 @@ import type { Chain } from '@curvefi/prices-api'
 import type { getPoolV2, getUserPoolPositions } from '@curvefi/prices-api/pools'
 import type { Address } from '@primitives/address.utils'
 import type { Nullish } from '@primitives/objects.utils'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { pricesApiChainNameValidationGroup } from '@ui/lib/validation/prices-chain-validation'
 import type { FieldsOf } from '@ui/lib/validation/types'
-import { chainValidationGroup } from './chain-validation'
-import { pricesApiChainNameValidationGroup } from './prices-chain-validation'
 
 type ContractParams = FieldsOf<{ blockchainId: Chain; contractAddress: Address }>
 

@@ -4,15 +4,19 @@ import { useDepositPriceImpact } from '@/dex/queries/deposit/deposit-bonus.query
 import { useDepositEstimateGas } from '@/dex/queries/deposit/deposit-estimate-gas.query'
 import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolActionInfoList } from '@ui/features/pool-forms/PoolActionInfoList'
 import { calculateMinimumReceived } from '@ui/features/pool-forms/swap/swap.utils'
 import { mapQuery, q } from '@ui/features/queries/util'
-import type { DepositFormValues, UserDepositParams } from '../types'
+import type { DepositCalculatedValues, DepositFormValues, UserDepositParams } from '../types'
 
-type DepositActionInfoListProps = { form: UseFormReturn<DepositFormValues>; params: UserDepositParams }
+type DepositActionInfoListProps = {
+  form: ValidatedForm<DepositFormValues, UserPoolParams, DepositCalculatedValues>
+  params: UserDepositParams
+}
 
 export const DepositActionInfoList = ({ form, params }: DepositActionInfoListProps) => {
   const slippage = form.values.slippage
@@ -27,7 +31,7 @@ export const DepositActionInfoList = ({ form, params }: DepositActionInfoListPro
       priceImpact={useDepositPriceImpact(params, isSeed.data === false)}
       gas={useDepositEstimateGas(params)}
       slippage={slippage}
-      onSlippageChange={(slippage: Decimal) => form.update({ slippage })}
+      onSlippageChange={(slippage: Decimal) => form.update({ slippage }, { mode: 'immediate' })}
       userAddress={params.userAddress}
       slippageType={getSlippageType(usePoolContext().pool.data)}
     />

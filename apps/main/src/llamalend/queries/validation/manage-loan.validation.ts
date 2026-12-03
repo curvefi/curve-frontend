@@ -13,14 +13,15 @@ import type {
   CollateralParams,
 } from '@/llamalend/queries/validation/manage-loan.types'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
-import { chainValidationGroup } from '@evm-ui/queries/validation/chain-validation'
 import { llamaApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { marketIdValidationGroup, marketIdValidationSuite } from '@evm-ui/queries/validation/market-id-validation'
+import type { AllowUndefined } from '@ui/features/queries/util'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
 
-export type CollateralForm = CollateralFormValues & CollateralCalculatedValues
+export type CollateralForm = CollateralFormValues & AllowUndefined<CollateralCalculatedValues>
 
 const collateralValidationGroup = ({
   chainId,
