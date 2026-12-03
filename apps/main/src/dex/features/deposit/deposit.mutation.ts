@@ -18,11 +18,11 @@ export const useDepositMutation = ({
   chainId: number
   poolAddress: Address
   tokenCount: number
-  onReset: () => void
+  onReset?: () => void
 }) => {
   const { address: userAddress } = useConnection()
   const config = useConfig()
-  const { mutate, error, isPending } = usePoolMutation<DepositMutation>({
+  const { mutate, data, error, isPending, isSuccess, status } = usePoolMutation<DepositMutation>({
     chainId,
     poolAddress,
     mutationKey: [{ name: 'deposit', chainId, poolAddress, userAddress }] as const,
@@ -51,5 +51,5 @@ export const useDepositMutation = ({
     [mutate, tokenCount],
   )
 
-  return { error, isPending, onSubmit, mutate }
+  return { data, error, isPending, isSuccess, status, onSubmit, mutate }
 }
