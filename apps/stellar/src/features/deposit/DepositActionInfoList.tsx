@@ -9,13 +9,18 @@ import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { useTokenDecimals } from '@/stellar/queries/token/token-decimals.query'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
-import { getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
+import {
+  getIsSeed,
+  getPoolAmounts,
+  type PoolDepositComputed,
+  type PoolDepositValues,
+} from '@ui/features/pool-forms/pool-form.utils'
 import { PoolActionInfoList } from '@ui/features/pool-forms/PoolActionInfoList'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
-import { decimalEqual, decimalSum } from '@ui/lib/decimal'
+import { decimalSum } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import type { DepositCalculatedValues, DepositFormContext, DepositFormQuery, DepositFormValues } from './types'
+import type { DepositFormContext, DepositFormQuery } from './types'
 import { useDepositPriceImpact } from './useDepositPriceImpact'
 
 export const DepositActionInfoList = ({
@@ -23,7 +28,7 @@ export const DepositActionInfoList = ({
   form,
 }: {
   params: DepositFormQuery
-  form: ValidatedForm<DepositFormValues, DepositFormContext, DepositCalculatedValues>
+  form: ValidatedForm<PoolDepositValues, DepositFormContext, PoolDepositComputed>
 }) => {
   const { account, pool, slippage, tokenCount } = params
   const queryParams = { ...params, amounts: getPoolAmounts(params, tokenCount) }
@@ -44,7 +49,7 @@ export const DepositActionInfoList = ({
       currentLpTestId="pool-deposit-current-lp"
       projectedLp={combineQueries([lpBalance, expectedLp], decimalSum)}
       priceImpact={useDepositPriceImpact(queryParams, expectedLp)}
-      seedLock={combineQueries([config, supply], ({ seedLock }, value) => (decimalEqual(value, '0') ? seedLock : null))}
+      seedLock={combineQueries([config, supply], ({ seedLock }, value) => (getIsSeed(value) ? seedLock : null))}
       gas={useGasEstimation(params, simulation)}
       slippage={slippage}
       onSlippageChange={slippage => form.update({ slippage }, { mode: 'immediate' })}

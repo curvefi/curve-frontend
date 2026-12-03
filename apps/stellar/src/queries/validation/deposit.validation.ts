@@ -1,8 +1,8 @@
 import { each, skipWhen, test } from 'vest'
-import type { DepositForm, DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
+import type { DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
 import { validateAccount, validatePool } from '@/stellar/queries/validation/pool.validation'
 import { maybe, notFalsyArray } from '@primitives/objects.utils'
-import { poolMaxAmountField, getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
+import { poolMaxAmountField, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
@@ -47,12 +47,9 @@ const validateFundedInputs = ({ decimals, maxAmounts, ...inputs }: DepositInputs
   })
 }
 
-const validateForm = ({ decimals, supply, slippage, expectedLp, isSeed, ...values }: DepositForm) => {
+const validateForm = ({ decimals, supply, slippage, expectedLp, ...values }: PoolDepositForm) => {
   validateSlippage({ slippage })
   validateExpectedLp(expectedLp)
-  test('isSeed', 'Pool supply is unavailable', () => {
-    enforce(isSeed).isBoolean()
-  })
   validateFundedInputs({
     decimals,
     supply,

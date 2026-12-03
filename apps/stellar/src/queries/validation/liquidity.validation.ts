@@ -4,7 +4,7 @@ import type { PoolQuery } from '@/stellar/queries/query-types'
 import { validatePool } from '@/stellar/queries/validation/pool.validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, notFalsy, notFalsyArray, type Nullish } from '@primitives/objects.utils'
-import { poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { getIsSeed, poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import type { DeepPartial } from '@ui/features/queries/util'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -55,7 +55,7 @@ export const validateLiquidityInputs = ({
   test('root', isDeposit ? 'Enter an amount to deposit' : 'Enter an amount to withdraw', () => {
     enforce(maybe(amounts, amounts => notFalsy(...amounts).filter(amount => +amount > 0).length)).gt(0)
   })
-  skipWhen(!isDeposit || maybe(supply, supply => +supply) !== 0, () => {
+  skipWhen(!isDeposit || getIsSeed(supply) !== true, () => {
     test('root', 'Seed deposits require a positive amount of every coin', () => {
       decimals?.forEach((_, index) => {
         enforce(maybe(amounts?.[index], amount => +amount)).gt(0)

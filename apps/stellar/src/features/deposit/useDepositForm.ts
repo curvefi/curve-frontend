@@ -14,11 +14,18 @@ import { depositFormValidationSuite } from '@/stellar/queries/validation/deposit
 import { fromEntries, maybe } from '@primitives/objects.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
-import { getPoolAmounts, getPoolDefaultValues, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import {
+  getIsSeed,
+  getPoolAmounts,
+  getPoolDefaultValues,
+  type PoolDepositComputed,
+  type PoolDepositValues,
+  poolMaxAmountField,
+} from '@ui/features/pool-forms/pool-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { DepositCalculatedValues, DepositFormContext, DepositFormValues } from './types'
+import type { DepositFormContext } from './types'
 
 export function useDepositForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
@@ -31,7 +38,7 @@ export function useDepositForm(poolParams: PoolQuery) {
     () => ({ ...maybe(tokenCount, getPoolDefaultValues), isBalanced: false }),
     [tokenCount],
   )
-  const inputs = useFormValues<DepositFormValues, DepositFormContext>({
+  const inputs = useFormValues<PoolDepositValues, DepositFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0, slippage: STELLAR_DEFAULT_SLIPPAGE },
     context: { network, pool, account },
   })
@@ -50,7 +57,7 @@ export function useDepositForm(poolParams: PoolQuery) {
   }
   const expectedLp = useExpectedLp({ ...queryParams, isDeposit: true })
   const priceImpact = useDepositPriceImpact(queryParams, expectedLp)
-  const isSeed = mapQuery(supply, supply => !+supply)
+  const isSeed = mapQuery(supply, getIsSeed)
 
   const {
     onSubmit,
@@ -64,14 +71,13 @@ export function useDepositForm(poolParams: PoolQuery) {
     onReset: () => reset(userDefaultValues),
   })
 
-  const form = useFormValidation<DepositFormValues, DepositFormContext, DepositCalculatedValues>({
+  const form = useFormValidation<PoolDepositValues, DepositFormContext, PoolDepositComputed>({
     inputs,
     validation: depositFormValidationSuite,
     computed: {
       decimals,
       supply,
       expectedLp,
-      isSeed,
       ...fromEntries(maxAmounts?.map((max, index) => [poolMaxAmountField(index), max]) ?? []),
     },
     isSubmitting: isPending,

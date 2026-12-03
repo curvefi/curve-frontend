@@ -12,6 +12,7 @@ import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PageState } from '@ui/features/layout/PageState'
+import { getIsSeed } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolCompositionCard } from '@ui/features/pools/PoolCompositionCard'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
@@ -97,7 +98,7 @@ export const PoolPage = () => {
             ) : (
               <FormTabs
                 menu={menu}
-                params={{ ...params, isSeed: !+supply.data }}
+                params={{ ...params, isSeed: getIsSeed(supply.data) }}
                 defaultValue={defaultTab?.toString()}
               />
             ),

@@ -7,24 +7,28 @@ import { useDepositPriceImpact } from '@/dex/queries/deposit/deposit-bonus.query
 import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
 import { useSeedAmounts } from '@/dex/queries/deposit/deposit-seed-amounts.query'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
+import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { isLoading, useWallet } from '@evm-ui/features/connect-wallet'
 import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import { useFormSync } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
-import { useFormValues, type FormValues } from '@ui/features/forms/useFormValues'
+import { type FormValues, useFormValues } from '@ui/features/forms/useFormValues'
 import {
+  getIsSeed,
   getPoolAmounts,
   getPoolDefaultValues,
   poolAmountField,
+  type PoolDepositComputed,
+  type PoolDepositValues,
   poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useDepositMutation } from '../deposit.mutation'
 import { depositFormValidationSuite } from '../deposit.validation'
-import type { DepositCalculatedValues, DepositFormValues, UserDepositParams } from '../types'
+import type { UserDepositParams } from '../types'
 import { useDepositMaxAmounts } from './useDepositMaxAmounts'
 
 const getDepositDefaults = (tokenCount: number, isWrapped: boolean, slippage: Decimal) => ({
@@ -37,7 +41,7 @@ const getDepositDefaults = (tokenCount: number, isWrapped: boolean, slippage: De
 function useForceSeedAmounts(
   params: UserDepositParams,
   { data: isSeed }: QueryProp<boolean>,
-  { update }: Pick<FormValues<DepositFormValues>, 'update'>,
+  { update }: Pick<FormValues<PoolDepositValues>, 'update'>,
 ) {
   const { data: amounts, isLoading } = useSeedAmounts(params, isSeed === true && !!Number(params.amounts?.[0]))
   useEffect(() => {
@@ -65,7 +69,7 @@ export const useDepositForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     () => getDepositDefaults(initialTokenCount, initialWrapped, maxSlippage),
     [initialTokenCount, initialWrapped, maxSlippage],
   )
-  const inputs = useFormValues<DepositFormValues, UserPoolParams>({
+  const inputs = useFormValues<PoolDepositValues, UserPoolParams>({
     defaultValues: { ...userDefaultValues, isBalanced: false, tokenIndex: 0 },
     context: { chainId, poolAddress, userAddress },
   })
@@ -83,7 +87,8 @@ export const useDepositForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     isWrapped,
   })
   const reserves = usePoolCurrencyReserves(inputs.params)
-  const isSeed = mapQuery(reserves, reserves => !Number(reserves.total))
+  const supply = mapQuery(usePoolParameters(inputs.params), data => data.lpTokenSupply as Decimal)
+  const isSeed = mapQuery(supply, getIsSeed)
 
   // Apply the resolved pool's default without replacing a user's slippage choice.
   useFormSync(inputs, { slippage: maxSlippage }, pool != null && !inputs.isTouched('slippage'))
@@ -112,13 +117,13 @@ export const useDepositForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
   } = useDepositMutation({ chainId, poolAddress, tokenCount, onReset: () => reset(userDefaultValues) })
 
   const isDerivingSeedAmounts = isSeed.data === true && seedAmounts.isLoading
-  const form = useFormValidation<DepositFormValues, UserPoolParams, DepositCalculatedValues>({
+  const form = useFormValidation<PoolDepositValues, UserPoolParams, PoolDepositComputed>({
     inputs,
     validation: depositFormValidationSuite,
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       expectedLp,
-      isSeed,
+      supply,
       ...fromEntries(maxAmounts.map((max, index) => [poolMaxAmountField(index), max])),
     },
     isSubmitting: isPending,
