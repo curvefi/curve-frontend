@@ -10,9 +10,12 @@ import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
 import type { ActivityRow, ActivityTokenDelta } from '@ui/features/tables/activity-table/types'
 import { getChangeColor } from '@ui/features/tables/activity-table/utils'
-import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
+import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
+
+// The market collateral events endpoint rejects `per_page` values above 20.
+const PAGE_SIZE = 20
 
 type MarketBorrowEventRow = MarketCollateralEvent & Pick<MarketBorrowActivityProps, 'collateralToken' | 'borrowToken'>
 
@@ -90,13 +93,13 @@ export const useMarketActivityBorrowEventsTable = ({
 }: MarketBorrowActivityProps) => {
   const { controllerAddress, userAddress } = useMarketContext()
   const columnVisibility = useActivityVisibility({ hasValue: true })
-  const { pagination, onPaginationChange, apiPage: page } = useManualPagination()
+  const { pagination, onPaginationChange, apiPage: page } = useManualPagination(PAGE_SIZE)
   const eventsQuery = useMarketCollateralEvents({
     blockchainId,
     controller: loadingQ(controllerAddress),
     endpoint,
     page,
-    perPage: DEFAULT_PAGE_SIZE,
+    perPage: PAGE_SIZE,
   })
   const query = mapQuery(eventsQuery, ({ events }) =>
     events.map(event => toActivityRow({ ...event, collateralToken, borrowToken })),
@@ -108,7 +111,7 @@ export const useMarketActivityBorrowEventsTable = ({
       query,
       state: { columnVisibility, pagination },
       manualPagination: true,
-      pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
+      pageCount: getPageCount(eventsQuery.data?.count, PAGE_SIZE),
       onPaginationChange,
     }),
     emptyState: { title: t`No activity data found.` },
