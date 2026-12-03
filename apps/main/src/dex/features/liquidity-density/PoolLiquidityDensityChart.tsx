@@ -1,58 +1,37 @@
-import { isEqual } from 'lodash'
-import { useMemo, useState } from 'react'
-import { useConnection } from 'wagmi'
-import { usePoolContext } from '@/dex/features/pool-context'
-import { useWallet } from '@evm-ui/features/connect-wallet'
-import { maybe } from '@primitives/objects.utils'
+import type { Address } from '@primitives/address.utils'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
+import type { ConnectionProps } from '@ui/features/connect-wallet/ConnectWalletButton'
 import { LiquidityDensityChart } from '@ui/features/pools/liquidity-density/LiquidityDensityChart'
 import { valueLiquidityProfile } from '@ui/features/pools/liquidity-density/profile'
-import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
-import { mapQuery } from '@ui/features/queries/util'
+import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import { usePoolLiquidityDensity } from './hooks/usePoolLiquidityDensity'
+import type { useLiquidityPair } from './hooks/useLiquidityPair'
+import type { PoolLiquidityResult } from './liquidity-density'
 
-export const PoolLiquidityDensityChart = () => {
-  const { address, isConnected, isConnecting } = useConnection()
-  const { connect } = useWallet()
-  const { pool } = usePoolContext()
-  const { data: poolData, isLoading } = pool
-  // Default to pricing the second wrapped coin in the first.
-  const [selectedPair, setSelectedPair] = useState<LiquidityPair>([1, 0])
-  // Density uses wrapped balances even when the pool form is showing underlying coins.
-  const coins = poolData?.wrappedCoins
-  const pairs = useMemo(
-    () =>
-      coins?.flatMap((inputSymbol, inputCoin) =>
-        coins
-          .map((outputSymbol, outputCoin) => ({
-            key: `${inputCoin}:${outputCoin}`,
-            pair: [inputCoin, outputCoin] satisfies LiquidityPair,
-            inputSymbol,
-            outputSymbol,
-          }))
-          .filter(({ pair: [inputCoin, outputCoin] }) => inputCoin !== outputCoin),
-      ) ?? [],
-    [coins],
-  )
-  const {
-    key,
-    pair = selectedPair,
-    inputSymbol,
-    outputSymbol,
-  } = pairs.find(({ pair }) => isEqual(pair, selectedPair)) ?? pairs[0] ?? {}
-
-  const { profile, oraclePrice, inputTokenUsdPrice, outputTokenUsdPrice } = usePoolLiquidityDensity(pair)
+export const PoolLiquidityDensityChart = ({
+  coins,
+  pairSelection: { inputSymbol, outputSymbol, selectProps },
+  profile,
+  oraclePrice,
+  inputTokenUsdPrice,
+  outputTokenUsdPrice,
+  ...connection
+}: ConnectionProps & {
+  userAddress: Address | undefined
+  coins: QueryProp<string[]>
+  pairSelection: ReturnType<typeof useLiquidityPair>
+  profile: QueryProp<PoolLiquidityResult>
+  oraclePrice: QueryProp<number>
+  inputTokenUsdPrice: QueryProp<number>
+  outputTokenUsdPrice: QueryProp<number>
+}) => {
   const valuedProfile = useCombinedQueries([profile, inputTokenUsdPrice, outputTokenUsdPrice], valueLiquidityProfile)
 
   return (
     <LiquidityDensityChart
-      userAddress={address}
-      isConnected={isConnected}
-      isConnecting={isConnecting}
-      connect={connect}
-      profile={combineQueries([pool, valuedProfile], (_pool, profile) => profile)}
+      {...connection}
+      profile={combineQueries([coins, valuedProfile], (_coins, profile) => profile)}
       inputSymbol={inputSymbol}
       outputSymbol={outputSymbol}
       oraclePrice={combineQueries([oraclePrice, outputTokenUsdPrice], (price, usdRate) => price * usdRate)}
@@ -61,21 +40,7 @@ export const PoolLiquidityDensityChart = () => {
         (price, usdRate) => price * usdRate,
       )}
       action={
-        <ChartSelect
-          options={pairs.map(({ key, inputSymbol, outputSymbol }) => ({
-            value: key,
-            label: `${inputSymbol} / ${outputSymbol}`,
-          }))}
-          activeOption={key}
-          isLoading={isLoading}
-          inputProps={{ 'aria-label': t`Liquidity pair` }}
-          setActiveOption={key =>
-            maybe(
-              pairs.find(p => p.key === key),
-              p => setSelectedPair(p.pair),
-            )
-          }
-        />
+        <ChartSelect {...selectProps} isLoading={coins.isLoading} inputProps={{ 'aria-label': t`Liquidity pair` }} />
       }
     />
   )

@@ -3,11 +3,11 @@ import { usePoolActivitySwapsTable } from '@/dex/features/pool-activity/hooks/us
 import { LiquidityTab } from '@/dex/features/pool-activity/LiquidityTab'
 import { SwapsTab } from '@/dex/features/pool-activity/SwapsTab'
 import { ChartTab } from '@/dex/features/pool-ohlc/ChartTab'
-import { useOhlcChart } from '@/dex/features/pool-ohlc/hooks/useOhlcChart'
-import { ChainId } from '@/dex/types/main.types'
-import type { V2PoolDetails } from '@curvefi/prices-api/pools'
+import { useOhlcChart, type UseOhlcChartArgs } from '@/dex/features/pool-ohlc/hooks/useOhlcChart'
 import Stack from '@mui/material/Stack'
 import { Tabs } from '@ui/components/Tabs/Tabs'
+import { constQ } from '@ui/features/queries/util'
+import type { ActivityDisplay } from '@ui/features/tables/activity-table/types'
 import { t } from '@ui/lib/i18n'
 
 const menu = [
@@ -17,15 +17,19 @@ const menu = [
 ]
 
 export const OhlcAndActivity = ({
-  chainId,
-  pricesApiPoolData,
-}: {
-  chainId: ChainId
-  pricesApiPoolData: V2PoolDetails
-}) => {
-  const chart = useOhlcChart({ chainId, pricesApiPoolData })
-  const liquidityTable = usePoolActivityLiquidityTable()
-  const swapsTable = usePoolActivitySwapsTable()
+  addressDisplay,
+  ...props
+}: UseOhlcChartArgs & { addressDisplay: ActivityDisplay }) => {
+  const chart = useOhlcChart(props)
+  const params = {
+    chainId: props.chainId,
+    blockchainId: props.blockchainId,
+    poolAddress: props.pricesApiPoolData.address,
+    userAddress: props.userAddress,
+    addressDisplay,
+  }
+  const liquidityTable = usePoolActivityLiquidityTable({ ...params, poolTokens: constQ(props.pricesApiPoolData.coins) })
+  const swapsTable = usePoolActivitySwapsTable(params)
 
   return (
     <Stack>
