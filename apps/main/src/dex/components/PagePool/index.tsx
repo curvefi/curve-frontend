@@ -20,9 +20,9 @@ import { FormClaim } from '@/dex/components/PagePool/Withdraw/components/FormCla
 import { FormUnstake } from '@/dex/components/PagePool/Withdraw/components/FormUnstake'
 import { FormWithdraw } from '@/dex/components/PagePool/Withdraw/components/FormWithdraw'
 import { useGaugeManager, useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
 import { AdvancedDepositTab, OneCoinDepositTab } from '@/dex/features/deposit/components/DepositTab'
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { PoolComposition } from '@/dex/features/pool-information/components/PoolComposition'
 import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
@@ -46,7 +46,7 @@ import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
@@ -116,13 +116,13 @@ const legacyMenu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -196,13 +196,13 @@ const menu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -321,7 +321,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         formTabs={{
           content: newPoolForms ? (
             seed.data == null ? (
-              seed.error && <AlertDisableForm>{seed.error.message}</AlertDisableForm>
+              seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
               <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
             )

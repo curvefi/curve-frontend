@@ -9,7 +9,7 @@ import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
 import { refuelPoolAbi } from '../abi'
 import type { RefuelFormValues, Tokens } from '../types'
-import { refuelFormValidationSuite } from '../validation/refuel.validation'
+import { refuelValidationSuite } from '../validation/refuel.validation'
 
 type RefuelMutationOptions = {
   chainId: number
@@ -64,7 +64,7 @@ export const useRefuelMutation = ({ chainId, poolAddress, tokens, userAddress, o
         }),
       }
     },
-    validationSuite: refuelFormValidationSuite,
+    validationSuite: refuelValidationSuite,
     validationParams: {},
     pendingMessage: () => t`Refueling pool...`,
     successMessage: () => t`Pool refueled!`,

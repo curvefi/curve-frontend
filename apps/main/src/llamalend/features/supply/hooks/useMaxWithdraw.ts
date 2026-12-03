@@ -7,8 +7,8 @@ import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interf
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
-import { mapQuery, q } from '@ui/features/queries/util'
-import { decimalEqual } from '@ui/lib/decimal'
+import { mapQuery } from '@ui/features/queries/util'
+import { decimalEqual, decimalMin } from '@ui/lib/decimal'
 import { useVaultUserBalances } from './useVaultUserBalances'
 
 type VaultUserBalances = NonNullable<ReturnType<typeof useVaultUserBalances>['data']>
@@ -39,7 +39,10 @@ export function useMaxWithdrawTokenValues<ChainId extends LlamaChainId>({
   params: WithdrawParams<ChainId>
 }) {
   const userBalances = useVaultUserBalances(params)
-  const maxWithdrawAmount = useVaultMaxWithdrawAmount(params)
+  const maxWithdrawAmount = useCombinedQueries(
+    [useVaultMaxWithdrawAmount(params), mapQuery(userBalances, balances => balances.depositedSharesAmount)],
+    decimalMin,
+  )
   const maxRedeemShares = useVaultMaxRedeemShares(params)
 
   const isFull = useCombinedQueries(
@@ -54,7 +57,7 @@ export function useMaxWithdrawTokenValues<ChainId extends LlamaChainId>({
   )
 
   return {
-    maxWithdrawAmount: { ...q(maxWithdrawAmount), fieldName: 'maxWithdrawAmount' as const },
+    maxWithdrawAmount: { ...maxWithdrawAmount, fieldName: 'maxWithdrawAmount' as const },
     userVaultShares: mapQuery(userBalances, d => d.depositedShares),
     maxStakedShares: mapQuery(userBalances, d => d.stakedShares),
     isFull,
