@@ -35,7 +35,7 @@ export const YieldBreakdown = ({
         category="detail"
         table={table}
         footerRow={
-          (rows.data?.length ?? 0) > 1 && (
+          ((rows.data?.length ?? 0) > 1 || total.isLoading || !!total.error) && (
             <FooterRow
               visibleColumns={table.getVisibleLeafColumns()}
               maxBoostTotal={maxBoostTotal}

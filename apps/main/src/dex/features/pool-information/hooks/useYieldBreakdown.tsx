@@ -27,6 +27,7 @@ type YieldBreakdownData = {
   tooltipData: ReturnType<typeof getNetRateTooltipData> | null
 }
 
+/** Prices keep their own query state because a USD price failure doesn't invalidate an APR. */
 export const useYieldBreakdown = ({
   chainId,
   poolAddress,
@@ -36,11 +37,11 @@ export const useYieldBreakdown = ({
 }): QueryProp<YieldBreakdownData> => {
   const { data: network } = useNetworkByChain({ chainId })
 
-  // it's called rewards 'APY' but it appears that's fake news and its all APRs
+  // Upstream calls these APYs, but the rates are APRs and should not be compounded.
   const { base, other, crv } = usePoolRewardsApy({ chainId, poolAddress })
   const campaigns = usePoolCampaignsByAddress({ blockchainId: network?.blockchainId, address: poolAddress })
 
-  // For some reason it might be curve-js returns no token price, so we'll try to fall back to our own token rates query.
+  // Avoid duplicate price requests when rewards include USD prices; zero is a valid price.
   const missingTokenRates = mapQuery(
     other,
     rewards => rewards?.flatMap(({ tokenAddress, tokenPrice }) => (tokenPrice == null ? [tokenAddress] : [])) ?? null,
@@ -78,14 +79,15 @@ export const useYieldBreakdown = ({
   const campaignRows = getCampaignRows({ chainId, campaigns: aprCampaigns })
   const baseRow = getBaseRow({ dailyRate: baseRate, weeklyRate: baseWeeklyRate })
   const rows = notFalsyArray(crvRows, rewardRows, campaignRows, [baseRow])
+
+  // combineQueries would hide partial data; combine only state to retain it alongside loading/errors.
   const state = combineQueryState(base, other, crv, campaigns)
-
-  if (baseRate == null || other.data == null || unboostedCrvRate == null || campaigns.data == null)
-    return q({ data: { rows, total: null, maxBoostTotal: null, tooltipData: null }, ...state })
-
   const total = sum(rows.map(row => row.rate))
   const maxBoostTotal =
     maybe(crvRateRange, ({ unboostedRate, boostedRate }) => total - unboostedRate + boostedRate) ?? null
+
+  if (baseRate == null || other.data == null || unboostedCrvRate == null || campaigns.data == null)
+    return q({ data: { rows, total, maxBoostTotal, tooltipData: null }, ...state })
 
   return q({
     data: {
