@@ -32,7 +32,7 @@ const { Spacing } = SizesAndSpaces
 const defaultValues = { rewardTokenId: undefined, amount: undefined, epoch: TIME_FRAMES.WEEK } as const
 
 export const DepositReward = () => {
-  const { chainId, poolAddress } = usePoolContext()
+  const { chainId, poolAddress, blockchainId } = usePoolContext()
   const { data: networks } = useNetworks()
   const { address: userAddress } = useConnection()
   const inputs = useFormValues<DepositRewardFormValues, UserPoolParams>({
@@ -75,7 +75,7 @@ export const DepositReward = () => {
           form={form}
           chainId={chainId}
           poolAddress={poolAddress}
-          blockchainId={networks[chainId].blockchainId}
+          blockchainId={blockchainId}
           max={{ ...q(userBalance), fieldName: 'userBalance' as const }}
           disabled={isPending}
         />
