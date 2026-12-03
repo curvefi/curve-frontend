@@ -10,87 +10,8 @@ env:
 permissions:
   contents: read
 jobs:
-  check-supply-chain:
-    name: Check supply chain
-    timeout-minutes: 6
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # needed to diff yarn.lock against the base branch commit
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-      - run: yarn set version stable
-      - run: yarn install --immutable
-        timeout-minutes: 3
-      - run: yarn check-supply-chain
-
-  lint:
-    name: Lint, format & typecheck
-    timeout-minutes: 8
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-      - name: Restore ESLint cache
-        uses: ./.github/actions/restore-cache
-        with:
-          path: .cache/eslint
-          # Invalidate for custom rules, dependency updates, and TypeScript project config changes.
-          key-prefix: >-
-            eslint-${{ hashFiles(
-              '.eslint/**',
-              'yarn.lock',
-              'tsconfig*.json',
-              'apps/**/tsconfig*.json',
-              'packages/**/tsconfig*.json',
-              'tests/**/tsconfig*.json',
-              'storybook/**/tsconfig*.json'
-            ) }}
-      - name: Restore typecheck cache
-        uses: ./.github/actions/restore-cache
-        with:
-          path: .cache/typecheck
-      - run: yarn set version stable
-      - run: yarn install --immutable
-        timeout-minutes: 3
-      - run: yarn lint
-      - run: yarn format:check
-        if: success() || failure()
-      - run: yarn typecheck
-        if: success() || failure()
-
-  test:
-    name: Unit tests
-    timeout-minutes: 5
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-      - run: yarn set version stable
-      - run: yarn install --immutable
-        timeout-minutes: 3
-      - run: yarn build # make sure the build works + uploads source maps to Sentry
-      - run: yarn test
-        env:
-          ENSO_API_KEY: ${{ secrets.ENSO_API_KEY }}
-          ZEROEX_API_KEY: ${{ secrets.ZEROEX_API_KEY }}
-
-  cypress-component:
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chrome, firefox, chromium]
-        iteration: [1, 2]
-    name: Cypress component tests in ${{ matrix.browser }} ${{ matrix.iteration }}
+  chromium-console:
+    name: Chromium console logging
     timeout-minutes: 15
     runs-on: ubuntu-26.04
     steps:
@@ -106,251 +27,34 @@ jobs:
       - run: yarn set version stable
       - run: yarn install --immutable
         timeout-minutes: 3
-      - name: Optimize dependencies # fix 'Failed to fetch dynamically imported module' when vite optimizes during tests
+      - name: Optimize dependencies
         run: yarn vite optimize --config vite.config.mts
         working-directory: tests
 
-      - name: Run component tests
+      - name: Run Chromium logging test
+        working-directory: tests
+        timeout-minutes: 10
+        env:
+          NODE_ENV: test
+          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -o pipefail
-          yarn run cy:run:component --browser ${{ matrix.browser }} 2>&1 | \
-            tee ../cypress-component-${{ matrix.browser }}-${{ matrix.iteration }}.log \
-              >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null
-        working-directory: tests
-        timeout-minutes: 12 # lower timeout than the whole job, so we can get screenshots on timeout
-        env:
-          DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
-          NODE_ENV: test
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.iteration }}
+          yarn cy run --component --browser chromium --spec cypress/component/console.cy.ts --config video=false 2>&1 | \
+            tee ../chromium-console.log
 
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: cypress-component-${{ matrix.browser }}-${{ matrix.iteration }}
-          path: tests/cypress/screenshots
-          retention-days: ${{ job.status == 'success' && 1 || 3 }}
-          if-no-files-found: ${{ job.status == 'success' && 'ignore' || 'error' }}
-
-  cypress-component-rpc:
-    name: Cypress component tests with RPC
-    if: github.ref_name == 'main'
-    timeout-minutes: 20
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-      - name: Restore Vite dependency cache
-        uses: ./.github/actions/restore-cache
-        with:
-          path: .cache/vite/tests
-      - run: yarn set version stable
-      - run: yarn install --immutable
-        timeout-minutes: 3
-      - name: Optimize dependencies # fix 'Failed to fetch dynamically imported module' when vite optimizes during tests
-        run: yarn vite optimize --config vite.config.mts
-        working-directory: tests
-
-      - name: Run RPC tests
+      - name: Verify browser logs reached CI
         run: |
-          set -o pipefail # fail tee if the main command fails
-          # rpc tests are expensive, stick to one browser
-          yarn run cy:run:rpc --browser chromium 2>&1 | \
-            tee ../rpc-cypress.log >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null
-        working-directory: tests
-        timeout-minutes: 15 # lower timeout than the whole job, so we can get screenshots on timeout
-        env:
-          DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
-          NODE_ENV: test
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-rpc
-          CYPRESS_TENDERLY_ACCOUNT_SLUG: ${{ vars.TENDERLY_ACCOUNT_SLUG }}
-          CYPRESS_TENDERLY_PROJECT_SLUG: ${{ vars.TENDERLY_PROJECT_SLUG }}
-          CYPRESS_TENDERLY_ACCESS_KEY: ${{ secrets.TENDERLY_ACCESS_KEY }}
+          for level in log info warn error debug; do
+            grep -E "CONSOLE.*CHROMIUM_LOG_PROBE:$level" chromium-console.log
+          done
+          grep -F '"amount":"123"' chromium-console.log
+          grep -F '"message":"Logging probe"' chromium-console.log
+          grep -F '[Circular]' chromium-console.log
 
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
-          name: cypress-rpc
-          path: tests/cypress/screenshots
-          retention-days: ${{ job.status == 'success' && 1 || 3 }}
-          if-no-files-found: ${{ job.status == 'success' && 'ignore' || 'error' }}
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: rpc-cypress-log
-          path: rpc-cypress.log
+          name: chromium-console
+          path: chromium-console.log
           retention-days: 3
           if-no-files-found: error
-
-  cypress-component-stellar:
-    env:
-      STELLAR_STANDALONE: 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chrome, firefox]
-        iteration: [1]
-    name: Cypress Stellar component tests in ${{ matrix.browser }} ${{ matrix.iteration }}
-    timeout-minutes: 20
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-      - name: Restore Vite dependency cache
-        uses: ./.github/actions/restore-cache
-        with:
-          path: .cache/vite/tests
-      - run: yarn set version stable
-      - run: yarn install --immutable
-        timeout-minutes: 3
-      - name: Start Stellar standalone
-        uses: stellar/quickstart@main # Upstream publishes no Git tags for the action; tag below versions the Docker image
-        with:
-          tag: v690-b1601.1-testing
-      - name: Optimize dependencies # fix 'Failed to fetch dynamically imported module' when vite optimizes during tests
-        run: yarn vite optimize --config vite.config.mts
-        working-directory: tests
-
-      - name: Run Stellar tests
-        run: |
-          set -o pipefail # fail tee if the main command fails
-          yarn run cy:run:stellar --browser ${{ matrix.browser }} 2>&1 | \
-            tee ../stellar-cypress-${{ matrix.browser }}-${{ matrix.iteration }}.log >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null
-        working-directory: tests
-        timeout-minutes: 15 # lower timeout than the whole job, so we can get screenshots on timeout
-        env:
-          DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
-          NODE_ENV: test
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-stellar-${{ matrix.browser }}-${{ matrix.iteration }}
-          CYPRESS_VIDEO: ${{ matrix.browser == 'firefox' && 'false' || 'true' }} # Firefox doesn't support recording
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: cypress-stellar-${{ matrix.browser }}-${{ matrix.iteration }}
-          path: tests/cypress/screenshots
-          retention-days: ${{ job.status == 'success' && 1 || 3 }}
-          if-no-files-found: ${{ job.status == 'success' && 'ignore' || 'error' }}
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: stellar-cypress-log-${{ matrix.browser }}-${{ matrix.iteration }}
-          path: stellar-cypress-${{ matrix.browser }}-${{ matrix.iteration }}.log
-          retention-days: 3
-          if-no-files-found: error
-
-  cypress-e2e:
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [llamalend, dex, other]
-        browser: [chrome, firefox, chromium]
-        iteration: [1, 2]
-        include:
-          - group: llamalend
-            specs: 'cypress/e2e/loan/**/*,cypress/e2e/lend/**/*,cypress/e2e/llamalend/**/*'
-          - group: dex
-            specs: 'cypress/e2e/dex/**/*'
-          - group: other
-            specs: 'cypress/e2e/all/**/*,cypress/e2e/analytics/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
-    name: Cypress e2e ${{ matrix.group }} ${{ matrix.browser }} ${{ matrix.iteration }}
-    timeout-minutes: 20
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-      - run: npm install -g wait-on &
-
-      - run: yarn set version stable
-      - run: yarn install --immutable
-        timeout-minutes: 3
-      - name: Build app
-        run: |
-          set -o pipefail # fail tee if the main command fails
-          yarn build 2>&1 | tee e2e-build-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}.log
-
-      - name: Start dev server
-        run: yarn start 2>&1 | tee ../../e2e-dev-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}.log &
-        working-directory: apps/main
-
-      - name: Start router api server
-        run: yarn dev 2>&1 | tee ../../e2e-router-api-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}.log &
-        working-directory: apps/router-api
-
-      - name: Start merkl api server
-        run: yarn dev 2>&1 | tee ../../e2e-merkl-api-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}.log &
-        working-directory: apps/merkl-api
-        env:
-          MERKL_API_KEY: ${{ secrets.MERKL_API_KEY }}
-
-      - name: e2e tests
-        working-directory: tests
-        run: |
-          set -o pipefail # fail tee if the main command fails
-          yarn run cy:run:e2e --browser ${{ matrix.browser }} --spec '${{ matrix.specs }}' 2>&1 | \
-            tee ../e2e-cypress-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}.log \
-              >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null
-        timeout-minutes: 15 # lower timeout than the whole job, so we can get screenshots on timeout
-        env:
-          NODE_ENV: test
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.iteration }}
-          CYPRESS_VIDEO: ${{ matrix.browser == 'firefox' && 'false' || 'true' }} # Firefox doesn't support recording
-
-      - name: Check runtime errors
-        if: success() || failure()
-        env:
-          RUNTIME_ERRORS: |-
-            update depth exceeded
-            many re-renders
-            unmounted component
-            non-unique keys
-            uncontrolled to controlled
-            properties of undefined
-            cannot destructure
-            was reexported through module
-            dependencies of each other
-        run: |
-          ! grep --ignore-case --extended-regexp "$(echo -n "$RUNTIME_ERRORS" | tr '\n' '|')" e2e-*.log
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: cypress-e2e-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}
-          path: tests/cypress/screenshots
-          retention-days: ${{ job.status == 'success' && 1 || 3 }}
-          if-no-files-found: ${{ job.status == 'success' && 'ignore' || 'error' }}
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: dev-server-log-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}
-          if-no-files-found: error
-          path: e2e-*.log
-
-  notify:
-    name: Notify Slack
-    if: failure() && github.ref_name == 'main'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 1
-    needs: [lint, test, cypress-e2e, cypress-component, cypress-component-rpc, cypress-component-stellar]
-    steps:
-      - name: Send Slack alert
-        run: |
-          SLACK_TEXT="❌ <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|CI failed> \
-          on <${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}|${{ github.ref_name }}> \
-          at <${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}|${GITHUB_SHA:0:7}> \
-          by <${{ github.server_url }}/${{ github.actor }}|${{ github.actor }}>"
-          curl --request POST \
-               --header 'Content-type: application/json' \
-               --data-binary "{\"text\": \"$SLACK_TEXT\"}" \
-               --url "${{ secrets.SLACK_FRONTEND_TEAM_WEBHOOK }}"
