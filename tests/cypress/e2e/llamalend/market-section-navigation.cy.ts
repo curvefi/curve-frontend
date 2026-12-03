@@ -2,15 +2,13 @@ import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMar
 import { MarketSectionId } from '@/llamalend/widgets/market-section-nav/types'
 import { oneOf } from '@cy/support/generators'
 import { mockLendingSnapshots, mockMerklCampaigns } from '@cy/support/helpers/lending-mocks'
-import { getMarketPath, getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+import { getMarketPath, getTestMarket, getVaultPath } from '@cy/support/helpers/llamalend/markets.utils'
 import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
 import { clickTab } from '@cy/support/helpers/tabs'
 import type { AppRoute } from '@cy/support/routes'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport, SUBPIXEL_TOLERANCE } from '@cy/support/ui'
-import { lendPages } from '@evm-ui/shared/routes'
 import { MarketRateType } from '@evm-ui/types/market'
-import { requireBlockchainId } from '@evm-ui/utils'
 
 const NAV_ID = 'detail-page-section-nav'
 const NAV = `[data-testid="${NAV_ID}"]`
@@ -20,14 +18,7 @@ const PAGE = oneOf(
   ...([
     { label: 'Mint', path: getMarketPath(getTestMarket('wbtc')), rateType: MarketRateType.Borrow },
     { label: 'Lending borrow', path: getMarketPath(LEND_MARKET), rateType: MarketRateType.Borrow },
-    {
-      label: 'Supply',
-      path: lendPages.vault({
-        blockchainId: requireBlockchainId(LEND_MARKET.chainId),
-        marketId: LEND_MARKET.controller,
-      }) as AppRoute,
-      rateType: MarketRateType.Supply,
-    },
+    { label: 'Supply', path: getVaultPath(LEND_MARKET), rateType: MarketRateType.Supply },
   ] satisfies { label: string; path: AppRoute; rateType: MarketRateType }[]),
 )
 

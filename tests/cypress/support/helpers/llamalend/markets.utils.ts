@@ -32,6 +32,9 @@ const MARKET_PATHS: Record<MarketType, (market: TestMarket, blockchainId: string
 export const getMarketPath = (market: TestMarket) =>
   MARKET_PATHS[getMarketType(market)](market, requireBlockchainId(market.chainId)) as AppRoute
 
+export const getVaultPath = ({ chainId, controller }: TestMarket) =>
+  lendPages.vault({ blockchainId: requireBlockchainId(chainId), marketId: controller }) as AppRoute
+
 /** Deprecated markets and markets with an alert can't take new loans or deposits */
 const isActiveMarket = (market: TestMarket) => {
   const marketType = getMarketType(market)
