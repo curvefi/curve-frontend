@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js'
 import type { ChainId } from '@/dex/types/main.types'
-import type { V2PoolDetails } from '@curvefi/prices-api/pools'
+import type { LitePool, V2PoolDetails } from '@curvefi/prices-api/pools'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
@@ -8,10 +8,11 @@ import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
 import { curvePoolValidationSuite, curvePoolWithRpcValidationSuite } from '@evm-ui/queries/validation/pool-validation'
 import { isValidAddress } from '@evm-ui/utils'
 import { maybe, notFalsy } from '@primitives/objects.utils'
+import { invalidateLitePoolList, useLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 import { invalidatePoolPricesApi, usePoolPricesApi } from '@ui/features/pools/queries/pool-prices-api.query'
 import { fallbackQ, mapQuery, q, type Range } from '@ui/features/queries/util'
 
-type RewardOther = {
+export type RewardOther = {
   apy: number
   decimals: number | null
   gaugeAddress: string | null
@@ -44,9 +45,26 @@ const poolPricesApiRewardsApy = (pool: V2PoolDetails) => ({
     ),
   ),
   crv:
-    pool.crvApr == null && pool.crvAprBoosted == null
-      ? null
-      : ([pool.crvApr ?? null, pool.crvAprBoosted ?? null] satisfies Range<number | null>),
+    pool.gauges.length === 0
+      ? ([0, 0] satisfies Range<number>)
+      : pool.crvApr == null && pool.crvAprBoosted == null
+        ? null
+        : ([pool.crvApr ?? null, pool.crvAprBoosted ?? null] satisfies Range<number | null>),
+})
+
+const poolLiteApiRewardsApy = (pool: LitePool): ReturnType<typeof poolPricesApiRewardsApy> => ({
+  base: null,
+  other: (pool.gaugeExtraRewards ?? []).flatMap(({ apr, decimals, tokenPrice, ...reward }) =>
+    notFalsy(
+      apr != null && apr > 0 && { ...reward, apy: apr, decimals: Number(decimals), tokenPrice: tokenPrice ?? null },
+    ),
+  ),
+  crv:
+    isValidAddress(pool.gaugeAddress ?? '') && pool.gaugeHasCrv !== false
+      ? pool.gaugeCrvApr?.length
+        ? [pool.gaugeCrvApr[0] ?? null, pool.gaugeCrvApr[1] ?? null]
+        : null
+      : [0, 0],
 })
 
 const { useQuery: usePoolBaseApy, invalidate: invalidatePoolBaseApy } = hydratedQueryFactory({
@@ -69,19 +87,19 @@ const { useQuery: usePoolRewardTokensApy, invalidate: invalidatePoolRewardTokens
   queryFn: async ({
     chainId,
     poolAddress,
-  }: PoolQuery<ChainId>): Promise<{ other: RewardOther[]; crv: Range<number> | null } | null> => {
+  }: PoolQuery<ChainId>): Promise<{ other: RewardOther[]; crv: Range<number> | null }> => {
     const pool = requireLib('curveApi').getPool(poolAddress)
-    if (!isValidAddress(pool.gauge.address)) return null
+    if (!isValidAddress(pool.gauge.address)) return { other: [], crv: [0, 0] }
 
     const rewardsOnly = pool.rewardsOnly()
-    const rewards = await pool.stats.rewardsApy(false)
-    const crv = rewards.find(({ symbol }) => symbol === 'CRV')
+    const rewards = await pool.stats.rewardsApy(/* useApi */ false)
+    const crv = rewardsOnly ? (rewards.find(({ symbol }) => symbol === 'CRV')?.apy ?? 0) : null
     return {
       other: rewards
         .filter(({ symbol, apy }) => apy > 0 && ((!rewardsOnly && chainId !== 8453) || symbol !== 'CRV'))
         .map(reward => ({ ...reward, decimals: null, name: null, tokenPrice: null })),
       // Only rewards-only gauges use this request as their CRV APR source.
-      crv: rewardsOnly && crv && !Number.isNaN(crv.apy) ? [crv.apy, crv.apy] : null,
+      crv: crv != null && !Number.isNaN(crv) ? [crv, crv] : null,
     }
   },
   validationSuite: curvePoolWithRpcValidationSuite,
@@ -93,8 +111,9 @@ const { useQuery: usePoolTokenApy, invalidate: invalidatePoolTokenApy } = hydrat
     ({ name: 'stats.tokenApy', chainId, poolAddress }) as const,
   queryFn: async ({ poolAddress }: PoolQuery<ChainId>): Promise<Range<number> | null> => {
     const pool = requireLib('curveApi').getPool(poolAddress)
-    if (!isValidAddress(pool.gauge.address) || pool.rewardsOnly()) return null
-    const apy = await pool.stats.tokenApy(false)
+    if (!isValidAddress(pool.gauge.address)) return [0, 0]
+    if (pool.rewardsOnly()) return null
+    const apy = await pool.stats.tokenApy(/* useApi */ false)
     return apy.some(Number.isNaN) ? null : apy
   },
   validationSuite: curvePoolWithRpcValidationSuite,
@@ -102,37 +121,50 @@ const { useQuery: usePoolTokenApy, invalidate: invalidatePoolTokenApy } = hydrat
 
 export const invalidatePoolRewardsApy = (params: PoolParams<ChainId>) =>
   Promise.all(
-    [invalidatePoolBaseApy, invalidatePoolRewardTokensApy, invalidatePoolTokenApy, invalidatePoolPricesApi].map(
-      invalidate => invalidate(params),
-    ),
+    [
+      invalidatePoolBaseApy,
+      invalidatePoolRewardTokensApy,
+      invalidatePoolTokenApy,
+      invalidatePoolPricesApi,
+      invalidateLitePoolList,
+    ].map(invalidate => invalidate(params)),
   )
 
-const useApiRewardsApy = (params: PoolParams<ChainId>) =>
-  mapQuery(usePoolPricesApi(params, params.chainId != null && !isLiteChain(params.chainId)), poolPricesApiRewardsApy)
-
-export const usePoolCrvApy = (params: PoolParams<ChainId>) =>
-  fallbackQ(
-    q(usePoolTokenApy(params)),
-    mapQuery(usePoolRewardTokensApy(params), m => m?.crv ?? null),
-    mapQuery(useApiRewardsApy(params), m => m.crv),
+const useApiRewardsApy = ({ chainId, poolAddress }: PoolParams<ChainId>) => {
+  const lite = chainId != null && isLiteChain(chainId)
+  const prices = mapQuery(usePoolPricesApi({ chainId, poolAddress }, !lite), poolPricesApiRewardsApy)
+  const litePools = useLitePoolList({ chainId }, lite)
+  const liteRewards = mapQuery(
+    litePools,
+    ({ pools }) =>
+      maybe(
+        pools.find(pool => pool.address.toLowerCase() === poolAddress?.toLowerCase()),
+        poolLiteApiRewardsApy,
+      ) ?? null,
   )
+  return lite ? liteRewards : prices
+}
 
-export const usePoolRewardsApy = (params: PoolParams<ChainId>) => {
+const usePoolRewardSources = (params: PoolParams<ChainId>) => {
   const api = useApiRewardsApy(params)
   const rewards = usePoolRewardTokensApy(params)
   return {
-    base: fallbackQ(
-      q(usePoolBaseApy(params)),
-      mapQuery(api, m => m.base),
-    ),
+    base: mapQuery(api, m => m?.base ?? null),
     other: fallbackQ(
-      mapQuery(rewards, m => m?.other ?? null),
-      mapQuery(api, m => m.other),
+      mapQuery(rewards, m => m.other),
+      mapQuery(api, m => m?.other ?? null),
     ),
     crv: fallbackQ(
       q(usePoolTokenApy(params)),
-      mapQuery(rewards, m => m?.crv ?? null),
-      mapQuery(api, m => m.crv),
+      mapQuery(rewards, m => m.crv),
+      mapQuery(api, m => m?.crv ?? null),
     ),
   }
+}
+
+export const usePoolCrvApy = (params: PoolParams<ChainId>) => usePoolRewardSources(params).crv
+
+export const usePoolRewardsApy = (params: PoolParams<ChainId>) => {
+  const rewards = usePoolRewardSources(params)
+  return { ...rewards, base: fallbackQ(q(usePoolBaseApy(params)), rewards.base) }
 }

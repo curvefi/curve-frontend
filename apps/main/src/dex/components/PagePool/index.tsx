@@ -242,7 +242,11 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const currencyReserves = usePoolCurrencyReserves({ chainId, poolAddress, isWrapped })
   const tvl = usePoolTvl({ chainId, poolAddress })
   const volume = usePoolVolume({ chainId, poolAddress })
-  const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
+  const yieldBreakdown = useYieldBreakdown({ chainId, poolAddress })
+  const totalApr = mapQuery(yieldBreakdown, data => data.total)
+  const netAprTooltip = maybe(yieldBreakdown.data?.tooltipData, data => (
+    <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
+  ))
   const metrics = useMetrics()
   const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
 
@@ -302,10 +306,8 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
             blockchainId={blockchainId}
             rightItems={
               <PoolHeaderMetrics
-                netApr={yieldBreakdown.total}
-                netAprTooltip={maybe(netAprTooltip.data, data => (
-                  <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
-                ))}
+                netApr={totalApr}
+                netAprTooltip={netAprTooltip}
                 tvl={fallbackQ(
                   mapQuery(tvl, tvl => amount(tvl)),
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
@@ -338,10 +340,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         <Stack sx={stackedCardHeadersSx}>
           {!isLiteChain(chainId) && <PoolHistoricalBaseRateChart />}
           <YieldBreakdown
-            {...yieldBreakdown}
-            totalTooltip={maybe(netAprTooltip.data, data => (
-              <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
-            ))}
+            rows={mapQuery(yieldBreakdown, data => data.rows)}
+            total={totalApr}
+            maxBoostTotal={mapQuery(yieldBreakdown, data => data.maxBoostTotal)}
+            totalTooltip={netAprTooltip}
           />
           <PointsCampaigns {...pointsCampaigns} />
         </Stack>
