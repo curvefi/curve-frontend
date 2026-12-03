@@ -11,10 +11,10 @@ type CompleteRepayForm = {
   routeId: string | undefined
 }
 
-export type RepayCalculatedValues = { maxBorrowed?: Decimal; maxStateCollateral?: Decimal; isFull?: boolean }
+export type RepayCalculatedValues = { maxBorrowed: Decimal; maxStateCollateral: Decimal; isFull: boolean }
 
 export type RepayFormValues = AllowUndefined<CompleteRepayForm, 'userBorrowed' | 'stateCollateral'>
-export type RepayFormData = RepayFormValues & RepayCalculatedValues
+export type RepayFormData = RepayFormValues & AllowUndefined<RepayCalculatedValues>
 
 export type RepayQuery = UserMarketQuery<IChainId> & CompleteRepayForm & RepayCalculatedValues
 export type RepayParams = FieldsOf<RepayQuery>

@@ -7,11 +7,10 @@ import { useMarketContext } from '@/llamalend/features/market-context'
 import { VaultActivityEventsTable } from '@/llamalend/features/vault-activity/VaultActivityEventsTable'
 import type { LlammaOhlcChartMode } from '@/llamalend/hooks/useLlammaOhlcChartStateModel'
 import type { VaultActivityProps } from '@evm-ui/features/activity-table/types'
-import { OhlcChart, type OhlcChartProps } from '@evm-ui/features/candle-chart/OhlcChart'
-import type { TimeOption } from '@evm-ui/features/candle-chart/types'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import type { Amount } from '@primitives/decimal.utils'
@@ -21,6 +20,8 @@ import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { Tabs } from '@ui/components/Tabs/Tabs'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
+import type { TimeOption } from '@ui/features/candle-chart/types'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartHeader, type ChartSelections } from '@ui/features/charts/ChartHeader'
@@ -121,6 +122,8 @@ const ActivityTabsContent = ({ children }: { children: ReactNode }) => (
   <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill }}>{children}</Stack>
 )
 
+const ActivityTabsCard = ({ children }: { children: ReactNode }) => <Card size="small">{children}</Card>
+
 const MarketPriceMetrics = () => {
   const { chainId, marketId, apiMarket, tokens } = useMarketContext()
   const valueOptions = {
@@ -179,7 +182,7 @@ export const MarketActivityLayout = <T extends MarketRateType>({
       menu={buildMarketActivityMenu(rateType)}
       params={{ activity }}
       variant="contained"
-      ContentWrapper={ActivityTabsContent}
+      ContentWrapper={ActivityTabsCard}
     />
   </Stack>
 )
@@ -228,8 +231,9 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
     <Card size="small" data-testid="market-price-chart">
       <CardHeader
         title={
-          <WithSkeleton loading={isMarketLoading} width="7rem" height="2lh">
-            {tokenPair}
+          // The skeleton is put inside the card header's title typography which gives it color. Sorry for the hack!
+          <WithSkeleton loading={isMarketLoading} sx={{ ...(isMarketLoading && { color: 'transparent' }) }}>
+            {tokenPair || t`Card Title`}
           </WithSkeleton>
         }
         action={
@@ -250,7 +254,7 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
         }
         slotProps={{ title: { style: { textTransform: 'none' } } }}
       />
-      <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill, gap: Spacing.md, padding: Spacing.md }}>
+      <CardContent component={Stack} sx={{ gap: Spacing.md }}>
         <MarketPriceMetrics />
         <Stack
           sx={{
@@ -280,7 +284,7 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
           legendSets={chartFooterLegendSets}
           description={useNewLlamalendHealth() ? SOFT_LIQUIDATION_DESCRIPTION : LEGACY_SOFT_LIQUIDATION_DESCRIPTION}
         />
-      </Stack>
+      </CardContent>
     </Card>
   )
 }

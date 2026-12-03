@@ -1,5 +1,5 @@
 import { z } from 'zod/v4'
-import { address, camelizeKeys, chain, decimal, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, leverage, timestamp, tokenUsdPrice } from '../schemas'
 
 export const endpoint = z.enum(['crvusd', 'lending'])
 export type Endpoint = z.infer<typeof endpoint>
@@ -75,26 +75,6 @@ const liquidation = z
     debt: z.number(),
     debt_usd: z.number(),
   })
-  .transform(camelizeKeys)
-
-export const leverage = z
-  .object({
-    event_type: z.enum(['Deposit', 'Repay']),
-    user: address,
-    user_collateral: z.number(),
-    user_borrowed: z.number(),
-    user_collateral_from_borrowed: z.number().nullable(),
-    debt: z.number().nullable(),
-    leverage_collateral: z.number().nullable(),
-    state_collateral_used: z.number().nullable(),
-    borrowed_from_state_collateral: z.number().nullable(),
-    user_collateral_used: z.number().nullable(),
-    borrowed_from_user_collateral: z.number().nullable(),
-  })
-  .transform(camelizeKeys)
-
-export const tokenUsdPrice = z
-  .object({ address, usd_price: z.number(), last_updated: timestamp })
   .transform(camelizeKeys)
 
 const userCollateralEvent = z

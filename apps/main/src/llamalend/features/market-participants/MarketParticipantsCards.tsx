@@ -15,7 +15,6 @@ import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useMa
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { EvmDataTable } from '@evm-ui/shared/ui/DataTable/EvmDataTable'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
-import { getPageCount } from '@evm-ui/utils'
 import { scanAddressPath } from '@legacy-ui/utils'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -27,7 +26,7 @@ import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
 import { combineQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
-import { useCurveTable } from '@ui/features/tables/data-table.utils'
+import { getPageCount, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { ExpandedPanelActions } from '@ui/features/tables/ExpandedPanelActions'
 import { useIsMobile } from '@ui/hooks/useBreakpoints'
 import { useTabs } from '@ui/hooks/useTabs'
@@ -127,8 +126,8 @@ const BorrowersCard = () => {
   const table = useCurveTable({
     query,
     columns: useMemo(
-      () => getBorrowerColumns(blockchainId, tokens.collateralToken?.address, tokens.borrowToken?.address),
-      [blockchainId, tokens.borrowToken?.address, tokens.collateralToken?.address],
+      () => getBorrowerColumns(blockchainId, tokens.collateralToken, tokens.borrowToken),
+      [blockchainId, tokens.borrowToken, tokens.collateralToken],
     ),
     state: { columnVisibility: isMobile ? mobileBorrowerVisibility : undefined, pagination },
     getRowId: row => row.address,
@@ -212,10 +211,7 @@ const SuppliersCard = () => {
   )
   const table = useCurveTable({
     query,
-    columns: useMemo(
-      () => getSupplierColumns(blockchainId, tokens.borrowToken?.address),
-      [blockchainId, tokens.borrowToken?.address],
-    ),
+    columns: useMemo(() => getSupplierColumns(blockchainId, tokens.borrowToken), [blockchainId, tokens.borrowToken]),
     state: { columnVisibility: isMobile ? mobileSupplierVisibility : undefined, pagination },
     getRowId: row => row.address,
     manualPagination: true,

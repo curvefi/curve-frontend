@@ -2,7 +2,7 @@ import type { IChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalen
 import type { LlamaApi } from '@evm-ui/features/connect-wallet/lib/types'
 import type { MarketType } from '@evm-ui/types/market'
 import type { Address } from '@primitives/address.utils'
-import type { QueryProp } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import type { ReleaseChannel } from '@ui/lib/env'
 import {
   type BandRangeOrEmpty,
@@ -12,9 +12,9 @@ import {
   getGaugeAddress,
   getMarketBandRange,
   getMarketLeverageProviders,
-  getTokens,
   getVaultToken,
   getZapAddress,
+  type MarketTokens,
   type MarketTokensOrEmpty,
 } from '../../llama.utils'
 import type { MarketTemplate } from '../../llamalend.types'
@@ -29,12 +29,15 @@ export const createMarketContextValue = <ChainId extends IChainId>({
   userAddress,
   api,
   releaseChannel,
+  tokens,
 }: {
   chainId: ChainId
   blockchainId: LlamaNetworkId
   userAddress: Address | undefined
   api: LlamaApi | null
   releaseChannel: ReleaseChannel
+  /** The market tokens, with the coins of LP tokens, see `useMarketTokens` */
+  tokens: MarketTokens | undefined
   marketQuery: QueryProp<MarketTemplate | null>
   apiMarket: QueryProp<LlamaMarket | null>
   marketType: MarketType
@@ -50,11 +53,14 @@ export const createMarketContextValue = <ChainId extends IChainId>({
     apiMarket,
     marketType,
     marketId: marketQuery.data?.id,
-    ammAddress: getAmmAddress(marketQuery.data, apiMarket.data),
+    ammAddress: fallbackQ(
+      mapQuery(marketQuery, getAmmAddress),
+      mapQuery(apiMarket, market => market?.ammAddress),
+    ),
     zapAddress: getZapAddress(marketQuery.data),
     controllerAddress,
     leverageProviders: getMarketLeverageProviders(chainId, controllerAddress, releaseChannel),
-    tokens: (getTokens(marketQuery.data, apiMarket.data) ?? {}) as MarketTokensOrEmpty,
+    tokens: (tokens ?? {}) as MarketTokensOrEmpty,
     vaultToken: getVaultToken(marketQuery.data, apiMarket.data),
     gaugeAddress: getGaugeAddress(marketQuery.data, apiMarket.data),
     bands: (getMarketBandRange(marketQuery.data, apiMarket.data) ?? {}) as BandRangeOrEmpty,

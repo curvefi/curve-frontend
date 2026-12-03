@@ -1,12 +1,11 @@
-import { getAddressOrPair } from '@/llamalend/llama.utils'
 import { formatActivityUsdValue, getChangeColor } from '@evm-ui/features/activity-table/utils'
-import { MetricExpandedPanel } from '@evm-ui/shared/ui/MetricExpandedPanel'
 import { BlockchainIds } from '@evm-ui/utils/network'
 import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { constQ } from '@ui/features/queries/util'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
+import { MetricExpandedPanel } from '@ui/features/tables/MetricExpandedPanel'
 import { useCurrentDate } from '@ui/hooks/useCurrentDate'
 import { t } from '@ui/lib/i18n'
 import type { ParsedUserCollateralEvent } from './hooks/useUserCollateralEvents'
@@ -42,7 +41,7 @@ export const RowExpandedPanel: ExpandedPanelComponent<ParsedUserCollateralEvent>
             ),
           ),
         })}
-        icon={{ blockchainId, token: { address: getAddressOrPair(blockchainId, collateralToken?.address) } }}
+        icon={{ blockchainId, token: collateralToken }}
       />
       <MetricExpandedPanel
         label={notFalsy(t`Debt`, borrowToken?.symbol && `(${borrowToken.symbol})`).join(' ')}
@@ -56,7 +55,7 @@ export const RowExpandedPanel: ExpandedPanelComponent<ParsedUserCollateralEvent>
             formatActivityUsdValue({ amount: loanChange, amountUsd: loanChangeUsd, timestamp }, currentDate),
           ),
         })}
-        icon={{ blockchainId, token: { address: getAddressOrPair(blockchainId, borrowToken?.address) } }}
+        icon={{ blockchainId, token: borrowToken }}
       />
     </MetricsGrid>
   )

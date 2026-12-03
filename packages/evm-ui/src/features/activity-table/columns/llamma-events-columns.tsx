@@ -1,9 +1,10 @@
-import { AddressCell } from '@evm-ui/shared/ui/DataTable/inline-cells/AddressCell'
-import { TimestampCell } from '@evm-ui/shared/ui/DataTable/inline-cells/TimestampCell'
+import { getAddress } from 'viem'
 import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
 import type { RowData } from '@tanstack/react-table'
+import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { RowBreakdownConfig } from '@ui/features/tables/DataRow'
+import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { t } from '@ui/lib/i18n'
 import { BreakdownActionLabel } from '../cells/BreakdownActionLabel'
 import { LlammaEventActionCell } from '../cells/LlammaEventActionCell'
@@ -29,6 +30,7 @@ export const LLAMMA_EVENTS_COLUMNS = columnHelper.columns([
     header: t`Address`,
     cell: ({ row }) => (
       <AddressCell
+        formatAddress={getAddress}
         address={row.original.provider}
         explorerUrl={scanAddressPath(row.original.chainId, row.original.provider)}
       />

@@ -3,22 +3,23 @@ import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { TokenLabel } from '@ui/components/TokenLabel'
-import { useFormSync, type FieldPath, type UseFormReturn } from '@ui/features/forms'
+import { useFormSync } from '@ui/features/forms'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import type { LargeTokenInputProps } from '../forms/controls/LargeTokenInput/LargeTokenInput'
-import { poolAmountField, poolMaxAmountField, type PoolForm, type PoolTokenFields } from './pool-form.utils'
+import { poolAmountField, poolMaxAmountField, type PoolTokenValues } from './pool-form.utils'
 
 export type PoolToken = {
   blockchainId: string | undefined
   address: Address
-  symbol: string | undefined
+  symbol: string
   balance: QueryProp<Decimal>
   usdRate: number | undefined
 }
 
-export const PoolTokenInput = <TValues extends PoolForm>({
+export const PoolTokenInput = ({
   form,
   token: { blockchainId, address, symbol, usdRate },
   index,
@@ -29,7 +30,7 @@ export const PoolTokenInput = <TValues extends PoolForm>({
   onMax,
   onValueChange,
 }: {
-  form: UseFormReturn<TValues> & Pick<UseFormReturn<PoolTokenFields>, 'update'>
+  form: FormControl<PoolTokenValues>
   token: PoolToken
   index: number
   disabled: boolean
@@ -47,18 +48,15 @@ export const PoolTokenInput = <TValues extends PoolForm>({
   const field = poolAmountField(index)
   const maxField = poolMaxAmountField(index)
   const amount = values[field]
-  useFormSync<PoolTokenFields>(form, {
-    ...(max && { [maxField]: max.data }),
-    ...(isMaxSelected && { [field]: max?.data }),
-  })
+  useFormSync<PoolTokenValues>(form, { [field]: max?.data }, isMaxSelected)
   return (
     <FormTokenInput
       form={form}
       name={field}
-      relatedFields={[maxField as FieldPath<TValues>]}
+      relatedFields={[maxField]}
       max={max && { balance: max, onMax: onMax && (() => onMax(index)) }}
       tokenSelector={
-        <TokenLabel blockchainId={blockchainId} address={address} label={symbol} size="mui-md" disabled={disabled} />
+        <TokenLabel blockchainId={blockchainId} token={{ address }} label={symbol} size="mui-md" disabled={disabled} />
       }
       onBalance={useCallback((value: Decimal | undefined) => onValueChange(index, value), [index, onValueChange])}
       disabled={disabled}

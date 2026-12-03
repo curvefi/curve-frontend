@@ -1,10 +1,11 @@
-import { AddressCell } from '@evm-ui/shared/ui/DataTable/inline-cells/AddressCell'
-import { TimestampCell } from '@evm-ui/shared/ui/DataTable/inline-cells/TimestampCell'
+import { getAddress } from 'viem'
 import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
 import { formatNumber } from '@primitives/number.utils'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { TokenInfo } from '@ui/components/TokenInfo'
+import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
+import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { t } from '@ui/lib/i18n'
 import { ActivityUsdValue } from '../cells/ActivityUsdValue'
 import type { PoolTradeRow } from '../types'
@@ -24,6 +25,7 @@ export const POOL_TRADES_COLUMNS = columnHelper.columns([
     header: t`Address`,
     cell: ({ row }) => (
       <AddressCell
+        formatAddress={getAddress}
         address={row.original.buyer}
         explorerUrl={scanAddressPath(row.original.chainId, row.original.buyer)}
       />
@@ -35,7 +37,7 @@ export const POOL_TRADES_COLUMNS = columnHelper.columns([
     cell: ({ row }) => (
       <InlineTableCell sx={{ alignItems: 'end' }}>
         <TokenInfo
-          address={row.original.tokenBought.address}
+          token={row.original.tokenBought}
           blockchainId={row.original.blockchainId}
           iconPosition="right"
           primary={formatNumber(row.original.tokensBought, { abbreviate: false })}
@@ -57,7 +59,7 @@ export const POOL_TRADES_COLUMNS = columnHelper.columns([
     cell: ({ row }) => (
       <InlineTableCell sx={{ alignItems: 'end' }}>
         <TokenInfo
-          address={row.original.tokenSold.address}
+          token={row.original.tokenSold}
           blockchainId={row.original.blockchainId}
           iconPosition="right"
           primary={formatNumber(-row.original.tokensSold, { abbreviate: false })}

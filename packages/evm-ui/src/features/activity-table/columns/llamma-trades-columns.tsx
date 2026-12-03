@@ -1,8 +1,9 @@
-import { AddressCell } from '@evm-ui/shared/ui/DataTable/inline-cells/AddressCell'
-import { TimestampCell } from '@evm-ui/shared/ui/DataTable/inline-cells/TimestampCell'
+import { getAddress } from 'viem'
 import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
+import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
+import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { t } from '@ui/lib/i18n'
 import { LlammaTokenAmount } from '../cells/LlammaTokenAmount'
 import type { MarketTradeRow } from '../types'
@@ -22,6 +23,7 @@ export const LLAMMA_TRADES_COLUMNS = columnHelper.columns([
     header: t`Address`,
     cell: ({ row }) => (
       <AddressCell
+        formatAddress={getAddress}
         address={row.original.buyer}
         explorerUrl={scanAddressPath(row.original.chainId, row.original.buyer)}
       />

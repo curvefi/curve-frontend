@@ -1,21 +1,25 @@
 import { useCallback, useMemo } from 'react'
-import { getActivityToken } from '@/llamalend/llama.utils'
+import { getAddress } from 'viem'
 import { useMarketVaultEvents } from '@/llamalend/queries/market/market-vault-events.query'
 import { ActivityTable } from '@evm-ui/features/activity-table/ActivityTable'
 import { LlammaTokenAmount } from '@evm-ui/features/activity-table/cells/LlammaTokenAmount'
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import { VaultActivityExpandedPanel } from '@evm-ui/features/activity-table/panels/VaultActivityExpandedPanel'
 import type { VaultActivityProps, VaultActivityRow } from '@evm-ui/features/activity-table/types'
-import { DEFAULT_PAGE_SIZE, getVaultEventChange } from '@evm-ui/features/activity-table/utils'
-import { AddressCell } from '@evm-ui/shared/ui/DataTable/inline-cells/AddressCell'
-import { TimestampCell } from '@evm-ui/shared/ui/DataTable/inline-cells/TimestampCell'
-import { getPageCount } from '@evm-ui/utils'
+import { getVaultEventChange } from '@evm-ui/features/activity-table/utils'
 import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
 import Typography from '@mui/material/Typography'
 import { recordEntries } from '@primitives/objects.utils'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { useMappedQuery } from '@ui/features/queries/util'
-import { createAppColumnHelper, useCurveTable } from '@ui/features/tables/data-table.utils'
+import { AddressCell } from '@ui/features/tables/AddressCell'
+import {
+  getPageCount,
+  createAppColumnHelper,
+  DEFAULT_PAGE_SIZE,
+  useCurveTable,
+} from '@ui/features/tables/data-table.utils'
+import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { useIsMobile } from '@ui/hooks/useBreakpoints'
 import { t } from '@ui/lib/i18n'
 
@@ -31,6 +35,7 @@ const VAULT_ACTIVITY_COLUMNS = columnHelper.columns([
     header: t`Address`,
     cell: ({ row }) => (
       <AddressCell
+        formatAddress={getAddress}
         address={row.original.provider}
         explorerUrl={scanAddressPath(row.original.chainId, row.original.provider)}
       />
@@ -120,14 +125,7 @@ export const VaultActivityEventsTable = ({ chainId, blockchainId, borrowToken, v
     query: useMappedQuery(
       eventsQuery,
       useCallback(
-        ({ events }) =>
-          events.map(event => ({
-            ...event,
-            chainId,
-            blockchainId,
-            borrowToken: getActivityToken(blockchainId, borrowToken),
-            vaultToken: getActivityToken(blockchainId, vaultToken),
-          })),
+        ({ events }) => events.map(event => ({ ...event, chainId, blockchainId, borrowToken, vaultToken })),
         [chainId, blockchainId, borrowToken, vaultToken],
       ),
     ),

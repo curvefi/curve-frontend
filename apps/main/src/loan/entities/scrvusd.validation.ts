@@ -16,11 +16,11 @@ export type ScrvUsdDepositQuery = ScrvUsdUserQuery & { depositAmount: Decimal; m
 
 export type ScrvUsdDepositMutation = { depositAmount: Decimal; approveInfinite: boolean }
 
-export type ScrvUsdDepositForm = {
-  depositAmount: Decimal | undefined
-  approveInfinite: boolean
-  maxDepositAmount: Decimal | undefined
-}
+export type ScrvUsdDepositFormValues = { depositAmount: Decimal | undefined; approveInfinite: boolean }
+
+export type ScrvUsdDepositCalculatedValues = { maxDepositAmount: Decimal }
+
+export type ScrvUsdDepositForm = ScrvUsdDepositFormValues & AllowUndefined<ScrvUsdDepositCalculatedValues>
 
 export type ScrvUsdWithdrawQuery = ScrvUsdUserQuery & {
   withdrawAmount: Decimal
@@ -34,7 +34,11 @@ export type ScrvUsdWithdrawMutation = {
   maxWithdrawAmount: Decimal
 }
 
-export type ScrvUsdWithdrawForm = AllowUndefined<ScrvUsdWithdrawMutation>
+export type ScrvUsdWithdrawFormValues = { withdrawAmount: Decimal | undefined }
+
+export type ScrvUsdWithdrawCalculatedValues = { maxWithdrawAmount: Decimal; isFull: boolean }
+
+export type ScrvUsdWithdrawForm = ScrvUsdWithdrawFormValues & AllowUndefined<ScrvUsdWithdrawCalculatedValues>
 
 export type ScrvUsdUserParams = FieldsOf<ScrvUsdUserQuery>
 export type ScrvUsdDepositParams = FieldsOf<ScrvUsdDepositQuery>
@@ -100,9 +104,12 @@ export const scrvUsdDepositFormValidationSuite = createValidationSuite(
       test('depositAmount', 'Deposit amount must be a positive number', () => {
         enforce(depositAmount).isDecimal().gt(0)
       })
+      test('maxDepositAmount', 'Maximum deposit amount must be available', () => {
+        enforce(maxDepositAmount).isDecimal()
+      })
     })
     skipWhen(depositAmount == null || maxDepositAmount == null, () => {
-      test('depositAmount', `Amount exceeds maximum of ${maxDepositAmount}`, () => {
+      test('maxDepositAmount', `Amount exceeds maximum of ${maxDepositAmount}`, () => {
         enforce(depositAmount).lte(maxDepositAmount!)
       })
     })
@@ -143,7 +150,7 @@ export const scrvUsdWithdrawFormValidationSuite = createValidationSuite(
       })
     })
     skipWhen(withdrawAmount == null || maxWithdrawAmount == null, () => {
-      test('withdrawAmount', `Amount exceeds maximum of ${maxWithdrawAmount}`, () => {
+      test('maxWithdrawAmount', `Amount exceeds maximum of ${maxWithdrawAmount}`, () => {
         enforce(withdrawAmount).lte(maxWithdrawAmount!)
       })
     })

@@ -15,19 +15,17 @@ type WithdrawFormProps<ChainId extends IChainId> = { networks: NetworkDict<Chain
 const TEST_ID_PREFIX = 'supply-withdraw'
 
 export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFormProps<ChainId>) => {
-  const { chainId, marketId, controllerAddress } = useMarketContext<ChainId>()
+  const { chainId, controllerAddress } = useMarketContext<ChainId>()
   const network = networks[chainId]
 
   const {
     form,
-    params,
     isPending,
+    isLoading,
     onSubmit,
-    isDisabled,
     userAddress,
     borrowToken,
     withdrawError,
-    formErrors,
     max,
     maxStakedShares,
     isFull,
@@ -39,7 +37,7 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
       footer={
         <WithdrawSupplyInfoList
           form={form}
-          params={params}
+          params={form.params}
           tokens={{ borrowToken }}
           controllerAddress={controllerAddress}
         />
@@ -63,16 +61,16 @@ export const WithdrawForm = <ChainId extends IChainId>({ networks }: WithdrawFor
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId}
-        disabled={isDisabled}
+        loading={isLoading}
+        disabled={form.isDisabled}
         label={isFull.data ? t`Withdraw All` : t`Withdraw`}
         testId={`${TEST_ID_PREFIX}-submit-button`}
       />
 
       <FormAlerts
         error={withdrawError}
-        formErrors={formErrors}
-        handledErrors={['withdrawAmount']}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['withdrawAmount', 'maxWithdrawAmount']}
         userAddress={userAddress}
       />
     </Form>
