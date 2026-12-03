@@ -18,7 +18,7 @@ export const useActivityVisibility = ({ hasValue }: VisibilityProps, overrides?:
   const isMobile = breakpoint === 'mobile'
 
   const defaults = {
-    [ActivityColumnId.Time]: true,
+    [ActivityColumnId.Time]: !isMobile,
     [ActivityColumnId.Action]: true,
     [ActivityColumnId.Value]: hasValue,
     [ActivityColumnId.Amount]: !isMobile || !hasValue,
