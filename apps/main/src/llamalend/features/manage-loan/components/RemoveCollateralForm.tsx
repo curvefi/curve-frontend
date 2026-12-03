@@ -20,17 +20,17 @@ export const RemoveCollateralForm = <ChainId extends IChainId>({
   networks: NetworkDict<ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
 }) => {
-  const { chainId, marketId, controllerAddress, marketType } = useMarketContext<ChainId>()
+  const { chainId, controllerAddress, marketType } = useMarketContext<ChainId>()
   const network = networks[chainId]
 
   const {
     form,
     params,
     isPending,
-    isDisabled,
+    isLoading,
     userAddress,
     onSubmit,
-    action,
+    error,
     values,
     maxRemovable,
     positionCollateral,
@@ -79,16 +79,16 @@ export const RemoveCollateralForm = <ChainId extends IChainId>({
       </Stack>
 
       <FormAlerts
-        error={action.error}
+        error={error}
         formErrors={formErrors}
-        handledErrors={['userCollateral']}
+        handledErrors={['userCollateral', 'maxCollateral']}
         userAddress={userAddress}
       />
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId}
-        disabled={isDisabled}
+        loading={isLoading}
+        disabled={form.isDisabled}
         label={t`Remove collateral`}
         testId="remove-collateral-submit-button"
       />

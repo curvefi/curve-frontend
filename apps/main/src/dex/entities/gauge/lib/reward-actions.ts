@@ -12,7 +12,7 @@ import {
 } from '@/dex/entities/gauge/model/gauge.query'
 import type { AddRewardMutation, DepositRewardMutation } from '@/dex/entities/gauge/types'
 import type { AddRewardFormValues } from '@/dex/features/add-gauge-reward-token/types'
-import type { DepositRewardFormValues } from '@/dex/features/deposit-gauge-reward/types'
+import type { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/types'
 import { getToken, useTokens } from '@/dex/queries/tokens.query'
 import type { GaugeParams } from '@evm-ui/queries/query-types'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
@@ -78,7 +78,7 @@ export const useDepositReward = ({ chainId, poolAddress, onReset }: GaugeRewardM
     onReset,
   })
 
-  const onSubmit = useCallback((form: DepositRewardFormValues) => mutate(form as DepositRewardMutation), [mutate])
+  const onSubmit = useCallback((form: DepositRewardForm) => mutate(form as DepositRewardMutation), [mutate])
 
   return { onSubmit, mutate, error, isPending }
 }

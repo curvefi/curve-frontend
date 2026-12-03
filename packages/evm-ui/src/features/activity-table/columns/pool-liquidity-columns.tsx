@@ -1,8 +1,9 @@
-import { AddressCell } from '@evm-ui/shared/ui/DataTable/inline-cells/AddressCell'
-import { TimestampCell } from '@evm-ui/shared/ui/DataTable/inline-cells/TimestampCell'
+import { getAddress } from 'viem'
 import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
+import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import type { RowBreakdownConfig } from '@ui/features/tables/DataRow'
+import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { t } from '@ui/lib/i18n'
 import { BreakdownActionLabel } from '../cells/BreakdownActionLabel'
 import { PoolLiquidityActionCell } from '../cells/PoolLiquidityActionCell'
@@ -24,7 +25,11 @@ export const POOL_LIQUIDITY_COLUMNS = columnHelper.columns([
     id: PoolLiquidityColumnId.User,
     header: t`Address`,
     cell: ({ getValue, row }) => (
-      <AddressCell address={getValue()} explorerUrl={scanAddressPath(row.original.chainId, row.original.provider)} />
+      <AddressCell
+        formatAddress={getAddress}
+        address={getValue()}
+        explorerUrl={scanAddressPath(row.original.chainId, row.original.provider)}
+      />
     ),
   }),
   columnHelper.display({

@@ -1,13 +1,12 @@
 import { fromEntries, maybe, maybes } from '@primitives/objects.utils'
-import type { FieldPath } from '@ui/features/forms'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import { getPoolDefaultValues, poolAmountField, poolMaxAmountField, type PoolDepositForm } from '../pool-form.utils'
+import { getPoolDefaultValues, poolAmountField, poolMaxAmountField, type PoolDepositComputed } from '../pool-form.utils'
 import { PoolTokenSelector } from '../PoolTokenSelector'
 import { DepositForm, type DepositFormProps } from './DepositForm'
 
-export const OneCoinDepositForm = <TValues extends PoolDepositForm>(props: DepositFormProps<TValues>) => {
+export const OneCoinDepositForm = <TComputed extends PoolDepositComputed>(props: DepositFormProps<TComputed>) => {
   const { form, tokens, maxAmounts, inputsDisabled, isPending } = props
   const index = form.values.tokenIndex
   const token = tokens?.[index]
@@ -18,7 +17,7 @@ export const OneCoinDepositForm = <TValues extends PoolDepositForm>(props: Depos
         form={form}
         name={field}
         max={maybe(maxAmounts?.[index], balance => ({ balance }))}
-        relatedFields={[poolMaxAmountField(index) as FieldPath<TValues>]}
+        relatedFields={[poolMaxAmountField(index)]}
         label={t`Deposit`}
         balance={token && { ...token, data: form.values[field] }}
         disabled={inputsDisabled !== false}
@@ -31,7 +30,10 @@ export const OneCoinDepositForm = <TValues extends PoolDepositForm>(props: Depos
             tokens={tokens}
             selectedIndex={index}
             onToken={tokenIndex =>
-              form.update({ ...maybe(tokens, t => getPoolDefaultValues(t.length)), isBalanced: false, tokenIndex })
+              form.update(
+                { ...maybe(tokens, t => getPoolDefaultValues(t.length)), isBalanced: false, tokenIndex },
+                { mode: 'immediate' },
+              )
             }
             disabled={isPending}
             label={t`Deposit token`}

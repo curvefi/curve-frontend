@@ -10,7 +10,7 @@ import { invalidateWithdrawMaxAmount } from '@/stellar/queries/withdraw/withdraw
 import { invalidateWithdrawOneCoinQuote } from '@/stellar/queries/withdraw/withdraw-one-coin-quote.query'
 import { zip } from '@primitives/array.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
-import { invalidateLitePoolList } from '@ui/features/pool-list/lite-pool-list.query'
+import { invalidateLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 
 export const invalidatePoolLiquidity = async ({
   network,

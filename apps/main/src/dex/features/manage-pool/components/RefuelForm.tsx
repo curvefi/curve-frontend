@@ -19,17 +19,18 @@ export type RefuelFormParams = { chainId: number; blockchainId: Chain; poolAddre
 export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormParams) => {
   const {
     form,
-    values,
     tokenA,
     tokenB,
     poolTvl,
-    refuelError,
-    formErrors,
+    error,
+    maxTokenAAmount,
+    maxTokenBAmount,
     isPending,
-    isDisabled,
+    isLoading,
     userAddress,
     onSubmit,
   } = useRefuelForm({ chainId, blockchainId, poolAddress })
+  const { values } = form
 
   return (
     <Form
@@ -42,6 +43,9 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
         <FormTokenInput
           form={form}
           name="tokenAAmount"
+          relatedFields={[maxTokenAAmount.fieldName, 'tokenADecimals']}
+          max={{ balance: maxTokenAAmount }}
+          disabled={isPending}
           onBalance={tokenAAmount => form.update({ tokenAAmount })}
           walletBalance={tokenA}
           inputBalanceUsd={decimal(
@@ -50,7 +54,7 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
           tokenSelector={
             <TokenLabel
               blockchainId={blockchainId}
-              address={tokenA.address}
+              token={tokenA}
               label={tokenA.symbol ?? '?'}
               tooltip={tokenA.symbol}
             />
@@ -60,6 +64,9 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
         <FormTokenInput
           form={form}
           name="tokenBAmount"
+          relatedFields={[maxTokenBAmount.fieldName, 'tokenBDecimals']}
+          max={{ balance: maxTokenBAmount }}
+          disabled={isPending}
           onBalance={tokenBAmount => form.update({ tokenBAmount })}
           walletBalance={tokenB}
           inputBalanceUsd={decimal(
@@ -68,7 +75,7 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
           tokenSelector={
             <TokenLabel
               blockchainId={blockchainId}
-              address={tokenB.address}
+              token={tokenB}
               label={tokenB.symbol ?? '?'}
               tooltip={tokenB.symbol}
             />
@@ -78,16 +85,24 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
 
       <EvmFormButton
         pending={isPending}
-        disabled={isDisabled}
+        loading={isLoading}
+        disabled={form.isDisabled}
         connectWalletTestId="refuel-connect-wallet-button"
         label={t`Refuel`}
         testId="refuel-submit-button"
       />
 
       <FormAlerts
-        error={refuelError}
-        formErrors={formErrors}
-        handledErrors={['tokenAAmount', 'tokenBAmount']}
+        error={error}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={[
+          'tokenAAmount',
+          'tokenBAmount',
+          'maxTokenAAmount',
+          'maxTokenBAmount',
+          'tokenADecimals',
+          'tokenBDecimals',
+        ]}
         userAddress={userAddress}
       />
     </Form>

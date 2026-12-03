@@ -81,6 +81,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   const {
     chainId,
     market,
+    marketQuery,
     marketId,
     ammAddress,
     zapAddress,
@@ -182,7 +183,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     values,
     params,
     isPending,
-    isLoading: !market || form.isLoading || formActions.isLoading,
+    isLoading: marketQuery.isLoading || form.isLoading || formActions.isLoading,
     onSubmit,
     userAddress,
     borrowToken,
@@ -218,7 +219,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     // todo: delete this if users do not complain about it, for now dev-only feature
     showUserBorrowed: isLeverageEnabled && !!canLeverageUserBorrowed(market) && IS_DEVELOPMENT,
     isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
-    isZapLeveragedPosition: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
+    isZapLeveraged: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)

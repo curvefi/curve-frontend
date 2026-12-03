@@ -1,12 +1,13 @@
 import { useEffect, useMemo } from 'react'
 import { isAddressEqual } from 'viem'
 import { OhlcAndActivityComp } from '@/dex/components/OhlcAndActivityComp'
-import { CampaignRewardsBanner } from '@/dex/components/PagePool/components/CampaignRewardsBanner'
+import { PoolCampaignRewardsBanner } from '@/dex/components/PagePool/components/PoolCampaignRewardsBanner'
 import { TabGuard } from '@/dex/components/PagePool/components/TabGuard'
 import { FormDepositStake } from '@/dex/components/PagePool/Deposit/components/FormDepositStake'
 import { FormStake } from '@/dex/components/PagePool/Deposit/components/FormStake'
 import { LegacyFormDeposit } from '@/dex/components/PagePool/Deposit/components/LegacyFormDeposit'
 import { PoolAdvancedDetails } from '@/dex/components/PagePool/PoolAdvancedDetails'
+import { PoolHistoricalBaseRateChart } from '@/dex/components/PagePool/PoolHistoricalBaseRateChart'
 import { Swap } from '@/dex/components/PagePool/Swap'
 import type { PageTransferProps, TransferTabsParams } from '@/dex/components/PagePool/types'
 import {
@@ -19,23 +20,25 @@ import { FormClaim } from '@/dex/components/PagePool/Withdraw/components/FormCla
 import { FormUnstake } from '@/dex/components/PagePool/Withdraw/components/FormUnstake'
 import { FormWithdraw } from '@/dex/components/PagePool/Withdraw/components/FormWithdraw'
 import { useGaugeManager, useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
 import { AdvancedDepositTab, OneCoinDepositTab } from '@/dex/features/deposit/components/DepositTab'
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { PoolInformation } from '@/dex/features/pool-information'
-import { PointsCampaigns } from '@/dex/features/pool-information/components/points-campaigns'
+import { PoolComposition } from '@/dex/features/pool-information/components/PoolComposition'
+import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
+import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
-import { PoolHistoricalBaseRateChart } from '@/dex/features/PoolHistoricalBaseRateChart'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
 import { UserPosition } from '@/dex/features/user-position'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
+import { useTokenAlert } from '@/dex/hooks/useTokenAlert'
 import { hasWrapped } from '@/dex/pool.utils'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { usePoolTvl } from '@/dex/queries/pool-tvl.query'
 import { usePoolVolume } from '@/dex/queries/pool-volume.query'
+import { alertTypeToSeverity } from '@/dex/utils/alert.utils'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useNewPoolForms } from '@evm-ui/hooks/useFeatureFlags'
 import { dexPages } from '@evm-ui/shared/routes'
@@ -43,12 +46,16 @@ import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
+import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
+import { Alerts } from '@ui/features/pools/Alerts'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
+import { PoolInformation } from '@ui/features/pools/PoolInformation'
+import { Metrics } from '@ui/features/pools/PoolInformationMetrics'
 import { YieldBreakdown } from '@ui/features/pools/yield-breakdown/YieldBreakdown'
 import { combineQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
@@ -109,13 +116,13 @@ const legacyMenu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -189,13 +196,13 @@ const menu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -218,6 +225,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     setIsWrapped,
     tokens,
     tokenAddresses,
+    tokenAddressesAll: { data: tokenAddressesAll },
   } = usePoolContext()
 
   const poolAlert = usePoolAlert({
@@ -225,6 +233,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     poolAddress,
     hasVyperVulnerability: pool.data?.hasVyperVulnerability(),
   })
+  const tokenAlert = useTokenAlert(tokenAddressesAll)
   const maxSlippage = useUserProfileStore(state => state.maxSlippage[getSlippageType(pool.data) ?? 'stable'])
 
   const { state } = useLocation()
@@ -234,6 +243,8 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const tvl = usePoolTvl({ chainId, poolAddress })
   const volume = usePoolVolume({ chainId, poolAddress })
   const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
+  const metrics = useMetrics()
+  const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
 
   const currentSeed = mapQuery(
     fallbackQ(
@@ -310,7 +321,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         formTabs={{
           content: newPoolForms ? (
             seed.data == null ? (
-              seed.error && <AlertDisableForm>{seed.error.message}</AlertDisableForm>
+              seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
               <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
             )
@@ -319,7 +330,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
           ),
         }}
       >
-        <CampaignRewardsBanner />
+        <PoolCampaignRewardsBanner />
         <UserPosition />
         {!isLiteChain(chainId) && apiPool.data && (
           <OhlcAndActivityComp chainId={chainId} pricesApiPoolData={apiPool.data} />
@@ -332,9 +343,30 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
               <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
             ))}
           />
-          <PointsCampaigns />
+          <PointsCampaigns {...pointsCampaigns} />
         </Stack>
-        <PoolInformation poolAlert={poolAlert} />
+        <PoolInformation
+          metrics={<Metrics {...metrics} />}
+          composition={<PoolComposition />}
+          alerts={
+            <Alerts
+              poolAlert={
+                !!poolAlert &&
+                !poolAlert.isDisableDeposit &&
+                !poolAlert.isInformationOnlyAndShowInForm && {
+                  severity: alertTypeToSeverity[poolAlert.alertType],
+                  message: poolAlert.message ?? poolAlert.banner?.subtitle,
+                }
+              }
+              tokenAlert={
+                !!tokenAlert?.isInformationOnly && {
+                  severity: alertTypeToSeverity[tokenAlert.alertType],
+                  message: tokenAlert.message ?? poolAlert?.banner?.subtitle,
+                }
+              }
+            />
+          }
+        />
         <PoolAdvancedDetails />
       </DetailPageLayout>
     </>

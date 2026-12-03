@@ -3,7 +3,6 @@ import { isAddressEqual } from 'viem'
 import { useConnection } from 'wagmi'
 import { usePoolCampaigns } from '@/dex/hooks/usePoolCampaigns'
 import { resetPoolLists } from '@/dex/queries/invalidation'
-import type { UserFullPoolPosition } from '@/dex/queries/user-full-pool-positions.query'
 import { useUserPoolBoosts } from '@/dex/queries/user-pool-boost.query'
 import { type UserPoolClaimables, useUserPoolClaimables } from '@/dex/queries/user-pool-claimables.query'
 import type { NetworkConfig } from '@/dex/types/main.types'
@@ -11,7 +10,8 @@ import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
-import { useLitePoolList } from '@ui/features/pool-list/lite-pool-list.query'
+import { useLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
+import type { UserFullPoolPosition } from '@ui/features/pool-list/queries/user-full-pool-positions.query'
 import type { UserPositionsTableData } from '@ui/features/pool-list/types'
 import { claimablesTotalUsd, litePoolToRowData, poolToRowData } from '@ui/features/pool-list/utils'
 import { combineSubQueries, useCombinedQueries } from '@ui/features/queries/combine'
@@ -20,6 +20,13 @@ import { decimalCompare, decimalMultiply, decimalSum, ZERO } from '@ui/lib/decim
 import { t } from '@ui/lib/i18n'
 import { enrichPoolRow, getPoolListAlerts } from '../utils'
 import { type UserPoolPosition, useUserPoolPositions } from './useUserPoolPositions'
+
+const CARD_STATE = {
+  title: t`No active positions`,
+  description: t`Provide liquidity to a pool to see your positions here.`,
+  size: 'sm',
+  direction: 'horizontal',
+} as const
 
 const getPoolUserPosition = (
   position: UserPoolPosition,
@@ -108,10 +115,10 @@ export const useUserPositionsTable = (
     alerts: getPoolListAlerts(tableQuery.data, blockchainId),
     claimablesTotalUsd: combineSubQueries(tableQuery, row => row.userPosition?.claimablesUsd, decimalSum),
     totalLiquidityUsd: combineSubQueries(tableQuery, row => row.userPosition?.depositsUsd, decimalSum),
-    labels: {
+    cardStates: {
       errorTitle: t`Could not load pool positions`,
-      loading: { title: t`Loading positions` },
-      empty: { title: t`No active positions`, description: t`Provide liquidity to a pool to see your positions here.` },
+      loading: { ...CARD_STATE, isLoading: true },
+      empty: { ...CARD_STATE, isLoading: false },
     },
   }
 }

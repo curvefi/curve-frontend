@@ -1,13 +1,13 @@
-import { type ReactNode, useMemo } from 'react'
+import { useMemo } from 'react'
 import { ChainId } from '@/dex/types/main.types'
 import type { V2PoolDetails } from '@curvefi/prices-api/pools'
 import { ActivityTable } from '@evm-ui/features/activity-table/ActivityTable'
 import { POOL_LIQUIDITY_BREAKDOWN } from '@evm-ui/features/activity-table/columns/pool-liquidity-columns'
 import { PoolLiquidityExpandedPanel } from '@evm-ui/features/activity-table/panels/PoolLiquidityExpandedPanel'
 import { PoolTradesExpandedPanel } from '@evm-ui/features/activity-table/panels/PoolTradesExpandedPanel'
-import { OhlcChart } from '@evm-ui/features/candle-chart/OhlcChart'
 import Stack from '@mui/material/Stack'
 import { Tabs } from '@ui/components/Tabs/Tabs'
+import { OhlcChart } from '@ui/features/candle-chart/OhlcChart'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
 import { ChartHeader } from '@ui/features/charts/ChartHeader'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -46,7 +46,7 @@ const TradesTab = ({ tradesTable }: OhlcTabsParams) => (
 const ChartTab = ({
   chart: { isLoading, setSelectedChart, setTimeOption, ohlcChartProps, flipChart },
 }: OhlcTabsParams) => (
-  <Stack sx={{ gap: Spacing.md, padding: Spacing.sm }}>
+  <Stack sx={{ gap: Spacing.md, padding: Spacing.sm, backgroundColor: t => t.design.Layer[1].Fill }}>
     <ChartHeader
       flipChart={flipChart}
       chartOptionVariant="select"
@@ -68,10 +68,6 @@ const menu = [
   { value: 'events', label: t`Liquidity`, component: EventsTab },
 ]
 
-const OhlcTabsContent = ({ children }: { children: ReactNode }) => (
-  <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill }}>{children}</Stack>
-)
-
 export const OhlcAndActivityComp = ({
   chainId,
   pricesApiPoolData,
@@ -89,7 +85,6 @@ export const OhlcAndActivityComp = ({
         menu={menu}
         params={useMemo(() => ({ chart, liquidityTable, tradesTable }), [chart, liquidityTable, tradesTable])}
         variant="contained"
-        ContentWrapper={OhlcTabsContent}
       />
     </Stack>
   )

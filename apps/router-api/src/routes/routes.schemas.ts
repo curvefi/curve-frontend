@@ -1,5 +1,5 @@
 import { API_PREFIX } from '@api-server/routes.constants'
-import { type Address, ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
+import { type Address, EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 import { type Decimal, DECIMAL_REGEX } from '@primitives/decimal.utils'
 import { type RouteProvider, RouteProviders } from '@primitives/router.utils'
 
@@ -8,7 +8,7 @@ const WEI_AMOUNT_PATTERN = '^\\d+$'
 
 export const ROUTES_PATH = `${API_PREFIX}router/v1/routes`
 
-const AddressSchema = { type: 'string', pattern: ADDRESS_HEX_PATTERN.source } as const
+const AddressSchema = { type: 'string', pattern: EVM_ADDRESS_HEX_PATTERN.source } as const
 const AddressArraySchema = { type: 'array', items: AddressSchema, minItems: 1, maxItems: 1 } as const
 const AddressListSchema = { type: 'array', items: AddressSchema, minItems: 1 } as const
 const DecimalSchema = { type: 'string', pattern: DECIMAL_PATTERN }

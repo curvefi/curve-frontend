@@ -113,7 +113,7 @@ describe('DEX Pools', () => {
     if (breakpoint === 'mobile') {
       cy.get('body').click(0, 0)
     } else {
-      cy.get('[data-testid="btn-close-filters"]').click()
+      cy.get('[data-testid="btn-close-filters"]').click('left') // Avoid Firefox's overlay scrollbar.
     }
   }
 

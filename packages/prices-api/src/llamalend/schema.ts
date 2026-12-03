@@ -1,17 +1,20 @@
 import { z } from 'zod/v4'
 import { fromEntries, maybe, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, hex, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, leverage, lpCoins, timestamp } from '../schemas'
 
-const token = z
-  .object({
-    symbol: z.string(),
-    address,
-    decimals: z.number(),
-    rebasing_yield: z.number().nullable(),
-    rebasing_yield_apr: z.number().nullable(),
-  })
-  .transform(camelizeKeys)
+const tokenFields = z.object({
+  symbol: z.string(),
+  address,
+  decimals: z.number(),
+  rebasing_yield: z.number().nullable(),
+  rebasing_yield_apr: z.number().nullable(),
+})
+
+const token = tokenFields.transform(camelizeKeys)
+
+/** Only the market lists return the coins of LP tokens, not the snapshots */
+const marketToken = tokenFields.extend({ lp_coins: lpCoins }).transform(camelizeKeys)
 
 const extraRewardApr = z
   .object({ address, symbol: z.string(), apr: z.number() })
@@ -65,9 +68,10 @@ const market = z
     borrowed_balance: z.number(),
     collateral_balance_usd: z.number(),
     borrowed_balance_usd: z.number(),
-    collateral_token: token,
-    borrowed_token: token,
+    collateral_token: marketToken,
+    borrowed_token: marketToken,
     leverage: z.number().nullable(),
+    max_equity_leverage: z.number().nullable(),
     extra_reward_apr: z.array(extraRewardApr),
     created_at: timestamp,
     max_ltv: z.number().nullable(),
@@ -361,22 +365,7 @@ const collateralEvent = z
       })
       .transform(camelizeKeys)
       .nullable(),
-    leverage: z
-      .object({
-        event_type: z.string(),
-        user: address,
-        user_borrowed: z.number(),
-        user_collateral: z.number(),
-        user_collateral_from_borrowed: z.number().nullable(),
-        user_collateral_used: z.number().nullable(),
-        debt: z.number().nullable(),
-        leverage_collateral: z.number().nullable(),
-        state_collateral_used: z.number().nullable(),
-        borrowed_from_state_collateral: z.number().nullable(),
-        borrowed_from_user_collateral: z.number().nullable(),
-      })
-      .transform(camelizeKeys)
-      .nullable(),
+    leverage: leverage.nullable(),
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),
