@@ -7,7 +7,7 @@ import type { Address, Hex } from '@primitives/address.utils'
 import { depositMethod, getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
 import { t } from '@ui/lib/i18n'
 import { userDepositParamsValidationSuite } from './deposit.validation'
-import type { DepositFormValues, DepositMutation } from './types'
+import type { DepositForm, DepositMutation } from './types'
 
 export const useDepositMutation = ({
   chainId,
@@ -46,8 +46,7 @@ export const useDepositMutation = ({
   })
 
   const onSubmit = useCallback(
-    (values: DepositFormValues) =>
-      mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) } as DepositMutation),
+    (values: DepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) } as DepositMutation),
     [mutate, tokenCount],
   )
 

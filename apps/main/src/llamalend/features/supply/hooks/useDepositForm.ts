@@ -20,7 +20,7 @@ import { useMarketContext } from '../../market-context'
 const userDefaultValues = { depositAmount: undefined }
 
 export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, controllerAddress, tokens, marketType, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, controllerAddress, tokens, marketType, userAddress } = useMarketContext<ChainId>()
   const { chainId } = network
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })
@@ -57,7 +57,7 @@ export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { netw
   return {
     form,
     isPending,
-    isLoading: !marketId || form.isLoading || formActions.isLoading,
+    isLoading: marketQuery.isLoading || form.isLoading || formActions.isLoading,
     onSubmit,
     userAddress,
     borrowToken,

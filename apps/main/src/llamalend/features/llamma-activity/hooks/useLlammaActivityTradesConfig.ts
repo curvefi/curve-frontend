@@ -6,7 +6,7 @@ import { useLlammaActivityVisibility } from '@evm-ui/features/activity-table/hoo
 import { useManualPagination } from '@evm-ui/features/activity-table/hooks/useManualPagination'
 import type { Token } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
-import { mapQuery, q } from '@ui/features/queries/util'
+import { mapQuery } from '@ui/features/queries/util'
 import { getPageCount, DEFAULT_PAGE_SIZE, useCurveTable } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { LlammaActivityProps } from '../types'
@@ -54,11 +54,7 @@ export const useLlammaActivityTradesConfig = ({
   )
 
   const table = useCurveTable({
-    query: q({
-      data: tradesWithUrlsQuery.data,
-      isLoading: tradesWithUrlsQuery.isLoading || !ammAddress,
-      error: ammAddress ? tradesWithUrlsQuery.error : null,
-    }),
+    query: tradesWithUrlsQuery,
     columns: LLAMMA_TRADES_COLUMNS,
     state: { columnVisibility: tradesColumnVisibility, pagination },
     manualPagination: true,

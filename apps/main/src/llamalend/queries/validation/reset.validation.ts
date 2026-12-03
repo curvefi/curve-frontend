@@ -23,19 +23,19 @@ type ResetInputs = {
 
 export type ResetCalculatedValues = {
   /** The amount of borrow tokens already converted from collateral in the user's band */
-  convertedBorrowed?: Decimal
+  convertedBorrowed: Decimal
   /** User's wallet balance of the borrow token; caps `userBorrowed` */
-  maxBorrowed?: Decimal
+  maxBorrowed: Decimal
   /** Current outstanding debt capping convertedBorrowed + userBorrowed (we route users to the close tab for full repayments) */
-  maxTotalBorrowed?: Decimal
+  maxTotalBorrowed: Decimal
   /** Minimum wallet amount (userBorrowed) required to reset; returned by `tokensToShrink` */
-  minBorrowed?: Decimal
+  minBorrowed: Decimal
   /** Whether the user's position can be reset with repay shrink */
-  resetAvailable?: boolean
+  resetAvailable: boolean
 }
 
 export type ResetFormValues = AllowUndefined<Pick<ResetInputs, 'userBorrowed'>>
-export type ResetForm = ResetFormValues & ResetCalculatedValues
+export type ResetForm = ResetFormValues & AllowUndefined<ResetCalculatedValues>
 
 export type ResetQuery<ChainId = IChainId> = UserMarketQuery<ChainId> & ResetInputs & ResetCalculatedValues
 export type ResetParams<ChainId = IChainId> = FieldsOf<ResetQuery<ChainId>>

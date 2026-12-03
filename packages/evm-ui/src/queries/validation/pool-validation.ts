@@ -1,8 +1,8 @@
 import { group, test } from 'vest'
 import type { PoolParams } from '@evm-ui/queries/query-types'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
-import { chainValidationGroup } from './chain-validation'
 import { curveApiValidationGroup } from './curve-api-validation'
 
 export const poolValidationGroup = ({ chainId, poolAddress }: PoolParams) =>

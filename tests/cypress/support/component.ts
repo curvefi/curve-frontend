@@ -6,9 +6,9 @@ import { serializeConsole } from './console'
 
 serializeConsole(console)
 
-beforeEach(async () => {
+beforeEach(() => {
   queryClient.clear()
-  await persister.removeClient()
+  cy.then(() => persister.removeClient())
 })
 
 /** Global Cypress exception handler to ignore specific known errors. */
