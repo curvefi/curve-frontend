@@ -85,7 +85,8 @@ export const createWithdrawScenario = ({
       expect(sharedStubs.statsFutureRates).to.have.been.calledWithExactly(decimalMinus('0', amount), '0', false)
       expect(maxWithdraw).to.have.been.calledWithExactly(TEST_ADDRESS)
       expect(maxRedeem).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(previewWithdraw).to.have.been.calledWithExactly(amount)
+      if (redeemAll) expect(previewWithdraw).to.not.have.been.called
+      else expect(previewWithdraw).to.have.been.calledWithExactly(amount)
       expect(redeemAll ? estimateGasRedeem : estimateGasWithdraw).to.have.been.calledWithExactly(submitAmount)
       expect(withdraw).to.not.have.been.called
       expect(redeem).to.not.have.been.called

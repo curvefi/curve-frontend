@@ -2,16 +2,16 @@ import { Fragment } from 'react'
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
 import type { Decimal } from '@primitives/decimal.utils'
-import type { UseFormReturn } from '@ui/features/forms'
 import { LargeTokenInputSkeleton } from '@ui/features/forms/controls/LargeTokenInput/LargeTokenInputSkeleton'
+import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import type { PoolForm, PoolTokenFields } from './pool-form.utils'
+import type { PoolTokenValues } from './pool-form.utils'
 import { type PoolToken, PoolTokenInput } from './PoolTokenInput'
 
 export type PoolTokenDisabled = boolean | 'first-only'
 
-export const PoolTokenInputs = <TValues extends PoolForm>({
+export const PoolTokenInputs = ({
   form,
   tokens,
   disabled,
@@ -21,7 +21,7 @@ export const PoolTokenInputs = <TValues extends PoolForm>({
   onMax,
   onValueChange,
 }: {
-  form: UseFormReturn<TValues> & Pick<UseFormReturn<PoolTokenFields>, 'update'>
+  form: FormControl<PoolTokenValues>
   tokens: QueryProp<PoolToken>[] | undefined
   disabled: PoolTokenDisabled
   maxAmounts?: QueryProp<Decimal>[]

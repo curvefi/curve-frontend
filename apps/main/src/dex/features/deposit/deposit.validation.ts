@@ -1,5 +1,10 @@
-import { skipWhen, test } from 'vest'
-import type { DepositFormValues, DepositParams, UserDepositParams } from '@/dex/features/deposit/types'
+import { each, skipWhen, test } from 'vest'
+import type {
+  DepositCalculatedValues,
+  DepositForm,
+  DepositParams,
+  UserDepositParams,
+} from '@/dex/features/deposit/types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
@@ -13,7 +18,7 @@ const validateAmounts = ({
   decimals,
 }: {
   amounts: DepositParams['amounts']
-  decimals: DepositFormValues['decimals'] | null
+  decimals: DepositCalculatedValues['decimals'] | null
 }) => {
   test('root', 'Enter an amount to deposit', () => {
     enforce(amounts?.some(amount => +(amount ?? '0') > 0)).equals(true)
@@ -25,7 +30,7 @@ const validateAmounts = ({
   test('root', 'Amounts must match pool token count', () => {
     enforce(amounts?.length).equals(decimals?.length)
   })
-  amounts?.forEach((amount, index) => {
+  each(amounts ?? [], (amount, index) => {
     test(poolAmountField(index), 'Enter a valid non-negative amount', () => {
       enforce(amount).isDecimal({ decimal_digits: '0,' }).gte(0)
     })
@@ -38,18 +43,26 @@ const validateAmounts = ({
 }
 
 export const depositFormValidationSuite = createValidationSuite(
-  ({ decimals, slippage, expectedLp, ...values }: DepositFormValues) => {
+  ({ decimals, slippage, expectedLp, isSeed, ...values }: DepositForm) => {
     const amounts = getPoolAmounts(values, decimals?.length)
     validateAmounts({ amounts, decimals })
     validateSlippage({ slippage })
+    test('isSeed', 'Pool reserves are required', () => {
+      enforce(isSeed).isBoolean()
+    })
     test('expectedLp', 'Deposit quote must be positive', () => {
       enforce(expectedLp).isDecimal().gt(0)
     })
-    amounts?.forEach((amount, index) => {
+    each(amounts ?? [], (amount, index) => {
       const maxAmount = values[poolMaxAmountField(index)]
-      skipWhen(maxAmount == null, () => {
-        test(poolAmountField(index), 'Insufficient token balance', () => {
-          enforce(amount).lte(maxAmount!)
+      skipWhen(!Number(amount), () => {
+        test(poolMaxAmountField(index), 'Token balance is required', () => {
+          enforce(maxAmount).isDecimal().gte(0)
+        })
+        skipWhen(maxAmount == null, () => {
+          test(poolMaxAmountField(index), 'Insufficient token balance', () => {
+            enforce(amount).lte(maxAmount!)
+          })
         })
       })
     })
