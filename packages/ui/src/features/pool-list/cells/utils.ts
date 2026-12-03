@@ -57,7 +57,7 @@ export const getNetRateTooltipData = (pool: PoolRow) => ({
   baseRate: getBaseApr(pool, 'daily'),
   netRate: pool.netApr,
   crvRateRange: pool.gauge?.isKilled ? null : getCrvAprRange(pool),
-  maxNetRate: pool.netAprBoosted,
+  maxNetRate: pool.netAprBoosted ?? null,
   incentiveItems: getIncentivesItems(pool),
   pointsCampaigns: getPointsCampaigns(pool),
 })

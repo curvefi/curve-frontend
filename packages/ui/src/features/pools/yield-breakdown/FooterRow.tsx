@@ -4,6 +4,7 @@ import TableCell from '@mui/material/TableCell'
 import Typography from '@mui/material/Typography'
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import type { Nullish } from '@primitives/objects.utils'
 import type { Column } from '@tanstack/react-table'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { Tooltip } from '@ui/components/Tooltip'
@@ -19,8 +20,8 @@ const { Spacing } = SizesAndSpaces
 
 type FooterRowProps = {
   visibleColumns: Column<CurveTableFeatures, YieldBreakdownRow>[]
-  maxBoostTotal: QueryProp<number | undefined>
-  total: QueryProp<Amount | undefined>
+  maxBoostTotal: QueryProp<number | Nullish>
+  total: QueryProp<Amount | Nullish>
   totalTooltip?: ReactNode
 }
 

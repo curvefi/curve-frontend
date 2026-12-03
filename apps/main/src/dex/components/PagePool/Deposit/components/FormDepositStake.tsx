@@ -27,7 +27,7 @@ import {
 } from '@/dex/components/PagePool/utils'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { usePoolGaugeStatus } from '@/dex/queries/pool-gauge-status.query'
-import { usePoolRewardsApy } from '@/dex/queries/pool-rewards-apy.query'
+import { usePoolCrvApy } from '@/dex/queries/pool-rewards-apy.query'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi } from '@/dex/types/main.types'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
@@ -64,7 +64,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   )
   const formStatus = useStore(state => state.poolDeposit.formStatus)
   const formValues = useStore(state => state.poolDeposit.formValues)
-  const { data: rewardsApy } = usePoolRewardsApy({ chainId, poolAddress })
+  const { data: crvApy } = usePoolCrvApy({ chainId, poolAddress })
   const slippage = useStore(state => state.poolDeposit.slippage[activeKey] ?? DEFAULT_SLIPPAGE)
   const fetchStepApprove = useStore(state => state.poolDeposit.fetchStepApprove)
   const fetchStepDepositStake = useStore(state => state.poolDeposit.fetchStepDepositStake)
@@ -292,11 +292,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
       <div>
         <DetailInfoEstLpTokens formLpTokenExpected={formLpTokenExpected} maxSlippage={maxSlippage} pool={poolQuery} />
 
-        <DetailInfoExpectedApy
-          lpTokenAmount={formLpTokenExpected.expected}
-          pool={poolQuery}
-          crvApr={rewardsApy?.crv?.[0]}
-        />
+        <DetailInfoExpectedApy lpTokenAmount={formLpTokenExpected.expected} pool={poolQuery} crvApr={crvApy?.[0]} />
 
         <DetailInfoSlippage {...slippage} />
 

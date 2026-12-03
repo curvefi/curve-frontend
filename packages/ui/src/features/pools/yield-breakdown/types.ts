@@ -8,7 +8,7 @@ export type YieldBreakdownRow = {
   displayAddress?: string
   explorerUrl?: string
   price?: number
-  rate?: number
-  maxBoostRate?: number
+  rate: number | null
+  maxBoostRate?: number | null
   rateTooltip?: Pick<TooltipProps, 'title' | 'body' | 'clickable'>
 }

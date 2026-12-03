@@ -16,10 +16,10 @@ export const YieldBreakdown = ({
   totalTooltip,
   rows,
 }: {
-  maxBoostTotal: QueryProp<number>
-  total: QueryProp<number>
+  maxBoostTotal: QueryProp<number | null>
+  total: QueryProp<number | null>
   totalTooltip?: ReactNode
-  rows: QueryProp<YieldBreakdownRow[]>
+  rows: QueryProp<YieldBreakdownRow[] | null>
 }) => {
   const isMobile = useIsMobile()
   const table = useCurveTable({

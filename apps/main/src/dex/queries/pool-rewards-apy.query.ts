@@ -1,188 +1,138 @@
 import { BigNumber } from 'bignumber.js'
-import { test } from 'vest'
-import { fetchNetworks } from '@/dex/entities/networks'
-import type { ChainId, NetworkConfig } from '@/dex/types/main.types'
-import type { PoolTemplate } from '@curvefi/api/lib/pools'
+import type { ChainId } from '@/dex/types/main.types'
 import type { V2PoolDetails } from '@curvefi/prices-api/pools'
-import { requireLib, useCurve } from '@evm-ui/features/connect-wallet'
+import { requireLib } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
-import { curvePoolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
+import { curvePoolValidationSuite, curvePoolWithRpcValidationSuite } from '@evm-ui/queries/validation/pool-validation'
 import { isValidAddress } from '@evm-ui/utils'
-import { notFalsy } from '@primitives/objects.utils'
-import { fetchPoolPricesApi } from '@ui/features/pools/queries/pool-prices-api.query'
-import { enforce } from '@ui/lib/validation/enforce-extension'
-import { createValidationSuite } from '@ui/lib/validation/lib'
-import type { FieldsOf } from '@ui/lib/validation/types'
-import { fulfilledValue } from '../utils'
+import { maybe, notFalsy } from '@primitives/objects.utils'
+import { invalidatePoolPricesApi, usePoolPricesApi } from '@ui/features/pools/queries/pool-prices-api.query'
+import { fallbackQ, mapQuery, q, type Range } from '@ui/features/queries/util'
 
-type RewardCrv = number
 type RewardOther = {
   apy: number
-  decimals?: number
-  gaugeAddress: string
-  name?: string
+  decimals: number | null
+  gaugeAddress: string | null
+  name: string | null
   symbol: string
   tokenAddress: string
-  tokenPrice?: number
-}
-
-function separateCrvReward<T extends { symbol: string; apy: number | string }>(rewards: T[]) {
-  if (Array.isArray(rewards)) {
-    const crvIdx = rewards.findIndex(r => r.symbol === 'CRV')
-
-    if (crvIdx !== -1) {
-      // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
-      const crvReward = rewards.splice(crvIdx, 1)
-      return [rewards, [crvReward[0].apy]]
-    }
-  }
-  return [rewards, []]
-}
-
-function filterRewardsApy<T extends { apy: number | string }>(rewards: T[]) {
-  if (Array.isArray(rewards)) {
-    return rewards.filter(r => Number(r.apy) !== 0)
-  }
-  return []
-}
-
-const poolAllRewardsApy = async (network: NetworkConfig, p: PoolTemplate, useApi: boolean) => {
-  const resp = {
-    base: { day: '0', week: '0' },
-    other: [] as RewardOther[],
-    crv: [0, 0],
-    error: {} as Record<string, boolean>,
-  }
-
-  const { chainId, isCrvRewardsEnabled } = network
-
-  // get base vAPY
-  if (!isLiteChain(chainId)) {
-    const DEFAULT_BASE = { day: '0', week: '0' }
-    const [baseApyResult] = await Promise.allSettled([p.stats.baseApy()])
-    resp.base = fulfilledValue(baseApyResult) ?? DEFAULT_BASE
-    if (baseApyResult.status === 'rejected') {
-      if (p.inApi) resp.error.base = true
-    } else {
-      // Curve-js converts numbers to string with .toFixed(8) for unknown reason. We probably want to replace this with `decimal` soon.
-      resp.base.day = new BigNumber(resp.base.day).toFixed(8)
-      resp.base.week = new BigNumber(resp.base.week).toFixed(8)
-    }
-  }
-
-  if (!isValidAddress(p.gauge.address)) return resp
-
-  // both crv and incentives (others) are in one call
-  if (p.rewardsOnly()) {
-    const [rewardsResult] = await Promise.allSettled([p.stats.rewardsApy(useApi)])
-    const rewards = fulfilledValue(rewardsResult)
-
-    if (rewardsResult.status === 'rejected') {
-      resp.error.others = true
-      resp.error.crv = true
-    }
-
-    if (rewardsResult.status === 'fulfilled' && rewards) {
-      const [others, [baseApy, boostedApy]] = separateCrvReward(filterRewardsApy(rewards)) as [
-        RewardOther[],
-        RewardCrv[],
-      ]
-
-      // others rewards
-      resp.other = others.filter(other => +other.apy > 0)
-      resp.crv = +baseApy > 0 || +boostedApy > 0 ? [baseApy, boostedApy] : [0, 0]
-    }
-    return resp
-  }
-
-  const [otherResult, crvResult] = await Promise.allSettled([p.stats.rewardsApy(useApi), p.stats.tokenApy(useApi)])
-
-  // others rewards
-  const others = fulfilledValue(otherResult) ?? []
-  if (otherResult.status === 'rejected') {
-    resp.error.others = true
-  } else {
-    for (const other of others) {
-      if (chainId === 8453) {
-        if (other.symbol !== 'CRV' && +other.apy > 0) {
-          // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
-          resp.other.push(other)
-        }
-      } else if (+other.apy > 0) {
-        // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
-        resp.other.push(other)
-      }
-    }
-  }
-
-  // crv rewards
-  if (crvResult.status === 'rejected' && isCrvRewardsEnabled) {
-    resp.error.crv = true
-  }
-  if (crvResult.status === 'fulfilled' && !!crvResult.value) {
-    const [baseApy] = crvResult.value
-    const crv = fulfilledValue(crvResult)
-    if (crv && baseApy && !Number.isNaN(baseApy)) {
-      resp.crv = crv
-    }
-  }
-  return resp
+  tokenPrice: number | null
 }
 
 const poolPricesApiRewardsApy = (pool: V2PoolDetails) => ({
-  base: {
-    // Curve-js converts numbers to string with .toFixed(8) for unknown reason. We probably want to replace this with `decimal` soon.
-    day: new BigNumber(pool.baseDailyApr ?? 0).toFixed(8),
-    week: new BigNumber(pool.baseWeeklyApr ?? 0).toFixed(8),
-  },
+  base:
+    pool.baseDailyApr == null && pool.baseWeeklyApr == null
+      ? null
+      : {
+          day: maybe(pool.baseDailyApr, apr => new BigNumber(apr).toFixed(8)) ?? null,
+          week: maybe(pool.baseWeeklyApr, apr => new BigNumber(apr).toFixed(8)) ?? null,
+        },
   other: pool.extraRewardsApr.flatMap(({ address, apr, decimals, name, symbol, price }) =>
     notFalsy(
       address &&
         apr > 0 && {
           apy: apr,
-          decimals: decimals ?? undefined,
-          gaugeAddress: pool.gauges[0],
-          name: name ?? undefined,
+          decimals: decimals ?? null,
+          gaugeAddress: pool.gauges[0] ?? null,
+          name: name ?? null,
           symbol: symbol || name || address,
           tokenAddress: address,
-          tokenPrice: price ?? undefined,
+          tokenPrice: price ?? null,
         },
     ),
   ),
-  crv: [pool.crvApr ?? 0, pool.crvAprBoosted ?? 0],
-  error: {} as Record<string, boolean>,
+  crv:
+    pool.crvApr == null && pool.crvAprBoosted == null
+      ? null
+      : ([pool.crvApr ?? null, pool.crvAprBoosted ?? null] satisfies Range<number | null>),
 })
 
-type PoolRewardsApyQuery = PoolQuery<ChainId> & { useApi: boolean }
-type PoolRewardsApyParams = FieldsOf<PoolRewardsApyQuery>
-
-const { useQuery: usePoolRewardsApyQuery, invalidate: invalidatePoolRewardsApyQuery } = hydratedQueryFactory({
+const { useQuery: usePoolBaseApy, invalidate: invalidatePoolBaseApy } = hydratedQueryFactory({
   category: 'dex.pool',
-  queryKey: ({ chainId, poolAddress, useApi }: PoolRewardsApyParams) =>
-    ({ name: 'rewardsApy', chainId, poolAddress, useApi }) as const,
-  queryFn: async ({ chainId, poolAddress, useApi }: PoolRewardsApyQuery) => {
-    // poolAllRewardsApy has a `useApi` too, but due to migration woes that only works for lite networks atm.
-    // This whole query needs a redo, but we need a stop-gap solution to fix yield breakdown not working without wallet.
-    if (useApi && !isLiteChain(chainId)) {
-      return poolPricesApiRewardsApy(await fetchPoolPricesApi({ chainId, poolAddress }))
-    }
-
+  queryKey: ({ chainId, poolAddress }: PoolParams<ChainId>) =>
+    ({ name: 'stats.baseApy', chainId, poolAddress }) as const,
+  queryFn: async ({ chainId, poolAddress }: PoolQuery<ChainId>) => {
+    if (isLiteChain(chainId)) return null // The app's lite-chain path does not expose base APY.
     const pool = requireLib('curveApi').getPool(poolAddress)
-    const networks = await fetchNetworks()
-    return await poolAllRewardsApy(networks[chainId], pool, useApi)
+    const { day, week } = await pool.stats.baseApy()
+    return { day: new BigNumber(day).toFixed(8), week: new BigNumber(week).toFixed(8) }
   },
-  validationSuite: createValidationSuite((params: PoolRewardsApyParams) => {
-    curvePoolValidationGroup(params)
-    test('useApi', () => {
-      enforce(params.useApi).isBoolean()
-    })
-  }),
+  validationSuite: curvePoolValidationSuite,
+})
+
+const { useQuery: usePoolRewardTokensApy, invalidate: invalidatePoolRewardTokensApy } = hydratedQueryFactory({
+  category: 'dex.pool',
+  queryKey: ({ chainId, poolAddress }: PoolParams<ChainId>) =>
+    ({ name: 'stats.rewardsApy', chainId, poolAddress }) as const,
+  queryFn: async ({
+    chainId,
+    poolAddress,
+  }: PoolQuery<ChainId>): Promise<{ other: RewardOther[]; crv: Range<number> | null } | null> => {
+    const pool = requireLib('curveApi').getPool(poolAddress)
+    if (!isValidAddress(pool.gauge.address)) return null
+
+    const rewardsOnly = pool.rewardsOnly()
+    const rewards = await pool.stats.rewardsApy(false)
+    const crv = rewards.find(({ symbol }) => symbol === 'CRV')
+    return {
+      other: rewards
+        .filter(({ symbol, apy }) => apy > 0 && ((!rewardsOnly && chainId !== 8453) || symbol !== 'CRV'))
+        .map(reward => ({ ...reward, decimals: null, name: null, tokenPrice: null })),
+      // Only rewards-only gauges use this request as their CRV APR source.
+      crv: rewardsOnly && crv && !Number.isNaN(crv.apy) ? [crv.apy, crv.apy] : null,
+    }
+  },
+  validationSuite: curvePoolWithRpcValidationSuite,
+})
+
+const { useQuery: usePoolTokenApy, invalidate: invalidatePoolTokenApy } = hydratedQueryFactory({
+  category: 'dex.pool',
+  queryKey: ({ chainId, poolAddress }: PoolParams<ChainId>) =>
+    ({ name: 'stats.tokenApy', chainId, poolAddress }) as const,
+  queryFn: async ({ poolAddress }: PoolQuery<ChainId>): Promise<Range<number> | null> => {
+    const pool = requireLib('curveApi').getPool(poolAddress)
+    if (!isValidAddress(pool.gauge.address) || pool.rewardsOnly()) return null
+    const apy = await pool.stats.tokenApy(false)
+    return apy.some(Number.isNaN) ? null : apy
+  },
+  validationSuite: curvePoolWithRpcValidationSuite,
 })
 
 export const invalidatePoolRewardsApy = (params: PoolParams<ChainId>) =>
-  Promise.all([true, false].map(useApi => invalidatePoolRewardsApyQuery({ ...params, useApi })))
+  Promise.all(
+    [invalidatePoolBaseApy, invalidatePoolRewardTokensApy, invalidatePoolTokenApy, invalidatePoolPricesApi].map(
+      invalidate => invalidate(params),
+    ),
+  )
 
-export const usePoolRewardsApy = (params: PoolParams<ChainId>) =>
-  usePoolRewardsApyQuery({ ...params, useApi: !useCurve()?.curveApi?.signerAddress })
+const useApiRewardsApy = (params: PoolParams<ChainId>) =>
+  mapQuery(usePoolPricesApi(params, params.chainId != null && !isLiteChain(params.chainId)), poolPricesApiRewardsApy)
+
+export const usePoolCrvApy = (params: PoolParams<ChainId>) =>
+  fallbackQ(
+    q(usePoolTokenApy(params)),
+    mapQuery(usePoolRewardTokensApy(params), m => m?.crv ?? null),
+    mapQuery(useApiRewardsApy(params), m => m.crv),
+  )
+
+export const usePoolRewardsApy = (params: PoolParams<ChainId>) => {
+  const api = useApiRewardsApy(params)
+  const rewards = usePoolRewardTokensApy(params)
+  return {
+    base: fallbackQ(
+      q(usePoolBaseApy(params)),
+      mapQuery(api, m => m.base),
+    ),
+    other: fallbackQ(
+      mapQuery(rewards, m => m?.other ?? null),
+      mapQuery(api, m => m.other),
+    ),
+    crv: fallbackQ(
+      q(usePoolTokenApy(params)),
+      mapQuery(rewards, m => m?.crv ?? null),
+      mapQuery(api, m => m.crv),
+    ),
+  }
+}

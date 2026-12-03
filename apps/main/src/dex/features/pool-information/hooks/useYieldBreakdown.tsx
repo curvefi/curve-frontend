@@ -23,46 +23,48 @@ export const useYieldBreakdown = ({ chainId, poolAddress }: { chainId: ChainId; 
   const { data: network } = useNetworkByChain({ chainId })
 
   // it's called rewards 'APY' but it appears that's fake news and its all APRs
-  const rewards = usePoolRewardsApy({ chainId, poolAddress })
+  const { base, other, crv } = usePoolRewardsApy({ chainId, poolAddress })
   const campaigns = usePoolCampaignsByAddress({ blockchainId: network?.blockchainId, address: poolAddress })
 
   // For some reason it might be curve-js returns no token price, so we'll try to fall back to our own token rates query.
   const missingTokenRates = mapQuery(
-    rewards,
-    rewards =>
-      rewards.other?.flatMap(({ tokenAddress, tokenPrice }) => (tokenPrice == null ? [tokenAddress] : [])) ?? [],
+    other,
+    rewards => rewards?.flatMap(({ tokenAddress, tokenPrice }) => (tokenPrice == null ? [tokenAddress] : [])) ?? null,
   )
 
   const fallbackTokenRates = useTokenUsdRates(
-    { chainId, tokenAddresses: missingTokenRates.data },
+    { chainId, tokenAddresses: missingTokenRates.data ?? [] },
     !!missingTokenRates.data?.length,
   )
 
   const { data: crvPrice } = useTokenUsdRate({ chainId: Chain.Ethereum, tokenAddress: MAINNET_CRV_ADDRESS })
 
   const gaugeStatus = usePoolGaugeStatus({ chainId, poolAddress })
-  const breakdown = combineQueries([rewards, campaigns], (rewards, campaigns) => {
-    const [unboostedCrvRate, maxBoostCrvRate] = gaugeStatus.data === 'inactive' ? [] : rewards.crv
+  const breakdown = combineQueries([base, other, crv, campaigns], (base, other, crv, campaigns) => {
+    const unboostedCrvRate = gaugeStatus.data === 'inactive' ? 0 : crv && crv[0]
+    const maxBoostCrvRate = gaugeStatus.data === 'inactive' ? 0 : crv && crv[1]
     const crvRateRange = maybes([unboostedCrvRate, maxBoostCrvRate], (unboostedRate, boostedRate) => ({
       unboostedRate,
       boostedRate,
     }))
-    const baseRate = maybe(rewards.base.day, Number)
-    const baseWeeklyRate = maybe(rewards.base.week, Number)
-    const extraRewards = rewards.other.map(({ apy: apr, name, symbol, tokenAddress, tokenPrice }) => ({
-      address: getAddress(tokenAddress),
-      apr,
-      name,
-      symbol,
-      tokenAddress,
-      tokenPrice,
-    }))
+    const baseRate = maybe(base?.day, Number) ?? null
+    const baseWeeklyRate = maybe(base?.week, Number)
+    const extraRewards =
+      other &&
+      other.map(({ apy: apr, name, symbol, tokenAddress, tokenPrice }) => ({
+        address: getAddress(tokenAddress),
+        apr,
+        name,
+        symbol,
+        tokenAddress,
+        tokenPrice,
+      }))
     const [aprCampaigns, pointsCampaigns] = partition(campaigns, ({ reward }) => reward?.type === 'apr')
 
     // Construct all yield rows imperatively rather than functional to improve readability
     const rows: YieldBreakdownRow[] = []
 
-    if (rewards.crv.some(Boolean)) {
+    if (unboostedCrvRate || maxBoostCrvRate) {
       // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
       rows.push({
         source: {
@@ -93,7 +95,7 @@ export const useYieldBreakdown = ({ chainId, poolAddress }: { chainId: ChainId; 
       })
     }
 
-    extraRewards.forEach(({ apr: rate, address, symbol, tokenAddress, tokenPrice }) => {
+    extraRewards?.forEach(({ apr: rate, address, symbol, tokenAddress, tokenPrice }) => {
       // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
       rows.push({
         source: { token: { address }, blockchainId: network.blockchainId, iconPosition: 'left', primary: symbol },
@@ -134,9 +136,12 @@ export const useYieldBreakdown = ({ chainId, poolAddress }: { chainId: ChainId; 
       },
     })
 
+    if (baseRate == null || !extraRewards || unboostedCrvRate == null)
+      return { rows, total: null, maxBoostTotal: null, tooltipData: null }
+
     const total = sum(rows.map(row => row.rate))
     const maxBoostTotal =
-      maybe(crvRateRange, ({ unboostedRate, boostedRate }) => total - unboostedRate + boostedRate) ?? 0
+      maybe(crvRateRange, ({ unboostedRate, boostedRate }) => total - unboostedRate + boostedRate) ?? null
 
     const tooltipData: ReturnType<typeof getNetRateTooltipData> = {
       blockchainId: network.blockchainId,
@@ -154,9 +159,9 @@ export const useYieldBreakdown = ({ chainId, poolAddress }: { chainId: ChainId; 
   })
 
   return {
-    rows: mapQuery(breakdown, ({ rows }) => rows),
-    total: mapQuery(breakdown, ({ total }) => total),
-    maxBoostTotal: mapQuery(breakdown, ({ maxBoostTotal }) => maxBoostTotal),
-    tooltipData: mapQuery(breakdown, ({ tooltipData }) => tooltipData),
+    rows: mapQuery(breakdown, m => m.rows),
+    total: mapQuery(breakdown, m => m.total),
+    maxBoostTotal: mapQuery(breakdown, m => m.maxBoostTotal),
+    tooltipData: mapQuery(breakdown, m => m.tooltipData),
   }
 }
