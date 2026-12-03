@@ -1,3 +1,5 @@
+import { maybe } from '@primitives/objects.utils'
+import type { PaginationState } from '@tanstack/react-table'
 import { useCurveTable } from '@ui/features/tables/data-table.utils'
 import { ACTIVITY_COLUMNS } from '../columns/columns.definitions'
 import type { ActivityRow, ActivityTableMeta } from '../types'
@@ -14,17 +16,19 @@ export const getActivityRowId = ({ chainId, txHash, timestamp, address, action, 
     index,
   ])
 
-export const useActivityTable = (
-  options: Omit<Parameters<typeof useCurveTable<ActivityRow>>[0], 'columns' | 'getRowId' | 'meta'> & {
-    meta: ActivityTableMeta
-  },
-) => {
-  const pageIndex = options.manualPagination ? options.state?.pagination?.pageIndex : undefined
+type PaginationOptions =
+  { manualPagination?: false } | { manualPagination: true; state: { pagination: PaginationState } }
 
-  return useCurveTable({
+type ActivityTableOptions = Omit<Parameters<typeof useCurveTable<ActivityRow>>[0], 'columns' | 'getRowId' | 'meta'> &
+  PaginationOptions & { meta: ActivityTableMeta }
+
+export const useActivityTable = (options: ActivityTableOptions) =>
+  useCurveTable({
     ...options,
     columns: ACTIVITY_COLUMNS,
     getRowId:
-      pageIndex === undefined ? getActivityRowId : (row, index) => `${pageIndex + 1}:${getActivityRowId(row, index)}`,
+      maybe(
+        options.manualPagination ? options.state.pagination.pageIndex : undefined,
+        page => (row: ActivityRow, index: number) => `${page + 1}:${getActivityRowId(row, index)}`,
+      ) ?? getActivityRowId,
   })
-}
