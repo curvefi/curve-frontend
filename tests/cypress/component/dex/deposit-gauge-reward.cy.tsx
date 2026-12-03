@@ -1,4 +1,4 @@
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import {
   checkDepositRewardReset,
   checkDepositRewardValidation,
@@ -19,7 +19,7 @@ const testCases = [
   { title: 'deposits the full wallet balance with Max', approved: true, useMax: true, validate: false },
 ]
 
-describe('DepositReward (mocked)', () => {
+describe('Deposit reward form (mocked)', () => {
   beforeEach(setupMockedComponentTest)
 
   testCases.forEach(({ title, approved, useMax, validate }) => {
@@ -30,7 +30,7 @@ describe('DepositReward (mocked)', () => {
       setGasInfo({ chainId })
       cy.mount(
         <MockPoolTestWrapper curve={curve} pool={pool}>
-          <DepositReward />
+          <DepositRewardForm />
         </MockPoolTestWrapper>,
       )
 

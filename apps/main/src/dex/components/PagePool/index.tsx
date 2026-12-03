@@ -20,9 +20,9 @@ import { FormClaim } from '@/dex/components/PagePool/Withdraw/components/FormCla
 import { FormUnstake } from '@/dex/components/PagePool/Withdraw/components/FormUnstake'
 import { FormWithdraw } from '@/dex/components/PagePool/Withdraw/components/FormWithdraw'
 import { useGaugeManager, useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
 import { AdvancedDepositTab, OneCoinDepositTab } from '@/dex/features/deposit/components/DepositTab'
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { PoolComposition } from '@/dex/features/pool-information/components/PoolComposition'
 import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
@@ -116,13 +116,13 @@ const legacyMenu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -196,13 +196,13 @@ const menu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
