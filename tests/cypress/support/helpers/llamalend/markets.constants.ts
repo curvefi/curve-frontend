@@ -80,6 +80,7 @@ const lend = (
 
 /** Every real market the tests use */
 export const TEST_MARKETS: readonly TestMarket[] = [
+  // todo: add wsteth (MintLegacy) once its max borrow works in the tests
   mint('sfrxeth2', 'MintLegacy', '0xEC0820EfafC41D8943EE8dE495fC9Ba8495B15cf', sfrxETH, {
     collateral: '0.1',
     borrow: '10',
