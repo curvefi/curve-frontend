@@ -62,8 +62,13 @@ export type AppPath = ReturnType<typeof oneAppPath>
 export const UnexpectedApiRequest: HttpRequestInterceptor = req =>
   req.reply({ statusCode: 510, body: { error: `Unexpected API request in Cypress test to url ${req.url}` } })
 
-// scrollbar in px for the test browser. Firefox behaves when headless.
-export const SCROLL_WIDTH = Cypress.browser.name === 'firefox' ? (Cypress.browser.isHeadless ? 12 : 0) : 15
+// scrollbar in px for the test browser.
+export const SCROLL_WIDTH =
+  Cypress.browser.name === 'firefox'
+    ? Cypress.browser.isHeadless && +Cypress.browser.majorVersion < 161
+      ? 12 // Firefox 161+ uses overlay scrollbars in headless mode too.
+      : 0
+    : 15
 
 /**
  * This hook skips all tests after a failed one. Useful for tests that are interdependent or when running interactively.

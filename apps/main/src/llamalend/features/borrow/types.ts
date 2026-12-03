@@ -19,10 +19,10 @@ type CompleteCreateLoanForm = {
 export type CreateLoanFormValues = AllowUndefined<CompleteCreateLoanForm, 'debt' | 'userCollateral'>
 
 /** Computed limits merged for validation/submission, not stored in editable form state. */
-export type CreateLoanCalculatedValues = { maxDebt?: Decimal; maxCollateral?: Decimal }
+export type CreateLoanCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal }
 
 /** Inputs and computed limits passed to validation/submission. */
-export type CreateLoanForm = CreateLoanFormValues & CreateLoanCalculatedValues
+export type CreateLoanForm = CreateLoanFormValues & AllowUndefined<CreateLoanCalculatedValues>
 
 /** Full query type for create loan queries, including pool identification and all form fields */
 export type CreateLoanFormQuery<T = IChainId> = MarketQuery<T> & CompleteCreateLoanForm
