@@ -2,7 +2,7 @@ import { each, skipWhen, test } from 'vest'
 import type { DepositForm, DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
 import { validateAccount, validatePool } from '@/stellar/queries/validation/pool.validation'
 import { maybe, notFalsyArray } from '@primitives/objects.utils'
-import { poolAmountField, poolMaxAmountField, getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
+import { poolMaxAmountField, getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
@@ -29,7 +29,7 @@ type DepositInputs = Pick<DepositParams, 'amounts' | 'decimals' | 'supply' | 'ma
 const validateInputs = ({ amounts, decimals, supply, maxAmounts }: DepositInputs) => {
   validateLiquidityInputs({ amounts, decimals, supply, isDeposit: true })
   each(notFalsyArray(amounts), (amount, i) => {
-    const field = poolAmountField(i)
+    const field = poolMaxAmountField(i)
     maybe(maxAmounts?.[i], maxAmount => {
       test(field, 'Insufficient token balance', () => {
         enforce(amount || '0').lte(maxAmount)
@@ -47,10 +47,13 @@ const validateFundedInputs = ({ decimals, maxAmounts, ...inputs }: DepositInputs
   })
 }
 
-const validateForm = ({ decimals, supply, slippage, expectedLp, ...values }: DepositForm) => {
+const validateForm = ({ decimals, supply, slippage, expectedLp, isSeed, ...values }: DepositForm) => {
   validateSlippage({ slippage })
   validateExpectedLp(expectedLp)
-  validateInputs({
+  test('isSeed', 'Pool supply is unavailable', () => {
+    enforce(isSeed).isBoolean()
+  })
+  validateFundedInputs({
     decimals,
     supply,
     amounts: getPoolAmounts(values, decimals?.length),

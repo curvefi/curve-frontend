@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer } from 'react'
 import { notFalsy } from '@primitives/objects.utils'
 import { type InfiniteData, type QueryKey, useInfiniteQuery } from '@tanstack/react-query'
+import { shouldRetryQuery } from '@ui/features/queries/factory'
 import { createOhlcPageParam, getNextOhlcPageParam, type OhlcPageParam, type OhlcPageResult } from '../query-utils'
 import type { TimeOption } from '../types'
 import { flattenOhlcPagesChronologically } from '../utils'
@@ -89,6 +90,7 @@ export const useOhlcInfiniteQuery = <TPage extends OhlcPageResult, TQueryKey ext
     queryKey,
     initialPageParam: createOhlcPageParam(timeOption, anchorEnd),
     enabled,
+    retry: shouldRetryQuery,
     // Callers own the endpoint-specific fetcher and include its identity inputs in queryKey.
     queryFn: fetchPage,
     getNextPageParam: (lastPage, _allPages, lastPageParam) => getNextOhlcPageParam(timeOption, lastPage, lastPageParam),

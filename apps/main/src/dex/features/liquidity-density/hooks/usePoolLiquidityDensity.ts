@@ -1,16 +1,20 @@
 import { maxBy } from 'lodash'
-import { usePoolMetadata } from '@/dex/entities/pool-metadata.query'
-import { usePoolSnapshots } from '@/dex/entities/pool-snapshots.query'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import type { Decimal } from '@primitives/decimal.utils'
+import {
+  liquidityProbeAmount,
+  processApiLiquidity,
+  processConnectedLiquidity,
+} from '@ui/features/pools/liquidity-density/liquidity-density'
+import { pairOraclePrice } from '@ui/features/pools/liquidity-density/pool-oracle-price'
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
+import { usePoolMetadata } from '@ui/features/pools/queries/pool-metadata.query'
+import { usePoolSnapshots } from '@ui/features/pools/queries/pool-snapshots.query'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery } from '@ui/features/queries/util'
-import { liquidityProbeAmount, processApiLiquidity, processConnectedLiquidity } from '../liquidity-density'
-import { pairOraclePrice } from '../pool-oracle-price'
 import { usePoolAmplification } from '../queries/pool-amplification.query'
 import { usePoolInvariant } from '../queries/pool-invariant.query'
 import { usePoolLiquidityQuote } from '../queries/pool-liquidity-quote.query'

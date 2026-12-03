@@ -4,13 +4,13 @@ import { isComplete } from '@primitives/array.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { getBalancedAmounts } from '../balanced-amounts.utils'
-import { poolAmountField, type PoolDepositForm } from '../pool-form.utils'
+import { poolAmountField, type PoolDepositComputed } from '../pool-form.utils'
 import { PoolTokenInputs } from '../PoolTokenInputs'
 import { BalancedDepositCheckbox } from './BalancedDepositCheckbox'
 import { DepositForm, type DepositFormProps } from './DepositForm'
 
-export const AdvancedDepositForm = <TValues extends PoolDepositForm>(props: DepositFormProps<TValues>) => {
-  const { form, tokens, reserves, inputsDisabled, maxAmounts, isPending, isSeed, wallet } = props
+export const AdvancedDepositForm = <TComputed extends PoolDepositComputed>(props: DepositFormProps<TComputed>) => {
+  const { form, tokens, reserves, decimals, isSeed, inputsDisabled, maxAmounts, isPending, wallet } = props
   return (
     <DepositForm {...props}>
       {isSeed.data && (
@@ -24,11 +24,11 @@ export const AdvancedDepositForm = <TValues extends PoolDepositForm>(props: Depo
         disabled={inputsDisabled}
         maxAmounts={maxAmounts}
         onValueChange={(index, value) => {
-          const { isBalanced, decimals } = form.getValues()
+          const { isBalanced } = form.values
           form.update(
-            isBalanced && isComplete(reserves.data) && isComplete(decimals)
+            isBalanced && isComplete(reserves.data) && isComplete(decimals.data)
               ? fromEntries(
-                  getBalancedAmounts(reserves.data, decimals, value, index).map((amount, i) => [
+                  getBalancedAmounts(reserves.data, decimals.data, value, index).map((amount, i) => [
                     poolAmountField(i),
                     amount,
                   ]),
@@ -39,6 +39,8 @@ export const AdvancedDepositForm = <TValues extends PoolDepositForm>(props: Depo
       />
       <BalancedDepositCheckbox
         form={form}
+        decimals={decimals}
+        maxAmounts={maxAmounts}
         reserves={reserves}
         isConnected={wallet.isConnected}
         disabled={
