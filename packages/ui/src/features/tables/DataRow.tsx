@@ -120,7 +120,8 @@ const DataRowContent = <TData extends RowData>({
         <TableRow
           sx={{
             marginBlock: 0,
-            minHeight: Height.table.row[rowHeight],
+            // In table layout, CSS height on a <tr> sets a minimum and doesn't cap the max height; see https://www.w3.org/TR/CSS22/tables.html#height-layout.
+            height: Height.table.row[rowHeight],
             cursor: isInteractive ? 'pointer' : 'default',
             verticalAlign,
             transition: `border-bottom ${TRANSITION_FUNCTION}`,
