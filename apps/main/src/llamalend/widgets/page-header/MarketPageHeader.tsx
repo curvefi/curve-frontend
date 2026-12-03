@@ -88,15 +88,7 @@ export const MarketPageHeader = () => {
             {IS_DEVELOPMENT && marketId && controllerAddress && userAddress && (
               <IconButton
                 size="extraSmall"
-                onClick={() =>
-                  void invalidateAllUserMarketDetails({
-                    chainId,
-                    marketId,
-                    userAddress,
-                    blockchainId,
-                    contractAddress: controllerAddress,
-                  })
-                }
+                onClick={() => void invalidateAllUserMarketDetails({ chainId, marketId, userAddress, blockchainId })}
               >
                 <ReloadIcon />
               </IconButton>

@@ -1,9 +1,10 @@
 import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
 import { invalidateUserVaultEventsQuery } from '@/llamalend/features/user-position-history/queries/user-vault-events'
-import { getMarket, getVaultAddress, isLendMarket } from '@/llamalend/llama.utils'
+import { getControllerAddress, getMarket, getMarketType, getVaultAddress, isLendMarket } from '@/llamalend/llama.utils'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import type { UserContractQuery, UserMarketQuery } from '@evm-ui/queries/query-types'
+import type { Hex } from '@primitives/address.utils'
 import { queryClient } from '@ui/features/queries/query-client'
 import { invalidateUserLendingSupplies, invalidateAllUserLendingVaults } from '../market-list/lending-vaults'
 import { invalidateAllUserMintMarkets } from '../market-list/mint-markets'
@@ -11,19 +12,24 @@ import { invalidateAllUserMintMarkets } from '../market-list/mint-markets'
 /**
  * Invalidates all market and user-position queries after a mutation.
  * Match the chain and market to cover all their queries, since a user action can change the whole market.
+ * With `txHash`, the collateral events are reloaded through it, so they include that transaction.
  */
 export const invalidateAllUserMarketDetails = ({
   marketId,
   blockchainId,
   userAddress,
   chainId,
-  contractAddress,
-}: UserMarketQuery<IChainId> & UserContractQuery) => {
+  txHash,
+}: UserMarketQuery<IChainId> & Pick<UserContractQuery, 'blockchainId'> & { txHash?: Hex }) => {
   const market = getMarket(marketId)
   ;(market as LendMarketTemplate)?.userPosition?.clearCache?.()
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: [{ chainId, marketId }] }),
-    invalidateUserCollateralEvents({ userAddress, contractAddress, blockchainId }),
+    invalidateUserCollateralEvents(
+      getMarketType(market),
+      { userAddress, blockchainId, contractAddress: getControllerAddress(market) },
+      txHash,
+    ),
     isLendMarket(market) &&
       invalidateUserVaultEventsQuery({ userAddress, blockchainId, contractAddress: getVaultAddress(market) }),
     invalidateAllUserMintMarkets(userAddress),

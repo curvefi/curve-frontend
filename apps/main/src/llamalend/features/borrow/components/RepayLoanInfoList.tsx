@@ -1,4 +1,3 @@
-import { BigNumber } from 'bignumber.js'
 import { useMemo } from 'react'
 import { useLoanToValueFromUserState } from '@/llamalend/features/manage-loan/hooks/useLoanToValueFromUserState'
 import { useRepayCarryApr } from '@/llamalend/hooks/useCarryApr'
@@ -14,12 +13,7 @@ import { useRepayIsApproved } from '@/llamalend/queries/repay/repay-is-approved.
 import { useRepayPrices } from '@/llamalend/queries/repay/repay-prices.query'
 import { useUserCurrentLeverage } from '@/llamalend/queries/user/user-current-leverage.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
-import type {
-  RepayCalculatedValues,
-  RepayFormData,
-  RepayFormValues,
-  RepayParams,
-} from '@/llamalend/queries/validation/repay.types'
+import type { RepayCalculatedValues, RepayFormValues, RepayParams } from '@/llamalend/queries/validation/repay.types'
 import { useBorrowRates } from '@/llamalend/widgets/action-card/hooks/useBorrowRates'
 import { usePrevLoanState } from '@/llamalend/widgets/action-card/hooks/usePrevLoanState'
 import { LoanActionInfoList } from '@/llamalend/widgets/action-card/LoanActionInfoList'
@@ -34,33 +28,26 @@ import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { combineQueryState } from '@ui/features/queries/combine'
 import { useQuery } from '@ui/features/queries/query-hooks'
 import { constQ, mapQuery, q, type Query, type QueryProp } from '@ui/features/queries/util'
-import { decimal, decimalMinus } from '@ui/lib/decimal'
+import { decimalMax, decimalMinus, decimalNegate, ZERO } from '@ui/lib/decimal'
 import { getLeverageInfoFields } from '../../../widgets/action-card/hooks/getLeverageInfoFields'
 
-const remainingDebt = (debt: Decimal, repayAmount: Decimal) => {
-  const remaining = new BigNumber(debt).minus(repayAmount)
-  return decimal(remaining.isNegative() ? 0 : remaining)!
-}
+const remainingDebt = (debt: Decimal, repayAmount: Decimal) => decimalMax(decimalMinus(debt, repayAmount), ZERO)!
 
 function useRepayRemainingDebt(
-  {
-    params,
-    showLeverage,
-    prevDebt,
-  }: { params: RepayParams; showLeverage: boolean | undefined; prevDebt: Query<Decimal | null> },
-  { isFull, userBorrowed }: Pick<RepayFormData, 'userBorrowed' | 'isFull'>,
+  { params, prevDebt }: { params: RepayParams; prevDebt: Query<Decimal | null> },
   enabled: boolean,
 ) {
   const expectedBorrowed = useRepayExpectedBorrowed(params, enabled)
   const prev = prevDebt.data
-  const debt: QueryProp<Decimal | null> = isFull
+  // Repaying from collateral (zap V2 or legacy deleverage) also repays the debt bought by selling that collateral
+  const debt: QueryProp<Decimal | null> = params.isFull
     ? constQ('0')
-    : showLeverage
+    : +(params.stateCollateral ?? 0)
       ? {
           data: prev && expectedBorrowed.data && remainingDebt(prev, expectedBorrowed.data.totalBorrowed),
           ...combineQueryState(prevDebt, expectedBorrowed),
         }
-      : mapQuery(prevDebt, () => prev && remainingDebt(prev, userBorrowed ?? '0'))
+      : mapQuery(prevDebt, () => prev && remainingDebt(prev, params.userBorrowed ?? ZERO))
   return { debt, debtDelta: maybes([debt.data, prev], decimalMinus) }
 }
 
@@ -98,7 +85,6 @@ export function RepayLoanInfoList({
     params,
     params: { isFull },
     isTouched,
-    values: { stateCollateral, userBorrowed },
   },
   isInSoftLiquidation,
 }: {
@@ -112,13 +98,11 @@ export function RepayLoanInfoList({
 }) {
   const isNewLlamalendHealth = useNewLlamalendHealth()
   const isOpen = isTouched('stateCollateral', 'userBorrowed')
+  const isEquityLeverage = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
-  const { debt, debtDelta } = useRepayRemainingDebt(
-    { params, showLeverage, prevDebt },
-    { isFull, userBorrowed },
-    isOpen,
-  )
+  const { debt, debtDelta } = useRepayRemainingDebt({ params, prevDebt }, isOpen)
+  const collateralDelta = decimalNegate(params.stateCollateral)
 
   return (
     <LoanActionInfoList
@@ -142,6 +126,7 @@ export function RepayLoanInfoList({
             chainId: params.chainId,
             marketId: params.marketId,
             userAddress: params.userAddress,
+            collateralDelta,
             expectedBorrowed: debt?.data,
           },
           isOpen,
@@ -154,13 +139,14 @@ export function RepayLoanInfoList({
       {...getLeverageInfoFields({
         // we need to use the leverage implementations to do any swap. deleverage implementation cannot show the expected values
         leverageEnabled: showLeverage,
-        collateralLeverageValue: useRepayFutureLeverage(params, isOpen),
-        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen),
-        isEquityLeverage: useLlamalendEquityLeverage(),
+        collateralLeverageValue: useRepayFutureLeverage(params, isOpen && !isEquityLeverage),
+        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
+        isEquityLeverage,
         equityLeverage: useRepayEquityLeverage(params, debt, isOpen),
         prevCollateral,
+        collateralDelta,
         leverageTotalCollateral: mapQuery(prevCollateral, prev =>
-          isFull ? decimal(0) : decimal(new BigNumber(prev).minus(stateCollateral ?? '0')),
+          isFull ? ZERO : decimalMinus(prev, params.stateCollateral ?? ZERO),
         ),
         // routeImage: useRepayRouteImage(params, isOpen),
       })}

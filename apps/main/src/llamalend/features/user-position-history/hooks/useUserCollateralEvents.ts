@@ -1,20 +1,27 @@
 import { useMemo } from 'react'
 import type { MarketTokens } from '@/llamalend/llama.utils'
+import { getUserMarketCollateralEvents as getCrvUsdUserCollateralEvents } from '@curvefi/prices-api/crvusd'
+import { getUserMarketCollateralEvents as getLendUserCollateralEvents } from '@curvefi/prices-api/lending'
 import type { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
 import type { UserContractQuery } from '@evm-ui/queries/query-types'
 import { MarketType } from '@evm-ui/types/market'
 import { BlockchainIds } from '@evm-ui/utils/network'
-import type { Address } from '@primitives/address.utils'
+import type { Address, Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, pick } from '@primitives/objects.utils'
+import type { DefaultError, QueryKey } from '@tanstack/react-query'
+import { queryClient } from '@ui/features/queries/query-client'
+import type { QueryOptions } from '@ui/features/queries/query-hooks'
 import { q, type QueryProp } from '@ui/features/queries/util'
 import { decimalDiv } from '@ui/lib/decimal'
 import { type ApiCollateralEvent, getOpeningLeverage } from '../collateral-events.utils'
 import {
+  getUserCrvUsdCollateralEventsOptions,
   invalidateUserCrvUsdCollateralEventsQuery,
   useUserCrvUsdCollateralEventsQuery,
 } from '../queries/user-crvusd-collateral-events'
 import {
+  getUserLendCollateralEventsOptions,
   invalidateUserLendCollateralEventsQuery,
   useUserLendCollateralEventsQuery,
 } from '../queries/user-lend-collateral-events'
@@ -135,5 +142,46 @@ export const useUserCollateralEvents = ({
   )
 }
 
-export const invalidateUserCollateralEvents = (params: UserContractQuery) =>
-  Promise.all([invalidateUserLendCollateralEventsQuery(params), invalidateUserCrvUsdCollateralEventsQuery(params)])
+/**
+ * Clears the query, then fills it with `fetchEvents`. Without it, the UI would keep showing the history from before the
+ * transaction until the backend has imported it.
+ */
+const refetchInPlace = <TData, TKey extends QueryKey>(
+  options: QueryOptions<TData, DefaultError, TData, TKey>,
+  fetchEvents: () => Promise<TData>,
+) => {
+  queryClient.getQueryCache().find({ queryKey: options.queryKey, exact: true })?.reset()
+  return queryClient.query({
+    ...options,
+    queryFn: fetchEvents,
+    /**
+     * Only the first attempt is sure to use `fetchEvents`. By the time of a retry, the query's components have
+     * re-rendered and put back the old fetch function, so a retry would silently load the history without the transaction.
+     */
+    retry: false,
+  })
+}
+
+const invalidateUserLendEvents = (params: UserContractQuery, txHash?: Hex) =>
+  txHash
+    ? refetchInPlace(getUserLendCollateralEventsOptions(params), () =>
+        getLendUserCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
+      )
+    : invalidateUserLendCollateralEventsQuery(params)
+
+const invalidateUserMintEvents = (params: UserContractQuery, txHash?: Hex) =>
+  txHash
+    ? refetchInPlace(getUserCrvUsdCollateralEventsOptions(params), () =>
+        getCrvUsdUserCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
+      )
+    : invalidateUserCrvUsdCollateralEventsQuery(params)
+
+/**
+ * Invalidates the user's collateral events. With `txHash` they're refetched through `new_tx`: the prices API imports
+ * that transaction before it responds, so the events include it.
+ */
+export const invalidateUserCollateralEvents = (marketType: MarketType, params: UserContractQuery, txHash?: Hex) =>
+  ({ [MarketType.Lend]: invalidateUserLendEvents, [MarketType.Mint]: invalidateUserMintEvents })[marketType](
+    params,
+    txHash,
+  )

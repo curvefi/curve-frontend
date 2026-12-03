@@ -1,7 +1,7 @@
 import type { EquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 import {
   TooltipDescription,
   TooltipFormula,
@@ -26,12 +26,22 @@ const getOpeningLeverageNotice = ({ data, error }: QueryProp<Decimal | null>) =>
       ? undefined
       : t`The opening leverage is only known when the position's first action is a recorded leverage zap.`
 
-export const OpeningLeverageTooltipContent = ({ openingLeverage }: { openingLeverage: QueryProp<Decimal | null> }) => (
+const UNTRACKED_LEVERAGE_NOTICE = t`Leverage isn't shown for this market: its leverage history isn't recorded.`
+
+export const OpeningLeverageTooltipContent = ({
+  openingLeverage,
+  isZapLeveraged,
+}: {
+  openingLeverage: QueryProp<Decimal | null>
+  isZapLeveraged: boolean | Nullish
+}) => (
   <TooltipWrapper>
     <TooltipDescription
       text={
-        getOpeningLeverageNotice(openingLeverage) ??
-        t`The position opened at ${formatNumber(openingLeverage.data, 'multiplier')}. Leverage moves with price after that.`
+        isZapLeveraged === null
+          ? UNTRACKED_LEVERAGE_NOTICE
+          : (getOpeningLeverageNotice(openingLeverage) ??
+            t`The position opened at ${formatNumber(openingLeverage.data, 'multiplier')}. Leverage moves with price after that.`)
       }
     />
   </TooltipWrapper>
@@ -49,6 +59,7 @@ export const LeverageTooltipContent = ({
     <TooltipDescription
       text={t`It moves with price: it rises when collateral falls and drops when collateral gains.`}
     />
+    {equityLeverage?.isZapLeveraged.data === null && <TooltipDescription text={UNTRACKED_LEVERAGE_NOTICE} />}
     {equityLeverage?.isZapLeveraged.data && (
       <TooltipItems secondary>
         <TooltipItem title={t`Opened at`}>{formatNumber(equityLeverage.opening.data, 'multiplier')}</TooltipItem>
