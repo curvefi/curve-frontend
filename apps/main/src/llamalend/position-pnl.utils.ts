@@ -54,7 +54,10 @@ type PricedEvent = ApiCollateralEvent & { marketPrice: Decimal }
 
 const toDecimal = (value: number | Nullish) => decimal(value) ?? ZERO
 
-/** Collateral USD price over borrowed USD price. A price of 0 counts as missing. */
+/**
+ * Collateral USD price over borrowed USD price. A price of 0 counts as missing, for both tokens:
+ * the market price divides by the borrowed price, and the collateral PNL divides by the market price.
+ */
 const toMarketPrice = (collateralUsd: number | Nullish, borrowedUsd: number | Nullish) =>
   maybes([decimal(collateralUsd || null), decimal(borrowedUsd || null)], decimalDiv)
 
