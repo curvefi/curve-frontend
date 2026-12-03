@@ -1,12 +1,10 @@
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import type { PoolLiquidityEvent } from '@curvefi/prices-api/pools'
-import { useCurve } from '@evm-ui/features/connect-wallet'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import { usePoolLiquidityEvents } from '@ui/features/pools/queries/pool-liquidity.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
-import { loadingQ } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
@@ -63,7 +61,6 @@ export const toActivityRow = ({
 /** Create an ActivityTable for pool liquidity events. */
 export const usePoolActivityLiquidityTable = () => {
   const { chainId, blockchainId, poolAddress, apiPool, userAddress } = usePoolContext()
-  const { isHydrated } = useCurve()
   const network = getPricesApiBlockchainId(blockchainId)
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
@@ -79,15 +76,11 @@ export const usePoolActivityLiquidityTable = () => {
 
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
-  const query = useCombinedQueries(
-    [poolLiquidityEvents, apiPool, loadingQ(isHydrated || undefined)],
-    (liquidityData, { coins: poolTokens }) =>
-      liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
-  )
-
   const table = useActivityTable({
     meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
-    query,
+    query: useCombinedQueries([poolLiquidityEvents, apiPool], (liquidityData, { coins: poolTokens }) =>
+      liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
+    ),
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
