@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { getPoolSnapshots, type GetPoolSnapshotsParams } from '@curvefi/prices-api/pools'
-import { contractValidationGroup } from '@evm-ui/queries/validation/contract-validation'
 import { queryFactory } from '@ui/features/queries/factory'
 import { TIME_FRAMES } from '@ui/lib/time'
+import { contractValidationGroup } from '@ui/lib/validation/contract-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
 
