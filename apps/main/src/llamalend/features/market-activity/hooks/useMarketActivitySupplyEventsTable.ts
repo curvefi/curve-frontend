@@ -60,16 +60,12 @@ export const useMarketActivitySupplyEventsTable = ({
     events.map(event => toActivityRow({ ...event, borrowToken, vaultToken })),
   )
 
-  return {
-    table: useActivityTable({
-      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
-      query,
-      state: { columnVisibility, pagination },
-      manualPagination: true,
-      pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
-      onPaginationChange,
-    }),
-    emptyState: { title: t`No activity data found.` },
-    errorState: { title: t`Could not load activity data.` },
-  }
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
+    query,
+    state: { columnVisibility, pagination },
+    manualPagination: true,
+    pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
+    onPaginationChange,
+  })
 }

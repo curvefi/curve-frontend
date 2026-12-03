@@ -43,14 +43,10 @@ export const useUserSupplyActivityTable = (eventsQuery: QueryProp<ParsedUserSupp
   const query = mapQuery(eventsQuery, events => events.map(toActivityRow).toSorted((a, b) => b.timestamp - a.timestamp))
   const columnVisibility = useActivityVisibility({ hasValue: false }, { [ActivityColumnId.Address]: false })
 
-  return {
-    table: useActivityTable({
-      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay },
-      query,
-      state: { columnVisibility },
-      initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE } },
-    }),
-    emptyState: { title: t`No events found` },
-    errorState: { title: t`Could not load events` },
-  }
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay },
+    query,
+    state: { columnVisibility },
+    initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE } },
+  })
 }

@@ -77,7 +77,7 @@ export const useMarketActivitySwapsTable = ({
     ),
   )
 
-  const table = useActivityTable({
+  return useActivityTable({
     meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query: activityQuery,
     state: { columnVisibility, pagination },
@@ -85,6 +85,4 @@ export const useMarketActivitySwapsTable = ({
     pageCount,
     onPaginationChange,
   })
-
-  return { table, emptyState: { title: t`No swap data found.` }, errorState: { title: t`Could not load swap data.` } }
 }

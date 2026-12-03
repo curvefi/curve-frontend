@@ -48,7 +48,7 @@ export const usePoolActivitySwapsTable = () => {
   const poolTrades = usePoolTrades({ blockchainId: network, poolAddress, page: apiPage, perPage: DEFAULT_PAGE_SIZE })
   const pageCount = getPageCount(poolTrades.data?.count, DEFAULT_PAGE_SIZE)
 
-  const table = useActivityTable({
+  return useActivityTable({
     meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query: mapQuery(poolTrades, ({ trades }) => trades.map(toActivityRow)),
     state: { columnVisibility, pagination },
@@ -56,6 +56,4 @@ export const usePoolActivitySwapsTable = () => {
     pageCount,
     onPaginationChange,
   })
-
-  return { table, emptyState: { title: t`No swap data found.` }, errorState: { title: t`Could not load swap data.` } }
 }

@@ -76,7 +76,7 @@ export const usePoolActivityLiquidityTable = () => {
 
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
-  const table = useActivityTable({
+  return useActivityTable({
     meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query: useCombinedQueries([poolLiquidityEvents, apiPool], (liquidityData, { coins: poolTokens }) =>
       liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
@@ -86,10 +86,4 @@ export const usePoolActivityLiquidityTable = () => {
     pageCount,
     onPaginationChange,
   })
-
-  return {
-    table,
-    emptyState: { title: t`No liquidity data found.` },
-    errorState: { title: t`Could not load liquidity data.` },
-  }
 }

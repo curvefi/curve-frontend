@@ -105,16 +105,12 @@ export const useMarketActivityBorrowEventsTable = ({
     events.map(event => toActivityRow({ ...event, collateralToken, borrowToken })),
   )
 
-  return {
-    table: useActivityTable({
-      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
-      query,
-      state: { columnVisibility, pagination },
-      manualPagination: true,
-      pageCount: getPageCount(eventsQuery.data?.count, PAGE_SIZE),
-      onPaginationChange,
-    }),
-    emptyState: { title: t`No activity data found.` },
-    errorState: { title: t`Could not load activity data.` },
-  }
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
+    query,
+    state: { columnVisibility, pagination },
+    manualPagination: true,
+    pageCount: getPageCount(eventsQuery.data?.count, PAGE_SIZE),
+    onPaginationChange,
+  })
 }

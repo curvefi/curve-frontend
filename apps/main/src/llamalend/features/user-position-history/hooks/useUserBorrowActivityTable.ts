@@ -56,14 +56,10 @@ export const useUserBorrowActivityTable = (eventsQuery: QueryProp<ParsedUserBorr
     { [ActivityColumnId.Address]: false, mobile: { [ActivityColumnId.Value]: false, [ActivityColumnId.Amount]: true } },
   )
 
-  return {
-    table: useActivityTable({
-      meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay },
-      query,
-      state: { columnVisibility },
-      initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE } },
-    }),
-    emptyState: { title: t`No events found` },
-    errorState: { title: t`Could not load events` },
-  }
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay },
+    query,
+    state: { columnVisibility },
+    initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE } },
+  })
 }
