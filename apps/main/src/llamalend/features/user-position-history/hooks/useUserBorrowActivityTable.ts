@@ -61,10 +61,7 @@ export const useUserBorrowActivityTable = (eventsQuery: QueryProp<ParsedUserBorr
   )
   const columnVisibility = useActivityVisibility(
     { hasValue: true },
-    {
-      desktop: { [ActivityColumnId.Address]: false },
-      mobile: { [ActivityColumnId.Value]: false, [ActivityColumnId.Amount]: true },
-    },
+    { [ActivityColumnId.Address]: false, mobile: { [ActivityColumnId.Value]: false, [ActivityColumnId.Amount]: true } },
   )
 
   return {
