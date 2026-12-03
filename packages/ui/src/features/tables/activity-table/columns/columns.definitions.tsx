@@ -31,7 +31,7 @@ export const ACTIVITY_COLUMNS = columnHelper.columns([
       },
     }) =>
       valueUsd !== undefined && (
-        <ActivityUsdValueCell amount={deltas[0]?.amount ?? 0} amountUsd={valueUsd} timestamp={timestamp} />
+        <ActivityUsdValueCell amount={deltas[0]?.amount} amountUsd={valueUsd} timestamp={timestamp} />
       ),
     meta: { type: 'numeric' },
   }),
