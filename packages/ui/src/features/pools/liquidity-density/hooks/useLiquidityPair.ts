@@ -1,17 +1,14 @@
 import { isEqual } from 'lodash'
-import { useMemo, useState } from 'react'
-import { maybe } from '@primitives/objects.utils'
+import { useMemo } from 'react'
 import type { LiquidityPair } from '../types'
 
-export const useLiquidityPair = (coins: string[] | undefined) => {
-  // Default to pricing the second coin in the first.
-  const [selectedPair, setSelectedPair] = useState<LiquidityPair>([1, 0])
+export const useLiquidityPair = (coins: string[] | undefined, selectedPair: LiquidityPair) => {
   const pairs = useMemo(
     () =>
       coins?.flatMap((inputSymbol, inputCoin) =>
         coins
           .map((outputSymbol, outputCoin) => ({
-            key: `${inputCoin}:${outputCoin}`,
+            key: [inputCoin, outputCoin].join(':'),
             pair: [inputCoin, outputCoin] satisfies LiquidityPair,
             inputSymbol,
             outputSymbol,
@@ -20,28 +17,7 @@ export const useLiquidityPair = (coins: string[] | undefined) => {
       ) ?? [],
     [coins],
   )
-  const {
-    key,
-    pair = selectedPair,
-    inputSymbol,
-    outputSymbol,
-  } = pairs.find(({ pair }) => isEqual(pair, selectedPair)) ?? pairs[0] ?? {}
+  const { inputSymbol, outputSymbol } = pairs.find(({ pair }) => isEqual(pair, selectedPair)) ?? pairs[0] ?? {}
 
-  return {
-    pair,
-    inputSymbol,
-    outputSymbol,
-    selectProps: {
-      options: pairs.map(({ key, inputSymbol, outputSymbol }) => ({
-        value: key,
-        label: `${inputSymbol} / ${outputSymbol}`,
-      })),
-      activeOption: key,
-      setActiveOption: (key: string) =>
-        maybe(
-          pairs.find(p => p.key === key),
-          p => setSelectedPair(p.pair),
-        ),
-    },
-  }
+  return { pairs, inputSymbol, outputSymbol }
 }

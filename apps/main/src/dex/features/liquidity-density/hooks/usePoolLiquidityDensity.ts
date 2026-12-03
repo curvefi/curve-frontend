@@ -8,7 +8,7 @@ import { liquidityProbeAmount, processConnectedLiquidity } from '@ui/features/po
 import { pairOraclePrice } from '@ui/features/pools/liquidity-density/pool-oracle-price'
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
-import { fallbackQ, mapQuery } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
 import { usePoolAmplification } from '../queries/pool-amplification.query'
 import { usePoolInvariant } from '../queries/pool-invariant.query'
 import { usePoolLiquidityQuote } from '../queries/pool-liquidity-quote.query'
@@ -43,25 +43,29 @@ export const usePoolLiquidityDensity = ([inputCoin, outputCoin]: LiquidityPair, 
       ),
       api.oraclePrice,
     ),
-    inputTokenUsdPrice: useTokenUsdRate(
-      {
-        ...params,
-        tokenAddress: fallbackQ(
-          mapQuery(pool, pool => pool.wrappedCoinAddresses[inputCoin]),
-          mapQuery(apiPool, pool => pool.coins[inputCoin]?.address),
-        ),
-      },
-      enabled,
+    inputTokenUsdPrice: q(
+      useTokenUsdRate(
+        {
+          ...params,
+          tokenAddress: fallbackQ(
+            mapQuery(pool, pool => pool.wrappedCoinAddresses[inputCoin]),
+            mapQuery(apiPool, pool => pool.coins[inputCoin]?.address),
+          ),
+        },
+        enabled,
+      ),
     ),
-    outputTokenUsdPrice: useTokenUsdRate(
-      {
-        ...params,
-        tokenAddress: fallbackQ(
-          mapQuery(pool, pool => pool.wrappedCoinAddresses[outputCoin]),
-          mapQuery(apiPool, pool => pool.coins[outputCoin]?.address),
-        ),
-      },
-      enabled,
+    outputTokenUsdPrice: q(
+      useTokenUsdRate(
+        {
+          ...params,
+          tokenAddress: fallbackQ(
+            mapQuery(pool, pool => pool.wrappedCoinAddresses[outputCoin]),
+            mapQuery(apiPool, pool => pool.coins[outputCoin]?.address),
+          ),
+        },
+        enabled,
+      ),
     ),
   }
 }
