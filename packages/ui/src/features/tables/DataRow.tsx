@@ -99,8 +99,12 @@ const DataRowContent = <TData extends RowData>({
   const isInteractive = !!href || hasExpansionRow || hasBreakdown
 
   const onClickRow = (event: MouseEvent<HTMLTableRowElement>) => {
-    if (isMobile || hasBreakdown) {
-      if (!rowBreakdown || isRowSurfaceClick(event)) row.toggleExpanded()
+    if (isMobile) {
+      row.toggleExpanded()
+    }
+    // On desktop, a breakdown takes precedence over row navigation. Links inside cells still navigate.
+    else if (hasBreakdown) {
+      if (isRowSurfaceClick(event)) row.toggleExpanded()
     } else if (href) {
       onCellClick(event.target, href, push)
     }
