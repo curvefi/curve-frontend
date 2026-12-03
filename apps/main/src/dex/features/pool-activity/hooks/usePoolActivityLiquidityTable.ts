@@ -53,7 +53,7 @@ export const toActivityRow = ({
     .map((amount, index) => ({
       label: EVENT_LABELS_DELTA[eventType],
       token: poolTokens[index],
-      amount: FLIP_AMOUNT_SIGN[eventType] ? amount : -amount,
+      amount: FLIP_AMOUNT_SIGN[eventType] ? -amount : amount,
     }))
     .filter(({ amount }) => amount !== 0),
 })
