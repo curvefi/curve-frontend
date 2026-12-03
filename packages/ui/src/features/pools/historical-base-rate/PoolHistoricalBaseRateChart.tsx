@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { Chain } from '@curvefi/prices-api'
-import { type TimeOption, timeOptions } from '@evm-ui/queries/validation/time-option-validation'
 import type { Address } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import { PoolHistoricalBaseRateChart as HistoricalBaseRateChart } from '@ui/features/pools/PoolHistoricalBaseRateChart'
@@ -8,6 +7,7 @@ import { usePoolSnapshots } from '@ui/features/pools/queries/pool-snapshots.quer
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { useCurrentDate } from '@ui/hooks/useCurrentDate'
 import { TIME_OPTION_MS } from '@ui/lib/time'
+import { type TimeOption, timeOptions } from '@ui/lib/validation/time-option-validation'
 
 export const PoolHistoricalBaseRateChart = ({
   blockchainId,

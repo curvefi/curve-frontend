@@ -2,9 +2,9 @@ import { useConnection } from 'wagmi'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { useWallet } from '@evm-ui/features/connect-wallet'
 import { useLiquidityPair } from '@ui/features/pools/liquidity-density/hooks/useLiquidityPair'
+import { PoolLiquidityDensityChart } from '@ui/features/pools/liquidity-density/PoolLiquidityDensityChart'
 import { q } from '@ui/features/queries/util'
 import { usePoolLiquidityDensity } from './hooks/usePoolLiquidityDensity'
-import { PoolLiquidityDensityChart } from './PoolLiquidityDensityChart'
 
 export const LiquidityDensityChart = () => {
   const { address: userAddress, isConnected, isConnecting } = useConnection()
