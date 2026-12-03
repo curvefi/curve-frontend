@@ -23,9 +23,9 @@ import { getIsZapLeveraged } from '../zap-leverage.utils'
 /**
  * Types:
  * Add collateral = "Borrow" type when collateral incresases but debt doesn't.
- * Self liquidation = "Liquidate" when the liquidator is the user.
- * Hard liquidation = "Liquidate" when the liquidator is not the user.
- * Partial liquidation = "Repay" type with a liquidation object (lending API soft liquidation).
+ * Partial liquidation = a liquidation that leaves the position open.
+ * Self liquidation = a liquidation that closes the position, by the user.
+ * Hard liquidation = a liquidation that closes the position, not by the user.
  * Borrow more = "Borrow" type when debt increases but collateral doesn't.
  * Repay and Close = "Repay" when debt goes to 0.
  */
@@ -75,9 +75,12 @@ const parseEventType = (
   if (type === 'Borrow' && (!previousEvent || previousEvent.isPositionClosed)) return 'Open Position'
   if (type === 'Borrow' && loanChange > 0 && collateralChange === 0) return 'Borrow More'
   if (type === 'Borrow' && collateralChange > 0 && loanChange === 0) return 'Add Collateral'
-  if (type === 'Repay' && liquidation != null) return 'Partial Liquidation'
-  if (type === 'Liquidate' && liquidation?.liquidator === user) return 'Self Liquidation'
-  if (type === 'Liquidate') return 'Hard Liquidation'
+  if (liquidation != null || type === 'Liquidate')
+    return isPositionClosed
+      ? liquidation?.liquidator === user
+        ? 'Self Liquidation'
+        : 'Hard Liquidation'
+      : 'Partial Liquidation'
   if (type === 'Repay' && isPositionClosed) return 'Repay and Close'
   if (type === 'RemoveCollateral') return 'Remove Collateral'
   return type
