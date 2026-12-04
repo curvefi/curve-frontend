@@ -1,38 +1,25 @@
-import { useConnection } from 'wagmi'
+import { useMarketContext } from '@/llamalend/features/market-context'
 import { EmptyStateEvmCard } from '@evm-ui/shared/ui/EmptyStateEvmCard'
-import { MarketRateType } from '@evm-ui/types/market'
-import { Stack } from '@mui/material'
-import { t } from '@ui/lib/i18n'
+import { DISCONNECTED_POSITION_CARD, EMPTY_MARKET_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
+import type { MarketRateType } from '@evm-ui/types/market'
+import { EmptyStateCard } from '@ui/components/EmptyStateCard'
+import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { CenteredEmptyState } from '@ui/features/tables/CenteredEmptyState'
 
-type MarketEmptyPositionProps = { type: MarketRateType }
+type MarketEmptyPositionProps = { type: MarketRateType; isLoading: boolean }
 
-type EmptyMarketType = MarketRateType | 'disconnected'
+export const MarketEmptyPosition = ({ type, isLoading }: MarketEmptyPositionProps) => {
+  const { userAddress } = useMarketContext()
 
-const EMPTY_MARKET_CONFIG: Record<EmptyMarketType, { title: string; description: string }> = {
-  [MarketRateType.Borrow]: {
-    title: t`No active position`,
-    description: t`Borrow with LLAMMA to stay exposed, reduce liquidation risk and access liquidity without selling.`,
-  },
-  [MarketRateType.Supply]: {
-    title: t`You're not earning yet`,
-    description: t`Lend assets to earn yield and support deep liquidity across Curve.`,
-  },
-  disconnected: { title: t`Disconnected`, description: t`Please connect your wallet to view your positions.` },
-}
-
-export const MarketEmptyPosition = ({ type }: MarketEmptyPositionProps) => {
-  const emptyType = useConnection().address ? type : 'disconnected'
-  const { title, description } = EMPTY_MARKET_CONFIG[emptyType]
   return (
-    <Stack sx={{ alignItems: 'center' }} data-testid={`no-position-${emptyType.toLowerCase()}`}>
-      <EmptyStateEvmCard
-        size="sm"
-        title={title}
-        description={description}
-        {...(emptyType === 'disconnected' && {
-          button: { testId: 'no-position-disconnected', type: 'connect-wallet' },
-        })}
-      />
-    </Stack>
+    <CenteredEmptyState>
+      <WithSkeleton loading={isLoading} category="content.fullWidth">
+        {userAddress ? (
+          <EmptyStateCard {...EMPTY_MARKET_POSITION_CARD} testId={`no-position-${type.toLowerCase()}`} />
+        ) : (
+          <EmptyStateEvmCard {...DISCONNECTED_POSITION_CARD} />
+        )}
+      </WithSkeleton>
+    </CenteredEmptyState>
   )
 }

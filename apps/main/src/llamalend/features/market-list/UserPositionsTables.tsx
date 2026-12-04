@@ -1,11 +1,12 @@
 import type { LlamaMarketsTableResult } from '@/llamalend/queries/market-list/llama-market-stats'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { lendPages } from '@evm-ui/shared/routes'
-import { EmptyStateEvmCard } from '@evm-ui/shared/ui/EmptyStateEvmCard'
 import { EvmErrorMessage } from '@evm-ui/shared/ui/EvmErrorMessage'
+import { EMPTY_MARKET_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
 import { MarketRateType } from '@evm-ui/types/market'
 import Stack from '@mui/material/Stack'
 import { fromEntries, maybe, recordValues } from '@primitives/objects.utils'
+import { EmptyStateCard } from '@ui/components/EmptyStateCard'
 import { mapQuery, QueryProp } from '@ui/features/queries/util'
 import { CenteredEmptyState } from '@ui/features/tables/CenteredEmptyState'
 import { TableHeader } from '@ui/features/tables/TableHeader'
@@ -73,13 +74,7 @@ export const UserPositionsTables = ({
                 refreshData={onReload}
               />
             ) : (
-              <EmptyStateEvmCard
-                isLoading={isLoading}
-                title={t`No active positions`}
-                description={t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`}
-                size="sm"
-                direction="horizontal"
-              />
+              <EmptyStateCard {...EMPTY_MARKET_POSITION_CARD} isLoading={isLoading} />
             )}
           </CenteredEmptyState>
         )}

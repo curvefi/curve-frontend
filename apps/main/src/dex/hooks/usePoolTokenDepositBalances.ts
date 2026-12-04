@@ -1,25 +1,18 @@
-import { useMemo } from 'react'
 import { type Address, isAddressEqual, zeroAddress } from 'viem'
 import type { Config } from 'wagmi'
-import { useCurve } from '@evm-ui/features/connect-wallet'
+import { usePool } from '@/dex/queries/pool.query'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { fetchTokenBalance, useTokenBalance } from '@evm-ui/hooks/useTokenBalance'
 import type { ChainQuery, PoolQuery, UserQuery } from '@evm-ui/queries/query-types'
 import { q } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
-import { tryGetPool } from '../pool.utils'
 
 type Query = ChainQuery & UserQuery & PoolQuery
 type Params = FieldsOf<Query>
 
 /** Hook to get lp token and possible gauge token balances */
 export function usePoolTokenDepositBalances({ chainId, userAddress, poolAddress }: Params, enabled?: boolean) {
-  const { curveApi, isHydrated } = useCurve()
-  const pool = useMemo(
-    () => (isHydrated && poolAddress ? tryGetPool(poolAddress, curveApi) : undefined),
-    [curveApi, isHydrated, poolAddress],
-  )
-
+  const { data: pool } = usePool({ chainId, poolAddress }, enabled)
   const hasGauge = pool?.gauge.address != null && !isAddressEqual(pool.gauge.address as Address, zeroAddress)
   return {
     hasGauge,
