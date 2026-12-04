@@ -5,7 +5,7 @@
 import lodash, { countBy } from 'lodash'
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { css, styled } from 'styled-components'
-import { type Config, useConfig, useConnection } from 'wagmi'
+import { type Config, useConfig } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { AlertSlippage } from '@/dex/components/AlertSlippage'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
@@ -22,7 +22,7 @@ import { handleWithdrawError } from '@/dex/components/PagePool/Withdraw/handleWi
 import type { FormStatus, FormValues, StepKey } from '@/dex/components/PagePool/Withdraw/types'
 import { resetFormAmounts } from '@/dex/components/PagePool/Withdraw/utils'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
+import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { getTokens, hasWrapped } from '@/dex/pool.utils'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi } from '@/dex/types/main.types'
@@ -49,7 +49,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
   const {
     chainId,
     blockchainId,
-    userAddress: signerAddress,
+    userAddress,
     pool: { data: pool },
     poolAddress,
     api: curve,
@@ -74,10 +74,11 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
 
-  const haveSigner = !!signerAddress
-
-  const { address: userAddress } = useConnection()
-  const { lpTokenBalance } = usePoolTokenDepositBalances({ chainId, userAddress, poolAddress })
+  const { lpTokenBalance } = usePoolTokenDepositBalances({
+    chainId,
+    userAddress,
+    ...getPoolDepositTokenAddresses(pool),
+  })
 
   const config = useConfig()
 
@@ -163,7 +164,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
       const haveFormLpToken = +formValues.lpToken > 0
       const haveUserLpToken = lpTokenBalance.data != null && +lpTokenBalance.data > 0
       const isValidLpToken = haveUserLpToken && haveFormLpToken && +lpTokenBalance.data! >= +formValues.lpToken
-      let isValid = haveSigner && !isSeed && isValidLpToken && !!formValues.selected && !formStatus.error
+      let isValid = !!userAddress && !isSeed && isValidLpToken && !!formValues.selected && !formStatus.error
 
       if (isValid && (formValues.selected === 'token' || formValues.selected === 'imbalance')) {
         isValid = formValues.amounts.some(a => +a.value > 0)
@@ -225,7 +226,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
 
       return stepsKey.map(key => stepsObj[key])
     },
-    [handleApproveClick, handleWithdrawClick, haveSigner, lpTokenBalance.data],
+    [handleApproveClick, handleWithdrawClick, userAddress, lpTokenBalance.data],
   )
 
   // onMount
@@ -250,7 +251,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
       updateFormValues({}, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // max Slippage
   useEffect(() => {
@@ -284,7 +285,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
     config,
     chainId,
     poolAddress,
-    signerAddress,
+    userAddress,
     formValues,
     formStatus,
     slippage.isHighSlippage,
@@ -321,7 +322,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
   }, [formValues, usdRates])
 
   const haveSlippage = formValues.selected !== 'lpToken'
-  const activeStep = haveSigner ? getActiveStep(steps) : null
+  const activeStep = userAddress ? getActiveStep(steps) : null
   const isDisabled = seed.data == null || seed.data || formStatus.formProcessing
 
   const handleAmountChange = useCallback(
@@ -341,7 +342,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
       <FieldLpToken
         amount={formValues.lpToken}
         balance={lpTokenBalance}
-        isNotEnough={haveSigner && +formValues.lpToken > +(lpTokenBalance.data ?? '0')}
+        isNotEnough={!!userAddress && +formValues.lpToken > +(lpTokenBalance.data ?? '0')}
         handleAmountChange={useCallback(
           (lpToken: string) =>
             updateFormValues({ amounts: resetFormAmounts(useStore.getState().poolWithdraw.formValues), lpToken }, null),
@@ -395,7 +396,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
               {formValues.selected === 'token' && (
                 <SelectedOneCoinExpected
                   amounts={formValues.amounts}
-                  haveSigner={haveSigner}
+                  haveSigner={!!userAddress}
                   blockchainId={blockchainId}
                   loading={slippage.loading}
                   selectedTokenAddress={formValues.selectedTokenAddress}
@@ -435,7 +436,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
                         balance={constQ(undefined)}
                         isNotEnough={false}
                         disabled={isDisabled}
-                        haveSigner={haveSigner}
+                        haveSigner={!!userAddress}
                         haveSameTokenName={tokenCount[token] > 1}
                         isWithdraw
                         blockchainId={blockchainId}
@@ -477,7 +478,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
 
       <div>
         {formValues.selected !== 'lpToken' && <DetailInfoSlippage {...slippage} />}
-        {haveSigner && (
+        {userAddress && (
           <DetailInfoEstGas
             chainId={chainId}
             isDivider={haveSlippage}
