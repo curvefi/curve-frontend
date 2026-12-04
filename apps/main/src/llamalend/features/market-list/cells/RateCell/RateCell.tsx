@@ -2,7 +2,7 @@ import type { FunctionComponent } from 'react'
 import { formatEstimatedNetBorrowRate, formatSupplySubRate } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
 import { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { MarketRateType } from '@evm-ui/types/market'
+import { MarketRateType, MarketType } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -14,8 +14,10 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
 import { MarketColumnId } from '../../columns/columns.enum'
 import { useHasNetRate } from '../../hooks/useHasNetRate'
-import { TooltipComponents } from './rate-tooltips'
+import { BorrowRateTooltip } from './BorrowRateTooltip'
 import { RewardsIcons } from './RewardsIcons'
+import { SupplyRateLendTooltip } from './SupplyRateLendTooltip'
+import { SupplyRateMintTooltip } from './SupplyRateMintTooltip'
 
 const { Spacing } = SizesAndSpaces
 
@@ -35,6 +37,17 @@ const RATE_COLUMNS: PartialRecord<
     getSubRate: ({ rates }) => formatSupplySubRate(rates),
   },
   [MarketColumnId.NetSupplyRate]: { rateType: MarketRateType.Supply },
+}
+
+const TooltipComponents: Record<MarketRateType, Record<MarketType, FunctionComponent<RateTooltipProps>>> = {
+  [MarketRateType.Supply]: { [MarketType.Lend]: SupplyRateLendTooltip, [MarketType.Mint]: SupplyRateMintTooltip },
+  [MarketRateType.Borrow]: { [MarketType.Lend]: BorrowRateTooltip, [MarketType.Mint]: BorrowRateTooltip },
+} as const
+
+/** The rate tooltip for the market's type */
+export const MarketRateTooltip = ({ rateType, market, children }: RateTooltipProps & { rateType: MarketRateType }) => {
+  const Tooltip = TooltipComponents[rateType][market.type]
+  return <Tooltip market={market}>{children}</Tooltip>
 }
 
 export const RateCell = <TValue extends number | null>({

@@ -19,7 +19,7 @@ import { borderStyle } from '@ui/lib/mui'
 import { formatCappedRateValue } from '@ui/lib/rates.utils'
 import type { LlamaMarket } from '../../queries/market-list/llama-markets'
 import { LineGraphCell } from './cells/LineGraphCell'
-import { TooltipComponents } from './cells/RateCell/rate-tooltips'
+import { MarketRateTooltip } from './cells/RateCell/RateCell'
 import { RewardsIcons } from './cells/RateCell/RewardsIcons'
 import { MARKET_TITLES } from './columns/column.titles'
 import { MarketColumnId } from './columns/columns.enum'
@@ -58,13 +58,12 @@ function useMobileGraphSize() {
 
 const RateItem = ({ market, type }: { market: LlamaMarket; type: MarketRateType }) => {
   const { title, getRate, getSubRate } = ratesConfig[type]
-  const Tooltip = TooltipComponents[type][market.type]
   const rateValue = getRate(market.rates)
   const hasNetRate = useHasNetRate(market, type)
   return (
     rateValue != null && (
       <Grid size={6}>
-        <Tooltip market={market}>
+        <MarketRateTooltip rateType={type} market={market}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 2 }}>
             <Metric
               category="llamalend.marketListRates"
@@ -80,7 +79,7 @@ const RateItem = ({ market, type }: { market: LlamaMarket; type: MarketRateType 
               icon={<RewardsIcons market={market} rateType={type} />}
             />
           </Stack>
-        </Tooltip>
+        </MarketRateTooltip>
       </Grid>
     )
   )
