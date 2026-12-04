@@ -111,7 +111,7 @@ export function log(key: LogKey, status?: LogStatus | unknown, ...args: unknown[
     }
   }
   if (IS_CYPRESS && !isCypressOpenMode) {
-    // disable formatting when on cypress or server side. Electron prints logs to the output, but formatting breaks.
+    // disable formatting when on cypress or server side. Chromium prints logs to the output, but formatting breaks.
     return logMethod(status)(stringify({ status, keyArray, args }))
   }
 
