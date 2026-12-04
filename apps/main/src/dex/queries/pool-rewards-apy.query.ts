@@ -1,11 +1,10 @@
-import { BigNumber } from 'bignumber.js'
 import type { ChainId } from '@/dex/types/main.types'
 import type { LitePool, V2PoolDetails } from '@curvefi/prices-api/pools'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
-import { curvePoolValidationSuite, curvePoolWithRpcValidationSuite } from '@evm-ui/queries/validation/pool-validation'
+import { curvePoolWithRpcValidationSuite } from '@evm-ui/queries/validation/pool-validation'
 import { isValidAddress } from '@evm-ui/utils'
 import { maybe, notFalsy } from '@primitives/objects.utils'
 import { invalidateLitePoolList, useLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
@@ -14,8 +13,6 @@ import { fallbackQ, mapQuery, q, type Range } from '@ui/features/queries/util'
 
 export type RewardOther = {
   apy: number
-  decimals: number | null
-  gaugeAddress: string | null
   name: string | null
   symbol: string
   tokenAddress: string
@@ -26,17 +23,12 @@ const poolPricesApiRewardsApy = (pool: V2PoolDetails) => ({
   base:
     pool.baseDailyApr == null && pool.baseWeeklyApr == null
       ? null
-      : {
-          day: maybe(pool.baseDailyApr, apr => new BigNumber(apr).toFixed(8)) ?? null,
-          week: maybe(pool.baseWeeklyApr, apr => new BigNumber(apr).toFixed(8)) ?? null,
-        },
-  other: pool.extraRewardsApr.flatMap(({ address, apr, decimals, name, symbol, price }) =>
+      : { day: pool.baseDailyApr ?? null, week: pool.baseWeeklyApr ?? null },
+  other: pool.extraRewardsApr.flatMap(({ address, apr, name, symbol, price }) =>
     notFalsy(
       address &&
         apr > 0 && {
           apy: apr,
-          decimals: decimals ?? null,
-          gaugeAddress: pool.gauges[0] ?? null,
           name: name ?? null,
           symbol: symbol || name || address,
           tokenAddress: address,
@@ -54,10 +46,8 @@ const poolPricesApiRewardsApy = (pool: V2PoolDetails) => ({
 
 const poolLiteApiRewardsApy = (pool: LitePool): ReturnType<typeof poolPricesApiRewardsApy> => ({
   base: null,
-  other: (pool.gaugeExtraRewards ?? []).flatMap(({ apr, decimals, tokenPrice, ...reward }) =>
-    notFalsy(
-      apr != null && apr > 0 && { ...reward, apy: apr, decimals: Number(decimals), tokenPrice: tokenPrice ?? null },
-    ),
+  other: (pool.gaugeExtraRewards ?? []).flatMap(({ apr, name, symbol, tokenAddress, tokenPrice }) =>
+    notFalsy(apr != null && apr > 0 && { apy: apr, name, symbol, tokenAddress, tokenPrice: tokenPrice ?? null }),
   ),
   crv:
     isValidAddress(pool.gaugeAddress ?? '') && pool.gaugeHasCrv !== false
@@ -65,19 +55,6 @@ const poolLiteApiRewardsApy = (pool: LitePool): ReturnType<typeof poolPricesApiR
         ? [pool.gaugeCrvApr[0] ?? null, pool.gaugeCrvApr[1] ?? null]
         : null
       : [0, 0],
-})
-
-const { useQuery: usePoolBaseApy, invalidate: invalidatePoolBaseApy } = hydratedQueryFactory({
-  category: 'dex.pool',
-  queryKey: ({ chainId, poolAddress }: PoolParams<ChainId>) =>
-    ({ name: 'stats.baseApy', chainId, poolAddress }) as const,
-  queryFn: async ({ chainId, poolAddress }: PoolQuery<ChainId>) => {
-    if (isLiteChain(chainId)) return null // The app's lite-chain path does not expose base APY.
-    const pool = requireLib('curveApi').getPool(poolAddress)
-    const { day, week } = await pool.stats.baseApy()
-    return { day: new BigNumber(day).toFixed(8), week: new BigNumber(week).toFixed(8) }
-  },
-  validationSuite: curvePoolValidationSuite,
 })
 
 const { useQuery: usePoolRewardTokensApy, invalidate: invalidatePoolRewardTokensApy } = hydratedQueryFactory({
@@ -97,9 +74,9 @@ const { useQuery: usePoolRewardTokensApy, invalidate: invalidatePoolRewardTokens
     return {
       other: rewards
         .filter(({ symbol, apy }) => apy > 0 && ((!rewardsOnly && chainId !== 8453) || symbol !== 'CRV'))
-        .map(reward => ({ ...reward, decimals: null, name: null, tokenPrice: null })),
+        .map(({ apy, symbol, tokenAddress }) => ({ apy, symbol, tokenAddress, name: null, tokenPrice: null })),
       // Only rewards-only gauges use this request as their CRV APR source.
-      crv: crv != null && !Number.isNaN(crv) ? [crv, crv] : null,
+      crv: crv == null || Number.isNaN(crv) ? null : [crv, crv],
     }
   },
   validationSuite: curvePoolWithRpcValidationSuite,
@@ -121,13 +98,9 @@ const { useQuery: usePoolTokenApy, invalidate: invalidatePoolTokenApy } = hydrat
 
 export const invalidatePoolRewardsApy = (params: PoolParams<ChainId>) =>
   Promise.all(
-    [
-      invalidatePoolBaseApy,
-      invalidatePoolRewardTokensApy,
-      invalidatePoolTokenApy,
-      invalidatePoolPricesApi,
-      invalidateLitePoolList,
-    ].map(invalidate => invalidate(params)),
+    [invalidatePoolRewardTokensApy, invalidatePoolTokenApy, invalidatePoolPricesApi, invalidateLitePoolList].map(
+      invalidate => invalidate(params),
+    ),
   )
 
 const useApiRewardsApy = ({ chainId, poolAddress }: PoolParams<ChainId>) => {
@@ -145,7 +118,7 @@ const useApiRewardsApy = ({ chainId, poolAddress }: PoolParams<ChainId>) => {
   return lite ? liteRewards : prices
 }
 
-const usePoolRewardSources = (params: PoolParams<ChainId>) => {
+export const usePoolRewardsApy = (params: PoolParams<ChainId>) => {
   const api = useApiRewardsApy(params)
   const rewards = usePoolRewardTokensApy(params)
   return {
@@ -160,11 +133,4 @@ const usePoolRewardSources = (params: PoolParams<ChainId>) => {
       mapQuery(api, m => m?.crv ?? null),
     ),
   }
-}
-
-export const usePoolCrvApy = (params: PoolParams<ChainId>) => usePoolRewardSources(params).crv
-
-export const usePoolRewardsApy = (params: PoolParams<ChainId>) => {
-  const rewards = usePoolRewardSources(params)
-  return { ...rewards, base: fallbackQ(q(usePoolBaseApy(params)), rewards.base) }
 }

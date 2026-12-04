@@ -3,9 +3,9 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Legacy code will be deleted. */
 
 import { BigNumber } from 'bignumber.js'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useConnection, useConfig } from 'wagmi'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
 import { AlertGaugeKilled } from '@/dex/components/PagePool/components/AlertGaugeKilled'
@@ -19,7 +19,7 @@ import { DEFAULT_ESTIMATED_GAS } from '@/dex/components/PagePool/utils'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { usePoolGaugeStatus } from '@/dex/queries/pool-gauge-status.query'
-import { usePoolCrvApy } from '@/dex/queries/pool-rewards-apy.query'
+import { usePoolRewardsApy } from '@/dex/queries/pool-rewards-apy.query'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi } from '@/dex/types/main.types'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
@@ -51,7 +51,7 @@ export const FormStake = ({ seed }: TransferProps) => {
   const formEstGas = useStore(state => state.poolDeposit.formEstGas[activeKey] ?? DEFAULT_ESTIMATED_GAS)
   const formStatus = useStore(state => state.poolDeposit.formStatus)
   const formValues = useStore(state => state.poolDeposit.formValues)
-  const { data: crvApy } = usePoolCrvApy({ chainId, poolAddress })
+  const { data: crvApy } = usePoolRewardsApy({ chainId, poolAddress }).crv
   const fetchStepApprove = useStore(state => state.poolDeposit.fetchStepStakeApprove)
   const fetchStepStake = useStore(state => state.poolDeposit.fetchStepStake)
   const setFormValues = useStore(state => state.poolDeposit.setFormValues)

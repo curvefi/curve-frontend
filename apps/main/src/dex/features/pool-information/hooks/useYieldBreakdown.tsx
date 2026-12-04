@@ -9,7 +9,7 @@ import { useTokenUsdRate, useTokenUsdRates } from '@evm-ui/queries/token-usd-rat
 import { MAINNET_CRV, MAINNET_CRV_ADDRESS, shortenAddress } from '@evm-ui/utils/address'
 import { scanAddressPath, scanTokenPath } from '@legacy-ui/utils'
 import { Chain } from '@primitives/network.utils'
-import { maybe, maybes, notFalsy, notFalsyArray } from '@primitives/objects.utils'
+import { maybe, maybes, notFalsy, notFalsyArray, type Nullish } from '@primitives/objects.utils'
 import { RewardIcon } from '@ui/components/RewardIcon'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import type { getNetRateTooltipData } from '@ui/features/pool-list/cells/utils'
@@ -42,14 +42,14 @@ export const useYieldBreakdown = ({
   const campaigns = usePoolCampaignsByAddress({ blockchainId: network?.blockchainId, address: poolAddress })
 
   // Avoid duplicate price requests when rewards include USD prices; zero is a valid price.
-  const missingTokenRates = mapQuery(
+  const { data: missingTokenRates } = mapQuery(
     other,
     rewards => rewards?.flatMap(({ tokenAddress, tokenPrice }) => (tokenPrice == null ? [tokenAddress] : [])) ?? null,
   )
 
   const fallbackTokenRates = useTokenUsdRates(
-    { chainId, tokenAddresses: missingTokenRates.data ?? [] },
-    !!missingTokenRates.data?.length,
+    { chainId, tokenAddresses: missingTokenRates ?? [] },
+    !!missingTokenRates?.length,
   )
 
   const crvPrice = q(useTokenUsdRate({ chainId: Chain.Ethereum, tokenAddress: MAINNET_CRV_ADDRESS }))
@@ -60,8 +60,8 @@ export const useYieldBreakdown = ({
     unboostedRate,
     boostedRate,
   }))
-  const baseRate = maybe(base.data?.day, Number) ?? null
-  const baseWeeklyRate = maybe(base.data?.week, Number)
+  const baseRate = base.data?.day ?? null
+  const baseWeeklyRate = base.data?.week
   const [aprCampaigns, pointsCampaigns] = partition(campaigns.data ?? [], ({ reward }) => reward?.type === 'apr')
 
   const crvRows = getCrvRows({ rate: unboostedCrvRate, maxBoostRate: maxBoostCrvRate, price: crvPrice })
@@ -194,7 +194,7 @@ const getBaseRow = ({
   weeklyRate,
 }: {
   dailyRate: number | null
-  weeklyRate: number | undefined
+  weeklyRate: number | Nullish
 }): YieldBreakdownRow => ({
   source: { icon: null, iconPosition: 'left', primary: t`Base APR` },
   rate: dailyRate,
