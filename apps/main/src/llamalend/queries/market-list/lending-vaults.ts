@@ -53,7 +53,7 @@ const {
   reset: resetUserLendingVaultStats,
 } = queryFactory({
   queryKey: ({ userAddress, contractAddress, blockchainId }: UserContractParams) =>
-    ({ name: 'getUserMarketStats', version: 1, blockchainId, contractAddress, userAddress }) as const,
+    ({ name: 'getUserMarketStats', version: 2, blockchainId, contractAddress, userAddress }) as const,
   queryFn: async ({ userAddress, contractAddress, blockchainId }: UserContractQuery): Promise<UserMarketStats> =>
     getUserMarketStats(userAddress, blockchainId, contractAddress),
   category: 'llamalend.user',
