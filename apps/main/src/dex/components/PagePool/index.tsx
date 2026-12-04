@@ -7,7 +7,6 @@ import { FormDepositStake } from '@/dex/components/PagePool/Deposit/components/F
 import { FormStake } from '@/dex/components/PagePool/Deposit/components/FormStake'
 import { LegacyFormDeposit } from '@/dex/components/PagePool/Deposit/components/LegacyFormDeposit'
 import { PoolAdvancedDetails } from '@/dex/components/PagePool/PoolAdvancedDetails'
-import { PoolHistoricalBaseRateChart } from '@/dex/components/PagePool/PoolHistoricalBaseRateChart'
 import { Swap } from '@/dex/components/PagePool/Swap'
 import type { PageTransferProps, TransferTabsParams } from '@/dex/components/PagePool/types'
 import {
@@ -56,6 +55,8 @@ import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPag
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { Alerts } from '@ui/features/pools/Alerts'
+import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
+import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
 import { PoolInformation } from '@ui/features/pools/PoolInformation'
@@ -71,7 +72,6 @@ import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { stackedCardHeadersSx } from '@ui/lib/mui'
 import { PoolAlertBanner } from '../PoolAlertBanner'
-import { OhlcAndActivity } from './components/OhlcAndActivity'
 
 const legacyMenu = [
   {
