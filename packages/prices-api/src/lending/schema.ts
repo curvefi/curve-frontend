@@ -64,18 +64,62 @@ export const getOracleResponse = z
     return { ...oracle, priceSourcePools, data, pools: priceSourcePools, ohlc }
   })
 
-const liquidation = z
+const liquidation = z.object({
+  user: address,
+  liquidator: address,
+  collateral_received: z.number(),
+  stablecoin_received: z.number(),
+  collateral_received_usd: z.number(),
+  stablecoin_received_usd: z.number(),
+  debt: z.number(),
+  debt_usd: z.number(),
+})
+
+const marketLiquidation = liquidation.extend({
+  collateral_received_usd: z.number().nullish(),
+  stablecoin_received_usd: z.number().nullish(),
+  debt_usd: z.number().nullish(),
+})
+
+const marketCollateralEvent = z
   .object({
+    dt: timestamp,
+    transaction_hash: address,
+    type: z.enum(['Borrow', 'Repay', 'RemoveCollateral']),
     user: address,
-    liquidator: address,
-    collateral_received: z.number(),
-    stablecoin_received: z.number(),
-    collateral_received_usd: z.number(),
-    stablecoin_received_usd: z.number(),
-    debt: z.number(),
-    debt_usd: z.number(),
+    collateral_change: z.number().nullish(),
+    collateral_change_usd: z.number().nullish(),
+    loan_change: z.number().nullish(),
+    loan_change_usd: z.number().nullish(),
+    collateral_price_usd: z.number().nullish(),
+    borrowed_price_usd: z.number().nullish(),
+    liquidation: marketLiquidation.nullish(),
+    leverage: leverage.nullish(),
+    n1: z.number().int().nullish(),
+    n2: z.number().int().nullish(),
+    oracle_price: z.number().nullish(),
+    is_in_soft_liquidation: z.boolean().nullish(),
+    is_closed: z.boolean(),
+    is_position_closed: z.boolean(),
   })
   .transform(camelizeKeys)
+  .transform(({ dt, transactionHash, ...event }) => ({ ...event, timestamp: dt, txHash: transactionHash }))
+
+const marketPrice = z.object({ address, usd_price: z.number(), last_updated: timestamp })
+
+export const getMarketCollateralEventsResponse = z
+  .object({
+    chain,
+    controller: address,
+    page: z.number().int().positive(),
+    per_page: z.number().int().positive(),
+    count: z.number().int().nonnegative(),
+    current_collateral_price: marketPrice.nullish(),
+    current_borrowed_price: marketPrice.nullish(),
+    data: z.array(marketCollateralEvent),
+  })
+  .transform(camelizeKeys)
+  .transform(({ data: events, ...response }) => ({ ...response, events }))
 
 const userCollateralEvent = z
   .object({
@@ -169,6 +213,7 @@ export type Oracle = z.infer<typeof getOracleResponse>
 export type OracleDataPoint = RawOracleOHLC
 export type OraclePool = z.infer<typeof oraclePool>
 export type OracleOHLC = CompleteOracleOHLC
+export type MarketCollateralEvent = z.infer<typeof marketCollateralEvent>
 export type UserCollateralEvent = z.infer<typeof userCollateralEvent>
 export type UserCollateralEvents = z.infer<typeof getUserCollateralEventsResponse>
 export type RateCurvePoint = z.infer<typeof rateCurvePoint>
