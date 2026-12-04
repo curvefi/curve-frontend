@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp, tokenUsdPrice } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),
@@ -184,6 +184,8 @@ const collateralEvent = z
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),
+    collateral_price_usd: z.number().nullable(),
+    borrowed_price_usd: z.number().nullable(),
     is_position_closed: z.boolean(),
   })
   .transform(camelizeKeys)
@@ -258,6 +260,8 @@ export const getUserCollateralEventsResponse = z
     count: z.number(),
     pagination: z.number().nullable(),
     page: z.number().nullable(),
+    current_collateral_price: tokenUsdPrice.nullable(),
+    current_borrowed_price: tokenUsdPrice.nullable(),
     data: z.array(collateralEvent),
   })
   .transform(camelizeKeys)
