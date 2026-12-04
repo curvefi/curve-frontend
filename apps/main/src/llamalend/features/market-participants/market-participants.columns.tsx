@@ -13,6 +13,7 @@ import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import {
+  BorrowerCollateralTooltip,
   type BorrowerRow,
   Health,
   LegacyHealth,
@@ -101,12 +102,18 @@ const getBorrowerColumnsWith =
         ),
         enableSorting: false,
       }),
-      borrowerColumnHelper.accessor('collateral', {
+      borrowerColumnHelper.accessor('totalCollateral', {
         id: BorrowerColumnId.Collateral,
         header: () => <TokenHeader label={t`Collateral`} blockchainId={blockchainId} token={collateralToken} />,
         cell: ({ row }) => (
           <InlineTableCell sx={{ alignItems: 'end' }}>
-            <TokenAmount amount={row.original.collateral} amountUsd={row.original.collateralUsd} abbreviate={false} />
+            <TokenAmount
+              amount={row.original.totalCollateral}
+              amountUsd={row.original.totalCollateralUsd}
+              abbreviate={false}
+              tooltipTitle={t`Collateral`}
+              tooltipBody={<BorrowerCollateralTooltip {...row.original} />}
+            />
           </InlineTableCell>
         ),
         enableSorting: false,
