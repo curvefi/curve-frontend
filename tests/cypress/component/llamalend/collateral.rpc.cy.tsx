@@ -31,9 +31,7 @@ describe('Collateral forms', () => {
       controller: controllerAddress,
       collateral: { address: collateralAddress, decimals: collateralDecimals },
       borrowed: { address: borrowedAddress, decimals: borrowedDecimals },
-      loan: {
-        amounts: { collateral, borrow },
-      },
+      loanAmounts: { collateral, borrow },
     } = market
     const marketType = getMarketType(market)
     describe(getMarketTitle(market), () => {

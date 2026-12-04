@@ -69,9 +69,7 @@ testCases.forEach(market => {
     controller: controllerAddress,
     collateral: { address: tokenAddress },
     borrowed: { address: borrowedAddress, decimals: borrowedDecimals, symbol: borrowedSymbol },
-    loan: {
-      amounts: { collateral, borrow, borrowMore, repay },
-    },
+    loanAmounts: { collateral, borrow, borrowMore, repay },
   } = market
   const marketType = getMarketType(market)
   const hasLeverage = !!isLeverageAllowed(chainId, controllerAddress)

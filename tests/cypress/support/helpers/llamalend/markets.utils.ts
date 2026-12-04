@@ -10,7 +10,7 @@ import { getMarketType } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
 import { TEST_MARKETS, type TestMarket } from './markets.constants'
 
-export type LoanTestMarket = TestMarket & { loan: NonNullable<TestMarket['loan']> }
+export type LoanTestMarket = TestMarket & { loanAmounts: NonNullable<TestMarket['loanAmounts']> }
 
 export type SupplyTestMarket = TestMarket & { supply: NonNullable<TestMarket['supply']> }
 
@@ -36,15 +36,16 @@ export const getVaultPath = ({ chainId, controller }: TestMarket) =>
   lendPages.vault({ blockchainId: requireBlockchainId(chainId), marketId: controller }) as AppRoute
 
 /** Deprecated markets and markets with an alert can't take new loans or deposits */
-const isActiveMarket = (market: TestMarket) => {
-  const marketType = getMarketType(market)
+const isActiveMarket = ({ kind, chainId, controller }: TestMarket) => {
+  const marketType = getMarketType({ kind })
   return (
-    !DEPRECATED_LLAMAS[marketType][requireBlockchainId(market.chainId)]?.[market.controller] &&
-    !MARKETS_ALERTS[marketType][market.chainId]?.[market.controller]
+    !DEPRECATED_LLAMAS[marketType][requireBlockchainId(chainId)]?.[controller] &&
+    !MARKETS_ALERTS[marketType][chainId]?.[controller]
   )
 }
 
-const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket => !!market.loan && isActiveMarket(market)
+const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket =>
+  !!market.loanAmounts && isActiveMarket(market)
 
 /** One random active market with loan amounts, seeded and replayable with TEST_SEED */
 export const oneLoanTestMarket = (marketType: MarketType) =>

@@ -38,5 +38,5 @@ export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => 
   const { leverageType } = LOAN_KINDS[kind]
   return leverageType && isLeverageAllowed(chainId, controller) ? LEVERAGE_TYPES[leverageType] : null
 }
-export const getMarketType = ({ kind }: TestMarket) => LOAN_KINDS[kind].marketType
-export const getMarketVersion = ({ kind }: TestMarket) => LOAN_KINDS[kind].version
+export const getMarketType = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].marketType
+export const getMarketVersion = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].version

@@ -17,7 +17,7 @@ export type TestMarket = {
   controller: Address
   collateral: TestToken
   borrowed: TestToken
-  loan?: { amounts: LoanAmounts }
+  loanAmounts?: LoanAmounts // only markets with loan amounts run the loan tests
   supply?: { gaugeAddress: Address; amounts: SupplyAmounts }
 }
 
@@ -49,15 +49,7 @@ const chainId = Chain.Ethereum // Ethereum only for now
 const CRVUSD_SUPPLY_AMOUNTS: SupplyAmounts = { deposit: '12.5', partialWithdraw: '2.5' }
 
 const mint = (id: string, kind: LoanKind, controller: Address, collateral: TestToken, loanAmounts?: LoanAmounts) =>
-  ({
-    id,
-    chainId,
-    kind,
-    controller,
-    collateral,
-    borrowed: crvUSD,
-    loan: loanAmounts && { amounts: loanAmounts },
-  }) satisfies TestMarket
+  ({ id, chainId, kind, controller, collateral, borrowed: crvUSD, loanAmounts }) satisfies TestMarket
 
 const lend = (
   id: string,
@@ -74,7 +66,7 @@ const lend = (
     controller,
     collateral,
     borrowed: crvUSD,
-    loan: loanAmounts && { amounts: loanAmounts },
+    loanAmounts,
     supply: { gaugeAddress: supplyGaugeAddress, amounts: CRVUSD_SUPPLY_AMOUNTS },
   }) satisfies TestMarket
 
