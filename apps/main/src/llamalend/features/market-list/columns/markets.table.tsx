@@ -1,5 +1,4 @@
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
-import { getNetSupplyRate } from '@/llamalend/llama.utils'
 import { MarketRateType } from '@evm-ui/types/market'
 import { boolFilterFn, listNotEmptyFilterFn, multiFilterFn, rangeFilterFn } from '@ui/features/tables/filters'
 import { t } from '@ui/lib/i18n'
@@ -62,17 +61,23 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
     ]),
     ...inGroup(t`Lend`, [
       supplyRateColumn,
-      columnHelper.accessor(({ rates }) => getNetSupplyRate(rates), {
-        id: MarketColumnId.NetSupplyRate,
-        header: MARKET_TITLES[MarketColumnId.NetSupplyRate],
-        cell: RateCell,
-        meta: {
-          type: 'numeric',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.NetSupplyRate], body: <NetSupplyRateHeaderTooltipContent /> },
-          defaultHidden: true,
+      columnHelper.accessor(
+        ({ rates: { lendTotalApyMinBoosted, scrvUsdApy } }) => lendTotalApyMinBoosted ?? scrvUsdApy,
+        {
+          id: MarketColumnId.NetSupplyRate,
+          header: MARKET_TITLES[MarketColumnId.NetSupplyRate],
+          cell: RateCell,
+          meta: {
+            type: 'numeric',
+            tooltip: {
+              title: MARKET_TITLES[MarketColumnId.NetSupplyRate],
+              body: <NetSupplyRateHeaderTooltipContent />,
+            },
+            defaultHidden: true,
+          },
+          sortUndefined: 'last',
         },
-        sortUndefined: 'last',
-      }),
+      ),
     ]),
     ...inGroup(t`Borrow`, [
       columnHelper.accessor('rates.borrowApr', {

@@ -493,9 +493,6 @@ export const formatNetSupplyRate = (rate: number | Nullish) => t`Total ${formatC
 /** Mint markets take no supply, so they show the scrvUSD yield their revenue funds instead. */
 export const getSupplyRate = ({ lendApy, scrvUsdApy }: LlamaMarket['rates']) => lendApy ?? scrvUsdApy
 
-export const getNetSupplyRate = ({ lendTotalApyMinBoosted, scrvUsdApy }: LlamaMarket['rates']) =>
-  lendTotalApyMinBoosted ?? scrvUsdApy
-
 export const formatSupplySubRate = ({ lendTotalApyMinBoosted, scrvUsdApy }: LlamaMarket['rates']) =>
   scrvUsdApy == null ? formatNetSupplyRate(lendTotalApyMinBoosted) : t`via scrvUSD`
 
