@@ -201,12 +201,8 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
         collateral: getPriceQuery(market.blockchainId, market.assets.collateral.address),
       }
       const events = eventsByMarket.get(market) ?? DISABLED_Q
-      const pnl = combineQueries(
-        [stats, mapQuery(events, ({ capital }) => capital)],
-        ({ equity, oraclePrice }, capital) =>
-          maybes([equity, oraclePrice], (equity, oraclePrice) =>
-            getPositionPnlAndRoi({ equity, oraclePrice, capital }),
-          ),
+      const pnl = combineQueries([stats, events], ({ position }, { capital }) =>
+        maybe(position, position => getPositionPnlAndRoi(position, capital)),
       )
       return {
         ...market,

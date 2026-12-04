@@ -24,12 +24,12 @@ const TokenPnlItem = ({ pnl: { pnl, roi }, symbol }: TokenPnl) => (
 export const PnlTooltipContent = ({ debt, collateral }: { debt?: TokenPnl; collateral?: TokenPnl }) => (
   <TooltipWrapper>
     <TooltipDescription
-      text={t`PNL (profit and loss): how much your position has gained or lost since you opened it, counting your deposits, withdrawals, borrows and repays.`}
+      text={t`PNL (profit and loss): how much your position has gained or lost since you opened it, counting your deposits, withdrawals, borrows and repays, with your collateral at its market price.`}
     />
     <TooltipDescription
       text={t`ROI (return on investment): PNL as a percentage of what you invested, including what you borrowed to your wallet.`}
     />
-    <TooltipDescription text={t`PNL is not available on markets without the V2 leverage zap.`} />
+    <TooltipDescription text={t`PNL is not available on the oldest crvUSD markets.`} />
     {maybe(debt, debt => (
       <TooltipItems secondary>
         <TokenPnlItem {...debt} />
