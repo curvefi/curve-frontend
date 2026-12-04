@@ -127,7 +127,7 @@ const toMarketVersion = (version: number): MarketVersion =>
   assert({ 1: MarketVersion.v1, 2: MarketVersion.v2 }[version], `Unsupported LlamaLend market version: ${version}`)
 
 /** Converts API 1e18-scaled discount fractions to UI percent units (div by 1e18*100). */
-const scaledFractionToPercent = (value: number): Decimal =>
+export const scaledFractionToPercent = (value: number): Decimal =>
   decimalDiv(assert(decimal(value), `Invalid scaled discount: ${value}`), '10000000000000000')
 
 /** Max equity leverage needs the zap V2, so the V0 zap mint markets have none */

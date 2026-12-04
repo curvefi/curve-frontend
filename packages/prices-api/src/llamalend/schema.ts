@@ -190,26 +190,30 @@ const userLendingPosition = z
     }),
   )
 
-const userMarketStats = z
-  .object({
-    health: z.number(),
-    health_full: z.number(),
-    n1: z.number(),
-    n2: z.number(),
-    n: z.number(),
-    active_band: z.number().nullable(),
-    debt: z.number(),
-    collateral: z.number(),
-    borrowed: z.number(),
-    soft_liquidation: z.boolean(),
-    total_deposited: z.number(),
-    loss: z.number(),
-    loss_pct: z.number(),
-    collateral_up: z.number(),
-    oracle_price: z.number(),
-    block_number: z.number(),
-    timestamp,
-  })
+const userMarketSnapshotFields = z.object({
+  health: z.number(),
+  health_full: z.number(),
+  n1: z.number(),
+  n2: z.number(),
+  n: z.number(),
+  active_band: z.number().nullable(),
+  debt: z.number(),
+  collateral: z.number(),
+  borrowed: z.number(),
+  soft_liquidation: z.boolean(),
+  total_deposited: z.number(),
+  loss: z.number(),
+  loss_pct: z.number(),
+  collateral_up: z.number(),
+  oracle_price: z.number(),
+  block_number: z.number(),
+  timestamp,
+})
+
+const userMarketSnapshot = userMarketSnapshotFields.transform(camelizeKeys)
+
+const userMarketStats = userMarketSnapshotFields
+  .extend({ price_low: z.number(), price_high: z.number(), liquidation_discount: z.number(), extra_health: z.number() })
   .transform(camelizeKeys)
 
 const userMarketEarnings = z
@@ -302,6 +306,9 @@ const marketBorrower = z
     collateral: z.number(),
     collateral_usd: z.number(),
     health: z.number(),
+    health_full: z.number(),
+    price_low: z.number(),
+    price_high: z.number(),
     soft_liquidation: z.boolean(),
     percent_of_total_debt: z.number().nullish(),
   })
@@ -470,7 +477,13 @@ export const getVaultEventsResponse = z
   .transform(({ data: events, ...response }) => ({ ...response, events }))
 
 export const getUserMarketSnapshotsResponse = z
-  .object({ user: address, data: z.array(userMarketStats), page: z.number(), per_page: z.number(), count: z.number() })
+  .object({
+    user: address,
+    data: z.array(userMarketSnapshot),
+    page: z.number(),
+    per_page: z.number(),
+    count: z.number(),
+  })
   .transform(({ data }) => data)
 
 export const getMarketUsersResponse = z

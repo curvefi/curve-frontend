@@ -130,26 +130,30 @@ const userMarket = z
     snapshotLast: lastSnapshot,
   }))
 
-export const getUserMarketStatsResponse = z
-  .object({
-    health: z.number(),
-    health_full: z.number(),
-    n1: z.number(),
-    n2: z.number(),
-    n: z.number(),
-    active_band: z.number().nullable(),
-    debt: z.number(),
-    collateral: z.number(),
-    stablecoin: z.number(),
-    soft_liquidation: z.boolean(),
-    total_deposited: z.number(),
-    loss: z.number(),
-    loss_pct: z.number(),
-    collateral_up: z.number(),
-    oracle_price: z.number(),
-    block_number: z.number(),
-    timestamp,
-  })
+const userMarketSnapshotFields = z.object({
+  health: z.number(),
+  health_full: z.number(),
+  n1: z.number(),
+  n2: z.number(),
+  n: z.number(),
+  active_band: z.number().nullable(),
+  debt: z.number(),
+  collateral: z.number(),
+  stablecoin: z.number(),
+  soft_liquidation: z.boolean(),
+  total_deposited: z.number(),
+  loss: z.number(),
+  loss_pct: z.number(),
+  collateral_up: z.number(),
+  oracle_price: z.number(),
+  block_number: z.number(),
+  timestamp,
+})
+
+const userMarketSnapshot = userMarketSnapshotFields.transform(camelizeKeys)
+
+export const getUserMarketStatsResponse = userMarketSnapshotFields
+  .extend({ price_low: z.number(), price_high: z.number(), liquidation_discount: z.number(), extra_health: z.number() })
   .transform(camelizeKeys)
 
 const collateralEventType = z.enum(['Borrow', 'Liquidate', 'Repay', 'RemoveCollateral'])
@@ -236,7 +240,7 @@ export const getAllUserMarketsResponse = z
 export const getUserMarketSnapshotsResponse = z
   .object({
     user: z.string(),
-    data: z.array(getUserMarketStatsResponse),
+    data: z.array(userMarketSnapshot),
     page: z.number(),
     per_page: z.number(),
     count: z.number(),
