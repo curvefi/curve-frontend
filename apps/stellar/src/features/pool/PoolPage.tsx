@@ -8,7 +8,7 @@ import { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenName } from '@/stellar/queries/token/token-name.query'
 import Alert from '@mui/material/Alert'
 import type { RouterState } from '@ui/components/RouterLink'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PageState } from '@ui/features/layout/PageState'
@@ -94,7 +94,7 @@ export const PoolPage = () => {
           placement: 'inline',
           content:
             supply.data == null ? (
-              supply.error && <AlertDisableForm>{supply.error.message}</AlertDisableForm>
+              supply.error && <FormError error={supply.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
               <FormTabs
                 menu={menu}

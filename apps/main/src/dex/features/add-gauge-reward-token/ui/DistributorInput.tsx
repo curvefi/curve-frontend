@@ -1,9 +1,10 @@
 import type { AddRewardFormValues } from '@/dex/features/add-gauge-reward-token/types'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { Address } from '@primitives/address.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
@@ -13,7 +14,7 @@ export const DistributorInput = ({
   form: { update: updateForm, formState, values },
   disabled,
 }: {
-  form: UseFormReturn<AddRewardFormValues>
+  form: ValidatedForm<AddRewardFormValues, UserPoolParams>
   disabled: boolean
 }) => {
   const distributorError = formState.visibleErrors.find(([field]) => field === 'distributorId')?.[1]

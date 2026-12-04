@@ -61,7 +61,7 @@ export const PnlCell = ({ row, getValue }: BorrowPositionCellProps) => {
         <PnlTooltipContent
           {...maybe(pnl, ({ collateral, debt }) => ({
             debt: { pnl: debt, symbol: assets.borrowed.symbol },
-            collateral: maybe(collateral, pnl => ({ pnl, symbol: assets.collateral.symbol })),
+            collateral: { pnl: collateral, symbol: assets.collateral.symbol },
           }))}
         />
       }
