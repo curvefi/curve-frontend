@@ -1,25 +1,37 @@
 import { PoolCampaigns } from '@/stellar/features/campaigns/PoolCampaigns'
-import { asAddress } from '@/stellar/features/connect-wallet/address'
+import { asAddress, stellarAddressDisplay } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
+import { PoolComposition } from '@/stellar/features/pool-information/components/PoolComposition'
+import { usePoolComposition } from '@/stellar/features/pool-information/hooks/usePoolComposition'
+import { getMetrics } from '@/stellar/features/pool-information/metrics'
 import { AdvancedWithdrawTab } from '@/stellar/features/withdraw/AdvancedWithdrawTab'
+import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
 import { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenName } from '@/stellar/queries/token/token-name.query'
+import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import Alert from '@mui/material/Alert'
+import Stack from '@mui/material/Stack'
 import type { RouterState } from '@ui/components/RouterLink'
 import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PageState } from '@ui/features/layout/PageState'
-import { PoolCompositionCard } from '@ui/features/pools/PoolCompositionCard'
+import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
+import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
+import { PoolInformation } from '@ui/features/pools/PoolInformation'
+import { Metrics } from '@ui/features/pools/PoolInformationMetrics'
+import { usePoolPricesApi } from '@ui/features/pools/queries/pool-prices-api.query'
 import { UserPosition } from '@ui/features/pools/UserPosition'
 import { combineQueries } from '@ui/features/queries/combine'
-import { mapQuery, q } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
 import { useLocation, useParams } from '@ui/hooks/router'
+import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
+import { stackedCardHeadersSx } from '@ui/lib/mui'
 import { StellarPages } from '../../routes/routes'
 import { DepositTab } from '../deposit/DepositTab'
 import { SwapTab } from '../swap/SwapTab'
@@ -28,7 +40,6 @@ import { PoolAdvancedDetails } from './PoolAdvancedDetails'
 import { useIsRegisteredPool } from './useIsRegisteredPool'
 import { useLiquidityDetails } from './useLiquidityDetails'
 import { useLitePool } from './useLitePool'
-import { usePoolComposition } from './usePoolComposition'
 import { usePoolTokens } from './usePoolTokens'
 
 const menu = [
@@ -62,8 +73,13 @@ const menu = [
 export const PoolPage = () => {
   const { network, pool } = useParams<PoolQuery>()
   const { defaultTab } = useLocation().state as RouterState
-  const { address: account } = useWallet()
+  const { address: account, isConnecting, isConnected, connect } = useWallet()
+  const { chainId, isLite } = STELLAR_NETWORKS[network]
+  const blockchainId = getPricesApiBlockchainId(network)
+  const poolAddress = asAddress(pool)
+  const userAddress = asAddress(account)
   const params = { network, pool }
+  const apiPool = q(usePoolPricesApi({ chainId, poolAddress }, !isLite))
   const config = usePoolConfig(params)
   const supply = usePoolSupply(params)
   const { query: litePool } = useLitePool(params)
@@ -71,6 +87,7 @@ export const PoolPage = () => {
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const { tokens, symbols, decimals } = usePoolTokens({ network, account, tokenAddresses }) ?? {}
   const composition = usePoolComposition({ ...params, tokenAddresses, symbols, decimals })
+  const metrics = getMetrics(apiPool)
   const liquidityDetails = useLiquidityDetails(params, litePool, composition.totalUsd)
   const tokenName = useTokenName({ network, token: pool })
 
@@ -79,7 +96,7 @@ export const PoolPage = () => {
       query={registration}
       notFound={t`Pool Not Found`}
       continueUrl={StellarPages.pools({ network })}
-      userAddress={asAddress(account)}
+      userAddress={userAddress}
     >
       <DetailPageLayout
         header={
@@ -88,7 +105,15 @@ export const PoolPage = () => {
             title={q(tokenName)}
             tokens={combineQueries([tokenAddresses, ...(tokens ?? [])], (_, ...tokens) => tokens)}
             blockchainId={network}
-            rightItems={<PoolHeaderMetrics tvl={composition.totalUsd} />}
+            rightItems={
+              <PoolHeaderMetrics
+                tvl={fallbackQ(
+                  composition.totalUsd,
+                  mapQuery(apiPool, pool => amount(pool.tvlUsd)),
+                )}
+                volume24h={mapQuery(apiPool, pool => amount(pool.tradingVolume24h))}
+              />
+            }
           />
         }
         formTabs={{
@@ -113,8 +138,35 @@ export const PoolPage = () => {
           </Alert>
         )}
         <UserPosition blockchainId={network} {...liquidityDetails} />
-        <PoolCampaigns {...params} />
-        <PoolCompositionCard {...composition} />
+        {!isLite && apiPool.data && (
+          <OhlcAndActivity
+            chainId={chainId}
+            blockchainId={blockchainId}
+            pricesApiPoolData={apiPool.data}
+            userAddress={userAddress}
+            isConnecting={isConnecting}
+            isConnected={isConnected}
+            connect={connect}
+            addressDisplay={stellarAddressDisplay}
+          />
+        )}
+        <Stack sx={stackedCardHeadersSx}>
+          {!isLite && (
+            <PoolHistoricalBaseRateChart
+              blockchainId={blockchainId}
+              poolAddress={poolAddress}
+              dailyBaseRate={mapQuery(apiPool, pool => pool.baseDailyApr)}
+              weeklyBaseRate={mapQuery(apiPool, pool => pool.baseWeeklyApr)}
+              userAddress={userAddress}
+            />
+          )}
+          <PoolCampaigns {...params} />
+        </Stack>
+        <PoolInformation
+          metrics={<Metrics {...metrics} />}
+          composition={<PoolComposition {...params} apiPool={apiPool} composition={composition} />}
+          alerts={null}
+        />
         <PoolAdvancedDetails network={network} pool={pool} tokens={tokens} litePool={litePool} />
       </DetailPageLayout>
     </PageState>

@@ -1,6 +1,6 @@
 import { STELLAR_NETWORKS_BY_ID } from '@/stellar/lib/networks'
 import type { Address } from '@primitives/address.utils'
-import { maybe, type Nullish } from '@primitives/objects.utils'
+import { assert, maybe, type Nullish } from '@primitives/objects.utils'
 import { shortenString } from '@primitives/string.utils'
 
 export type StellarAddress = `G${string}` // todo: rename to StellarUser
@@ -26,8 +26,16 @@ export const shortenAddress = <T extends StellarAddress | StellarContract | Null
 
 export const formatAddress = asStellarContract
 
+const getExplorerUrl = (chainId: number) =>
+  assert(
+    STELLAR_NETWORKS_BY_ID[chainId as keyof typeof STELLAR_NETWORKS_BY_ID],
+    `Unknown stellar chain ${chainId}`,
+  ).explorerUrl.replace(/\/$/, '')
+
 export const stellarAddressDisplay = {
   shortenAddress: (address: Address) => shortenAddress(asStellarContract(address)),
+  formatAddress: (address: string) => address,
   scanAddressPath: (chainId: number, address: Address) =>
-    `${STELLAR_NETWORKS_BY_ID[chainId as keyof typeof STELLAR_NETWORKS_BY_ID].explorerUrl.replace(/\/$/, '')}/contract/${address}`,
+    `${getExplorerUrl(chainId)}/${address.startsWith('G') ? 'account' : 'contract'}/${address}`,
+  scanTxPath: (chainId: number, txHash: string) => `${getExplorerUrl(chainId)}/tx/${txHash}`,
 }
