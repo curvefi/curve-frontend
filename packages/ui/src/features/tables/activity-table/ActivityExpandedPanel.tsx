@@ -19,12 +19,12 @@ import { formatActivityUsdValue, getActivityDeltaKey, getChangeColor, getTransac
 
 export const ActivityExpandedPanel: ExpandedPanelComponent<ActivityRow> = ({
   row: {
-    original: { chainId, blockchainId, deltas, timestamp, valueUsd, address, txHash },
+    original: { deltas, timestamp, valueUsd, address, txHash },
   },
   table,
 }) => {
   const currentDate = useCurrentDate()
-  const { addressDisplay } = getActivityTableMeta(table)
+  const { addressDisplay, chainId, blockchainId } = getActivityTableMeta(table)
   const txUrl = txHash ? addressDisplay.scanTxPath(chainId, txHash) : undefined
 
   return (
@@ -45,7 +45,7 @@ export const ActivityExpandedPanel: ExpandedPanelComponent<ActivityRow> = ({
             <ActionInfo
               label={t`Value`}
               value={formatActivityUsdValue(
-                { amount: deltas.find(({ amount }) => amount !== 0)?.amount ?? 0, amountUsd: valueUsd, timestamp },
+                { amount: deltas.find(({ amount }) => amount !== 0)?.amount, amountUsd: valueUsd, timestamp },
                 currentDate,
                 'usd.amount',
               )}

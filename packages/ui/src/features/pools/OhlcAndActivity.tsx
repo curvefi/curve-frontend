@@ -15,14 +15,22 @@ const menu = [
     value: 'swaps',
     label: t`Swaps`,
     component: ({ swapsTable }: { swapsTable: ReturnType<typeof usePoolActivitySwapsTable> }) => (
-      <ActivityTable {...swapsTable} />
+      <ActivityTable
+        table={swapsTable}
+        emptyState={{ title: t`No swap data found.` }}
+        errorState={{ title: t`Could not load swap data.` }}
+      />
     ),
   },
   {
     value: 'liquidity',
     label: t`Liquidity`,
     component: ({ liquidityTable }: { liquidityTable: ReturnType<typeof usePoolActivityLiquidityTable> }) => (
-      <ActivityTable {...liquidityTable} />
+      <ActivityTable
+        table={liquidityTable}
+        emptyState={{ title: t`No liquidity data found.` }}
+        errorState={{ title: t`Could not load liquidity data.` }}
+      />
     ),
   },
 ]

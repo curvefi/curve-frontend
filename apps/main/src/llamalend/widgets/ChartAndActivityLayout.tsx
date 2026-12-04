@@ -79,13 +79,25 @@ type ChartAndActivityLayoutProps = {
 }
 
 const SwapsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
-  <ActivityTable {...useMarketActivitySwapsTable(activity)} />
+  <ActivityTable
+    table={useMarketActivitySwapsTable(activity)}
+    emptyState={{ title: t`No swap data found.` }}
+    errorState={{ title: t`Could not load swap data.` }}
+  />
 )
 const BorrowEventsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
-  <ActivityTable {...useMarketActivityBorrowEventsTable(activity)} />
+  <ActivityTable
+    table={useMarketActivityBorrowEventsTable(activity)}
+    emptyState={{ title: t`No borrow activity data found.` }}
+    errorState={{ title: t`Could not load borrow activity data.` }}
+  />
 )
 const SupplyEventsTab = ({ activity }: { activity: MarketSupplyActivityProps }) => (
-  <ActivityTable {...useMarketActivitySupplyEventsTable(activity)} />
+  <ActivityTable
+    table={useMarketActivitySupplyEventsTable(activity)}
+    emptyState={{ title: t`No supply activity data found.` }}
+    errorState={{ title: t`Could not load supply activity data.` }}
+  />
 )
 
 type MarketActivityTabsParams<T extends MarketRateType> = { activity: ActivityProp[T] }

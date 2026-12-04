@@ -5,26 +5,28 @@ import { shortenString } from '@primitives/string.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
-import type { ActivityDisplay, ActivityRow } from '@ui/features/tables/activity-table/types'
+import type { ActivityRow, ActivityTableMeta } from '@ui/features/tables/activity-table/types'
 
 const { chainId: CHAIN_ID, explorerUrl: EXPLORER_URL, nativeCurrency } = STELLAR_NETWORKS.stellar
 
-const addressDisplay = {
-  shortenAddress: shortenString,
-  formatAddress: address => address,
-  scanAddressPath: (_, address) => `${EXPLORER_URL}account/${address}`,
-  scanTxPath: (_, txHash) => `${EXPLORER_URL}tx/${txHash}`,
-} satisfies ActivityDisplay
+const activityMeta = {
+  chainId: CHAIN_ID,
+  blockchainId: 'stellar',
+  addressDisplay: {
+    shortenAddress: shortenString,
+    formatAddress: address => address,
+    scanAddressPath: (_, address) => `${EXPLORER_URL}account/${address}`,
+    scanTxPath: (_, txHash) => `${EXPLORER_URL}tx/${txHash}`,
+  },
+} satisfies ActivityTableMeta
 
 const query = constQ<ActivityRow[]>([
   {
-    chainId: CHAIN_ID,
-    blockchainId: 'stellar',
     address: asAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'),
     txHash: '1234567890abcdef'.repeat(4),
     timestamp: fromDate(new Date()),
     action: { label: 'Deposit' },
-    valueUsd: undefined,
+    valueUsd: null,
     deltas: [
       {
         label: 'Deposited',
@@ -51,5 +53,5 @@ const meta: Meta = {
 export default meta
 
 export const PoolActivity: StoryObj<typeof meta> = {
-  render: () => <ActivityStoryTable query={query} addressDisplay={addressDisplay} hasValue={false} />,
+  render: () => <ActivityStoryTable query={query} meta={activityMeta} hasValue={false} />,
 }

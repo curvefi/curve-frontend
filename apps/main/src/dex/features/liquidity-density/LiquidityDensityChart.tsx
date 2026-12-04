@@ -1,9 +1,9 @@
+import { useState } from 'react'
 import { useConnection } from 'wagmi'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { useWallet } from '@evm-ui/features/connect-wallet'
-import { useLiquidityPair } from '@ui/features/pools/liquidity-density/hooks/useLiquidityPair'
 import { PoolLiquidityDensityChart } from '@ui/features/pools/liquidity-density/PoolLiquidityDensityChart'
-import { q } from '@ui/features/queries/util'
+import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
 import { usePoolLiquidityDensity } from './hooks/usePoolLiquidityDensity'
 
 export const LiquidityDensityChart = () => {
@@ -11,16 +11,17 @@ export const LiquidityDensityChart = () => {
   const { connect } = useWallet()
   const { pool } = usePoolContext()
   // Density uses wrapped balances even when the form shows underlying coins.
-  const pairSelection = useLiquidityPair(pool.data?.wrappedCoins)
-  const { inputTokenUsdPrice, outputTokenUsdPrice, ...density } = usePoolLiquidityDensity(pairSelection.pair)
+  const coins = pool.data?.wrappedCoins
+  // Default to pricing the second coin in the first.
+  const [pair, setPair] = useState<LiquidityPair>([1, 0])
 
   return (
     <PoolLiquidityDensityChart
+      {...usePoolLiquidityDensity(pair)}
+      coins={coins}
+      pair={pair}
+      setPair={setPair}
       isLoading={pool.isLoading}
-      pairSelection={pairSelection}
-      {...density}
-      inputTokenUsdPrice={q(inputTokenUsdPrice)}
-      outputTokenUsdPrice={q(outputTokenUsdPrice)}
       userAddress={userAddress}
       isConnected={isConnected}
       isConnecting={isConnecting}

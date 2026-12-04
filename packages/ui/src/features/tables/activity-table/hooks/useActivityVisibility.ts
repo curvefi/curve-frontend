@@ -1,5 +1,6 @@
-import type { PartialRecord } from '@primitives/objects.utils'
-import { useIsMobile } from '@ui/hooks/useBreakpoints'
+import type { Breakpoint } from '@mui/material'
+import { mapRecord, type PartialRecord } from '@primitives/objects.utils'
+import { useBreakpoint } from '@ui/hooks/useBreakpoints'
 import { ActivityColumnId } from '../columns/columns.enum'
 
 type VisibilityProps = {
@@ -7,27 +8,22 @@ type VisibilityProps = {
   hasValue: boolean
 }
 
-type VisibilityOverrides =
-  | PartialRecord<ActivityColumnId, boolean>
-  | PartialRecord<'desktop' | 'mobile', PartialRecord<ActivityColumnId, boolean>>
+type ColumnOverrides = PartialRecord<ActivityColumnId, boolean>
+type VisibilityOverrides = ColumnOverrides & PartialRecord<Breakpoint, ColumnOverrides>
 
-/** Applies a flat override map on all screens or selects the map for the current screen size. */
-export const useActivityVisibility = (
-  { hasValue }: VisibilityProps,
-  overrides?: VisibilityOverrides,
-): Record<ActivityColumnId, boolean> => {
-  const isMobile = useIsMobile()
-  const columnOverrides =
-    overrides && ('desktop' in overrides || 'mobile' in overrides)
-      ? overrides[isMobile ? 'mobile' : 'desktop']
-      : overrides
+/** Applies column overrides for the current breakpoint, falling back to overrides shared across screens. */
+export const useActivityVisibility = ({ hasValue }: VisibilityProps, overrides?: VisibilityOverrides) => {
+  const breakpoint = useBreakpoint()
+  const breakpointOverrides = overrides?.[breakpoint]
+  const isMobile = breakpoint === 'mobile'
 
-  return {
-    [ActivityColumnId.Time]: true,
+  const defaults = {
+    [ActivityColumnId.Time]: !isMobile,
     [ActivityColumnId.Action]: true,
     [ActivityColumnId.Value]: hasValue,
     [ActivityColumnId.Amount]: !isMobile || !hasValue,
     [ActivityColumnId.Address]: !isMobile,
-    ...columnOverrides,
   }
+
+  return mapRecord(defaults, (column, visible) => breakpointOverrides?.[column] ?? overrides?.[column] ?? visible)
 }

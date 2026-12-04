@@ -18,14 +18,12 @@ export type ActivityTokenDelta = {
   /** Signed change in the wallet balance or position. */
   amount: number
   /** Override the expanded panel's default amount color. */
-  amountColor?: 'success' | 'error'
+  amountColor?: 'success' | 'error' | 'textPrimary'
   /** Omit when the source has no USD pricing. Use null when a historical price is missing. */
   amountUsd?: number | null
 }
 
 export type ActivityRow = {
-  chainId: number
-  blockchainId: string
   txHash: string | null
   timestamp: Timestamp
   address: Token['address']
@@ -36,6 +34,8 @@ export type ActivityRow = {
 }
 
 export type ActivityTableMeta = TableMeta<CurveTableFeatures, ActivityRow> & {
+  chainId: number
+  blockchainId: string
   addressDisplay: ActivityDisplay
   userAddress?: Address
 }

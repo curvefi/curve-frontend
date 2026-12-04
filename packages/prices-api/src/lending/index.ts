@@ -52,8 +52,6 @@ export async function getOracle(
   return Schema.getOracleResponse.parse(response)
 }
 
-export const MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE = 20
-
 export type GetMarketCollateralEventsParams = {
   endpoint: Schema.Endpoint
   blockchainId: Chain
@@ -68,10 +66,7 @@ export async function getMarketCollateralEvents(
 ) {
   const host = getHost(options)
   Schema.endpoint.parse(endpointParam)
-  const params = new URLSearchParams({
-    page: page.toString(),
-    per_page: Math.min(perPage, MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE).toString(),
-  })
+  const params = new URLSearchParams({ page: page.toString(), per_page: perPage.toString() })
   const response = await fetch(
     `${host}/v1/${endpointParam}/collateral_events/${blockchainId}/${controller}?${params}`,
     { signal: options?.signal },

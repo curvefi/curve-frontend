@@ -5,24 +5,28 @@ import { ActivityUsdValueCell } from './cells/ActivityUsdValueCell'
 import { BreakdownActionLabelCell } from './cells/BreakdownActionLabelCell'
 import { TokenDeltaAmountCell } from './cells/TokenDeltaAmountCell'
 import { ActivityColumnId } from './columns/columns.enum'
-import type { ActivityRow, ActivityTokenDelta } from './types'
+import { getActivityTableMeta } from './table-meta'
+import type { ActivityRow, ActivityTableMeta, ActivityTokenDelta } from './types'
 import { getActivityDeltaKey } from './utils'
 
 type ActivityTableProps = Pick<DataTableProps<ActivityRow>, 'table' | 'emptyState' | 'errorState'>
 
-const ACTIVITY_BREAKDOWN: RowBreakdownConfig<ActivityRow, ActivityTokenDelta> = {
+const getActivityBreakdown = ({
+  blockchainId,
+  userAddress,
+}: ActivityTableMeta): RowBreakdownConfig<ActivityRow, ActivityTokenDelta> => ({
   getItems: ({ deltas }) => deltas,
   getItemKey: ({ label, token }, index) => getActivityDeltaKey(label, token?.address, index),
   cells: {
-    [ActivityColumnId.Action]: ({ label }) => <BreakdownActionLabelCell label={label} />,
+    [ActivityColumnId.Action]: ({ label }, { address }) => (
+      <BreakdownActionLabelCell label={label} isUserActivity={address.toLowerCase() === userAddress?.toLowerCase()} />
+    ),
     [ActivityColumnId.Value]: ({ amount, amountUsd }, { timestamp }) =>
       // Allow amountUsd to be null for the 'processing' state
       amountUsd !== undefined && <ActivityUsdValueCell amount={amount} amountUsd={amountUsd} timestamp={timestamp} />,
-    [ActivityColumnId.Amount]: (delta, { blockchainId }) => (
-      <TokenDeltaAmountCell blockchainId={blockchainId} deltas={[delta]} />
-    ),
+    [ActivityColumnId.Amount]: delta => <TokenDeltaAmountCell blockchainId={blockchainId} deltas={[delta]} />,
   },
-}
+})
 
 export const ActivityTable = ({ table, emptyState, errorState }: ActivityTableProps) => (
   <DataTable
@@ -30,7 +34,7 @@ export const ActivityTable = ({ table, emptyState, errorState }: ActivityTablePr
     table={table}
     emptyState={emptyState}
     errorState={errorState}
-    rowBreakdown={ACTIVITY_BREAKDOWN}
+    rowBreakdown={getActivityBreakdown(getActivityTableMeta(table))}
     expandedPanel={{ Body: ActivityExpandedPanel }}
   />
 )

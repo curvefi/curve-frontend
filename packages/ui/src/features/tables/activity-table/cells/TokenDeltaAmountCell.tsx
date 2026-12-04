@@ -3,12 +3,15 @@ import { IconStack } from '@ui/components/IconStack'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { TokenIcon } from '@ui/components/TokenIcon'
 import { TokenInfo } from '@ui/components/TokenInfo'
-import type { ActivityRow } from '../types'
+import type { ActivityRow, ActivityTableMeta } from '../types'
 import { getActivityDeltaKey } from '../utils'
 
 const ICON_STACK_MIN_DELTAS = 3
 
-export const TokenDeltaAmountCell = ({ blockchainId, deltas }: Pick<ActivityRow, 'blockchainId' | 'deltas'>) => (
+export const TokenDeltaAmountCell = ({
+  blockchainId,
+  deltas,
+}: Pick<ActivityTableMeta, 'blockchainId'> & Pick<ActivityRow, 'deltas'>) => (
   <InlineTableCell sx={{ alignItems: 'end', height: 'auto' }}>
     {deltas.length >= ICON_STACK_MIN_DELTAS ? (
       <IconStack iconSize="md">

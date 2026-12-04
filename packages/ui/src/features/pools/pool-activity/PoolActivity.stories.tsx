@@ -1,7 +1,5 @@
-import { getAddress } from 'viem'
 import { fromDate } from '@curvefi/prices-api/timestamp'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import type { Address, Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { range } from '@primitives/objects.utils'
@@ -69,8 +67,6 @@ const generatePoolTrades = (count: number): PoolSwapRow[] => {
       tokenSold,
       tokenBought,
       poolState: null,
-      blockchainId: 'ethereum',
-      chainId: Chain.Ethereum,
     }
   })
 }
@@ -101,14 +97,13 @@ const generatePoolLiquidity = (count: number): PoolLiquidityRow[] => {
     time: fromDate(new Date(now - i * 7200000)), // 2 hours apart
     txHash: generateTxHash(3000 + i),
     provider: generateAddress(4000 + i),
-    blockchainId: 'ethereum',
-    chainId: Chain.Ethereum,
     poolTokens: POOL_TOKENS,
   }))
 }
 
 const swapsQuery = constQ(generatePoolTrades(20).map(toSwapActivityRow))
 const liquidityQuery = constQ(generatePoolLiquidity(15).map(toLiquidityActivityRow))
+const activityMeta = { chainId: Chain.Ethereum, blockchainId: 'ethereum', addressDisplay: evmAddressDisplay }
 
 const meta: Meta = {
   title: 'DEX/Features/PoolActivity',
@@ -133,13 +128,13 @@ export const DexPoolActivity: StoryObj<typeof meta> = {
     <>
       <ActivityStoryTable
         query={swapsQuery}
-        addressDisplay={{ ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }}
+        meta={activityMeta}
         emptyTitle="No trades data found."
         errorTitle="Could not load trades data."
       />
       <ActivityStoryTable
         query={liquidityQuery}
-        addressDisplay={{ ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }}
+        meta={activityMeta}
         hasValue={false}
         emptyTitle="No liquidity data found."
         errorTitle="Could not load liquidity data."
