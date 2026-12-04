@@ -249,7 +249,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const volume = usePoolVolume({ chainId, poolAddress })
   const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
   const metrics = useMetrics()
-  const liquidityDetails = useLiquidityDetails({ chainId, poolAddress, tokenAddresses })
+  const liquidityDetails = useLiquidityDetails()
   const { address: userAddress, isConnecting, isConnected } = useConnection()
   const { connect } = useWallet()
   const pricesApiChain = getPricesApiBlockchainId(blockchainId)

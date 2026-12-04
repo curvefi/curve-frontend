@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Legacy code will be deleted. */
 
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { useConnection, useConfig } from 'wagmi'
+import { useConfig } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
 import { FieldLpToken } from '@/dex/components/PagePool/components/FieldLpToken'
@@ -13,7 +13,7 @@ import { DEFAULT_ESTIMATED_GAS } from '@/dex/components/PagePool/utils'
 import { handleWithdrawError } from '@/dex/components/PagePool/Withdraw/handleWithdrawError'
 import type { FormStatus, FormValues } from '@/dex/components/PagePool/Withdraw/types'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
+import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi } from '@/dex/types/main.types'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
@@ -29,7 +29,7 @@ import { t } from '@ui/lib/i18n'
 export const FormUnstake = ({ seed }: TransferProps) => {
   const {
     chainId,
-    userAddress: signerAddress,
+    userAddress,
     poolAddress,
     pool: { data: pool },
     api: curve,
@@ -47,8 +47,6 @@ export const FormUnstake = ({ seed }: TransferProps) => {
 
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
-
-  const haveSigner = !!signerAddress
 
   const config = useConfig()
 
@@ -142,7 +140,7 @@ export const FormUnstake = ({ seed }: TransferProps) => {
       updateFormValues({})
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, seed.data, signerAddress])
+  }, [chainId, poolAddress, seed.data, userAddress])
 
   // steps
   useEffect(() => {
@@ -152,12 +150,15 @@ export const FormUnstake = ({ seed }: TransferProps) => {
       setSteps(updatedSteps)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, formValues, formStatus])
+  }, [chainId, poolAddress, userAddress, formValues, formStatus])
 
   const isDisabled = seed.data == null || seed.data || formStatus.formProcessing
 
-  const { address: userAddress } = useConnection()
-  const { gaugeTokenBalance } = usePoolTokenDepositBalances({ chainId, userAddress, poolAddress })
+  const { gaugeTokenBalance } = usePoolTokenDepositBalances({
+    chainId,
+    userAddress,
+    ...getPoolDepositTokenAddresses(pool),
+  })
 
   return (
     <FormContent>
@@ -170,7 +171,7 @@ export const FormUnstake = ({ seed }: TransferProps) => {
         disabled={isDisabled}
       />
 
-      {haveSigner && (
+      {userAddress && (
         <div>
           <DetailInfoEstGas chainId={chainId} {...formEstGas} />
         </div>
