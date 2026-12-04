@@ -15,7 +15,6 @@ export type DepositMutation = {
   amounts: (Decimal | undefined)[]
   maxAmounts: (Decimal | undefined)[]
   decimals: number[]
-  supply: Decimal
   slippage: Decimal
   isSeed: boolean | undefined
 }

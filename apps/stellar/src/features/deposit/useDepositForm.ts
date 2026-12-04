@@ -8,14 +8,13 @@ import { useDepositMutation } from '@/stellar/mutations/deposit.mutation'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { depositFormValidationSuite } from '@/stellar/queries/validation/deposit.validation'
 import { fromEntries, maybe } from '@primitives/objects.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import {
-  getIsSeed,
   getPoolAmounts,
   getPoolDefaultValues,
   type PoolDepositComputed,
@@ -48,16 +47,15 @@ export function useDepositForm(poolParams: PoolQuery) {
 
   const { tokens, decimals: tokenDecimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses }) ?? {}
   const decimals = combineQueries([config, ...(tokenDecimals ?? [])], (_, ...decimals) => decimals)
-  const supply = usePoolSupply(inputs.params)
+  const isSeed = usePoolIsSeed(inputs.params)
   const queryParams = {
     ...inputs.params,
     decimals: decimals.data,
-    supply: supply.data,
+    isSeed: isSeed.data,
     amounts: getPoolAmounts(inputs.params, tokenCount),
   }
   const expectedLp = useExpectedLp({ ...queryParams, isDeposit: true })
   const priceImpact = useDepositPriceImpact(queryParams, expectedLp)
-  const isSeed = mapQuery(supply, getIsSeed)
 
   const {
     onSubmit,
@@ -76,7 +74,7 @@ export function useDepositForm(poolParams: PoolQuery) {
     validation: depositFormValidationSuite,
     computed: {
       decimals,
-      supply,
+      isSeed,
       expectedLp,
       ...fromEntries(maxAmounts?.map((max, index) => [poolMaxAmountField(index), max]) ?? []),
     },

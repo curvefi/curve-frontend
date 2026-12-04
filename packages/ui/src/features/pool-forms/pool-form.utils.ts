@@ -1,6 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, maybe, range } from '@primitives/objects.utils'
-import { decimalEqual } from '@ui/lib/decimal'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
 export const LP_TOKEN_DECIMALS = 18
@@ -26,12 +25,10 @@ export type PoolDepositValues = PoolTokenValues & {
 export type PoolDepositComputed = PoolTokenComputed & {
   decimals: number[] | undefined
   expectedLp: Decimal | undefined
-  supply: Decimal | undefined
+  isSeed: boolean | undefined
 }
 
 export type PoolDepositForm = PoolDepositValues & PoolDepositComputed
-
-export const getIsSeed = (supply: Decimal | Nullish) => maybe(supply, supply => decimalEqual(supply, '0'))
 
 export const poolAmountField = (index: number): PoolAmountField => `amount_${index}`
 

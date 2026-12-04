@@ -3,7 +3,7 @@ import { asAddress } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { AdvancedWithdrawTab } from '@/stellar/features/withdraw/AdvancedWithdrawTab'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenName } from '@/stellar/queries/token/token-name.query'
 import Alert from '@mui/material/Alert'
@@ -12,7 +12,6 @@ import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PageState } from '@ui/features/layout/PageState'
-import { getIsSeed } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolCompositionCard } from '@ui/features/pools/PoolCompositionCard'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
@@ -65,7 +64,7 @@ export const PoolPage = () => {
   const { address: account } = useWallet()
   const params = { network, pool }
   const config = usePoolConfig(params)
-  const supply = usePoolSupply(params)
+  const isSeed = usePoolIsSeed(params)
   const { query: litePool } = useLitePool(params)
   const registration = useIsRegisteredPool(params, config, litePool)
   const tokenAddresses = mapQuery(config, config => config.tokens)
@@ -93,14 +92,10 @@ export const PoolPage = () => {
         formTabs={{
           placement: 'inline',
           content:
-            supply.data == null ? (
-              supply.error && <FormError error={supply.error} label={t`Transactions are unavailable for this pool.`} />
+            isSeed.data == null ? (
+              isSeed.error && <FormError error={isSeed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
-              <FormTabs
-                menu={menu}
-                params={{ ...params, isSeed: getIsSeed(supply.data) }}
-                defaultValue={defaultTab?.toString()}
-              />
+              <FormTabs menu={menu} params={{ ...params, isSeed: isSeed.data }} defaultValue={defaultTab?.toString()} />
             ),
         }}
       >

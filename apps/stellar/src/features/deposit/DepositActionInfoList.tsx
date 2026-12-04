@@ -5,12 +5,11 @@ import { STELLAR_SLIPPAGE_TYPE } from '@/stellar/lib/pool.constants'
 import { useDepositSimulation } from '@/stellar/queries/deposit/deposit-simulation.query'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { useTokenDecimals } from '@/stellar/queries/token/token-decimals.query'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import {
-  getIsSeed,
   getPoolAmounts,
   type PoolDepositComputed,
   type PoolDepositValues,
@@ -34,7 +33,7 @@ export const DepositActionInfoList = ({
   const queryParams = { ...params, amounts: getPoolAmounts(params, tokenCount) }
   const expectedLp = q(useExpectedLp({ ...queryParams, isDeposit: true }))
   const config = usePoolConfig(params)
-  const supply = usePoolSupply(params)
+  const isSeed = usePoolIsSeed(params)
   const simulation = useDepositSimulation({ ...queryParams, expectedLp })
   const lpDecimals = q(useTokenDecimals({ ...params, token: pool }))
   const lpBalance = useTokenBalance({ ...params, token: pool, decimals: lpDecimals })
@@ -49,7 +48,7 @@ export const DepositActionInfoList = ({
       currentLpTestId="pool-deposit-current-lp"
       projectedLp={combineQueries([lpBalance, expectedLp], decimalSum)}
       priceImpact={useDepositPriceImpact(queryParams, expectedLp)}
-      seedLock={combineQueries([config, supply], ({ seedLock }, value) => (getIsSeed(value) ? seedLock : null))}
+      seedLock={combineQueries([config, isSeed], ({ seedLock }, isSeed) => (isSeed ? seedLock : null))}
       gas={useGasEstimation(params, simulation)}
       slippage={slippage}
       onSlippageChange={slippage => form.update({ slippage }, { mode: 'immediate' })}

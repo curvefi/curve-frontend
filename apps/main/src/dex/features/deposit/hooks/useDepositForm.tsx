@@ -2,12 +2,12 @@ import { useEffect, useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import { usePoolTokens } from '@/dex/features/pool/usePoolTokens'
 import { usePoolContext } from '@/dex/features/pool-context'
+import { usePoolIsSeed } from '@/dex/hooks/usePoolIsSeed'
 import { hasWrapped } from '@/dex/pool.utils'
 import { useDepositPriceImpact } from '@/dex/queries/deposit/deposit-bonus.query'
 import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
 import { useSeedAmounts } from '@/dex/queries/deposit/deposit-seed-amounts.query'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
-import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { isLoading, useWallet } from '@evm-ui/features/connect-wallet'
 import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -16,7 +16,6 @@ import { useFormSync } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { type FormValues, useFormValues } from '@ui/features/forms/useFormValues'
 import {
-  getIsSeed,
   getPoolAmounts,
   getPoolDefaultValues,
   poolAmountField,
@@ -87,8 +86,7 @@ export const useDepositForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     isWrapped,
   })
   const reserves = usePoolCurrencyReserves(inputs.params)
-  const supply = mapQuery(usePoolParameters(inputs.params), data => data.lpTokenSupply as Decimal)
-  const isSeed = mapQuery(supply, getIsSeed)
+  const isSeed = usePoolIsSeed(inputs.params)
 
   // Apply the resolved pool's default without replacing a user's slippage choice.
   useFormSync(inputs, { slippage: maxSlippage }, pool != null && !inputs.isTouched('slippage'))
@@ -123,7 +121,7 @@ export const useDepositForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       expectedLp,
-      supply,
+      isSeed,
       ...fromEntries(maxAmounts.map((max, index) => [poolMaxAmountField(index), max])),
     },
     isSubmitting: isPending,

@@ -33,9 +33,9 @@ import { UserPosition } from '@/dex/features/user-position'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
+import { usePoolIsSeed } from '@/dex/hooks/usePoolIsSeed'
 import { useTokenAlert } from '@/dex/hooks/useTokenAlert'
 import { hasWrapped } from '@/dex/pool.utils'
-import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { usePoolTvl } from '@/dex/queries/pool-tvl.query'
 import { usePoolVolume } from '@/dex/queries/pool-volume.query'
 import { alertTypeToSeverity } from '@/dex/utils/alert.utils'
@@ -45,13 +45,11 @@ import { dexPages } from '@evm-ui/shared/routes'
 import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
-import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
 import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
-import { getIsSeed } from '@ui/features/pool-forms/pool-form.utils'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { Alerts } from '@ui/features/pools/Alerts'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
@@ -239,14 +237,12 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const { state } = useLocation()
   const defaultTab = (state as PoolRouteState).defaultTab
 
-  const supply = mapQuery(usePoolParameters({ chainId, poolAddress }), data => data.lpTokenSupply as Decimal)
+  const seed = usePoolIsSeed({ chainId, poolAddress })
   const tvl = usePoolTvl({ chainId, poolAddress })
   const volume = usePoolVolume({ chainId, poolAddress })
   const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
   const metrics = useMetrics()
   const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
-
-  const seed = mapQuery(supply, getIsSeed)
 
   useEffect(() => {
     if (seed.data && hasWrapped(pool.data)) setIsWrapped(true)

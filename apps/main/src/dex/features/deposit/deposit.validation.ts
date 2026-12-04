@@ -4,7 +4,6 @@ import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-va
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
 import {
-  getIsSeed,
   getPoolAmounts,
   poolAmountField,
   type PoolDepositComputed,
@@ -40,14 +39,14 @@ const validateAmounts = ({
 }
 
 export const depositFormValidationSuite = createValidationSuite(
-  ({ decimals, slippage, expectedLp, supply, ...values }: PoolDepositForm) => {
+  ({ decimals, slippage, expectedLp, isSeed, ...values }: PoolDepositForm) => {
     const amounts = getPoolAmounts(values, decimals?.length)
     validateAmounts({ amounts, decimals })
     validateSlippage({ slippage })
-    test('supply', 'Pool supply is unavailable', () => {
-      enforce(supply).isDecimal().gte(0)
+    test('isSeed', 'Pool seed status is unavailable', () => {
+      enforce(isSeed).isBoolean()
     })
-    skipWhen(getIsSeed(supply) !== true, () => {
+    skipWhen(isSeed !== true, () => {
       test('root', 'Seed deposits require a positive amount of every coin', () => {
         amounts?.forEach(amount => enforce(amount).gt(0))
       })
