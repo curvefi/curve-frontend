@@ -1,25 +1,28 @@
 import type { ComponentType } from 'react'
+import { useMarketContext } from '@/llamalend/features/market-context'
 import type { ParsedUserBorrowEvent } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import type { ParsedUserSupplyEvent } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { UserPositionLiquidationNote } from '@/llamalend/features/user-position-history/UserPositionLiquidationNote'
 import { LlamaMonitorBotButton } from '@/llamalend/widgets/LlamaMonitorBotButton'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
-import { EvmErrorMessage } from '@evm-ui/shared/ui/EvmErrorMessage'
+import { EMPTY_MARKET_POSITION_CARD, UNAVAILABLE_MARKET_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
+import { useRequireEvmWalletProps } from '@evm-ui/shared/ui/useRequireEvmWalletProps'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
+import { EmptyStateCard } from '@ui/components/EmptyStateCard'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
 import type { QueryProp } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
+import { CenteredEmptyState } from '@ui/features/tables/CenteredEmptyState'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { type TabItem, useTabs } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
 import { useUserBorrowActivityTable } from '../user-position-history/hooks/useUserBorrowActivityTable'
 import { useUserSupplyActivityTable } from '../user-position-history/hooks/useUserSupplyActivityTable'
 import { BorrowPositionDetails } from './BorrowPositionDetails'
-import { MarketEmptyPosition } from './MarketEmptyPosition'
 import { PositionDetailsToggle } from './PositionDetailsToggle'
 import { SupplyPositionDetails } from './SupplyPositionDetails'
 
@@ -61,30 +64,41 @@ const BorrowActivity = ({ eventsQuery }: { eventsQuery: QueryProp<ParsedUserBorr
 
 const POSITION_CONFIG: {
   [T in MarketRateType]: {
-    Details: ComponentType
+    MarketPositionDetails: ComponentType
     Activity: ComponentType<{ eventsQuery: QueryProp<PositionEvents[T]> }>
   }
 } = {
-  [MarketRateType.Borrow]: { Details: BorrowPositionDetails, Activity: BorrowActivity },
-  [MarketRateType.Supply]: { Details: SupplyPositionDetails, Activity: UserSupplyEventsTable },
+  [MarketRateType.Borrow]: { MarketPositionDetails: BorrowPositionDetails, Activity: BorrowActivity },
+  [MarketRateType.Supply]: { MarketPositionDetails: SupplyPositionDetails, Activity: UserSupplyEventsTable },
 }
 
-const PositionTab = ({ type, hasPosition: { data, isLoading, error } }: PositionDetailsCompositeProps) => {
-  const { Details } = POSITION_CONFIG[type]
-  return (
-    <Card size="small">
-      <CardContent>
-        {data ? (
-          <Details />
-        ) : error && data === undefined ? (
-          <EvmErrorMessage title={t`Could not load your position`} subtitle={error.message} error={error} size="sm" />
-        ) : (
-          <WithSkeleton loading={isLoading} category="content.fullWidth">
-            <MarketEmptyPosition type={type} />
-          </WithSkeleton>
-        )}
-      </CardContent>
-    </Card>
+const PositionTab = ({ type, hasPosition: { data: hasPosition, isLoading, error } }: PositionDetailsCompositeProps) => {
+  const { userAddress } = useMarketContext()
+  const { MarketPositionDetails } = POSITION_CONFIG[type]
+  const emptyCard =
+    hasPosition === undefined && !isLoading ? UNAVAILABLE_MARKET_POSITION_CARD : EMPTY_MARKET_POSITION_CARD
+  const emptyCardProps = useRequireEvmWalletProps({
+    ...emptyCard,
+    isLoading,
+    testId: `no-position-${type.toLowerCase()}`,
+  })
+
+  return hasPosition ? (
+    <MarketPositionDetails />
+  ) : (
+    <CenteredEmptyState>
+      {error && hasPosition === undefined ? (
+        <ErrorMessage
+          userAddress={userAddress}
+          title={t`Could not load your position`}
+          subtitle={error.message}
+          error={error}
+          size="sm"
+        />
+      ) : (
+        <EmptyStateCard {...emptyCardProps} />
+      )}
+    </CenteredEmptyState>
   )
 }
 
