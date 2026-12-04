@@ -10,7 +10,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
 import type { QueryProp } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -73,17 +72,17 @@ const PositionTab = ({ type, hasPosition: { data, isLoading, error } }: Position
   const { Details } = POSITION_CONFIG[type]
   return (
     <Card size="small">
-      <CardContent>
-        {data ? (
+      {data ? (
+        <CardContent>
           <Details />
-        ) : error && data === undefined ? (
+        </CardContent>
+      ) : error && data === undefined ? (
+        <CardContent>
           <EvmErrorMessage title={t`Could not load your position`} subtitle={error.message} error={error} size="sm" />
-        ) : (
-          <WithSkeleton loading={isLoading} category="content.fullWidth">
-            <MarketEmptyPosition type={type} />
-          </WithSkeleton>
-        )}
-      </CardContent>
+        </CardContent>
+      ) : (
+        <MarketEmptyPosition type={type} isLoading={isLoading} />
+      )}
     </Card>
   )
 }
