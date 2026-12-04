@@ -4,6 +4,7 @@ import { resetAllUserLendingVaults, resetUserLendingSupplies } from '@/llamalend
 import { useLlamaMarketRows, type LlamaMarketsTableResult } from '@/llamalend/queries/market-list/llama-market-stats'
 import { useLlamaMarkets, type LlamaMarketsResult } from '@/llamalend/queries/market-list/llama-markets'
 import { resetMintMarkets, resetAllUserMintMarkets } from '@/llamalend/queries/market-list/mint-markets'
+import { resetScrvUsdStatistics } from '@/llamalend/queries/scrvusd-statistics.query'
 import { resetLendingVaults } from '@evm-ui/queries/lending-vaults.query'
 import type { Address } from '@primitives/address.utils'
 import { useMappedQuery } from '@ui/features/queries/util'
@@ -37,6 +38,7 @@ export const useMarketsTable = (address: Address | undefined) => {
           resetAllUserLendingVaults(address),
           resetUserLendingSupplies({ userAddress: address }),
           resetAllUserMintMarkets(address),
+          resetScrvUsdStatistics({}),
         ]),
       [address],
     ),
