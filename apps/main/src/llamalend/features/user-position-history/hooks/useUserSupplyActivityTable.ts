@@ -1,0 +1,52 @@
+import { useMarketContext } from '@/llamalend/features/market-context'
+import { evmAddressDisplay } from '@evm-ui/utils'
+import { maybe, notFalsy } from '@primitives/objects.utils'
+import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { ActivityColumnId } from '@ui/features/tables/activity-table/columns/columns.enum'
+import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
+import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
+import type { ActivityRow } from '@ui/features/tables/activity-table/types'
+import { DEFAULT_PAGE_SIZE } from '@ui/features/tables/data-table.utils'
+import { t } from '@ui/lib/i18n'
+import type { ParsedUserSupplyEvent } from './useUserSupplyEvents'
+
+const actions = {
+  Deposit: { label: t`Supply` },
+  Withdraw: { label: t`Withdraw` },
+  TransferIn: { label: t`Transfer in` },
+  TransferOut: { label: t`Transfer out` },
+} satisfies Record<ParsedUserSupplyEvent['type'], ActivityRow['action']>
+
+const toActivityRow = ({
+  txHash,
+  timestamp,
+  user: address,
+  type,
+  amount,
+  shareChange,
+  borrowToken,
+  vaultToken,
+}: ParsedUserSupplyEvent): ActivityRow => ({
+  txHash,
+  timestamp,
+  address,
+  action: actions[type],
+  valueUsd: null,
+  deltas: notFalsy(
+    maybe(amount, amount => ({ label: t`Amount`, token: borrowToken, amount: Number(amount) })),
+    { label: t`Shares`, token: vaultToken, amount: Number(shareChange) },
+  ),
+})
+
+export const useUserSupplyActivityTable = (eventsQuery: QueryProp<ParsedUserSupplyEvent[]>) => {
+  const { chainId, blockchainId } = useMarketContext()
+  const query = mapQuery(eventsQuery, events => events.map(toActivityRow).toSorted((a, b) => b.timestamp - a.timestamp))
+  const columnVisibility = useActivityVisibility({ hasValue: false }, { [ActivityColumnId.Address]: false })
+
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay },
+    query,
+    state: { columnVisibility },
+    initialState: { pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE } },
+  })
+}
