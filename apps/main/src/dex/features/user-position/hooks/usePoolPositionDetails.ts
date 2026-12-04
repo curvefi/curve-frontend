@@ -7,12 +7,12 @@ import { useUserPoolLiquidityUsdQuery } from '@/dex/queries/user-pool-liquidity-
 import { useUserPoolShareQuery } from '@/dex/queries/user-pool-share.query'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { zip } from '@primitives/array.utils'
-import type { LiquidityDetailsData } from '@ui/features/pools/liquidity-details/types'
+import type { PoolPositionDetailsData } from '@ui/features/pools/position-details/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q, toQuery } from '@ui/features/queries/util'
 import { decimalPercent, decimalSum } from '@ui/lib/decimal'
 
-export const useLiquidityDetails = (): LiquidityDetailsData => {
+export const usePoolPositionDetails = (): PoolPositionDetailsData => {
   const { chainId, userAddress, pool, poolAddress, tokenAddresses } = usePoolContext()
   const tokens = useTokens({ chainId })
 

@@ -1,19 +1,18 @@
 import type { ReactNode } from 'react'
 import Stack from '@mui/material/Stack'
 import { Tabs } from '@ui/components/Tabs/Tabs'
-import { LiquidityDetails } from '@ui/features/pools/liquidity-details/LiquidityDetails'
-import type { LiquidityDetailsData } from '@ui/features/pools/liquidity-details/types'
 import { t } from '@ui/lib/i18n'
+import { PoolPositionDetails } from './position-details/PoolPositionDetails'
+import type { PoolPositionDetailsData } from './position-details/types'
 
-const menu = [{ value: 'liquidityDetails', label: t`Liquidity Details`, component: LiquidityDetails }]
+type PositionTabProps = PoolPositionDetailsData & { blockchainId: string; emptyState?: ReactNode }
 
-const Content = ({ children }: { children: ReactNode }) => (
-  <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill }}>{children}</Stack>
-)
+const PositionTab = ({ emptyState, ...details }: PositionTabProps) =>
+  details.hasPosition ? <PoolPositionDetails {...details} /> : emptyState
 
-export const UserPosition = ({ blockchainId, ...liquidityDetails }: LiquidityDetailsData & { blockchainId: string }) =>
-  liquidityDetails.hasPosition && (
+export const UserPosition = ({ tabLabel = t`Liquidity Details`, ...details }: PositionTabProps & { tabLabel?: string }) =>
+  (details.hasPosition || details.emptyState != null) && (
     <Stack>
-      <Tabs menu={menu} params={{ blockchainId, ...liquidityDetails }} ContentWrapper={Content} />
+      <Tabs menu={[{ value: 'position', label: tabLabel, component: PositionTab }]} params={details} />
     </Stack>
   )
