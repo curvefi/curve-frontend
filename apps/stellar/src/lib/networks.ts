@@ -17,7 +17,7 @@ export const STELLAR_NETWORKS = {
     name: 'Stellar',
     chainId: 1500,
     isTestnet: false,
-    isLite: true,
+    isLite: false,
     nativeCurrency: {
       symbol: 'XLM',
       decimals: 7,

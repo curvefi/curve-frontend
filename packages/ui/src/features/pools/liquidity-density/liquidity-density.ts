@@ -18,11 +18,12 @@ const LEGACY_TRICRYPTO_A_PRECISION = 100
 const CRYPTO_INVARIANT_DECIMALS = 18
 const FEE_PERCENT_SCALE = 100
 const STANDARD_ASSET_TYPE = 0
-/** Probe one millionth of the reserve and accept at most 1% relative error against its fee-adjusted price. */
+/** Probe one millionth of the reserve for the fee-adjusted quote. */
 const QUOTE_PROBE_DIVISOR = '1000000'
-const MAX_RELATIVE_QUOTE_ERROR = 0.01
+const MAX_RELATIVE_PRICE_ERROR = 0.01
 
 type LiquidityFamily = 'stableswap' | 'twocrypto' | 'twocrypto-legacy' | 'fxswap' | 'tricrypto' | 'tricrypto-legacy'
+type LiquidityCandidate = { family: LiquidityFamily; curve: LiquidityCurve | undefined }
 type PoolParameters = { A: string; fee: string; gamma?: string; priceScale?: string[] }
 type PoolFlags = { isLending: boolean; isLlamma: boolean; isCrypto: boolean; isMeta: boolean }
 
@@ -31,6 +32,28 @@ export type PoolLiquidityResult = LiquidityProfile & {
   centerPrice?: number
   /** Relative difference from a small fee-adjusted onchain quote, when connected. */
   quoteError?: number
+}
+
+/** Accept at most 1% relative error against the adapter's fee-free reference price. */
+export const evaluateLiquidityCurve = (
+  { curve, family }: LiquidityCandidate,
+  pair: LiquidityPair,
+  referencePrice: number,
+) =>
+  maybe(curve, curve =>
+    maybe(spotPrice(curve, pair), spot => {
+      const error = Math.abs(spot - referencePrice) / referencePrice
+      return error <= MAX_RELATIVE_PRICE_ERROR ? { curve, family, error } : undefined
+    }),
+  )
+
+export const buildLiquidityProfile = (
+  candidate: LiquidityCandidate | undefined,
+  pair: LiquidityPair,
+): PoolLiquidityResult | undefined => {
+  if (!candidate?.curve) return
+  const { curve, family } = candidate
+  return maybe(liquidityProfile(curve, pair), profile => ({ ...profile, family, centerPrice: peakPrice(curve, pair) }))
 }
 
 /** Returns no profile when API data cannot describe the pool or the solver cannot follow the curve. */
@@ -44,18 +67,16 @@ export const processApiLiquidity = (
     ? undefined
     : maybe(maxBy(snapshots, 'timestamp')?.a, a =>
         // API balances are already whole tokens. For NG, A() is A_precise / STABLESWAP_A_PRECISION.
-        maybe(
-          createStableSwapCurve(
-            balances,
-            balances.map(() => 1), // Standard NG assets need no rate conversion from whole-token balances.
-            a,
-          ),
-          curve =>
-            maybe(liquidityProfile(curve, pair), profile => ({
-              ...profile,
-              family: 'stableswap',
-              centerPrice: peakPrice(curve, pair),
-            })),
+        buildLiquidityProfile(
+          {
+            curve: createStableSwapCurve(
+              balances,
+              balances.map(() => 1), // Standard NG assets need no rate conversion from whole-token balances.
+              a,
+            ),
+            family: 'stableswap',
+          },
+          pair,
         ),
       )
 
@@ -88,7 +109,7 @@ const createLiquidityCandidates = (
   D: Decimal | null,
   APrecise: Decimal | null,
   { assetTypes }: PoolMetadata,
-): { family: LiquidityFamily; curve: LiquidityCurve | undefined }[] => {
+): LiquidityCandidate[] => {
   if (!isCrypto) {
     // The SDK's metapool rates use [1, base virtual price]. A nonstandard first
     // asset needs stored_rates instead, which that SDK path does not expose.
@@ -166,22 +187,11 @@ export const processConnectedLiquidity = (
             D,
             APrecise,
             metadata,
-          ).map(({ family, curve }) =>
-            maybe(curve, curve =>
-              maybe(spotPrice(curve, pair), spot => ({ family, curve, error: Math.abs(spot - quoted) / quoted })),
-            ),
-          ),
-        ).filter(c => c.error <= MAX_RELATIVE_QUOTE_ERROR)
+          ).map(candidate => evaluateLiquidityCurve(candidate, pair, quoted)),
+        )
 
         // Prefer a matching metadata family among valid candidates (currently applicable to fxswap).
         const best = candidates.find(c => c.family === metadata.poolType) ?? minBy(candidates, 'error')
 
-        return maybe(best, ({ curve, family, error }) =>
-          maybe(liquidityProfile(curve, pair), profile => ({
-            ...profile,
-            family,
-            quoteError: error,
-            centerPrice: peakPrice(curve, pair),
-          })),
-        )
+        return maybe(buildLiquidityProfile(best, pair), profile => ({ ...profile, quoteError: best?.error }))
       })
