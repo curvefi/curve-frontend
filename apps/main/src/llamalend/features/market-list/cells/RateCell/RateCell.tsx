@@ -1,8 +1,8 @@
 import type { FunctionComponent } from 'react'
-import { formatEstimatedNetBorrowRate, formatNetSupplyRate } from '@/llamalend/llama.utils'
+import { formatEstimatedNetBorrowRate, formatSupplySubRate } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
 import { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { MarketType, MarketRateType } from '@evm-ui/types/market'
+import { MarketRateType } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -14,10 +14,8 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
 import { MarketColumnId } from '../../columns/columns.enum'
 import { useHasNetRate } from '../../hooks/useHasNetRate'
-import { BorrowRateTooltip } from './BorrowRateTooltip'
+import { TooltipComponents } from './rate-tooltips'
 import { RewardsIcons } from './RewardsIcons'
-import { SupplyRateLendTooltip } from './SupplyRateLendTooltip'
-import { SupplyRateMintTooltip } from './SupplyRateMintTooltip'
 
 const { Spacing } = SizesAndSpaces
 
@@ -34,15 +32,10 @@ const RATE_COLUMNS: PartialRecord<
   [MarketColumnId.NetBorrowRate]: { rateType: MarketRateType.Borrow },
   [MarketColumnId.SupplyRate]: {
     rateType: MarketRateType.Supply,
-    getSubRate: ({ rates }) => formatNetSupplyRate(rates.lendTotalApyMinBoosted),
+    getSubRate: ({ rates }) => formatSupplySubRate(rates),
   },
   [MarketColumnId.NetSupplyRate]: { rateType: MarketRateType.Supply },
 }
-
-const TooltipComponents: Record<MarketRateType, Record<MarketType, FunctionComponent<RateTooltipProps>>> = {
-  [MarketRateType.Supply]: { [MarketType.Lend]: SupplyRateLendTooltip, [MarketType.Mint]: SupplyRateMintTooltip },
-  [MarketRateType.Borrow]: { [MarketType.Lend]: BorrowRateTooltip, [MarketType.Mint]: BorrowRateTooltip },
-} as const
 
 export const RateCell = <TValue extends number | null>({
   row: { original: market },

@@ -1,5 +1,5 @@
-import { type FunctionComponent, ReactNode, useMemo } from 'react'
-import { formatEstimatedNetBorrowRate, formatNetSupplyRate, tokenMetric } from '@/llamalend/llama.utils'
+import { ReactNode, useMemo } from 'react'
+import { formatEstimatedNetBorrowRate, formatSupplySubRate, getSupplyRate, tokenMetric } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType } from '@evm-ui/types/market'
@@ -19,10 +19,8 @@ import { borderStyle } from '@ui/lib/mui'
 import { formatCappedRateValue } from '@ui/lib/rates.utils'
 import type { LlamaMarket } from '../../queries/market-list/llama-markets'
 import { LineGraphCell } from './cells/LineGraphCell'
-import { BorrowRateTooltip } from './cells/RateCell/BorrowRateTooltip'
-import type { RateTooltipProps } from './cells/RateCell/RateCell'
+import { TooltipComponents } from './cells/RateCell/rate-tooltips'
 import { RewardsIcons } from './cells/RateCell/RewardsIcons'
-import { SupplyRateLendTooltip } from './cells/RateCell/SupplyRateLendTooltip'
 import { MARKET_TITLES } from './columns/column.titles'
 import { MarketColumnId } from './columns/columns.enum'
 import { useHasNetRate } from './hooks/useHasNetRate'
@@ -35,22 +33,19 @@ const POSITION_METRIC_CATEGORY = 'llamalend.marketListPosition'
 const ratesConfig: Record<
   MarketRateType,
   {
-    tooltipComponent: FunctionComponent<RateTooltipProps>
     title: string
-    rateKey: keyof LlamaMarket['rates']
+    getRate: (rates: LlamaMarket['rates']) => number | null
     getSubRate: (rates: LlamaMarket['rates']) => string
   }
 > = {
   [MarketRateType.Supply]: {
-    tooltipComponent: SupplyRateLendTooltip,
     title: MARKET_TITLES[MarketColumnId.SupplyRate],
-    rateKey: 'lendApy',
-    getSubRate: ({ lendTotalApyMinBoosted }) => formatNetSupplyRate(lendTotalApyMinBoosted),
+    getRate: getSupplyRate,
+    getSubRate: formatSupplySubRate,
   },
   [MarketRateType.Borrow]: {
-    tooltipComponent: BorrowRateTooltip,
     title: MARKET_TITLES[MarketColumnId.BorrowRate],
-    rateKey: 'borrowApr',
+    getRate: ({ borrowApr }) => borrowApr,
     getSubRate: ({ borrowTotalApr }) => formatEstimatedNetBorrowRate(borrowTotalApr),
   },
 }
@@ -62,8 +57,9 @@ function useMobileGraphSize() {
 }
 
 const RateItem = ({ market, type }: { market: LlamaMarket; type: MarketRateType }) => {
-  const { tooltipComponent: Tooltip, title, rateKey, getSubRate } = ratesConfig[type]
-  const rateValue = market.rates[rateKey] as number
+  const { title, getRate, getSubRate } = ratesConfig[type]
+  const Tooltip = TooltipComponents[type][market.type]
+  const rateValue = getRate(market.rates)
   const hasNetRate = useHasNetRate(market, type)
   return (
     rateValue != null && (

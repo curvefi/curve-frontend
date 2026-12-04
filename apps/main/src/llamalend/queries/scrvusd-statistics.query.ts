@@ -1,8 +1,8 @@
 import { Contract } from 'ethers'
-import { SCRVUSD_VAULT_ADDRESS } from '@/loan/constants'
 import { getStatistics, type Statistics } from '@curvefi/prices-api/savings'
 import { useWallet } from '@evm-ui/features/connect-wallet'
-import { weiToEther } from '@evm-ui/utils'
+import { SCRVUSD_VAULT_ADDRESS, weiToEther } from '@evm-ui/utils'
+import { Chain } from '@primitives/network.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { aprToApy } from '@ui/lib/rates.utils'
 import { EmptyValidationSuite } from '@ui/lib/validation/lib'
@@ -34,7 +34,8 @@ const VAULT_ABI = [
 async function _fetchSavingsStatistics(): Promise<Omit<Statistics, 'lastUpdated' | 'lastUpdatedBlock'>> {
   const { provider } = useWallet.getState()
 
-  if (provider) {
+  // scrvUSD vault only available on Ethereum
+  if (provider && (await provider.getNetwork()).chainId === BigInt(Chain.Ethereum)) {
     const vault = new Contract(SCRVUSD_VAULT_ADDRESS, VAULT_ABI, provider)
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Existing violation before enabling this rule.
     const [profitUnlockingRate, supply] = await Promise.all([vault.profitUnlockingRate(), vault.totalSupply()])
@@ -48,7 +49,7 @@ async function _fetchSavingsStatistics(): Promise<Omit<Statistics, 'lastUpdated'
   return getStatistics()
 }
 
-export const { useQuery: useScrvUsdStatistics } = queryFactory({
+export const { useQuery: useScrvUsdStatistics, getQueryOptions: getScrvUsdStatisticsOptions } = queryFactory({
   queryKey: () => ({ name: 'scrvUsdStatistics' }) as const,
   queryFn: _fetchSavingsStatistics,
   validationSuite: EmptyValidationSuite,
