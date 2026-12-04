@@ -1,23 +1,23 @@
-import { getAddress, isAddressEqual } from 'viem'
+import { isAddressEqual } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketCollateralEvents } from '@/llamalend/queries/market/market-collateral-events.query'
-import { type MarketCollateralEvent, MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE } from '@curvefi/prices-api/lending'
+import type { MarketCollateralEvent } from '@curvefi/prices-api/lending'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { loadingQ, mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
 import type { ActivityRow, ActivityTokenDelta } from '@ui/features/tables/activity-table/types'
+import { getChangeColor } from '@ui/features/tables/activity-table/utils'
 import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
 
-const PAGE_SIZE = MAX_MARKET_COLLATERAL_EVENTS_PAGE_SIZE
+// The market collateral events endpoint rejects `per_page` values above 20.
+const PAGE_SIZE = 20
 
-type MarketBorrowEventRow = MarketCollateralEvent &
-  Pick<MarketBorrowActivityProps, 'chainId' | 'blockchainId' | 'collateralToken' | 'borrowToken'>
+type MarketBorrowEventRow = MarketCollateralEvent & Pick<MarketBorrowActivityProps, 'collateralToken' | 'borrowToken'>
 
 const getAction = ({
   type,
@@ -48,8 +48,6 @@ const getAction = ({
 
 export const toActivityRow = (event: MarketBorrowEventRow): ActivityRow => {
   const {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     user: address,
@@ -71,14 +69,12 @@ export const toActivityRow = (event: MarketBorrowEventRow): ActivityRow => {
         token: borrowToken,
         amount: loanChange,
         amountUsd: loanChangeUsd ?? null,
-        amountColor: loanChange > 0 ? 'error' : 'success',
+        amountColor: getChangeColor(loanChange, 'error', 'success'),
       }
     : undefined
   const action = getAction(event)
 
   return {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     address,
@@ -106,19 +102,15 @@ export const useMarketActivityBorrowEventsTable = ({
     perPage: PAGE_SIZE,
   })
   const query = mapQuery(eventsQuery, ({ events }) =>
-    events.map(event => toActivityRow({ ...event, chainId, blockchainId, collateralToken, borrowToken })),
+    events.map(event => toActivityRow({ ...event, collateralToken, borrowToken })),
   )
 
-  return {
-    table: useActivityTable({
-      meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
-      query,
-      state: { columnVisibility, pagination },
-      manualPagination: true,
-      pageCount: getPageCount(eventsQuery.data?.count, PAGE_SIZE),
-      onPaginationChange,
-    }),
-    emptyState: { title: t`No activity data found.` },
-    errorState: { title: t`Could not load activity data.` },
-  }
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
+    query,
+    state: { columnVisibility, pagination },
+    manualPagination: true,
+    pageCount: getPageCount(eventsQuery.data?.count, PAGE_SIZE),
+    onPaginationChange,
+  })
 }

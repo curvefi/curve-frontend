@@ -1,7 +1,5 @@
-import type { Chain } from '@curvefi/prices-api'
 import type { PoolLiquidityEvent } from '@curvefi/prices-api/pools'
 import type { Token } from '@primitives/address.utils'
-import { maybe } from '@primitives/objects.utils'
 import { usePoolLiquidityEvents } from '@ui/features/pools/queries/pool-liquidity.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import type { QueryProp } from '@ui/features/queries/util'
@@ -13,11 +11,9 @@ import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.
 import { t } from '@ui/lib/i18n'
 import type { PoolActivityParams } from './usePoolActivitySwapsTable'
 
-export type PoolLiquidityRow = PoolLiquidityEvent & { chainId: number; blockchainId: Chain; poolTokens: Token[] }
+export type PoolLiquidityRow = PoolLiquidityEvent & { poolTokens: Token[] }
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   time: timestamp,
   provider: address,
@@ -28,8 +24,6 @@ export const toActivityRow = ({
   const isAdd = eventType === 'AddLiquidity'
 
   return {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     address,
@@ -69,23 +63,15 @@ export const usePoolActivityLiquidityTable = ({
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
   const query = useCombinedQueries([poolLiquidityEvents, poolTokens], (liquidityData, poolTokens) =>
-    maybe(blockchainId, blockchainId =>
-      liquidityData.events.map(event => toActivityRow({ ...event, chainId, blockchainId, poolTokens })),
-    ),
+    liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
   )
 
-  const table = useActivityTable({
-    meta: { addressDisplay, userAddress },
+  return useActivityTable({
+    meta: { chainId, blockchainId: blockchainId ?? '', addressDisplay, userAddress },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
     onPaginationChange,
   })
-
-  return {
-    table,
-    emptyState: { title: t`No liquidity data found.` },
-    errorState: { title: t`Could not load liquidity data.` },
-  }
 }

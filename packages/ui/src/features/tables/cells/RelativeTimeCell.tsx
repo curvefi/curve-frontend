@@ -1,35 +1,44 @@
+import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
 import { formatDate } from '@primitives/date.utils'
 import { ExternalLink } from '@ui/components/ExternalLink'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { Tooltip } from '@ui/components/Tooltip'
-import { CLICKABLE_IN_ROW_CLASS } from '@ui/features/tables/data-table.utils'
-import { useIsMobile } from '@ui/hooks/useBreakpoints'
+import { useCopyToClipboard } from '@ui/hooks/useCopyToClipboard'
 import { useCurrentDate } from '@ui/hooks/useCurrentDate'
 import { t } from '@ui/lib/i18n'
 import { relativeTime } from '@ui/lib/time'
 
-export const RelativeTimeCell = ({ timestamp, txUrl }: { timestamp: Date; txUrl?: string | null }) => (
-  <InlineTableCell sx={{ whiteSpace: 'nowrap' }}>
-    <Tooltip
-      title={formatDate(timestamp, 'long')}
-      body={txUrl && <ExternalLink href={txUrl} label={t`View on explorer`} />}
-      placement="top"
-      clickable={!!txUrl}
-      describeChild
-    >
-      <Typography
-        variant="tableCellValue"
-        className={!useIsMobile() && txUrl ? CLICKABLE_IN_ROW_CLASS : undefined}
-        sx={{
-          // Only make the actual link width clickable cuz otherwise if the column is wide it's hard to expand if expandable.
-          width: 'min-content',
-          cursor: 'pointer',
-          '&:hover': { textDecoration: 'underline' },
-        }}
+// TODO: There's a lot of overlap with AddressCell regarding tooltip & copying functionality. We need to refactor that later.
+export const RelativeTimeCell = ({
+  timestamp,
+  txHash,
+  txUrl,
+}: {
+  timestamp: Date
+  txHash: string | null
+  txUrl?: string | null
+}) => {
+  const copyTxHash = useCopyToClipboard({ copyText: txHash ?? undefined })
+
+  return (
+    <InlineTableCell sx={{ alignItems: 'end', whiteSpace: 'nowrap' }}>
+      <Tooltip
+        title={formatDate(timestamp, 'long')}
+        body={txUrl && <ExternalLink href={txUrl} label={t`View on explorer`} />}
+        placement="top"
+        clickable={!!txUrl}
+        describeChild
       >
-        {relativeTime(useCurrentDate().getTime(), timestamp.getTime(), 'short')}
-      </Typography>
-    </Tooltip>
-  </InlineTableCell>
-)
+        <Typography
+          component={txHash ? ButtonBase : 'span'}
+          variant="tableCellValue"
+          onClick={txHash ? copyTxHash : undefined}
+          sx={txHash ? { '&:hover': { textDecoration: 'underline' } } : undefined}
+        >
+          {relativeTime(useCurrentDate().getTime(), timestamp.getTime(), 'short')}
+        </Typography>
+      </Tooltip>
+    </InlineTableCell>
+  )
+}

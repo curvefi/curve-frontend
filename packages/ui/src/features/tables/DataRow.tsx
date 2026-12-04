@@ -99,8 +99,12 @@ const DataRowContent = <TData extends RowData>({
   const isInteractive = !!href || hasExpansionRow || hasBreakdown
 
   const onClickRow = (event: MouseEvent<HTMLTableRowElement>) => {
-    if (isMobile || hasBreakdown) {
-      if (!rowBreakdown || isRowSurfaceClick(event)) row.toggleExpanded()
+    if (isMobile) {
+      row.toggleExpanded()
+    }
+    // On desktop, a breakdown takes precedence over row navigation. Links inside cells still navigate.
+    else if (hasBreakdown) {
+      if (isRowSurfaceClick(event)) row.toggleExpanded()
     } else if (href) {
       onCellClick(event.target, href, push)
     }
@@ -116,7 +120,8 @@ const DataRowContent = <TData extends RowData>({
         <TableRow
           sx={{
             marginBlock: 0,
-            minHeight: Height.table.row[rowHeight],
+            // In table layout, CSS height on a <tr> sets a minimum and doesn't cap the max height; see https://www.w3.org/TR/CSS22/tables.html#height-layout.
+            height: Height.table.row[rowHeight],
             cursor: isInteractive ? 'pointer' : 'default',
             verticalAlign,
             transition: `border-bottom ${TRANSITION_FUNCTION}`,

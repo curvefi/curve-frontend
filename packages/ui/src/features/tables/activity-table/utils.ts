@@ -11,7 +11,7 @@ const PROCESSING_TIMEOUT_MS = REFRESH_INTERVAL['1h']
 export const getTransactionActions = (txUrl: string) =>
   [{ id: 'view-transaction', label: t`View Transaction`, href: txUrl, size: 'extraSmall', color: 'ghost' }] as const
 
-export type ActivityUsdValueProps = { amount: number; amountUsd: number | Nullish; timestamp: Timestamp }
+export type ActivityUsdValueProps = { amount: number | Nullish; amountUsd: number | Nullish; timestamp: Timestamp }
 
 /** Historical USD prices can arrive after activity amounts. Show Processing for up to one hour. */
 export const formatActivityUsdValue = (

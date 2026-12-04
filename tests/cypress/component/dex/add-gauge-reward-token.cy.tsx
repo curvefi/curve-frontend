@@ -1,4 +1,4 @@
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
 import {
   checkRewardDistributorValidation,
   submitAddRewardTokenForm,
@@ -17,7 +17,7 @@ const testCases = [
   { title: 'blocks submissions when rewards are unavailable', rewardsAvailable: false },
 ]
 
-describe('AddRewardToken (mocked)', () => {
+describe('Add reward token form (mocked)', () => {
   beforeEach(setupMockedComponentTest)
 
   testCases.forEach(({ title, rewardsAvailable }) => {
@@ -30,7 +30,7 @@ describe('AddRewardToken (mocked)', () => {
       setGasInfo({ chainId })
       cy.mount(
         <MockPoolTestWrapper curve={curve} pool={pool}>
-          <AddRewardToken />
+          <AddRewardTokenForm />
         </MockPoolTestWrapper>,
       )
 

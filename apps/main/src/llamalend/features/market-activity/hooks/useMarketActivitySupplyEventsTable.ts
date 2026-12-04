@@ -1,9 +1,7 @@
-import { getAddress } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketSupplyEvents } from '@/llamalend/queries/market/market-supply-events.query'
 import type { VaultEvent } from '@curvefi/prices-api/llamalend'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import { mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
@@ -13,11 +11,9 @@ import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.
 import { t } from '@ui/lib/i18n'
 import type { MarketSupplyActivityProps } from '../types'
 
-export type MarketSupplyEventRow = VaultEvent & MarketSupplyActivityProps
+export type MarketSupplyEventRow = VaultEvent & Pick<MarketSupplyActivityProps, 'borrowToken' | 'vaultToken'>
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   timestamp,
   provider: address,
@@ -31,8 +27,6 @@ export const toActivityRow = ({
   const action: ActivityRow['action'] = { label: deposit ? t`Deposit` : withdrawal ? t`Withdrawal` : '' }
 
   return {
-    chainId,
-    blockchainId,
     txHash,
     timestamp,
     address,
@@ -63,19 +57,15 @@ export const useMarketActivitySupplyEventsTable = ({
     perPage: DEFAULT_PAGE_SIZE,
   })
   const query = mapQuery(eventsQuery, ({ events }) =>
-    events.map(event => toActivityRow({ ...event, chainId, blockchainId, borrowToken, vaultToken })),
+    events.map(event => toActivityRow({ ...event, borrowToken, vaultToken })),
   )
 
-  return {
-    table: useActivityTable({
-      meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
-      query,
-      state: { columnVisibility, pagination },
-      manualPagination: true,
-      pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
-      onPaginationChange,
-    }),
-    emptyState: { title: t`No activity data found.` },
-    errorState: { title: t`Could not load activity data.` },
-  }
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
+    query,
+    state: { columnVisibility, pagination },
+    manualPagination: true,
+    pageCount: getPageCount(eventsQuery.data?.count, DEFAULT_PAGE_SIZE),
+    onPaginationChange,
+  })
 }

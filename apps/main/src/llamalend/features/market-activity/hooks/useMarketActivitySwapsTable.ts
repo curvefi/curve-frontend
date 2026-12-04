@@ -1,12 +1,9 @@
-import { getAddress, isAddressEqual } from 'viem'
+import { isAddressEqual } from 'viem'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useLlammaTrades } from '@/llamalend/queries/llamma-trades.query'
-import type { Chain } from '@curvefi/prices-api'
 import type { LlammaTrade } from '@curvefi/prices-api/llamma'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import { scanTxPath } from '@legacy-ui/utils'
 import type { Token } from '@primitives/address.utils'
-import { maybe } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
@@ -19,15 +16,11 @@ import { t } from '@ui/lib/i18n'
 import type { MarketBorrowActivityProps } from '../types'
 
 export type MarketSwapRow = Omit<LlammaTrade, 'tokenBought' | 'tokenSold'> & {
-  chainId: number
-  blockchainId: Chain
   tokenBought: IconToken
   tokenSold: IconToken
 }
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   timestamp,
   buyer: address,
@@ -36,8 +29,6 @@ export const toActivityRow = ({
   amountBought,
   tokenBought,
 }: MarketSwapRow): ActivityRow => ({
-  chainId,
-  blockchainId,
   txHash,
   timestamp,
   address,
@@ -77,27 +68,21 @@ export const useMarketActivitySwapsTable = ({
   const pageCount = getPageCount(tradesQuery.data?.count, DEFAULT_PAGE_SIZE)
 
   const activityQuery = mapQuery(tradesQuery, ({ trades }) =>
-    maybe(blockchainId, blockchainId =>
-      trades.map(trade =>
-        toActivityRow({
-          ...trade,
-          chainId,
-          blockchainId,
-          tokenBought: withMarketLpCoins(trade.tokenBought),
-          tokenSold: withMarketLpCoins(trade.tokenSold),
-        }),
-      ),
+    trades.map(trade =>
+      toActivityRow({
+        ...trade,
+        tokenBought: withMarketLpCoins(trade.tokenBought),
+        tokenSold: withMarketLpCoins(trade.tokenSold),
+      }),
     ),
   )
 
-  const table = useActivityTable({
-    meta: { addressDisplay: { ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }, userAddress },
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query: activityQuery,
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
     onPaginationChange,
   })
-
-  return { table, emptyState: { title: t`No swap data found.` }, errorState: { title: t`Could not load swap data.` } }
 }

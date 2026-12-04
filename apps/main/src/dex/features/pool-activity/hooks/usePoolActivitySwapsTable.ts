@@ -17,11 +17,9 @@ export type PoolActivityParams = { chainId: number; blockchainId: Chain | undefi
   'addressDisplay' | 'userAddress'
 >
 
-export type PoolSwapRow = AllPoolTrade & { chainId: number; blockchainId: Chain }
+export type PoolSwapRow = AllPoolTrade
 
 export const toActivityRow = ({
-  chainId,
-  blockchainId,
   txHash,
   time: timestamp,
   buyer: address,
@@ -32,8 +30,6 @@ export const toActivityRow = ({
   tokensBoughtUsd,
   tokenBought,
 }: PoolSwapRow): ActivityRow => ({
-  chainId,
-  blockchainId,
   txHash,
   timestamp,
   address,
@@ -62,20 +58,14 @@ export const usePoolActivitySwapsTable = ({
 
   const pageCount = getPageCount(tradesData?.count, DEFAULT_PAGE_SIZE)
 
-  const query = mapQuery(poolTrades, tradesData =>
-    maybe(blockchainId, blockchainId =>
-      tradesData.trades.map(trade => toActivityRow({ ...trade, chainId, blockchainId })),
-    ),
-  )
+  const query = mapQuery(poolTrades, ({ trades }) => trades.map(toActivityRow))
 
-  const table = useActivityTable({
-    meta: { addressDisplay, userAddress },
+  return useActivityTable({
+    meta: { chainId, blockchainId: blockchainId ?? '', addressDisplay, userAddress },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
     onPaginationChange,
   })
-
-  return { table, emptyState: { title: t`No swap data found.` }, errorState: { title: t`Could not load swap data.` } }
 }
