@@ -15,7 +15,6 @@ import { maybes } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { SelectableCard } from '@ui/components/SelectableCard'
-import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Tooltip } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
@@ -73,7 +72,7 @@ export const RouteProviderCard = ({
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: Spacing.xxs }}>
               <TypographySkeleton
                 query={q({ data: out, isLoading, error })}
-                placeholder={PLACEHOLDERS.amount}
+                placeholder="amount"
                 format={value => formatNumber(value, 'token.amount')}
                 variant="tableCellValueStrong"
                 component="p"
@@ -101,7 +100,7 @@ export const RouteProviderCard = ({
                   isLoading: isLoading || usdRate.isLoading,
                   error: error ?? usdRate.error,
                 })}
-                placeholder={PLACEHOLDERS.usd}
+                placeholder="usd"
                 format={value => `~${formatNumber(value, 'usd.notional')}`}
                 fallback={t`No route available`}
                 variant="bodyXsRegular"

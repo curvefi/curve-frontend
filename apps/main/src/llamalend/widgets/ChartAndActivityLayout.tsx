@@ -6,6 +6,7 @@ import type { ChartDataPoint } from '@/llamalend/features/bands-chart/types'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { VaultActivityEventsTable } from '@/llamalend/features/vault-activity/VaultActivityEventsTable'
 import type { LlammaOhlcChartMode } from '@/llamalend/hooks/useLlammaOhlcChartStateModel'
+import { getTokensQuery } from '@/llamalend/llama.utils'
 import type { VaultActivityProps } from '@evm-ui/features/activity-table/types'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType } from '@evm-ui/types/market'
@@ -18,7 +19,6 @@ import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
-import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Tabs } from '@ui/components/Tabs/Tabs'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
@@ -59,10 +59,9 @@ const hasVisiblePriceRangeChanged = (previous: { min: number; max: number }, nex
   Math.max(Math.abs(previous.min - next.min), Math.abs(previous.max - next.max)) >= VISIBLE_PRICE_RANGE_CHANGE_TOLERANCE
 
 const useMarketTokenPair = () => {
-  const { apiMarket, marketQuery, tokens } = useMarketContext()
-  const symbols = [tokens.collateralToken?.symbol, tokens.borrowToken?.symbol] as const
-  const isMarketLoading = symbols.some(symbol => !symbol) && (marketQuery.isLoading || apiMarket.isLoading)
-  return { tokenPair: isMarketLoading ? undefined : getTokenPairUnit(symbols), isMarketLoading }
+  const { apiMarket, marketQuery } = useMarketContext()
+  const tokens = getTokensQuery(marketQuery, apiMarket)
+  return mapQuery(tokens, t => getTokenPairUnit([t.collateralToken?.symbol, t.borrowToken?.symbol] as const))
 }
 
 type ChartAndActivityLayoutProps = {
@@ -189,7 +188,7 @@ export const MarketActivityLayout = <T extends MarketRateType>({
 )
 
 export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLayoutProps, 'chart' | 'bands'>) => {
-  const { tokenPair, isMarketLoading } = useMarketTokenPair()
+  const tokenPair = useMarketTokenPair()
   const {
     tokens: { collateralToken, borrowToken },
   } = useMarketContext()
@@ -233,9 +232,9 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
       <CardHeader
         title={
           <TypographySkeleton
-            query={q({ data: tokenPair, isLoading: isMarketLoading, error: null })}
-            placeholder={PLACEHOLDERS.tokenPair}
-            fallback={null}
+            query={tokenPair}
+            placeholder="tokenPair"
+            fallback={false}
             component="span"
             variant="inherit"
           />
@@ -305,7 +304,7 @@ export const LegacyChartAndActivityLayout = ({ chart, bands, activity }: ChartAn
 )
 
 const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLayoutProps, 'chart' | 'bands'>) => {
-  const { tokenPair, isMarketLoading } = useMarketTokenPair()
+  const { data: tokenPair, isLoading: isTokenPairLoading } = useMarketTokenPair()
   const {
     tokens: { collateralToken, borrowToken },
   } = useMarketContext()
@@ -352,10 +351,7 @@ const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLay
       <ChartHeader
         chartOptionVariant="select"
         chartSelections={{
-          selections: chart.ohlcChartProps.selectChartList.map(selection => ({
-            ...selection,
-            activeTitle: tokenPair ?? '',
-          })),
+          selections: chart.ohlcChartProps.selectChartList.map(selection => ({ ...selection, activeTitle: tokenPair })),
           activeSelection: chart.selectedChartKey,
         }}
         timeOption={{
@@ -363,7 +359,7 @@ const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLay
           activeOption: chart.ohlcChartProps.timeOption,
           setActiveOption: chart.setTimeOption,
         }}
-        isLoading={chart.isLoading || isMarketLoading}
+        isLoading={chart.isLoading || isTokenPairLoading}
         customButton={
           <ToggleBandsChartButton
             label={t`Bands`}

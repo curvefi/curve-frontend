@@ -3,11 +3,12 @@ import AlertTitle from '@mui/material/AlertTitle'
 import MenuItem from '@mui/material/MenuItem'
 import MenuList from '@mui/material/MenuList'
 import Typography from '@mui/material/Typography'
-import { PLACEHOLDERS, Skeleton } from '@ui/components/Skeleton'
+import { Skeleton } from '@ui/components/Skeleton'
 import { type QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
 import { TokenOption as TokenMenuOption } from '@ui/features/select-token/ui/modal/TokenOption'
 import { t } from '@ui/lib/i18n'
+import { PLACEHOLDERS } from '@ui/lib/skeleton'
 
 const TokenOptionSkeleton = () => (
   <Skeleton>

@@ -4,7 +4,6 @@ import Stack, { type StackProps } from '@mui/material/Stack'
 import Typography, { type TypographyProps } from '@mui/material/Typography'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
-import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
@@ -89,7 +88,7 @@ const ValueTypography = ({
   return (
     <TypographySkeleton
       query={query}
-      placeholder={PLACEHOLDERS.amount}
+      placeholder="amount"
       variant={valueSize[size]}
       color={query.error ? 'error' : (valueColor ?? 'textPrimary')}
       component="div"

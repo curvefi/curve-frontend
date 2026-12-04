@@ -77,7 +77,7 @@ export const RouteProvidersAccordion = ({
                     isLoading: allLoading,
                     error: null,
                   })}
-                  placeholder={RouteProviderLabels.curve}
+                  placeholder="routeProvider"
                   variant="bodyXsRegular"
                   color="textPrimary"
                 />

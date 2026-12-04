@@ -1,9 +1,10 @@
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import { PLACEHOLDERS, Skeleton } from '@ui/components/Skeleton'
+import { Skeleton } from '@ui/components/Skeleton'
 import { FormContent } from '@ui/features/forms/components/FormContent'
 import { BUTTON_FORM_SIZE } from '@ui/features/forms/constants'
 import { LargeTokenInputSkeleton } from '@ui/features/forms/controls/LargeTokenInput/LargeTokenInputSkeleton'
+import { PLACEHOLDERS } from '@ui/lib/skeleton'
 import { FormTabs } from './FormTabs'
 
 const PARAMS = {} as const

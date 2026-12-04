@@ -4,7 +4,6 @@ import Stack from '@mui/material/Stack'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
-import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -16,7 +15,7 @@ const { Spacing, Padding, Sizing } = SizesAndSpaces
 
 export type ChartSelections<TChartKey = string> = {
   /** Display title of the active selection (in the button-group variant it's on the left) */
-  activeTitle: string
+  activeTitle: string | undefined
   /** Select dropdown menu item label or button-group button label */
   label: string
   key: TChartKey
@@ -95,8 +94,8 @@ export const ChartHeader = <TChartKey extends string, TTimeOption extends string
         {chartOptionVariant === 'buttons-group' || hasSingleOption || isLoading ? (
           <TypographySkeleton
             query={q({ data: foundChartOption?.activeTitle, isLoading, error: null })}
-            placeholder={PLACEHOLDERS.chartTitle}
-            fallback={null}
+            placeholder="chartTitle"
+            fallback={false}
             variant="bodySBold"
           />
         ) : (

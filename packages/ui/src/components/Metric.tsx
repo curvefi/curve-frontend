@@ -13,13 +13,12 @@ import {
 import type { Nullish } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
-import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { Spinner } from '@ui/components/Spinner'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { type MakeOptional, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import { type MakeOptional, q, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
 import { showToast } from '@ui/features/toast/Toast/toast.util'
@@ -211,13 +210,13 @@ const MetricValue = ({ value, valueOptions = {}, change, size, copyValue, toolti
   )
 }
 
-const Notional = (query: QueryProp<NotionalValue>) => (
+const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
   <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
-    {query.error && <ErrorIconButton size="extraExtraSmall" error={query.error} />}
-    {query.isLoading && query.data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
+    {error && <ErrorIconButton size="extraExtraSmall" error={error} />}
+    {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
     <TypographySkeleton
-      query={query}
-      placeholder={formatNumber(PLACEHOLDERS.usd, 'usd.notional')}
+      query={q({ data, error, isLoading })}
+      placeholder="usdNotional"
       format={data =>
         typeof data === 'string'
           ? data // `Decimal` values must be formatted beforehand.

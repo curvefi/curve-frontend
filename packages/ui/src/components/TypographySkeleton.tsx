@@ -3,10 +3,11 @@ import Typography, { type TypographyProps } from '@mui/material/Typography'
 import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import type { QueryProp } from '@ui/features/queries/util'
+import { PLACEHOLDERS } from '@ui/lib/skeleton'
 
 type TypographySkeletonProps<T> = Omit<TypographyProps, 'children'> & {
-  placeholder: ReactNode
-  fallback?: ReactNode
+  placeholder: keyof typeof PLACEHOLDERS
+  fallback?: string | false
   skeletonSx?: TypographyProps['sx']
 } & (
     | { query: QueryProp<ReactNode>; format?: never }
@@ -22,18 +23,14 @@ export const TypographySkeleton = <T,>({
   component,
   ...props
 }: TypographySkeletonProps<T>) => (
-  <WithSkeleton
-    loading={query.isLoading && query.data == null}
-    component={component === 'span' ? 'span' : 'div'}
-    sx={skeletonSx}
-  >
+  <WithSkeleton query={query} component={component === 'span' ? 'span' : 'div'} sx={skeletonSx}>
     <Typography {...(component && { component })} {...props}>
       {query.data != null
         ? format
           ? format(query.data)
           : query.data
         : query.isLoading
-          ? placeholder
+          ? PLACEHOLDERS[placeholder]
           : !query.error && fallback}
     </Typography>
   </WithSkeleton>

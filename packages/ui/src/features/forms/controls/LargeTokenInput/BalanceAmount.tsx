@@ -1,9 +1,8 @@
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { PLACEHOLDERS } from '@ui/components/Skeleton'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
-import { q } from '@ui/features/queries/util'
+import { type QueryOrValue, toQuery } from '@ui/features/queries/util'
 import type { SxProps } from '@ui/lib/mui'
 
 /**
@@ -12,20 +11,18 @@ import type { SxProps } from '@ui/lib/mui'
  */
 export const BalanceAmount = <T extends Amount>({
   children,
-  loading = false,
   disabled,
   testId = 'balance-value',
   sx,
 }: {
   disabled?: boolean
-  children: T | undefined
-  loading?: boolean
+  children: QueryOrValue<T> | undefined
   testId?: string
   sx?: SxProps
 }) => (
   <TypographySkeleton
-    query={q({ data: children, isLoading: loading, error: null })}
-    placeholder={PLACEHOLDERS.amount}
+    query={toQuery(children)}
+    placeholder="amount"
     format={value => formatNumber(value, 'token.compact')}
     className="balance"
     variant="highlightXs"
