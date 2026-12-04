@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack'
 import { formatNumber } from '@primitives/number.utils'
+import { joinButtonText } from '@primitives/string.utils'
 import { TooltipDescription, TooltipItem, TooltipItems, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 import type { PoolTableMeta } from '../types'
@@ -39,7 +40,11 @@ export const NetRateTooltipContent = ({
 }: ReturnType<typeof getNetRateTooltipData> & { crvToken: PoolTableMeta['crvToken'] }) => (
   <TooltipWrapper>
     <TooltipDescription
-      text={t`Estimated net yield from base APR, unboosted CRV gauge APR, and various reward APRs.`}
+      text={t`Estimated net yield from ${joinButtonText(
+        t`base APR`,
+        (crvRateRange ?? incentiveItems?.unboostedCrvRate) && t`unboosted CRV gauge APR`,
+        t`various reward APRs`,
+      )}.`}
     />
     <Stack>
       <TooltipItems secondary>
