@@ -91,33 +91,30 @@ export const useYieldBreakdown = ({
       rows,
       total,
       maxBoostTotal,
-      ...maybes(
-        [baseRate, other.data, unboostedCrvRate, campaigns.data],
-        (baseRate, otherRewards, unboostedCrvRate) => ({
-          tooltipData: {
-            blockchainId: network.blockchainId,
-            baseRate,
-            netRate: total,
-            maxNetRate: maxBoostTotal,
-            crvRateRange: maxBoostTotal && maxBoostTotal !== total ? (crvRateRange ?? null) : null,
-            incentiveItems:
-              unboostedCrvRate || otherRewards.length || aprCampaigns.length
-                ? {
-                    incentivesRate: total - baseRate,
-                    unboostedCrvRate,
-                    extraRewards: otherRewards.map(({ apy: apr, name, symbol, tokenAddress }) => ({
-                      address: getAddress(tokenAddress),
-                      apr,
-                      name,
-                      symbol,
-                    })),
-                    campaigns: aprCampaigns,
-                  }
-                : null,
-            pointsCampaigns,
-          },
-        }),
-      ),
+      ...maybes([other.data, unboostedCrvRate, campaigns.data], (otherRewards, unboostedCrvRate) => ({
+        tooltipData: {
+          blockchainId: network.blockchainId,
+          baseRate,
+          netRate: total,
+          maxNetRate: maxBoostTotal,
+          crvRateRange: maxBoostTotal && maxBoostTotal !== total ? (crvRateRange ?? null) : null,
+          incentiveItems:
+            unboostedCrvRate || otherRewards.length || aprCampaigns.length
+              ? {
+                  incentivesRate: total - (baseRate ?? 0),
+                  unboostedCrvRate,
+                  extraRewards: otherRewards.map(({ apy: apr, name, symbol, tokenAddress }) => ({
+                    address: getAddress(tokenAddress),
+                    apr,
+                    name,
+                    symbol,
+                  })),
+                  campaigns: aprCampaigns,
+                }
+              : null,
+          pointsCampaigns,
+        },
+      })),
     },
     ...state,
   })

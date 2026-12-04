@@ -107,6 +107,7 @@ export const RateBreakdownTable = ({
         emptyState={{ title: emptyTitle }}
         errorState={{ title: errorTitle }}
         footerRow={
+          !query.isLoading &&
           showFooter && (
             <FooterRow
               visibleColumns={table.getVisibleLeafColumns()}
