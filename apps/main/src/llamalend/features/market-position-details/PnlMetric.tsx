@@ -36,7 +36,7 @@ export const PnlMetric = ({ pnl, borrowSymbol, collateralSymbol, borrowUsdRate, 
           <PnlTooltipContent
             {...maybe(pnl.data, ({ debt, collateral }) => ({
               debt: { pnl: debt, symbol: borrowSymbol },
-              collateral: maybe(collateral, pnl => ({ pnl, symbol: collateralSymbol })),
+              collateral: { pnl: collateral, symbol: collateralSymbol },
             }))}
           />
         ),
