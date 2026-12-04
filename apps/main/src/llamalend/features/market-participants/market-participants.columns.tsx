@@ -3,10 +3,14 @@ import { HealthTooltipContent } from '@/llamalend/features/market-position-detai
 import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
+import Stack from '@mui/material/Stack'
+import { maybe } from '@primitives/objects.utils'
 import type { ColumnVisibilityState } from '@tanstack/react-table'
+import { CircularProgress } from '@ui/components/CircularProgress'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
+import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import {
   type BorrowerRow,
@@ -17,6 +21,8 @@ import {
   type SupplierRow,
   TokenHeader,
 } from './market-participants.utils'
+
+const { Spacing } = SizesAndSpaces
 
 enum BorrowerColumnId {
   Address = 'address',
@@ -121,7 +127,14 @@ const getBorrowerColumnsWith =
       borrowerColumnHelper.accessor('percentOfTotalDebt', {
         id: BorrowerColumnId.Share,
         header: t`Borrow Share`,
-        cell: ({ getValue }) => <Percentage value={getValue()} />,
+        cell: ({ getValue }) => (
+          <Stack direction="row" sx={{ gap: Spacing.xs, alignItems: 'center', justifyContent: 'end' }}>
+            <Percentage value={getValue()} />
+            {maybe(getValue(), percent => (
+              <CircularProgress percent={percent} size="medium" />
+            ))}
+          </Stack>
+        ),
         enableSorting: false,
         meta: { type: 'numeric' },
       }),
