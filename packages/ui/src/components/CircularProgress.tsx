@@ -9,6 +9,7 @@ const SIZE_MAPPING = { medium: { size: IconSize.md.desktop, thickness: 9 } }
 export const CircularProgress = ({ percent, size }: { percent: number; size: keyof typeof SIZE_MAPPING }) => (
   <Box sx={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
     <MuiCircularProgress
+      aria-hidden
       variant="determinate"
       value={100}
       {...SIZE_MAPPING[size]}
