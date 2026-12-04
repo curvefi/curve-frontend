@@ -49,7 +49,11 @@ async function _fetchSavingsStatistics(): Promise<Omit<Statistics, 'lastUpdated'
   return getStatistics()
 }
 
-export const { useQuery: useScrvUsdStatistics, getQueryOptions: getScrvUsdStatisticsOptions } = queryFactory({
+export const {
+  useQuery: useScrvUsdStatistics,
+  getQueryOptions: getScrvUsdStatisticsOptions,
+  reset: resetScrvUsdStatistics,
+} = queryFactory({
   queryKey: () => ({ name: 'scrvUsdStatistics' }) as const,
   queryFn: _fetchSavingsStatistics,
   validationSuite: EmptyValidationSuite,

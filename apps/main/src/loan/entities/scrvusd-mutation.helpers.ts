@@ -4,7 +4,6 @@ import type { ChainId } from '@/loan/types/loan.types'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import type { UserChainParams } from '@evm-ui/queries/query-types'
 import { CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS } from '@evm-ui/utils'
-import type { Address } from '@primitives/address.utils'
 import { invalidateScrvUsdDepositIsApproved } from './scrvusd-deposit-is-approved.query'
 import { invalidateScrvUsdUserBalances } from './scrvusd-userBalances.query'
 
@@ -22,6 +21,6 @@ export const invalidateScrvUsdMutationQueries = async ({
       invalidateTokenBalances(config, {
         chainId,
         userAddress,
-        tokenAddresses: [CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS as Address],
+        tokenAddresses: [CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS],
       }),
   ])
