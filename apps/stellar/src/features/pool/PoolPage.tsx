@@ -15,6 +15,7 @@ import { PageState } from '@ui/features/layout/PageState'
 import { PoolCompositionCard } from '@ui/features/pools/PoolCompositionCard'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
+import { UserPosition } from '@ui/features/pools/UserPosition'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { useLocation, useParams } from '@ui/hooks/router'
@@ -25,10 +26,10 @@ import { SwapTab } from '../swap/SwapTab'
 import { OneCoinWithdrawTab } from '../withdraw/OneCoinWithdrawTab'
 import { PoolAdvancedDetails } from './PoolAdvancedDetails'
 import { useIsRegisteredPool } from './useIsRegisteredPool'
+import { useLiquidityDetails } from './useLiquidityDetails'
 import { useLitePool } from './useLitePool'
 import { usePoolComposition } from './usePoolComposition'
 import { usePoolTokens } from './usePoolTokens'
-import { UserPosition } from './UserPosition'
 
 const menu = [
   {
@@ -70,6 +71,7 @@ export const PoolPage = () => {
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const { tokens, symbols, decimals } = usePoolTokens({ network, account, tokenAddresses }) ?? {}
   const composition = usePoolComposition({ ...params, tokenAddresses, symbols, decimals })
+  const liquidityDetails = useLiquidityDetails(params, litePool, composition.totalUsd)
   const tokenName = useTokenName({ network, token: pool })
 
   return (
@@ -110,7 +112,7 @@ export const PoolPage = () => {
               : t`Some pool data is unavailable from the API.`}
           </Alert>
         )}
-        <UserPosition {...params} litePool={litePool} totalUsd={composition.totalUsd} />
+        <UserPosition blockchainId={network} {...liquidityDetails} />
         <PoolCampaigns {...params} />
         <PoolCompositionCard {...composition} />
         <PoolAdvancedDetails network={network} pool={pool} tokens={tokens} litePool={litePool} />

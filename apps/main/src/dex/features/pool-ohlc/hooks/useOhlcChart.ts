@@ -1,29 +1,28 @@
-import { useConnection } from 'wagmi'
-import { useNetworkByChain } from '@/dex/entities/networks'
-import type { ChainId } from '@/dex/types/main.types'
-import { getPricesApiBlockchainId } from '@curvefi/prices-api'
+import type { Chain } from '@curvefi/prices-api'
 import type { V2PoolDetails } from '@curvefi/prices-api/pools'
-import { useWallet } from '@evm-ui/features/connect-wallet'
 import { useChartTimeSettings } from '@ui/features/candle-chart/hooks/useChartTimeSettings'
 import { useDexChartList } from '@ui/features/candle-chart/hooks/useDexChartList'
 import { useOhlcQueryAdapter, useStableOhlcAnchorEnd } from '@ui/features/candle-chart/hooks/useOhlcQueries'
 import { getDexChartSelectionKey, useDexOhlcQuery } from '@ui/features/candle-chart/ohlc-chart.query'
 import type { OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
 import type { LpPriceOhlcDataFormatted } from '@ui/features/candle-chart/types'
+import type { ConnectionProps } from '@ui/features/connect-wallet/ConnectWalletButton'
 import { q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
 const { Height } = SizesAndSpaces
 
-type UseOhlcChartStateArgs = { chainId: ChainId; pricesApiPoolData: V2PoolDetails }
+export type UseOhlcChartArgs = {
+  chainId: number
+  blockchainId: Chain | undefined
+  pricesApiPoolData: V2PoolDetails
+} & Pick<OhlcChartProps, 'userAddress'> &
+  ConnectionProps
 
 const selectDexOhlcData = (page: { ohlcData: LpPriceOhlcDataFormatted[] }) => page.ohlcData
 
-export const useOhlcChart = ({ chainId, pricesApiPoolData }: UseOhlcChartStateArgs) => {
-  const { address: userAddress, isConnecting, isConnected } = useConnection()
-  const { connect } = useWallet()
-  const { data: networkData } = useNetworkByChain({ chainId })
+export const useOhlcChart = ({ chainId, blockchainId, pricesApiPoolData, ...connection }: UseOhlcChartArgs) => {
   const { timeOption, setTimeOption, chartInterval, timeUnit } = useChartTimeSettings()
   const { chartCombinations, selectChartList, selectedChart, selectedChartKey, setSelectedChart, flipChart } =
     useDexChartList({ coins: pricesApiPoolData.coins, nCoins: pricesApiPoolData.nCoins })
@@ -36,7 +35,7 @@ export const useOhlcChart = ({ chainId, pricesApiPoolData }: UseOhlcChartStateAr
   )
   const chartQuery = useDexOhlcQuery({
     anchorEnd,
-    blockchainId: getPricesApiBlockchainId(networkData.blockchainId),
+    blockchainId,
     chartSelection: selectedChart,
     interval: chartInterval,
     poolAddress: pricesApiPoolData.address,
@@ -54,10 +53,7 @@ export const useOhlcChart = ({ chainId, pricesApiPoolData }: UseOhlcChartStateAr
   const isLoading = !isAnchorEndReady || isQueryLoading
 
   const ohlcChartProps: OhlcChartProps = {
-    userAddress,
-    isConnecting,
-    isConnected,
-    connect,
+    ...connection,
     hideCandleSeriesLabel: false,
     chartHeight: Height.chart.lg,
     series: q({ data: { ohlcData }, isLoading, error }),
