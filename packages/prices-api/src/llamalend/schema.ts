@@ -213,7 +213,12 @@ const userMarketSnapshotFields = z.object({
 const userMarketSnapshot = userMarketSnapshotFields.transform(camelizeKeys)
 
 const userMarketStats = userMarketSnapshotFields
-  .extend({ price_low: z.number(), price_high: z.number(), liquidation_discount: z.number(), extra_health: z.number() })
+  .extend({
+    price_low: z.number().nullable(),
+    price_high: z.number().nullable(),
+    liquidation_discount: z.number(),
+    extra_health: z.number(),
+  })
   .transform(camelizeKeys)
 
 const userMarketEarnings = z
