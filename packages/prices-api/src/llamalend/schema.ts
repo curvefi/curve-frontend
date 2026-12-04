@@ -310,6 +310,8 @@ const marketBorrower = z
     debt_usd: z.number(),
     collateral: z.number(),
     collateral_usd: z.number(),
+    borrowed: z.number(),
+    borrowed_usd: z.number(),
     health: z.number(),
     health_full: z.number(),
     price_low: z.number(),
