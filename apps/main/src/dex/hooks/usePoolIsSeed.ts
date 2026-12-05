@@ -24,16 +24,16 @@ export const usePoolIsSeed = (params: PoolParams) => {
   // Wait for the pool type, then fetch supply for StableSwap or D for crypto.
   const parameters = usePoolParameters(params, isCrypto === false)
   const invariant = usePoolInvariant(params, isCrypto === true)
-  const isZeroInvariant = invariant.data != null && !invariant.error && decimalEqual(invariant.data, '0')
+  const isZeroInvariant = maybe(invariant.data, data => !+data)
 
   // Nonzero D already rules out seeding; only zero D needs the ramp check.
-  const rampEnd = usePoolFutureAGammaTime(params, isCrypto === true && isZeroInvariant)
+  const rampEnd = usePoolFutureAGammaTime(params, isCrypto === true && isZeroInvariant === true)
 
   // NG retains completed ramp timestamps, so a nonzero end must be compared with current chain time.
-  const needsBlock = isCrypto === true && isZeroInvariant && isNg === true && !!Number(rampEnd.data)
+  const needsBlock = isCrypto && isZeroInvariant && Number(rampEnd.data) && isNg
   const block = useBlock({
     chainId: params.chainId ?? undefined,
-    query: { ...QUERY_CATEGORIES['dex.pool'], enabled: needsBlock },
+    query: { ...QUERY_CATEGORIES['dex.pool'], enabled: !!needsBlock },
   })
 
   if (!isCrypto) return mapQuery(parameters, p => decimalEqual(p.lpTokenSupply as Decimal, '0'))
