@@ -1,9 +1,7 @@
 import type { ComponentType } from 'react'
-import type { ParsedUserCollateralEvent } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
-import type { ParsedUserVaultEvent } from '@/llamalend/features/user-position-history/hooks/useUserVaultEvents'
-import { UserEventsTable } from '@/llamalend/features/user-position-history/UserEventsTable'
+import type { ParsedUserBorrowEvent } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
+import type { ParsedUserSupplyEvent } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { UserPositionLiquidationNote } from '@/llamalend/features/user-position-history/UserPositionLiquidationNote'
-import { UserVaultEventsTable } from '@/llamalend/features/user-position-history/UserVaultEventsTable'
 import { LlamaMonitorBotButton } from '@/llamalend/widgets/LlamaMonitorBotButton'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import { EvmErrorMessage } from '@evm-ui/shared/ui/EvmErrorMessage'
@@ -14,17 +12,20 @@ import Stack from '@mui/material/Stack'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import type { QueryProp } from '@ui/features/queries/util'
+import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { type TabItem, useTabs } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
+import { useUserBorrowActivityTable } from '../user-position-history/hooks/useUserBorrowActivityTable'
+import { useUserSupplyActivityTable } from '../user-position-history/hooks/useUserSupplyActivityTable'
 import { BorrowPositionDetails } from './BorrowPositionDetails'
 import { MarketEmptyPosition } from './MarketEmptyPosition'
 import { PositionDetailsToggle } from './PositionDetailsToggle'
 import { SupplyPositionDetails } from './SupplyPositionDetails'
 
 type PositionEvents = {
-  [MarketRateType.Borrow]: ParsedUserCollateralEvent[]
-  [MarketRateType.Supply]: ParsedUserVaultEvent[]
+  [MarketRateType.Borrow]: ParsedUserBorrowEvent[]
+  [MarketRateType.Supply]: ParsedUserSupplyEvent[]
 }
 
 type PositionDetailsCompositeProps = {
@@ -33,9 +34,25 @@ type PositionDetailsCompositeProps = {
 
 const { Spacing } = SizesAndSpaces
 
-const BorrowActivity = ({ eventsQuery }: { eventsQuery: QueryProp<ParsedUserCollateralEvent[]> }) => (
+const UserSupplyEventsTable = ({ eventsQuery }: { eventsQuery: QueryProp<ParsedUserSupplyEvent[]> }) => (
+  <ActivityTable
+    table={useUserSupplyActivityTable(eventsQuery)}
+    emptyState={{ title: t`No events found` }}
+    errorState={{ title: t`Could not load events` }}
+  />
+)
+
+const UserBorrowEventsTable = ({ eventsQuery }: { eventsQuery: QueryProp<ParsedUserBorrowEvent[]> }) => (
+  <ActivityTable
+    table={useUserBorrowActivityTable(eventsQuery)}
+    emptyState={{ title: t`No events found` }}
+    errorState={{ title: t`Could not load events` }}
+  />
+)
+
+const BorrowActivity = ({ eventsQuery }: { eventsQuery: QueryProp<ParsedUserBorrowEvent[]> }) => (
   <>
-    <UserEventsTable eventsQuery={eventsQuery} />
+    <UserBorrowEventsTable eventsQuery={eventsQuery} />
     <CardContent>
       <UserPositionLiquidationNote />
     </CardContent>
@@ -49,7 +66,7 @@ const POSITION_CONFIG: {
   }
 } = {
   [MarketRateType.Borrow]: { Details: BorrowPositionDetails, Activity: BorrowActivity },
-  [MarketRateType.Supply]: { Details: SupplyPositionDetails, Activity: UserVaultEventsTable },
+  [MarketRateType.Supply]: { Details: SupplyPositionDetails, Activity: UserSupplyEventsTable },
 }
 
 const PositionTab = ({ type, hasPosition: { data, isLoading, error } }: PositionDetailsCompositeProps) => {

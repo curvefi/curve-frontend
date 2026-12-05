@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react'
 import { isAddressEqual } from 'viem'
-import { OhlcAndActivityComp } from '@/dex/components/OhlcAndActivityComp'
 import { PoolCampaignRewardsBanner } from '@/dex/components/PagePool/components/PoolCampaignRewardsBanner'
 import { TabGuard } from '@/dex/components/PagePool/components/TabGuard'
 import { FormDepositStake } from '@/dex/components/PagePool/Deposit/components/FormDepositStake'
@@ -20,9 +19,9 @@ import { FormClaim } from '@/dex/components/PagePool/Withdraw/components/FormCla
 import { FormUnstake } from '@/dex/components/PagePool/Withdraw/components/FormUnstake'
 import { FormWithdraw } from '@/dex/components/PagePool/Withdraw/components/FormWithdraw'
 import { useGaugeManager, useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
 import { AdvancedDepositTab, OneCoinDepositTab } from '@/dex/features/deposit/components/DepositTab'
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { PoolComposition } from '@/dex/features/pool-information/components/PoolComposition'
 import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
@@ -66,6 +65,7 @@ import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { stackedCardHeadersSx } from '@ui/lib/mui'
 import { PoolAlertBanner } from '../PoolAlertBanner'
+import { OhlcAndActivity } from './components/OhlcAndActivity'
 
 const legacyMenu = [
   {
@@ -116,13 +116,13 @@ const legacyMenu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -196,13 +196,13 @@ const menu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -333,7 +333,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         <PoolCampaignRewardsBanner />
         <UserPosition />
         {!isLiteChain(chainId) && apiPool.data && (
-          <OhlcAndActivityComp chainId={chainId} pricesApiPoolData={apiPool.data} />
+          <OhlcAndActivity chainId={chainId} pricesApiPoolData={apiPool.data} />
         )}
         <Stack sx={stackedCardHeadersSx}>
           {!isLiteChain(chainId) && <PoolHistoricalBaseRateChart />}

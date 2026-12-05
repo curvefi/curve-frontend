@@ -1,0 +1,59 @@
+import { usePoolContext } from '@/dex/features/pool-context'
+import { getPricesApiBlockchainId } from '@curvefi/prices-api'
+import type { AllPoolTrade } from '@curvefi/prices-api/pools'
+import { evmAddressDisplay } from '@evm-ui/utils'
+import { maybe } from '@primitives/objects.utils'
+import { usePoolTrades } from '@ui/features/pools/queries/pool-trades.query'
+import { mapQuery } from '@ui/features/queries/util'
+import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
+import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
+import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
+import type { ActivityRow } from '@ui/features/tables/activity-table/types'
+import { getSwapDeltas } from '@ui/features/tables/activity-table/utils'
+import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
+import { t } from '@ui/lib/i18n'
+
+export type PoolSwapRow = AllPoolTrade
+
+export const toActivityRow = ({
+  txHash,
+  time: timestamp,
+  buyer: address,
+  tokensSold,
+  tokensSoldUsd,
+  tokenSold,
+  tokensBought,
+  tokensBoughtUsd,
+  tokenBought,
+}: PoolSwapRow): ActivityRow => ({
+  txHash,
+  timestamp,
+  address,
+  action: { label: t`Swap` },
+  valueUsd: maybe(tokensBoughtUsd, Math.abs) ?? null,
+  deltas: getSwapDeltas(
+    { token: tokenSold, amount: tokensSold, amountUsd: maybe(tokensSoldUsd, usd => (usd > 0 ? -usd : usd)) ?? null },
+    { token: tokenBought, amount: tokensBought, amountUsd: tokensBoughtUsd },
+  ),
+})
+
+/** Create an ActivityTable for pool swap events. */
+export const usePoolActivitySwapsTable = () => {
+  const { chainId, blockchainId, poolAddress, userAddress } = usePoolContext()
+  const network = getPricesApiBlockchainId(blockchainId)
+  const { pagination, onPaginationChange, apiPage } = useManualPagination()
+
+  const columnVisibility = useActivityVisibility({ hasValue: true })
+
+  const poolTrades = usePoolTrades({ blockchainId: network, poolAddress, page: apiPage, perPage: DEFAULT_PAGE_SIZE })
+  const pageCount = getPageCount(poolTrades.data?.count, DEFAULT_PAGE_SIZE)
+
+  return useActivityTable({
+    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
+    query: mapQuery(poolTrades, ({ trades }) => trades.map(toActivityRow)),
+    state: { columnVisibility, pagination },
+    manualPagination: true,
+    pageCount,
+    onPaginationChange,
+  })
+}
