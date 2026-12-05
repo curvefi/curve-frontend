@@ -1,14 +1,15 @@
 import { each, skipWhen, test } from 'vest'
-import type {
-  DepositCalculatedValues,
-  DepositForm,
-  DepositParams,
-  UserDepositParams,
-} from '@/dex/features/deposit/types'
+import type { DepositParams, UserDepositParams } from '@/dex/features/deposit/types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
-import { getPoolAmounts, poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import {
+  getPoolAmounts,
+  poolAmountField,
+  type PoolDepositComputed,
+  type PoolDepositForm,
+  poolMaxAmountField,
+} from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
@@ -18,7 +19,7 @@ const validateAmounts = ({
   decimals,
 }: {
   amounts: DepositParams['amounts']
-  decimals: DepositCalculatedValues['decimals'] | null
+  decimals: PoolDepositComputed['decimals'] | null
 }) => {
   test('root', 'Enter an amount to deposit', () => {
     enforce(amounts?.some(amount => +(amount ?? '0') > 0)).equals(true)
@@ -34,21 +35,21 @@ const validateAmounts = ({
     test(poolAmountField(index), 'Enter a valid non-negative amount', () => {
       enforce(amount).isDecimal({ decimal_digits: '0,' }).gte(0)
     })
-    skipWhen(decimals?.[index] == null, () => {
-      test(poolAmountField(index), 'Amount exceeds token decimal precision', () => {
-        enforce(amount).isDecimal({ decimal_digits: `0,${decimals![index]}` })
-      })
-    })
   })
 }
 
 export const depositFormValidationSuite = createValidationSuite(
-  ({ decimals, slippage, expectedLp, isSeed, ...values }: DepositForm) => {
+  ({ decimals, slippage, expectedLp, isSeed, ...values }: PoolDepositForm) => {
     const amounts = getPoolAmounts(values, decimals?.length)
     validateAmounts({ amounts, decimals })
     validateSlippage({ slippage })
-    test('isSeed', 'Pool reserves are required', () => {
+    test('isSeed', 'Pool seed status is unavailable', () => {
       enforce(isSeed).isBoolean()
+    })
+    skipWhen(isSeed !== true, () => {
+      test('root', 'Seed deposits require a positive amount of every coin', () => {
+        amounts?.forEach(amount => enforce(amount).gt(0))
+      })
     })
     test('expectedLp', 'Deposit quote must be positive', () => {
       enforce(expectedLp).isDecimal().gt(0)

@@ -1,8 +1,8 @@
-import { each, skipWhen, test } from 'vest'
-import type { DepositForm, DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
+import { each, test } from 'vest'
+import type { DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
 import { validateAccount, validatePool } from '@/stellar/queries/validation/pool.validation'
 import { maybe, notFalsyArray } from '@primitives/objects.utils'
-import { poolMaxAmountField, getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
+import { poolMaxAmountField, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
@@ -16,6 +16,7 @@ const validateExpectedLp = (expectedLp: DepositParams['expectedLp']) =>
 export const depositValidationSuite = createValidationSuite(
   ({ pool, network, account, expectedLp, slippage, ...inputs }: DepositParams) => {
     validatePool({ pool, network })
+    validateLiquidityInputs({ ...inputs, isDeposit: true })
     validateFundedInputs(inputs)
     validateAccount(account)
     validateSlippage({ slippage, minimum: 0 }) // the initial deposit after pool creation forces slippage 0
@@ -23,11 +24,9 @@ export const depositValidationSuite = createValidationSuite(
   },
 )
 
-type DepositInputs = Pick<DepositParams, 'amounts' | 'decimals' | 'supply' | 'maxAmounts'>
+type DepositInputs = Pick<DepositParams, 'amounts' | 'decimals' | 'maxAmounts'>
 
-// Shared by disconnected quotes and form validation. Fee simulation also needs wallet balances.
-const validateInputs = ({ amounts, decimals, supply, maxAmounts }: DepositInputs) => {
-  validateLiquidityInputs({ amounts, decimals, supply, isDeposit: true })
+const validateFundedInputs = ({ amounts, decimals, maxAmounts }: DepositInputs) => {
   each(notFalsyArray(amounts), (amount, i) => {
     const field = poolMaxAmountField(i)
     maybe(maxAmounts?.[i], maxAmount => {
@@ -36,10 +35,6 @@ const validateInputs = ({ amounts, decimals, supply, maxAmounts }: DepositInputs
       })
     })
   })
-}
-
-const validateFundedInputs = ({ decimals, maxAmounts, ...inputs }: DepositInputs) => {
-  validateInputs({ decimals, maxAmounts, ...inputs })
   each(notFalsyArray(decimals), (_, i) => {
     test(poolMaxAmountField(i), 'Wallet balance is unavailable', () => {
       enforce(maxAmounts?.[i]).isDecimal().gte(0)
@@ -47,16 +42,14 @@ const validateFundedInputs = ({ decimals, maxAmounts, ...inputs }: DepositInputs
   })
 }
 
-const validateForm = ({ decimals, supply, slippage, expectedLp, isSeed, ...values }: DepositForm) => {
+const validateForm = ({ decimals, isSeed, slippage, expectedLp, ...values }: PoolDepositForm) => {
+  const amounts = getPoolAmounts(values, decimals?.length)
   validateSlippage({ slippage })
   validateExpectedLp(expectedLp)
-  test('isSeed', 'Pool supply is unavailable', () => {
-    enforce(isSeed).isBoolean()
-  })
+  validateLiquidityInputs({ amounts, decimals, isSeed, isDeposit: true })
   validateFundedInputs({
     decimals,
-    supply,
-    amounts: getPoolAmounts(values, decimals?.length),
+    amounts,
     maxAmounts: decimals?.map((_, index) => values[poolMaxAmountField(index)]),
   })
 }
@@ -70,9 +63,4 @@ const validateTokens = ({ tokens }: Pick<DepositMutationParams, 'tokens'>) => {
 export const depositMutationValidationSuite = createValidationSuite((params: DepositMutationParams) => {
   depositValidationSuite.run(params)
   validateTokens(params)
-  skipWhen(!params.isSeed, () => {
-    test('supply', "This pool already has liquidity. Use the pool's deposit form to continue.", () => {
-      enforce(maybe(params.supply, supply => +supply)).equals(0)
-    })
-  })
 })

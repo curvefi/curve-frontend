@@ -32,9 +32,9 @@ import { UserPosition } from '@/dex/features/user-position'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
+import { usePoolIsSeed } from '@/dex/hooks/usePoolIsSeed'
 import { useTokenAlert } from '@/dex/hooks/useTokenAlert'
 import { hasWrapped } from '@/dex/pool.utils'
-import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { usePoolTvl } from '@/dex/queries/pool-tvl.query'
 import { usePoolVolume } from '@/dex/queries/pool-volume.query'
 import { alertTypeToSeverity } from '@/dex/utils/alert.utils'
@@ -57,10 +57,9 @@ import { PoolInformation } from '@ui/features/pools/PoolInformation'
 import { Metrics } from '@ui/features/pools/PoolInformationMetrics'
 import { YieldBreakdown } from '@ui/features/pools/yield-breakdown/YieldBreakdown'
 import { combineQueries } from '@ui/features/queries/combine'
-import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { useLocation } from '@ui/hooks/router'
-import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { stackedCardHeadersSx } from '@ui/lib/mui'
@@ -221,7 +220,6 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     pool,
     apiPool,
     api: curve,
-    isWrapped,
     setIsWrapped,
     tokens,
     tokenAddresses,
@@ -239,27 +237,16 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const { state } = useLocation()
   const defaultTab = (state as PoolRouteState).defaultTab
 
-  const currencyReserves = usePoolCurrencyReserves({ chainId, poolAddress, isWrapped })
+  const seed = usePoolIsSeed({ chainId, poolAddress })
   const tvl = usePoolTvl({ chainId, poolAddress })
   const volume = usePoolVolume({ chainId, poolAddress })
   const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
   const metrics = useMetrics()
   const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
 
-  const currentSeed = mapQuery(
-    fallbackQ(
-      mapQuery(currencyReserves, reserves => reserves.tokens.map(({ balance }) => +balance)),
-      mapQuery(apiPool, pool => pool.balances),
-    ),
-    balances => (balances?.length ? balances.every(balance => balance === 0) : null),
-  )
-
-  // Keep the last loaded status while reserve data is temporarily unavailable, including wrapped-mode changes.
-  const seed = q({ ...currentSeed, data: usePreviousValue(currentSeed.data) })
-
   useEffect(() => {
-    if (currentSeed.data && hasWrapped(pool.data)) setIsWrapped(true)
-  }, [currentSeed.data, pool.data, setIsWrapped])
+    if (seed.data && hasWrapped(pool.data)) setIsWrapped(true)
+  }, [seed.data, pool.data, setIsWrapped])
 
   const { signerAddress } = curve ?? {}
   const { data: gaugeManager } = useGaugeManager({ chainId, poolAddress })
