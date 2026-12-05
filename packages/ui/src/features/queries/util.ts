@@ -73,10 +73,12 @@ export type QueryData<TQuery> = TQuery extends (...args: never[]) => Query<infer
 export type QueryOptionsData<T> = T extends QueryOptions<infer TData, any, any, any> ? TData : never
 
 /**
- * Takes the first query with data, then loading, then an error, then null, and finally the first query.
+ * Prefers non-null data without an error, then any non-null data, loading, an error, null, and finally the first query.
+ * Within each priority, returns the first matching query unchanged.
  */
 export const fallbackQ = <const TQueries extends readonly QueryProp<unknown>[]>(...queries: TQueries) =>
-  (queries.find(q => q.data != null) ??
+  (queries.find(q => q.data != null && !q.error) ??
+    queries.find(q => q.data != null) ??
     queries.find(q => q.isLoading) ??
     queries.find(q => q.error) ??
     queries.find(q => q.data === null) ??

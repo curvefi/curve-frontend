@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
+import type { Nullish } from '@primitives/objects.utils'
 import type { TableMeta } from '@tanstack/react-table'
 import type { EmptyStateCardProps } from '@ui/components/EmptyStateCard'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
@@ -16,7 +17,7 @@ type PoolRowToken = { address: Address; symbol: string }
 type PoolRowExtraReward = {
   address: Address | undefined
   apr: number
-  name: string | undefined
+  name: string | Nullish
   symbol: string | undefined
 }
 

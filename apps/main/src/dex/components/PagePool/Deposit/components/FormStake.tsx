@@ -3,9 +3,9 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Legacy code will be deleted. */
 
 import { BigNumber } from 'bignumber.js'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useConnection, useConfig } from 'wagmi'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
 import { AlertGaugeKilled } from '@/dex/components/PagePool/components/AlertGaugeKilled'
@@ -51,7 +51,7 @@ export const FormStake = ({ seed }: TransferProps) => {
   const formEstGas = useStore(state => state.poolDeposit.formEstGas[activeKey] ?? DEFAULT_ESTIMATED_GAS)
   const formStatus = useStore(state => state.poolDeposit.formStatus)
   const formValues = useStore(state => state.poolDeposit.formValues)
-  const { data: rewardsApy } = usePoolRewardsApy({ chainId, poolAddress })
+  const { data: crvApy } = usePoolRewardsApy({ chainId, poolAddress }).crv
   const fetchStepApprove = useStore(state => state.poolDeposit.fetchStepStakeApprove)
   const fetchStepStake = useStore(state => state.poolDeposit.fetchStepStake)
   const setFormValues = useStore(state => state.poolDeposit.setFormValues)
@@ -211,7 +211,7 @@ export const FormStake = ({ seed }: TransferProps) => {
       </FieldsWrapper>
 
       <div>
-        <DetailInfoExpectedApy lpTokenAmount={formValues.lpToken} pool={poolQuery} crvApr={rewardsApy?.crv?.[0]} />
+        <DetailInfoExpectedApy lpTokenAmount={formValues.lpToken} pool={poolQuery} crvApr={crvApy?.[0]} />
 
         {haveSigner && (
           <DetailInfoEstGas
