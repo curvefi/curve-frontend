@@ -27,14 +27,14 @@
     "router-api": "workspace:^",
     "vest": "6.3.4",
     "vite-plugin-vercel": "11.2.0",
-    "wrangler": "4.169.0"
+    "wrangler": "4.171.0"
   },
   "devDependencies": {
-    "@sentry/vite-plugin": "11.19.0",
-    "@types/lodash": "4.17.27",
-    "@vitejs/plugin-react": "6.3.0",
+    "@sentry/vite-plugin": "11.23.0",
+    "@types/lodash": "4.17.28",
+    "@vitejs/plugin-react": "6.3.1",
     "pinst": "3.0.0",
-    "vite": "8.4.0",
+    "vite": "8.4.1",
     "vite-plugin-svgr": "5.2.0"
   }
 }
