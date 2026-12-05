@@ -43,7 +43,7 @@ export const Countdown = ({ startDate, endDate, className }: CountdownProps) => 
       }
     }
 
-    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Update the countdown before starting the timer.
+    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
     updateTimeRemaining()
     return setTimeoutInterval(updateTimeRemaining, 1000)
   }, [startDate, endDate])
