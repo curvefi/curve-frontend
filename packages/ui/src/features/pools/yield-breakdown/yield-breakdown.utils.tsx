@@ -3,12 +3,12 @@ import type { Address } from '@primitives/address.utils'
 import { maybe, maybes, notFalsy, notFalsyArray, type Nullish } from '@primitives/objects.utils'
 import { RewardIcon } from '@ui/components/RewardIcon'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
-import type { AddressDisplay } from '@ui/features/forms/action-info/AddressActionInfo'
 import type { getNetRateTooltipData } from '@ui/features/pool-list/cells/utils'
 import { BaseRateTooltipContent } from '@ui/features/pools/BaseRateTooltipContent'
 import type { YieldBreakdownRow } from '@ui/features/pools/yield-breakdown/types'
 import { combineQueryState } from '@ui/features/queries/combine'
 import { constQ, q, type QueryProp } from '@ui/features/queries/util'
+import type { AddressDisplay } from '@ui/lib/address'
 import { t } from '@ui/lib/i18n'
 
 export type YieldBreakdownData = {
@@ -81,7 +81,7 @@ export const getYieldBreakdown = ({
           incentiveItems:
             unboostedCrvRate || otherRewards.length || aprCampaigns.length
               ? {
-                  incentivesRate: total - (baseRate ?? 0),
+                  incentivesRate: total - (baseRate ?? 0), // baseRate is always null for lite networks
                   unboostedCrvRate,
                   extraRewards: otherRewards.map(({ address, apr, name, symbol }) => ({ address, apr, name, symbol })),
                   campaigns: aprCampaigns,
