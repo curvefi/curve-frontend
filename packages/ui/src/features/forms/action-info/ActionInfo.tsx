@@ -134,7 +134,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
 
   const error = givenFutureValue?.error ?? valueError
   const isLoading = valueLoading || givenFutureValue?.isLoading
-  const futureValue = givenFutureValue?.data ?? givenCurrentValue
+  const futureValue = givenFutureValue?.data ?? (givenFutureValue.isLoading ? undefined : givenCurrentValue)
   const value = futureValue === givenCurrentValue ? null : givenCurrentValue
 
   const copyToClipboard = useCopyToClipboard({ copyText: copyValue, format })
