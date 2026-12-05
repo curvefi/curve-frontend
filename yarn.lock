@@ -448,9 +448,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@creit.tech/stellar-wallets-kit@npm:2.8.0":
-  version: 2.8.0
-  resolution: "@creit.tech/stellar-wallets-kit@npm:2.8.0"
+"@creit.tech/stellar-wallets-kit@npm:2.7.1":
+  version: 2.7.1
+  resolution: "@creit.tech/stellar-wallets-kit@npm:2.7.1"
   dependencies:
     "@albedo-link/intent": "npm:0.12.0"
     "@creit.tech/xbull-wallet-connect": "npm:0.4.0"
@@ -472,7 +472,7 @@ __metadata:
     "@walletconnect/types": "npm:2.23.9"
     htm: "npm:3.1.1"
     preact: "npm:^10.29.0"
-  checksum: 10c0/64c83faf9db59bc0384972861b88208ef7c86110b2a76a355b059112f4d51c1472f5ae5bf9d8903979a90e8632a0e7399fc8e3ad5a20d3538b54f2dfa56edd0f
+  checksum: 10c0/1d0d6ee05166a9ac8c4b68e8d61402e44e0b1821185dd6e5e77b62bebe63e2d1ad75c9e10fa4ee0211b67e5fcf2c7963ac531349cbb1a03df76c975eecb7213b
   languageName: node
   linkType: hard
 
@@ -14695,7 +14695,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "stellar@workspace:apps/stellar"
   dependencies:
-    "@creit.tech/stellar-wallets-kit": "npm:2.8.0"
+    "@creit.tech/stellar-wallets-kit": "npm:2.7.1"
     "@curvefi/api-server": "workspace:^"
     "@curvefi/ui": "workspace:^"
     "@sentry/vite-plugin": "npm:11.19.0"

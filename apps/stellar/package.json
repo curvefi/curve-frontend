@@ -16,7 +16,7 @@
     "typecheck": "tsc --tsBuildInfoFile ../../.cache/typecheck/apps-stellar.tsbuildinfo"
   },
   "dependencies": {
-    "@creit.tech/stellar-wallets-kit": "2.8.0",
+    "@creit.tech/stellar-wallets-kit": "2.7.1",
     "@curvefi/api-server": "workspace:^",
     "@curvefi/ui": "workspace:^",
     "@stellar/stellar-sdk": "17.4.0",
