@@ -1,27 +1,39 @@
-import type { ContractMethod } from 'ethers'
-import { getPool } from '@/dex/pool.utils'
-import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
-import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
-import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
-import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
+import { useReadContract } from 'wagmi'
+import type { PoolParams } from '@evm-ui/queries/query-types'
+import { poolValidationSuite } from '@evm-ui/queries/validation/pool-validation'
+import { isEmpty } from '@primitives/objects.utils'
+import { QUERY_CATEGORIES } from '@ui/features/queries/query-categories'
+import { queryClient } from '@ui/features/queries/query-client'
 import { fromWei } from '@ui/lib/decimal'
-import { createValidationSuite } from '@ui/lib/validation/lib'
+import { validate } from '@ui/lib/validation/lib'
+import { readContractQueryKey } from '@wagmi/core/query'
 
-export const { useQuery: usePoolFutureAGammaTime, invalidate: invalidatePoolFutureAGammaTime } = hydratedQueryFactory({
-  queryKey: ({ chainId, poolAddress }: PoolParams) =>
-    ({ name: 'pool.future_A_gamma_time', chainId, poolAddress }) as const,
-  queryFn: async ({ poolAddress }: PoolQuery) => {
-    const { address, curve } = getPool(poolAddress)
-    return fromWei(
-      await curve.contracts[address].contract
-        .getFunction<ContractMethod<unknown[], bigint>>('future_A_gamma_time')
-        .staticCall(curve.constantOptions),
-      0,
-    )
-  },
-  validationSuite: createValidationSuite((params: PoolParams) => {
-    poolValidationGroup(params)
-    curveApiValidationGroup(params, { requireRpc: true })
-  }),
-  category: 'dex.pool',
-})
+const getReadParams = ({ chainId, poolAddress }: PoolParams) =>
+  ({
+    chainId: chainId ?? undefined,
+    address: poolAddress ?? undefined,
+    abi: [
+      {
+        type: 'function',
+        name: 'future_A_gamma_time',
+        stateMutability: 'view',
+        inputs: [],
+        outputs: [{ type: 'uint256' }],
+      },
+    ],
+    functionName: 'future_A_gamma_time',
+  }) as const
+
+/** Curve's public API doesn't expose future_A_gamma_time, so we read it directly with wagmi. */
+export const usePoolFutureAGammaTime = (params: PoolParams, enabled = true) =>
+  useReadContract({
+    ...getReadParams(params),
+    query: {
+      ...QUERY_CATEGORIES['dex.pool'],
+      enabled: enabled && isEmpty(validate(poolValidationSuite, params)),
+      select: value => fromWei(value, 0), // Timestamp is in whole seconds, so no decimal scaling.
+    },
+  })
+
+export const invalidatePoolFutureAGammaTime = (params: PoolParams) =>
+  queryClient.invalidateQueries({ queryKey: readContractQueryKey(getReadParams(params)), exact: true })
