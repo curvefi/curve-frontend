@@ -41,7 +41,7 @@ import { formatCappedRateValue, aprToApy } from '@ui/lib/rates.utils'
 import { AmountSuppliedTooltipContent } from './tooltips/AmountSuppliedTooltipContent'
 import { VaultSharesTooltipContent } from './tooltips/VaultSharesTooltipContent'
 
-const { Spacing } = SizesAndSpaces
+const { Padding, Spacing } = SizesAndSpaces
 
 export type SupplyAsset = {
   symbol: string
@@ -137,7 +137,11 @@ export const SupplyPositionDetails = () => {
   )
 
   return (
-    <Grid container spacing={Spacing.md}>
+    <Grid
+      container
+      spacing={Spacing.md}
+      sx={{ padding: Padding.Card.sm, backgroundColor: t => t.design.Layer[1].Fill }}
+    >
       <MetricGrid>
         <Metric
           category={METRIC_CATEGORY}

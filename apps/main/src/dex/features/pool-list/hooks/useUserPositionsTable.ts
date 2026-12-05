@@ -8,6 +8,7 @@ import { type UserPoolClaimables, useUserPoolClaimables } from '@/dex/queries/us
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
+import { EMPTY_POOL_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
 import { useLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
@@ -20,13 +21,6 @@ import { decimalCompare, decimalMultiply, decimalSum, ZERO } from '@ui/lib/decim
 import { t } from '@ui/lib/i18n'
 import { enrichPoolRow, getPoolListAlerts } from '../utils'
 import { type UserPoolPosition, useUserPoolPositions } from './useUserPoolPositions'
-
-const CARD_STATE = {
-  title: t`No active positions`,
-  description: t`Provide liquidity to a pool to see your positions here.`,
-  size: 'sm',
-  direction: 'horizontal',
-} as const
 
 const getPoolUserPosition = (
   position: UserPoolPosition,
@@ -117,8 +111,8 @@ export const useUserPositionsTable = (
     totalLiquidityUsd: combineSubQueries(tableQuery, row => row.userPosition?.depositsUsd, decimalSum),
     cardStates: {
       errorTitle: t`Could not load pool positions`,
-      loading: { ...CARD_STATE, isLoading: true },
-      empty: { ...CARD_STATE, isLoading: false },
+      loading: { ...EMPTY_POOL_POSITION_CARD, isLoading: true },
+      empty: EMPTY_POOL_POSITION_CARD,
     },
   }
 }

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useConnection } from 'wagmi'
 import { usePoolTokens } from '@/dex/features/pool/usePoolTokens'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
+import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { hasWrapped } from '@/dex/pool.utils'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
@@ -46,7 +46,11 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
   const index = values.tokenIndex
   const poolParams = { chainId, poolAddress, isWrapped, userAddress }
   const { tokens, decimals } = usePoolTokens({ chainId, blockchainId, pool, userAddress, isWrapped })
-  const { lpTokenBalance: lpBalance, gaugeTokenBalance } = usePoolTokenDepositBalances(poolParams)
+  const { lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
+    chainId,
+    userAddress,
+    ...getPoolDepositTokenAddresses(pool),
+  })
   const reserves = mapQuery(usePoolCurrencyReserves(poolParams), data => data.tokens.map(token => token.balance))
   const supply = mapQuery(usePoolParameters(poolParams), data => data.lpTokenSupply as Decimal)
 
@@ -58,7 +62,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     debounced: inputs.params,
     isDebouncing,
     decimals,
-    lpBalance,
+    lpBalance: lpTokenBalance,
     enabled: !isWrapped || canWithdrawWrapped,
     useWithdrawMaxAmount,
     useWithdrawOneCoinQuote,
@@ -77,7 +81,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       supply,
-      maxLpAmount: lpBalance,
+      maxLpAmount: lpTokenBalance,
       poolReserve: mapQuery(reserves, reserves => reserves[index]),
       expectedLp,
       quotedAmount,
@@ -106,7 +110,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     tokens,
     index,
     max,
-    lpBalance,
+    lpBalance: lpTokenBalance,
     expectedLp,
     priceImpact,
     hasStaked: Number(gaugeTokenBalance.data) > 0,
