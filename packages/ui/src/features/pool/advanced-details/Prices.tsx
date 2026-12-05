@@ -7,6 +7,7 @@ import { formatNumber } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { SectionContentCard } from '@ui/components/SectionContentCard'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
+import { constQ } from '@ui/features/queries/util'
 import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
@@ -42,7 +43,7 @@ export const Prices = ({
               <ActionInfo
                 key={`price-oracle-${key}`}
                 label={label}
-                value={formatNumber(amount(priceOracleData?.[index]), 'pool.parameter')}
+                value={constQ(formatNumber(amount(priceOracleData?.[index]), 'pool.parameter'))}
               />
             ))}
           </CardContent>
@@ -57,7 +58,7 @@ export const Prices = ({
               <ActionInfo
                 key={`price-scale-${key}`}
                 label={label}
-                value={formatNumber(amount(priceScaleData?.[index]), 'pool.parameter')}
+                value={constQ(formatNumber(amount(priceScaleData?.[index]), 'pool.parameter'))}
               />
             ))}
           </CardContent>
@@ -69,12 +70,15 @@ export const Prices = ({
           <CardHeader title={t`Xcp Profit`} />
           <CardContent component={SectionContentCard}>
             {xcpProfit != null && (
-              <ActionInfo label={t`Xcp Profit`} value={formatNumber(amount(xcpProfit / 10 ** 18), 'pool.parameter')} />
+              <ActionInfo
+                label={t`Xcp Profit`}
+                value={constQ(formatNumber(amount(xcpProfit / 10 ** 18), 'pool.parameter'))}
+              />
             )}
             {xcpProfitA != null && (
               <ActionInfo
                 label={t`Xcp Profit A`}
-                value={formatNumber(amount(xcpProfitA / 10 ** 18), 'pool.parameter')}
+                value={constQ(formatNumber(amount(xcpProfitA / 10 ** 18), 'pool.parameter'))}
               />
             )}
           </CardContent>

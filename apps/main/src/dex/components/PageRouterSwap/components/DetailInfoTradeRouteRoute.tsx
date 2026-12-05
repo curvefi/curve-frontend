@@ -14,6 +14,7 @@ import { maybe } from '@primitives/objects.utils'
 import { RouterLink } from '@ui/components/RouterLink'
 import { TokenIcons } from '@ui/components/TokenIcons'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
+import { constQ } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 
 const { Spacing } = SizesAndSpaces
@@ -78,8 +79,8 @@ export const DetailInfoTradeRouteRoute = ({
           route?.name
         )
       }
-      value={inputToken}
-      futureValue={outputToken}
+      value={constQ(inputToken)}
+      futureValue={constQ(outputToken)}
     />
   )
 }

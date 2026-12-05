@@ -8,7 +8,7 @@ import { formatNumber } from '@primitives/number.utils'
 import { maybe, maybes, type Nullish } from '@primitives/objects.utils'
 import { SectionContentCard } from '@ui/components/SectionContentCard'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
-import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { constQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
@@ -89,7 +89,7 @@ export const Parameters = ({
         {(A != null || a != null) && (
           <ActionInfo
             label={t`Amplification factor`}
-            value={formatADisplay(A ?? a ?? undefined)}
+            value={constQ(formatADisplay(A ?? a ?? undefined))}
             valueTooltip={
               <Stack sx={{ gap: Spacing.sm }}>
                 {t`Amplification coefficient chosen from fluctuation of prices around 1.`}
@@ -112,25 +112,25 @@ export const Parameters = ({
             <ActionInfo
               label={t`Ramping ${rampADetails.isRampUp ? 'up' : 'down'} A`}
               valueTooltip={t`Slowly changing ${rampADetails.isRampUp ? 'up' : 'down'} A so that it doesn't negatively change virtual price growth of shares`}
-              value={formatADisplay(initial_A)}
-              futureValue={formatADisplay(future_A)}
+              value={constQ(formatADisplay(initial_A))}
+              futureValue={constQ(formatADisplay(future_A))}
             />
-            <ActionInfo label={t`Ramp ends`} value={future_A_time ? formatDate(future_A_time, 'short') : '-'} />
+            <ActionInfo label={t`Ramp ends`} value={constQ(future_A_time ? formatDate(future_A_time, 'short') : '-')} />
           </>
         )}
 
         {maybe(offpegFeeMultiplier, x => (
-          <ActionInfo label={t`Off peg multiplier`} value={formatNumber(x / 10 ** 10, 'pool.parameter')} />
+          <ActionInfo label={t`Off peg multiplier`} value={constQ(formatNumber(x / 10 ** 10, 'pool.parameter'))} />
         ))}
       </SectionContentCard>
 
       <SectionContentCard>
         {maybe(midFee, x => (
-          <ActionInfo label={t`Mid fee`} value={formatNumber(x / 10 ** 8, 'pool.parameter')} />
+          <ActionInfo label={t`Mid fee`} value={constQ(formatNumber(x / 10 ** 8, 'pool.parameter'))} />
         ))}
 
         {maybe(outFee, x => (
-          <ActionInfo label={t`Out fee`} value={formatNumber(x / 10 ** 8, 'pool.parameter')} />
+          <ActionInfo label={t`Out fee`} value={constQ(formatNumber(x / 10 ** 8, 'pool.parameter'))} />
         ))}
       </SectionContentCard>
 
@@ -138,28 +138,28 @@ export const Parameters = ({
         {gamma && (
           <ActionInfo
             label={t`Gamma`}
-            value={formatNumber(gamma, { useGrouping: false, abbreviate: false, fallback: '-' })}
+            value={constQ(formatNumber(gamma, { useGrouping: false, abbreviate: false, fallback: '-' }))}
           />
         )}
 
         {maybe(feeGamma, x => (
-          <ActionInfo label={t`Fee Gamma`} value={formatNumber(x / 10 ** 18, 'pool.parameter')} />
+          <ActionInfo label={t`Fee Gamma`} value={constQ(formatNumber(x / 10 ** 18, 'pool.parameter'))} />
         ))}
 
         {maybe(allowedExtraProfit, x => (
-          <ActionInfo label={t`Allowed extra profit`} value={formatNumber(x / 10 ** 18, 'pool.parameter')} />
+          <ActionInfo label={t`Allowed extra profit`} value={constQ(formatNumber(x / 10 ** 18, 'pool.parameter'))} />
         ))}
       </SectionContentCard>
 
       <SectionContentCard>
         {maybe(adjustmentStep, x => (
-          <ActionInfo label={t`Adjustment step`} value={formatNumber(x / 10 ** 18, 'pool.parameter')} />
+          <ActionInfo label={t`Adjustment step`} value={constQ(formatNumber(x / 10 ** 18, 'pool.parameter'))} />
         ))}
 
         {maybe(maHalfTime, x => (
           <ActionInfo
             label={t`Moving average time`}
-            value={formatNumber(x, { useGrouping: false, abbreviate: false })}
+            value={constQ(formatNumber(x, { useGrouping: false, abbreviate: false }))}
           />
         ))}
       </SectionContentCard>

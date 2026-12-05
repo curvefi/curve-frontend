@@ -35,7 +35,7 @@ import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { ActionInfo, type ActionInfoProps } from '@ui/features/forms/action-info/ActionInfo'
 import { AddressActionInfo } from '@ui/features/forms/action-info/AddressActionInfo'
 import { combineQueries } from '@ui/features/queries/combine'
-import { fallbackQ, mapQuery, q, type QueryOrValue, type QueryProp } from '@ui/features/queries/util'
+import { constQ, fallbackQ, mapQuery, q, type QueryOrValue, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { MarketIdRow } from './MarketParameterRows'
@@ -75,15 +75,15 @@ const AssetRow = ({
     <ActionInfo
       testId={testId}
       label={title}
-      value={
+      value={constQ(
         <TokenLabel
           blockchainId={blockchainId}
           tooltip={token?.symbol}
           token={token}
           label={token?.symbol ?? ''}
           size="mui-md"
-        />
-      }
+        />,
+      )}
       copyValue={address}
       format={getAddress}
       valueTooltip={maybe(address && scanAddressPath(chainId, address), link => (

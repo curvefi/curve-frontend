@@ -46,7 +46,7 @@ export function useBorrowRates<ChainId extends IChainId>(
     enabled,
   })
   const collateralYields = useCollateralYields({ chainId, marketId, marketType, controllerAddress }, enabled)
-  // Without `debt`, `rates`/`netBorrowApr` are disabled on purpose. `ActionInfo` shows `prevRates` as current.
+  // Omit future queries when the action does not change debt.
   const [rates, netBorrowApr] = addNetApr(
     useMarketFutureRates({ chainId, marketId, debtDelta }, enabled),
     collateralYields,
@@ -54,9 +54,9 @@ export function useBorrowRates<ChainId extends IChainId>(
   const [prevRates, prevNetBorrowApr] = addNetApr(useMarketRates({ chainId, marketId }, enabled), collateralYields)
   return {
     prevRates,
-    rates,
+    rates: Number(debtDelta) ? rates : undefined,
     prevNetBorrowApr,
-    netBorrowApr,
+    netBorrowApr: Number(debtDelta) ? netBorrowApr : undefined,
     collateralApy: mapQuery(snapshots, data => data.at(-1)?.collateralToken.rebasingYield),
   }
 }
