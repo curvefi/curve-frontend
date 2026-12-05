@@ -7,9 +7,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noEmit": false,
-    "paths": {
-      "@primitives/*": ["../primitives/src/*"]
-    },
+    "declaration": true,
+    "declarationMap": true,
+    "paths": { "@primitives/*": ["../primitives/src/*"] },
     "rootDir": ".."
   },
   "include": ["src"]

@@ -55,7 +55,6 @@ export const FormUnstake = ({ seed }: TransferProps) => {
   const updateFormValues = useCallback(
     (updatedFormValues: Partial<FormValues>) => {
       if (!pool) return
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setTxInfoBar(null)
       void setFormValues(
         'UNSTAKE',
@@ -139,6 +138,7 @@ export const FormUnstake = ({ seed }: TransferProps) => {
   // curve state change
   useEffect(() => {
     if (chainId && poolAddress) {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refreshing the unstake form clears stale transaction feedback.
       updateFormValues({})
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
