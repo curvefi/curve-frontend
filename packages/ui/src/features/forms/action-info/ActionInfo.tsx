@@ -2,12 +2,13 @@ import type { ReactNode } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import Stack, { type StackProps } from '@mui/material/Stack'
 import Typography, { type TypographyProps } from '@mui/material/Typography'
+import { maybe } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { DISABLED_Q, type QueryOrValue, type QueryProp, toQuery, toValue } from '@ui/features/queries/util'
 import { IconButtonIconSize } from '@ui/features/themes/components/button/mui-icon-button'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
@@ -45,10 +46,10 @@ export type ActionInfoProps = {
   /** Additional styles */
   sx?: StackProps['sx']
 
-  /** Current Query whose data is the primary value to display and copy. */
-  value: QueryOrValue<ReactNode>
-  /** Query whose data is the expected value after the action. */
-  futureValue?: QueryOrValue<ReactNode>
+  /** Current value, displayed as the primary value when no future query is supplied. */
+  value: QueryProp<ReactNode> | undefined
+  /** Expected value after the action. Omit when no projection is intended. */
+  futureValue?: QueryProp<ReactNode>
   /** Custom color for the current value text. */
   currentValueColor?: TypographyProps['color']
 }
@@ -74,7 +75,7 @@ const iconButtonSize = { small: 'extraExtraSmall', medium: 'extraSmall' } satisf
 
 const rowHeight: Record<ActionInfoSize, string> = { small: ButtonSize.xxs, medium: ButtonSize.xs }
 
-type ValueDecoratorProps = Pick<ActionInfoProps, 'size' | 'value' | 'valueColor' | 'testId'>
+type ValueDecoratorProps = Pick<ActionInfoProps, 'size' | 'valueColor' | 'testId'> & { value?: QueryOrValue<ReactNode> }
 
 const ValueTypography = ({
   size = DEFAULT_SIZE,
@@ -112,7 +113,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
     label,
     labelTooltip,
     labelColor,
-    futureValue: propFutureValue,
+    futureValue,
     currentValueColor,
     value: propValue,
     valueColor,
@@ -125,17 +126,13 @@ export const ActionInfo = (props: ActionInfoProps) => {
     testId = 'action-info',
     sx,
   } = props
-  const { data: givenCurrentValue, isLoading: valueLoading, error: valueError } = toQuery(propValue)
-  const givenFutureValue = toQuery(propFutureValue)
+  const query = futureValue ?? propValue ?? DISABLED_Q
 
   const buttonSize = iconButtonSize[size]
   const iconSize = IconButtonIconSize[buttonSize]
   const tooltip = toValue(valueTooltip)
 
-  const error = givenFutureValue?.error ?? valueError
-  const isLoading = valueLoading || givenFutureValue?.isLoading
-  const futureValue = givenFutureValue?.data ?? (givenFutureValue.isLoading ? undefined : givenCurrentValue)
-  const value = futureValue === givenCurrentValue ? null : givenCurrentValue
+  const { isLoading } = query
 
   const copyToClipboard = useCopyToClipboard({ copyText: copyValue, format })
 
@@ -157,25 +154,21 @@ export const ActionInfo = (props: ActionInfoProps) => {
       <Stack direction="row" className="ActionInfo-valueGroup" sx={{ alignItems: 'center', gap: Spacing.xs }}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap', justifyContent: 'end' }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
-            <Typography
-              variant={currentValueSize[size]}
-              color={currentValueColor ?? 'textTertiary'}
-              data-testid={`${testId}-previous`}
-              data-value={
-                givenFutureValue
-                  ? typeof givenCurrentValue == 'object'
-                    ? 'Object'
-                    : `${givenCurrentValue}`
-                  : undefined
-              }
-              sx={{ whiteSpace: 'nowrap' }}
-            >
-              {value}
-            </Typography>
-            {value != null && (
-              <ArrowRightIcon
-                sx={{ color: t => t.palette.text.tertiary, width: IconSize[iconSize], height: IconSize[iconSize] }}
-              />
+            {propValue && futureValue && (
+              <>
+                <TypographySkeleton
+                  query={propValue}
+                  placeholder="amount"
+                  variant={currentValueSize[size]}
+                  color={propValue.error ? 'error' : (currentValueColor ?? 'textTertiary')}
+                  data-testid={`${testId}-previous`}
+                  data-value={propValue.data}
+                  sx={{ whiteSpace: 'nowrap' }}
+                />
+                <ArrowRightIcon
+                  sx={{ color: t => t.palette.text.tertiary, width: IconSize[iconSize], height: IconSize[iconSize] }}
+                />
+              </>
             )}
 
             <Tooltip title={tooltip} placement="top" clickable={!!tooltip} mobileDrawer>
@@ -191,9 +184,9 @@ export const ActionInfo = (props: ActionInfoProps) => {
                   size={size}
                   valueColor={valueColor}
                   testId={`${testId}-value`}
-                  value={q({ data: error ? undefined : futureValue, isLoading, error })}
+                  value={query}
                   copyValue={copyValue}
-                  onClick={copyValue && !isLoading && !error ? copyToClipboard : undefined}
+                  onClick={copyValue ? copyToClipboard : undefined}
                 />
               </Stack>
             </Tooltip>
@@ -201,7 +194,9 @@ export const ActionInfo = (props: ActionInfoProps) => {
           <ValueDecorator value={valueRight} size={size} valueColor={valueColor} testId={`${testId}-right`} />
         </Stack>
 
-        {error && <ErrorIconButton error={error} size={buttonSize} />}
+        {maybe(query.error ?? propValue?.error, error => (
+          <ErrorIconButton error={error} size={buttonSize} />
+        ))}
       </Stack>
     </Stack>
   )

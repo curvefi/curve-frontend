@@ -21,7 +21,7 @@ import { Tooltip } from '@ui/components/Tooltip'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { ActionInfoGasEstimate, type TxGasInfo } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
 import { combineQueries } from '@ui/features/queries/combine'
-import { mapQuery, type QueryProp, type Range, DISABLED_Q } from '@ui/features/queries/util'
+import { constQ, mapQuery, type QueryProp, type Range } from '@ui/features/queries/util'
 import { useShowNetRate } from '@ui/features/storage/useLocalStorage'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
@@ -133,8 +133,8 @@ export const LoanActionInfoList = ({
       {(debt ?? prevDebt) && (
         <ActionInfo
           label={t`Debt`}
-          value={mapQuery(prevDebt ?? DISABLED_Q, data => formatNumber(data, { abbreviate: false }))}
-          futureValue={mapQuery(debt ?? DISABLED_Q, data => formatNumber(data, { abbreviate: false }))}
+          value={mapQuery(prevDebt, data => formatNumber(data, { abbreviate: false }))}
+          futureValue={mapQuery(debt, data => formatNumber(data, { abbreviate: false }))}
           valueRight={borrowSymbol}
           size="small"
           testId="borrow-debt"
@@ -151,8 +151,8 @@ export const LoanActionInfoList = ({
           {(rates ?? prevRates) && (
             <ActionInfo
               label={BORROW_RATE_TITLE}
-              value={mapQuery(prevRates ?? DISABLED_Q, data => maybe(data?.borrowApr, formatCappedRatePercent))}
-              futureValue={mapQuery(rates ?? DISABLED_Q, data => maybe(data?.borrowApr, formatCappedRatePercent))}
+              value={mapQuery(prevRates, data => maybe(data?.borrowApr, formatCappedRatePercent))}
+              futureValue={mapQuery(rates, data => maybe(data?.borrowApr, formatCappedRatePercent))}
               size="small"
               testId="borrow-apr"
             />
@@ -160,8 +160,8 @@ export const LoanActionInfoList = ({
           {shouldShowNetBorrowApr && (
             <ActionInfo
               label={t`Net borrow APR`}
-              value={mapQuery(prevNetBorrowApr ?? DISABLED_Q, data => formatCappedRatePercent(data))}
-              futureValue={mapQuery(netBorrowApr ?? DISABLED_Q, data => formatCappedRatePercent(data))}
+              value={mapQuery(prevNetBorrowApr, formatCappedRatePercent)}
+              futureValue={mapQuery(netBorrowApr, formatCappedRatePercent)}
               size="small"
               testId="borrow-net-apr"
             />
@@ -183,19 +183,21 @@ export const LoanActionInfoList = ({
               <ActionInfo
                 label={t`Health`}
                 labelTooltip={{ title: t`Health`, body: <HealthTooltipContent /> }}
-                value={formatHealthQuery(oraclePrice, prevPrices ?? DISABLED_Q)}
-                futureValue={prices && !isFullRepay ? formatHealthQuery(oraclePrice, prices) : UNAVAILABLE_NOTATION}
+                value={maybe(prevPrices, q => formatHealthQuery(oraclePrice, q))}
+                futureValue={
+                  isFullRepay ? constQ(UNAVAILABLE_NOTATION) : maybe(prices, q => formatHealthQuery(oraclePrice, q))
+                }
                 size="small"
                 testId="borrow-health"
               />
               <ActionInfo
                 label={t`Liquidation buffer`}
                 labelTooltip={{ title: t`Liquidation buffer`, body: <LiquidationBufferTooltipContent /> }}
-                value={mapQuery(prevLiquidationBuffer ?? DISABLED_Q, data => formatNumber(data, 'percent.value'))}
+                value={mapQuery(prevLiquidationBuffer, data => formatNumber(data, 'percent.value'))}
                 futureValue={
-                  liquidationBuffer && !isFullRepay
-                    ? mapQuery(liquidationBuffer, data => formatNumber(data, 'percent.value'))
-                    : UNAVAILABLE_NOTATION
+                  isFullRepay
+                    ? constQ(UNAVAILABLE_NOTATION)
+                    : mapQuery(liquidationBuffer, data => formatNumber(data, 'percent.value'))
                 }
                 size="small"
                 testId="borrow-liquidation-buffer"
@@ -204,15 +206,8 @@ export const LoanActionInfoList = ({
           ) : (
             <ActionInfo
               label={t`Health`}
-              value={prevHealth ? mapQuery(prevHealth, data => formatNumber(data, 'legacyHealth')) : DISABLED_Q}
-              futureValue={
-                // todo: do not ignore loading state for health - some forms/tests expect the fallback when the query is disabled
-                isFullRepay
-                  ? '∞'
-                  : health?.data === undefined
-                    ? UNAVAILABLE_NOTATION
-                    : mapQuery(health, data => formatNumber(data, 'legacyHealth'))
-              }
+              value={mapQuery(prevHealth, data => formatNumber(data, 'legacyHealth'))}
+              futureValue={isFullRepay ? constQ('∞') : mapQuery(health, data => formatNumber(data, 'legacyHealth'))}
               valueColor={getLegacyHealthValueColor({
                 health: health?.data,
                 prevHealth: prevHealth?.data,
@@ -230,8 +225,8 @@ export const LoanActionInfoList = ({
                   <span>{t`LTV`}</span>
                 </Tooltip>
               }
-              value={mapQuery(prevLoanToValue ?? DISABLED_Q, data => formatNumber(data, 'percent.rate'))}
-              futureValue={mapQuery(loanToValue ?? DISABLED_Q, data => formatNumber(data, 'percent.rate'))}
+              value={mapQuery(prevLoanToValue, data => formatNumber(data, 'percent.rate'))}
+              futureValue={mapQuery(loanToValue, data => formatNumber(data, 'percent.rate'))}
               size="small"
               testId="borrow-ltv"
             />
@@ -245,12 +240,8 @@ export const LoanActionInfoList = ({
           {(prices ?? prevPrices) && !isFullRepay && (
             <ActionInfo
               label={t`Liquidation range`}
-              value={mapQuery(prevPrices ?? DISABLED_Q, data =>
-                data?.map(p => formatNumber(p, { abbreviate: false })).join(' - '),
-              )}
-              futureValue={mapQuery(prices ?? DISABLED_Q, data =>
-                data?.map(p => formatNumber(p, { abbreviate: false })).join(' - '),
-              )}
+              value={mapQuery(prevPrices, data => data?.map(p => formatNumber(p, { abbreviate: false })).join(' - '))}
+              futureValue={mapQuery(prices, data => data?.map(p => formatNumber(p, { abbreviate: false })).join(' - '))}
               valueRight={notFalsy(collateralSymbol, borrowSymbol).join('/')}
               size="small"
               testId="borrow-price-range"
@@ -262,10 +253,10 @@ export const LoanActionInfoList = ({
             {(collateral ?? prevCollateral) && (
               <ActionInfo
                 label={t`Collateral`}
-                value={mapQuery(prevCollateral ?? DISABLED_Q, data => formatNumber(data, { abbreviate: false }))}
-                futureValue={mapQuery(collateral ?? DISABLED_Q, data =>
-                  isFullRepay ? 0 : formatNumber(data, { abbreviate: false }),
-                )}
+                value={mapQuery(prevCollateral, data => formatNumber(data, { abbreviate: false }))}
+                futureValue={
+                  isFullRepay ? constQ(0) : mapQuery(collateral, data => formatNumber(data, { abbreviate: false }))
+                }
                 valueRight={collateralSymbol}
                 size="small"
                 testId="borrow-collateral"
@@ -281,12 +272,8 @@ export const LoanActionInfoList = ({
           {(prevLeverageValue ?? leverageValue) && (
             <ActionInfo
               label={t`Leverage`}
-              value={
-                leverageValue?.data !== undefined && prevLeverageValue
-                  ? mapQuery(prevLeverageValue, data => formatLeverage(data))
-                  : DISABLED_Q
-              }
-              futureValue={mapQuery(leverageValue ?? DISABLED_Q, data => formatLeverage(data))}
+              value={mapQuery(prevLeverageValue, formatLeverage)}
+              futureValue={mapQuery(leverageValue, formatLeverage)}
               currentValueColor={getLeverageValueColor(prevLeverageValue?.data)}
               valueColor={getLeverageValueColor(leverageValue?.data)}
               size="small"
@@ -300,7 +287,7 @@ export const LoanActionInfoList = ({
               futureValue={formatReturnOnEquity(
                 collateralLeverageValue,
                 /** Collateral-only actions have no future rate query, so future return on equity uses the current rate. */
-                rates?.data === undefined && !rates?.isLoading && !rates?.error ? prevRates : rates,
+                rates ?? prevRates,
                 collateralApy,
               )}
               size="small"
@@ -310,12 +297,8 @@ export const LoanActionInfoList = ({
           {(prevLeverageCollateral ?? leverageCollateral) && (
             <ActionInfo
               label={t`Leverage collateral`}
-              value={
-                leverageCollateral?.data && prevLeverageCollateral
-                  ? mapQuery(prevLeverageCollateral, data => formatAmount(data, collateralSymbol))
-                  : DISABLED_Q
-              }
-              futureValue={mapQuery(leverageCollateral ?? DISABLED_Q, data => formatAmount(data, collateralSymbol))}
+              value={mapQuery(prevLeverageCollateral, data => formatAmount(data, collateralSymbol))}
+              futureValue={mapQuery(leverageCollateral, data => formatAmount(data, collateralSymbol))}
               size="small"
               testId="borrow-leverage-collateral"
             />
@@ -323,14 +306,8 @@ export const LoanActionInfoList = ({
           {(prevLeverageTotalCollateral ?? leverageTotalCollateral) && (
             <ActionInfo
               label={t`Total collateral`}
-              value={
-                leverageTotalCollateral?.data && prevLeverageTotalCollateral
-                  ? mapQuery(prevLeverageTotalCollateral, data => formatAmount(data, collateralSymbol))
-                  : DISABLED_Q
-              }
-              futureValue={mapQuery(leverageTotalCollateral ?? DISABLED_Q, data =>
-                formatAmount(data, collateralSymbol),
-              )}
+              value={mapQuery(prevLeverageTotalCollateral, data => formatAmount(data, collateralSymbol))}
+              futureValue={mapQuery(leverageTotalCollateral, data => formatAmount(data, collateralSymbol))}
               size="small"
               testId="borrow-leverage-total-collateral"
             />

@@ -8,6 +8,7 @@ import { Badge } from '@ui/components/Badge'
 import { ActionInfoSize, ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import type { SlippageSettings, SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import { SlippageSettingsModal } from '@ui/features/forms/slippage/SlippageSettingsModal'
+import { constQ } from '@ui/features/queries/util'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { GearIcon } from '@ui/icons/GearIcon'
 import { t } from '@ui/lib/i18n'
@@ -34,7 +35,7 @@ export const SlippageToleranceActionInfo = ({
     <>
       <ActionInfo
         label={t`Slippage`}
-        value={formatNumber(maxSlippage, 'percent.rate')}
+        value={constQ(formatNumber(maxSlippage, 'percent.rate'))}
         valueLeft={active && <Badge size="extraSmall" label={capitalize(active)} />}
         valueRight={
           <IconButton
