@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { mergeConfig } from 'vite'
 import type { StorybookConfig } from '@storybook/react-vite'
 
+/** This function is used to resolve the absolute path of a package. It is needed in projects that are set up within a monorepo. */
 const getAbsolutePath = (value: string) => dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)))
 
 const config: StorybookConfig = {
@@ -88,7 +89,4 @@ const config: StorybookConfig = {
   viteFinal: config => mergeConfig(config, { build: { sourcemap: true } }),
 }
 // eslint-disable-next-line import-x/no-default-export
-export default config /**
- * This function is used to resolve the absolute path of a package.
- * It is needed in projects that are set up within a monorepo.
- */
+export default config
