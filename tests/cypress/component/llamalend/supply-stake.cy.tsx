@@ -1,6 +1,5 @@
 import { StakeForm } from '@/llamalend/features/supply/components/StakeForm'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
-import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
 import { createStakeScenario } from '@cy/support/helpers/llamalend/mocks/supply-stake.mocks'
 import { checkStakeSubmit, submitStakeForm, writeStakeForm } from '@cy/support/helpers/llamalend/supply/stake.helpers'
@@ -36,7 +35,7 @@ const testCases: (Omit<Parameters<typeof createStakeScenario>[0], 'chainId'> & {
     confirmLowSolvency: true,
   },
   { title: 'blocks staking below the low solvency boundary', solvencyPercent: SOLVENCY_THRESHOLDS.low - 1 },
-  { title: 'blocks staking for a disabled market', controller: getTestMarket('one-way-market-30').controller },
+  { title: 'blocks staking for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' }, // sDOLA - crvUSD
 ]
 
 describe('StakeForm (mocked)', () => {
