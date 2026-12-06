@@ -1,11 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import type { Address } from 'viem'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import { oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
 import { decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { seedLendMarketSolvencyQueries } from '../query-cache.helpers'
-import { createIsApprovedStub, createStub, createTransactionStub } from '../test-stub.utils'
+import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
+import { createIsApprovedStub, createStub, createTransactionStub } from '../../test-stub.utils'
+import { depositAssert } from './assert/deposit'
 import { createBaseSupplyMarket, createSupplyConversions, supplyAssets, supplyShares } from './supply.mocks'
 
 export const createDepositScenario = ({
@@ -82,31 +82,19 @@ export const createDepositScenario = ({
         symbol: 'crvUSD',
       },
     },
-    assertPreSubmit: () => {
-      expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-      expect(sharedStubs.statsFutureRates).to.have.been.calledWithExactly(amount, '0', false)
-      expect(maxDepositStub).to.have.been.calledWithExactly()
-      expect(previewDeposit).to.have.been.calledWithExactly(amount)
-      expect(depositIsApproved).to.have.been.calledWithExactly(amount)
-      if (approved) {
-        expect(estimateGasDeposit).to.have.been.calledWithExactly(amount)
-        expect(estimateGasDepositApprove).to.not.have.been.called
-      } else {
-        expect(estimateGasDepositApprove).to.have.been.calledWithExactly(amount)
-      }
-      expect(depositApprove).to.not.have.been.called
-      expect(deposit).to.not.have.been.called
-    },
-    assertSubmit: () => {
-      expect(estimateGasDeposit).to.have.been.calledWithExactly(amount)
-      expect(deposit).to.have.been.calledOnceWithExactly(amount)
-      if (approved) expect(depositApprove).to.not.have.been.called
-      else expect(depositApprove).to.have.been.calledOnceWithExactly(amount)
-    },
-    assertBlocked: () => {
-      expect(depositApprove).to.not.have.been.called
-      expect(deposit).to.not.have.been.called
-    },
+    assert: depositAssert({
+      amount,
+      approved,
+      sharedStubs,
+      stubs: {
+        maxDeposit: maxDepositStub,
+        previewDeposit,
+        depositIsApproved,
+        depositApprove,
+        deposit,
+        estimateGasDeposit,
+        estimateGasDepositApprove,
+      },
+    }),
   }
 }

@@ -4,15 +4,15 @@ import { oneDecimal } from '@cy/support/generators'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimal, decimalSum } from '@ui/lib/decimal'
-import { TEST_ADDRESS } from '../mock-loan-test-data'
+import { TEST_ADDRESS } from '../../mock-loan-test-data'
 import {
   createMockLendMarket,
   createMockLendVault,
   type MockLendEstimateGas,
   type MockLendVault,
-} from '../mock-market.helpers'
-import { seedErc20BalanceForAddresses } from '../query-cache.helpers'
-import { createStub, type TestStub } from '../test-stub.utils'
+} from '../../mock-market.helpers'
+import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
+import { createStub, type TestStub } from '../../test-stub.utils'
 
 const seedSupplyMarketBalances = ({
   chainId,

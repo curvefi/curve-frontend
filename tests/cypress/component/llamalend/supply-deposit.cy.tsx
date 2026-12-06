@@ -1,7 +1,7 @@
-import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createDepositScenario } from '@cy/support/helpers/llamalend/mocks/supply-deposit.mocks'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import type { createDepositScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-deposit.mocks'
 import {
   checkDepositSubmit,
   submitDepositForm,
@@ -12,12 +12,7 @@ import {
   checkSupplyFormReset,
   checkSupplyInputValidation,
 } from '@cy/support/helpers/llamalend/supply/supply.helpers'
-import {
-  llamaNetworks,
-  setGasInfo,
-  setLlamaApi,
-  setupMockedLlamalendComponentTest,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
@@ -46,19 +41,20 @@ describe('DepositForm (mocked)', () => {
   testCases.forEach(
     ({ title, useMax, validate, approved = true, solvencyPercent, confirmLowSolvency, controller, ...options }) => {
       it(title, () => {
-        const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } =
-          createDepositScenario({ chainId, approved, useMax, solvencyPercent, controller, ...options })
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId })
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <DepositForm networks={llamaNetworks} />
-          </MockLoanTestWrapper>,
-        )
+        const scenario = setupMockedScenario('deposit', {
+          chainId,
+          approved,
+          useMax,
+          solvencyPercent,
+          controller,
+          ...options,
+        })
+        const { input, expected, assert } = scenario
+        cy.mount(<LlamalendFormTest scenario={scenario} form="deposit" />)
 
         if (validate) {
           checkSupplyInputValidation({ type: 'deposit', max: expected.max })
-          cy.then(assertBlocked)
+          cy.then(assert.blocked)
         }
         if (useMax) {
           cy.get('[data-testid="supply-deposit-input"] [data-testid="input-chip-100%"]').click()
@@ -67,19 +63,18 @@ describe('DepositForm (mocked)', () => {
           writeDepositForm({ amount: input.amount })
         }
         const blocked = !!controller || expected.solvencyPercent < SOLVENCY_THRESHOLDS.low
-        checkDepositSubmit({
+        checkDepositSubmit(scenario, {
           buttonText: approved ? 'Deposit' : 'Approve & Deposit',
           withDisabledAlert: !!controller,
           solvencyPercent: expected.solvencyPercent,
-          isMocked: true,
         })
         if (blocked) {
-          cy.then(assertBlocked)
+          cy.then(assert.blocked)
           return
         }
-        checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-        cy.then(assertPreSubmit)
-        submitDepositForm({ confirmLowSolvency, assertBlocked, isMocked: true }).then(assertSubmit)
+        checkSupplyActionInfoValues(scenario, expected.actionInfo)
+        cy.then(assert.beforeSubmit)
+        submitDepositForm(scenario, { confirmLowSolvency, assertBlocked: assert.blocked }).then(assert.afterSubmit)
         checkSupplyFormReset({ type: 'deposit' })
       })
     },

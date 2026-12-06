@@ -1,13 +1,14 @@
 import { createPublicClient, erc20Abi, formatUnits, http, type Address } from 'viem'
 import { CRVUSD_DECIMALS } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
-import { getTimeoutCategory, TIMEOUTS } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS } from '@evm-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { decimalCompare, decimalMinus } from '@ui/lib/decimal'
 import { formatToken } from '@ui/lib/tokens'
 import { DECIMAL_REGEX, getActionValue, getMetricValue } from './action-info.helpers'
+import { type FormScenario, getScenarioTimeout, getWalletTimeout, type SubmitScenario } from './scenario/types'
 
 type ScrvUsdFormType = 'deposit' | 'withdraw'
 
@@ -101,15 +102,15 @@ const checkNoFormErrors = () => {
   cy.get('body').should('not.contain', 'Amount exceeds maximum of')
 }
 
-const checkLoadedActionValue = ({ testId, isMocked }: { testId: string; isMocked: boolean }) =>
-  getActionValue(testId, getTimeoutCategory('tenderly', 'simulation', isMocked)).should(value => {
+const checkLoadedActionValue = (scenario: FormScenario, testId: string) =>
+  getActionValue(testId, getScenarioTimeout(scenario, 'simulation')).should(value => {
     expect(value).to.be.a('string').and.not.equal('').and.not.equal('-')
     expect(value).not.to.contain('...')
   })
 
-const checkLoadedUsdActionValue = ({ testId, isMocked }: { testId: string; isMocked: boolean }) => {
-  checkLoadedActionValue({ testId, isMocked })
-  getActionValue(testId, getTimeoutCategory('tenderly', 'simulation', isMocked)).should('contain', '$')
+const checkLoadedUsdActionValue = (scenario: FormScenario, testId: string) => {
+  checkLoadedActionValue(scenario, testId)
+  getActionValue(testId, getScenarioTimeout(scenario, 'simulation')).should('contain', '$')
 }
 
 type PositionDetailsState = 'zero' | 'positive'
@@ -130,48 +131,39 @@ export const checkScrvUsdPositionDetails = (expected: PositionDetailsState) => {
   getMetricValue('scrvusd-position-apy', 'tenderly.contractRead').should('match', DECIMAL_REGEX)
 }
 
-export const checkScrvUsdDepositDetailsLoaded = ({ isMocked = false }: { isMocked?: boolean } = {}) => {
+export const checkScrvUsdDepositDetailsLoaded = (scenario: FormScenario) => {
   cy.get('[data-testid="scrvusd-deposit-action-info-list"]', TIMEOUTS['ui.render']).should('be.visible')
-  getActionValue('scrvusd-deposit-exchange-rate', getTimeoutCategory('tenderly', 'simulation', isMocked))
+  getActionValue('scrvusd-deposit-exchange-rate', getScenarioTimeout(scenario, 'simulation'))
     .should('contain', '1 crvUSD =')
     .and('contain', 'scrvUSD')
     .and('not.contain', '...')
   getActionValue('scrvusd-deposit-to-vault', 'ui.render').should('contain', 'scrvUSD').and('not.contain', '...')
   cy.get('[data-testid="scrvusd-infinite-allowance"]', TIMEOUTS['ui.render']).should('be.visible')
   cy.get('[data-testid="scrvusd-infinite-allowance"] input[role="switch"]', TIMEOUTS['ui.render']).should('exist')
-  checkLoadedUsdActionValue({ testId: 'scrvusd-deposit-estimated-tx-cost', isMocked })
+  checkLoadedUsdActionValue(scenario, 'scrvusd-deposit-estimated-tx-cost')
   checkNoFormErrors()
 }
 
-export const checkScrvUsdWithdrawDetailsLoaded = ({ isMocked = false }: { isMocked?: boolean } = {}) => {
+export const checkScrvUsdWithdrawDetailsLoaded = (scenario: FormScenario) => {
+  const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="scrvusd-withdraw-action-info-list"]', TIMEOUTS['ui.render']).should('be.visible')
-  checkLoadedActionValue({ testId: 'scrvusd-withdraw-receive', isMocked })
-  getActionValue('scrvusd-withdraw-receive', getTimeoutCategory('tenderly', 'simulation', isMocked), 'right').should(
-    'contain',
-    'crvUSD',
-  )
-  getActionValue('scrvusd-deposit-exchange-rate', getTimeoutCategory('tenderly', 'simulation', isMocked))
+  checkLoadedActionValue(scenario, 'scrvusd-withdraw-receive')
+  getActionValue('scrvusd-withdraw-receive', category, 'right').should('contain', 'crvUSD')
+  getActionValue('scrvusd-deposit-exchange-rate', category)
     .should('contain', '1 crvUSD =')
     .and('contain', 'scrvUSD')
     .and('not.contain', '...')
-  checkLoadedUsdActionValue({ testId: 'estimated-tx-cost', isMocked })
+  checkLoadedUsdActionValue(scenario, 'estimated-tx-cost')
   checkNoFormErrors()
 }
 
-export const checkScrvUsdActionInfoValues = ({
-  type,
-  exchangeRate,
-  received,
-  isMocked = false,
-}: {
-  type: ScrvUsdFormType
-  exchangeRate: Decimal
-  received: Decimal
-  isMocked?: boolean
-}) => {
-  const category = getTimeoutCategory('tenderly', 'simulation', isMocked)
-  if (type === 'deposit') checkScrvUsdDepositDetailsLoaded({ isMocked })
-  else checkScrvUsdWithdrawDetailsLoaded({ isMocked })
+export const checkScrvUsdActionInfoValues = (
+  scenario: FormScenario,
+  { type, exchangeRate, received }: { type: ScrvUsdFormType; exchangeRate: Decimal; received: Decimal },
+) => {
+  const category = getScenarioTimeout(scenario, 'simulation')
+  if (type === 'deposit') checkScrvUsdDepositDetailsLoaded(scenario)
+  else checkScrvUsdWithdrawDetailsLoaded(scenario)
   getActionValue('scrvusd-deposit-exchange-rate', category).should(
     'equal',
     `1 crvUSD = ${formatNumber(exchangeRate, 'token.amount')} scrvUSD`,
@@ -191,72 +183,64 @@ export const checkScrvUsdFormReset = (type: ScrvUsdFormType) => {
   checkNoFormErrors()
 }
 
-export const checkScrvUsdSubmitButton = ({
-  type,
-  buttonText,
-  isMocked = false,
-}: {
-  type: ScrvUsdFormType
-  buttonText: string
-  isMocked?: boolean
-}) =>
+export const checkScrvUsdSubmitButton = (
+  scenario: SubmitScenario,
+  { type, buttonText }: { type: ScrvUsdFormType; buttonText: string },
+) =>
   cy
-    .get(
-      `[data-testid="scrvusd-${type}-submit-button"]`,
-      TIMEOUTS[getTimeoutCategory('tenderly', 'allowance', isMocked)],
-    )
+    .get(`[data-testid="scrvusd-${type}-submit-button"]`, TIMEOUTS[getWalletTimeout(scenario, 'allowance')])
     .should('have.text', buttonText)
     .and('not.be.disabled')
 
-export const submitScrvUsdDepositForm = ({ isMocked = false }: { isMocked?: boolean } = {}) => {
-  cy.get(
-    '[data-testid="scrvusd-deposit-submit-button"]',
-    TIMEOUTS[getTimeoutCategory('tenderly', 'allowance', isMocked)],
-  ).should(button => expect(button.text()).to.be.oneOf(['Approve & Deposit', 'Deposit']))
+export const submitScrvUsdDepositForm = (scenario: SubmitScenario) => {
+  cy.get('[data-testid="scrvusd-deposit-submit-button"]', TIMEOUTS[getWalletTimeout(scenario, 'allowance')]).should(
+    button => expect(button.text()).to.be.oneOf(['Approve & Deposit', 'Deposit']),
+  )
   return submitAndExpectToast(
     () => cy.get('[data-testid="scrvusd-deposit-submit-button"]', TIMEOUTS['ui.interaction']).click(),
     { message: 'Deposit successful!', approvalMessage: 'Approved deposit' },
-    getTimeoutCategory('tenderly', 'submit', isMocked),
+    getWalletTimeout(scenario, 'submit'),
   )
 }
 
-export const submitScrvUsdWithdrawForm = ({
-  buttonText,
-  isMocked = false,
-}: {
-  buttonText: 'Withdraw' | 'Redeem'
-  isMocked?: boolean
-}) => {
-  checkScrvUsdSubmitButton({ type: 'withdraw', buttonText, isMocked })
+export const submitScrvUsdWithdrawForm = (
+  scenario: SubmitScenario,
+  { buttonText }: { buttonText: 'Withdraw' | 'Redeem' },
+) => {
+  checkScrvUsdSubmitButton(scenario, { type: 'withdraw', buttonText })
   return submitAndExpectToast(
     () => cy.get('[data-testid="scrvusd-withdraw-submit-button"]', TIMEOUTS['ui.interaction']).click(),
     { message: 'Withdraw successful!' },
-    getTimeoutCategory('tenderly', 'submit', isMocked),
+    getWalletTimeout(scenario, 'submit'),
   )
 }
 
 export const selectMaxScrvUsdWithdraw = () =>
   cy.get('[data-testid="input-chip-100%"]', TIMEOUTS['ui.interaction']).click({ force: true })
 
-export const readScrvUsdWithdrawBalance = ({ isMocked = false }: { isMocked?: boolean } = {}) =>
+export const readScrvUsdWithdrawBalance = (scenario: FormScenario) =>
   cy
     .get(
       '[data-testid="scrvusd-withdraw-input"] [data-testid="balance-value"]',
-      TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)],
+      TIMEOUTS[getScenarioTimeout(scenario, 'balances')],
     )
-    .invoke(TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)], 'attr', 'data-value')
+    .invoke(TIMEOUTS[getScenarioTimeout(scenario, 'balances')], 'attr', 'data-value')
     .should(balance => expect(balance).to.be.a('string').and.not.equal('')) as Cypress.Chainable<Decimal>
 
-export const checkScrvUsdWithdrawBalanceGreaterThan = (expectedMinimum: Decimal) =>
-  readScrvUsdWithdrawBalance().should(balance => expect(decimalCompare(balance, expectedMinimum)).to.equal(1))
+export const checkScrvUsdWithdrawBalanceGreaterThan = (scenario: FormScenario, expectedMinimum: Decimal) =>
+  readScrvUsdWithdrawBalance(scenario).should(balance => expect(decimalCompare(balance, expectedMinimum)).to.equal(1))
 
-export const checkScrvUsdWithdrawBalanceLessThan = (expectedMaximum: Decimal) =>
-  readScrvUsdWithdrawBalance().should(balance => expect(decimalCompare(balance, expectedMaximum)).to.equal(-1))
+export const checkScrvUsdWithdrawBalanceLessThan = (scenario: FormScenario, expectedMaximum: Decimal) =>
+  readScrvUsdWithdrawBalance(scenario).should(balance => expect(decimalCompare(balance, expectedMaximum)).to.equal(-1))
 
-export const checkScrvUsdWithdrawBalanceDecreasedBy = (initialBalance: Decimal, withdrawAmount: Decimal) =>
-  readScrvUsdWithdrawBalance().should(balance =>
+export const checkScrvUsdWithdrawBalanceDecreasedBy = (
+  scenario: FormScenario,
+  initialBalance: Decimal,
+  withdrawAmount: Decimal,
+) =>
+  readScrvUsdWithdrawBalance(scenario).should(balance =>
     expect(+balance).to.be.closeTo(+decimalMinus(initialBalance, withdrawAmount), 0.000001),
   )
 
-export const checkScrvUsdWithdrawBalanceZero = () =>
-  readScrvUsdWithdrawBalance().should(balance => expect(+balance, `Expected ${balance} to be zero`).to.equal(0))
+export const checkScrvUsdWithdrawBalanceZero = (scenario: FormScenario) =>
+  readScrvUsdWithdrawBalance(scenario).should(balance => expect(+balance, `Expected ${balance} to be zero`).to.equal(0))

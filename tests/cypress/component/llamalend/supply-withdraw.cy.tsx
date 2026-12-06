@@ -1,7 +1,7 @@
-import { WithdrawForm } from '@/llamalend/features/supply/components/WithdrawForm'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createWithdrawScenario } from '@cy/support/helpers/llamalend/mocks/supply-withdraw.mocks'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import type { createWithdrawScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-withdraw.mocks'
 import {
   checkSupplyActionInfoValues,
   checkSupplyFormReset,
@@ -11,12 +11,7 @@ import {
   selectMaxSupplyInput,
 } from '@cy/support/helpers/llamalend/supply/supply.helpers'
 import { submitWithdrawForm, writeWithdrawForm } from '@cy/support/helpers/llamalend/supply/withdraw.helpers'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 import { queryClient } from '@ui/features/queries/query-client'
 
@@ -41,18 +36,13 @@ describe('WithdrawForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   it('blocks Max and direct submission when maxRedeem fails', () => {
-    const { market, llamaApi, expected, assertBlocked } = createWithdrawScenario({ chainId, useMax: true })
+    const scenario = setupMockedScenario('withdraw', { chainId, useMax: true })
+    const { market, expected, assert } = scenario
     const error = new Error('maxRedeem failed')
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId })
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <WithdrawForm networks={llamaNetworks} />
-      </MockLoanTestWrapper>,
-    )
+    cy.mount(<LlamalendFormTest scenario={scenario} form="withdraw" />)
 
-    getSupplyInputBalanceValueAttr({ type: 'withdraw', isMocked: true }).should('equal', expected.max)
-    selectMaxSupplyInput({ type: 'withdraw', isMocked: true })
+    getSupplyInputBalanceValueAttr(scenario, { type: 'withdraw' }).should('equal', expected.max)
+    selectMaxSupplyInput(scenario, { type: 'withdraw' })
     cy.get('[data-testid="supply-withdraw-submit-button"]').should('not.be.disabled')
     cy.then(() =>
       queryClient
@@ -66,39 +56,33 @@ describe('WithdrawForm (mocked)', () => {
       .and('be.disabled')
       .closest('form')
       .submit()
-    cy.then(assertBlocked)
+    cy.then(assert.blocked)
   })
 
   testCases.forEach(({ title, validate, useMax = false, ...options }) => {
     it(title, () => {
-      const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } =
-        createWithdrawScenario({ chainId, useMax, ...options })
-      setLlamaApi(llamaApi)
-      setGasInfo({ chainId })
-      cy.mount(
-        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-          <WithdrawForm networks={llamaNetworks} />
-        </MockLoanTestWrapper>,
-      )
+      const scenario = setupMockedScenario('withdraw', { chainId, useMax, ...options })
+      const { input, expected, assert } = scenario
+      cy.mount(<LlamalendFormTest scenario={scenario} form="withdraw" />)
 
-      getSupplyInputBalanceValueAttr({ type: 'withdraw', isMocked: true }).should('equal', expected.max)
+      getSupplyInputBalanceValueAttr(scenario, { type: 'withdraw' }).should('equal', expected.max)
       if (expected.max === '0') {
         cy.contains('[role="alert"]', 'Unstake required').should('be.visible')
         writeWithdrawForm({ amount: input.amount })
         cy.get('[data-testid="supply-withdraw-submit-button"]').should('be.disabled')
-        cy.then(assertBlocked)
+        cy.then(assert.blocked)
         return
       }
       if (validate) {
         checkSupplyInputValidation({ type: 'withdraw', max: expected.max })
-        cy.then(assertBlocked)
+        cy.then(assert.blocked)
       }
-      if (useMax) selectMaxSupplyInput({ type: 'withdraw', isMocked: true })
+      if (useMax) selectMaxSupplyInput(scenario, { type: 'withdraw' })
       else writeWithdrawForm({ amount: input.amount })
-      checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-      checkSupplySubmitButtonText({ type: 'withdraw', buttonText: expected.buttonText, isMocked: true })
-      cy.then(assertPreSubmit)
-      submitWithdrawForm({ isMocked: true }).then(assertSubmit)
+      checkSupplyActionInfoValues(scenario, expected.actionInfo)
+      checkSupplySubmitButtonText(scenario, { type: 'withdraw', buttonText: expected.buttonText })
+      cy.then(assert.beforeSubmit)
+      submitWithdrawForm(scenario).then(assert.afterSubmit)
       checkSupplyFormReset({ type: 'withdraw' })
     })
   })

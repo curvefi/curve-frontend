@@ -1,5 +1,5 @@
 import { LoanPreset } from '@/llamalend/constants'
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import {
   checkEstimatedTxCost,
@@ -9,35 +9,27 @@ import {
   getActionValue,
 } from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
-
-export const CREATE_LOAN_FUND_AMOUNT = '0x3635c9adc5dea00000' // 1000 ETH=1e21 wei
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 /**
  * Check all loan detail values are loaded and valid.
  * The action info list is expected to be opened before calling this function.
  */
-export function checkLoanDetailsLoaded({
-  leverageEnabled,
-  expectError,
-  hasApi = true,
-  controllerApproved = true,
-  isMocked = false,
-  rpc = 'evm',
-}: {
-  leverageEnabled: boolean
-  expectError?: string
-  hasApi?: boolean
-  controllerApproved?: boolean
-  isMocked?: boolean
-  rpc?: 'evm' | 'tenderly'
-}) {
-  const category = getTimeoutCategory(rpc, 'simulation', isMocked)
+export function checkLoanDetailsLoaded(
+  scenario: FormScenario,
+  {
+    leverageEnabled,
+    expectError,
+    controllerApproved = true,
+  }: { leverageEnabled: boolean; expectError?: string; controllerApproved?: boolean },
+) {
+  const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
   getActionValue('borrow-apr', category).should('include', '%')
   getActionValue('borrow-apr', category, 'previous').should('include', '%')
   getActionValue('borrow-ltv', category).should('include', '%')
   getActionValue('borrow-ltv', category, 'previous').should('include', '%')
-  checkEstimatedTxCost({ hasValue: hasApi && !expectError && controllerApproved, category })
+  checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && controllerApproved, category })
 
   if (leverageEnabled) {
     cy.get('[data-testid="loan-action-settings"]').within(() => {
@@ -75,20 +67,13 @@ export const checkLeverageCheckbox = ({
   }
 }
 
-export const waitForRoutesLoaded = ({
-  submitButtonTestId,
-  isMocked = false,
-}: {
-  submitButtonTestId: string
-  isMocked?: boolean
-}) => {
+export const waitForRoutesLoaded = (scenario: FormScenario, submitButtonTestId: string) => {
   cy.get('[data-testid="loan-action-settings"] [data-testid="route-provider-accordion"]').click()
   cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
   cy.get('[data-testid="refresh-button"]').should('be.enabled')
-  cy.get(
-    `[data-testid="${submitButtonTestId}"]`,
-    TIMEOUTS[getTimeoutCategory('tenderly', 'simulation', isMocked)],
-  ).should('be.enabled')
+  cy.get(`[data-testid="${submitButtonTestId}"]`, TIMEOUTS[getScenarioTimeout(scenario, 'simulation')]).should(
+    'be.enabled',
+  )
 }
 
 export const toggleLeverage = () => cy.get('[data-testid="leverage-checkbox"]').click(TIMEOUTS['ui.interaction'])
@@ -96,28 +81,21 @@ export const toggleLeverage = () => cy.get('[data-testid="leverage-checkbox"]').
 /**
  * Fill in the create loan form. Assumes the form is already opened.
  */
-export function writeCreateLoanForm({
-  collateral,
-  borrow,
-  leverageEnabled,
-  hasLeverage,
-  waitForRoutes,
-  isMocked = false,
-  rpc = 'evm',
-}: {
-  collateral: Decimal
-  borrow: Decimal
-  leverageEnabled: boolean
-  hasLeverage: boolean
-  waitForRoutes?: boolean
-  isMocked?: boolean
-  rpc?: 'evm' | 'tenderly'
-}) {
-  const contractReadCategory = getTimeoutCategory(rpc, 'contractRead', isMocked)
+export function writeCreateLoanForm(
+  scenario: FormScenario,
+  {
+    collateral,
+    borrow,
+    leverageEnabled,
+    hasLeverage,
+    waitForRoutes,
+  }: { collateral: Decimal; borrow: Decimal; leverageEnabled: boolean; hasLeverage: boolean; waitForRoutes?: boolean },
+) {
+  const contractReadCategory = getScenarioTimeout(scenario, 'contractRead')
   cy.get('[data-testid="borrow-debt-input"]', TIMEOUTS['ui.render']).should('be.visible')
   cy.get(
     '[data-testid="borrow-collateral-input"] [data-testid="balance-value"]',
-    TIMEOUTS[getTimeoutCategory(rpc, 'balances', isMocked)],
+    TIMEOUTS[getScenarioTimeout(scenario, 'balances')],
   ).should('be.visible')
   getCollateralInput().type(collateral)
   getCollateralInput().blur()
@@ -128,19 +106,19 @@ export function writeCreateLoanForm({
   getActionValue('borrow-health', contractReadCategory).should('match', DECIMAL_REGEX)
   if (leverageEnabled) toggleLeverage()
   checkLeverageCheckbox({ leverageEnabled, hasLeverage })
-  if (waitForRoutes) waitForRoutesLoaded({ submitButtonTestId: 'create-loan-submit-button', isMocked })
+  if (waitForRoutes) waitForRoutesLoaded(scenario, 'create-loan-submit-button')
 }
 
 /**
  * Test the loan range slider by selecting max ltv and max borrow presets, checking for errors, and clearing them.
  */
-export const checkLoanRangeSlider = (isMocked = false) => {
+export const checkLoanRangeSlider = (scenario: FormScenario) => {
   getMaxBorrowBalance().then($el => {
     const safeMax = $el.attr('data-value')
     cy.get(`[data-testid="loan-preset-${LoanPreset.MaxLtv}"]`).click()
     getBorrowInput().should('not.have.attr', 'data-value', safeMax)
     getMaxBorrowBalance().should('not.have.attr', 'data-value', safeMax)
-    getMaxBorrowBalance(TIMEOUTS[getTimeoutCategory('evm', 'simulation', isMocked)]).click()
+    getMaxBorrowBalance(TIMEOUTS[getScenarioTimeout(scenario, 'simulation')]).click()
     cy.get(`[data-testid="loan-preset-${LoanPreset.Safe}"]`).click({ force: true }) // force, tooltip sometimes covers part of it
     getMaxBorrowBalance().should('have.attr', 'data-value', safeMax)
     getBorrowInput().should('have.attr', 'data-value', safeMax)
@@ -150,14 +128,13 @@ export const checkLoanRangeSlider = (isMocked = false) => {
 /**
  * Submit the create loan form and wait for the button to be re-enabled.
  */
-export const submitCreateLoanForm = ({
-  controllerApproved = true,
-  isMocked = false,
-}: { controllerApproved?: boolean; isMocked?: boolean } = {}) =>
-  submitLoanForm({
+export const submitCreateLoanForm = (
+  scenario: SubmitScenario,
+  { controllerApproved = true }: { controllerApproved?: boolean } = {},
+) =>
+  submitLoanForm(scenario, {
     form: 'create-loan',
     message: 'Loan created',
     approvalMessage: 'Approved loan creation',
     approveDelegation: !controllerApproved,
-    isMocked,
   })

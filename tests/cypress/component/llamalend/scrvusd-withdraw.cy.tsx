@@ -1,6 +1,5 @@
-import { ScrvUsdWithdrawForm } from '@/loan/components/PageCrvUsdStaking/ScrvUsdWithdrawForm'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createScrvUsdWithdrawScenario } from '@cy/support/helpers/llamalend/mocks/scrvusd.mocks'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   checkScrvUsdActionInfoValues,
   checkScrvUsdFormReset,
@@ -10,11 +9,7 @@ import {
   submitScrvUsdWithdrawForm,
   writeInvalidThenValidScrvUsdWithdraw,
 } from '@cy/support/helpers/llamalend/scrvusd.helpers'
-import {
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
@@ -28,33 +23,25 @@ describe('ScrvUsdWithdrawForm (mocked)', () => {
 
   testCases.forEach(({ isFull, title, buttonText }) => {
     it(title, () => {
-      const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit } = createScrvUsdWithdrawScenario({
-        chainId,
-        isFull,
-      })
-      setLlamaApi(llamaApi)
-      setGasInfo({ chainId })
+      const scenario = setupMockedScenario('scrvusd-withdraw', { chainId, isFull })
+      const { input, expected, assert } = scenario
 
-      cy.mount(
-        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-          <ScrvUsdWithdrawForm network="ethereum" />
-        </MockLoanTestWrapper>,
-      )
+      cy.mount(<LlamalendFormTest scenario={scenario} form="scrvusd-withdraw" />)
 
       checkScrvUsdFormReset('withdraw')
       if (isFull) {
-        readScrvUsdWithdrawBalance({ isMocked: true }).should('equal', input.amount)
+        readScrvUsdWithdrawBalance(scenario).should('equal', input.amount)
         selectMaxScrvUsdWithdraw()
       } else {
         writeInvalidThenValidScrvUsdWithdraw({ invalidAmount: input.invalidAmount, validAmount: input.amount })
       }
-      checkScrvUsdActionInfoValues({ type: 'withdraw', ...expected.actionInfo, isMocked: true })
-      checkScrvUsdSubmitButton({ type: 'withdraw', buttonText, isMocked: true })
+      checkScrvUsdActionInfoValues(scenario, { type: 'withdraw', ...expected.actionInfo })
+      checkScrvUsdSubmitButton(scenario, { type: 'withdraw', buttonText })
 
-      cy.then(assertPreSubmit)
-      submitScrvUsdWithdrawForm({ buttonText, isMocked: true }).then(assertSubmit)
+      cy.then(assert.beforeSubmit)
+      submitScrvUsdWithdrawForm(scenario, { buttonText }).then(assert.afterSubmit)
       checkScrvUsdFormReset('withdraw')
-      readScrvUsdWithdrawBalance({ isMocked: true }).should('equal', expected.remainingBalance)
+      readScrvUsdWithdrawBalance(scenario).should('equal', expected.remainingBalance)
     })
   })
 })

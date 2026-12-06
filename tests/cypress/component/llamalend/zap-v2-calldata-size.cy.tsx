@@ -1,27 +1,13 @@
 import type { Hex } from 'viem'
-import { CreateLoanForm } from '@/llamalend/features/borrow/components/CreateLoanForm'
-import { BorrowMoreForm } from '@/llamalend/features/manage-loan/components/BorrowMoreForm'
-import { RepayForm } from '@/llamalend/features/manage-loan/components/RepayForm'
 import { getTokens } from '@/llamalend/llama.utils'
 import { writeBorrowMoreForm } from '@cy/support/helpers/llamalend/borrow-more.helpers'
 import { writeCreateLoanForm } from '@cy/support/helpers/llamalend/create-loan.helpers'
-import {
-  fakeCollateralEvents,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createBorrowMoreScenario } from '@cy/support/helpers/llamalend/mocks/borrow-more.mocks'
-import { createCreateLoanScenario } from '@cy/support/helpers/llamalend/mocks/create-loan.mocks'
-import { createRepayScenario } from '@cy/support/helpers/llamalend/mocks/repay.mocks'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import { selectRepayToken, writeRepayLoanForm } from '@cy/support/helpers/llamalend/repay-loan.helpers'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
-import { constQ } from '@ui/features/queries/util'
 
 const routerCalldataOfSize = (bytes: number): Hex => `0x${'00'.repeat(bytes)}`
 const CHAIN_ID = 1
@@ -37,104 +23,63 @@ describe('ZapV2 router calldata size', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   it('accepts calldata at the size limit', () => {
-    const { llamaApi, market, borrow, collateral } = createCreateLoanScenario({
+    const scenario = setupMockedScenario('create-loan', {
       chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       routeCalldata: routerCalldataOfSize(9_400),
     })
+    const { borrow, collateral } = scenario
+    cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId: CHAIN_ID })
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <CreateLoanForm networks={llamaNetworks} onPricesUpdated={cy.spy()} />
-      </MockLoanTestWrapper>,
-    )
-
-    writeCreateLoanForm({
-      collateral,
-      borrow,
-      leverageEnabled: true,
-      hasLeverage: true,
-      waitForRoutes: true,
-      isMocked: true,
-    })
+    writeCreateLoanForm(scenario, { collateral, borrow, leverageEnabled: true, hasLeverage: true, waitForRoutes: true })
     cy.get(ROUTE_ERROR).should('not.exist')
   })
 
   it('warns and blocks create loan calldata above the size limit', () => {
-    const { llamaApi, market, borrow, collateral } = createCreateLoanScenario({
+    const scenario = setupMockedScenario('create-loan', {
       chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     })
+    const { borrow, collateral } = scenario
+    cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId: CHAIN_ID })
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <CreateLoanForm networks={llamaNetworks} onPricesUpdated={cy.spy()} />
-      </MockLoanTestWrapper>,
-    )
-
-    writeCreateLoanForm({ collateral, borrow, leverageEnabled: true, hasLeverage: true, isMocked: true })
+    writeCreateLoanForm(scenario, { collateral, borrow, leverageEnabled: true, hasLeverage: true })
     checkOversizedCalldataBlocked('create-loan-submit-button')
   })
 
   it('warns and blocks borrow more calldata above the size limit', () => {
-    const { borrow, llamaApi, market } = createBorrowMoreScenario({
+    const scenario = setupMockedScenario('borrow-more', {
       chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       leverageImplementation: 'zapV2',
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     })
+    cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
 
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId: CHAIN_ID })
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <BorrowMoreForm
-          networks={llamaNetworks}
-          onPricesUpdated={cy.spy()}
-          collateralEvents={constQ(fakeCollateralEvents)}
-        />
-      </MockLoanTestWrapper>,
-    )
-
-    writeBorrowMoreForm({ debt: borrow, hasBorrowMoreLeverage: true, leverageEnabled: true, isMocked: true })
+    writeBorrowMoreForm(scenario, { debt: scenario.borrow, hasBorrowMoreLeverage: true, leverageEnabled: true })
     checkOversizedCalldataBlocked('borrow-more-submit-button')
   })
 
   it('warns and blocks repay calldata above the size limit', () => {
-    const { collateral, llamaApi, market } = createRepayScenario({
+    const scenario = setupMockedScenario('repay', {
       chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     })
-    const { collateralToken } = getTokens(market)
-
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId: CHAIN_ID })
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <RepayForm
-          networks={llamaNetworks}
-          onPricesUpdated={cy.spy()}
-          collateralEvents={constQ(fakeCollateralEvents)}
-        />
-      </MockLoanTestWrapper>,
-    )
+    const { collateralToken } = getTokens(scenario.market)
+    cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 
     selectRepayToken({
       symbol: collateralToken.symbol,
       tokenAddress: collateralToken.address,
       hasRepayTokenDropdown: true,
     })
-    writeRepayLoanForm({ amount: collateral, isMocked: true })
+    writeRepayLoanForm(scenario, { amount: scenario.collateral })
     checkOversizedCalldataBlocked('repay-submit-button')
   })
 })

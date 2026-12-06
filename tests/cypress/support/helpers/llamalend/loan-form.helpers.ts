@@ -1,20 +1,17 @@
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { notFalsy } from '@primitives/objects.utils'
+import { getWalletTimeout, type SubmitScenario } from './scenario/types'
 
-export function submitLoanForm({
-  form,
-  message,
-  approvalMessage,
-  approveDelegation = false,
-  isMocked = false,
-}: {
-  form: string
-  message: string
-  approvalMessage?: string
-  approveDelegation?: boolean
-  isMocked?: boolean
-}) {
+export function submitLoanForm(
+  scenario: SubmitScenario,
+  {
+    form,
+    message,
+    approvalMessage,
+    approveDelegation = false,
+  }: { form: string; message: string; approvalMessage?: string; approveDelegation?: boolean },
+) {
   submitAndExpectToast(
     () => {
       cy.get(`[data-testid="${form}-submit-button"]`).click(TIMEOUTS['ui.interaction'])
@@ -24,7 +21,7 @@ export function submitLoanForm({
       }
     },
     { message, approvalMessage: notFalsy(approveDelegation && 'Approved leverage delegation', approvalMessage) },
-    getTimeoutCategory('tenderly', 'submit', isMocked),
+    getWalletTimeout(scenario, 'submit'),
   )
   return cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }

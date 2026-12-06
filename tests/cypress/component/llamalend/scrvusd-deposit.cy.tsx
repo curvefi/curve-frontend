@@ -1,6 +1,5 @@
-import { ScrvUsdDepositForm } from '@/loan/components/PageCrvUsdStaking/ScrvUsdDepositForm'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createScrvUsdDepositScenario } from '@cy/support/helpers/llamalend/mocks/scrvusd.mocks'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   checkScrvUsdActionInfoValues,
   checkScrvUsdFormReset,
@@ -10,11 +9,7 @@ import {
   writeInvalidThenValidScrvUsdDeposit,
   writeScrvUsdDepositForm,
 } from '@cy/support/helpers/llamalend/scrvusd.helpers'
-import {
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
@@ -28,32 +23,20 @@ describe('ScrvUsdDepositForm (mocked)', () => {
 
   testCases.forEach(({ approved, title }) => {
     it(title, () => {
-      const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit } = createScrvUsdDepositScenario({
-        chainId,
-        approved,
-      })
-      setLlamaApi(llamaApi)
-      setGasInfo({ chainId })
+      const scenario = setupMockedScenario('scrvusd-deposit', { chainId, approved })
+      const { input, expected, assert } = scenario
 
-      cy.mount(
-        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-          <ScrvUsdDepositForm network="ethereum" />
-        </MockLoanTestWrapper>,
-      )
+      cy.mount(<LlamalendFormTest scenario={scenario} form="scrvusd-deposit" />)
 
       checkScrvUsdFormReset('deposit')
       if (approved) writeScrvUsdDepositForm({ amount: input.amount })
       else writeInvalidThenValidScrvUsdDeposit({ invalidAmount: input.invalidAmount, validAmount: input.amount })
       setScrvUsdInfiniteAllowance({ approveInfinite: input.approveInfinite })
-      checkScrvUsdActionInfoValues({ type: 'deposit', ...expected.actionInfo, isMocked: true })
-      checkScrvUsdSubmitButton({
-        type: 'deposit',
-        buttonText: approved ? 'Deposit' : 'Approve & Deposit',
-        isMocked: true,
-      })
+      checkScrvUsdActionInfoValues(scenario, { type: 'deposit', ...expected.actionInfo })
+      checkScrvUsdSubmitButton(scenario, { type: 'deposit', buttonText: approved ? 'Deposit' : 'Approve & Deposit' })
 
-      cy.then(assertPreSubmit)
-      submitScrvUsdDepositForm({ isMocked: true }).then(assertSubmit)
+      cy.then(assert.beforeSubmit)
+      submitScrvUsdDepositForm(scenario).then(assert.afterSubmit)
       checkScrvUsdFormReset('deposit')
     })
   })

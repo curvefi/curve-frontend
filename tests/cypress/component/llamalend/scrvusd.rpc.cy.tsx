@@ -5,6 +5,7 @@ import { UserPosition } from '@/loan/components/PageCrvUsdStaking/UserPosition'
 import { networks } from '@/loan/networks'
 import { oneBool, oneDecimal } from '@cy/support/generators'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
+import type { SubmitScenario } from '@cy/support/helpers/llamalend/scenario/types'
 import {
   checkScrvUsdDepositDetailsLoaded,
   checkScrvUsdDepositAllowance,
@@ -45,6 +46,7 @@ const ScrvUsdFormComponents = { deposit: ScrvUsdDepositForm, withdraw: ScrvUsdWi
 describe('scrvUSD', () => {
   skipTestsAfterFailure()
 
+  const scenario: SubmitScenario = { mode: 'rpc', hasApi: true }
   const privateKey = generatePrivateKey()
   const { address } = privateKeyToAccount(privateKey)
   const fundValue = oneDecimal(1, 10000, 6)
@@ -87,9 +89,9 @@ describe('scrvUSD', () => {
     cy.mount(<ScrvUsdTestCase form="deposit" vnet={vnet} />)
     checkScrvUsdPositionDetails('zero')
     writeInvalidThenValidScrvUsdDeposit({ invalidAmount: invalidDepositValue, validAmount: depositValue })
-    checkScrvUsdDepositDetailsLoaded()
+    checkScrvUsdDepositDetailsLoaded(scenario)
     setScrvUsdInfiniteAllowance({ approveInfinite })
-    submitScrvUsdDepositForm()
+    submitScrvUsdDepositForm(scenario)
     checkScrvUsdDepositAllowance({
       approveInfinite,
       publicRpcUrl: getRpcUrls(vnet).publicRpcUrl,
@@ -102,17 +104,17 @@ describe('scrvUSD', () => {
     const vnet = getVirtualNetwork()
     cy.mount(<ScrvUsdTestCase form="withdraw" vnet={vnet} />)
     checkScrvUsdPositionDetails('positive')
-    readScrvUsdWithdrawBalance().then(balance => {
+    readScrvUsdWithdrawBalance(scenario).then(balance => {
       expect(decimalGreaterThan(balance, '0')).to.equal(true)
       const withdrawValue = decimalMultiply(balance, oneDecimal(0.01, 0.99, 6))
       const invalidWithdrawValue = decimalSum(balance, '1')
 
       writeInvalidThenValidScrvUsdWithdraw({ invalidAmount: invalidWithdrawValue, validAmount: withdrawValue })
-      checkScrvUsdWithdrawDetailsLoaded()
-      submitScrvUsdWithdrawForm({ buttonText: 'Withdraw' })
-      checkScrvUsdWithdrawBalanceDecreasedBy(balance, withdrawValue)
-      checkScrvUsdWithdrawBalanceGreaterThan('0')
-      checkScrvUsdWithdrawBalanceLessThan(balance)
+      checkScrvUsdWithdrawDetailsLoaded(scenario)
+      submitScrvUsdWithdrawForm(scenario, { buttonText: 'Withdraw' })
+      checkScrvUsdWithdrawBalanceDecreasedBy(scenario, balance, withdrawValue)
+      checkScrvUsdWithdrawBalanceGreaterThan(scenario, '0')
+      checkScrvUsdWithdrawBalanceLessThan(scenario, balance)
     })
   })
 
@@ -121,8 +123,8 @@ describe('scrvUSD', () => {
     cy.mount(<ScrvUsdTestCase form="withdraw" vnet={vnet} />)
     checkScrvUsdPositionDetails('positive')
     selectMaxScrvUsdWithdraw()
-    checkScrvUsdWithdrawDetailsLoaded()
-    submitScrvUsdWithdrawForm({ buttonText: 'Redeem' })
-    checkScrvUsdWithdrawBalanceZero()
+    checkScrvUsdWithdrawDetailsLoaded(scenario)
+    submitScrvUsdWithdrawForm(scenario, { buttonText: 'Redeem' })
+    checkScrvUsdWithdrawBalanceZero(scenario)
   })
 })

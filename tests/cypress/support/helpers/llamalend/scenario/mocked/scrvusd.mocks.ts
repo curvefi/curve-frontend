@@ -1,13 +1,14 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import { parseUnits } from 'viem'
 import { oneBool, oneDecimal, oneInt } from '@cy/support/generators'
 import { CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS } from '@evm-ui/utils'
 import { decimalDiv, decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createMockLendMarket } from '../mock-market.helpers'
-import { seedErc20BalanceForAddresses } from '../query-cache.helpers'
-import { CRVUSD_DECIMALS } from '../supply/supply-setup.helpers'
-import { createIsApprovedStub, createStub, createTransactionStub, type TestStub } from '../test-stub.utils'
+import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { createMockLendMarket } from '../../mock-market.helpers'
+import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
+import { CRVUSD_DECIMALS } from '../../supply/supply-setup.helpers'
+import { createIsApprovedStub, createStub, createTransactionStub, type TestStub } from '../../test-stub.utils'
+import { scrvUsdDepositAssert } from './assert/scrvusd-deposit'
+import { scrvUsdWithdrawAssert } from './assert/scrvusd-withdraw'
 
 const BALANCE_RANGE = { min: 10, max: 10_000 }
 const EXCHANGE_RATE_RANGE = { min: 0.7, max: 0.99 }
@@ -86,26 +87,22 @@ export const createScrvUsdDepositScenario = ({ chainId, approved }: { chainId: n
       },
     },
     expected: { actionInfo: { exchangeRate, received } },
-    assertPreSubmit: () => {
-      expect(userBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(sharedStubs.convertToShares).to.have.been.calledWithExactly(EXCHANGE_RATE_AMOUNT)
-      expect(previewDeposit).to.have.been.calledWithExactly(amount)
-      expect(depositIsApproved).to.have.been.calledWithExactly(amount)
-      expect(deposit).to.not.have.been.called
-      expect(depositApprove).to.not.have.been.called
-      if (approved) {
-        expect(estimateGasDeposit).to.have.been.calledWithExactly(amount)
-        expect(estimateGasDepositApprove).to.not.have.been.called
-      } else {
-        expect(estimateGasDepositApprove).to.have.been.calledWithExactly(amount)
-        expect(estimateGasDeposit).to.not.have.been.called
-      }
-    },
-    assertSubmit: () => {
-      expect(deposit).to.have.been.calledOnceWithExactly(amount)
-      if (approved) expect(depositApprove).to.not.have.been.called
-      else expect(depositApprove).to.have.been.calledOnceWithExactly(amount, approveInfinite)
-    },
+    assert: scrvUsdDepositAssert({
+      amount,
+      approved,
+      approveInfinite,
+      exchangeRateAmount: EXCHANGE_RATE_AMOUNT,
+      stubs: {
+        ...sharedStubs,
+        userBalances,
+        depositIsApproved,
+        depositApprove,
+        previewDeposit,
+        deposit,
+        estimateGasDeposit,
+        estimateGasDepositApprove,
+      },
+    }),
   }
 }
 
@@ -137,15 +134,10 @@ export const createScrvUsdWithdrawScenario = ({ chainId, isFull }: { chainId: nu
       st_crvUSD: { ...sharedStubs, userBalances, previewRedeem, redeem, estimateGas: { redeem: estimateGasRedeem } },
     },
     expected: { actionInfo: { exchangeRate, received }, remainingBalance: updatedBalances.st_crvUSD },
-    assertPreSubmit: () => {
-      expect(userBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(sharedStubs.convertToShares).to.have.been.calledWithExactly(EXCHANGE_RATE_AMOUNT)
-      expect(previewRedeem).to.have.been.calledWithExactly(amount)
-      expect(estimateGasRedeem).to.have.been.calledWithExactly(amount)
-      expect(redeem).to.not.have.been.called
-    },
-    assertSubmit: () => {
-      expect(redeem).to.have.been.calledOnceWithExactly(amount)
-    },
+    assert: scrvUsdWithdrawAssert({
+      amount,
+      exchangeRateAmount: EXCHANGE_RATE_AMOUNT,
+      stubs: { ...sharedStubs, userBalances, previewRedeem, redeem, estimateGasRedeem },
+    }),
   }
 }

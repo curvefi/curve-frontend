@@ -6,7 +6,7 @@ import {
   mockLendingVaults,
   mockMerklCampaigns,
 } from '@cy/support/helpers/lending-mocks'
-import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
+import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/scenario/mocked/llamalend-chart.mocks'
 import { UnexpectedApiRequest } from '@cy/support/ui'
 import { mockMintMarkets, mockMintSnapshots, mockScrvUsdStatistics } from '../minting-mocks'
 import { mockTokenPrices } from '../tokens'

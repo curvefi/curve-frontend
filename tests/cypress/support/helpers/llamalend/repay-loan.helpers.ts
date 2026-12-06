@@ -1,10 +1,11 @@
 import { getAddress } from 'viem'
 import { waitForRoutesLoaded } from '@cy/support/helpers/llamalend/create-loan.helpers'
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { checkDebt, checkEstimatedTxCost, type DebtCheck, getActionValue, touchInput } from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 const getRepayInput = () => cy.get('[data-testid^="repay-input-"] input[type="text"]', TIMEOUTS['ui.render']).first()
 
@@ -30,66 +31,51 @@ export function selectRepayToken({
   cy.get('[data-testid^="repay-input-"]', TIMEOUTS['ui.render']).contains(symbol).should('be.visible')
 }
 
-export function writeRepayLoanForm({
-  amount,
-  waitForRoutes,
-  isMocked = false,
-}: {
-  amount: Decimal
-  waitForRoutes?: boolean
-  isMocked?: boolean
-}) {
+export function writeRepayLoanForm(
+  scenario: FormScenario,
+  { amount, waitForRoutes }: { amount: Decimal; waitForRoutes?: boolean },
+) {
   getRepayInput().clear()
   getRepayInput().type(amount)
   getRepayInput().blur() // make sure field is touched to open the action info list
-  if (waitForRoutes) waitForRoutesLoaded({ submitButtonTestId: 'repay-submit-button', isMocked })
+  if (waitForRoutes) waitForRoutesLoaded(scenario, 'repay-submit-button')
 }
 
 export const touchRepayLoanForm = () => touchInput(getRepayInput)
 
-export function checkRepayDetailsLoaded({
-  leverageEnabled,
-  debt,
-  isPriceChanged = true,
-  hasApi = true,
-  controllerApproved = true,
-  isMocked = false,
-}: {
-  debt: DebtCheck
-  leverageEnabled?: boolean
-  isPriceChanged?: boolean
-  hasApi?: boolean
-  controllerApproved?: boolean
-  isMocked?: boolean
-}) {
+export function checkRepayDetailsLoaded(
+  scenario: FormScenario,
+  {
+    leverageEnabled,
+    debt,
+    isPriceChanged = true,
+    controllerApproved = true,
+  }: { debt: DebtCheck; leverageEnabled?: boolean; isPriceChanged?: boolean; controllerApproved?: boolean },
+) {
+  const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="borrow-leverage-info-list"]', TIMEOUTS['ui.render']).should(
     leverageEnabled ? 'be.visible' : 'not.exist',
   )
   cy.get('[data-testid="loan-action-settings"]', TIMEOUTS['ui.render']).should(
     leverageEnabled ? 'be.visible' : 'not.be.visible',
   )
-  getActionValue(
-    'borrow-price-range',
-    getTimeoutCategory('tenderly', 'simulation', isMocked),
-    ...notFalsy(!isPriceChanged && 'previous'),
-  ).should('match', /(\d(\.\d+)?) - (\d(\.\d+)?)/)
-  getActionValue('borrow-apr', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('include', '%')
-  checkEstimatedTxCost({
-    hasValue: hasApi && controllerApproved,
-    category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-  })
-  checkDebt(debt, { checkLoanToValue: hasApi, isMocked })
+  getActionValue('borrow-price-range', category, ...notFalsy(!isPriceChanged && 'previous')).should(
+    'match',
+    /(\d(\.\d+)?) - (\d(\.\d+)?)/,
+  )
+  getActionValue('borrow-apr', category).should('include', '%')
+  checkEstimatedTxCost({ hasValue: scenario.hasApi && controllerApproved, category })
+  checkDebt(scenario, debt)
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
-export const submitRepayForm = ({
-  controllerApproved = true,
-  isMocked = false,
-}: { controllerApproved?: boolean; isMocked?: boolean } = {}) =>
-  submitLoanForm({
+export const submitRepayForm = (
+  scenario: SubmitScenario,
+  { controllerApproved = true }: { controllerApproved?: boolean } = {},
+) =>
+  submitLoanForm(scenario, {
     form: 'repay',
     message: 'Loan repaid!',
     approvalMessage: 'Approved repayment',
     approveDelegation: !controllerApproved,
-    isMocked,
   })

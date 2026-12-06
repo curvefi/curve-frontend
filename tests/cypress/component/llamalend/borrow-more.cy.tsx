@@ -1,26 +1,18 @@
-import { BorrowMoreForm } from '@/llamalend/features/manage-loan/components/BorrowMoreForm'
 import { oneDecimal } from '@cy/support/generators'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
   writeBorrowMoreForm,
 } from '@cy/support/helpers/llamalend/borrow-more.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import {
   DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  fakeCollateralEvents,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createBorrowMoreScenario } from '@cy/support/helpers/llamalend/mocks/borrow-more.mocks'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
 import { Chain } from '@primitives/network.utils'
-import { constQ } from '@ui/features/queries/util'
 
 const chainId = Chain.Ethereum
 
@@ -86,50 +78,37 @@ describe('BorrowMoreForm (mocked)', () => {
     }) => {
       it(title, () => {
         const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
-        const { borrow, expectedCurrentDebt, expectedFutureDebt, llamaApi, market, assertPreSubmit, assertSubmit } =
-          createBorrowMoreScenario({
-            chainId,
-            approved,
-            collateral: userCollateral,
-            leverage,
-            leverageImplementation: leverage ? 'zapV2' : undefined,
-            controllerApproved,
-            marketVersion,
-            routeCalldata,
-          })
+        const scenario = setupMockedScenario('borrow-more', {
+          chainId,
+          approved,
+          collateral: userCollateral,
+          leverage,
+          leverageImplementation: leverage ? 'zapV2' : undefined,
+          controllerApproved,
+          marketVersion,
+          routeCalldata,
+        })
+        const { borrow, expectedCurrentDebt, expectedFutureDebt, assert } = scenario
 
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId })
-
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <BorrowMoreForm
-              networks={llamaNetworks}
-              onPricesUpdated={cy.spy()}
-              collateralEvents={constQ(fakeCollateralEvents)}
-            />
-          </MockLoanTestWrapper>,
-        )
-        writeBorrowMoreForm({
+        cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
+        writeBorrowMoreForm(scenario, {
           debt: borrow,
           userCollateral,
           hasBorrowMoreLeverage: leverage,
           leverageEnabled: leverage,
           waitForRoutes: leverage,
-          isMocked: true,
         })
         // enabled once the debounced inputs apply, so the details below are for the typed values
         cy.get('[data-testid="borrow-more-submit-button"]').should('be.enabled').and('have.text', buttonText)
-        checkBorrowMoreDetailsLoaded({
+        checkBorrowMoreDetailsLoaded(scenario, {
           expectedCurrentDebt,
           expectedFutureDebt,
           leverageEnabled: leverage,
           borrowedSymbol: 'crvUSD',
           controllerApproved,
-          isMocked: true,
         })
-        cy.then(assertPreSubmit)
-        submitBorrowMoreForm({ controllerApproved, isMocked: true }).then(assertSubmit)
+        cy.then(assert.beforeSubmit)
+        submitBorrowMoreForm(scenario, { controllerApproved }).then(assert.afterSubmit)
       })
     },
   )

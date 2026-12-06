@@ -1,11 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import type { Address } from 'viem'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import { oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
 import { decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { seedLendMarketSolvencyQueries } from '../query-cache.helpers'
-import { createIsApprovedStub, createStub, createTransactionStub } from '../test-stub.utils'
+import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
+import { createIsApprovedStub, createStub, createTransactionStub } from '../../test-stub.utils'
+import { stakeAssert } from './assert/stake'
 import { createBaseSupplyMarket, createSupplyConversions, oneSupplyShareBalance, supplyAssets } from './supply.mocks'
 
 export const createStakeScenario = ({
@@ -77,29 +77,20 @@ export const createStakeScenario = ({
         symbol: 'crvUSD',
       },
     },
-    assertPreSubmit: () => {
-      expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-      if (!isFull) expect(conversions.convertToShares).to.have.been.calledWithExactly(amount)
-      expect(stakeIsApproved).to.have.been.calledWithExactly(stakeShares)
-      if (approved) {
-        expect(estimateGasStake).to.have.been.calledWithExactly(stakeShares)
-        expect(estimateGasStakeApprove).to.not.have.been.called
-      } else {
-        expect(estimateGasStakeApprove).to.have.been.calledWithExactly(stakeShares)
-      }
-      expect(stakeApprove).to.not.have.been.called
-      expect(stake).to.not.have.been.called
-    },
-    assertSubmit: () => {
-      expect(estimateGasStake).to.have.been.calledWithExactly(stakeShares)
-      expect(stake).to.have.been.calledOnceWithExactly(stakeShares)
-      if (approved) expect(stakeApprove).to.not.have.been.called
-      else expect(stakeApprove).to.have.been.calledOnceWithExactly(stakeShares)
-    },
-    assertBlocked: () => {
-      expect(stakeApprove).to.not.have.been.called
-      expect(stake).to.not.have.been.called
-    },
+    assert: stakeAssert({
+      amount,
+      stakeShares,
+      approved,
+      isFull,
+      sharedStubs,
+      stubs: {
+        convertToShares: conversions.convertToShares,
+        stakeIsApproved,
+        stakeApprove,
+        stake,
+        estimateGasStake,
+        estimateGasStakeApprove,
+      },
+    }),
   }
 }

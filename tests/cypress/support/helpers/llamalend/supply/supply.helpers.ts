@@ -1,5 +1,5 @@
 import { submitAndExpectToast, type ToastOptions } from '@cy/support/helpers/toast.helpers'
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { closeTo } from '@cy/support/ui'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
@@ -10,10 +10,10 @@ import {
   DECIMAL_REGEX,
   getActionValue,
 } from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, getWalletTimeout, type SubmitScenario } from '../scenario/types'
 
 type SupplyFormType = 'deposit' | 'withdraw' | 'stake' | 'unstake'
-type SupplyInputOptions = { type: SupplyFormType; isMocked?: boolean }
-export type SupplySubmitOptions = { isMocked?: boolean; confirmLowSolvency?: boolean; assertBlocked?: () => void }
+export type SupplySubmitOptions = { confirmLowSolvency?: boolean; assertBlocked?: () => void }
 export type SupplyActionType = SupplyFormType | 'claim-crv-rewards' | 'claim-other-rewards'
 export const REWARD_ACCRUAL_SECONDS = TIME_FRAMES.WEEK
 
@@ -40,21 +40,21 @@ export const checkSupplyInputValidation = ({ type, max }: { type: SupplyFormType
 export const checkSupplyFormReset = ({ type }: { type: SupplyFormType }) =>
   getSupplyInput(type).should('have.value', '')
 
-const getSupplyInputBalanceValue = ({ type, isMocked = false }: SupplyInputOptions) =>
+const getSupplyInputBalanceValue = (scenario: FormScenario, type: SupplyFormType) =>
   cy.get(
     `[data-testid="supply-${type}-input"] [data-testid="balance-value"]`,
-    TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)],
+    TIMEOUTS[getScenarioTimeout(scenario, 'balances')],
   )
 
-export const getSupplyInputBalanceValueAttr = ({ type, isMocked = false }: SupplyInputOptions) =>
-  getSupplyInputBalanceValue({ type, isMocked }).invoke(
-    TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)],
+export const getSupplyInputBalanceValueAttr = (scenario: FormScenario, { type }: { type: SupplyFormType }) =>
+  getSupplyInputBalanceValue(scenario, type).invoke(
+    TIMEOUTS[getScenarioTimeout(scenario, 'balances')],
     'attr',
     'data-value',
   )
 
-export const selectMaxSupplyInput = ({ type, isMocked = false }: SupplyInputOptions) => {
-  getSupplyInputBalanceValue({ type, isMocked })
+export const selectMaxSupplyInput = (scenario: FormScenario, { type }: { type: SupplyFormType }) => {
+  getSupplyInputBalanceValue(scenario, type)
     .should(value => expect(Number(value.attr('data-value'))).gt(0))
     .click()
   cy.get(`[data-testid="supply-${type}-input"] input[type="text"]`, TIMEOUTS['ui.render'])
@@ -81,13 +81,15 @@ export const touchSupplyInput = (type: SupplyFormType) => {
   blurSupplyInput(type)
 }
 
-export const submitSupplyForm = ({
-  form,
-  isMocked = false,
-  confirmLowSolvency = false,
-  assertBlocked,
-  ...toastOptions
-}: SupplySubmitOptions & ToastOptions & { form: SupplyActionType }) =>
+export const submitSupplyForm = (
+  scenario: SubmitScenario,
+  {
+    form,
+    confirmLowSolvency = false,
+    assertBlocked,
+    ...toastOptions
+  }: SupplySubmitOptions & ToastOptions & { form: SupplyActionType },
+) =>
   submitAndExpectToast(
     () => {
       cy.get(`[data-testid="supply-${form}-submit-button"]`).click(TIMEOUTS['ui.interaction'])
@@ -99,78 +101,70 @@ export const submitSupplyForm = ({
       }
     },
     toastOptions,
-    getTimeoutCategory('tenderly', 'submit', isMocked),
+    getWalletTimeout(scenario, 'submit'),
   )
 
-export const checkSupplySubmitButtonText = ({
-  type,
-  buttonText,
-  isMocked = false,
-}: SupplyInputOptions & { buttonText: string }) =>
+export const checkSupplySubmitButtonText = (
+  scenario: SubmitScenario,
+  { type, buttonText }: { type: SupplyFormType; buttonText: string },
+) =>
   cy
-    .get(
-      `[data-testid="supply-${type}-submit-button"]`,
-      TIMEOUTS[getTimeoutCategory('tenderly', 'allowance', isMocked)],
-    )
+    .get(`[data-testid="supply-${type}-submit-button"]`, TIMEOUTS[getWalletTimeout(scenario, 'allowance')])
     .should('have.text', buttonText)
 
-export const checkSupplyActionInfoValues = ({
-  supplyApy,
-  prevSupplyApy,
-  vaultShares,
-  prevVaultShares,
-  suppliedAssets,
-  prevSuppliedAssets,
-  supplyApr = 0,
-  symbol,
-  hasApi = true,
-  isMocked = false,
-}: {
-  supplyApy?: string
-  prevSupplyApy?: string
-  vaultShares?: string
-  prevVaultShares?: string
-  suppliedAssets?: string
-  prevSuppliedAssets?: string
-  supplyApr?: number
-  symbol?: string
-  hasApi?: boolean
-  isMocked?: boolean
-}) => {
+export const checkSupplyActionInfoValues = (
+  scenario: FormScenario,
+  {
+    supplyApy,
+    prevSupplyApy,
+    vaultShares,
+    prevVaultShares,
+    suppliedAssets,
+    prevSuppliedAssets,
+    supplyApr = 0,
+    symbol,
+  }: {
+    supplyApy?: string
+    prevSupplyApy?: string
+    vaultShares?: string
+    prevVaultShares?: string
+    suppliedAssets?: string
+    prevSuppliedAssets?: string
+    supplyApr?: number
+    symbol?: string
+  },
+) => {
+  const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="supply-action-info-list"]').should('be.visible')
 
   if (supplyApy != null) {
-    getActionValue('supply-apy', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
-      'equal',
-      formatNumber(supplyApy as Decimal, 'percent.rate'),
-    )
+    getActionValue('supply-apy', category).should('equal', formatNumber(supplyApy as Decimal, 'percent.rate'))
   }
   if (prevSupplyApy != null) {
-    getActionValue('supply-apy', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
+    getActionValue('supply-apy', category, 'previous').should(
       'equal',
       formatNumber(prevSupplyApy as Decimal, 'percent.rate'),
     )
   }
   if (vaultShares != null) {
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
+    getActionValue('supply-vault-shares', category).should(
       'equal',
       formatNumber(vaultShares as Decimal, { abbreviate: true }),
     )
   }
   if (prevVaultShares != null) {
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
+    getActionValue('supply-vault-shares', category, 'previous').should(
       'equal',
       formatNumber(prevVaultShares as Decimal, { abbreviate: true }),
     )
   }
   if (suppliedAssets != null) {
-    getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
+    getActionValue('supply-amount', category).should(
       'equal',
       formatNumber(suppliedAssets as Decimal, { abbreviate: false }),
     )
   }
   if (prevSuppliedAssets != null) {
-    const category = getTimeoutCategory('tenderly', 'simulation', isMocked)
     if (supplyApr) {
       const expectedAssets =
         +prevSuppliedAssets * (1 + (supplyApr * REWARD_ACCRUAL_SECONDS * REFRESH_INTERVAL['1s']) / TIME_FRAMES.YEAR_MS)
@@ -184,13 +178,10 @@ export const checkSupplyActionInfoValues = ({
     }
   }
   if (symbol) {
-    getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'right').should(
-      'contain',
-      symbol,
-    )
+    getActionValue('supply-amount', category, 'right').should('contain', symbol)
   }
 
-  checkEstimatedTxCostValue({ hasValue: hasApi, category: getTimeoutCategory('tenderly', 'simulation', isMocked) })
+  checkEstimatedTxCostValue({ hasValue: scenario.hasApi, category })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
@@ -201,49 +192,30 @@ export const checkSupplyAlert = (testId: string) => {
 /**
  * Check the current supplied amount after a supply action.
  */
-export function checkCurrentSuppliedAmount(expectedAmount: Decimal, isMocked = false) {
+export function checkCurrentSuppliedAmount(scenario: FormScenario, expectedAmount: Decimal) {
+  const category = getScenarioTimeout(scenario, 'simulation')
   const expected = formatNumber(expectedAmount, 'token.amount')
-  getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', expected)
-  getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    expected,
-  )
+  getActionValue('supply-amount', category).should('equal', expected)
+  getActionValue('supply-amount', category, 'previous').should('equal', expected)
 }
 
 /**
  * Check the current staked vault shares and supplied amount after a stake/unstake action.
  */
-export function checkCurrentStakedAmount({
-  expectedAmountSupplied,
-  isMocked = false,
-}: {
-  expectedAmountSupplied: Decimal
-  isMocked?: boolean
-}) {
+export function checkCurrentStakedAmount(
+  scenario: FormScenario,
+  { expectedAmountSupplied }: { expectedAmountSupplied: Decimal },
+) {
+  const category = getScenarioTimeout(scenario, 'simulation')
   if (+expectedAmountSupplied) {
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
-      'match',
-      DECIMAL_REGEX,
-    )
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'match',
-      DECIMAL_REGEX,
-    )
+    getActionValue('supply-vault-shares', category).should('match', DECIMAL_REGEX)
+    getActionValue('supply-vault-shares', category, 'previous').should('match', DECIMAL_REGEX)
   } else {
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', '0')
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'equal',
-      '0',
-    )
+    getActionValue('supply-vault-shares', category).should('equal', '0')
+    getActionValue('supply-vault-shares', category, 'previous').should('equal', '0')
   }
 
   const expectedAmount = formatNumber(expectedAmountSupplied, 'token.amount')
-  getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
-    'equal',
-    expectedAmount,
-  )
-  getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    expectedAmount,
-  )
+  getActionValue('supply-amount', category).should('equal', expectedAmount)
+  getActionValue('supply-amount', category, 'previous').should('equal', expectedAmount)
 }

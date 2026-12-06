@@ -1,57 +1,41 @@
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { checkEstimatedTxCost, getActionValue, touchInput } from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
-export const getCollateralInput = (testId: 'add-collateral-input' | 'remove-collateral-input') =>
+type CollateralInput = 'add-collateral-input' | 'remove-collateral-input'
+
+export const getCollateralInput = (testId: CollateralInput) =>
   cy.get(`[data-testid="${testId}"] input[type="text"]`, TIMEOUTS['ui.render']).first()
 
-export const submitCollateralAddForm = (isMocked = false) =>
-  submitLoanForm({
+export const submitCollateralAddForm = (scenario: SubmitScenario) =>
+  submitLoanForm(scenario, {
     form: 'add-collateral',
     message: 'Collateral added',
     approvalMessage: 'Approved collateral addition',
-    isMocked,
   })
 
-export const submitCollateralRemoveForm = (isMocked = false) =>
-  submitLoanForm({ form: 'remove-collateral', message: 'Collateral removed', isMocked })
+export const submitCollateralRemoveForm = (scenario: SubmitScenario) =>
+  submitLoanForm(scenario, { form: 'remove-collateral', message: 'Collateral removed' })
 
-export const touchCollateralForm = (testId: 'add-collateral-input' | 'remove-collateral-input') =>
-  touchInput(() => getCollateralInput(testId))
+export const touchCollateralForm = (testId: CollateralInput) => touchInput(() => getCollateralInput(testId))
 
-export const checkCollateralDetailsLoaded = ({
-  current,
-  future,
-  hasApi = true,
-  isMocked = false,
-}: {
-  current: Decimal
-  future: Decimal
-  hasApi?: boolean
-  isMocked?: boolean
-}) => {
-  const formattedCurrent = formatNumber(current, 'token.amount')
-  const formattedFuture = formatNumber(future, 'token.amount')
-
-  getActionValue('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    formattedCurrent,
-  )
-  getActionValue('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
-    'equal',
-    formattedFuture,
-  )
-  checkEstimatedTxCost({ hasValue: hasApi, category: getTimeoutCategory('tenderly', 'simulation', isMocked) })
+export const checkCollateralDetailsLoaded = (
+  scenario: FormScenario,
+  { current, future }: { current: Decimal; future: Decimal },
+) => {
+  const category = getScenarioTimeout(scenario, 'simulation')
+  getActionValue('borrow-collateral', category, 'previous').should('equal', formatNumber(current, 'token.amount'))
+  getActionValue('borrow-collateral', category).should('equal', formatNumber(future, 'token.amount'))
+  checkEstimatedTxCost({ hasValue: scenario.hasApi, category })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
-export const checkCurrentCollateral = (expected: Decimal, isMocked = false) => {
+export const checkCurrentCollateral = (scenario: FormScenario, expected: Decimal) => {
+  const category = getScenarioTimeout(scenario, 'simulation')
   const formatted = formatNumber(expected, 'token.amount')
-  getActionValue('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', formatted)
-  getActionValue('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    formatted,
-  )
+  getActionValue('borrow-collateral', category).should('equal', formatted)
+  getActionValue('borrow-collateral', category, 'previous').should('equal', formatted)
 }

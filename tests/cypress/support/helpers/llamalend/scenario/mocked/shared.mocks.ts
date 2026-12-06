@@ -7,10 +7,16 @@ import { CRVUSD_ADDRESS, MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
 import { toArray } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
-import { TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createMockLendMarket, createMockLendStats, createMockMintMarket } from '../mock-market.helpers'
-import { seedErc20BalanceForAddresses } from '../query-cache.helpers'
-import { createStub, createSyncStub, createTransactionStub, type TestStub, type TestStubArg } from '../test-stub.utils'
+import { TEST_ADDRESS, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { createMockLendMarket, createMockLendStats, createMockMintMarket } from '../../mock-market.helpers'
+import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
+import {
+  createStub,
+  createSyncStub,
+  createTransactionStub,
+  type TestStub,
+  type TestStubArg,
+} from '../../test-stub.utils'
 
 export const createControllerApprovalStubs = (approved = true) => {
   const setControllerApproval = createTransactionStub([TEST_TX_HASH])

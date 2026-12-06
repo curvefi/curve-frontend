@@ -1,7 +1,8 @@
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { decimalMinus } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createStub, createTransactionStub } from '../test-stub.utils'
+import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { createStub, createTransactionStub } from '../../test-stub.utils'
+import { unstakeAssert } from './assert/unstake'
 import { createBaseSupplyMarket, createSupplyConversions, oneSupplyShareBalance, supplyAssets } from './supply.mocks'
 
 export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: number; isFull?: boolean }) => {
@@ -37,14 +38,12 @@ export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: nu
         symbol: 'crvUSD',
       },
     },
-    assertPreSubmit: () => {
-      expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-      if (!isFull) expect(conversions.convertToShares).to.have.been.calledWithExactly(amount)
-      expect(estimateGasUnstake).to.have.been.calledWithExactly(unstakeShares)
-      expect(unstake.callCount).to.equal(0)
-    },
-    assertSubmit: () => expect(unstake).to.have.been.calledOnceWithExactly(unstakeShares),
-    assertBlocked: () => expect(unstake.callCount).to.equal(0),
+    assert: unstakeAssert({
+      amount,
+      unstakeShares,
+      isFull,
+      sharedStubs,
+      stubs: { convertToShares: conversions.convertToShares, estimateGasUnstake, unstake },
+    }),
   }
 }

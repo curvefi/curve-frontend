@@ -2,12 +2,13 @@ import { type Address, createPublicClient, encodeFunctionData, http, parseAbi } 
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import type { CreateVirtualTestnetResponse } from '@cy/support/helpers/tenderly/vnet-create'
 import { advanceVirtualNetworkClock } from '@cy/support/helpers/tenderly/vnet-time'
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { loadTenderlyAccount } from '../../tenderly/account'
 import { sendVnetTransaction } from '../../tenderly/vnet-tx'
 import { checkEstimatedTxCost as checkEstimatedTxCostValue } from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, type RpcScenario, type SubmitScenario } from '../scenario/types'
 import { REWARD_ACCRUAL_SECONDS, submitSupplyForm, SupplyActionType } from './supply.helpers'
 
 const CLAIMABLE_AMOUNT_REGEX = /(\d[\d,]*(?:\.\d+)?)/
@@ -24,24 +25,25 @@ const GAUGE_ABI = parseAbi([
   'function claimable_reward(address _user, address _reward_token) view returns (uint256)',
 ])
 
-const submitClaimForm = (type: SupplyActionType, isMocked = false) =>
-  submitSupplyForm({ form: type, message: 'Claimed rewards!', isMocked })
+const submitClaimForm = (scenario: SubmitScenario, type: SupplyActionType) =>
+  submitSupplyForm(scenario, { form: type, message: 'Claimed rewards!' })
 
-const getClaimSubmitButton = (type: ClaimRewardType, isMocked = false) =>
+const getClaimSubmitButton = (scenario: FormScenario, type: ClaimRewardType) =>
   cy.get(
     `[data-testid="supply-claim-${type}-rewards-submit-button"]`,
-    TIMEOUTS[getTimeoutCategory('tenderly', 'contractRead', isMocked)],
+    TIMEOUTS[getScenarioTimeout(scenario, 'contractRead')],
   )
 
 export const submitClaimAndSettle = (
+  scenario: SubmitScenario,
   type: ClaimRewardType,
-  { waitForEmptyState = false, isMocked = false }: { waitForEmptyState?: boolean; isMocked?: boolean } = {},
+  { waitForEmptyState = false }: { waitForEmptyState?: boolean } = {},
 ) => {
   const rewardTypeId: SupplyActionType = `claim-${type}-rewards`
-  return submitClaimForm(rewardTypeId, isMocked).then(() => {
+  return submitClaimForm(scenario, rewardTypeId).then(() => {
     if (waitForEmptyState) {
-      getClaimSubmitButton(type, isMocked).should('be.disabled')
-      touchClaimForm(rewardTypeId, isMocked)
+      getClaimSubmitButton(scenario, type).should('be.disabled')
+      touchClaimForm(scenario, rewardTypeId)
     }
   })
 }
@@ -64,17 +66,13 @@ const checkpointTenderlySupplyRewards = (
     })
   })
 
-export const prepareClaimRewards = ({
-  vnet,
-  userAddress,
-  gaugeAddress,
-  rewardAccrualSeconds = REWARD_ACCRUAL_SECONDS,
-}: {
-  vnet: CreateVirtualTestnetResponse
-  userAddress: Address
-  gaugeAddress: Address
-  rewardAccrualSeconds?: number
-}) => {
+export const prepareClaimRewards = (
+  { vnet, userAddress }: RpcScenario,
+  {
+    gaugeAddress,
+    rewardAccrualSeconds = REWARD_ACCRUAL_SECONDS,
+  }: { gaugeAddress: Address; rewardAccrualSeconds?: number },
+) => {
   // Time travel to accrue rewards for the staked position.
   advanceVirtualNetworkClock({ vnet, seconds: rewardAccrualSeconds })
   // Trigger gauge accounting refresh
@@ -85,32 +83,27 @@ export const prepareClaimRewards = ({
  * The claim tab has no editable inputs, so "touching" it means waiting for the
  * post-claim refetch to settle into the empty state.
  */
-const touchClaimForm = (type: string, isMocked = false) => {
-  cy.get(
-    `[data-testid="supply-${type}-submit-button"]`,
-    TIMEOUTS[getTimeoutCategory('tenderly', 'contractRead', isMocked)],
-  ).should('be.disabled')
+const touchClaimForm = (scenario: FormScenario, type: string) => {
+  cy.get(`[data-testid="supply-${type}-submit-button"]`, TIMEOUTS[getScenarioTimeout(scenario, 'contractRead')]).should(
+    'be.disabled',
+  )
 }
 
 /** Validates the structural state of the claim tab - button state, error presence, and empty state visibility. */
-export function validateClaimTabState({
-  crvButtonDisabled = true,
-  otherRewardsButtonDisabled = true,
-  noRewards = crvButtonDisabled && otherRewardsButtonDisabled,
-  isMocked = false,
-}: {
-  crvButtonDisabled?: boolean
-  otherRewardsButtonDisabled?: boolean
-  noRewards?: boolean
-  isMocked?: boolean
-} = {}) {
-  getClaimSubmitButton('crv', isMocked).should(crvButtonDisabled ? 'be.disabled' : 'not.be.disabled')
-  getClaimSubmitButton('other', isMocked).should(otherRewardsButtonDisabled ? 'be.disabled' : 'not.be.disabled')
+export function validateClaimTabState(
+  scenario: FormScenario,
+  {
+    crvButtonDisabled = true,
+    otherRewardsButtonDisabled = true,
+    noRewards = crvButtonDisabled && otherRewardsButtonDisabled,
+  }: { crvButtonDisabled?: boolean; otherRewardsButtonDisabled?: boolean; noRewards?: boolean } = {},
+) {
+  getClaimSubmitButton(scenario, 'crv').should(crvButtonDisabled ? 'be.disabled' : 'not.be.disabled')
+  getClaimSubmitButton(scenario, 'other').should(otherRewardsButtonDisabled ? 'be.disabled' : 'not.be.disabled')
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
-  cy.get(
-    '[data-testid="supply-claim-empty-state"]',
-    TIMEOUTS[getTimeoutCategory('tenderly', 'contractRead', isMocked)],
-  ).should(noRewards ? 'be.visible' : 'not.exist')
+  cy.get('[data-testid="supply-claim-empty-state"]', TIMEOUTS[getScenarioTimeout(scenario, 'contractRead')]).should(
+    noRewards ? 'be.visible' : 'not.exist',
+  )
 }
 
 /**
@@ -118,21 +111,21 @@ export function validateClaimTabState({
  * Focuses on structural completeness: data exists, amounts are valid numbers, notional values are present, and action info
  * is loaded.
  */
-export function checkClaimDetailsLoaded({
-  hasCrvRewards = true,
-  hasOtherRewards = true,
-  expectedSymbols,
-  checkEstimatedTxCost = hasCrvRewards || hasOtherRewards,
-  hasApi = true,
-  isMocked = false,
-}: {
-  hasCrvRewards?: boolean
-  hasOtherRewards?: boolean
-  expectedSymbols?: string[]
-  checkEstimatedTxCost?: boolean
-  hasApi?: boolean
-  isMocked?: boolean
-} = {}) {
+export function checkClaimDetailsLoaded(
+  scenario: FormScenario,
+  {
+    hasCrvRewards = true,
+    hasOtherRewards = true,
+    expectedSymbols,
+    checkEstimatedTxCost = hasCrvRewards || hasOtherRewards,
+  }: {
+    hasCrvRewards?: boolean
+    hasOtherRewards?: boolean
+    expectedSymbols?: string[]
+    checkEstimatedTxCost?: boolean
+  } = {},
+) {
+  const category = getScenarioTimeout(scenario, 'simulation')
   if (!hasCrvRewards && !hasOtherRewards) {
     return cy.get('[data-testid="claim-action-info-list"]').should('not.be.visible')
   }
@@ -140,21 +133,21 @@ export function checkClaimDetailsLoaded({
   // The table's test ID is absent while either reward query is loading.
   cy.get(
     '[data-testid="data-table"] [data-testid="data-table-cell-token"]',
-    TIMEOUTS[getTimeoutCategory('tenderly', 'contractRead', isMocked)],
+    TIMEOUTS[getScenarioTimeout(scenario, 'contractRead')],
   ).should('have.length.at.least', 1)
   cy.get('[data-testid="claim-action-info-list"]').should('be.visible')
 
   if (checkEstimatedTxCost) {
     checkEstimatedTxCostValue({
-      hasValue: hasCrvRewards && hasApi,
+      hasValue: hasCrvRewards && scenario.hasApi,
       name: 'claim-crv-rewards-estimated-tx-cost',
-      category: getTimeoutCategory('tenderly', 'simulation', isMocked),
+      category,
     })
 
     checkEstimatedTxCostValue({
-      hasValue: hasOtherRewards && hasApi,
+      hasValue: hasOtherRewards && scenario.hasApi,
       name: 'claim-other-rewards-estimated-tx-cost',
-      category: getTimeoutCategory('tenderly', 'simulation', isMocked),
+      category,
     })
   }
 
@@ -244,24 +237,16 @@ const hasClaimableOtherRewards = ({
   })
 
 /** Claims the CRV rewards, and the external rewards if any */
-export const claimSupplyRewards = ({
-  vnet,
-  userAddress,
-  gaugeAddress,
-  hasApi,
-}: {
-  vnet: CreateVirtualTestnetResponse
-  userAddress: Address
-  gaugeAddress: Address
-  hasApi: boolean
-}) =>
-  hasClaimableOtherRewards({ vnet, userAddress, gaugeAddress }).then(hasOtherRewards => {
-    checkClaimDetailsLoaded({ hasOtherRewards, hasApi })
-    submitClaimAndSettle('crv', { waitForEmptyState: true })
-    if (hasOtherRewards) {
-      // each claim mines a block, so a few seconds of CRV may be claimable again and the tab can't settle empty
-      submitClaimAndSettle('other', { waitForEmptyState: true })
-    } else {
-      validateClaimTabState()
-    }
-  })
+export const claimSupplyRewards = (scenario: RpcScenario, { gaugeAddress }: { gaugeAddress: Address }) =>
+  hasClaimableOtherRewards({ vnet: scenario.vnet, userAddress: scenario.userAddress, gaugeAddress }).then(
+    hasOtherRewards => {
+      checkClaimDetailsLoaded(scenario, { hasOtherRewards })
+      submitClaimAndSettle(scenario, 'crv', { waitForEmptyState: true })
+      if (hasOtherRewards) {
+        // each claim mines a block, so a few seconds of CRV may be claimable again and the tab can't settle empty
+        submitClaimAndSettle(scenario, 'other', { waitForEmptyState: true })
+      } else {
+        validateClaimTabState(scenario)
+      }
+    },
+  )

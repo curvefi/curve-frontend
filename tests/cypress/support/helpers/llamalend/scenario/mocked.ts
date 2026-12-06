@@ -1,0 +1,48 @@
+import { createBorrowClaimScenario } from '../borrow/claim.helpers'
+import { createClaimScenario } from '../supply/supply-test-scenarios.helpers'
+import { setGasInfo, setLlamaApi } from '../test-context.helpers'
+import { createBorrowMoreScenario } from './mocked/borrow-more.mocks'
+import { createCreateLoanScenario } from './mocked/create-loan.mocks'
+import { createRepayScenario } from './mocked/repay.mocks'
+import { createScrvUsdDepositScenario, createScrvUsdWithdrawScenario } from './mocked/scrvusd.mocks'
+import { createResetPositionScenario, createSoftLiquidationScenario } from './mocked/soft-liquidation.mocks'
+import { createDepositScenario } from './mocked/supply-deposit.mocks'
+import { createStakeScenario } from './mocked/supply-stake.mocks'
+import { createUnstakeScenario } from './mocked/supply-unstake.mocks'
+import { createWithdrawScenario } from './mocked/supply-withdraw.mocks'
+import type { LlamalendForm, MockedScenario } from './types'
+
+/** The stubbed market of each form, add/remove collateral are only tested on a fork for now */
+const MOCKED_BUILDERS = {
+  'create-loan': createCreateLoanScenario,
+  'borrow-more': createBorrowMoreScenario,
+  repay: createRepayScenario,
+  'improve-health': createSoftLiquidationScenario,
+  close: createSoftLiquidationScenario,
+  reset: createResetPositionScenario,
+  'borrow-claim': createBorrowClaimScenario,
+  deposit: createDepositScenario,
+  withdraw: createWithdrawScenario,
+  stake: createStakeScenario,
+  unstake: createUnstakeScenario,
+  'supply-claim': createClaimScenario,
+  'scrvusd-deposit': createScrvUsdDepositScenario,
+  'scrvusd-withdraw': createScrvUsdWithdrawScenario,
+} as const satisfies Partial<Record<LlamalendForm, (options: never) => Pick<MockedScenario, 'llamaApi' | 'market'>>>
+
+type MockedBuilders = typeof MOCKED_BUILDERS
+type MockedForm = keyof MockedBuilders
+
+/**
+ * Stubs the llamalend.js market for the form and installs it with the gas info, ready to mount.
+ * Returns the form's inputs and expectations, and `assert` when the form checks its stub calls around submit.
+ */
+export const setupMockedScenario = <F extends MockedForm>(
+  form: F,
+  options: NoInfer<Parameters<MockedBuilders[F]>[0]>,
+): ReturnType<MockedBuilders[F]> & MockedScenario => {
+  const built = (MOCKED_BUILDERS[form] as (options: unknown) => ReturnType<MockedBuilders[F]>)(options)
+  setLlamaApi(built.llamaApi)
+  setGasInfo({ chainId: built.llamaApi.chainId })
+  return { ...built, mode: 'mocked', hasApi: true } as ReturnType<MockedBuilders[F]> & MockedScenario
+}

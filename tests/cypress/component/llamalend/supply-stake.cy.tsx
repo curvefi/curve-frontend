@@ -1,7 +1,7 @@
-import { StakeForm } from '@/llamalend/features/supply/components/StakeForm'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createStakeScenario } from '@cy/support/helpers/llamalend/mocks/supply-stake.mocks'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import type { createStakeScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-stake.mocks'
 import { checkStakeSubmit, submitStakeForm, writeStakeForm } from '@cy/support/helpers/llamalend/supply/stake.helpers'
 import {
   checkSupplyActionInfoValues,
@@ -10,12 +10,7 @@ import {
   getSupplyInputBalanceValueAttr,
   selectMaxSupplyInput,
 } from '@cy/support/helpers/llamalend/supply/supply.helpers'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
@@ -53,43 +48,42 @@ describe('StakeForm (mocked)', () => {
       ...options
     }) => {
       it(title, () => {
-        const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } = createStakeScenario(
-          { chainId, approved, isFull, hasGauge, solvencyPercent, ...options },
-        )
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId })
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <StakeForm networks={llamaNetworks} />
-          </MockLoanTestWrapper>,
-        )
+        const scenario = setupMockedScenario('stake', {
+          chainId,
+          approved,
+          isFull,
+          hasGauge,
+          solvencyPercent,
+          ...options,
+        })
+        const { input, expected, assert } = scenario
+        cy.mount(<LlamalendFormTest scenario={scenario} form="stake" />)
 
-        getSupplyInputBalanceValueAttr({ type: 'stake', isMocked: true }).should('equal', expected.max)
+        getSupplyInputBalanceValueAttr(scenario, { type: 'stake' }).should('equal', expected.max)
         if (validate) {
           checkSupplyInputValidation({ type: 'stake', max: expected.max })
-          cy.then(assertBlocked)
+          cy.then(assert.blocked)
         }
-        if (isFull) selectMaxSupplyInput({ type: 'stake', isMocked: true })
+        if (isFull) selectMaxSupplyInput(scenario, { type: 'stake' })
         else writeStakeForm({ assets: input.amount })
         if (options.controller || expected.solvencyPercent < SOLVENCY_THRESHOLDS.low) {
           cy.get('[data-testid="alert-disable-form"]').should('be.visible')
           cy.get('[data-testid="supply-stake-submit-button"]').should('not.exist')
-          cy.then(assertBlocked)
+          cy.then(assert.blocked)
           return
         }
-        checkStakeSubmit({
+        checkStakeSubmit(scenario, {
           buttonText: approved ? 'Stake' : 'Approve & Stake',
           hasGauge,
           gaugeKilled: options.gaugeKilled,
-          isMocked: true,
         })
         if (hasGauge === false) {
-          cy.then(assertBlocked)
+          cy.then(assert.blocked)
           return
         }
-        checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-        cy.then(assertPreSubmit)
-        submitStakeForm({ confirmLowSolvency, assertBlocked, isMocked: true }).then(assertSubmit)
+        checkSupplyActionInfoValues(scenario, expected.actionInfo)
+        cy.then(assert.beforeSubmit)
+        submitStakeForm(scenario, { confirmLowSolvency, assertBlocked: assert.blocked }).then(assert.afterSubmit)
         checkSupplyFormReset({ type: 'stake' })
       })
     },

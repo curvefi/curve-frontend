@@ -1,4 +1,4 @@
-import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import {
   checkDebt,
@@ -9,6 +9,7 @@ import {
   getActionValue,
 } from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 const getResetPositionConvertedInput = () =>
   cy.get('[data-testid="reset-position-input-converted-borrowed"] input[type="text"]', TIMEOUTS['ui.render'])
@@ -16,9 +17,10 @@ const getResetPositionConvertedInput = () =>
 const getResetPositionWalletInput = () =>
   cy.get('[data-testid="reset-position-input-user-borrowed"] input[type="text"]', TIMEOUTS['ui.render'])
 
-export function checkClosePositionDetailsLoaded({ debt, isMocked = false }: { debt: Decimal; isMocked?: boolean }) {
+export function checkClosePositionDetailsLoaded(scenario: FormScenario, { debt }: { debt: Decimal }) {
+  const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="loan-action-settings"] [data-testid="borrow-slippage"]').should('be.visible')
-  cy.get('[data-testid="outstanding-debt"]', TIMEOUTS[getTimeoutCategory('tenderly', 'contractRead', isMocked)])
+  cy.get('[data-testid="outstanding-debt"]', TIMEOUTS[getScenarioTimeout(scenario, 'contractRead')])
     .invoke('text')
     .should('match', DECIMAL_REGEX) // first check the number is displayed before converting to number
   cy.get('[data-testid="outstanding-debt"]')
@@ -28,19 +30,16 @@ export function checkClosePositionDetailsLoaded({ debt, isMocked = false }: { de
       expect(actualDebt).to.be.closeTo(Number(debt), Number(debt) * 0.01)
     })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
-  cy.get('[data-testid="you-recover"]', TIMEOUTS[getTimeoutCategory('tenderly', 'simulation', isMocked)])
-    .invoke('text')
-    .should('match', DECIMAL_REGEX)
-  checkEstimatedTxCost({ category: getTimeoutCategory('tenderly', 'simulation', isMocked) })
+  cy.get('[data-testid="you-recover"]', TIMEOUTS[category]).invoke('text').should('match', DECIMAL_REGEX)
+  checkEstimatedTxCost({ category })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
-export const submitClosePositionForm = (isMocked = false) =>
-  submitLoanForm({
+export const submitClosePositionForm = (scenario: SubmitScenario) =>
+  submitLoanForm(scenario, {
     form: 'close-position',
     message: 'Position closed successfully!',
     approvalMessage: 'Approved closing position',
-    isMocked,
   })
 
 export function checkResetPositionInputsLoaded({ convertedBorrowed }: { convertedBorrowed: Decimal }) {
@@ -55,14 +54,12 @@ export const checkResetPositionMinimumWalletMessage = () => {
     .and('contain.text', 'Minimum from wallet:')
 }
 
-export function checkResetPositionDetailsLoaded({ debt, isMocked = false }: { debt: DebtCheck; isMocked?: boolean }) {
-  getActionValue('borrow-price-range', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
-    'match',
-    DECIMAL_RANGE_REGEX,
-  )
-  getActionValue('borrow-apr', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('include', '%')
-  checkEstimatedTxCost({ category: getTimeoutCategory('tenderly', 'simulation', isMocked) })
-  checkDebt(debt, { isMocked })
+export function checkResetPositionDetailsLoaded(scenario: FormScenario, { debt }: { debt: DebtCheck }) {
+  const category = getScenarioTimeout(scenario, 'simulation')
+  getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
+  getActionValue('borrow-apr', category).should('include', '%')
+  checkEstimatedTxCost({ category })
+  checkDebt(scenario, debt)
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
@@ -73,15 +70,15 @@ export function writeResetPositionWalletAmount({ amount }: { amount: Decimal }) 
   getResetPositionWalletInput().should('have.value', amount)
 }
 
-export const clickResetPositionMinimumWalletAmount = (isMocked = false) => {
+export const clickResetPositionMinimumWalletAmount = (scenario: FormScenario) => {
   cy.get(
     '[data-testid="reset-position-input-user-borrowed"] [data-testid="helper-message-number-0"]',
-    TIMEOUTS[getTimeoutCategory('tenderly', 'simulation', isMocked)],
+    TIMEOUTS[getScenarioTimeout(scenario, 'simulation')],
   ).click()
 }
 
 export const checkResetPositionWalletAmount = ({ amount }: { amount: Decimal }) =>
   getResetPositionWalletInput().should('have.value', amount)
 
-export const submitResetPositionForm = ({ message, isMocked = false }: { message: string; isMocked?: boolean }) =>
-  submitLoanForm({ form: 'reset-position', message, approvalMessage: 'Approved reset', isMocked })
+export const submitResetPositionForm = (scenario: SubmitScenario, { message }: { message: string }) =>
+  submitLoanForm(scenario, { form: 'reset-position', message, approvalMessage: 'Approved reset' })

@@ -5,8 +5,9 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { checkEstimatedTxCost } from '../action-info.helpers'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
+import { createMockLlamaApi, TEST_TX_HASH } from '../mock-loan-test-data'
 import { createMockLendMarket } from '../mock-market.helpers'
+import { borrowClaimAssert } from '../scenario/mocked/assert/borrow-claim'
 import { checkClaimTableState } from '../supply/claim.helpers'
 import { createStub, createTransactionStub } from '../test-stub.utils'
 
@@ -14,13 +15,10 @@ const getBorrowClaimSubmitButton = () =>
   cy.get('[data-testid="borrow-claim-crv-rewards-submit-button"]', TIMEOUTS['mock.contractRead'])
 
 export const createBorrowClaimScenario = ({ chainId, claimableCrv }: { chainId: number; claimableCrv: Decimal }) => {
-  const claimableCrvStub = createStub(claimableCrv)
-  const estimateGasClaimCrv = createStub(77_000)
-  const claimCrv = createTransactionStub(TEST_TX_HASH)
   const collateralRewards = {
-    claimableCrv: claimableCrvStub,
-    estimateGas: { claimCrv: estimateGasClaimCrv },
-    claimCrv,
+    claimableCrv: createStub(claimableCrv),
+    estimateGas: { claimCrv: createStub(77_000) },
+    claimCrv: createTransactionStub(TEST_TX_HASH),
   } satisfies Pick<LendMarketTemplate['collateralRewards'], 'claimableCrv' | 'estimateGas' | 'claimCrv'>
   const market = createMockLendMarket({ version: 'v2', collateralRewards })
   const shouldClaimCrv = Number(claimableCrv) > 0
@@ -36,15 +34,7 @@ export const createBorrowClaimScenario = ({ chainId, claimableCrv }: { chainId: 
         totalNotional: shouldClaimCrv ? Number(claimableCrv) : undefined,
       },
     },
-    assertPreSubmit: () => {
-      expect(claimableCrvStub).to.have.been.calledWithExactly(TEST_ADDRESS)
-      if (shouldClaimCrv) {
-        expect(estimateGasClaimCrv).to.have.been.calledWithExactly()
-      }
-    },
-    assertSubmit: () => {
-      expect(claimCrv).to.have.been.calledWithExactly()
-    },
+    assert: borrowClaimAssert({ shouldClaimCrv, collateralRewards }),
   }
 }
 

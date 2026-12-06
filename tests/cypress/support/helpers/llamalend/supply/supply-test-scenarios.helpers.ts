@@ -3,7 +3,8 @@ import { oneAddress } from '@cy/support/generators'
 import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createBaseSupplyMarket } from '../mocks/supply.mocks'
+import { supplyClaimAssert } from '../scenario/mocked/assert/supply-claim'
+import { createBaseSupplyMarket } from '../scenario/mocked/supply.mocks'
 import { createStub, createTransactionStub } from '../test-stub.utils'
 
 export const createClaimScenario = ({
@@ -36,35 +37,39 @@ export const createClaimScenario = ({
     },
   })
 
+  const expected = {
+    claimableCrv: [TEST_ADDRESS] as const,
+    claimableRewards: [TEST_ADDRESS] as const,
+    shouldClaimCrv: Number(claimableCrv) > 0,
+    shouldClaimRewards: claimableRewards.some(({ amount }) => Number(amount) > 0),
+    crvButtonDisabled: Number(claimableCrv) <= 0,
+    otherRewardsButtonDisabled: claimableRewards.every(({ amount }) => Number(amount) <= 0),
+    table: {
+      rows: [
+        ...notFalsy(
+          Number(claimableCrv) > 0 && { amount: claimableCrv, symbol: 'CRV', notional: Number(claimableCrv) },
+        ),
+        ...claimableRewards.map(({ amount, symbol }) => ({ amount, symbol, notional: Number(amount) })),
+      ],
+      totalNotional:
+        (Number(claimableCrv) > 0 ? Number(claimableCrv) : 0) +
+        claimableRewards.reduce((sum, { amount }) => sum + Number(amount), 0),
+    },
+  }
+  const stubs = {
+    claimableCrv: claimableCrvStub,
+    claimableRewards: claimableRewardsStub,
+    estimateGasClaimCrv,
+    estimateGasClaimRewards,
+    claimCrv,
+    claimRewards,
+  }
+
   return {
     market,
     llamaApi: createMockLlamaApi(chainId, market),
-    expected: {
-      claimableCrv: [TEST_ADDRESS] as const,
-      claimableRewards: [TEST_ADDRESS] as const,
-      shouldClaimCrv: Number(claimableCrv) > 0,
-      shouldClaimRewards: claimableRewards.some(({ amount }) => Number(amount) > 0),
-      crvButtonDisabled: Number(claimableCrv) <= 0,
-      otherRewardsButtonDisabled: claimableRewards.every(({ amount }) => Number(amount) <= 0),
-      table: {
-        rows: [
-          ...notFalsy(
-            Number(claimableCrv) > 0 && { amount: claimableCrv, symbol: 'CRV', notional: Number(claimableCrv) },
-          ),
-          ...claimableRewards.map(({ amount, symbol }) => ({ amount, symbol, notional: Number(amount) })),
-        ],
-        totalNotional:
-          (Number(claimableCrv) > 0 ? Number(claimableCrv) : 0) +
-          claimableRewards.reduce((sum, { amount }) => sum + Number(amount), 0),
-      },
-    },
-    stubs: {
-      claimableCrv: claimableCrvStub,
-      claimableRewards: claimableRewardsStub,
-      estimateGasClaimCrv,
-      estimateGasClaimRewards,
-      claimCrv,
-      claimRewards,
-    },
+    expected,
+    stubs,
+    assert: supplyClaimAssert({ expected, stubs }),
   }
 }

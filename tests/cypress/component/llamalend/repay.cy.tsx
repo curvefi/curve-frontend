@@ -1,13 +1,10 @@
-import { RepayForm } from '@/llamalend/features/manage-loan/components/RepayForm'
 import { getTokens } from '@/llamalend/llama.utils'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import {
   DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  fakeCollateralEvents,
   TEST_ADDRESS,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createRepayScenario } from '@cy/support/helpers/llamalend/mocks/repay.mocks'
 import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import {
   checkRepayDetailsLoaded,
@@ -15,15 +12,10 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '@cy/support/helpers/llamalend/repay-loan.helpers'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
-import { constQ } from '@ui/features/queries/util'
 
 const CHAIN_ID = 1
 
@@ -56,17 +48,15 @@ describe('RepayForm (mocked)', () => {
   testCases.forEach(
     ({ approved, leverage, repayToken, title, controllerApproved = true, marketVersion, routeCalldata }) => {
       it(title, () => {
-        const { borrow, collateral, currentDebt, futureDebt, llamaApi, market, assertPreSubmit, assertSubmit } =
-          createRepayScenario({
-            chainId: CHAIN_ID,
-            approved,
-            leverage,
-            controllerApproved,
-            marketVersion,
-            routeCalldata,
-          })
-
-        const onPricesUpdated = cy.spy().as('onPricesUpdated')
+        const scenario = setupMockedScenario('repay', {
+          chainId: CHAIN_ID,
+          approved,
+          leverage,
+          controllerApproved,
+          marketVersion,
+          routeCalldata,
+        })
+        const { borrow, collateral, currentDebt, futureDebt, market, assert } = scenario
         const amount = repayToken === 'collateral' ? collateral : borrow
         const { collateralToken } = getTokens(market)
         const token =
@@ -74,31 +64,20 @@ describe('RepayForm (mocked)', () => {
             ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
             : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }
 
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId: CHAIN_ID })
         seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: borrow })
 
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <RepayForm
-              networks={llamaNetworks}
-              onPricesUpdated={onPricesUpdated}
-              collateralEvents={constQ(fakeCollateralEvents)}
-            />
-          </MockLoanTestWrapper>,
-        )
+        cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 
         selectRepayToken({ ...token, hasRepayTokenDropdown: leverage })
-        writeRepayLoanForm({ amount, waitForRoutes: leverage, isMocked: true })
-        checkRepayDetailsLoaded({
+        writeRepayLoanForm(scenario, { amount, waitForRoutes: leverage })
+        checkRepayDetailsLoaded(scenario, {
           debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
           leverageEnabled: leverage,
           controllerApproved,
-          isMocked: true,
         })
 
-        cy.then(assertPreSubmit)
-        submitRepayForm({ controllerApproved, isMocked: true }).then(assertSubmit)
+        cy.then(assert.beforeSubmit)
+        submitRepayForm(scenario, { controllerApproved }).then(assert.afterSubmit)
       })
     },
   )

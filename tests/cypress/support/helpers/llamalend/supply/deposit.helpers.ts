@@ -1,16 +1,21 @@
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import type { Decimal } from '@primitives/decimal.utils'
+import type { SubmitScenario } from '../scenario/types'
 import {
   checkSupplyActionInfoValues,
   checkSupplySubmitButtonText,
   submitSupplyForm,
-  touchSupplyInput,
   writeSupplyInput,
   type SupplySubmitOptions,
 } from './supply.helpers'
 
-export const submitDepositForm = (options: SupplySubmitOptions = {}) =>
-  submitSupplyForm({ form: 'deposit', message: 'Deposit successful!', approvalMessage: 'Approved deposit', ...options })
+export const submitDepositForm = (scenario: SubmitScenario, options: SupplySubmitOptions = {}) =>
+  submitSupplyForm(scenario, {
+    form: 'deposit',
+    message: 'Deposit successful!',
+    approvalMessage: 'Approved deposit',
+    ...options,
+  })
 
 /**
  * Fill in the deposit form with the specified amount.
@@ -20,47 +25,34 @@ export const writeDepositForm = ({ amount }: { amount: Decimal }) => writeSupply
 /**
  * Check the deposit submit state for enabled and disabled markets.
  */
-export function checkDepositSubmit({
-  buttonText,
-  withDisabledAlert,
-  solvencyPercent,
-  isMocked = false,
-}: {
-  buttonText: string
-  withDisabledAlert?: boolean
-  solvencyPercent: number
-  isMocked?: boolean
-}) {
+export function checkDepositSubmit(
+  scenario: SubmitScenario,
+  {
+    buttonText,
+    withDisabledAlert,
+    solvencyPercent,
+  }: { buttonText: string; withDisabledAlert?: boolean; solvencyPercent: number },
+) {
   if (withDisabledAlert || solvencyPercent < SOLVENCY_THRESHOLDS.low) {
     cy.get('[data-testid="supply-deposit-submit-button"]').should('not.exist')
     cy.get('[data-testid="alert-disable-form"]').should('exist')
     return
   }
 
-  checkSupplySubmitButtonText({ type: 'deposit', buttonText, isMocked })
+  checkSupplySubmitButtonText(scenario, { type: 'deposit', buttonText })
 }
 
 /**
  * Check all deposit detail values are loaded and valid.
  * The action info list is expected to be opened before calling this function.
  */
-export const checkDepositDetailsLoaded = ({
-  suppliedAssets,
-  prevSuppliedAssets,
-  symbol = 'crvUSD',
-  hasApi = true,
-  isMocked = false,
-}: {
-  suppliedAssets: Decimal
-  prevSuppliedAssets: Decimal
-  symbol?: string
-  hasApi?: boolean
-  isMocked?: boolean
-}) => {
-  checkSupplyActionInfoValues({ suppliedAssets, prevSuppliedAssets, symbol, hasApi, isMocked })
+export const checkDepositDetailsLoaded = (
+  scenario: SubmitScenario,
+  {
+    suppliedAssets,
+    prevSuppliedAssets,
+    symbol = 'crvUSD',
+  }: { suppliedAssets: Decimal; prevSuppliedAssets: Decimal; symbol?: string },
+) => {
+  checkSupplyActionInfoValues(scenario, { suppliedAssets, prevSuppliedAssets, symbol })
 }
-
-/**
- * Touch the deposit form to refresh state after submission.
- */
-export const touchDepositForm = () => touchSupplyInput('deposit')

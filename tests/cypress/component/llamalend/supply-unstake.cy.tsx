@@ -1,6 +1,5 @@
-import { UnstakeForm } from '@/llamalend/features/supply/components/UnstakeForm'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createUnstakeScenario } from '@cy/support/helpers/llamalend/mocks/supply-unstake.mocks'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   checkSupplyActionInfoValues,
   checkSupplyAlert,
@@ -11,12 +10,7 @@ import {
   selectMaxSupplyInput,
 } from '@cy/support/helpers/llamalend/supply/supply.helpers'
 import { submitUnstakeForm, writeUnstakeForm } from '@cy/support/helpers/llamalend/supply/unstake.helpers'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 
 const chainId = Chain.Ethereum
@@ -30,30 +24,23 @@ describe('UnstakeForm (mocked)', () => {
 
   testCases.forEach(({ title, isFull }) => {
     it(title, () => {
-      const { input, market, llamaApi, expected, assertPreSubmit, assertSubmit, assertBlocked } = createUnstakeScenario(
-        { chainId, isFull },
-      )
-      setLlamaApi(llamaApi)
-      setGasInfo({ chainId })
-      cy.mount(
-        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-          <UnstakeForm networks={llamaNetworks} />
-        </MockLoanTestWrapper>,
-      )
+      const scenario = setupMockedScenario('unstake', { chainId, isFull })
+      const { input, expected, assert } = scenario
+      cy.mount(<LlamalendFormTest scenario={scenario} form="unstake" />)
 
       checkSupplyAlert('alert-unstake-only')
-      getSupplyInputBalanceValueAttr({ type: 'unstake', isMocked: true }).should('equal', expected.max)
+      getSupplyInputBalanceValueAttr(scenario, { type: 'unstake' }).should('equal', expected.max)
       if (isFull) {
-        selectMaxSupplyInput({ type: 'unstake', isMocked: true })
+        selectMaxSupplyInput(scenario, { type: 'unstake' })
       } else {
         checkSupplyInputValidation({ type: 'unstake', max: expected.max })
-        cy.then(assertBlocked)
+        cy.then(assert.blocked)
         writeUnstakeForm({ assets: input.amount })
       }
-      checkSupplyActionInfoValues({ ...expected.actionInfo, isMocked: true })
-      checkSupplySubmitButtonText({ type: 'unstake', buttonText: 'Unstake', isMocked: true })
-      cy.then(assertPreSubmit)
-      submitUnstakeForm({ isMocked: true }).then(assertSubmit)
+      checkSupplyActionInfoValues(scenario, expected.actionInfo)
+      checkSupplySubmitButtonText(scenario, { type: 'unstake', buttonText: 'Unstake' })
+      cy.then(assert.beforeSubmit)
+      submitUnstakeForm(scenario).then(assert.afterSubmit)
       checkSupplyFormReset({ type: 'unstake' })
     })
   })

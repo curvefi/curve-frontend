@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createStub, createTransactionStub } from '../test-stub.utils'
+import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { createStub, createTransactionStub } from '../../test-stub.utils'
+import { withdrawAssert } from './assert/withdraw'
 import {
   createBaseSupplyMarket,
   createSupplyConversions,
@@ -79,26 +79,12 @@ export const createWithdrawScenario = ({
         symbol: 'crvUSD',
       },
     },
-    assertPreSubmit: () => {
-      expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-      expect(sharedStubs.statsFutureRates).to.have.been.calledWithExactly(decimalMinus('0', amount), '0', false)
-      expect(maxWithdraw).to.have.been.calledWithExactly(TEST_ADDRESS)
-      expect(maxRedeem).to.have.been.calledWithExactly(TEST_ADDRESS)
-      if (redeemAll) expect(previewWithdraw).to.not.have.been.called
-      else expect(previewWithdraw).to.have.been.calledWithExactly(amount)
-      expect(redeemAll ? estimateGasRedeem : estimateGasWithdraw).to.have.been.calledWithExactly(submitAmount)
-      expect(withdraw).to.not.have.been.called
-      expect(redeem).to.not.have.been.called
-    },
-    assertSubmit: () => {
-      expect(redeemAll ? redeem : withdraw).to.have.been.calledOnceWithExactly(submitAmount)
-      expect(redeemAll ? withdraw : redeem).to.not.have.been.called
-      if (!redeemAll) expect(estimateGasRedeem).to.not.have.been.called
-    },
-    assertBlocked: () => {
-      expect(withdraw).to.not.have.been.called
-      expect(redeem).to.not.have.been.called
-    },
+    assert: withdrawAssert({
+      amount,
+      submitAmount,
+      redeemAll,
+      sharedStubs,
+      stubs: { maxWithdraw, maxRedeem, previewWithdraw, withdraw, redeem, estimateGasWithdraw, estimateGasRedeem },
+    }),
   }
 }

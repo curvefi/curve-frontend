@@ -3,9 +3,12 @@ import { oneDecimal, oneInt } from '@cy/support/generators'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimal, decimalMinus, decimalSum } from '@ui/lib/decimal'
 import { formatToken } from '@ui/lib/tokens'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createMockLendMarket, createMockMintMarket } from '../mock-market.helpers'
-import { createIsApprovedStub, createStub, createTransactionStub } from '../test-stub.utils'
+import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../../mock-loan-test-data'
+import { createMockLendMarket, createMockMintMarket } from '../../mock-market.helpers'
+import { createIsApprovedStub, createStub, createTransactionStub } from '../../test-stub.utils'
+import { closeAssert } from './assert/close'
+import { improveHealthAssert } from './assert/improve-health'
+import { resetAssert } from './assert/reset'
 import {
   DEFAULT_COLLATERAL_ADDRESS,
   DEFAULT_LEVERAGE_SLIPPAGE,
@@ -81,24 +84,27 @@ export const createSoftLiquidationScenario = ({ chainId, approved }: { chainId: 
     debtAfterImprove: decimalMinus(debt, borrow),
     market,
     llamaApi: createMockLlamaApi(chainId, market),
-    expected: {
-      improveHealth: {
-        health: [borrow, false] as const,
-        prices: [borrow, TEST_ADDRESS] as const,
-        isApproved: [borrow] as const,
-        estimateGas: [borrow] as const,
-        estimateGasApprove: [borrow] as const,
-        approve: [borrow] as const,
-        submit: [borrow] as const,
-      },
-      closePosition: {
-        isApproved: [] as const,
-        estimateGas: [slippage] as const,
-        approve: [] as const,
-        submit: [slippage] as const,
-      },
-    },
     stubs,
+    assert: {
+      improveHealth: improveHealthAssert({
+        approved,
+        stubs,
+        expected: {
+          health: [borrow, false],
+          prices: [borrow, TEST_ADDRESS],
+          isApproved: [borrow],
+          estimateGas: [borrow],
+          estimateGasApprove: [borrow],
+          approve: [borrow],
+          submit: [borrow],
+        },
+      }),
+      close: closeAssert({
+        approved,
+        stubs,
+        expected: { isApproved: [], estimateGas: [slippage], approve: [], submit: [slippage] },
+      }),
+    },
   }
 }
 
@@ -185,6 +191,8 @@ export const createResetPositionScenario = ({
     },
   })
 
+  const expected = getExpected(userBorrowed)
+
   return {
     convertedBorrowed,
     userBorrowed,
@@ -197,8 +205,9 @@ export const createResetPositionScenario = ({
     getFutureDebt,
     market,
     llamaApi: createMockLlamaApi(chainId, market),
-    expected: getExpected(userBorrowed),
+    expected,
     getExpected,
     stubs,
+    assert: resetAssert({ approved, stubs, expected }),
   }
 }
