@@ -4,9 +4,7 @@ import { useBandsChartPalette } from '@/llamalend/features/bands-chart/hooks/use
 import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedBandsData'
 import type { ChartDataPoint } from '@/llamalend/features/bands-chart/types'
 import { useMarketContext } from '@/llamalend/features/market-context'
-import { VaultActivityEventsTable } from '@/llamalend/features/vault-activity/VaultActivityEventsTable'
 import type { LlammaOhlcChartMode } from '@/llamalend/hooks/useLlammaOhlcChartStateModel'
-import type { VaultActivityProps } from '@evm-ui/features/activity-table/types'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
@@ -30,25 +28,24 @@ import { type LegendItem } from '@ui/features/charts/LegendSet'
 import { ToggleBandsChartButton } from '@ui/features/charts/ToggleBandsChartButton'
 import { fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { useBandsChartVisible } from '@ui/features/storage/useLocalStorage'
+import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TabItem } from '@ui/hooks/useTabs'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { getTokenPairUnit } from '@ui/lib/tokens'
-import { LlammaActivityEventsTable } from '../features/llamma-activity/LlammaActivityEventsTable'
-import { LlammaActivityTradesTable } from '../features/llamma-activity/LlammaActivityTradesTable'
-import type { LlammaActivityProps } from '../features/llamma-activity/types'
+import { useMarketActivityBorrowEventsTable } from '../features/market-activity/hooks/useMarketActivityBorrowEventsTable'
+import { useMarketActivitySupplyEventsTable } from '../features/market-activity/hooks/useMarketActivitySupplyEventsTable'
+import { useMarketActivitySwapsTable } from '../features/market-activity/hooks/useMarketActivitySwapsTable'
+import type { MarketBorrowActivityProps, MarketSupplyActivityProps } from '../features/market-activity/types'
 import { useMarketOraclePrice } from '../queries/market/market-oracle-price.query'
 import { useMarketPrice } from '../queries/market/market-price.query'
 
 const { Spacing } = SizesAndSpaces
 
 const METRIC_CATEGORY = 'llamalend.marketCharts'
-
 const LEGACY_SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation threshold, health mostly follows price (and slowly declines from interest). In the liquidation range, health drops on any price movement as collateral is worn down inside the bands.`
-
 const SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation range, health follows the price. In the liquidation range, health stays at 1.00 and the liquidation buffer drops on any price movement as collateral is worn down inside the bands.`
-
 const PRICE_VALUE_OPTIONS = { abbreviate: false, formatter: (value: Amount) => formatNumber(value, 'token.precise') }
 
 // Ignore tiny floating-point jitter from chart autoscale updates.
@@ -64,6 +61,10 @@ const useMarketTokenPair = () => {
   return { tokenPair: isMarketLoading ? undefined : getTokenPairUnit(symbols), isMarketLoading }
 }
 
+type ActivityProp = {
+  [MarketRateType.Borrow]: MarketBorrowActivityProps
+  [MarketRateType.Supply]: MarketSupplyActivityProps
+}
 type ChartAndActivityLayoutProps = {
   chart: {
     chartMode: LlammaOhlcChartMode | undefined
@@ -74,37 +75,42 @@ type ChartAndActivityLayoutProps = {
     ohlcChartProps: OhlcChartProps & { selectChartList: ChartSelections[] }
   }
   bands: QueryProp<ChartDataPoint[]>
-  activity: LlammaActivityProps
+  activity: MarketBorrowActivityProps
 }
 
-type MarketActivityProps = { [MarketRateType.Borrow]: LlammaActivityProps; [MarketRateType.Supply]: VaultActivityProps }
-type MarketActivityTabsParams<T extends MarketRateType> = { activity: MarketActivityProps[T] }
-
-const MarketBorrowActivityEventsTab = ({ activity }: MarketActivityTabsParams<MarketRateType.Borrow>) => (
-  <LlammaActivityEventsTable {...activity} />
+const SwapsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
+  <ActivityTable
+    table={useMarketActivitySwapsTable(activity)}
+    emptyState={{ title: t`No swap data found.` }}
+    errorState={{ title: t`Could not load swap data.` }}
+  />
 )
-const MarketBorrowActivityTradesTab = ({ activity }: MarketActivityTabsParams<MarketRateType.Borrow>) => (
-  <LlammaActivityTradesTable {...activity} />
+const BorrowEventsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
+  <ActivityTable
+    table={useMarketActivityBorrowEventsTable(activity)}
+    emptyState={{ title: t`No borrow activity data found.` }}
+    errorState={{ title: t`Could not load borrow activity data.` }}
+  />
+)
+const SupplyEventsTab = ({ activity }: { activity: MarketSupplyActivityProps }) => (
+  <ActivityTable
+    table={useMarketActivitySupplyEventsTable(activity)}
+    emptyState={{ title: t`No supply activity data found.` }}
+    errorState={{ title: t`Could not load supply activity data.` }}
+  />
 )
 
-const buildMarketActivityMenu = <T extends MarketRateType>(rateType: T) =>
-  (
-    ({
-      [MarketRateType.Borrow]: [
-        { value: 'trades', label: t`Swaps`, component: MarketBorrowActivityTradesTab },
-        { value: 'events', label: t`Activity`, component: MarketBorrowActivityEventsTab },
-      ],
-      [MarketRateType.Supply]: [
-        {
-          value: 'events',
-          label: t`Activity`,
-          component: ({ activity }: MarketActivityTabsParams<MarketRateType.Supply>) => (
-            <VaultActivityEventsTable {...activity} />
-          ),
-        },
-      ],
-    }) as { [K in MarketRateType]: readonly Omit<TabItem<string, MarketActivityTabsParams<K>>, 'subTabs'>[] }
-  )[rateType]
+type MarketActivityTabsParams<T extends MarketRateType> = { activity: ActivityProp[T] }
+
+const MARKET_ACTIVITY_MENU: {
+  [K in MarketRateType]: readonly Omit<TabItem<string, MarketActivityTabsParams<K>>, 'subTabs'>[]
+} = {
+  [MarketRateType.Borrow]: [
+    { value: 'trades', label: t`Swaps`, component: SwapsTab },
+    { value: 'events', label: t`Activity`, component: BorrowEventsTab },
+  ],
+  [MarketRateType.Supply]: [{ value: 'events', label: t`Activity`, component: SupplyEventsTab }],
+}
 
 const LEGACY_CHART_AND_ACTIVITY_MENU = [
   {
@@ -114,8 +120,8 @@ const LEGACY_CHART_AND_ACTIVITY_MENU = [
       <LegacyMarketPriceChartLayout chart={chart} bands={bands} />
     ),
   },
-  { value: 'trades', label: t`Swaps`, component: MarketBorrowActivityTradesTab },
-  { value: 'events', label: t`Activity`, component: MarketBorrowActivityEventsTab },
+  { value: 'trades', label: t`Swaps`, component: SwapsTab },
+  { value: 'events', label: t`Activity`, component: BorrowEventsTab },
 ]
 
 const ActivityTabsContent = ({ children }: { children: ReactNode }) => (
@@ -171,15 +177,15 @@ export const MarketActivityLayout = <T extends MarketRateType>({
   activity,
 }: {
   rateType: T
-  activity: MarketActivityProps[NoInfer<T>]
+  activity: ActivityProp[NoInfer<T>]
 }) => (
   <Stack
     data-testid={
-      { [MarketRateType.Borrow]: 'market-activity', [MarketRateType.Supply]: 'market-vault-activity' }[rateType]
+      { [MarketRateType.Borrow]: 'market-activity', [MarketRateType.Supply]: 'market-supply-activity' }[rateType]
     }
   >
     <Tabs
-      menu={buildMarketActivityMenu(rateType)}
+      menu={MARKET_ACTIVITY_MENU[rateType]}
       params={{ activity }}
       variant="contained"
       ContentWrapper={ActivityTabsCard}
