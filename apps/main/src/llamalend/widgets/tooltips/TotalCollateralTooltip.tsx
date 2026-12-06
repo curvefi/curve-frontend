@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react'
 import Stack from '@mui/material/Stack'
-import type { Decimal } from '@primitives/decimal.utils'
+import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { TooltipDescription, TooltipItem, TooltipItems, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
@@ -8,13 +9,26 @@ import { formatPercentage } from './tooltip.utils'
 
 type TotalCollateralTooltipProps = Partial<{
   collateralSymbol: string | null
-  totalCollateral: Decimal
+  totalCollateral: Amount
   borrowedSymbol: string | null
-  totalBorrowed: Decimal
-  combinedCollateralUsdValue: number | null
-  collateralUsdRate: number | null
-  borrowedUsdRate: number | null
+  totalBorrowed: Amount
+  combinedCollateralUsdValue: Amount | null
+  collateralUsdRate: Amount | null
+  borrowedUsdRate: Amount | null
+  description: ReactNode
 }>
+
+const MarketCollateralDescription = () => (
+  <>
+    <TooltipDescription
+      text={t`The total collateral deposited and converted in this market, all denominated in the collateral token.`}
+    />
+    <TooltipDescription text={t`Used as backing for borrowed or minted debt (e.g., crvUSD).`} />
+    <TooltipDescription
+      text={t`This includes both active positions and collateral currently in the liquidation band (being gradually converted).`}
+    />
+  </>
+)
 
 export const TotalCollateralTooltip = ({
   collateralSymbol,
@@ -24,19 +38,14 @@ export const TotalCollateralTooltip = ({
   combinedCollateralUsdValue,
   collateralUsdRate,
   borrowedUsdRate,
+  description = <MarketCollateralDescription />,
 }: TotalCollateralTooltipProps) => {
   const collateralPercentage = formatPercentage(totalCollateral, combinedCollateralUsdValue, collateralUsdRate)
   const borrowPercentage = formatPercentage(totalBorrowed, combinedCollateralUsdValue, borrowedUsdRate)
 
   return (
     <TooltipWrapper>
-      <TooltipDescription
-        text={t`The total collateral deposited and converted in this market, all denominated in the collateral token.`}
-      />
-      <TooltipDescription text={t`Used as backing for borrowed or minted debt (e.g., crvUSD).`} />
-      <TooltipDescription
-        text={t`This includes both active positions and collateral currently in the liquidation band (being gradually converted).`}
-      />
+      {description}
 
       <Stack>
         <TooltipItems secondary>
