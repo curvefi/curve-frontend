@@ -84,9 +84,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
   const updateFormValues = useCallback(
     (updatedFormValues: Partial<FormValues>, updatedMaxSlippage: string | null) => {
       if (!pool) return
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setTxInfoBar(null)
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setSlippageConfirmed(false)
       void setFormValues(
         'WITHDRAW',
@@ -199,11 +197,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
                     />
                   ),
                   isDismissable: false,
-                  cancelBtnProps: {
-                    label: t`Cancel`,
-                    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
-                    onClick: () => setSlippageConfirmed(false),
-                  },
+                  cancelBtnProps: { label: t`Cancel`, onClick: () => setSlippageConfirmed(false) },
                   primaryBtnProps: {
                     onClick: () => void handleWithdrawClick(activeKey, curve, pool, formValues, maxSlippage),
                     disabled: !slippageConfirmed,
@@ -247,6 +241,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
   // curve state change
   useEffect(() => {
     if (chainId && poolAddress) {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refreshing the withdrawal form clears transaction feedback and slippage confirmation.
       updateFormValues({}, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
