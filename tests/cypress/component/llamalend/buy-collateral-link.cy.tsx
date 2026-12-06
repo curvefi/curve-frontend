@@ -3,6 +3,7 @@ import { BuyCollateralLink } from '@/llamalend/features/borrow/components/BuyCol
 import { fetchTokenMetadata } from '@/llamalend/queries/token-metadata.query'
 import { oneOf } from '@cy/support/generators'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
+import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import { seedErc20BalanceForAddresses } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'
@@ -11,12 +12,12 @@ import type { Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { disconnect } from '@wagmi/core'
 
-const LP_LEND_COLLATERAL: Token = { symbol: 'reusdsfrx', address: '0xed785Af60bEd688baa8990cD5c4166221599A441' }
+const LP_LEND_COLLATERAL: Token = getTestMarket('one-way-market-v2-4').collateral
 // older pools have an LP token that is not the pool itself
 const OLD_LP_TOKEN: Token = { symbol: '3Crv', address: '0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490' }
 const OLD_LP_POOL = '0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7'
-const LEND_COLLATERAL: Token = { symbol: 'sreUSD', address: '0x557ab1e003951a73c12d16f0fea8490e39c33c35' }
-const MINT_COLLATERAL: Token = { symbol: 'WBTC', address: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599' }
+const LEND_COLLATERAL: Token = getTestMarket('one-way-market-41').collateral
+const MINT_COLLATERAL: Token = getTestMarket('wbtc').collateral
 
 const swapUrl = ({ address }: Token) => `/dex/ethereum/swap?to=${address}`
 
