@@ -221,7 +221,7 @@ describe('Header', () => {
   it('shows the market network without offering to switch a vault to another chain', () => {
     ;[width, height] = oneDesktopViewport()
     cy.viewport(width, height)
-    const path = getVaultPath(getTestMarket('one-way-market-9'))
+    const path = getVaultPath(getTestMarket('0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617')) // WBTC - crvUSD
     cy.visitWithoutTestConnector(path, { onBeforeLoad: dismissHeaderBanners })
     cy.get('[data-testid="form-market-page"]', TIMEOUTS['ui.render']).should('be.visible')
     cy.get('header [data-testid="chain-icon-ethereum"]').should('be.visible')
