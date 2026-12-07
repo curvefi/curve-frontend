@@ -8,23 +8,32 @@ import { TokenIcons, type TokenIconsSize } from './TokenIcons'
 import { TokenIconsCounter } from './TokenIconsCounter'
 import { WithSkeleton } from './WithSkeleton'
 
-const { IconSize } = SizesAndSpaces
+const { IconSize, BorderWidth } = SizesAndSpaces
+const OUTLINE_WIDTH = BorderWidth.hairline
 
-/** Two pills joined in the middle, drawn in a 22x24 box that is centered in the 24x24 icon. */
+// Measurements of the Figma icon, in its 24x24 grid
+const ICON_SIZE = 24
+const PILLS_WIDTH = 22 // both pills together, centered in the icon
+const PILLS_HEIGHT = 20 // from y 2 to 22
+const PILL_WIDTH = PILLS_WIDTH / 2
+const TOKEN_SIZE = 21 // the token icon behind each pill, centered on it
+
+const percentOf = (part: number, whole: number) => `${(100 * part) / whole}%`
+
+/** Two pills joined in the middle, drawn in a box as wide as the pills and as high as the icon. */
 const PILLS_PATH =
   'M7.65217 2C8.70833 2 9.49354 2.26069 10.1658 3.25C10.5484 3.81298 11.4516 3.81298 11.8342 3.25C12.5065 2.26069 13.2917 2 14.3478 2H18.1739C20.287 2 22 3.49238 22 5.33333V18.6667C22 20.5076 20.287 22 18.1739 22H14.3478C13.3856 22 12.5066 21.7391 11.8345 20.75C11.4518 20.1869 10.5482 20.1869 10.1655 20.75C9.49338 21.7391 8.61439 22 7.65217 22H3.82609C1.713 22 0 20.5076 0 18.6667V5.33333C0 3.49238 1.713 2 3.82609 2H7.65217Z'
 
 const PILLS_MASK = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 24" preserveAspectRatio="none"><path d="${PILLS_PATH}"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PILLS_WIDTH} ${ICON_SIZE}" preserveAspectRatio="none"><path d="${PILLS_PATH}"/></svg>`,
 )}") center / 100% 100% no-repeat`
 
-const PILLS_INSET_X = `${(100 * 1) / 24}%` // the pills are 22 wide in the 24 wide icon
-const PILLS_INSET_Y = `${(100 * 2) / 24}%` // and 20 high in the 24 high icon
-const COUNTER_MIN_HEIGHT = `${(100 * 20) / 3 / 24}%` // a third of the pill, so it reaches the coins above it
-// The token behind each pill is 21x21 in the 24x24 icon, and each pill is 11 wide
-const TOKEN_HEIGHT = `${(100 * 21) / 24}%`
-const TOKEN_WIDTH = `${(100 * 21) / 11}%`
-const OUTLINE_WIDTH = '0.5px'
+const PILLS_INSET_X = percentOf((ICON_SIZE - PILLS_WIDTH) / 2, ICON_SIZE)
+const PILLS_INSET_Y = percentOf((ICON_SIZE - PILLS_HEIGHT) / 2, ICON_SIZE)
+// Percentages of a pill box, which is as high as the icon, not the pill shape
+const COUNTER_MIN_HEIGHT = percentOf(PILLS_HEIGHT / 3, ICON_SIZE) // so it reaches the coins above it
+const TOKEN_HEIGHT = percentOf(TOKEN_SIZE, ICON_SIZE)
+const TOKEN_WIDTH = percentOf(TOKEN_SIZE, PILL_WIDTH)
 
 /** From 40px, the smallest size where the pills and their coins stay readable. Same names and sizes as `TokenIcons`. */
 export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl'>
@@ -115,14 +124,13 @@ export const MarketIcon = ({ blockchainId, collateralToken, borrowToken, size = 
         inset: `0 ${PILLS_INSET_X}`,
         display: 'flex',
         mask: PILLS_MASK,
-        WebkitMask: PILLS_MASK,
         // Line between the two pills
         '&::after': {
           content: '""',
           position: 'absolute',
           insetBlock: 0,
           left: '50%',
-          width: '1px',
+          width: BorderWidth.thin,
           transform: 'translateX(-50%)',
           backgroundColor: t => t.design.Color.Neutral[25],
         },
