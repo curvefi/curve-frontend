@@ -295,7 +295,7 @@ export const getControllerAddress = <T extends MarketTemplate | Nullish>(
   getMarketOrApiValue(
     market,
     apiMarket,
-    market => (isLendMarket(market) ? market.addresses.controller : market.controller) as Address,
+    market => getAddress(isLendMarket(market) ? market.addresses.controller : market.controller),
     m => m.controllerAddress,
   )
 
