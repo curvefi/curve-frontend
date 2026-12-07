@@ -26,10 +26,6 @@ export function usePositionPnlAndEquity(params: UserMarketParams, enabled = true
   )
   const equity = combineQueries([position, oraclePrice], getEquity)
   // A disabled query still selects the events another query loaded, like the activity history
-  const pnl = isPnlEnabled
-    ? combineQueries([equity, oraclePrice, capital], (equity, oraclePrice, capital) =>
-        getPositionPnlAndRoi({ equity, oraclePrice, capital }),
-      )
-    : DISABLED_Q
+  const pnl = isPnlEnabled ? combineQueries([position, capital], getPositionPnlAndRoi) : DISABLED_Q
   return { equity, pnl }
 }

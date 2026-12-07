@@ -7,7 +7,7 @@ import { type MarketUrlParams } from '@/lend/types/lend.types'
 import { getCollateralListPathname, parseMarketParams } from '@/lend/utils/utilsRouter'
 import { MarketContextProvider } from '@/llamalend/features/market-context'
 import { PositionDetailsComposite } from '@/llamalend/features/market-position-details/PositionDetailsComposite'
-import { useUserVaultEvents } from '@/llamalend/features/user-position-history/hooks/useUserVaultEvents'
+import { useUserSupplyEvents } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { useLlamaMarket } from '@/llamalend/hooks/useLlamaMarket'
 import { useMarketTokens } from '@/llamalend/hooks/useMarketTokens'
 import { getVaultToken } from '@/llamalend/llama.utils'
@@ -17,7 +17,7 @@ import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMar
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
 import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
@@ -55,7 +55,7 @@ export const Page = () => {
     useUserBalances({ marketId: mapQuery(marketQuery, m => m?.id), chainId, userAddress }),
     balances => +(balances.totalShares ?? 0) > 0,
   )
-  const events = useUserVaultEvents({
+  const events = useUserSupplyEvents({
     chainId,
     userAddress,
     tokens: useMarketTokens({ blockchainId: network.blockchainId, market, apiMarket: apiMarket.data }) ?? {},
@@ -81,9 +81,7 @@ export const Page = () => {
               <VaultTabs />
             ) : (
               (marketQuery.error ?? market === null) && (
-                <AlertDisableForm>
-                  {marketQuery.error?.message ?? t`Transactions are unavailable for this market.`}
-                </AlertDisableForm>
+                <FormError error={marketQuery.error} label={t`Transactions are unavailable for this market.`} />
               )
             ),
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
