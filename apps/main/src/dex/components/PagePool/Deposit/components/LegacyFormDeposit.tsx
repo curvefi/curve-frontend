@@ -273,11 +273,9 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
   return (
     <FormContent>
       <FieldsDeposit
-        chainId={chainId}
         formProcessing={disableForm}
         formValues={formValues}
         haveSigner={haveSigner}
-        blockchainId={network?.blockchainId ?? ''}
         isSeed={seed.data}
         updateFormValues={updateFormValues}
       />
