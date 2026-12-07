@@ -61,7 +61,7 @@ export const usePoolActivitySwapsTable = ({
   const query = mapQuery(poolTrades, ({ trades }) => trades.map(toActivityRow))
 
   return useActivityTable({
-    meta: { chainId, blockchainId: blockchainId ?? '', addressDisplay, userAddress },
+    meta: { chainId, blockchainId, addressDisplay, userAddress },
     query,
     state: { columnVisibility, pagination },
     manualPagination: true,

@@ -280,11 +280,9 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
     <FormContent>
       {gaugeStatus === 'inactive' && <AlertGaugeKilled />}
       <FieldsDeposit
-        chainId={chainId}
         formProcessing={disableForm}
         formValues={formValues}
         haveSigner={haveSigner}
-        blockchainId={blockchainId}
         isSeed={seed.data}
         updateFormValues={updateFormValues}
       />
