@@ -2,6 +2,7 @@ import { BigNumber } from 'bignumber.js'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { oneBool } from '@cy/support/generators'
 import { LlammalendTestCase, type LlammalendTestCaseProps } from '@cy/support/helpers/llamalend/LlammalendTestCase'
+import type { SupplyTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupLlammalendTestCaseMocks } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import { claimSupplyRewards, prepareClaimRewards } from '@cy/support/helpers/llamalend/supply/claim.helpers'
 import {
@@ -15,13 +16,7 @@ import {
   submitStakeForm,
   touchStakeForm,
 } from '@cy/support/helpers/llamalend/supply/stake.helpers'
-import {
-  pickSupplyTestMarket,
-  SUPPLY_DEPOSIT,
-  SUPPLY_PARTIAL_WITHDRAW,
-  SUPPLY_TEST_CHAIN_ID,
-  type SupplyTestMarket,
-} from '@cy/support/helpers/llamalend/supply/supply-markets.helpers'
+import { pickSupplyTestMarket, SUPPLY_TEST_CHAIN_ID } from '@cy/support/helpers/llamalend/supply/supply-markets.helpers'
 import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
 import {
   checkCurrentStakedAmount,
@@ -58,8 +53,10 @@ describe('Lend Market Supply', () => {
   }))
 
   let market: SupplyTestMarket // picked once the fork exists
-  const suppliedAfterDeposit = SUPPLY_DEPOSIT
-  const suppliedAfterPartialWithdraw = new BigNumber(SUPPLY_DEPOSIT).minus(SUPPLY_PARTIAL_WITHDRAW).toFixed() as Decimal
+  let supplyApr: number
+  const suppliedAfterDeposit = () => market.supply.amounts.deposit
+  const suppliedAfterPartialWithdraw = () =>
+    new BigNumber(market.supply.amounts.deposit).minus(market.supply.amounts.partialWithdraw).toFixed() as Decimal
   const SupplyTestWrapper = ({ tab }: Pick<LlammalendTestCaseProps, 'tab'>) => (
     <LlammalendTestCase
       type="supply"
@@ -75,7 +72,7 @@ describe('Lend Market Supply', () => {
 
   before(() => {
     pickSupplyTestMarket(getVirtualNetwork()).then(picked => {
-      market = picked
+      ;({ market, supplyApr } = picked)
       cy.task('log', `Supply test market: ${market.id}`)
     })
     fundUserWithCrvUsd({ vnet: getVirtualNetwork(), userAddress: address, crvUsdAmount: '1000', ethAmount: '1' })
@@ -87,24 +84,24 @@ describe('Lend Market Supply', () => {
 
   it('deposits into the vault', () => {
     cy.mount(<SupplyTestWrapper tab="deposit" />)
-    writeDepositForm({ amount: SUPPLY_DEPOSIT })
-    checkDepositDetailsLoaded({ suppliedAssets: SUPPLY_DEPOSIT, prevSuppliedAssets: '0', hasApi })
+    writeDepositForm({ amount: market.supply.amounts.deposit })
+    checkDepositDetailsLoaded({ suppliedAssets: market.supply.amounts.deposit, prevSuppliedAssets: '0', hasApi })
     submitDepositForm({})
     touchDepositForm()
-    checkCurrentSuppliedAmount(suppliedAfterDeposit)
+    checkCurrentSuppliedAmount(suppliedAfterDeposit())
   })
 
   it('partially withdraws from the vault', () => {
     cy.mount(<SupplyTestWrapper tab="withdraw" />)
-    writeWithdrawForm({ amount: SUPPLY_PARTIAL_WITHDRAW })
+    writeWithdrawForm({ amount: market.supply.amounts.partialWithdraw })
     checkWithdrawDetailsLoaded({
-      suppliedAssets: suppliedAfterPartialWithdraw,
-      prevSuppliedAssets: suppliedAfterDeposit,
+      suppliedAssets: suppliedAfterPartialWithdraw(),
+      prevSuppliedAssets: suppliedAfterDeposit(),
       hasApi,
     })
     submitWithdrawForm()
     touchWithdrawForm()
-    checkCurrentSuppliedAmount(suppliedAfterPartialWithdraw)
+    checkCurrentSuppliedAmount(suppliedAfterPartialWithdraw())
   })
 
   it('redeems the remaining vault balance', () => {
@@ -112,7 +109,7 @@ describe('Lend Market Supply', () => {
     selectMaxSupplyInput({ type: 'withdraw' })
     checkWithdrawDetailsLoaded({
       suppliedAssets: '0',
-      prevSuppliedAssets: suppliedAfterPartialWithdraw,
+      prevSuppliedAssets: suppliedAfterPartialWithdraw(),
       expectedButtonText: 'Withdraw All',
       hasApi,
     })
@@ -123,11 +120,11 @@ describe('Lend Market Supply', () => {
 
   it('deposits into the vault again', () => {
     cy.mount(<SupplyTestWrapper tab="deposit" />)
-    writeDepositForm({ amount: SUPPLY_DEPOSIT })
-    checkDepositDetailsLoaded({ suppliedAssets: SUPPLY_DEPOSIT, prevSuppliedAssets: '0', hasApi })
+    writeDepositForm({ amount: market.supply.amounts.deposit })
+    checkDepositDetailsLoaded({ suppliedAssets: market.supply.amounts.deposit, prevSuppliedAssets: '0', hasApi })
     submitDepositForm({})
     touchDepositForm()
-    checkCurrentSuppliedAmount(suppliedAfterDeposit)
+    checkCurrentSuppliedAmount(suppliedAfterDeposit())
   })
 
   it('stakes into the gauge', () => {
@@ -135,18 +132,18 @@ describe('Lend Market Supply', () => {
     selectMaxSupplyInput({ type: 'stake' })
     checkStakeDetailsLoaded({
       prevVaultShares: '0',
-      suppliedAssets: suppliedAfterDeposit,
+      suppliedAssets: suppliedAfterDeposit(),
       prevSuppliedAssets: '0',
       expectedButtonText: 'Approve & Stake',
       hasApi,
     })
     submitStakeForm()
     touchStakeForm()
-    checkCurrentStakedAmount({ expectedAmountSupplied: suppliedAfterDeposit })
+    checkCurrentStakedAmount({ expectedAmountSupplied: suppliedAfterDeposit() })
   })
 
   it('claims rewards', () => {
-    const { gaugeAddress } = market
+    const { gaugeAddress } = market.supply
     prepareClaimRewards({ vnet: getVirtualNetwork(), userAddress: address, gaugeAddress })
     cy.mount(<SupplyTestWrapper tab="claim" />)
     claimSupplyRewards({ vnet: getVirtualNetwork(), userAddress: address, gaugeAddress, hasApi })
@@ -155,7 +152,7 @@ describe('Lend Market Supply', () => {
   it('unstakes from the gauge', () => {
     cy.mount(<SupplyTestWrapper tab="unstake" />)
     selectMaxSupplyInput({ type: 'unstake' })
-    checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit, supplyApr: market.supplyApr, hasApi })
+    checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit(), supplyApr, hasApi })
     submitUnstakeForm()
     touchUnstakeForm()
     checkCurrentStakedAmount({ expectedAmountSupplied: '0' })
