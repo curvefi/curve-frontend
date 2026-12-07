@@ -1,6 +1,5 @@
 import { getAddress } from 'viem'
 import { HealthTooltipContent } from '@/llamalend/features/market-position-details/tooltips/HealthTooltipContent'
-import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
 import Stack from '@mui/material/Stack'
@@ -13,10 +12,10 @@ import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import {
+  BorrowerCollateralTooltip,
   type BorrowerRow,
-  Health,
+  HealthAndBuffer,
   LegacyHealth,
-  LiquidationBuffer,
   Percentage,
   type SupplierRow,
   TokenHeader,
@@ -30,7 +29,6 @@ enum BorrowerColumnId {
   Loan = 'debt',
   LegacyHealth = 'legacyHealth',
   Health = 'health',
-  LiquidationBuffer = 'liquidationBuffer',
   Share = 'percentOfTotalDebt',
 }
 
@@ -59,26 +57,14 @@ const legacyHealthColumn = borrowerColumnHelper.accessor('legacyHealth', {
 
 const healthColumn = borrowerColumnHelper.accessor('health', {
   id: BorrowerColumnId.Health,
-  header: t`Health`,
+  header: t`Health & buffer`,
   cell: ({ row }) => (
-    <InlineTableCell>
-      <Health health={row.original.health} />
+    <InlineTableCell sx={{ alignItems: 'end' }}>
+      <HealthAndBuffer health={row.original.health} liquidationBuffer={row.original.liquidationBuffer} />
     </InlineTableCell>
   ),
   enableSorting: false,
   meta: { type: 'numeric', tooltip: { title: t`Health`, body: <HealthTooltipContent /> } },
-})
-
-const liquidationBufferColumn = borrowerColumnHelper.accessor('liquidationBuffer', {
-  id: BorrowerColumnId.LiquidationBuffer,
-  header: t`Liquidation buffer`,
-  cell: ({ row }) => (
-    <InlineTableCell sx={{ alignItems: 'end' }}>
-      <LiquidationBuffer liquidationBuffer={row.original.liquidationBuffer} />
-    </InlineTableCell>
-  ),
-  enableSorting: false,
-  meta: { type: 'numeric', tooltip: { title: t`Liquidation buffer`, body: <LiquidationBufferTooltipContent /> } },
 })
 
 const getBorrowerColumnsWith =
@@ -101,12 +87,18 @@ const getBorrowerColumnsWith =
         ),
         enableSorting: false,
       }),
-      borrowerColumnHelper.accessor('collateral', {
+      borrowerColumnHelper.accessor('totalCollateral', {
         id: BorrowerColumnId.Collateral,
         header: () => <TokenHeader label={t`Collateral`} blockchainId={blockchainId} token={collateralToken} />,
         cell: ({ row }) => (
           <InlineTableCell sx={{ alignItems: 'end' }}>
-            <TokenAmount amount={row.original.collateral} amountUsd={row.original.collateralUsd} abbreviate={false} />
+            <TokenAmount
+              amount={row.original.totalCollateral}
+              amountUsd={row.original.totalCollateralUsd}
+              abbreviate={false}
+              tooltipTitle={t`Collateral`}
+              tooltipBody={<BorrowerCollateralTooltip {...row.original} />}
+            />
           </InlineTableCell>
         ),
         enableSorting: false,
@@ -142,7 +134,7 @@ const getBorrowerColumnsWith =
 
 export const getLegacyBorrowerColumns = getBorrowerColumnsWith([legacyHealthColumn])
 
-export const getBorrowerColumns = getBorrowerColumnsWith([healthColumn, liquidationBufferColumn])
+export const getBorrowerColumns = getBorrowerColumnsWith([healthColumn])
 
 export const getSupplierColumns = (blockchainId: SupplierRow['blockchainId'], borrowToken: MarketToken | undefined) =>
   supplierColumnHelper.columns([
@@ -180,7 +172,6 @@ export const mobileBorrowerVisibility: ColumnVisibilityState = {
   [BorrowerColumnId.Loan]: false,
   [BorrowerColumnId.LegacyHealth]: false,
   [BorrowerColumnId.Health]: false,
-  [BorrowerColumnId.LiquidationBuffer]: false,
   [BorrowerColumnId.Share]: true,
 }
 

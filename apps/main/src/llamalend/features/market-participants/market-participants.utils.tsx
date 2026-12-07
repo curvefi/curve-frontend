@@ -1,18 +1,23 @@
+import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
+import { TotalCollateralTooltip } from '@/llamalend/widgets/tooltips/TotalCollateralTooltip'
 import type { Chain } from '@curvefi/prices-api'
 import type { MarketBorrower, VaultDepositor } from '@curvefi/prices-api/llamalend'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import type { Decimal } from '@primitives/decimal.utils'
+import type { Amount, Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { TokenIcon } from '@ui/components/TokenIcon'
+import { Tooltip } from '@ui/components/Tooltip'
+import { TooltipDescription } from '@ui/components/TooltipComponents'
 import { constQ } from '@ui/features/queries/util'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
 import { MetricExpandedPanel } from '@ui/features/tables/MetricExpandedPanel'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
 const { Spacing } = SizesAndSpaces
@@ -21,6 +26,11 @@ export type ParticipantRow = { explorerUrl?: string; blockchainId: Chain }
 
 export type BorrowerRow = Omit<MarketBorrower, 'health'> &
   ParticipantRow & {
+    /** Collateral plus the soft-liquidated borrowed tokens, in collateral-token units */
+    totalCollateral: Amount | undefined
+    totalCollateralUsd: Amount
+    collateralUsdRate: Amount | undefined
+    borrowedUsdRate: Amount | undefined
     borrowToken: MarketToken | undefined
     collateralToken: MarketToken | undefined
     health: Decimal | undefined
@@ -50,12 +60,41 @@ export const Percentage = ({ value }: { value: number | Nullish }) => (
   <Typography variant="tableCellValueStrong">{formatNumber(value, 'percent.value')}</Typography>
 )
 
-export const Health = ({ health }: Pick<BorrowerRow, 'health'>) => (
-  <Typography variant="tableCellValue">{formatNumber(health, 'health')}</Typography>
+/** Health, with the liquidation buffer below it */
+export const HealthAndBuffer = ({ health, liquidationBuffer }: Pick<BorrowerRow, 'health' | 'liquidationBuffer'>) => (
+  <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
+    <Typography variant="tableCellValue">{formatNumber(health, 'health')}</Typography>
+    <Tooltip clickable title={t`Liquidation buffer`} body={<LiquidationBufferTooltipContent />} placement="top">
+      <Typography variant="tableCellSupport" color="textSecondary">
+        {formatNumber(liquidationBuffer, 'percent.value')}
+      </Typography>
+    </Tooltip>
+  </Stack>
 )
 
-export const LiquidationBuffer = ({ liquidationBuffer }: Pick<BorrowerRow, 'liquidationBuffer'>) => (
-  <Typography variant="tableCellValue">{formatNumber(liquidationBuffer, 'percent.value')}</Typography>
+export const BorrowerCollateralTooltip = ({
+  collateral,
+  borrowed,
+  collateralUsd,
+  borrowedUsd,
+  totalCollateralUsd,
+  collateralToken,
+  borrowToken,
+}: BorrowerRow) => (
+  <TotalCollateralTooltip
+    description={
+      <TooltipDescription
+        text={t`The collateral deposited and converted in this position, all denominated in the collateral token. It backs the loan, including collateral in the liquidation band (being gradually converted).`}
+      />
+    }
+    collateralSymbol={collateralToken?.symbol}
+    totalCollateral={decimal(collateral)}
+    borrowedSymbol={borrowToken?.symbol}
+    totalBorrowed={decimal(borrowed)}
+    combinedCollateralUsdValue={totalCollateralUsd}
+    collateralUsdRate={collateral && collateralUsd / collateral}
+    borrowedUsdRate={borrowed && borrowedUsd / borrowed}
+  />
 )
 
 export const LegacyHealth = ({ legacyHealth }: Pick<BorrowerRow, 'legacyHealth'>) => (
@@ -68,8 +107,8 @@ export const BorrowerExpandedPanel: ExpandedPanelComponent<BorrowerRow> = ({ row
       label={notFalsy(t`Collateral`, borrower.collateralToken?.symbol && `(${borrower.collateralToken.symbol})`).join(
         ' ',
       )}
-      value={borrower.collateral}
-      notional={constQ({ value: borrower.collateralUsd, unit: 'dollar' })}
+      value={borrower.totalCollateral}
+      notional={constQ({ value: borrower.totalCollateralUsd, unit: 'dollar' })}
       icon={{ blockchainId: borrower.blockchainId, token: borrower.collateralToken }}
     />
     <MetricExpandedPanel
