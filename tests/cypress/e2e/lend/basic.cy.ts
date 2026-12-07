@@ -9,7 +9,7 @@ import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llam
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
 
-const LEND_MARKET = getTestMarket('one-way-market-12')
+const LEND_MARKET = getTestMarket('0x23F5a668A9590130940eF55964ead9787976f2CC') // WETH - crvUSD
 
 const [WIDTH, HEIGHT, BREAKPOINT] = oneViewport()
 

@@ -12,11 +12,12 @@ import { MarketRateType } from '@evm-ui/types/market'
 
 const NAV_ID = 'detail-page-section-nav'
 const NAV = `[data-testid="${NAV_ID}"]`
-const LEND_MARKET = getTestMarket('one-way-market-41')
+const LEND_MARKET = getTestMarket('0x4F79Fe450a2BAF833E8f50340BD230f5A3eCaFe9') // sreUSD - crvUSD
+const MINT_MARKET = getTestMarket('0x4e59541306910aD6dC1daC0AC9dFB29bD9F15c67') // WBTC - crvUSD
 const [WIDTH, HEIGHT, BREAKPOINT] = oneViewport()
 const PAGE = oneOf(
   ...([
-    { label: 'Mint', path: getMarketPath(getTestMarket('wbtc')), rateType: MarketRateType.Borrow },
+    { label: 'Mint', path: getMarketPath(MINT_MARKET), rateType: MarketRateType.Borrow },
     { label: 'Lending borrow', path: getMarketPath(LEND_MARKET), rateType: MarketRateType.Borrow },
     { label: 'Supply', path: getVaultPath(LEND_MARKET), rateType: MarketRateType.Supply },
   ] satisfies { label: string; path: AppRoute; rateType: MarketRateType }[]),
