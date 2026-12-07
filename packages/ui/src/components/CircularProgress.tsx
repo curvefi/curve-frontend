@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import MuiCircularProgress from '@mui/material/CircularProgress'
+import { clampPercent } from '@primitives/number.utils'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 
 const { IconSize } = SizesAndSpaces
@@ -17,7 +18,7 @@ export const CircularProgress = ({ percent, size }: { percent: number; size: key
     />
     <MuiCircularProgress
       variant="determinate"
-      value={Math.min(Math.max(percent, 0), 100)}
+      value={clampPercent(percent)}
       {...SIZE_MAPPING[size]}
       sx={{ position: 'absolute', left: 0, color: t => t.design.Color.Primary[500] }}
     />
