@@ -96,7 +96,7 @@ export const TokenCombinations: Story = {
 }
 
 export const AllSizes: Story = {
-  args: { collateralToken: lpToken(3), borrowToken: LP_2 },
+  args: { collateralToken: lpToken(5), borrowToken: LP_2 },
   render: args => (
     <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'end', gap: Spacing.xl }}>
       {SIZE_OPTIONS.map(size => (

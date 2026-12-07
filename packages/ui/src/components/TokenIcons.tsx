@@ -10,7 +10,7 @@ const { IconSize } = SizesAndSpaces
 
 type TokenPosition = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter'
 export type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
-type TokenIconsOverflowMode = 'counter' | 'stack'
+type TokenIconsOverflowMode = 'counter' | 'stack' | 'topRow'
 
 const TOKEN_POSITIONS = {
   topLeft: { top: 0, left: 0 },
@@ -47,12 +47,15 @@ export type TokenIconsProps = {
   size?: TokenIconsSize
   showChainIcon?: boolean
   showTooltips?: boolean
-  /** How to render token collections containing more than four tokens. */
+  /**
+   * How to render token collections containing more than four tokens:
+   * - `counter`: three tokens and a counter in the last slot.
+   * - `stack`: an `IconStack` of all the tokens.
+   * - `topRow`: only the top row of tokens, leaving the bottom for a counter that the parent draws.
+   */
   overflowMode?: TokenIconsOverflowMode
   /** Fill the parent instead of taking the `size`, which then only sets the overflow counter's text. Not for the stack. */
   fill?: boolean
-  /** Off when the parent draws the `TokenIconsCounter` itself, e.g. above a mask that would cut it. */
-  showCounter?: boolean
 }
 
 /**
@@ -77,7 +80,6 @@ export function TokenIcons({
   showTooltips = true,
   overflowMode = 'counter',
   fill = false,
-  showCounter = true,
 }: TokenIconsProps) {
   const boxSize = fill ? FILL_SIZE : IconSize[size]
 
@@ -100,7 +102,7 @@ export function TokenIcons({
     )
   }
 
-  const hiddenCount = getHiddenTokenCount(tokens.length)
+  const hiddenCount = getHiddenTokenCount(tokens.length, overflowMode === 'topRow' ? 'llamalend' : 'dex')
   const hasOverflow = hiddenCount > 0
 
   // When we're overflowing it's worth first checking if the we show simply use an icon stack instead of the counter layout.
@@ -154,7 +156,7 @@ export function TokenIcons({
         </Box>
       ))}
 
-      {hasOverflow && showCounter && (
+      {hasOverflow && overflowMode === 'counter' && (
         <TokenIconsCounter
           count={hiddenCount}
           size={size}
