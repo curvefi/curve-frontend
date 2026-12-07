@@ -2,10 +2,9 @@ import { zeroAddress } from 'viem'
 import { NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
+import { STABLE_NG_IMPLEMENTATION_INDEX, TRICRYPTO_TOKEN_COUNT } from './create-pool.constants'
 import type { CreatePoolQuery } from './types'
 
-const STABLE_NG_IMPLEMENTATION_INDEX = 0
-export const TRICRYPTO_TOKEN_COUNT = 3
 const NO_ORACLE_METHOD = '0x00000000'
 
 // A metapool adds exactly one new coin; the factory resolves the base pool's LP token separately.

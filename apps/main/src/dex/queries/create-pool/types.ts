@@ -1,3 +1,4 @@
+import type { NgAssetType } from '@/dex/components/PageCreatePool/types'
 import type { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import type { ChainQuery, UserChainQuery } from '@evm-ui/queries/query-types'
 import type { Address } from '@primitives/address.utils'
@@ -18,7 +19,7 @@ export type CreatePoolQuery = UserChainQuery & {
   /** EMA time constant in seconds, passed directly to curve-js. */
   priceOracleAveragingWindow?: Decimal
   /** One entry per new coin. Omit for standard ERC20s. */
-  assetTypes?: (0 | 1 | 2 | 3)[]
+  assetTypes?: NgAssetType[]
   oracleAddresses?: Address[]
   /** No-argument function signatures, e.g. exchangeRate(). */
   oracleMethods?: string[]

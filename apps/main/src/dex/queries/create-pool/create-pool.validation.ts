@@ -1,5 +1,6 @@
 import { skipWhen, test } from 'vest'
 import { ethAddress } from 'viem'
+import { NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import { INVALID_POOLS_NAME_CHARACTERS } from '@/dex/constants'
 import { getNetworks } from '@/dex/entities/networks'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
@@ -9,6 +10,14 @@ import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-addre
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import {
+  METAPOOL_NEW_TOKEN_COUNT,
+  POOL_TOKEN_COUNTS,
+  STABLE_NG_LIMITS,
+  TRICRYPTO_LIMITS,
+  TRICRYPTO_TOKEN_COUNT,
+  TWOCRYPTO_LIMITS,
+} from './create-pool.constants'
 import type { CreatePoolAvailabilityParams, CreatePoolParams } from './types'
 
 const encoder = new TextEncoder()
@@ -27,8 +36,10 @@ export const createPoolAvailabilityValidationSuite = createValidationSuite(
 
 export const createPoolValidationSuite = createValidationSuite((params: CreatePoolParams) => {
   const { userAddress, coins, poolName, symbol, amplification, poolType } = params
-  const isTriCrypto = poolType === 'cryptoswap' && coins?.length === 3
+  const isTriCrypto = poolType === 'cryptoswap' && coins?.length === TRICRYPTO_TOKEN_COUNT
   const isMeta = poolType === 'stableswap' && !!params.basePool
+  const cryptoLimits = isTriCrypto ? TRICRYPTO_LIMITS : TWOCRYPTO_LIMITS
+  const limits = poolType === 'stableswap' ? STABLE_NG_LIMITS : cryptoLimits
   curveApiWithWalletValidationSuite.run(params)
   createPoolAvailabilityValidationSuite.run(params)
   test('poolType', 'Select a pool type', () => {
@@ -51,33 +62,27 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     enforce(getLib('curveApi')?.signerAddress?.toLowerCase()).equals(userAddress?.toLowerCase())
   })
   test('coins', 'Select the required number of different ERC20 tokens', () => {
-    if (isMeta) enforce(coins?.length).equals(1)
-    else if (poolType === 'stableswap') enforce(coins?.length).gte(2).lte(8)
-    else enforce(coins?.length).inside(poolType === 'fxswap' ? [2] : [2, 3])
+    enforce(coins?.length).inside(isMeta ? [METAPOOL_NEW_TOKEN_COUNT] : POOL_TOKEN_COUNTS[poolType ?? 'cryptoswap'])
     enforce(new Set(coins?.map(coin => coin.toLowerCase())).size).equals(coins?.length)
     coins?.forEach(coin => {
       enforce(coin).isAddress().isNotZeroAddress()
       enforce(coin.toLowerCase()).notEquals(ethAddress.toLowerCase())
     })
   })
-  const nameLimit = isTriCrypto ? 64 : 32
-  const symbolLimit = isTriCrypto ? 32 : 10
-  test('poolName', `Enter a pool name of at most ${nameLimit} bytes`, () => {
+  test('poolName', `Enter a pool name of at most ${limits.nameMaxBytes} bytes`, () => {
     enforce(poolName?.trim()).isNotEmpty()
-    enforce(encoder.encode(poolName ?? '').length).lte(nameLimit)
+    enforce(encoder.encode(poolName ?? '').length).lte(limits.nameMaxBytes)
   })
   test('poolName', `Pool name cannot contain ${INVALID_POOLS_NAME_CHARACTERS.join(', ')}`, () => {
     enforce(INVALID_POOLS_NAME_CHARACTERS.some(character => poolName?.includes(character))).equals(false)
   })
-  test('symbol', `Enter an LP symbol of at most ${symbolLimit} bytes`, () => {
+  test('symbol', `Enter an LP symbol of at most ${limits.symbolMaxBytes} bytes`, () => {
     enforce(symbol?.trim()).isNotEmpty()
-    enforce(encoder.encode(symbol ?? '').length).lte(symbolLimit)
+    enforce(encoder.encode(symbol ?? '').length).lte(limits.symbolMaxBytes)
   })
   test('amplification', 'Enter a whole amplification within the factory limits', () => {
     enforce(amplification).matches(/^\d+$/)
-    enforce(Number(amplification))
-      .gte(poolType === 'stableswap' ? 1 : isTriCrypto ? 2700 : 4000)
-      .lte(poolType === 'stableswap' ? 999_999 : isTriCrypto ? 270_000_000 : 4_000_000_000)
+    enforce(Number(amplification)).gte(limits.amplification.min).lte(limits.amplification.max)
   })
 
   if (params.poolType === 'stableswap') {
@@ -91,32 +96,34 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
       })
     }
     test('fee', 'Enter a swap fee between 0% and 1%', () => {
-      enforce(fee).isDecimal({ decimal_digits: '0,8' }).gte(0).lte(1)
+      enforce(fee).isDecimal().gte(STABLE_NG_LIMITS.fee.min).lte(STABLE_NG_LIMITS.fee.max)
     })
     test('feeMultiplier', 'Enter a multiplier of at least 1 with a maximum dynamic fee of 50%', () => {
-      enforce(feeMultiplier).isDecimal({ decimal_digits: '0,10' }).gte(1)
-      enforce(Number(fee) * Number(feeMultiplier)).lte(50)
+      enforce(feeMultiplier).isDecimal().gte(STABLE_NG_LIMITS.feeMultiplier.min)
+      enforce(Number(fee) * Number(feeMultiplier)).lte(STABLE_NG_LIMITS.maxDynamicFee)
     })
     test('priceOracleAveragingWindow', 'Enter a positive whole number of seconds', () => {
       enforce(priceOracleAveragingWindow).matches(/^\d+$/)
-      enforce(Number(priceOracleAveragingWindow)).gte(1).lte(Number.MAX_SAFE_INTEGER)
+      enforce(Number(priceOracleAveragingWindow))
+        .gte(STABLE_NG_LIMITS.priceOracleAveragingWindow.min)
+        .lte(STABLE_NG_LIMITS.priceOracleAveragingWindow.max)
     })
     test('assetTypes', 'Specify a valid asset type for each coin', () => {
       if (assetTypes != null) {
         enforce(assetTypes.length).equals(coins?.length)
-        assetTypes.forEach(type => enforce(type).inside([0, 1, 2, 3]))
+        assetTypes.forEach(type => enforce(type).inside(Object.values(NG_ASSET_TYPE)))
       }
     })
     test('oracleAddresses', 'Specify an oracle address for each oracle coin', () => {
       if (oracleAddresses != null) enforce(oracleAddresses.length).equals(coins?.length)
       assetTypes?.forEach((type, index) => {
-        if (type === 1) enforce(oracleAddresses?.[index]).isAddress().isNotZeroAddress()
+        if (type === NG_ASSET_TYPE.ORACLE) enforce(oracleAddresses?.[index]).isAddress().isNotZeroAddress()
       })
     })
     test('oracleMethods', 'Specify a no-argument function signature for each oracle coin', () => {
       if (oracleMethods != null) enforce(oracleMethods.length).equals(coins?.length)
       assetTypes?.forEach((type, index) => {
-        if (type === 1) enforce(oracleMethods?.[index]).matches(ORACLE_METHOD_PATTERN)
+        if (type === NG_ASSET_TYPE.ORACLE) enforce(oracleMethods?.[index]).matches(ORACLE_METHOD_PATTERN)
       })
     })
     return
@@ -135,44 +142,38 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     implementationIndex,
   } = params
   test('gamma', 'Enter gamma within the factory limits', () => {
-    enforce(gamma)
-      .isDecimal({ decimal_digits: '0,18' })
-      .gte('0.00000001')
-      .lte(isTriCrypto ? '0.05' : '0.199')
+    enforce(gamma).isDecimal().gte(cryptoLimits.gamma.min).lte(cryptoLimits.gamma.max)
   })
   test('midFee', 'Enter a mid fee within the factory limits', () => {
-    enforce(midFee)
-      .isDecimal({ decimal_digits: '0,8' })
-      .gte(isTriCrypto ? 0 : '0.005')
-      .lte(100)
+    enforce(midFee).isDecimal().gte(cryptoLimits.midFee.min).lte(cryptoLimits.midFee.max)
   })
   test('outFee', 'Out fee must be at least the mid fee and at most 100%', () => {
-    enforce(outFee).isDecimal({ decimal_digits: '0,8' }).gte(midFee!).lte(100)
+    enforce(outFee).isDecimal().gte(midFee!).lte(cryptoLimits.outFee.max)
   })
   test('allowedExtraProfit', 'Enter allowed extra profit within the factory limits', () => {
     enforce(allowedExtraProfit)
-      .isDecimal({ decimal_digits: '0,18' })
-      .gte(0)
-      .lte(isTriCrypto ? 1 : '0.01')
+      .isDecimal()
+      .gte(cryptoLimits.allowedExtraProfit.min)
+      .lte(cryptoLimits.allowedExtraProfit.max)
   })
   test('feeGamma', 'Enter fee gamma between 0 and 1', () => {
-    enforce(feeGamma).isDecimal({ decimal_digits: '0,18' }).gte(0).lte(1)
+    enforce(feeGamma).isDecimal().gte(cryptoLimits.feeGamma.min).lte(cryptoLimits.feeGamma.max)
   })
   test('adjustmentStep', 'Enter an adjustment step between 0 and 1', () => {
-    enforce(adjustmentStep).isDecimal({ decimal_digits: '0,18' }).gte(0).lte(1)
+    enforce(adjustmentStep).isDecimal().gte(cryptoLimits.adjustmentStep.min).lte(cryptoLimits.adjustmentStep.max)
   })
   test('movingAverageHalfTime', 'Enter a whole half-life within the factory limits', () => {
     enforce(movingAverageHalfTime).matches(/^\d+$/)
-    enforce(Number(movingAverageHalfTime)).gte(isTriCrypto ? 60 : 1)
+    enforce(Number(movingAverageHalfTime)).gte(cryptoLimits.minMovingAverageHalfTime)
     // TwoCrypto receives the converted time constant, whose SDK limit is one week.
-    enforce(isTriCrypto ? Number(movingAverageHalfTime) : Math.round(Number(movingAverageHalfTime) / Math.log(2))).lte(
-      604800,
+    enforce(isTriCrypto ? Number(movingAverageHalfTime) : Math.round(Number(movingAverageHalfTime) / Math.LN2)).lte(
+      cryptoLimits.maxMovingAverageTime,
     )
   })
   test('initialPrices', 'Enter an initial price for every coin after the first', () => {
-    enforce(initialPrices?.length).equals(isTriCrypto ? 2 : 1)
+    enforce(initialPrices?.length).equals((coins?.length ?? 0) - 1)
     initialPrices?.forEach(price =>
-      enforce(price).isDecimal({ decimal_digits: '0,18' }).gte('0.000000000001').lte('1000000000000'),
+      enforce(price).isDecimal().gte(cryptoLimits.initialPrice.min).lte(cryptoLimits.initialPrice.max),
     )
   })
   test('implementationIndex', 'Select an implementation supported by this pool type', () => {

@@ -24,7 +24,7 @@ export const {
   queryKey: ({ chainId, oracleAddress, oracleMethod }: OracleRateParams) =>
     ({ name: 'oracleRate', chainId, oracleAddress, oracleMethod }) as const,
   queryFn: async ({ chainId, oracleAddress, oracleMethod }: OracleRateQuery) => {
-    const functionName = oracleMethod.slice(0, -2)
+    const functionName = oracleMethod.replace(/\(\)$/, '')
     const rate = await readContract(assert(getWagmiConfig(), 'Wagmi config is unavailable'), {
       chainId,
       address: oracleAddress,

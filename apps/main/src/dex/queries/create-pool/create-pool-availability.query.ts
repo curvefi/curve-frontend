@@ -2,6 +2,12 @@ import { fetchNetworks } from '@/dex/entities/networks'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import { notFalsy } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
+import {
+  POOL_TOKEN_COUNTS,
+  STABLE_NG_IMPLEMENTATION_INDEX,
+  TRICRYPTO_TOKEN_COUNT,
+  TWOCRYPTO_TOKEN_COUNT,
+} from './create-pool.constants'
 import { createPoolAvailabilityValidationSuite } from './create-pool.validation'
 import type { CreatePoolAvailabilityParams, CreatePoolAvailabilityQuery } from './types'
 
@@ -16,9 +22,12 @@ export const {
   queryFn: async ({ chainId, poolType }: CreatePoolAvailabilityQuery) => {
     const network = (await fetchNetworks())[chainId]
     const tokenCountsByType = {
-      stableswap: network?.stableswapFactory ? [2, 3, 4, 5, 6, 7, 8] : [],
-      cryptoswap: notFalsy(network?.twocryptoFactory && 2, network?.tricryptoFactory && 3),
-      fxswap: notFalsy(network?.fxswapFactory && network.twocryptoFactory && 2),
+      stableswap: network?.stableswapFactory ? POOL_TOKEN_COUNTS.stableswap : [],
+      cryptoswap: notFalsy(
+        network?.twocryptoFactory && TWOCRYPTO_TOKEN_COUNT,
+        network?.tricryptoFactory && TRICRYPTO_TOKEN_COUNT,
+      ),
+      fxswap: notFalsy(network?.fxswapFactory && network.twocryptoFactory && TWOCRYPTO_TOKEN_COUNT),
     }
     const tokenCounts = poolType
       ? tokenCountsByType[poolType]
@@ -26,8 +35,8 @@ export const {
     const implementationIndex =
       poolType &&
       {
-        stableswap: 0,
-        // Crypto implementations depend on token count: TwoCrypto defaults to 0,
+        stableswap: STABLE_NG_IMPLEMENTATION_INDEX,
+        // Crypto implementations depend on token count: TwoCrypto uses TwoCryptoImplementation.DEFAULT,
         // while curve-js selects TriCrypto's implementation for the current network.
         cryptoswap: undefined,
         fxswap: TwoCryptoImplementation.FX_REGULAR_50_PERCENT,
