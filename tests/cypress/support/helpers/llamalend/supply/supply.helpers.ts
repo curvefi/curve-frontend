@@ -8,6 +8,7 @@ import { REFRESH_INTERVAL, TIME_FRAMES } from '@ui/lib/time'
 import {
   checkEstimatedTxCost as checkEstimatedTxCostValue,
   DECIMAL_REGEX,
+  getActionInfo,
   getActionValue,
 } from '../action-info.helpers'
 
@@ -204,10 +205,7 @@ export const checkSupplyAlert = (testId: string) => {
 export function checkCurrentSuppliedAmount(expectedAmount: Decimal, isMocked = false) {
   const expected = formatNumber(expectedAmount, 'token.amount')
   getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', expected)
-  getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    expected,
-  )
+  getActionInfo('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should('not.exist')
 }
 
 /**
@@ -225,25 +223,17 @@ export function checkCurrentStakedAmount({
       'match',
       DECIMAL_REGEX,
     )
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'match',
-      DECIMAL_REGEX,
-    )
   } else {
     getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', '0')
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'equal',
-      '0',
-    )
   }
+  getActionInfo('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
+    'not.exist',
+  )
 
   const expectedAmount = formatNumber(expectedAmountSupplied, 'token.amount')
   getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
     'equal',
     expectedAmount,
   )
-  getActionValue('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    expectedAmount,
-  )
+  getActionInfo('supply-amount', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should('not.exist')
 }

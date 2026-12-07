@@ -8,7 +8,7 @@ import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { DISABLED_Q, type QueryOrValue, type QueryProp, toQuery, toValue } from '@ui/features/queries/util'
+import { type QueryOrValue, type QueryProp, toQuery, toValue } from '@ui/features/queries/util'
 import { IconButtonIconSize } from '@ui/features/themes/components/button/mui-icon-button'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
@@ -126,13 +126,15 @@ export const ActionInfo = (props: ActionInfoProps) => {
     testId = 'action-info',
     sx,
   } = props
-  const query = futureValue ?? propValue ?? DISABLED_Q
+  const [current, future] = [propValue, futureValue].map(q =>
+    // we show a single value when the data is the same or when one of the queries is disabled
+    q?.data != null || q?.isLoading || q?.error ? q : undefined,
+  )
+  const showPrevious = current && future && current.data !== future.data
 
   const buttonSize = iconButtonSize[size]
   const iconSize = IconButtonIconSize[buttonSize]
   const tooltip = toValue(valueTooltip)
-
-  const { isLoading } = query
 
   const copyToClipboard = useCopyToClipboard({ copyText: copyValue, format })
 
@@ -154,15 +156,15 @@ export const ActionInfo = (props: ActionInfoProps) => {
       <Stack direction="row" className="ActionInfo-valueGroup" sx={{ alignItems: 'center', gap: Spacing.xs }}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap', justifyContent: 'end' }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
-            {propValue && futureValue && (
+            {showPrevious && (
               <>
                 <TypographySkeleton
-                  query={propValue}
+                  query={current}
                   placeholder="amount"
                   variant={currentValueSize[size]}
-                  color={propValue.error ? 'error' : (currentValueColor ?? 'textTertiary')}
+                  color={current.error ? 'error' : (currentValueColor ?? 'textTertiary')}
                   data-testid={`${testId}-previous`}
-                  data-value={propValue.data}
+                  data-value={current.data}
                   sx={{ whiteSpace: 'nowrap' }}
                 />
                 <ArrowRightIcon
@@ -184,7 +186,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
                   size={size}
                   valueColor={valueColor}
                   testId={`${testId}-value`}
-                  value={query}
+                  value={future ?? current}
                   copyValue={copyValue}
                   onClick={copyValue ? copyToClipboard : undefined}
                 />
@@ -194,7 +196,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
           <ValueDecorator value={valueRight} size={size} valueColor={valueColor} testId={`${testId}-right`} />
         </Stack>
 
-        {maybe(query.error ?? propValue?.error, error => (
+        {maybe(current?.error ?? future?.error, error => (
           <ErrorIconButton error={error} size={buttonSize} />
         ))}
       </Stack>

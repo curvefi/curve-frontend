@@ -1,7 +1,7 @@
 import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { checkEstimatedTxCost, getActionValue, touchInput } from './action-info.helpers'
+import { checkEstimatedTxCost, getActionInfo, getActionValue, touchInput } from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
 
 export const getCollateralInput = (testId: 'add-collateral-input' | 'remove-collateral-input') =>
@@ -50,8 +50,7 @@ export const checkCollateralDetailsLoaded = ({
 export const checkCurrentCollateral = (expected: Decimal, isMocked = false) => {
   const formatted = formatNumber(expected, 'token.amount')
   getActionValue('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', formatted)
-  getActionValue('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    formatted,
+  getActionInfo('borrow-collateral', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
+    'not.exist',
   )
 }

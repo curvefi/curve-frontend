@@ -64,10 +64,6 @@ export function checkBorrowMoreDetailsLoaded({
 }) {
   getActionValue('borrow-apr', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('include', '%')
   getActionValue('borrow-health', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('match', DECIMAL_REGEX)
-  getActionValue('borrow-health', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'match',
-    DECIMAL_REGEX,
-  )
   getActionValue('borrow-liquidation-buffer', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
     'include',
     '%',

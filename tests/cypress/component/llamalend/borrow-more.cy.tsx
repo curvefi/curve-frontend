@@ -1,5 +1,6 @@
 import { BorrowMoreForm } from '@/llamalend/features/manage-loan/components/BorrowMoreForm'
 import { oneDecimal } from '@cy/support/generators'
+import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
@@ -128,6 +129,14 @@ describe('BorrowMoreForm (mocked)', () => {
           controllerApproved,
           isMocked: true,
         })
+        if (leverage) {
+          getActionValue('borrow-leverage', 'mock.simulation')
+            .should('be.a', 'string')
+            .then(future => getActionValue('leverage', 'mock.simulation').should('equal', future))
+          getActionValue('borrow-leverage', 'mock.contractRead', 'previous')
+            .should('be.a', 'string')
+            .then(current => getActionValue('leverage', 'mock.contractRead', 'previous').should('equal', current))
+        }
         cy.then(assertPreSubmit)
         submitBorrowMoreForm({ controllerApproved, isMocked: true }).then(assertSubmit)
       })
