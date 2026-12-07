@@ -1,5 +1,5 @@
 import { getAddress, isAddress, isAddressEqual, zeroAddress } from 'viem'
-import { scanAddressPath } from '@legacy-ui/utils'
+import { scanAddressPath, scanTxPath } from '@legacy-ui/utils'
 import { type Address } from '@primitives/address.utils'
 
 type ShortenAddressOptions = {
@@ -71,4 +71,4 @@ export const MAINNET_CRV = {
   blockchainId: 'ethereum',
 } as const
 
-export const evmAddressDisplay = { shortenAddress, scanAddressPath }
+export const evmAddressDisplay = { shortenAddress, scanAddressPath, formatAddress: getAddress, scanTxPath }
