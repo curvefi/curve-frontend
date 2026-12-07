@@ -9,6 +9,13 @@ export type EChartsBarChartTooltipContext<TData> = { datum: TData }
 
 type BarColor<TData> = string | ((datum: TData, index: number) => string)
 
+export type BarSeriesConfig<TSeriesKey extends string> = { key: TSeriesKey; label: string; color: string }
+
+/** One bar per datum, or `series` stacked into one bar per datum. */
+type Bars<TData, TYKey, TSeriesKey extends string> =
+  | { yKey: TYKey; barColor: BarColor<TData>; yValue?: (datum: TData, index: number) => number; series?: never }
+  | { series: BarSeriesConfig<TSeriesKey>[]; yKey?: never; barColor?: never; yValue?: never }
+
 type CategoryAxisValue = string | number
 const CHART_LINE_WIDTH = 0.5
 
@@ -23,12 +30,14 @@ export const EChartsBarChart = <
   TData extends Record<string, unknown>,
   TXKey extends Extract<keyof TData, string>,
   TYKey extends Extract<keyof TData, string>,
+  TSeriesKey extends Extract<keyof TData, string> = never,
 >({
   data,
   height,
   xKey,
   yKey,
   barColor,
+  series,
   renderTooltip,
   showVerticalGrid = false,
   xAxisInterval,
@@ -36,18 +45,15 @@ export const EChartsBarChart = <
   xTickFormatter,
   yValue,
   yTickFormatter,
-}: {
+}: Bars<TData, TYKey, TSeriesKey> & {
   data: TData[]
   height?: number
   xKey: TXKey
-  yKey: TYKey
-  barColor: BarColor<TData>
   renderTooltip?: (context: EChartsBarChartTooltipContext<TData>) => ReactNode
   showVerticalGrid?: boolean
   xAxisInterval?: number
   xAxisLabelRotate?: number
   xTickFormatter?: (value: number | string) => string
-  yValue?: (datum: TData, index: number) => number
   yTickFormatter?: (value: number | string) => string
 }) => {
   const theme = useTheme()
@@ -66,7 +72,7 @@ export const EChartsBarChart = <
   )
   const xAxisData = useMemo(() => data.map(item => toCategoryAxisValue(item[xKey])), [data, xKey])
   const yAxisData = useMemo(
-    () => data.map((item, index) => (yValue ? yValue(item, index) : Number(item[yKey]))),
+    () => data.map((item, index) => (yValue ? yValue(item, index) : yKey ? Number(item[yKey]) : 0)),
     [data, yKey, yValue],
   )
 
@@ -118,19 +124,28 @@ export const EChartsBarChart = <
         borderWidth: 0,
         padding: 0,
       },
-      series: [
-        {
-          type: 'bar',
-          data: data.map((item, index) => ({
-            value: yAxisData[index],
-            itemStyle: { color: typeof barColor === 'function' ? barColor(item, index) : barColor },
-          })),
-        },
-      ],
+      series: series
+        ? series.map(({ key, label, color }) => ({
+            type: 'bar',
+            name: label,
+            stack: 'total',
+            itemStyle: { color },
+            data: data.map(item => Number(item[key])),
+          }))
+        : [
+            {
+              type: 'bar',
+              data: data.map((item, index) => ({
+                value: yAxisData[index],
+                itemStyle: { color: typeof barColor === 'function' ? barColor(item, index) : barColor },
+              })),
+            },
+          ],
     }),
     [
       barColor,
       data,
+      series,
       gridLineColor,
       gridTextColor,
       showVerticalGrid,
