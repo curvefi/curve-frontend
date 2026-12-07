@@ -75,9 +75,9 @@ export const HealthAndBuffer = ({ health, liquidationBuffer }: Pick<BorrowerRow,
 export const BorrowerCollateralTooltip = ({
   collateral,
   borrowed,
+  collateralUsd,
+  borrowedUsd,
   totalCollateralUsd,
-  collateralUsdRate,
-  borrowedUsdRate,
   collateralToken,
   borrowToken,
 }: BorrowerRow) => (
@@ -92,8 +92,8 @@ export const BorrowerCollateralTooltip = ({
     borrowedSymbol={borrowToken?.symbol}
     totalBorrowed={decimal(borrowed)}
     combinedCollateralUsdValue={totalCollateralUsd}
-    collateralUsdRate={collateralUsdRate}
-    borrowedUsdRate={borrowedUsdRate}
+    collateralUsdRate={collateral && collateralUsd / collateral}
+    borrowedUsdRate={borrowed && borrowedUsd / borrowed}
   />
 )
 
