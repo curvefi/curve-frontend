@@ -26,7 +26,7 @@ on:
           - all
           - chrome
           - firefox
-          - electron
+          - chromium
       repetitions:
         description: Number of independent jobs per browser (1-30)
         required: true
@@ -78,7 +78,7 @@ jobs:
           fi
 
           if [[ "$BROWSER" == "all" ]]; then
-            browsers='["chrome","firefox","electron"]'
+            browsers='["chrome","firefox","chromium"]'
           else
             browsers="[\"$BROWSER\"]"
           fi
@@ -146,7 +146,6 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           CYPRESS_VIDEO: ${{ matrix.browser == 'firefox' && 'false' || 'true' }} # Firefox doesn't support recording
-          ELECTRON_ENABLE_LOGGING: true
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
           SPEC_OVERRIDE: ${{ inputs.specs }}
