@@ -7,7 +7,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { loadTenderlyAccount } from '../../tenderly/account'
 import { sendVnetTransaction } from '../../tenderly/vnet-tx'
-import { checkEstimatedTxCost as checkEstimatedTxCostValue, getActionInfo } from '../action-info.helpers'
+import { checkEstimatedTxCost as checkEstimatedTxCostValue } from '../action-info.helpers'
 import { REWARD_ACCRUAL_SECONDS, submitSupplyForm, SupplyActionType } from './supply.helpers'
 
 const CLAIMABLE_AMOUNT_REGEX = /(\d[\d,]*(?:\.\d+)?)/
@@ -145,35 +145,17 @@ export function checkClaimDetailsLoaded({
   cy.get('[data-testid="claim-action-info-list"]').should('be.visible')
 
   if (checkEstimatedTxCost) {
-    if (hasCrvRewards) {
-      checkEstimatedTxCostValue({
-        hasValue: hasApi,
-        name: 'claim-crv-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-    } else {
-      checkEstimatedTxCostValue({
-        hasValue: false,
-        name: 'claim-crv-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-      getActionInfo('claim-crv-rewards-estimated-tx-cost', 'ui.render').should('have.text', '-')
-    }
+    checkEstimatedTxCostValue({
+      hasValue: hasCrvRewards && hasApi,
+      name: 'claim-crv-rewards-estimated-tx-cost',
+      category: getTimeoutCategory('tenderly', 'simulation', isMocked),
+    })
 
-    if (hasOtherRewards) {
-      checkEstimatedTxCostValue({
-        hasValue: hasApi,
-        name: 'claim-other-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-    } else {
-      checkEstimatedTxCostValue({
-        hasValue: false,
-        name: 'claim-other-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-      getActionInfo('claim-other-rewards-estimated-tx-cost', 'ui.render').should('have.text', '-')
-    }
+    checkEstimatedTxCostValue({
+      hasValue: hasOtherRewards && hasApi,
+      name: 'claim-other-rewards-estimated-tx-cost',
+      category: getTimeoutCategory('tenderly', 'simulation', isMocked),
+    })
   }
 
   cy.get('[data-testid="data-table-cell-token"]').each($row => {
