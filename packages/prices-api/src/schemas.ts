@@ -84,3 +84,7 @@ export const leverage = z
     borrowed_from_user_collateral: z.number().nullable(),
   })
   .transform(camelizeKeys)
+
+export const tokenUsdPrice = z
+  .object({ address, usd_price: z.number(), last_updated: timestamp })
+  .transform(camelizeKeys)

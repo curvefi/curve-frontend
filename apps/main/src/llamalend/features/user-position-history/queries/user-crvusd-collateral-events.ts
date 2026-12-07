@@ -9,7 +9,7 @@ export const {
   getQueryOptions: getUserCrvUsdCollateralEventsOptions,
 } = queryFactory({
   queryKey: ({ blockchainId, userAddress, contractAddress }: UserContractParams) =>
-    ({ name: 'userCrvUsdCollateralEvents', version: 1, blockchainId, userAddress, contractAddress }) as const,
+    ({ name: 'userCrvUsdCollateralEvents', version: 2, blockchainId, userAddress, contractAddress }) as const,
   queryFn: ({ blockchainId, contractAddress, userAddress }: UserContractQuery): Promise<UserCollateralEvents> =>
     getUserMarketCollateralEvents(userAddress, blockchainId, contractAddress),
   category: 'llamalend.user',

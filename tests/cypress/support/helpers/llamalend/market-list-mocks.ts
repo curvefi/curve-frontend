@@ -81,6 +81,8 @@ export const mockCollateralEvents = (newTxOnly = false) => {
         count: 0,
         pagination: null,
         page: null,
+        current_collateral_price: null,
+        current_borrowed_price: null,
         data: [],
       }
       req.reply({ body })
