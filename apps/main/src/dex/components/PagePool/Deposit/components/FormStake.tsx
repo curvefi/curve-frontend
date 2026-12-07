@@ -5,7 +5,7 @@
 import { BigNumber } from 'bignumber.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
 import { AlertGaugeKilled } from '@/dex/components/PagePool/components/AlertGaugeKilled'
@@ -37,13 +37,13 @@ import { t } from '@ui/lib/i18n'
 export const FormStake = ({ seed }: TransferProps) => {
   const {
     chainId,
-    userAddress,
     poolAddress,
     pool: poolQuery,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const { data: gaugeStatus } = usePoolGaugeStatus({ chainId, poolAddress })
   const isSubscribedRef = useRef(false)
 

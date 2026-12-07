@@ -1,5 +1,6 @@
 import { BigNumber } from 'bignumber.js'
 import { noop, sum } from 'lodash'
+import { useConnection } from 'wagmi'
 import { getMarketLeverageSlippage } from '@/llamalend/llama.utils'
 import { type CloseLoanMutation, useClosePositionMutation } from '@/llamalend/mutations/close-position.mutation'
 import { useCloseLoanIsApproved } from '@/llamalend/queries/close-loan/close-loan-is-approved.query'
@@ -32,7 +33,8 @@ export function useClosePositionForm({
 }: {
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
 }) {
-  const { marketId, controllerAddress, tokens, userAddress } = useMarketContext<LlamaChainId>()
+  const { marketId, controllerAddress, tokens } = useMarketContext<LlamaChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
 

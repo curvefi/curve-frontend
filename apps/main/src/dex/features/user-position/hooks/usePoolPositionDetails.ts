@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { getToken, useTokens } from '@/dex/queries/tokens.query'
@@ -13,7 +14,8 @@ import { mapQuery, q, toQuery } from '@ui/features/queries/util'
 import { decimalPercent, decimalSum } from '@ui/lib/decimal'
 
 export const usePoolPositionDetails = (): PoolPositionDetailsData => {
-  const { chainId, userAddress, pool, poolAddress, tokenAddresses } = usePoolContext()
+  const { chainId, pool, poolAddress, tokenAddresses } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const tokens = useTokens({ chainId })
 
   const { hasGauge, lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({

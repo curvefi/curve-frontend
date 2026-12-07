@@ -71,7 +71,6 @@ export const Swap = ({
   const {
     blockchainId,
     chainId,
-    userAddress: signerAddress,
     poolAddress,
     pool: { data: pool },
     api: curve,
@@ -100,10 +99,8 @@ export const Swap = ({
   const [confirmedLoss, setConfirmedLoss] = useState(false)
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
 
-  const haveSigner = !!signerAddress
-
-  const config = useConfig()
   const { address: userAddress } = useConnection()
+  const config = useConfig()
   const userFromBalance = useTokenBalance({
     chainId,
     userAddress,
@@ -304,10 +301,10 @@ export const Swap = ({
 
   // get user balances
   useEffect(() => {
-    if (curve && poolAddress && haveSigner && (userFromBalance == null || userToBalance == null)) {
+    if (curve && poolAddress && userAddress && (userFromBalance == null || userToBalance == null)) {
       void fetchPoolTokenBalances(config, curve, poolAddress)
     }
-  }, [chainId, poolAddress, haveSigner, userFromBalance, userToBalance, config, curve])
+  }, [chainId, poolAddress, userAddress, userFromBalance, userToBalance, config, curve])
 
   // curve state change
   useEffect(() => {
@@ -316,7 +313,7 @@ export const Swap = ({
       updateFormValues({}, null, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // maxSlippage
   useEffect(() => {
@@ -367,7 +364,7 @@ export const Swap = ({
   // re-fetch data
   usePageVisibleInterval(() => fetchData(), REFRESH_INTERVAL['1m'])
 
-  const activeStep = haveSigner ? getActiveStep(steps) : null
+  const activeStep = userAddress ? getActiveStep(steps) : null
   const isDisabled = seed.data == null || seed.data || formStatus.formProcessing
 
   const setFromAmount = useCallback(
@@ -538,7 +535,7 @@ export const Swap = ({
 
         <DetailInfoPriceImpact priceImpact={priceImpact} />
 
-        {haveSigner && (
+        {userAddress && (
           <DetailInfoEstGas
             isDivider
             chainId={chainId}

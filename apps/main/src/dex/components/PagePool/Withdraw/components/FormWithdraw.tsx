@@ -5,7 +5,7 @@
 import lodash, { countBy } from 'lodash'
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { css, styled } from 'styled-components'
-import { type Config, useConfig } from 'wagmi'
+import { type Config, useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { AlertSlippage } from '@/dex/components/AlertSlippage'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
@@ -49,7 +49,6 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
   const {
     chainId,
     blockchainId,
-    userAddress,
     pool: { data: pool },
     poolAddress,
     api: curve,
@@ -58,6 +57,7 @@ export const FormWithdraw = ({ maxSlippage, seed }: TransferProps) => {
     tokens: { data: tokens },
     tokenAddresses: { data: poolTokenAddresses },
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const isSubscribedRef = useRef(false)
 
   const activeKey = useStore(state => state.poolWithdraw.activeKey)

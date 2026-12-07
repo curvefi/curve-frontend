@@ -10,7 +10,10 @@ type PositionTabProps = PoolPositionDetailsData & { blockchainId: string; emptyS
 const PositionTab = ({ emptyState, ...details }: PositionTabProps) =>
   details.hasPosition ? <PoolPositionDetails {...details} /> : emptyState
 
-export const UserPosition = ({ tabLabel = t`Liquidity Details`, ...details }: PositionTabProps & { tabLabel?: string }) =>
+export const UserPosition = ({
+  tabLabel = t`Liquidity Details`,
+  ...details
+}: PositionTabProps & { tabLabel?: string }) =>
   (details.hasPosition || details.emptyState != null) && (
     <Stack>
       <Tabs menu={[{ value: 'position', label: tabLabel, component: PositionTab }]} params={details} />

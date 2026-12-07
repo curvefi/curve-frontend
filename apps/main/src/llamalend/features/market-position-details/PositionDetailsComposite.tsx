@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { useMarketContext } from '@/llamalend/features/market-context'
+import { useConnection } from 'wagmi'
 import type { ParsedUserBorrowEvent } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import type { ParsedUserSupplyEvent } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { UserPositionLiquidationNote } from '@/llamalend/features/user-position-history/UserPositionLiquidationNote'
@@ -73,7 +73,7 @@ const POSITION_CONFIG: {
 }
 
 const PositionTab = ({ type, hasPosition: { data: hasPosition, isLoading, error } }: PositionDetailsCompositeProps) => {
-  const { userAddress } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const { MarketPositionDetails } = POSITION_CONFIG[type]
   const emptyCard =
     hasPosition === undefined && !isLoading ? UNAVAILABLE_MARKET_POSITION_CARD : EMPTY_MARKET_POSITION_CARD

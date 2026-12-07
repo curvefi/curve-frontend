@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Legacy code will be deleted. */
 
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
 import { FieldLpToken } from '@/dex/components/PagePool/components/FieldLpToken'
@@ -29,12 +29,12 @@ import { t } from '@ui/lib/i18n'
 export const FormUnstake = ({ seed }: TransferProps) => {
   const {
     chainId,
-    userAddress,
     poolAddress,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const isSubscribedRef = useRef(false)
 
   const activeKey = useStore(state => state.poolWithdraw.activeKey)

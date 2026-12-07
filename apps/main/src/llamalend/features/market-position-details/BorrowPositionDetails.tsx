@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useLiquidationStatus } from '@/llamalend/features/market-position-details/hooks/useUserLiquidationStatus'
 import { getPositionStatusContent } from '@/llamalend/position-status-content'
@@ -13,7 +14,8 @@ const { Padding, Spacing } = SizesAndSpaces
 
 export const BorrowPositionDetails = () => {
   const isNewLlamalendHealth = useNewLlamalendHealth()
-  const { chainId, marketId, tokens, userAddress } = useMarketContext()
+  const { chainId, marketId, tokens } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const { collateralToken, borrowToken } = tokens
   const params = { chainId, marketId, userAddress }
   const liquidationStatus = useLiquidationStatus(params, !isNewLlamalendHealth)

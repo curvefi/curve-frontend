@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { zeroAddress } from 'viem'
+import { useConnection } from 'wagmi'
 import { USER_NET_SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketCampaigns } from '@/llamalend/features/market-list/hooks/useMarketCampaigns'
@@ -57,13 +58,8 @@ const METRIC_CATEGORY = 'llamalend.positionSupplyDetails'
 const MetricGrid = ({ children }: { children: ReactNode }) => <Grid size={{ mobile: 12, tablet: 3 }}>{children}</Grid>
 
 export const SupplyPositionDetails = () => {
-  const {
-    chainId,
-    blockchainId,
-    market: contextMarket,
-    userAddress,
-    controllerAddress,
-  } = useMarketContext<LlamaChainId>()
+  const { chainId, blockchainId, market: contextMarket, controllerAddress } = useMarketContext<LlamaChainId>()
+  const { address: userAddress } = useConnection()
   const market = assert(
     isLendMarket(contextMarket) ? contextMarket : undefined,
     'SupplyPositionDetails requires a lend market',
