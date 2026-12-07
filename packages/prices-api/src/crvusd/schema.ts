@@ -246,6 +246,7 @@ export const getUserMarketSnapshotsResponse = z
 
 export const getUserCollateralEventsResponse = z
   .object({
+    new_tx_imported: z.boolean(),
     chain,
     controller: address,
     user: address,

@@ -91,6 +91,7 @@ export const useRepayMutation = ({
   const config = useConfig()
   const { mutate, error, isPending } = useMarketMutation<RepayMutation>({
     network,
+    isLoanAction: true,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'repay' }] as const,
     mutationFn: async (variables, { market, userAddress: walletAddress }) => {

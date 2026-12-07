@@ -72,6 +72,7 @@ export const useBorrowMoreMutation = ({
   const config = useConfig()
   const { mutate, error, isPending } = useMarketMutation<BorrowMoreMutation>({
     network,
+    isLoanAction: true,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'borrowMore' }] as const,
     mutationFn: async (variables, { market, userAddress: walletAddress }) => {

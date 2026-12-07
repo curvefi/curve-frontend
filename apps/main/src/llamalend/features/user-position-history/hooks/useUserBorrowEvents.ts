@@ -4,18 +4,21 @@ import type { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
 import type { UserContractQuery } from '@evm-ui/queries/query-types'
 import { MarketType } from '@evm-ui/types/market'
 import { BlockchainIds } from '@evm-ui/utils/network'
-import type { Address } from '@primitives/address.utils'
+import type { Address, Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, pick } from '@primitives/objects.utils'
 import { q, type QueryProp } from '@ui/features/queries/util'
 import { decimalDiv } from '@ui/lib/decimal'
 import { type ApiCollateralEvent, getOpeningLeverage } from '../collateral-events.utils'
+import { addPendingTx } from '../queries/pending-txs'
 import {
   invalidateUserCrvUsdCollateralEventsQuery,
+  resetUserCrvUsdCollateralEventsQuery,
   useUserCrvUsdCollateralEventsQuery,
 } from '../queries/user-crvusd-collateral-events'
 import {
   invalidateUserLendCollateralEventsQuery,
+  resetUserLendCollateralEventsQuery,
   useUserLendCollateralEventsQuery,
 } from '../queries/user-lend-collateral-events'
 import { getIsZapLeveraged } from '../zap-leverage.utils'
@@ -136,5 +139,17 @@ export const useUserBorrowEvents = ({
   )
 }
 
-export const invalidateUserCollateralEvents = (params: UserContractQuery) =>
-  Promise.all([invalidateUserLendCollateralEventsQuery(params), invalidateUserCrvUsdCollateralEventsQuery(params)])
+const COLLATERAL_EVENTS = {
+  [MarketType.Lend]: { invalidate: invalidateUserLendCollateralEventsQuery, reset: resetUserLendCollateralEventsQuery },
+  [MarketType.Mint]: {
+    invalidate: invalidateUserCrvUsdCollateralEventsQuery,
+    reset: resetUserCrvUsdCollateralEventsQuery,
+  },
+}
+
+/** With `txHash`, empties the events and reloads them with that transaction, so they never show the history without it. */
+export const invalidateUserCollateralEvents = (marketType: MarketType, params: UserContractQuery, txHash?: Hex) => {
+  const { invalidate, reset } = COLLATERAL_EVENTS[marketType]
+  if (txHash) addPendingTx(params, txHash)
+  return txHash ? reset(params) : invalidate(params)
+}
