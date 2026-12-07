@@ -486,6 +486,9 @@ export const formatEstimatedNetBorrowRate = (rate: number | Nullish) => t`Est. n
 
 export const formatNetSupplyRate = (rate: number | Nullish) => t`Total ${formatCappedRatePercent(rate)}`
 
+/** Whether the market shows the scrvUSD yield as its supply rate */
+export const hasScrvUsd = (marketType: MarketType) => marketType === MarketType.Mint
+
 /** Mint markets take no supply, so they show the scrvUSD yield their revenue funds instead. */
 export const getSupplyRate = ({ lendApy, scrvUsdApy }: LlamaMarket['rates']) => lendApy ?? scrvUsdApy
 
