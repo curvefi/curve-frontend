@@ -86,9 +86,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
       updatedMaxSlippage: string | null,
     ) => {
       if (!pool) return
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setTxInfoBar(null)
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setSlippageConfirmed(false)
       void setFormValues(
         'DEPOSIT_STAKE',
@@ -175,11 +173,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
                     />
                   ),
                   isDismissable: false,
-                  cancelBtnProps: {
-                    label: t`Cancel`,
-                    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
-                    onClick: () => setSlippageConfirmed(false),
-                  },
+                  cancelBtnProps: { label: t`Cancel`, onClick: () => setSlippageConfirmed(false) },
                   primaryBtnProps: {
                     onClick: () => void handleDepositStakeClick(activeKey, curve, pool, formValues, maxSlippage),
                     disabled: !slippageConfirmed,
@@ -223,6 +217,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   // curve state change
   useEffect(() => {
     if (chainId && poolAddress) {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refresh form state when the pool context changes.
       updateFormValues({}, null, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps

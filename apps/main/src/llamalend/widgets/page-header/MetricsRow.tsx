@@ -1,7 +1,9 @@
 import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
-import { formatNetSupplyRate, hasNetSupplyRate } from '@/llamalend/llama.utils'
+import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
+import { formatNetSupplyRate, hasNetSupplyRate, hasScrvUsd } from '@/llamalend/llama.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
 import { AvailableLiquidityMetric, TotalLiquidityMetric } from '@/llamalend/widgets/MarketMetrics'
+import { ScrvUsdYieldMetric } from '@/llamalend/widgets/ScrvUsdYieldMetric'
 import { MarketType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import { Metric } from '@ui/components/Metric'
@@ -51,6 +53,9 @@ export const MetricsRow = ({
       {...(showNetSupplyRate && {
         notional: mapQuery(supplyRate, ({ totalMinBoost }) => formatNetSupplyRate(totalMinBoost)),
       })}
+      icon={
+        <RateRewardsIcons extraIncentives={supplyRate.data?.extraIncentives} rewards={supplyRate.data?.extraRewards} />
+      }
       valueTooltip={{
         title: SUPPLY_RATE_TITLE,
         body: (
@@ -102,6 +107,7 @@ export const MetricsRow = ({
   return (
     <MetricsGrid>
       {borrowRateMetric}
+      {hasScrvUsd(marketType) && <ScrvUsdYieldMetric category={METRIC_CATEGORY} />}
       {supplyRateMetric}
       {liquidityMetrics}
     </MetricsGrid>

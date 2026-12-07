@@ -12,14 +12,12 @@ type WithSkeletonProps = {
 /**
  * A component that wraps children with a Skeleton when loading.
  * Useful for when you want to use the same child for dimension inference.
- * A query with nullish data renders only while loading.
+ * Children stay visible while loading.
  *
  * Uses `component="div"` instead of MUI Skeleton's default `span` to avoid
  * invalid HTML nesting when children render as block-level elements (e.g. h4, p).
  */
 export const WithSkeleton = ({ loading, query, component = 'div', ...skeletonProps }: WithSkeletonProps) => {
-  const isLoading = loading ?? query?.isLoading
-  if (query && !isLoading && query.data == null) return null
-
+  const isLoading = loading ?? (query?.isLoading && query.data == null)
   return <WithWrapper Wrapper={Skeleton} shouldWrap={isLoading} component={component} {...skeletonProps} />
 }
