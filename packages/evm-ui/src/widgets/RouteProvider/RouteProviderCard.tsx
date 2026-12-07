@@ -17,7 +17,7 @@ import { SelectableCard } from '@ui/components/SelectableCard'
 import { Tooltip } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { q, type QueryProp } from '@ui/features/queries/util'
+import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { LoadingAnimation } from '@ui/features/themes/design/0_primitives'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { FireIcon } from '@ui/icons/FireIcon'
@@ -70,9 +70,8 @@ export const RouteProviderCard = ({
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: Spacing.xxs }}>
               <TypographySkeleton
-                query={q({ data: out, isLoading, error })}
+                query={mapQuery({ data: out, isLoading, error }, value => formatNumber(value, 'token.amount'))}
                 placeholder="amount"
-                format={value => formatNumber(value, 'token.amount')}
                 variant="tableCellValueStrong"
                 component="p"
                 color="textPrimary"
@@ -94,13 +93,15 @@ export const RouteProviderCard = ({
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Stack direction="row" sx={{ gap: Spacing.xxs, alignItems: 'center' }}>
               <TypographySkeleton
-                query={q({
-                  data: maybes([out, usdRate.data], (out, usd) => parseFloat(out) * usd),
-                  isLoading: isLoading || usdRate.isLoading,
-                  error: error ?? usdRate.error,
-                })}
+                query={mapQuery(
+                  {
+                    data: maybes([out, usdRate.data], (out, usd) => parseFloat(out) * usd),
+                    isLoading: isLoading || usdRate.isLoading,
+                    error: error ?? usdRate.error,
+                  },
+                  value => `~${formatNumber(value, 'usd.notional')}`,
+                )}
                 placeholder="usd"
-                format={value => `~${formatNumber(value, 'usd.notional')}`}
                 fallback={t`No route available`}
                 variant="bodyXsRegular"
                 color="textTertiary"

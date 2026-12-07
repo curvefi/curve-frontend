@@ -26,18 +26,9 @@ describe('TypographySkeleton', () => {
     })
   })
 
-  it('formats zero and keeps cached data visible while loading or showing an error', () => {
-    cy.mount(
-      <ComponentTestWrapper>
-        <TypographySkeleton
-          query={q({ data: 0, isLoading: true, error: new Error('Refresh failed') })}
-          placeholder="amount"
-          format={value => value.toFixed(2)}
-          data-testid="value"
-        />
-      </ComponentTestWrapper>,
-    )
-    cy.get('[data-testid="value"]').should('have.text', '0.00').and('be.visible')
+  it('keeps zero visible while loading or showing an error', () => {
+    cy.mount(render(q({ data: 0, isLoading: true, error: new Error('Refresh failed') })))
+    cy.get('[data-testid="value"]').should('have.text', '0').and('be.visible')
     cy.get('.MuiSkeleton-root').should('not.exist')
   })
 })
