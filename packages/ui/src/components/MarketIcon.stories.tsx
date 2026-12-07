@@ -3,14 +3,14 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Token } from '@primitives/address.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MarketIcon } from '@ui/components/MarketIcon'
+import { MarketIcon, type MarketIconSize } from '@ui/components/MarketIcon'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 
 const { Spacing } = SizesAndSpaces
 
-const SIZE_OPTIONS = ['md', 'lg', 'xl', 'xxl', '3xl', '4xl'] as const
+const SIZE_OPTIONS = ['xl', 'xxl', '3xl', '4xl'] as const satisfies MarketIconSize[]
 
 const CRVUSD = { symbol: 'crvUSD', address: CRVUSD_ADDRESS } satisfies Token
 const CRV = { symbol: 'CRV', address: MAINNET_CRV_ADDRESS } satisfies Token
@@ -25,7 +25,7 @@ const COINS = [
   { symbol: 'FRAX', address: '0x853d955aCEf822Db058eb8505911ED77F175b99e' },
 ] satisfies Token[]
 
-const LP_2 = {
+const REUSDSFRX = {
   symbol: 'reusdsfrx',
   address: '0xed785Af60bEd688baa8990cD5c4166221599A441',
   lpCoins: [
@@ -44,10 +44,10 @@ const lpToken = (count: number) =>
 const CASES = [
   { label: 'Token / token', collateralToken: CRV, borrowToken: CRVUSD },
   { label: 'Token / token', collateralToken: CRVUSD, borrowToken: WETH },
-  { label: 'LP (2) / token', collateralToken: LP_2, borrowToken: CRVUSD },
+  { label: 'LP (2) / token', collateralToken: REUSDSFRX, borrowToken: CRVUSD },
   { label: 'LP (3) / token', collateralToken: lpToken(3), borrowToken: CRVUSD },
-  { label: 'Token / LP (2)', collateralToken: CRVUSD, borrowToken: LP_2 },
-  { label: 'LP (3) / LP (2)', collateralToken: lpToken(3), borrowToken: LP_2 },
+  { label: 'Token / LP (2)', collateralToken: CRVUSD, borrowToken: REUSDSFRX },
+  { label: 'LP (3) / LP (2)', collateralToken: lpToken(3), borrowToken: REUSDSFRX },
   { label: 'LP (4) / token', collateralToken: lpToken(4), borrowToken: CRVUSD },
   { label: 'LP (6) / token', collateralToken: lpToken(6), borrowToken: CRVUSD },
   { label: 'Token / LP (5)', collateralToken: CRVUSD, borrowToken: lpToken(5) },
@@ -96,7 +96,7 @@ export const TokenCombinations: Story = {
 }
 
 export const AllSizes: Story = {
-  args: { collateralToken: lpToken(5), borrowToken: LP_2 },
+  args: { collateralToken: lpToken(5), borrowToken: REUSDSFRX },
   render: args => (
     <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'end', gap: Spacing.xl }}>
       {SIZE_OPTIONS.map(size => (
@@ -111,7 +111,7 @@ export const AllSizes: Story = {
 }
 
 export const LoadingLpCoins: Story = {
-  args: { collateralToken: { ...LP_2, lpCoins: q({ data: undefined, isLoading: true, error: null }) } },
+  args: { collateralToken: { ...REUSDSFRX, lpCoins: q({ data: undefined, isLoading: true, error: null }) } },
   parameters: { docs: { description: { story: 'A skeleton in the pill while the coins of an LP token load.' } } },
 }
 

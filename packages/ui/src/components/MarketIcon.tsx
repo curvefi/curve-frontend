@@ -20,22 +20,20 @@ const PILLS_MASK = `url("data:image/svg+xml,${encodeURIComponent(
 
 const PILLS_INSET_X = `${(100 * 1) / 24}%` // the pills are 22 wide in the 24 wide icon
 const PILLS_INSET_Y = `${(100 * 2) / 24}%` // and 20 high in the 24 high icon
+const COUNTER_MIN_HEIGHT = `${(100 * 20) / 3 / 24}%` // a third of the pill, so it reaches the coins above it
 // The token behind each pill is 21x21 in the 24x24 icon, and each pill is 11 wide
 const TOKEN_HEIGHT = `${(100 * 21) / 24}%`
 const TOKEN_WIDTH = `${(100 * 21) / 11}%`
 const OUTLINE_WIDTH = '0.5px'
 
-/** The pill's counter is narrower than the `TokenIcons` one, so its text takes the size of a group one step smaller. */
-const COUNTER_SIZE = { md: 'md', lg: 'md', xl: 'lg', xxl: 'xl', '3xl': 'xxl', '4xl': '3xl' } as const satisfies Record<
-  TokenIconsSize,
-  TokenIconsSize
->
+/** From 40px, the smallest size where the pills and their coins stay readable. Same names and sizes as `TokenIcons`. */
+export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl'>
 
 /**
  * Shows the middle of the token icon, or of its LP coins laid out like the DEX token icons, cut by the pill.
- * Past `MAX_TOKEN_ICONS` coins, the top row stays and a counter covers the bottom half.
+ * Past `MAX_TOKEN_ICONS` coins, the top row stays and a counter covers the bottom of the pill.
  */
-const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: IconToken; size: TokenIconsSize }) => {
+const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: IconToken; size: MarketIconSize }) => {
   const { data: lpCoins, isLoading } = toQuery(token.lpCoins ?? null)
   const hiddenCount = getHiddenTokenCount(lpCoins?.length ?? 0, 'llamalend')
   return (
@@ -72,11 +70,11 @@ const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: Icon
           </WithSkeleton>
         </Box>
         {hiddenCount > 0 && (
-          // Covers the bottom half of the pill, whose mask cuts it to shape
+          // At the bottom of the pill, as high as its text but at least a third of the pill, and cut to shape by the mask
           <TokenIconsCounter
             count={hiddenCount}
-            size={COUNTER_SIZE[size]}
-            sx={{ position: 'absolute', insetInline: 0, top: '50%', bottom: PILLS_INSET_Y }}
+            size={size}
+            sx={{ position: 'absolute', insetInline: 0, bottom: PILLS_INSET_Y, minHeight: COUNTER_MIN_HEIGHT }}
           />
         )}
       </Box>
@@ -89,7 +87,7 @@ export type MarketIconProps = {
   collateralToken: IconToken
   borrowToken: IconToken
   /** Size of the complete icon, the same as a `TokenIcons` group of that size. */
-  size?: TokenIconsSize
+  size?: MarketIconSize
 }
 
 /**
