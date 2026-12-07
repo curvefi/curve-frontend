@@ -1,15 +1,16 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import { mapRecord } from '@primitives/objects.utils'
 import { IconStack } from '@ui/components/IconStack'
-import { toValue } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { borderStyle } from '@ui/lib/mui'
+import { getTokenTooltip } from './token-icon.utils'
 import { type IconToken, TokenIcon } from './TokenIcon'
 
 const { IconSize } = SizesAndSpaces
 
 type TokenPosition = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter'
-type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
+export type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
 type TokenIconsOverflowMode = 'counter' | 'stack'
 
 const TOKEN_POSITIONS = {
@@ -29,6 +30,8 @@ const TOKEN_LAYOUTS = {
 
 const TOKEN_SIZE = 'calc(2 * 100% / 3)' as const // The size of each token icon relative to the overall TokenIcons component.
 const OVERFLOW_SIZE = '60%' as const // The size of the overflow counter relative to the overall TokenIcons component. This is slightly smaller than the token icons to make it visually distinct.
+/** 100% at every breakpoint, so it overrides the responsive sizes of the icons instead of losing to their media queries. */
+const FILL_SIZE = mapRecord(IconSize.md, () => '100%')
 const STACK_ICON_SIZE = {
   md: 'xs',
   lg: 'sm',
@@ -37,12 +40,6 @@ const STACK_ICON_SIZE = {
   '3xl': 'xl',
   '4xl': '3xl',
 } as const satisfies Record<TokenIconsSize, keyof typeof IconSize>
-
-/** The coins' symbols for an LP token, e.g. reUSD/sfrxUSD, otherwise the token's symbol */
-const getTooltip = ({ symbol, lpCoins }: IconToken) => {
-  const coins = lpCoins && toValue(lpCoins)
-  return coins?.length ? coins.map(coin => coin.symbol).join('/') : symbol
-}
 
 export type TokenIconsProps = {
   blockchainId: string
@@ -53,6 +50,8 @@ export type TokenIconsProps = {
   showTooltips?: boolean
   /** How to render token collections containing more than four tokens. */
   overflowMode?: TokenIconsOverflowMode
+  /** Fill the parent instead of taking the `size`, which then only sets the overflow counter's text. Not for the stack. */
+  fill?: boolean
 }
 
 /**
@@ -76,7 +75,10 @@ export function TokenIcons({
   showChainIcon = false,
   showTooltips = true,
   overflowMode = 'counter',
+  fill = false,
 }: TokenIconsProps) {
+  const boxSize = fill ? FILL_SIZE : IconSize[size]
+
   // Trivial base case of zero tokens.
   if (tokens.length === 0) {
     return null
@@ -89,9 +91,9 @@ export function TokenIcons({
       <TokenIcon
         blockchainId={blockchainId}
         token={token}
-        {...(showTooltips && { tooltip: getTooltip(token) })}
+        {...(showTooltips && { tooltip: getTokenTooltip(token) })}
         showChainIcon={showChainIcon}
-        sx={{ width: IconSize[size], height: IconSize[size] }}
+        sx={{ width: boxSize, height: boxSize }}
       />
     )
   }
@@ -107,7 +109,7 @@ export function TokenIcons({
             key={token.address}
             blockchainId={blockchainId}
             token={token}
-            {...(showTooltips && { tooltip: getTooltip(token) })}
+            {...(showTooltips && { tooltip: getTokenTooltip(token) })}
             showChainIcon={showChainIcon && index === 0}
             sx={{
               width: IconSize[STACK_ICON_SIZE[size]],
@@ -125,7 +127,7 @@ export function TokenIcons({
   const positions = TOKEN_LAYOUTS[tokens.length > 4 ? 'overflow' : (tokens.length as 2 | 3 | 4)]
 
   return (
-    <Box data-testid="token-icons" sx={{ position: 'relative', width: IconSize[size], height: IconSize[size] }}>
+    <Box data-testid="token-icons" sx={{ position: 'relative', width: boxSize, height: boxSize }}>
       {displayedTokens.map((token, index) => (
         // Wrapper box is needed because positioning TokenIcon directly breaks when the optional chain icon adds an extra wrapper.
         <Box
@@ -142,9 +144,9 @@ export function TokenIcons({
           <TokenIcon
             blockchainId={blockchainId}
             token={token}
-            {...(showTooltips && { tooltip: getTooltip(token) })}
+            {...(showTooltips && { tooltip: getTokenTooltip(token) })}
             showChainIcon={showChainIcon && index === 0}
-            sx={{ width: '100%', height: '100%' }}
+            sx={{ width: FILL_SIZE, height: FILL_SIZE }}
           />
         </Box>
       ))}
