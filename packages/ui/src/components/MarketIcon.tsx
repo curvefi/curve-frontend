@@ -15,7 +15,6 @@ const OUTLINE_WIDTH = BorderWidth.hairline
 const ICON_SIZE = 24
 const PILLS_WIDTH = 22 // both pills together, centered in the icon
 const PILLS_HEIGHT = 20 // from y 2 to 22
-const PILL_WIDTH = PILLS_WIDTH / 2
 const TOKEN_SIZE = 21 // the token icon behind each pill, centered on it
 
 const percentOf = (part: number, whole: number) => `${(100 * part) / whole}%`
@@ -27,13 +26,6 @@ const PILLS_PATH =
 const PILLS_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PILLS_WIDTH} ${ICON_SIZE}" preserveAspectRatio="none"><path d="${PILLS_PATH}"/></svg>`,
 )}") center / 100% 100% no-repeat`
-
-const PILLS_INSET_X = percentOf((ICON_SIZE - PILLS_WIDTH) / 2, ICON_SIZE)
-const PILLS_INSET_Y = percentOf((ICON_SIZE - PILLS_HEIGHT) / 2, ICON_SIZE)
-// Percentages of a pill box, which is as high as the icon, not the pill shape
-const COUNTER_MIN_HEIGHT = percentOf(PILLS_HEIGHT / 3, ICON_SIZE) // so it reaches the coins above it
-const TOKEN_HEIGHT = percentOf(TOKEN_SIZE, ICON_SIZE)
-const TOKEN_WIDTH = percentOf(TOKEN_SIZE, PILL_WIDTH)
 
 /** From 40px, the smallest size where the pills and their coins stay readable. Same names and sizes as `TokenIcons`. */
 export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl'>
@@ -63,8 +55,8 @@ const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: Icon
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
-            width: TOKEN_WIDTH,
-            height: TOKEN_HEIGHT,
+            width: percentOf(TOKEN_SIZE, PILLS_WIDTH / 2),
+            height: percentOf(TOKEN_SIZE, ICON_SIZE),
           }}
         >
           <WithSkeleton loading={isLoading} category="content.tokenIconFill">
@@ -83,7 +75,13 @@ const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: Icon
           <TokenIconsCounter
             count={hiddenCount}
             size={size}
-            sx={{ position: 'absolute', insetInline: 0, bottom: PILLS_INSET_Y, minHeight: COUNTER_MIN_HEIGHT }}
+            sx={{
+              position: 'absolute',
+              insetInline: 0,
+              bottom: percentOf((ICON_SIZE - PILLS_HEIGHT) / 2, ICON_SIZE),
+              // A third of the pill, so it reaches the coins above it. The pill box is as high as the icon, not the pill.
+              minHeight: percentOf(PILLS_HEIGHT / 3, ICON_SIZE),
+            }}
           />
         )}
       </Box>
@@ -121,7 +119,7 @@ export const MarketIcon = ({ blockchainId, collateralToken, borrowToken, size = 
     <Box
       sx={{
         position: 'absolute',
-        inset: `0 ${PILLS_INSET_X}`,
+        inset: `0 ${percentOf((ICON_SIZE - PILLS_WIDTH) / 2, ICON_SIZE)}`,
         display: 'flex',
         mask: PILLS_MASK,
         // Line between the two pills
