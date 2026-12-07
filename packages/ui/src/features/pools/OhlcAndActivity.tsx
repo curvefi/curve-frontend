@@ -3,7 +3,7 @@ import { Tabs } from '@ui/components/Tabs/Tabs'
 import { usePoolActivityLiquidityTable } from '@ui/features/pools/pool-activity/hooks/usePoolActivityLiquidityTable'
 import { usePoolActivitySwapsTable } from '@ui/features/pools/pool-activity/hooks/usePoolActivitySwapsTable'
 import { ChartTab } from '@ui/features/pools/pool-ohlc/ChartTab'
-import { useOhlcChart, type UseOhlcChartArgs } from '@ui/features/pools/pool-ohlc/hooks/useOhlcChart'
+import { useOhlcChart, type UseOhlcChartOptions } from '@ui/features/pools/pool-ohlc/hooks/useOhlcChart'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import type { ActivityDisplay } from '@ui/features/tables/activity-table/types'
@@ -38,7 +38,7 @@ const menu = [
 export const OhlcAndActivity = ({
   addressDisplay,
   ...props
-}: UseOhlcChartArgs & { addressDisplay: ActivityDisplay }) => {
+}: UseOhlcChartOptions & { addressDisplay: ActivityDisplay }) => {
   const chart = useOhlcChart(props)
   const params = {
     chainId: props.chainId,
