@@ -1,11 +1,12 @@
 import { skipWhen, test } from 'vest'
 import { ethAddress } from 'viem'
+import { INVALID_POOLS_NAME_CHARACTERS } from '@/dex/constants'
 import { getNetworks } from '@/dex/entities/networks'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import { getLib } from '@evm-ui/features/connect-wallet'
-import { chainValidationGroup } from '@evm-ui/queries/validation/chain-validation'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import type { CreatePoolAvailabilityParams, CreatePoolParams } from './types'
@@ -64,6 +65,9 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   test('poolName', `Enter a pool name of at most ${nameLimit} bytes`, () => {
     enforce(poolName?.trim()).isNotEmpty()
     enforce(encoder.encode(poolName ?? '').length).lte(nameLimit)
+  })
+  test('poolName', `Pool name cannot contain ${INVALID_POOLS_NAME_CHARACTERS.join(', ')}`, () => {
+    enforce(INVALID_POOLS_NAME_CHARACTERS.some(character => poolName?.includes(character))).equals(false)
   })
   test('symbol', `Enter an LP symbol of at most ${symbolLimit} bytes`, () => {
     enforce(symbol?.trim()).isNotEmpty()
