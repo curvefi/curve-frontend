@@ -11,14 +11,14 @@ const getRepayInput = () => cy.get('[data-testid^="repay-input-"] input[type="te
 export function selectRepayToken({
   symbol,
   tokenAddress,
-  hasLeverageManagement,
+  hasRepayTokenDropdown,
 }: {
   symbol: string
   tokenAddress: string
-  hasLeverageManagement: boolean
+  hasRepayTokenDropdown: boolean
 }) {
   const tokenIconTestId = `token-icon-${getAddress(tokenAddress)}`
-  if (!hasLeverageManagement) {
+  if (!hasRepayTokenDropdown) {
     return cy.get(`[data-testid="${tokenIconTestId}"]`, TIMEOUTS['ui.render']).should('be.visible')
   }
   cy.get('[data-testid^="repay-input-"] [aria-haspopup="listbox"]', TIMEOUTS['ui.interaction']).click()
