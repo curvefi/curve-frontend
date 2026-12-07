@@ -1,5 +1,5 @@
 import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
-import { formatNetSupplyRate, hasNetSupplyRate } from '@/llamalend/llama.utils'
+import { formatNetSupplyRate, hasNetSupplyRate, hasScrvUsd } from '@/llamalend/llama.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
 import { AvailableLiquidityMetric, TotalLiquidityMetric } from '@/llamalend/widgets/MarketMetrics'
 import { ScrvUsdYieldMetric } from '@/llamalend/widgets/ScrvUsdYieldMetric'
@@ -103,7 +103,7 @@ export const MetricsRow = ({
   return (
     <MetricsGrid>
       {borrowRateMetric}
-      {marketType === MarketType.Mint && <ScrvUsdYieldMetric category={METRIC_CATEGORY} />}
+      {hasScrvUsd(marketType) && <ScrvUsdYieldMetric category={METRIC_CATEGORY} />}
       {supplyRateMetric}
       {liquidityMetrics}
     </MetricsGrid>
