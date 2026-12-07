@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { oneAddress, oneOf } from '@cy/support/generators'
+import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { type AppPath, oneAppPath } from '@cy/support/ui'
 import { crvUsdPages, daoPages, dexPages, lendPages, llamalendRoutes } from '@evm-ui/shared/routes'
 import { assert } from '@primitives/objects.utils'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 
-const WBTC_LEND_POOL = '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617'
 const DEFAULT_NETWORK = 'ethereum'
 
 export const CRVUSD_PAGE_MARKETS_ROUTE = `${crvUsdPages.markets({ blockchainId: DEFAULT_NETWORK })}/`
@@ -28,7 +28,7 @@ export const APP_ROUTES = {
       lendPages.vault,
       lendPages.legal,
       lendPages.integrations,
-    )({ blockchainId: DEFAULT_NETWORK, marketId: WBTC_LEND_POOL }),
+    )({ blockchainId: DEFAULT_NETWORK, marketId: getTestMarket('one-way-market-9').controller }),
   crvusd: () =>
     oneOf(
       crvUsdPages.market,
@@ -36,7 +36,7 @@ export const APP_ROUTES = {
       crvUsdPages.psr,
       crvUsdPages.legal,
       crvUsdPages.integrations,
-    )({ blockchainId: DEFAULT_NETWORK, collateralId: 'WBTC' }),
+    )({ blockchainId: DEFAULT_NETWORK, collateralId: getTestMarket('wbtc').id }),
   llamalend: () =>
     oneOf(
       llamalendRoutes.markets,

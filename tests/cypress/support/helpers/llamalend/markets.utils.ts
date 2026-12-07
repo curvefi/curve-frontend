@@ -1,0 +1,63 @@
+import { isAddressEqual } from 'viem'
+import { DEPRECATED_LLAMAS, MARKETS_ALERTS } from '@/llamalend/markets.constants'
+import { oneOf } from '@cy/support/generators'
+import type { AppRoute } from '@cy/support/routes'
+import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
+import { MarketType } from '@evm-ui/types/market'
+import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
+import { assert } from '@primitives/objects.utils'
+import { getMarketType } from './kinds'
+// eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
+import { TEST_MARKETS, type TestMarket } from './markets.constants'
+
+export type LoanTestMarket = TestMarket & { loanAmounts: NonNullable<TestMarket['loanAmounts']> }
+
+export type SupplyTestMarket = TestMarket & { supply: NonNullable<TestMarket['supply']> }
+
+export const getTestMarket = (id: string) =>
+  assert(
+    TEST_MARKETS.find(market => market.id === id),
+    `Market ${id} is not in TEST_MARKETS`,
+  )
+
+/** Shown in test titles, so a failure names the market */
+export const getMarketTitle = (market: TestMarket) =>
+  `${market.collateral.symbol}/${market.borrowed.symbol} (${market.id})`
+
+const MARKET_PATHS: Record<MarketType, (market: TestMarket, blockchainId: string) => string> = {
+  [MarketType.Lend]: ({ controller }, blockchainId) => lendPages.market({ blockchainId, marketId: controller }),
+  [MarketType.Mint]: ({ id }, blockchainId) => crvUsdPages.market({ blockchainId, collateralId: id }),
+}
+
+export const getMarketPath = (market: TestMarket) =>
+  MARKET_PATHS[getMarketType(market)](market, requireBlockchainId(market.chainId)) as AppRoute
+
+export const getVaultPath = ({ chainId, controller }: TestMarket) =>
+  lendPages.vault({ blockchainId: requireBlockchainId(chainId), marketId: controller }) as AppRoute
+
+/** Deprecated markets and markets with an alert can't take new loans or deposits */
+const isActiveMarket = ({ kind, chainId, controller }: TestMarket) => {
+  const marketType = getMarketType({ kind })
+  return (
+    !DEPRECATED_LLAMAS[marketType][requireBlockchainId(chainId)]?.[controller] &&
+    !MARKETS_ALERTS[marketType][chainId]?.[controller]
+  )
+}
+
+const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket =>
+  !!market.loanAmounts && isActiveMarket(market)
+
+/** One random active market with loan amounts, seeded and replayable with TEST_SEED */
+export const oneLoanTestMarket = (marketType: MarketType) =>
+  // todo: sfrxeth2 temporarily excluded, there is a contract issue with the max debt calculation
+  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(m => getMarketType(m) === marketType && m.id !== 'sfrxeth2'))
+
+/**
+ * Active lend markets with a supply gauge, lending crvUSD because the supply tests fund the wallet with it.
+ * Gauge emissions and liquidity are checked on the fork.
+ */
+export const getSupplyTestMarkets = () =>
+  TEST_MARKETS.filter(
+    (market): market is SupplyTestMarket =>
+      !!market.supply && isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) && isActiveMarket(market),
+  )
