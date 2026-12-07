@@ -6,7 +6,7 @@ import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llam
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
 
-const MINT_MARKET = getTestMarket('wbtc')
+const MINT_MARKET = getTestMarket('0x4e59541306910aD6dC1daC0AC9dFB29bD9F15c67') // WBTC - crvUSD
 
 const [WIDTH, HEIGHT, BREAKPOINT] = oneViewport()
 
