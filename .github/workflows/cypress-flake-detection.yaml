@@ -38,7 +38,7 @@ on:
         default: 1
         type: number
       seed_prefix:
-        description: Optional seed prefix; defaults to this workflow run ID
+        description: Optional seed prefix; defaults to this workflow run ID and attempt
         required: false
         type: string
 
@@ -151,7 +151,7 @@ jobs:
           NODE_ENV: test
           SPEC_OVERRIDE: ${{ inputs.specs }}
           SUITE: ${{ inputs.suite }}
-          TEST_SEED: ${{ inputs.seed_prefix || github.run_id }}-${{ matrix.iteration }}
+          TEST_SEED: ${{ inputs.seed_prefix || format('{0}-{1}', github.run_id, github.run_attempt) }}-${{ matrix.iteration }}
         run: |
           cypress_config=()
           case "$SUITE" in
