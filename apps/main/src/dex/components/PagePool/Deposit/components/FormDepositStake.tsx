@@ -46,7 +46,6 @@ import { t } from '@ui/lib/i18n'
 export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps) => {
   const {
     chainId,
-    blockchainId,
     userAddress: signerAddress,
     poolAddress,
     pool: poolQuery,

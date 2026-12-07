@@ -22,7 +22,6 @@ import {
   getSlippageType,
   tokensDescription,
 } from '@/dex/components/PagePool/utils'
-import { useNetworks } from '@/dex/entities/networks'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi } from '@/dex/types/main.types'
@@ -62,8 +61,6 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
   const fetchStepDeposit = useStore(state => state.poolDeposit.fetchStepDeposit)
   const setFormValues = useStore(state => state.poolDeposit.setFormValues)
   const resetState = useStore(state => state.poolDeposit.resetState)
-  const { data: networks } = useNetworks()
-  const network = networks[chainId] || null
 
   const [slippageConfirmed, setSlippageConfirmed] = useState(false)
   const [steps, setSteps] = useState<Step[]>([])
