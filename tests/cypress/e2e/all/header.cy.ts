@@ -1,4 +1,5 @@
 import { mockMerklCampaigns } from '@cy/support/helpers/lending-mocks'
+import { getTestMarket, getVaultPath } from '@cy/support/helpers/llamalend/markets.utils'
 import { AppRoute, CRVUSD_PAGE_MARKETS_ROUTE, getRouteTestId, oneAppRoute } from '@cy/support/routes'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import {
@@ -220,7 +221,7 @@ describe('Header', () => {
   it('shows the market network without offering to switch a vault to another chain', () => {
     ;[width, height] = oneDesktopViewport()
     cy.viewport(width, height)
-    const path = '/lend/ethereum/markets/0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617/vault'
+    const path = getVaultPath(getTestMarket('one-way-market-9'))
     cy.visitWithoutTestConnector(path, { onBeforeLoad: dismissHeaderBanners })
     cy.get('[data-testid="form-market-page"]', TIMEOUTS['ui.render']).should('be.visible')
     cy.get('header [data-testid="chain-icon-ethereum"]').should('be.visible')

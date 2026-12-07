@@ -11,6 +11,7 @@ import {
 import { ALIASES_ETHEREUM } from '@curvefi/llamalend-api/lib/constants/aliases'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { oneAddress, oneOf, oneValueOf } from '@cy/support/generators'
+import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { createMockLendMarket } from '@cy/support/helpers/llamalend/mock-market.helpers'
 import { MarketType } from '@evm-ui/types/market'
 import type { Address } from '@primitives/address.utils'
@@ -22,8 +23,7 @@ import { RouteProviders } from '@primitives/router.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
 import { ReleaseChannel } from '@ui/lib/env'
 
-// Ethereum Lend market: sfrxUSD/crvUSD v2.
-const PROVIDER_TEST_CONTROLLER = '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe'
+const PROVIDER_TEST_CONTROLLER = getTestMarket('one-way-market-v2-1').controller
 
 function MarketAlertHookTest({
   chainId,

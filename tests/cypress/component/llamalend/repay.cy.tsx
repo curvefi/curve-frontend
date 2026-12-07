@@ -68,7 +68,6 @@ describe('RepayForm (mocked)', () => {
 
         const onPricesUpdated = cy.spy().as('onPricesUpdated')
         const amount = repayToken === 'collateral' ? collateral : borrow
-        const hasLeverageManagement = leverage
         const { collateralToken } = getTokens(market)
         const token =
           repayToken === 'collateral'
@@ -89,7 +88,7 @@ describe('RepayForm (mocked)', () => {
           </MockLoanTestWrapper>,
         )
 
-        selectRepayToken({ ...token, hasLeverageManagement })
+        selectRepayToken({ ...token, hasRepayTokenDropdown: leverage })
         writeRepayLoanForm({ amount, waitForRoutes: leverage, isMocked: true })
         checkRepayDetailsLoaded({
           debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
