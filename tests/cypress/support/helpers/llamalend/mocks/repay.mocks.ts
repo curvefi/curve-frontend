@@ -38,6 +38,8 @@ export const createRepayScenario = ({
   seedMarketBalances(chainId, DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.05, 2, 3)
+  // more than the repaid collateral, so the position keeps some and its LTV stays defined
+  const positionCollateral = decimalSum(collateral, oneDecimal(0.05, 2, 3))
   const currentDebt = decimalSum(borrow, oneDecimal(0.5, 50, 2))
   const expectedBorrowed = {
     ...expectedBorrowedMetrics(),
@@ -145,7 +147,7 @@ export const createRepayScenario = ({
         leverage: { maxLeverage: createStub(oneDecimal(1.5, 10, 2)) },
         leverageZapV2,
         stats: { parameters: normalStubs.parameters },
-        userState: createStub({ collateral, stablecoin: '0', debt: currentDebt }),
+        userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
         userHealth: createStub(oneDecimal(20, 80, 2)),
         loanExists: normalStubs.loanExists,
         userPrices: normalStubs.userPrices,
@@ -155,7 +157,7 @@ export const createRepayScenario = ({
         collateral: DEFAULT_COLLATERAL_ADDRESS,
         stats: { parameters: normalStubs.parameters },
         estimateGas: loan.estimateGas,
-        userState: createStub({ collateral, stablecoin: '0', debt: currentDebt }),
+        userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
         userHealth: createStub(oneDecimal(20, 80, 2)),
         loanExists: normalStubs.loanExists,
         userPrices: normalStubs.userPrices,
