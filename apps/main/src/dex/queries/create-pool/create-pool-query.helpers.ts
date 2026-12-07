@@ -2,8 +2,9 @@ import { zeroAddress } from 'viem'
 import { NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
+import type { Address } from '@primitives/address.utils'
 import { STABLE_NG_IMPLEMENTATION_INDEX, TRICRYPTO_TOKEN_COUNT } from './create-pool.constants'
-import type { CreatePoolQuery } from './types'
+import type { CreatePoolQuery, CryptoSwapCreatePoolQuery, StableSwapCreatePoolQuery } from './types'
 
 const NO_ORACLE_METHOD = '0x00000000'
 
@@ -22,19 +23,19 @@ const getMetapoolImplementation = (
     assetTypes: [newCoinAssetType] = [NG_ASSET_TYPE.STANDARD],
     oracleAddresses: [newCoinOracleAddress] = [zeroAddress],
     oracleMethods: [newCoinOracleMethod] = [NO_ORACLE_METHOD],
-  }: CreatePoolQuery,
+  }: StableSwapCreatePoolQuery & { basePool: Address },
 ) =>
   [
     'meta',
     curve.stableNgFactory,
     [
-      basePool!,
+      basePool,
       poolName,
       symbol,
       newCoinAddress,
       amplification,
-      fee!,
-      feeMultiplier!,
+      fee,
+      feeMultiplier,
       Number(priceOracleAveragingWindow),
       STABLE_NG_IMPLEMENTATION_INDEX,
       newCoinAssetType,
@@ -56,7 +57,7 @@ const getPlainPoolImplementation = (
     assetTypes = coins.map(() => NG_ASSET_TYPE.STANDARD),
     oracleAddresses = coins.map(() => zeroAddress),
     oracleMethods = coins.map(() => NO_ORACLE_METHOD),
-  }: CreatePoolQuery,
+  }: StableSwapCreatePoolQuery,
 ) =>
   [
     'plain',
@@ -66,8 +67,8 @@ const getPlainPoolImplementation = (
       symbol,
       coins,
       amplification,
-      fee!,
-      feeMultiplier!,
+      fee,
+      feeMultiplier,
       assetTypes,
       STABLE_NG_IMPLEMENTATION_INDEX,
       Number(priceOracleAveragingWindow),
@@ -91,9 +92,9 @@ const getTwoCryptoImplementation = (
     feeGamma,
     adjustmentStep,
     movingAverageHalfTime,
-    initialPrices: [quoteCoinPriceInBaseCoin] = [],
+    initialPrices: [quoteCoinPriceInBaseCoin],
     implementationIndex,
-  }: CreatePoolQuery,
+  }: CryptoSwapCreatePoolQuery,
   defaultImplementation: TwoCryptoImplementation,
 ) =>
   [
@@ -104,12 +105,12 @@ const getTwoCryptoImplementation = (
       symbol,
       coins,
       amplification,
-      gamma!,
-      midFee!,
-      outFee!,
-      allowedExtraProfit!,
-      feeGamma!,
-      adjustmentStep!,
+      gamma,
+      midFee,
+      outFee,
+      allowedExtraProfit,
+      feeGamma,
+      adjustmentStep,
       Math.round(Number(movingAverageHalfTime) / Math.LN2),
       quoteCoinPriceInBaseCoin,
       implementationIndex ?? defaultImplementation,
@@ -131,7 +132,7 @@ const getTriCryptoImplementation = (
     adjustmentStep,
     movingAverageHalfTime,
     initialPrices,
-  }: CreatePoolQuery,
+  }: CryptoSwapCreatePoolQuery,
 ) =>
   [
     'triCrypto',
@@ -141,25 +142,29 @@ const getTriCryptoImplementation = (
       symbol,
       coins,
       amplification,
-      gamma!,
-      midFee!,
-      outFee!,
-      allowedExtraProfit!,
-      feeGamma!,
-      adjustmentStep!,
+      gamma,
+      midFee,
+      outFee,
+      allowedExtraProfit,
+      feeGamma,
+      adjustmentStep,
       Number(movingAverageHalfTime),
-      initialPrices!,
+      initialPrices,
     ],
   ] as const
 
 /** Selects the SDK factory and deployment arguments after createPoolValidationSuite has run. */
-export const getCreatePoolImplementation = (curve: CurveApi, params: CreatePoolQuery) =>
-  ({
-    stableswap: () =>
-      params.basePool ? getMetapoolImplementation(curve, params) : getPlainPoolImplementation(curve, params),
-    cryptoswap: () =>
-      params.coins.length === TRICRYPTO_TOKEN_COUNT
+export const getCreatePoolImplementation = (curve: CurveApi, params: CreatePoolQuery) => {
+  switch (params.poolType) {
+    case 'stableswap':
+      return params.basePool
+        ? getMetapoolImplementation(curve, { ...params, basePool: params.basePool })
+        : getPlainPoolImplementation(curve, params)
+    case 'cryptoswap':
+      return params.coins.length === TRICRYPTO_TOKEN_COUNT
         ? getTriCryptoImplementation(curve, params)
-        : getTwoCryptoImplementation(curve, params, TwoCryptoImplementation.DEFAULT),
-    fxswap: () => getTwoCryptoImplementation(curve, params, TwoCryptoImplementation.FX_REGULAR_50_PERCENT),
-  })[params.poolType]()
+        : getTwoCryptoImplementation(curve, params, TwoCryptoImplementation.DEFAULT)
+    case 'fxswap':
+      return getTwoCryptoImplementation(curve, params, TwoCryptoImplementation.FX_REGULAR_50_PERCENT)
+  }
+}

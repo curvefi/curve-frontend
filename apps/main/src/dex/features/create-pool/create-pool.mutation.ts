@@ -38,20 +38,25 @@ const deployPool = async (curve: CurveApi, params: CreatePoolQuery) => {
 export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number; networkId: string }) => {
   const { address: userAddress } = useConnection()
   const [, setCreatedPools] = useCreatedPools(networkId)
-  const { mutate, data, error, isPending, isSuccess, status } = useEvmMutation({
+  const { mutate, data, error, isPending, status } = useEvmMutation({
     mutationKey: [{ name: 'createPool', chainId, userAddress }] as const,
-    buildContext: (_variables: CreatePoolMutation, context) => ({ ...context, curve: requireLib('curveApi') }),
+    buildContext: (params: CreatePoolMutation, context) => ({
+      ...context,
+      curve: requireLib('curveApi'),
+      // The validation suite runs before this context is built.
+      query: { ...params, chainId, userAddress } as CreatePoolQuery,
+    }),
     validationSuite: createPoolValidationSuite,
     validationParams: { chainId, userAddress },
-    mutationFn: async (params: CreatePoolMutation, { curve }) => {
-      const deployment = await deployPool(curve, { ...params, chainId, userAddress: userAddress! })
+    mutationFn: async (params: CreatePoolMutation, { curve, query }) => {
+      const deployment = await deployPool(curve, query)
       return { ...deployment, values: params.values }
     },
     pendingMessage: () => t`Deploying pool`,
     confirmingMessage: () => t`Waiting for pool deployment confirmation`,
     successMessage: () => t`Pool deployment confirmed`,
-    syncWithChain: async ({ pool }, _receipt, params, { curve }) => {
-      const [, impl] = getCreatePoolImplementation(curve, { ...params, chainId, userAddress: userAddress! })
+    syncWithChain: async ({ pool }, _receipt, _params, { curve, query }) => {
+      const [, impl] = getCreatePoolImplementation(curve, query)
       setCreatedPools(pools => [...new Set([...pools, pool])])
       await impl.fetchRecentlyDeployedPool(pool)
       await invalidateLitePoolList({ chainId })
@@ -60,13 +65,9 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
 
   const onSubmit = useCallback(
     (values: CreatePoolFormValues) =>
-      mutate({
-        ...values,
-        coins: getCreatePoolTokens(values, values.tokenCount).map(token => token?.address),
-        values,
-      } as CreatePoolMutation),
+      mutate({ ...values, coins: getCreatePoolTokens(values, values.tokenCount).map(token => token?.address), values }),
     [mutate],
   )
 
-  return { data, error, isPending, isSuccess, status, onSubmit, mutate }
+  return { data, error, isPending, status, onSubmit }
 }
