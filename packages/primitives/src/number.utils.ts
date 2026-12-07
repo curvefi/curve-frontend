@@ -29,6 +29,8 @@ const DEFAULT_DECIMALS = 2
  */
 export const log10Exp = (value: number): number => Math.floor(Math.log10(Math.abs(value)) / 3)
 
+export const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
+
 /**
  * Returns the appropriate unit suffix for a given number value.
  *
