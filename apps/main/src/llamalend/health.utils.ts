@@ -71,25 +71,6 @@ export const getPositionHealthThresholds = (
 ): PositionHealthThresholds =>
   POSITION_HEALTH_THRESHOLDS[getMarketAssetsType(chainId, controllerAddress) ?? MarketAssetsType.LongTail]
 
-// TODO: workaround, remove once the user stats endpoints return price_low and price_high
-/**
- * The user's `[low, high]` liquidation range prices, from the market's base price and the user's bands.
- * The price of a band is `basePrice × ((A − 1) / A) ^ band`. The range spans from the top of the first band to the bottom of the last one.
- */
-export const getRangePrices = ({
-  basePrice,
-  A,
-  bands: [n1, n2],
-}: {
-  basePrice: Decimal
-  A: number
-  bands: Range<number>
-}): Range<Decimal> => {
-  // One float power of the ratio: powers of A and A − 1 overflow the decimal precision for negative bands
-  const bandPrice = (band: number) => decimalMultiply(basePrice, ((A - 1) / A) ** band)
-  return [bandPrice(n2 + 1), bandPrice(n1)]
-}
-
 /**
  * How far the oracle price must move to reach the liquidation range, in % of the oracle price.
  * Negative above the range (the price must drop), positive below it (the price must rise), 0 inside.

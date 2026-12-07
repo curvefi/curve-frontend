@@ -86,8 +86,8 @@ export const Balance = <T extends Amount>({
               />
             )
           )}{' '}
-          <BalanceAmount disabled={disabled} loading={loading} sx={{ ...(inline && { display: 'inline' }) }}>
-            {balance}
+          <BalanceAmount disabled={disabled} sx={{ ...(inline && { display: 'inline' }) }}>
+            {balanceProp}
           </BalanceAmount>{' '}
           <Typography
             variant="highlightXs"

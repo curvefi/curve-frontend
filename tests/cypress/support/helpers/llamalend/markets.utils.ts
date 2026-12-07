@@ -5,6 +5,7 @@ import type { AppRoute } from '@cy/support/routes'
 import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
+import type { Address } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
 import { getMarketType } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
@@ -14,23 +15,23 @@ export type LoanTestMarket = TestMarket & { loanAmounts: NonNullable<TestMarket[
 
 export type SupplyTestMarket = TestMarket & { supply: NonNullable<TestMarket['supply']> }
 
-export const getTestMarket = (id: string) =>
+export const getTestMarket = (controller: Address) =>
   assert(
-    TEST_MARKETS.find(market => market.id === id),
-    `Market ${id} is not in TEST_MARKETS`,
+    TEST_MARKETS.find(market => isAddressEqual(market.controller, controller)),
+    `Market ${controller} is not in TEST_MARKETS`,
   )
 
 /** Shown in test titles, so a failure names the market */
 export const getMarketTitle = (market: TestMarket) =>
-  `${market.collateral.symbol}/${market.borrowed.symbol} (${market.id})`
+  `${market.collateral.symbol}/${market.borrowed.symbol} (${market.controller})`
 
-const MARKET_PATHS: Record<MarketType, (market: TestMarket, blockchainId: string) => string> = {
-  [MarketType.Lend]: ({ controller }, blockchainId) => lendPages.market({ blockchainId, marketId: controller }),
-  [MarketType.Mint]: ({ id }, blockchainId) => crvUsdPages.market({ blockchainId, collateralId: id }),
+const MARKET_PATHS: Record<MarketType, (controller: Address, blockchainId: string) => string> = {
+  [MarketType.Lend]: (controller, blockchainId) => lendPages.market({ blockchainId, marketId: controller }),
+  [MarketType.Mint]: (controller, blockchainId) => crvUsdPages.market({ blockchainId, collateralId: controller }),
 }
 
 export const getMarketPath = (market: TestMarket) =>
-  MARKET_PATHS[getMarketType(market)](market, requireBlockchainId(market.chainId)) as AppRoute
+  MARKET_PATHS[getMarketType(market)](market.controller, requireBlockchainId(market.chainId)) as AppRoute
 
 export const getVaultPath = ({ chainId, controller }: TestMarket) =>
   lendPages.vault({ blockchainId: requireBlockchainId(chainId), marketId: controller }) as AppRoute
@@ -49,7 +50,8 @@ const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket =>
 
 /** One random active market with loan amounts, seeded and replayable with TEST_SEED */
 export const oneLoanTestMarket = (marketType: MarketType) =>
-  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(market => getMarketType(market) === marketType))
+  // todo: sfrxeth2 temporarily excluded, there is a contract issue with the max debt calculation
+  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(m => getMarketType(m) === marketType && m.id !== 'sfrxeth2'))
 
 /**
  * Active lend markets with a supply gauge, lending crvUSD because the supply tests fund the wallet with it.
