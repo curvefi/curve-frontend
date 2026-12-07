@@ -1,4 +1,5 @@
 import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
+import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
 import { formatNetSupplyRate, hasNetSupplyRate, hasScrvUsd } from '@/llamalend/llama.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
 import { AvailableLiquidityMetric, TotalLiquidityMetric } from '@/llamalend/widgets/MarketMetrics'
@@ -52,6 +53,9 @@ export const MetricsRow = ({
       {...(showNetSupplyRate && {
         notional: mapQuery(supplyRate, ({ totalMinBoost }) => formatNetSupplyRate(totalMinBoost)),
       })}
+      icon={
+        <RateRewardsIcons extraIncentives={supplyRate.data?.extraIncentives} rewards={supplyRate.data?.extraRewards} />
+      }
       valueTooltip={{
         title: SUPPLY_RATE_TITLE,
         body: (

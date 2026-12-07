@@ -1,4 +1,5 @@
 import { MarketTypeSuffix, NET_SUPPLY_RATE_TITLE } from '@/llamalend/constants'
+import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
 import { hasScrvUsd, tokenMetric } from '@/llamalend/llama.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
 import { ScrvUsdYieldMetric } from '@/llamalend/widgets/ScrvUsdYieldMetric'
@@ -64,6 +65,12 @@ export const LegacyMetricsRow = ({
               unit: { symbol: `% ${supplyRatePeriod} Avg`, position: 'suffix' as const },
             })),
           )}
+          icon={
+            <RateRewardsIcons
+              extraIncentives={supplyRate.data?.extraIncentives}
+              rewards={supplyRate.data?.extraRewards}
+            />
+          }
           valueTooltip={{
             title: NET_SUPPLY_RATE_TITLE,
             body: (
