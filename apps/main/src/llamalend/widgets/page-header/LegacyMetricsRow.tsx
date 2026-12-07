@@ -1,6 +1,7 @@
 import { MarketTypeSuffix, NET_SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { tokenMetric } from '@/llamalend/llama.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
+import { ScrvUsdYieldMetric } from '@/llamalend/widgets/ScrvUsdYieldMetric'
 import { MarketType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import Stack from '@mui/material/Stack'
@@ -49,6 +50,7 @@ export const LegacyMetricsRow = ({
       }}
     >
       <BorrowAprMetric borrowRate={borrowRate} collateralSymbol={collateral?.symbol} />
+      {marketType === MarketType.Mint && <ScrvUsdYieldMetric category={METRIC_CATEGORY} />}
       {supplyRate && (
         <Metric
           category={METRIC_CATEGORY}

@@ -1,7 +1,7 @@
 import { useConnection } from 'wagmi'
+import { useScrvUsdStatistics } from '@/llamalend/queries/scrvusd-statistics.query'
 import { oneMonthProjectionYield, oneYearProjectionYield } from '@/loan/components/PageCrvUsdStaking/utils'
 import { useScrvUsdExchangeRate } from '@/loan/entities/scrvusd-exchange-rate.query'
-import { useScrvUsdStatistics } from '@/loan/entities/scrvusd-statistics.query'
 import { useScrvUsdUserBalances } from '@/loan/entities/scrvusd-userBalances.query'
 import type { ChainId } from '@/loan/types/loan.types'
 import { Card, CardContent, CardHeader, Stack } from '@mui/material'
