@@ -11,6 +11,6 @@
     "test:watch": "yarn run --top-level test:watch --project @curvefi/api-server"
   },
   "dependencies": {
-    "fastify": "5.12.7"
+    "fastify": "5.12.8"
   }
 }

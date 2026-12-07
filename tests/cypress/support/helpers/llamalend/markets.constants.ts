@@ -73,18 +73,21 @@ const lend = (
 /** Every real market the tests use */
 export const TEST_MARKETS: readonly TestMarket[] = [
   // todo: add wsteth (MintLegacy) once its max borrow works in the tests
+  // sfrxETH - crvUSD
   mint('sfrxeth2', 'MintLegacy', '0xEC0820EfafC41D8943EE8dE495fC9Ba8495B15cf', sfrxETH, {
     collateral: '0.1',
     borrow: '10',
     borrowMore: '2',
     repay: '1',
   }),
+  // WBTC - crvUSD
   mint('wbtc', 'MintLegacy', '0x4e59541306910aD6dC1daC0AC9dFB29bD9F15c67', WBTC, {
     collateral: '1',
     borrow: '100',
     borrowMore: '10',
     repay: '30',
   }),
+  // cbBTC - crvUSD
   mint('cbbtc', 'MintZap', '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3', cbBTC, {
     collateral: '1',
     borrow: '100',
@@ -95,14 +98,14 @@ export const TEST_MARKETS: readonly TestMarket[] = [
   lend(
     'one-way-market-1',
     'LendNoZap',
-    '0xaade9230AA9161880E13a38C83400d3D1995267b',
+    '0xaade9230AA9161880E13a38C83400d3D1995267b', // WETH - crvUSD
     WETH,
     '0x1Cfabd1937e75E40Fa06B650CB0C8CD233D65C20',
   ),
   lend(
     'one-way-market-2',
     'LendNoZap',
-    '0x413FD2511BAD510947a91f5c6c79EBD8138C29Fc',
+    '0x413FD2511BAD510947a91f5c6c79EBD8138C29Fc', // tBTC - crvUSD
     tBTC,
     '0x41eBf0bEC45642A675e8b7536A2cE9c078A814B4',
   ),
@@ -110,35 +113,35 @@ export const TEST_MARKETS: readonly TestMarket[] = [
   lend(
     'one-way-market-9',
     'LendZap',
-    '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617',
+    '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617', // WBTC - crvUSD
     WBTC,
     '0x7dCB252f7Ea2B8dA6fA59C79EdF63f793C8b63b6',
   ),
   lend(
     'one-way-market-11',
     'LendZap',
-    '0xB536FEa3a01c95Dd09932440eC802A75410139D6',
+    '0xB536FEa3a01c95Dd09932440eC802A75410139D6', // sUSDe - crvUSD
     sUSDe,
     '0xAE1680Ef5EFc2486E73D8d5D0f8a8dB77DA5774E',
   ),
   lend(
     'one-way-market-12',
     'LendZap',
-    '0x23F5a668A9590130940eF55964ead9787976f2CC',
+    '0x23F5a668A9590130940eF55964ead9787976f2CC', // WETH - crvUSD
     WETH,
     '0xF3F6D6d412a77b680ec3a5E35EbB11BbEC319739',
   ),
   lend(
     'one-way-market-13',
     'LendZap',
-    '0x5756A035F276a8095A922931F224F4ed06149608',
+    '0x5756A035F276a8095A922931F224F4ed06149608', // wstETH - crvUSD
     wstETH,
     '0x0621982CdA4fD4041964e91AF4080583C5F099e1',
   ),
   lend(
     'one-way-market-27',
     'LendZap',
-    '0xB4544e705665e0856961a51F7E86Ccf633404b86',
+    '0xB4544e705665e0856961a51F7E86Ccf633404b86', // XAUM - crvUSD
     XAUM,
     '0x9Ef2253b60337cCCeC1674E3CDbbCBB44148cfDD',
   ),
@@ -146,7 +149,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
   lend(
     'one-way-market-28',
     'LendZapDelegated',
-    '0x3DE37c38739dFb83b7A902842bF5393040f7BF50',
+    '0x3DE37c38739dFb83b7A902842bF5393040f7BF50', // sfrxUSD - crvUSD
     sfrxUSD,
     '0x9E7641A394859860210203e6D9cb82044712421C',
   ),
@@ -154,28 +157,28 @@ export const TEST_MARKETS: readonly TestMarket[] = [
   lend(
     'one-way-market-30',
     'LendZapDelegated',
-    '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86',
+    '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86', // sDOLA - crvUSD
     sDOLA,
     '0xA21043Df8d25DC876F38Bc5C7e54285F3e1a936b',
   ),
   lend(
     'one-way-market-32',
     'LendZapDelegated',
-    '0x2dA313f6DCEE04BA46466E100c4656618E5d3dDd',
+    '0x2dA313f6DCEE04BA46466E100c4656618E5d3dDd', // sUSDS - crvUSD
     sUSDS,
     '0x1a915D963EE65943387dd35F54F0296BE4f925e5',
   ),
   lend(
     'one-way-market-39',
     'LendZapDelegated',
-    '0x8035b16053560b3C351b665b10f6C7dBDb6A1E05',
+    '0x8035b16053560b3C351b665b10f6C7dBDb6A1E05', // fxSAVE - crvUSD
     fxSAVE,
     '0xFFf3e31fbAB60ea73ea4a11eA796877F73d77E0f',
   ),
   lend(
     'one-way-market-41',
     'LendZapDelegated',
-    '0x4F79Fe450a2BAF833E8f50340BD230f5A3eCaFe9',
+    '0x4F79Fe450a2BAF833E8f50340BD230f5A3eCaFe9', // sreUSD - crvUSD
     sreUSD,
     '0x29E9975561fAD3A7988CA96361AB5c5317CB32Af',
     { collateral: '1', borrow: '0.8', borrowMore: '0.02', repay: '0.7' },
@@ -184,7 +187,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
   lend(
     'one-way-market-v2-0',
     'LendV2',
-    '0xC77d97cF01737EB7aCE46cAb7cd9F60eC51a40c0',
+    '0xC77d97cF01737EB7aCE46cAb7cd9F60eC51a40c0', // sDOLA - crvUSD
     sDOLA,
     '0x3A55AAb28B4516ceB565a6e0577285C84F53520a',
     { collateral: '1', borrow: '0.8', borrowMore: '0.02', repay: '0.7' },
@@ -192,49 +195,49 @@ export const TEST_MARKETS: readonly TestMarket[] = [
   lend(
     'one-way-market-v2-1',
     'LendV2',
-    '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe',
+    '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe', // sfrxUSD - crvUSD
     sfrxUSD,
     '0x6b3A14e237a70c7703A4ac4590c2c254065FB8dd',
   ),
   lend(
     'one-way-market-v2-2',
     'LendV2',
-    '0x2fb54c8eae57767A9A509A395b9C4FA0702e2675',
+    '0x2fb54c8eae57767A9A509A395b9C4FA0702e2675', // syrupUSDC - crvUSD
     syrupUSDC,
     '0xbe0451815b546F705ef3f398B8179aE3AADDA14e',
   ),
   lend(
     'one-way-market-v2-3',
     'LendV2',
-    '0xFd85e847cDd2549f213E276e4B57B0690169F043',
+    '0xFd85e847cDd2549f213E276e4B57B0690169F043', // svZCHF - crvUSD
     svZCHF,
     '0x02385a45868ad548C00609701b35fC4488199DD9',
   ),
   lend(
     'one-way-market-v2-4',
     'LendV2',
-    '0x4922995d8CbF9e1f368B2EE521bD2fa2F49eADb1',
+    '0x4922995d8CbF9e1f368B2EE521bD2fa2F49eADb1', // reusdsfrx - crvUSD
     reusdsfrx,
     '0x36935206C00CF46f3cE60643034a025557aA5E8e',
   ),
   lend(
     'one-way-market-v2-5',
     'LendV2',
-    '0x13808EEEE7421564bd88A6C1C0407867CF88289A',
+    '0x13808EEEE7421564bd88A6C1C0407867CF88289A', // WOUSD - crvUSD
     WOUSD,
     '0xc02799dC9395210558be873112C7d08355757265',
   ),
   lend(
     'one-way-market-v2-6',
     'LendV2',
-    '0x70FBEbFc3E3d2C8eEFcc197747F711c675Bd2360',
+    '0x70FBEbFc3E3d2C8eEFcc197747F711c675Bd2360', // WOUSD - crvUSD
     WOUSD,
     '0xEF861171cD2789FE2A4f3941be75a20cd4c4eC40',
   ),
   lend(
     'one-way-market-v2-7',
     'LendV2',
-    '0x195c8aBf5253bf53ed4476997c7F7069566F2373',
+    '0x195c8aBf5253bf53ed4476997c7F7069566F2373', // wstGBP - crvUSD
     wstGBP,
     '0x7C76bba79bd81343d60b222263fEAf48f995B9ee',
   ),
