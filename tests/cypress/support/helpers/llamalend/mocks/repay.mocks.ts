@@ -116,7 +116,6 @@ export const createRepayScenario = ({
     estimateGas: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
     submit: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
     expectedBorrowed: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
-    futureLeverage: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
   } as const
   const normalExpected = {
     health: [borrow, false] as const,
@@ -183,7 +182,7 @@ export const createRepayScenario = ({
           expect(leverageStubs.repayIsApproved).to.not.have.been.called
           expect(leverageStubs.estimateGasRepayApprove).to.not.have.been.called
           expect(leverageStubs.repayExpectedBorrowed).to.have.been.calledWithMatch(leverageExpected.expectedBorrowed)
-          expect(leverageStubs.repayFutureLeverage).to.have.been.calledWithMatch(leverageExpected.futureLeverage)
+          expect(leverageStubs.repayFutureLeverage).to.not.have.been.called
           if (controllerApproved) {
             expect(leverageStubs.estimateGasRepay).to.have.been.calledWithMatch(leverageExpected.estimateGas)
           } else {
