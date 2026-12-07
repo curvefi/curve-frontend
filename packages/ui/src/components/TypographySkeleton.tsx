@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
-import Box from '@mui/material/Box'
+import Stack, { type StackProps } from '@mui/material/Stack'
 import Typography, { type TypographyProps } from '@mui/material/Typography'
 import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
+import { maybe } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { WithWrapper } from '@ui/components/WithWrapper'
 import type { QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
@@ -36,17 +38,21 @@ export const TypographySkeleton = <T,>({
     component={component === 'span' ? 'span' : 'div'}
     sx={skeletonSx}
   >
-    <Typography {...(component && { component })} variant={variant} {...props}>
-      {query.error && (
-        <Box component="span" sx={{ marginInlineEnd: query.data != null ? SizesAndSpaces.Spacing.xxs : 0 }}>
-          <ErrorIconButton error={query.error} typographyVariant={variant} />
-        </Box>
-      )}
-      {query.data != null
-        ? format
-          ? format(query.data)
-          : query.data
-        : !query.error && (query.isLoading ? PLACEHOLDERS[placeholder] : fallback)}
-    </Typography>
+    <WithWrapper<StackProps>
+      shouldWrap={query.error}
+      Wrapper={Stack}
+      component={component === 'span' ? 'span' : 'div'}
+      direction="row"
+      sx={{ display: 'inline-flex', alignItems: 'center', gap: maybe(query.data, () => SizesAndSpaces.Spacing.xxs) }}
+    >
+      {query.error && <ErrorIconButton error={query.error} typographyVariant={variant} />}
+      <Typography {...(component && { component })} variant={variant} {...props}>
+        {query.data == null
+          ? !query.error && (query.isLoading ? PLACEHOLDERS[placeholder] : fallback)
+          : format
+            ? format(query.data)
+            : query.data}
+      </Typography>
+    </WithWrapper>
   </WithSkeleton>
 )
