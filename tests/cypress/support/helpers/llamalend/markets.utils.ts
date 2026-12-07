@@ -49,7 +49,8 @@ const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket =>
 
 /** One random active market with loan amounts, seeded and replayable with TEST_SEED */
 export const oneLoanTestMarket = (marketType: MarketType) =>
-  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(market => getMarketType(market) === marketType))
+  // todo: sfrxeth2 temporarily excluded, there is a contract issue with the max debt calculation
+  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(m => getMarketType(m) === marketType && m.id !== 'sfrxeth2'))
 
 /**
  * Active lend markets with a supply gauge, lending crvUSD because the supply tests fund the wallet with it.
