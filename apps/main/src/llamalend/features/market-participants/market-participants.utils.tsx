@@ -1,3 +1,4 @@
+import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
 import { TotalCollateralTooltip } from '@/llamalend/widgets/tooltips/TotalCollateralTooltip'
 import type { Chain } from '@curvefi/prices-api'
@@ -10,6 +11,7 @@ import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { TokenIcon } from '@ui/components/TokenIcon'
+import { Tooltip } from '@ui/components/Tooltip'
 import { TooltipDescription } from '@ui/components/TooltipComponents'
 import { constQ } from '@ui/features/queries/util'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
@@ -58,12 +60,16 @@ export const Percentage = ({ value }: { value: number | Nullish }) => (
   <Typography variant="tableCellValueStrong">{formatNumber(value, 'percent.value')}</Typography>
 )
 
-export const Health = ({ health }: Pick<BorrowerRow, 'health'>) => (
-  <Typography variant="tableCellValue">{formatNumber(health, 'health')}</Typography>
-)
-
-export const LiquidationBuffer = ({ liquidationBuffer }: Pick<BorrowerRow, 'liquidationBuffer'>) => (
-  <Typography variant="tableCellValue">{formatNumber(liquidationBuffer, 'percent.value')}</Typography>
+/** Health, with the liquidation buffer below it */
+export const HealthAndBuffer = ({ health, liquidationBuffer }: Pick<BorrowerRow, 'health' | 'liquidationBuffer'>) => (
+  <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
+    <Typography variant="tableCellValue">{formatNumber(health, 'health')}</Typography>
+    <Tooltip clickable title={t`Liquidation buffer`} body={<LiquidationBufferTooltipContent />} placement="top">
+      <Typography variant="tableCellSupport" color="textSecondary">
+        {formatNumber(liquidationBuffer, 'percent.value')}
+      </Typography>
+    </Tooltip>
+  </Stack>
 )
 
 export const BorrowerCollateralTooltip = ({
