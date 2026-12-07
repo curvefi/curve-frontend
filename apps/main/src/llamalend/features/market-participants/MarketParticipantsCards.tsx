@@ -123,14 +123,16 @@ const BorrowersCard = () => {
   const query = mapQuery(borrowersQuery, ({ borrowers }) =>
     borrowers.map(borrower => ({
       ...borrower,
-      totalCollateral: maybes([collateralUsdRate.data, borrowedUsdRate.data], (collateralUsdRate, borrowUsdRate) =>
-        calculateCombinedCollateral({
-          collateral: decimal(borrower.collateral),
-          borrowed: decimal(borrower.borrowed),
-          collateralUsdRate,
-          borrowUsdRate,
-        }),
-      ),
+      totalCollateral: borrower.borrowed
+        ? maybes([collateralUsdRate.data, borrowedUsdRate.data], (collateralUsdRate, borrowUsdRate) =>
+            calculateCombinedCollateral({
+              collateral: decimal(borrower.collateral),
+              borrowed: decimal(borrower.borrowed),
+              collateralUsdRate,
+              borrowUsdRate,
+            }),
+          )
+        : decimal(borrower.collateral),
       totalCollateralUsd: borrower.collateralUsd + borrower.borrowedUsd,
       collateralUsdRate: collateralUsdRate.data,
       borrowedUsdRate: borrowedUsdRate.data,
