@@ -1,4 +1,4 @@
-import { each, test } from 'vest'
+import { each, skipWhen, test } from 'vest'
 import type { DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
 import { validateAccount, validatePool } from '@/stellar/queries/validation/pool.validation'
 import { maybe, notFalsyArray } from '@primitives/objects.utils'
@@ -63,4 +63,9 @@ const validateTokens = ({ tokens }: Pick<DepositMutationParams, 'tokens'>) => {
 export const depositMutationValidationSuite = createValidationSuite((params: DepositMutationParams) => {
   depositValidationSuite.run(params)
   validateTokens(params)
+  skipWhen(!params.seedOnly, () => {
+    test('isSeed', "This pool already has liquidity. Use the pool's deposit form to continue.", () => {
+      enforce(params.isSeed).equals(true)
+    })
+  })
 })

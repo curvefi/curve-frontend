@@ -17,6 +17,7 @@ export type DepositMutation = {
   decimals: number[]
   slippage: Decimal
   isSeed: boolean | undefined
+  seedOnly?: boolean // when given, validates that `isSeed` above is true
 }
 
 export type DepositQuery = QuoteQuery & UserQuery & DepositMutation & { expectedLp: Decimal }

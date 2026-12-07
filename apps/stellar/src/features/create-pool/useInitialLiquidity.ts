@@ -49,12 +49,13 @@ export const useInitialLiquidity = ({
       mutate({
         maxAmounts: values.maxAmounts,
         slippage: '0', // Initial liquidity must receive the full quoted LP amount.
-        isSeed: true,
+        isSeed: isSeed.data,
+        seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false
         decimals: getCreatePoolDecimals(values, values.tokenCount),
         amounts: getPoolAmounts(values, values.tokenCount),
       } as DepositMutation)
     },
-    [mutate],
+    [mutate, isSeed.data],
   )
 
   const preparationError = isSeed.error ?? expectedLp.error
