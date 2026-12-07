@@ -2,7 +2,7 @@ import { uniqBy } from 'lodash'
 import { useMemo } from 'react'
 import { getEquity } from '@/llamalend/equity-leverage.utils'
 import { getPositionEventsSummaryOptions } from '@/llamalend/features/user-position-history/queries/position-events-summary'
-import { getPositionHealth, getPositionHealthThresholds, getRangePrices } from '@/llamalend/health.utils'
+import { getPositionHealth, getPositionHealthThresholds } from '@/llamalend/health.utils'
 import {
   getDisplayLegacyHealth,
   getLegacyLiquidationStatus,
@@ -11,7 +11,11 @@ import {
 } from '@/llamalend/llama.utils'
 import { getPositionPnlAndRoi, type PositionPnlAndRoi } from '@/llamalend/position-pnl.utils'
 import { getUserLendingVaultStatsOptions } from '@/llamalend/queries/market-list/lending-vaults'
-import type { LlamaMarket, LlamaMarketsResult } from '@/llamalend/queries/market-list/llama-markets'
+import {
+  type LlamaMarket,
+  type LlamaMarketsResult,
+  scaledFractionToPercent,
+} from '@/llamalend/queries/market-list/llama-markets'
 import { getUserMintMarketsStatsOptions } from '@/llamalend/queries/market-list/mint-markets'
 import type { UserState } from '@/llamalend/queries/user/user-state.query'
 import type { Chain } from '@curvefi/prices-api'
@@ -24,8 +28,16 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { useQueries } from '@ui/features/queries/query-hooks'
-import { constQ, DISABLED_Q, mapQuery, q, type QueryOptionsData, type QueryProp } from '@ui/features/queries/util'
-import { decimal } from '@ui/lib/decimal'
+import {
+  constQ,
+  DISABLED_Q,
+  mapQuery,
+  q,
+  type QueryOptionsData,
+  type QueryProp,
+  type Range,
+} from '@ui/features/queries/util'
+import { decimal, decimalSum } from '@ui/lib/decimal'
 
 type LendBorrowStats = QueryOptionsData<ReturnType<typeof getUserLendingVaultStatsOptions>>
 type MintBorrowStats = QueryOptionsData<ReturnType<typeof getUserMintMarketsStatsOptions>>
@@ -43,9 +55,10 @@ const normalizeMarketStats = (stats: BorrowStats, { parameters, blockchainId, co
     [decimal(stats.collateral), decimal(convertedBorrowed), decimal(stats.debt)],
     (collateral, convertedBorrowed, debt): UserState => ({ collateral, convertedBorrowed, debt }),
   )
-  const rangePrices = maybes([decimal(parameters.basePrice), parameters.A], (basePrice, A) =>
-    getRangePrices({ basePrice, A, bands: [stats.n1, stats.n2] }),
-  )
+  const rangePrices = maybes([decimal(stats.priceLow), decimal(stats.priceHigh)], (low, high): Range<Decimal> => [
+    low,
+    high,
+  ])
   const healthThresholds = getPositionHealthThresholds(requireChainId(blockchainId), controllerAddress)
   return {
     legacyStatus: getLegacyLiquidationStatus(
@@ -66,9 +79,8 @@ const normalizeMarketStats = (stats: BorrowStats, { parameters, blockchainId, co
           liquidationBuffer,
           healthFull,
           debt,
-          // TODO: workaround, use the user's loan discount, liquidation_discount and extra_health once the user stats endpoints return them
-          loanDiscount: parameters.loanDiscount,
-          liquidationDiscount: parameters.liquidationDiscount,
+          loanDiscount: decimalSum(parameters.loanDiscount, scaledFractionToPercent(stats.extraHealth)),
+          liquidationDiscount: scaledFractionToPercent(stats.liquidationDiscount),
           thresholds: healthThresholds,
         }),
     ),

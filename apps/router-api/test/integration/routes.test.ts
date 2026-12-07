@@ -5,7 +5,6 @@ import { assert, type PartialRecord } from '@primitives/objects.utils'
 import { type RouteProvider, type RouterRouteResponse } from '@primitives/router.utils'
 import { toWei } from '../../src/router.utils'
 import { type RoutesQuery } from '../../src/routes/routes.schemas'
-import { createRouterApiServer } from '../../src/server'
 
 process.loadEnvFile(new URL('../../.env', import.meta.url))
 
@@ -247,7 +246,11 @@ const failureCases: Record<string, FailureCase> = {
 
 describe('GET routes integration', () => {
   let server: FastifyInstance
-  beforeAll(() => (server = createRouterApiServer()))
+  beforeAll(async () => {
+    // Load the server after the environment file because providers read their keys at import time.
+    const { createRouterApiServer } = await import('../../src/server')
+    server = createRouterApiServer()
+  })
   afterAll(() => server.close())
 
   Object.entries(successCasesByProvider).forEach(([router, cases]) => {

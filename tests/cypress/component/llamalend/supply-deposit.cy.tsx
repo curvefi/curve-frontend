@@ -37,7 +37,7 @@ const testCases: (Omit<Parameters<typeof createDepositScenario>[0], 'chainId'> &
   },
   { title: 'submits without confirmation at the solvent boundary', solvencyPercent: SOLVENCY_THRESHOLDS.solvent },
   { title: 'blocks deposits below the low solvency boundary', solvencyPercent: SOLVENCY_THRESHOLDS.low - 1 },
-  { title: 'blocks deposits for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' },
+  { title: 'blocks deposits for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' }, // sDOLA - crvUSD
 ]
 
 describe('DepositForm (mocked)', () => {
