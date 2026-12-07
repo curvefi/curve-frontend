@@ -1,10 +1,11 @@
 import Box from '@mui/material/Box'
 import { Tooltip } from '@ui/components/Tooltip'
-import { toQuery } from '@ui/features/queries/util'
+import { toQuery, toValue } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { getTokenTooltip } from './token-icon.utils'
+import { getHiddenTokenCount, getTokenTooltip } from './token-icon.utils'
 import type { IconToken } from './TokenIcon'
 import { TokenIcons, type TokenIconsSize } from './TokenIcons'
+import { TokenIconsCounter } from './TokenIconsCounter'
 import { WithSkeleton } from './WithSkeleton'
 
 const { IconSize } = SizesAndSpaces
@@ -18,6 +19,9 @@ const PILLS_MASK = `url("data:image/svg+xml,${encodeURIComponent(
 )}") center / 100% 100% no-repeat`
 
 const PILLS_INSET_X = `${(100 * 1) / 24}%` // the pills are 22 wide in the 24 wide icon
+const PILLS_INSET_Y = `${(100 * 2) / 24}%` // and 20 high in the 24 high icon
+const PILL_WIDTH = `${(100 * 11) / 24}%`
+const PILL_CORNER = `${(100 * 3.83) / 11}% ${(100 * 3.33) / 11}%` // radius of the outer corners, relative to an 11x11 box
 // The token behind each pill is 21x21 in the 24x24 icon, and each pill is 11 wide
 const TOKEN_HEIGHT = `${(100 * 21) / 24}%`
 const TOKEN_WIDTH = `${(100 * 21) / 11}%`
@@ -55,11 +59,34 @@ const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: Icon
               size={size}
               showTooltips={false}
               fill
+              showCounter={false}
             />
           </WithSkeleton>
         </Box>
       </Box>
     </Tooltip>
+  )
+}
+
+/** The counter of an LP token with more coins than its pill shows, drawn above the mask that would cut it. */
+const PillCounter = ({ token, side, size }: { token: IconToken; side: 'left' | 'right'; size: TokenIconsSize }) => {
+  const hiddenCount = getHiddenTokenCount(toValue(token.lpCoins ?? null)?.length ?? 0)
+  return (
+    hiddenCount > 0 && (
+      <TokenIconsCounter
+        count={hiddenCount}
+        size={size}
+        sx={{
+          position: 'absolute',
+          left: side === 'left' ? PILLS_INSET_X : '50%',
+          bottom: PILLS_INSET_Y,
+          width: PILL_WIDTH,
+          aspectRatio: 1,
+          // Follow the rounded outer corner of the pill
+          [side === 'left' ? 'borderBottomLeftRadius' : 'borderBottomRightRadius']: PILL_CORNER,
+        }}
+      />
+    )
   )
 }
 
@@ -112,5 +139,7 @@ export const MarketIcon = ({ blockchainId, collateralToken, borrowToken, size = 
       <Pill blockchainId={blockchainId} token={collateralToken} size={size} />
       <Pill blockchainId={blockchainId} token={borrowToken} size={size} />
     </Box>
+    <PillCounter token={collateralToken} side="left" size={size} />
+    <PillCounter token={borrowToken} side="right" size={size} />
   </Box>
 )

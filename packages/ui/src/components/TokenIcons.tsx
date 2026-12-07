@@ -1,11 +1,10 @@
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import { mapRecord } from '@primitives/objects.utils'
 import { IconStack } from '@ui/components/IconStack'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { borderStyle } from '@ui/lib/mui'
-import { getTokenTooltip } from './token-icon.utils'
+import { getHiddenTokenCount, getTokenTooltip } from './token-icon.utils'
 import { type IconToken, TokenIcon } from './TokenIcon'
+import { TokenIconsCounter } from './TokenIconsCounter'
 
 const { IconSize } = SizesAndSpaces
 
@@ -52,6 +51,8 @@ export type TokenIconsProps = {
   overflowMode?: TokenIconsOverflowMode
   /** Fill the parent instead of taking the `size`, which then only sets the overflow counter's text. Not for the stack. */
   fill?: boolean
+  /** Off when the parent draws the `TokenIconsCounter` itself, e.g. above a mask that would cut it. */
+  showCounter?: boolean
 }
 
 /**
@@ -76,6 +77,7 @@ export function TokenIcons({
   showTooltips = true,
   overflowMode = 'counter',
   fill = false,
+  showCounter = true,
 }: TokenIconsProps) {
   const boxSize = fill ? FILL_SIZE : IconSize[size]
 
@@ -98,7 +100,8 @@ export function TokenIcons({
     )
   }
 
-  const hasOverflow = tokens.length > 4
+  const hiddenCount = getHiddenTokenCount(tokens.length)
+  const hasOverflow = hiddenCount > 0
 
   // When we're overflowing it's worth first checking if the we show simply use an icon stack instead of the counter layout.
   if (hasOverflow && overflowMode === 'stack') {
@@ -123,8 +126,8 @@ export function TokenIcons({
   }
 
   // We now fall back to the counter layout, which is used for 2-4 tokens and 5+ tokens when overflowMode is 'counter'.
-  const displayedTokens = hasOverflow ? tokens.slice(0, 3) : tokens
-  const positions = TOKEN_LAYOUTS[tokens.length > 4 ? 'overflow' : (tokens.length as 2 | 3 | 4)]
+  const displayedTokens = tokens.slice(0, tokens.length - hiddenCount)
+  const positions = TOKEN_LAYOUTS[hasOverflow ? 'overflow' : (tokens.length as 2 | 3 | 4)]
 
   return (
     <Box data-testid="token-icons" sx={{ position: 'relative', width: boxSize, height: boxSize }}>
@@ -151,26 +154,18 @@ export function TokenIcons({
         </Box>
       ))}
 
-      {hasOverflow && (
-        <Box
-          data-testid="token-icons-extra-count"
+      {hasOverflow && showCounter && (
+        <TokenIconsCounter
+          count={hiddenCount}
+          size={size}
           sx={{
             position: 'absolute',
             width: OVERFLOW_SIZE,
             height: OVERFLOW_SIZE,
             zIndex: displayedTokens.length + 1,
             ...TOKEN_POSITIONS.bottomRight,
-            display: 'grid',
-            placeItems: 'center',
-            backgroundColor: t => t.design.Layer[2].Fill,
-            border: borderStyle,
-            userSelect: 'none',
           }}
-        >
-          <Typography variant={size === 'md' ? 'buttonXxs' : 'buttonXs'} color="textPrimary">
-            +{size !== 'md' && tokens.length - displayedTokens.length}
-          </Typography>
-        </Box>
+        />
       )}
     </Box>
   )

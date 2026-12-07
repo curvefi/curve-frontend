@@ -50,6 +50,8 @@ const CASES = [
   { label: 'LP (3) / LP (2)', collateralToken: lpToken(3), borrowToken: LP_2 },
   { label: 'LP (4) / token', collateralToken: lpToken(4), borrowToken: CRVUSD },
   { label: 'LP (6) / token', collateralToken: lpToken(6), borrowToken: CRVUSD },
+  { label: 'Token / LP (5)', collateralToken: CRVUSD, borrowToken: lpToken(5) },
+  { label: 'LP (6) / LP (5)', collateralToken: lpToken(6), borrowToken: lpToken(5) },
 ] satisfies { label: string; collateralToken: IconToken; borrowToken: IconToken }[]
 
 const meta = {
