@@ -12,6 +12,7 @@ import {
   isLeverageAllowed,
   lowSolvencyDeprecatedMessage,
 } from '@/llamalend/llama.utils'
+import { getScrvUsdStatisticsOptions } from '@/llamalend/queries/scrvusd-statistics.query'
 import {
   getMarketCampaigns,
   getSupplyCampaigns,
@@ -93,6 +94,7 @@ export type LlamaMarket = {
     lendCrvAprBoosted: number | null
     lendTotalApyMinBoosted: number | null
     lendTotalApyMaxBoosted: number | null // supply rate + rebasing yield + total extra incentives + max boosted yield
+    scrvUsdApy: number | null // mint markets only
     borrowApy: number // base borrow APY %
     borrowApr: number
     borrowTotalApr: number // borrow APR - collateral yields - borrow campaigns
@@ -251,6 +253,7 @@ const convertLendingVault = (
       lendCrvAprBoosted,
       lendTotalApyMinBoosted: totalMinBoost,
       lendTotalApyMaxBoosted: totalMaxBoost,
+      scrvUsdApy: null,
       borrowApy,
       borrowApr,
       borrowTotalApr: getEstimatedNetBorrowApr(borrowApr, collateralYields, borrowCampaignsApr),
@@ -318,6 +321,7 @@ const convertMintMarket = (
   campaigns: Record<string, CampaignRewards[]> = {},
   userMintMarkets: Set<Address> | undefined,
   collateralIndex: number, // index in the list of markets with the same collateral token, used to create a unique name
+  scrvUsdApy: number | null,
   badDebtUsd?: number,
 ): LlamaMarket => {
   const marketType = MarketType.Mint
@@ -406,6 +410,7 @@ const convertMintMarket = (
       lendCrvAprUnboosted: null,
       lendTotalApyMinBoosted: null,
       lendTotalApyMaxBoosted: null,
+      scrvUsdApy,
       borrowApy,
       borrowApr,
       borrowTotalApr: getEstimatedNetBorrowApr(borrowApr, collateralYields, borrowCampaignsApr),
@@ -442,6 +447,7 @@ type LlamaMarketsQueries = [
   ReturnType<typeof getCampaignsExternalOptions>,
   ReturnType<typeof getCampaignsMarketsMerklOptions>,
   ReturnType<typeof getFavoriteMarketOptions>,
+  ReturnType<typeof getScrvUsdStatisticsOptions>,
 ]
 
 export type LlamaMarketParams = { userAddress: Address | undefined; enableDeprecatedMarkets: boolean }
@@ -462,6 +468,7 @@ export const useLlamaMarkets = ({ userAddress, enableDeprecatedMarkets }: LlamaM
         getCampaignsExternalOptions(getAddress, enabled),
         getCampaignsMarketsMerklOptions(getAddress, enabled),
         getFavoriteMarketOptions({}, enabled),
+        getScrvUsdStatisticsOptions({}, enabled),
       ],
       [enabled],
     ),
@@ -476,6 +483,7 @@ export const useLlamaMarkets = ({ userAddress, enableDeprecatedMarkets }: LlamaM
           externalCampaigns,
           merklCampaigns,
           favoriteMarkets,
+          scrvUsdStatistics,
         ] = results
         const favoriteMarketsSet = new Set(favoriteMarkets.data)
         const { userBorrows, userMints, userSuppliesByChain, userHasPositions = null } = userPositions.data ?? {}
@@ -509,6 +517,7 @@ export const useLlamaMarkets = ({ userAddress, enableDeprecatedMarkets }: LlamaM
                     campaigns,
                     userMints?.[market.chain],
                     countMarket(market),
+                    scrvUsdStatistics.data?.apyProjected ?? null,
                     getMintMarketBadDebt(market.chain, market.address),
                   ),
                 ),

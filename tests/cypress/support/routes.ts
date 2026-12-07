@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { oneAddress, oneOf } from '@cy/support/generators'
-import { getTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { type AppPath, oneAppPath } from '@cy/support/ui'
 import { crvUsdPages, daoPages, dexPages, lendPages, llamalendRoutes } from '@evm-ui/shared/routes'
 import { assert } from '@primitives/objects.utils'
@@ -28,7 +27,7 @@ export const APP_ROUTES = {
       lendPages.vault,
       lendPages.legal,
       lendPages.integrations,
-    )({ blockchainId: DEFAULT_NETWORK, marketId: getTestMarket('one-way-market-9').controller }),
+    )({ blockchainId: DEFAULT_NETWORK, marketId: '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617' }), // WBTC - crvUSD
   crvusd: () =>
     oneOf(
       crvUsdPages.market,
@@ -36,7 +35,7 @@ export const APP_ROUTES = {
       crvUsdPages.psr,
       crvUsdPages.legal,
       crvUsdPages.integrations,
-    )({ blockchainId: DEFAULT_NETWORK, collateralId: getTestMarket('wbtc').id }),
+    )({ blockchainId: DEFAULT_NETWORK, collateralId: '0x4e59541306910aD6dC1daC0AC9dFB29bD9F15c67' }), // WBTC - crvUSD
   llamalend: () =>
     oneOf(
       llamalendRoutes.markets,

@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
-import Typography, { type TypographyProps } from '@mui/material/Typography'
-import { PLACEHOLDER, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
-import { type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import type { TypographyProps } from '@mui/material/Typography'
+import { q, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { applySxProps, SxProps } from '@ui/lib/mui'
 import { ErrorIconButton } from './ErrorIconButton'
 import { Spinner } from './Spinner'
 import { TokenIcon, type Size, type TokenIconProps } from './TokenIcon'
-import { WithSkeleton } from './WithSkeleton'
+import { TypographySkeleton } from './TypographySkeleton'
 
 const { Spacing } = SizesAndSpaces
 
@@ -49,11 +48,7 @@ const TokenInfoItem = ({
   <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xxs }}>
     {error && <ErrorIconButton error={error} size={iconSize} />}
     {isLoading && data != null && <Spinner size={16} sx={{ margin: 0 }} />}
-    <WithSkeleton loading={isLoading && data == null}>
-      <Typography {...typographyProps} noWrap>
-        {data ?? (isLoading ? PLACEHOLDER : !error && UNAVAILABLE_NOTATION)}
-      </Typography>
-    </WithSkeleton>
+    <TypographySkeleton query={q({ data, error, isLoading })} placeholder="amount" {...typographyProps} noWrap />
   </Stack>
 )
 
