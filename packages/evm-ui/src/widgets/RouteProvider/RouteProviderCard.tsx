@@ -17,7 +17,7 @@ import { SelectableCard } from '@ui/components/SelectableCard'
 import { Tooltip } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { LoadingAnimation } from '@ui/features/themes/design/0_primitives'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { FireIcon } from '@ui/icons/FireIcon'
@@ -93,14 +93,14 @@ export const RouteProviderCard = ({
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Stack direction="row" sx={{ gap: Spacing.xxs, alignItems: 'center' }}>
               <TypographySkeleton
-                query={mapQuery(
-                  {
-                    data: maybes([out, usdRate.data], (out, usd) => parseFloat(out) * usd),
-                    isLoading: isLoading || usdRate.isLoading,
-                    error: error ?? usdRate.error,
-                  },
-                  value => `~${formatNumber(value, 'usd.notional')}`,
-                )}
+                query={q({
+                  data: maybes(
+                    [out, usdRate.data],
+                    (out, usd) => `~${formatNumber(parseFloat(out) * usd, 'usd.notional')}`,
+                  ),
+                  isLoading: isLoading || usdRate.isLoading,
+                  error: error ?? usdRate.error,
+                })}
                 placeholder="usd"
                 fallback={t`No route available`}
                 variant="bodyXsRegular"

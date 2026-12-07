@@ -18,7 +18,7 @@ import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { type MakeOptional, mapQuery, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import { type MakeOptional, q, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
 import { showToast } from '@ui/features/toast/Toast/toast.util'
@@ -214,15 +214,17 @@ const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
   <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
     {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
     <TypographySkeleton
-      query={mapQuery({ data, error, isLoading }, data =>
-        maybe(data, data =>
+      query={q({
+        data: maybe(data, data =>
           typeof data === 'string'
             ? data // `Decimal` values must be formatted beforehand.
             : typeof data === 'number'
               ? formatNumber(data, { abbreviate: true })
               : formatNumber(data.value, { abbreviate: true, ...data }),
         ),
-      )}
+        error,
+        isLoading,
+      })}
       placeholder="usdNotional"
       variant="highlightXsNotional"
       color="textTertiary"
