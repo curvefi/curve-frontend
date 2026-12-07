@@ -32,8 +32,8 @@ export type TransactionMutationOptions<TVariables extends object, TContext exten
   userAddress?: string
   /** Message to display on success */
   successMessage: (variables: TVariables, context: TContext) => string
-  /** Awaited after success; failures are logged without changing the transaction result. */
-  onSuccess?: (data: TData, variables: TVariables, context: TContext) => unknown
+  /** Sync queries and local state with the confirmed transaction; failures are reported separately. */
+  syncWithChain?: (data: TData, variables: TVariables, context: TContext) => unknown
   /** Callback executed to reset the form when mutation is finished successfully */
   onReset?: () => void
 }
@@ -47,7 +47,7 @@ export function useTransactionMutation<TVariables extends object, TContext exten
   validationParams,
   userAddress,
   successMessage,
-  onSuccess,
+  syncWithChain,
   onReset,
 }: TransactionMutationOptions<TVariables, TContext, TData>) {
   // Track our own error state because errors thrown in onMutate don't populate React Query's error.
@@ -76,7 +76,7 @@ export function useTransactionMutation<TVariables extends object, TContext exten
       onReset?.()
       notify(successMessage(variables, context), 'success')
       try {
-        await onSuccess?.(data, variables, context)
+        await syncWithChain?.(data, variables, context)
       } catch (error: unknown) {
         console.error('Error after successful transaction:', { mutationKey, error })
         notify(

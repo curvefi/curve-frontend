@@ -50,7 +50,7 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
     pendingMessage: () => t`Deploying pool`,
     confirmingMessage: () => t`Waiting for pool deployment confirmation`,
     successMessage: () => t`Pool deployment confirmed`,
-    onSuccess: async ({ pool }, _receipt, params, { curve }) => {
+    syncWithChain: async ({ pool }, _receipt, params, { curve }) => {
       const [, impl] = getCreatePoolImplementation(curve, { ...params, chainId, userAddress: userAddress! })
       setCreatedPools(pools => [...new Set([...pools, pool])])
       await impl.fetchRecentlyDeployedPool(pool)

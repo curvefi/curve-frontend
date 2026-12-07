@@ -24,7 +24,7 @@ export const useDepositMutation = ({ network, pool, account, tokens, expectedLp,
     pendingMessage: () => t`Preparing deposit`,
     successMessage: () => t`Deposit confirmed`,
     onReset,
-    onSuccess: async (_, values, context) => {
+    syncWithChain: async (_, values, context) => {
       const submitted = { ...values, ...context }
       await Promise.allSettled([
         invalidatePoolLiquidity(submitted),
