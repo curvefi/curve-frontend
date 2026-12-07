@@ -1,5 +1,6 @@
 import { alpha } from '@mui/material'
 import { Blues, FontWeight, Grays, Greens, Oranges, Reds, TRANSPARENT, Violets, Yellows } from './0_primitives'
+import type { SizesAndSpaces } from './1_sizes_spaces'
 import { SurfacesAndText } from './1_surfaces_text'
 
 const INSET_OVERLINE = '0 0 auto' as const // Top border only
@@ -48,7 +49,7 @@ const ChadFontWeight = {
   Extra_Bold: FontWeight[700],
 } as const
 
-type TypographyVariantOverride = { fontSize?: string; lineHeight?: string }
+type TypographyVariantOverride = { fontSize?: keyof typeof SizesAndSpaces.FontSize; lineHeight?: string }
 type TypographyVariantOverrides = Partial<Record<string, TypographyVariantOverride>>
 
 const DefaultTypographyVariantOverrides: TypographyVariantOverrides = {}

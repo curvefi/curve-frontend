@@ -212,7 +212,6 @@ const MetricValue = ({ value, valueOptions = {}, change, size, copyValue, toolti
 
 const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
   <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
-    {error && <ErrorIconButton size="extraExtraSmall" error={error} />}
     {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
     <TypographySkeleton
       query={q({ data, error, isLoading })}

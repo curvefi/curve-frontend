@@ -13,7 +13,6 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { maybes } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
-import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { SelectableCard } from '@ui/components/SelectableCard'
 import { Tooltip } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
@@ -118,11 +117,7 @@ export const RouteProviderCard = ({
                   </Typography>
                 </Stack>
               )}
-              {error ? (
-                <ErrorIconButton error={error} size="extraSmall" />
-              ) : (
-                route && <RouteComparisonChip maxAmountOut={bestOutputAmount} amountOut={route.amountOut} />
-              )}
+              {!error && route && <RouteComparisonChip maxAmountOut={bestOutputAmount} amountOut={route.amountOut} />}
             </Stack>
           </Stack>
         </Stack>

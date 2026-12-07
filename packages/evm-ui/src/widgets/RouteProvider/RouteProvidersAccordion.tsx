@@ -4,7 +4,7 @@ import { RouteComparisonChip } from '@evm-ui/widgets/RouteProvider/RouteComparis
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { notFalsy } from '@primitives/objects.utils'
+import { maybe, notFalsy } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { Accordion } from '@ui/components/Accordion'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
@@ -75,7 +75,7 @@ export const RouteProvidersAccordion = ({
                   query={q({
                     data: selectedRouter && RouteProviderLabels[selectedRouter],
                     isLoading: allLoading,
-                    error: null,
+                    error: maybe(selectedRouter, r => queries[r].error) ?? null,
                   })}
                   placeholder="routeProvider"
                   variant="bodyXsRegular"
