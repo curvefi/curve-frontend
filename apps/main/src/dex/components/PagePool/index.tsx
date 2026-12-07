@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { getAddress, isAddressEqual } from 'viem'
+import { isAddressEqual } from 'viem'
 import { useConnection } from 'wagmi'
 import { PoolCampaignRewardsBanner } from '@/dex/components/PagePool/components/PoolCampaignRewardsBanner'
 import { TabGuard } from '@/dex/components/PagePool/components/TabGuard'
@@ -46,7 +46,6 @@ import { useNewPoolForms } from '@evm-ui/hooks/useFeatureFlags'
 import { dexPages } from '@evm-ui/shared/routes'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import { MAINNET_CRV } from '@evm-ui/utils/address'
-import { scanTxPath } from '@legacy-ui/utils'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
@@ -351,7 +350,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
             isConnecting={isConnecting}
             isConnected={isConnected}
             connect={connect}
-            addressDisplay={{ ...evmAddressDisplay, formatAddress: getAddress, scanTxPath }}
+            addressDisplay={evmAddressDisplay}
           />
         )}
         <Stack sx={stackedCardHeadersSx}>

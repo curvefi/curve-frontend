@@ -1,5 +1,6 @@
 import type { Chain } from '@curvefi/prices-api'
 import type { V2PoolDetails } from '@curvefi/prices-api/pools'
+import type { Address } from '@primitives/address.utils'
 import { useChartTimeSettings } from '@ui/features/candle-chart/hooks/useChartTimeSettings'
 import { useDexChartList } from '@ui/features/candle-chart/hooks/useDexChartList'
 import { useOhlcQueryAdapter, useStableOhlcAnchorEnd } from '@ui/features/candle-chart/hooks/useOhlcQueries'
@@ -13,16 +14,16 @@ import { t } from '@ui/lib/i18n'
 
 const { Height } = SizesAndSpaces
 
-export type UseOhlcChartArgs = {
+export type UseOhlcChartOptions = {
   chainId: number
   blockchainId: Chain | undefined
   pricesApiPoolData: V2PoolDetails
-} & Pick<OhlcChartProps, 'userAddress'> &
-  ConnectionProps
+  userAddress: Address | undefined
+} & ConnectionProps
 
 const selectDexOhlcData = (page: { ohlcData: LpPriceOhlcDataFormatted[] }) => page.ohlcData
 
-export const useOhlcChart = ({ chainId, blockchainId, pricesApiPoolData, ...connection }: UseOhlcChartArgs) => {
+export const useOhlcChart = ({ chainId, blockchainId, pricesApiPoolData, ...connection }: UseOhlcChartOptions) => {
   const { timeOption, setTimeOption, chartInterval, timeUnit } = useChartTimeSettings()
   const { chartCombinations, selectChartList, selectedChart, selectedChartKey, setSelectedChart, flipChart } =
     useDexChartList({ coins: pricesApiPoolData.coins, nCoins: pricesApiPoolData.nCoins })
