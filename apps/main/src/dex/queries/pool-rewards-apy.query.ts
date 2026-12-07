@@ -1,4 +1,5 @@
 import type { ChainId } from '@/dex/types/main.types'
+import { rewardNetworks } from '@curvefi/api/lib/constants/rewardNetworks'
 import type { LitePool, V2PoolDetails } from '@curvefi/prices-api/pools'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
@@ -87,9 +88,12 @@ const { useQuery: usePoolTokenApy, invalidate: invalidatePoolTokenApy } = hydrat
   queryKey: ({ chainId, poolAddress }: PoolParams<ChainId>) =>
     ({ name: 'stats.tokenApy', chainId, poolAddress }) as const,
   queryFn: async ({ poolAddress }: PoolQuery<ChainId>): Promise<Range<number> | null> => {
-    const pool = requireLib('curveApi').getPool(poolAddress)
+    const curve = requireLib('curveApi')
+    const pool = curve.getPool(poolAddress)
     if (!isValidAddress(pool.gauge.address)) return [0, 0]
     if (pool.rewardsOnly()) return null
+    // TODO: Replace this internal check with a public curve.js supportsTokenApy() API when available.
+    if (curve.getIsLiteChain() && !rewardNetworks.tokenApyLiteChainExceptions.includes(curve.chainId)) return null
     const apy = await pool.stats.tokenApy(/* useApi */ false)
     return apy.some(Number.isNaN) ? null : apy
   },
