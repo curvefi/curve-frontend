@@ -80,13 +80,11 @@ export const usePoolActivityLiquidityTable = ({
 
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
-  const query = useCombinedQueries([poolLiquidityEvents, poolTokens], (liquidityData, poolTokens) =>
-    liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
-  )
-
   return useActivityTable({
     meta: { chainId, blockchainId, addressDisplay, userAddress },
-    query,
+    query: useCombinedQueries([poolLiquidityEvents, poolTokens], (liquidityData, poolTokens) =>
+      liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
+    ),
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,

@@ -54,15 +54,11 @@ export const usePoolActivitySwapsTable = ({
   const columnVisibility = useActivityVisibility({ hasValue: true })
 
   const poolTrades = usePoolTrades({ blockchainId, poolAddress, page: apiPage, perPage: DEFAULT_PAGE_SIZE })
-  const { data: tradesData } = poolTrades
-
-  const pageCount = getPageCount(tradesData?.count, DEFAULT_PAGE_SIZE)
-
-  const query = mapQuery(poolTrades, ({ trades }) => trades.map(toActivityRow))
+  const pageCount = getPageCount(poolTrades.data?.count, DEFAULT_PAGE_SIZE)
 
   return useActivityTable({
     meta: { chainId, blockchainId, addressDisplay, userAddress },
-    query,
+    query: mapQuery(poolTrades, ({ trades }) => trades.map(toActivityRow)),
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount,
