@@ -75,10 +75,10 @@ export const useRepayTokens = ({
   const defaultToken = tokens.find(t => t.field === field)
   const [token, setToken] = useState(defaultToken)
   const [previousDefaultField, setPreviousDefaultField] = useState(defaultToken?.field)
-  if (previousDefaultField !== defaultToken?.field) {
-    setPreviousDefaultField(defaultToken?.field)
+  if (defaultToken && previousDefaultField !== defaultToken.field) {
+    setPreviousDefaultField(defaultToken.field)
     // override the user's choice when we get to know they have a (non)-leveraged position
-    if (defaultToken) setToken(defaultToken)
+    setToken(defaultToken)
   }
   // Market or provider changes can remove a repayment source, so keep the selection within the current options.
   const selectedToken = tokens.find(({ field }) => field === token?.field) ?? tokens[0]
