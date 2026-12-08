@@ -65,7 +65,11 @@ export const RouteProvidersAccordion = ({
         testId="route-provider-accordion"
         info={
           allError ? (
-            <ErrorIconButton error={t`Cannot fetch any routes. Please try again later.`} size="extraExtraSmall" />
+            <ErrorIconButton
+              error={t`Cannot fetch any routes. Please try again later.`}
+              size="extraExtraSmall"
+              interactive={false} // accordion is a button, we cannot have button-in-button
+            />
           ) : (
             !isExpanded &&
             (selectedRouter || allLoading ? (
@@ -80,6 +84,7 @@ export const RouteProvidersAccordion = ({
                   placeholder="routeProvider"
                   variant="bodyXsRegular"
                   color="textPrimary"
+                  disableErrorButton // accordion is a button, we cannot have button-in-button
                 />
                 {selectedRoute && (
                   <RouteComparisonChip maxAmountOut={maxAmountOut} amountOut={selectedRoute.amountOut} />

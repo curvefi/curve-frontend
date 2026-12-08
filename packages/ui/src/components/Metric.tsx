@@ -211,25 +211,22 @@ const MetricValue = ({ value, valueOptions = {}, change, size, copyValue, toolti
 }
 
 const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
-  <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
-    {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
-    <TypographySkeleton
-      query={q({
-        data: maybe(data, data =>
-          typeof data === 'string'
-            ? data // `Decimal` values must be formatted beforehand.
-            : typeof data === 'number'
-              ? formatNumber(data, { abbreviate: true })
-              : formatNumber(data.value, { abbreviate: true, ...data }),
-        ),
-        error,
-        isLoading,
-      })}
-      placeholder="usdNotional"
-      variant="highlightXsNotional"
-      color="textTertiary"
-    />
-  </Stack>
+  <TypographySkeleton
+    query={q({
+      data: maybe(data, data =>
+        typeof data === 'string'
+          ? data // `Decimal` values must be formatted beforehand.
+          : typeof data === 'number'
+            ? formatNumber(data, { abbreviate: true })
+            : formatNumber(data.value, { abbreviate: true, ...data }),
+      ),
+      error,
+      isLoading,
+    })}
+    placeholder="usdNotional"
+    variant="highlightXsNotional"
+    color="textTertiary"
+  />
 )
 
 export type MetricProps = {

@@ -1,9 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
 import Stack from '@mui/material/Stack'
-import { q, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import { type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { applySxProps, SxProps } from '@ui/lib/mui'
-import { Spinner } from './Spinner'
 import { TokenIcon, type Size, type TokenIconProps } from './TokenIcon'
 import { TypographySkeleton } from './TypographySkeleton'
 
@@ -38,13 +37,10 @@ type TokenInfoCustomIconProps = TokenInfoBaseProps & {
 export type TokenInfoProps = TokenInfoTokenIconProps | TokenInfoCustomIconProps
 
 const TokenInfoItem = ({
-  value: { data, error, isLoading },
+  value,
   ...typographyProps
 }: { value: QueryProp<ReactNode> } & Pick<ComponentProps<typeof TypographySkeleton>, 'variant' | 'color'>) => (
-  <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xxs }}>
-    {isLoading && data != null && <Spinner size={16} sx={{ margin: 0 }} />}
-    <TypographySkeleton query={q({ data, error, isLoading })} placeholder="amount" {...typographyProps} noWrap />
-  </Stack>
+  <TypographySkeleton query={value} placeholder="amount" {...typographyProps} noWrap />
 )
 
 export const TokenInfo = (props: TokenInfoProps) => {

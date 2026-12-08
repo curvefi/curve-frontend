@@ -24,7 +24,8 @@ export const ErrorIconButton = ({
   error,
   typographyVariant,
   size,
-}: { error: Error | string | boolean } & (
+  interactive = true,
+}: { error: Error | string | boolean; interactive?: boolean } & (
   | { typographyVariant: TypographyVariantKey; size?: never }
   | { typographyVariant?: never; size: NonNullable<IconButtonProps['size']> }
 )) => {
@@ -32,8 +33,9 @@ export const ErrorIconButton = ({
   return (
     <CopyIconButton
       copyText={notFalsy(getShortMessage(error), error.toString(), (error as Error)?.stack).join('\n')}
-      label={`${getShortMessage(error)} (${t`Click to copy error to clipboard`})`}
+      label={notFalsy(interactive && `(${t`Click to copy error to clipboard`})`, getShortMessage(error)).join(' ')}
       confirmationText={t`Error copied to clipboard`}
+      interactive={interactive}
       size={
         typographyVariant == null
           ? size
