@@ -124,7 +124,6 @@ export const Spacing = {
 } as const
 
 export const Sizing = {
-  '5': '0.03125rem', // 0.5px
   '10': '0.0625rem', // 1px
   '25': '0.125rem', // 2px
   '50': '0.25rem', // 4px

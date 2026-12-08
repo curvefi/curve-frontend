@@ -57,7 +57,7 @@ const MappedButtonSize = {
   lg: Sizing[650], // 56px
 }
 
-const MappedBorderWidth = { hairline: Sizing[5], thin: Sizing[10] } as const
+const MappedBorderWidth = { thin: Sizing[10] } as const
 
 const MappedCardPadding = { sm: Spacing[400], md: Spacing[500], lg: Spacing[600] }
 

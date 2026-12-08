@@ -9,7 +9,7 @@ import { TokenIconsCounter } from './TokenIconsCounter'
 import { WithSkeleton } from './WithSkeleton'
 
 const { IconSize, BorderWidth } = SizesAndSpaces
-const OUTLINE_WIDTH = BorderWidth.hairline
+const OUTLINE_WIDTH = `calc(${BorderWidth.thin} / 2)`
 
 const ICON_SIZE = 24
 const PILLS_WIDTH = 22
@@ -28,7 +28,7 @@ const PILLS_MASK = `url("data:image/svg+xml,${encodeURIComponent(
 export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl'> // lower than xl: too difficult to distinguish icons, especially with LP tokens
 
 const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: IconToken; size: MarketIconSize }) => {
-  const { data: lpCoins, isLoading } = toQuery(token.lpCoins ?? null)
+  const { data: lpCoins, isLoading } = toQuery(token.lpCoins)
   const hiddenCount = getHiddenTokenCount(lpCoins?.length ?? 0, 'topRow')
   const label = getTokenTooltip(token)
   return (
@@ -82,7 +82,6 @@ export type MarketIconProps = {
   blockchainId: string
   collateralToken: IconToken
   borrowToken: IconToken
-  /** Size of the complete icon, the same as a `TokenIcons` group of that size. */
   size?: MarketIconSize
 }
 
@@ -100,7 +99,7 @@ export const MarketIcon = ({ blockchainId, collateralToken, borrowToken, size = 
       height: IconSize[size],
       // The outline follows the masked pills because a drop shadow is drawn from the visible pixels.
       filter: t =>
-        [`${OUTLINE_WIDTH} 0`, `-${OUTLINE_WIDTH} 0`, `0 ${OUTLINE_WIDTH}`, `0 -${OUTLINE_WIDTH}`]
+        [`${OUTLINE_WIDTH} 0`, `calc(-1 * ${OUTLINE_WIDTH}) 0`, `0 ${OUTLINE_WIDTH}`, `0 calc(-1 * ${OUTLINE_WIDTH})`]
           .map(offset => `drop-shadow(${offset} 0 ${t.design.Layer[1].Outline})`)
           .join(' '),
     }}
@@ -112,6 +111,7 @@ export const MarketIcon = ({ blockchainId, collateralToken, borrowToken, size = 
         display: 'flex',
         alignItems: 'center',
         mask: PILLS_MASK,
+        // Divider between the two pills
         '&::after': {
           content: '""',
           position: 'absolute',

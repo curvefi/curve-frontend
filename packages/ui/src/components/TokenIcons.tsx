@@ -54,7 +54,7 @@ export type TokenIconsProps = {
    * - `topRow`: only the top row of tokens, leaving the bottom for a counter that the parent draws.
    */
   overflowMode?: TokenIconsOverflowMode
-  /** Fill the parent instead of taking the `size`, which then only sets the overflow counter's text. Not for the stack. */
+  /** Fill the parent instead of taking the `size`, for a parent sized in percent. Not for the stack. */
   fill?: boolean
 }
 
