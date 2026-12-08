@@ -8,15 +8,8 @@ export const getTokenTooltip = ({ symbol, lpCoins }: IconToken) => {
   return coins?.length ? coins.map(coin => coin.symbol).join('/') : symbol
 }
 
-/** The most tokens a `TokenIcons` group shows. Past it, a counter shows how many are left out. */
 const MAX_TOKEN_ICONS = 4
 
-/**
- * How many tokens stay visible next to the counter:
- * - `counter`: the counter takes the last slot of the 2x2 grid.
- * - `stack`: shows every token, so only whether it overflows matters.
- * - `topRow`: the counter covers the bottom half of a market icon pill, so only the top row stays visible.
- */
 const SHOWN_TOKENS_WITH_COUNTER = {
   counter: MAX_TOKEN_ICONS - 1,
   stack: MAX_TOKEN_ICONS - 1,

@@ -3,7 +3,6 @@ import { GaugeFormattedData } from '@/dao/types/dao.types'
 import { MarketIcon } from '@ui/components/MarketIcon'
 import { TokenIcons } from '@ui/components/TokenIcons'
 
-/** A lending market gauge lists its tokens as [collateral, borrow] and shows the market icon, other gauges their pool's tokens. */
 export const GaugeTokenIcons = ({ gaugeData }: { gaugeData: GaugeFormattedData }) => {
   const { market, pool, tokens } = gaugeData
   const blockchainId = pool?.chain ?? market?.chain ?? ''

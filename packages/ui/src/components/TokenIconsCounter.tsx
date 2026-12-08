@@ -18,7 +18,7 @@ export const TokenIconsCounter = ({ count, size, sx }: TokenIconsCounterProps) =
     sx={applySxProps(
       {
         display: 'grid',
-        placeContent: 'center', // also centers text taller than the box, e.g. in a small market icon pill
+        placeContent: 'center',
         backgroundColor: t => t.design.Layer[2].Fill,
         border: borderStyle,
         userSelect: 'none',
