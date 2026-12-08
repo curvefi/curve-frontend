@@ -5,7 +5,7 @@
 import lodash from 'lodash'
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { styled } from 'styled-components'
-import { useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { TransferActions } from '@/dex/components/PagePool/components/TransferActions'
 import type { TransferProps } from '@/dex/components/PagePool/types'
@@ -56,12 +56,12 @@ function getClaimText(
 export const FormClaim = ({ seed }: TransferProps) => {
   const {
     chainId,
-    userAddress: signerAddress,
     poolAddress,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const isSubscribedRef = useRef(false)
 
   const activeKey = useStore(state => state.poolWithdraw.activeKey)
@@ -77,7 +77,6 @@ export const FormClaim = ({ seed }: TransferProps) => {
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
 
-  const haveSigner = !!signerAddress
   const haveClaimableCrv = +formValues.claimableCrv > 0
   const haveClaimableRewards = +formValues.claimableRewards.length > 0
 
@@ -172,15 +171,15 @@ export const FormClaim = ({ seed }: TransferProps) => {
       updateFormValues()
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // fetch claimable
   useEffect(() => {
-    if (chainId && pool && haveSigner) {
+    if (chainId && pool && userAddress) {
       void fetchClaimable(activeKey, chainId, pool)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress])
+  }, [chainId, poolAddress, userAddress])
 
   // steps
   useEffect(() => {
@@ -190,7 +189,7 @@ export const FormClaim = ({ seed }: TransferProps) => {
       setSteps(updatedSteps)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, pool, slippageConfirmed, signerAddress, formValues, formStatus, seed.data])
+  }, [chainId, pool, slippageConfirmed, userAddress, formValues, formStatus, seed.data])
 
   const handleBtnClick = (isClaimCrv: boolean, isClaimRewards: boolean) => {
     setTxInfoBar(null)

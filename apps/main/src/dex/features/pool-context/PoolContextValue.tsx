@@ -9,7 +9,6 @@ import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 export const createPoolContextValue = ({
   chainId,
   blockchainId,
-  userAddress,
   pool,
   apiPool,
   poolAddress,
@@ -19,7 +18,6 @@ export const createPoolContextValue = ({
 }: {
   chainId: number
   blockchainId: string
-  userAddress: Address | undefined
   pool: QueryProp<PoolTemplate>
   apiPool: QueryProp<V2PoolDetails>
   poolAddress: Address
@@ -32,7 +30,6 @@ export const createPoolContextValue = ({
   return {
     chainId,
     blockchainId,
-    userAddress,
     pool,
     apiPool,
     poolAddress,

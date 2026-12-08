@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import { useResetMutation } from '@/llamalend/mutations/reset.mutation'
 import { useResetIsApproved } from '@/llamalend/queries/reset/reset-is-approved.query'
@@ -28,8 +29,8 @@ export const useResetPositionForm = <ChainId extends LlamaChainId>({
     marketQuery: { isLoading },
     marketId,
     tokens: { borrowToken, collateralToken },
-    userAddress,
   } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
 
   const inputs = useFormValues<ResetFormValues, UserMarketParams<ChainId>>({
     defaultValues,

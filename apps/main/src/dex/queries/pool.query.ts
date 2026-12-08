@@ -77,6 +77,7 @@ async function loadPool({ chainId, poolAddress }: PoolQuery, curveApi: CurveApi,
   return curveApi.getPoolByData(data)
 }
 
+/** Loads the pool for PoolContextProvider. Within the provider, read pool data from usePoolContext. */
 export const { useQuery: usePool } = hydratedQueryFactory({
   queryKey: ({ chainId, poolAddress }: PoolParams) => ({ name: NAME, chainId, poolAddress }) as const,
   queryFn: async (params: PoolQuery) => {

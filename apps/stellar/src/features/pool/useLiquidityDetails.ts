@@ -11,7 +11,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
 import { scaleReserves } from '@ui/features/pool-forms/balanced-amounts.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
-import type { LiquidityDetailsData } from '@ui/features/pools/liquidity-details/types'
+import type { PoolPositionDetailsData } from '@ui/features/pools/position-details/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { decimalDiv, decimalGreaterThan, decimalMultiply, decimalPercent } from '@ui/lib/decimal'
@@ -21,7 +21,7 @@ export const useLiquidityDetails = (
   { network, pool }: PoolQuery,
   litePool: QueryProp<LitePool | null>,
   totalUsd: QueryProp<Decimal>,
-): LiquidityDetailsData => {
+): PoolPositionDetailsData => {
   const { address: account } = useWallet()
   const params = { network, pool }
   const config = usePoolConfig(params)
