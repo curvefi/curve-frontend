@@ -23,7 +23,7 @@ const PoolActions: ExpandedPanelComponent<PoolRow> = ({ row: { original: pool } 
 export const PoolListPage = () => {
   const { network } = useParams<NetworkQuery>()
   const { address } = useWallet()
-  const { isLite } = STELLAR_NETWORKS[network]
+  const isLite = STELLAR_NETWORKS[network].isLite || true // todo: implement full table for stellar
   const pagination = usePoolsPagination()
   const filters = usePoolsFilters()
   const { unlistedPools, isFetching, refetch, pageCount, query } = usePoolList({
