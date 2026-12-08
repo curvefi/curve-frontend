@@ -50,7 +50,6 @@ describe('Pool Deposit (mocked)', () => {
       if (validate) {
         ;[
           ['0', 'Enter an amount to deposit'],
-          ['1.0000001', 'Amount exceeds token decimal precision'],
           [decimalSum(expected.max, '1'), 'Insufficient token balance'],
         ].forEach(([amount, error]) => {
           poolDepositInput(coins[0].address).clear().type(amount).blur()

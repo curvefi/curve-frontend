@@ -2,6 +2,9 @@ import '@/global-extensions'
 import { mount } from 'cypress/react'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { persister, queryClient } from '@ui/features/queries/query-client'
+import { serializeConsole } from './console'
+
+serializeConsole(console)
 
 beforeEach(() => {
   queryClient.clear()
