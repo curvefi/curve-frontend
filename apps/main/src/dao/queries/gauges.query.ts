@@ -10,17 +10,15 @@ export type GaugeFormattedData = Omit<Gauge, 'weight'> & { title: string; platfo
 
 export type GaugeMapper = Record<string, GaugeFormattedData>
 
-export const isLendingGauge = (gauge: Pick<GaugeFormattedData, 'market' | 'type'> | undefined) =>
-  !!gauge?.market && !['Fundraising', 'LMCallback'].includes(gauge.type)
-
 /**
  * Prices omits getAllGauges deposit URLs; resolve lending lp_token vault addresses to controllers via lending markets.
  * Prices also labels some pool-backed gauges Fundraising; use their pool metadata to preserve deposit links.
  */
 export const useGaugeDepositUrl = (gauge: GaugeFormattedData | undefined) => {
+  const isLendingGauge = !!gauge?.market && !['Fundraising', 'LMCallback'].includes(gauge.type)
   const { data: market } = useLendingVault(
     { blockchainId: gauge?.market?.chain, vaultAddress: gauge?.lpToken },
-    isLendingGauge(gauge),
+    isLendingGauge,
   )
   return (
     maybe(gauge?.pool, ({ chain, address }) => dexPages.pool({ blockchainId: chain, poolAddress: address })) ??
