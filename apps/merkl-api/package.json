@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@curvefi/api-server": "workspace:^",
-    "fastify": "5.12.7"
+    "fastify": "5.12.8"
   },
   "devDependencies": {
     "tsx": "4.23.15"
