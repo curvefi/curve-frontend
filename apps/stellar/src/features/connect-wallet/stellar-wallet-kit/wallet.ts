@@ -41,7 +41,8 @@ export const refreshSupportedWallets = () => StellarWalletsKit.refreshSupportedW
 
 export const connectWallet = async (connector: WalletConnector) => {
   StellarWalletsKit.setWallet(connector.id)
-  await StellarWalletsKit.fetchAddress()
+  const { address } = await StellarWalletsKit.fetchAddress()
+  return address as StellarAddress
 }
 
 export const disconnectWallet = () => StellarWalletsKit.disconnect()
