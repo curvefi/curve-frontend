@@ -27,11 +27,10 @@ const PILLS_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PILLS_WIDTH} ${ICON_SIZE}" preserveAspectRatio="none"><path d="${PILLS_PATH}"/></svg>`,
 )}") center / 100% 100% no-repeat`
 
-/** From 40px, the smallest size where the pills and their coins stay readable. Same names and sizes as `TokenIcons`. */
-export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl'>
+export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl'> // lower than xl: too difficult to distinguish icons, especially with LP tokens
 
 /**
- * Shows the middle of the token icon, or of its LP coins laid out like the DEX token icons, cut by the pill.
+ * Shows the middle of the token icon, or of its LP coins cut by the pill mask.
  * Past `MAX_TOKEN_ICONS` coins, the top row stays and a counter covers the bottom of the pill.
  */
 const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: IconToken; size: MarketIconSize }) => {
