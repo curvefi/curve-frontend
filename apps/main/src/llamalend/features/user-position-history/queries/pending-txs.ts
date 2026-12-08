@@ -1,5 +1,6 @@
 import type { UserContractQuery } from '@evm-ui/queries/query-types'
 import type { Hex } from '@primitives/address.utils'
+import { assert } from '@primitives/objects.utils'
 
 /** Transactions of the user's position that the prices API hasn't confirmed yet, by chain, controller and user. */
 const pendingTxs = new Map<string, Set<Hex>>()
@@ -22,7 +23,7 @@ export async function fetchWithPendingTxs<T extends { newTxImported: boolean }>(
   let events: T | undefined
   for (const txHash of pending) {
     events = await fetch(txHash)
-    if (!events.newTxImported) throw new Error(`The prices API has not imported transaction ${txHash}`)
+    assert(events.newTxImported, `The prices API has not imported transaction ${txHash}`)
     pending.delete(txHash)
   }
   return events ?? (await fetch())
