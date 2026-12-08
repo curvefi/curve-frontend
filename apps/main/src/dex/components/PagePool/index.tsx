@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { isAddressEqual } from 'viem'
+import { useConnection } from 'wagmi'
 import { PoolCampaignRewardsBanner } from '@/dex/components/PagePool/components/PoolCampaignRewardsBanner'
 import { TabGuard } from '@/dex/components/PagePool/components/TabGuard'
 import { FormDepositStake } from '@/dex/components/PagePool/Deposit/components/FormDepositStake'
@@ -28,7 +29,7 @@ import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
 import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
-import { UserPosition } from '@/dex/features/user-position'
+import { useLiquidityDetails } from '@/dex/features/user-position/liquidity-details/hooks/useLiquidityDetails'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
@@ -38,9 +39,12 @@ import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.qu
 import { usePoolTvl } from '@/dex/queries/pool-tvl.query'
 import { usePoolVolume } from '@/dex/queries/pool-volume.query'
 import { alertTypeToSeverity } from '@/dex/utils/alert.utils'
+import { getPricesApiBlockchainId } from '@curvefi/prices-api'
+import { useWallet } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useNewPoolForms } from '@evm-ui/hooks/useFeatureFlags'
 import { dexPages } from '@evm-ui/shared/routes'
+import { evmAddressDisplay } from '@evm-ui/utils'
 import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
@@ -55,6 +59,7 @@ import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
 import { PoolInformation } from '@ui/features/pools/PoolInformation'
 import { Metrics } from '@ui/features/pools/PoolInformationMetrics'
+import { UserPosition } from '@ui/features/pools/UserPosition'
 import { YieldBreakdown } from '@ui/features/pools/yield-breakdown/YieldBreakdown'
 import { combineQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
@@ -244,6 +249,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const volume = usePoolVolume({ chainId, poolAddress })
   const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
   const metrics = useMetrics()
+  const liquidityDetails = useLiquidityDetails({ chainId, poolAddress, tokenAddresses })
+  const { address: userAddress, isConnecting, isConnected } = useConnection()
+  const { connect } = useWallet()
+  const pricesApiChain = getPricesApiBlockchainId(blockchainId)
   const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
 
   const currentSeed = mapQuery(
@@ -331,12 +340,29 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }}
       >
         <PoolCampaignRewardsBanner />
-        <UserPosition />
+        <UserPosition blockchainId={blockchainId} {...liquidityDetails} />
         {!isLiteChain(chainId) && apiPool.data && (
-          <OhlcAndActivity chainId={chainId} pricesApiPoolData={apiPool.data} />
+          <OhlcAndActivity
+            chainId={chainId}
+            blockchainId={pricesApiChain}
+            pricesApiPoolData={apiPool.data}
+            userAddress={userAddress}
+            isConnecting={isConnecting}
+            isConnected={isConnected}
+            connect={connect}
+            addressDisplay={evmAddressDisplay}
+          />
         )}
         <Stack sx={stackedCardHeadersSx}>
-          {!isLiteChain(chainId) && <PoolHistoricalBaseRateChart />}
+          {!isLiteChain(chainId) && (
+            <PoolHistoricalBaseRateChart
+              blockchainId={pricesApiChain}
+              poolAddress={poolAddress}
+              dailyBaseRate={mapQuery(apiPool, pool => pool.baseDailyApr)}
+              weeklyBaseRate={mapQuery(apiPool, pool => pool.baseWeeklyApr)}
+              userAddress={userAddress}
+            />
+          )}
           <YieldBreakdown
             {...yieldBreakdown}
             totalTooltip={maybe(netAprTooltip.data, data => (

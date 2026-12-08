@@ -57,7 +57,7 @@ gh workflow run cypress-flake-detection.yaml --ref <branch> \
   -f repetitions=10
 ```
 
-Use the optional `specs`, `seed_prefix`, and `start_iteration` inputs to target a spec or replay known seeds. For seed `18273645-1-2`, set `seed_prefix=18273645-1` and `start_iteration=2`. RPC specs are intentionally excluded. Videos are recorded in Chrome and Electron; Firefox does not support recording.
+Use the optional `specs`, `seed_prefix`, and `start_iteration` inputs to target a spec or replay known seeds. RPC specs are intentionally excluded. Videos are recorded in Chrome and Chromium; Firefox does not support recording.
 
 Download uploaded artifacts and the failed step log from every failed job:
 

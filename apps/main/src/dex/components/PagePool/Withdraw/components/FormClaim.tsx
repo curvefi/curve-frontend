@@ -85,9 +85,7 @@ export const FormClaim = ({ seed }: TransferProps) => {
 
   const updateFormValues = useCallback(() => {
     if (!pool) return
-    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
     setTxInfoBar(null)
-    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
     setSlippageConfirmed(false)
     void setFormValues('CLAIM', config, curve, pool.id, pool, { isWrapped }, null, seed.data, '')
   }, [config, curve, isWrapped, pool, seed.data, setFormValues])
@@ -170,6 +168,7 @@ export const FormClaim = ({ seed }: TransferProps) => {
   // curve state change
   useEffect(() => {
     if (chainId && poolAddress) {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refreshing the claim form clears transaction feedback and slippage confirmation.
       updateFormValues()
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
