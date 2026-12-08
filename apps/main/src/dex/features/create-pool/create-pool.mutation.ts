@@ -1,4 +1,5 @@
-import { useCallback } from 'react'
+import type { ContractTransactionResponse } from 'ethers'
+import { useCallback, useState } from 'react'
 import { useConnection } from 'wagmi'
 import { getCreatePoolImplementation } from '@/dex/queries/create-pool/create-pool-query.helpers'
 import { createPoolValidationSuite } from '@/dex/queries/create-pool/create-pool.validation'
@@ -13,31 +14,37 @@ import { useCreatedPools } from '@ui/features/storage/useSessionStorage'
 import { t } from '@ui/lib/i18n'
 import type { CreatePoolFormValues, CreatePoolMutation } from './types'
 
-const deployPool = async (curve: CurveApi, params: CreatePoolQuery) => {
+const deployPool = (curve: CurveApi, params: CreatePoolQuery) => {
   const [type, impl, args] = getCreatePoolImplementation(curve, params)
   switch (type) {
-    case 'plain': {
-      const transaction = await impl.deployPlainPool(...args)
-      return { hash: transaction.hash as Hex, pool: (await impl.getDeployedPlainPoolAddress(transaction)) as Address }
-    }
-    case 'meta': {
-      const transaction = await impl.deployMetaPool(...args)
-      return { hash: transaction.hash as Hex, pool: (await impl.getDeployedMetaPoolAddress(transaction)) as Address }
-    }
-    case 'twoCrypto': {
-      const transaction = await impl.deployPool(...args)
-      return { hash: transaction.hash as Hex, pool: (await impl.getDeployedPoolAddress(transaction)) as Address }
-    }
-    case 'triCrypto': {
-      const transaction = await impl.deployPool(...args)
-      return { hash: transaction.hash as Hex, pool: (await impl.getDeployedPoolAddress(transaction)) as Address }
-    }
+    case 'plain':
+      return impl.deployPlainPool(...args)
+    case 'meta':
+      return impl.deployMetaPool(...args)
+    case 'twoCrypto':
+      return impl.deployPool(...args)
+    case 'triCrypto':
+      return impl.deployPool(...args)
+  }
+}
+
+const getDeployedPoolAddress = (curve: CurveApi, params: CreatePoolQuery, transaction: ContractTransactionResponse) => {
+  const [type, impl] = getCreatePoolImplementation(curve, params)
+  switch (type) {
+    case 'plain':
+      return impl.getDeployedPlainPoolAddress(transaction)
+    case 'meta':
+      return impl.getDeployedMetaPoolAddress(transaction)
+    case 'twoCrypto':
+    case 'triCrypto':
+      return impl.getDeployedPoolAddress(transaction)
   }
 }
 
 export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number; networkId: string }) => {
   const { address: userAddress } = useConnection()
   const [, setCreatedPools] = useCreatedPools(networkId)
+  const [createdPool, setCreatedPool] = useState<Address>()
   const { mutate, data, error, isPending, status } = useEvmMutation({
     mutationKey: [{ name: 'createPool', chainId, userAddress }] as const,
     buildContext: (params: CreatePoolMutation, context) => ({
@@ -48,26 +55,28 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
     }),
     validationSuite: createPoolValidationSuite,
     validationParams: { chainId, userAddress },
-    mutationFn: async (params: CreatePoolMutation, { curve, query }) => {
-      const deployment = await deployPool(curve, query)
-      return { ...deployment, values: params.values }
+    mutationFn: async (_params, { curve, query }) => {
+      setCreatedPool(undefined)
+      const transaction = await deployPool(curve, query)
+      return { hash: transaction.hash as Hex, transaction }
     },
     pendingMessage: () => t`Deploying pool`,
     confirmingMessage: () => t`Waiting for pool deployment confirmation`,
     successMessage: () => t`Pool deployment confirmed`,
-    syncWithChain: async ({ pool }, _receipt, _params, { curve, query }) => {
+    syncWithChain: async ({ transaction }, _receipt, _params, { curve, query }) => {
       const [, impl] = getCreatePoolImplementation(curve, query)
+      const pool = (await getDeployedPoolAddress(curve, query, transaction)) as Address
+      setCreatedPool(pool)
       setCreatedPools(pools => [...new Set([...pools, pool])])
-      await impl.fetchRecentlyDeployedPool(pool)
-      await invalidateLitePoolList({ chainId })
+      await Promise.all([impl.fetchRecentlyDeployedPool(pool), invalidateLitePoolList({ chainId })])
     },
   })
 
   const onSubmit = useCallback(
     (values: CreatePoolFormValues) =>
-      mutate({ ...values, coins: getCreatePoolTokens(values, values.tokenCount).map(token => token?.address), values }),
+      mutate({ ...values, coins: getCreatePoolTokens(values, values.tokenCount).map(token => token?.address) }),
     [mutate],
   )
 
-  return { data, error, isPending, status, onSubmit }
+  return { data, createdPool, error, isPending, status, onSubmit }
 }

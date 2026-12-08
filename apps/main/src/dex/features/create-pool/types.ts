@@ -5,4 +5,4 @@ import type { CreatePoolFormValues as SharedCreatePoolFormValues } from '@ui/fea
 export type CreatePoolFormValues = SharedCreatePoolFormValues &
   Omit<CreatePoolParams, 'chainId' | 'userAddress' | keyof SharedCreatePoolFormValues | 'coins'>
 
-export type CreatePoolMutation = CreatePoolFormValues & { coins: (Address | undefined)[]; values: CreatePoolFormValues }
+export type CreatePoolMutation = CreatePoolFormValues & { coins: (Address | undefined)[] }
