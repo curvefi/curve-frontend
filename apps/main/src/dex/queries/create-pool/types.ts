@@ -20,11 +20,11 @@ type StableSwapParameters = {
   feeMultiplier: Decimal
   /** EMA time constant in seconds, passed directly to curve-js. */
   priceOracleAveragingWindow: Decimal
-  /** One entry per new coin. Omit for standard ERC20s. */
-  assetTypes?: NgAssetType[]
-  oracleAddresses?: Address[]
+  /** One entry per new coin. */
+  assetTypes: NgAssetType[]
+  oracleAddresses: Address[]
   /** No-argument function signatures, e.g. exchangeRate(). */
-  oracleMethods?: string[]
+  oracleMethods: string[]
 }
 
 type CryptoSwapParameters = {

@@ -44,7 +44,7 @@ const getDeployedPoolAddress = (curve: CurveApi, params: CreatePoolQuery, transa
 export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number; networkId: string }) => {
   const { address: userAddress } = useConnection()
   const [, setCreatedPools] = useCreatedPools(networkId)
-  const [createdPool, setCreatedPool] = useState<Address>()
+  const [result, setResult] = useState<{ params: CreatePoolMutation; pool?: Address }>()
   const { mutate, data, error, isPending, status } = useEvmMutation({
     mutationKey: [{ name: 'createPool', chainId, userAddress }] as const,
     buildContext: (params: CreatePoolMutation, context) => ({
@@ -55,18 +55,18 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
     }),
     validationSuite: createPoolValidationSuite,
     validationParams: { chainId, userAddress },
-    mutationFn: async (_params, { curve, query }) => {
-      setCreatedPool(undefined)
+    mutationFn: async (params, { curve, query }) => {
+      setResult({ params })
       const transaction = await deployPool(curve, query)
       return { hash: transaction.hash as Hex, transaction }
     },
     pendingMessage: () => t`Deploying pool`,
     confirmingMessage: () => t`Waiting for pool deployment confirmation`,
     successMessage: () => t`Pool deployment confirmed`,
-    syncWithChain: async ({ transaction }, _receipt, _params, { curve, query }) => {
+    syncWithChain: async ({ transaction }, _receipt, params, { curve, query }) => {
       const [, impl] = getCreatePoolImplementation(curve, query)
       const pool = (await getDeployedPoolAddress(curve, query, transaction)) as Address
-      setCreatedPool(pool)
+      setResult(current => (current?.params === params ? { params, pool } : current))
       setCreatedPools(pools => [...new Set([...pools, pool])])
       await Promise.all([impl.fetchRecentlyDeployedPool(pool), invalidateLitePoolList({ chainId })])
     },
@@ -78,5 +78,5 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
     [mutate],
   )
 
-  return { data, createdPool, error, isPending, status, onSubmit }
+  return { data, createdPool: result?.pool, error, isPending, status, onSubmit }
 }

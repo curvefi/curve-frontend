@@ -109,19 +109,20 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
         .lte(STABLE_NG_LIMITS.priceOracleAveragingWindow.max)
     })
     test('assetTypes', 'Specify a valid asset type for each coin', () => {
-      if (assetTypes != null) {
-        enforce(assetTypes.length).equals(coins?.length)
-        assetTypes.forEach(type => enforce(type).inside(Object.values(NG_ASSET_TYPE)))
-      }
+      enforce(assetTypes).isArray()
+      enforce(assetTypes?.length).equals(coins?.length)
+      assetTypes?.forEach(type => enforce(type).inside(Object.values(NG_ASSET_TYPE)))
     })
     test('oracleAddresses', 'Specify an oracle address for each oracle coin', () => {
-      if (oracleAddresses != null) enforce(oracleAddresses.length).equals(coins?.length)
+      enforce(oracleAddresses).isArray()
+      enforce(oracleAddresses?.length).equals(coins?.length)
       assetTypes?.forEach((type, index) => {
         if (type === NG_ASSET_TYPE.ORACLE) enforce(oracleAddresses?.[index]).isAddress().isNotZeroAddress()
       })
     })
     test('oracleMethods', 'Specify a no-argument function signature for each oracle coin', () => {
-      if (oracleMethods != null) enforce(oracleMethods.length).equals(coins?.length)
+      enforce(oracleMethods).isArray()
+      enforce(oracleMethods?.length).equals(coins?.length)
       assetTypes?.forEach((type, index) => {
         if (type === NG_ASSET_TYPE.ORACLE) enforce(oracleMethods?.[index]).matches(ORACLE_METHOD_PATTERN)
       })

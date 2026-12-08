@@ -1,12 +1,8 @@
-import { zeroAddress } from 'viem'
-import { NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import type { Address } from '@primitives/address.utils'
 import { STABLE_NG_IMPLEMENTATION_INDEX, TRICRYPTO_TOKEN_COUNT } from './create-pool.constants'
 import type { CreatePoolQuery, CryptoSwapCreatePoolQuery, StableSwapCreatePoolQuery } from './types'
-
-const NO_ORACLE_METHOD = '0x00000000'
 
 // A metapool adds exactly one new coin; the factory resolves the base pool's LP token separately.
 const getMetapoolImplementation = (
@@ -20,9 +16,9 @@ const getMetapoolImplementation = (
     fee,
     feeMultiplier,
     priceOracleAveragingWindow,
-    assetTypes: [newCoinAssetType] = [NG_ASSET_TYPE.STANDARD],
-    oracleAddresses: [newCoinOracleAddress] = [zeroAddress],
-    oracleMethods: [newCoinOracleMethod] = [NO_ORACLE_METHOD],
+    assetTypes: [newCoinAssetType],
+    oracleAddresses: [newCoinOracleAddress],
+    oracleMethods: [newCoinOracleMethod],
   }: StableSwapCreatePoolQuery & { basePool: Address },
 ) =>
   [
@@ -54,9 +50,9 @@ const getPlainPoolImplementation = (
     fee,
     feeMultiplier,
     priceOracleAveragingWindow,
-    assetTypes = coins.map(() => NG_ASSET_TYPE.STANDARD),
-    oracleAddresses = coins.map(() => zeroAddress),
-    oracleMethods = coins.map(() => NO_ORACLE_METHOD),
+    assetTypes,
+    oracleAddresses,
+    oracleMethods,
   }: StableSwapCreatePoolQuery,
 ) =>
   [
