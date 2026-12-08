@@ -29,7 +29,7 @@ export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl
 
 const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: IconToken; size: MarketIconSize }) => {
   const { data: lpCoins, isLoading } = toQuery(token.lpCoins)
-  const hiddenCount = getHiddenTokenCount(lpCoins?.length ?? 0, 'topRow')
+  const hiddenCount = getHiddenTokenCount(lpCoins?.length ?? 0, 'pill')
   const label = getTokenTooltip(token)
   return (
     <Tooltip title={label} placement="top">
@@ -61,8 +61,7 @@ const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: Icon
               blockchainId={blockchainId}
               tokens={lpCoins?.length ? lpCoins : [{ address: token.address, symbol: token.symbol }]}
               showTooltips={false}
-              fill
-              overflowMode="topRow"
+              variant="pill"
             />
           </WithSkeleton>
         </Box>

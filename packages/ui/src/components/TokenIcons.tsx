@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import { mapRecord } from '@primitives/objects.utils'
 import { IconStack } from '@ui/components/IconStack'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { getHiddenTokenCount, getTokenTooltip } from './token-icon.utils'
+import { getHiddenTokenCount, getTokenTooltip, TOKEN_ICONS_VARIANTS, type TokenIconsVariant } from './token-icon.utils'
 import { type IconToken, TokenIcon } from './TokenIcon'
 import { TokenIconsCounter } from './TokenIconsCounter'
 
@@ -10,7 +10,6 @@ const { IconSize } = SizesAndSpaces
 
 type TokenPosition = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter'
 export type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
-export type TokenIconsOverflowMode = 'counter' | 'stack' | 'topRow'
 
 const TOKEN_POSITIONS = {
   topLeft: { top: 0, left: 0 },
@@ -47,15 +46,7 @@ export type TokenIconsProps = {
   size?: TokenIconsSize
   showChainIcon?: boolean
   showTooltips?: boolean
-  /**
-   * How to render token collections containing more than four tokens:
-   * - `counter`: three tokens and a counter in the last slot.
-   * - `stack`: an `IconStack` of all the tokens.
-   * - `topRow`: only the top row of tokens, leaving the bottom for a counter that the parent draws.
-   */
-  overflowMode?: TokenIconsOverflowMode
-  /** Fill the parent instead of taking the `size`, for a parent sized in percent. Not for the stack. */
-  fill?: boolean
+  variant?: TokenIconsVariant
 }
 
 /**
@@ -69,7 +60,8 @@ export type TokenIconsProps = {
  * | 4 | A 2x2 grid of four tokens. |
  * | 5 or more | A 2x2 grid containing three tokens and a box showing how many additional tokens are hidden. |
  *
- * When `overflowMode` is `stack`, collections of five or more tokens are rendered as an `IconStack` instead.
+ * The `stack` variant renders five or more tokens as an `IconStack` instead, and the `pill` variant fills its parent
+ * and shows only the top row.
  * An LP token takes one slot, and its icon is made of its coins.
  */
 export function TokenIcons({
@@ -78,10 +70,9 @@ export function TokenIcons({
   size = 'xl',
   showChainIcon = false,
   showTooltips = true,
-  overflowMode = 'counter',
-  fill = false,
+  variant = 'grid',
 }: TokenIconsProps) {
-  const boxSize = fill ? FILL_SIZE : IconSize[size]
+  const boxSize = TOKEN_ICONS_VARIANTS[variant].fill ? FILL_SIZE : IconSize[size]
 
   // Trivial base case of zero tokens.
   if (tokens.length === 0) {
@@ -102,11 +93,11 @@ export function TokenIcons({
     )
   }
 
-  const hiddenCount = getHiddenTokenCount(tokens.length, overflowMode)
+  const hiddenCount = getHiddenTokenCount(tokens.length, variant)
   const hasOverflow = hiddenCount > 0
 
   // When we're overflowing it's worth first checking if the we show simply use an icon stack instead of the counter layout.
-  if (hasOverflow && overflowMode === 'stack') {
+  if (hasOverflow && variant === 'stack') {
     return (
       <IconStack iconSize={STACK_ICON_SIZE[size]}>
         {tokens.map((token, index) => (
@@ -127,7 +118,7 @@ export function TokenIcons({
     )
   }
 
-  // We now fall back to the counter layout, which is used for 2-4 tokens and 5+ tokens when overflowMode is 'counter'.
+  // We now fall back to the counter layout, which is used for 2-4 tokens and 5+ tokens in the grid and pill variants.
   const displayedTokens = tokens.slice(0, tokens.length - hiddenCount)
   const positions = TOKEN_LAYOUTS[hasOverflow ? 'overflow' : (tokens.length as 2 | 3 | 4)]
 
@@ -156,7 +147,7 @@ export function TokenIcons({
         </Box>
       ))}
 
-      {hasOverflow && overflowMode === 'counter' && (
+      {hasOverflow && variant === 'grid' && (
         <TokenIconsCounter
           count={hiddenCount}
           size={size}
