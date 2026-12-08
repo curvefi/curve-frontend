@@ -10,7 +10,7 @@ const { IconSize } = SizesAndSpaces
 
 type TokenPosition = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter'
 export type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
-type TokenIconsOverflowMode = 'counter' | 'stack' | 'topRow'
+export type TokenIconsOverflowMode = 'counter' | 'stack' | 'topRow'
 
 const TOKEN_POSITIONS = {
   topLeft: { top: 0, left: 0 },
@@ -102,7 +102,7 @@ export function TokenIcons({
     )
   }
 
-  const hiddenCount = getHiddenTokenCount(tokens.length, overflowMode === 'topRow' ? 'llamalend' : 'dex')
+  const hiddenCount = getHiddenTokenCount(tokens.length, overflowMode)
   const hasOverflow = hiddenCount > 0
 
   // When we're overflowing it's worth first checking if the we show simply use an icon stack instead of the counter layout.
