@@ -69,7 +69,7 @@ const {
   reset: resetUserMintMarketStats,
 } = queryFactory({
   queryKey: ({ userAddress, blockchainId, contractAddress }: UserContractParams) =>
-    ({ name: 'getUserMarketStats', version: 1, blockchainId, contractAddress, userAddress }) as const,
+    ({ name: 'getUserMarketStats', version: 2, blockchainId, contractAddress, userAddress }) as const,
   queryFn: ({ userAddress, blockchainId, contractAddress }: UserContractQuery) =>
     getUserMarketStats(userAddress, blockchainId, contractAddress),
   category: 'llamalend.user',

@@ -7,7 +7,7 @@ import { getMetrics } from '@/stellar/features/pool-information/metrics'
 import { AdvancedWithdrawTab } from '@/stellar/features/withdraw/AdvancedWithdrawTab'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenName } from '@/stellar/queries/token/token-name.query'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
@@ -81,7 +81,7 @@ export const PoolPage = () => {
   const params = { network, pool }
   const apiPool = q(usePoolPricesApi({ chainId, poolAddress }, !isLite))
   const config = usePoolConfig(params)
-  const supply = usePoolSupply(params)
+  const isSeed = usePoolIsSeed(params)
   const { query: litePool } = useLitePool(params)
   const registration = useIsRegisteredPool(params, config, litePool)
   const tokenAddresses = mapQuery(config, config => config.tokens)
@@ -119,14 +119,10 @@ export const PoolPage = () => {
         formTabs={{
           placement: 'inline',
           content:
-            supply.data == null ? (
-              supply.error && <FormError error={supply.error} label={t`Transactions are unavailable for this pool.`} />
+            isSeed.data == null ? (
+              isSeed.error && <FormError error={isSeed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
-              <FormTabs
-                menu={menu}
-                params={{ ...params, isSeed: !+supply.data }}
-                defaultValue={defaultTab?.toString()}
-              />
+              <FormTabs menu={menu} params={{ ...params, isSeed: isSeed.data }} defaultValue={defaultTab?.toString()} />
             ),
         }}
       >

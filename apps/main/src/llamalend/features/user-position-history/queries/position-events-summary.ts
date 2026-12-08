@@ -19,7 +19,7 @@ type PositionEventsSummary = {
 
 const toPositionEventsSummary =
   (params: UserContractParams) =>
-  <TData extends { events: ApiCollateralEvent[] }>(data: TData): PositionEventsSummary => ({
+  (data: Parameters<typeof toPositionCapital>[0]): PositionEventsSummary => ({
     capital: toPositionCapital(data),
     isZapLeveraged: getIsZapLeveraged(data.events, params),
     openingLeverage: getOpeningLeverage(data.events),

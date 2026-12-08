@@ -11,6 +11,9 @@ const SupplyRateTooltip = ({ children }: { children: ReactNode }) => (
       text={t`Token reward APRs are converted to APY assuming ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} reinvestment. Rewards do not compound automatically.`}
     />
     <TooltipDescription text={t`Does not apply to collateral.`} />
+    <TooltipDescription
+      text={t`Mint markets take no supply: they show the scrvUSD yield, which part of their revenue funds. Deposit crvUSD in the Savings Vault to earn it.`}
+    />
   </TooltipWrapper>
 )
 

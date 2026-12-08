@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp, tokenUsdPrice } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),
@@ -130,25 +130,34 @@ const userMarket = z
     snapshotLast: lastSnapshot,
   }))
 
-export const getUserMarketStatsResponse = z
-  .object({
-    health: z.number(),
-    health_full: z.number(),
-    n1: z.number(),
-    n2: z.number(),
-    n: z.number(),
-    active_band: z.number().nullable(),
-    debt: z.number(),
-    collateral: z.number(),
-    stablecoin: z.number(),
-    soft_liquidation: z.boolean(),
-    total_deposited: z.number(),
-    loss: z.number(),
-    loss_pct: z.number(),
-    collateral_up: z.number(),
-    oracle_price: z.number(),
-    block_number: z.number(),
-    timestamp,
+const userMarketSnapshotFields = z.object({
+  health: z.number(),
+  health_full: z.number(),
+  n1: z.number(),
+  n2: z.number(),
+  n: z.number(),
+  active_band: z.number().nullable(),
+  debt: z.number(),
+  collateral: z.number(),
+  stablecoin: z.number(),
+  soft_liquidation: z.boolean(),
+  total_deposited: z.number(),
+  loss: z.number(),
+  loss_pct: z.number(),
+  collateral_up: z.number(),
+  oracle_price: z.number(),
+  block_number: z.number(),
+  timestamp,
+})
+
+const userMarketSnapshot = userMarketSnapshotFields.transform(camelizeKeys)
+
+export const getUserMarketStatsResponse = userMarketSnapshotFields
+  .extend({
+    price_low: z.number().nullable(),
+    price_high: z.number().nullable(),
+    liquidation_discount: z.number(),
+    extra_health: z.number(),
   })
   .transform(camelizeKeys)
 
@@ -184,6 +193,8 @@ const collateralEvent = z
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),
+    collateral_price_usd: z.number().nullable(),
+    borrowed_price_usd: z.number().nullable(),
     is_position_closed: z.boolean(),
   })
   .transform(camelizeKeys)
@@ -234,7 +245,7 @@ export const getAllUserMarketsResponse = z
 export const getUserMarketSnapshotsResponse = z
   .object({
     user: z.string(),
-    data: z.array(getUserMarketStatsResponse),
+    data: z.array(userMarketSnapshot),
     page: z.number(),
     per_page: z.number(),
     count: z.number(),
@@ -258,6 +269,8 @@ export const getUserCollateralEventsResponse = z
     count: z.number(),
     pagination: z.number().nullable(),
     page: z.number().nullable(),
+    current_collateral_price: tokenUsdPrice.nullable(),
+    current_borrowed_price: tokenUsdPrice.nullable(),
     data: z.array(collateralEvent),
   })
   .transform(camelizeKeys)
