@@ -12,12 +12,12 @@ import type { Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { disconnect } from '@wagmi/core'
 
-const LP_LEND_COLLATERAL: Token = getTestMarket('one-way-market-v2-4').collateral
+const LP_LEND_COLLATERAL: Token = getTestMarket('0x4922995d8CbF9e1f368B2EE521bD2fa2F49eADb1').collateral // reusdsfrx - crvUSD
 // older pools have an LP token that is not the pool itself
 const OLD_LP_TOKEN: Token = { symbol: '3Crv', address: '0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490' }
 const OLD_LP_POOL = '0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7'
-const LEND_COLLATERAL: Token = getTestMarket('one-way-market-41').collateral
-const MINT_COLLATERAL: Token = getTestMarket('wbtc').collateral
+const LEND_COLLATERAL: Token = getTestMarket('0x4F79Fe450a2BAF833E8f50340BD230f5A3eCaFe9').collateral // sreUSD - crvUSD
+const MINT_COLLATERAL: Token = getTestMarket('0x4e59541306910aD6dC1daC0AC9dFB29bD9F15c67').collateral // WBTC - crvUSD
 
 const swapUrl = ({ address }: Token) => `/dex/ethereum/swap?to=${address}`
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { TokenIcon, type Size, type TokenIconProps } from '@ui/components/TokenIcon'
@@ -14,8 +15,8 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 const { Spacing } = SizesAndSpaces
 
 type TokenAmountProps = {
-  amount: number | undefined
-  amountUsd: number | Nullish
+  amount: Amount | undefined
+  amountUsd: Amount | Nullish
   blockchainId?: string
   /** Token used to render the token icon */
   token?: TokenIconProps['token']

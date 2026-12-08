@@ -1,20 +1,14 @@
-import { maxBy } from 'lodash'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import type { Decimal } from '@primitives/decimal.utils'
-import {
-  liquidityProbeAmount,
-  processApiLiquidity,
-  processConnectedLiquidity,
-} from '@ui/features/pools/liquidity-density/liquidity-density'
+import { useApiLiquidityDensity } from '@ui/features/pools/liquidity-density/hooks/useApiLiquidityDensity'
+import { liquidityProbeAmount, processConnectedLiquidity } from '@ui/features/pools/liquidity-density/liquidity-density'
 import { pairOraclePrice } from '@ui/features/pools/liquidity-density/pool-oracle-price'
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
-import { usePoolMetadata } from '@ui/features/pools/queries/pool-metadata.query'
-import { usePoolSnapshots } from '@ui/features/pools/queries/pool-snapshots.query'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
-import { fallbackQ, mapQuery } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
 import { usePoolAmplification } from '../queries/pool-amplification.query'
 import { usePoolInvariant } from '../queries/pool-invariant.query'
 import { usePoolLiquidityQuote } from '../queries/pool-liquidity-quote.query'
@@ -25,8 +19,7 @@ import { usePoolWrappedBalances } from '../queries/pool-wrapped-balances.query'
 export const usePoolLiquidityDensity = ([inputCoin, outputCoin]: LiquidityPair, enabled?: boolean) => {
   const { chainId, blockchainId, poolAddress, pool, apiPool } = usePoolContext()
   const params = { chainId, blockchainId: getPricesApiBlockchainId(blockchainId), poolAddress }
-  const metadata = usePoolMetadata(params, enabled)
-  const snapshots = usePoolSnapshots(params, enabled)
+  const api = useApiLiquidityDensity({ ...params, pool: apiPool, pair: [inputCoin, outputCoin] }, enabled)
   const balances = usePoolWrappedBalances(params, enabled)
   const parameters = usePoolParameters(params, enabled)
   const storedRates = usePoolStoredRates({ ...params, isWrapped: true }, enabled)
@@ -38,46 +31,41 @@ export const usePoolLiquidityDensity = ([inputCoin, outputCoin]: LiquidityPair, 
   const quote = usePoolLiquidityQuote({ ...params, inputCoin, outputCoin, inputAmount }, enabled)
 
   const onchainProfile = useCombinedQueries(
-    [pool, balances, parameters, storedRates, invariant, amplification, metadata, quote, inputAmount],
+    [pool, balances, parameters, storedRates, invariant, amplification, api.metadata, quote, inputAmount],
     (...results) => processConnectedLiquidity(...results, [inputCoin, outputCoin]),
-  )
-  const apiProfile = useCombinedQueries([apiPool, metadata, snapshots], (pool, metadata, snapshots) =>
-    processApiLiquidity(pool, metadata, snapshots, [inputCoin, outputCoin]),
   )
 
   return {
-    profile: fallbackQ(onchainProfile, apiProfile),
+    profile: fallbackQ(onchainProfile, api.profile),
     oraclePrice: fallbackQ(
       mapQuery(parameters, ({ priceOracle }) =>
         pairOraclePrice(priceOracle as Decimal[] | undefined, [inputCoin, outputCoin]),
       ),
-      mapQuery(snapshots, snapshots =>
-        // Snapshot oracles use 18-decimal contract units; SDK parameters are already normalized.
-        pairOraclePrice(
-          maxBy(snapshots, 'timestamp')?.priceOracle?.map(price => price / 10 ** 18),
-          [inputCoin, outputCoin],
-        ),
+      api.oraclePrice,
+    ),
+    inputTokenUsdPrice: q(
+      useTokenUsdRate(
+        {
+          ...params,
+          tokenAddress: fallbackQ(
+            mapQuery(pool, pool => pool.wrappedCoinAddresses[inputCoin]),
+            mapQuery(apiPool, pool => pool.coins[inputCoin]?.address),
+          ),
+        },
+        enabled,
       ),
     ),
-    inputTokenUsdPrice: useTokenUsdRate(
-      {
-        ...params,
-        tokenAddress: fallbackQ(
-          mapQuery(pool, pool => pool.wrappedCoinAddresses[inputCoin]),
-          mapQuery(apiPool, pool => pool.coins[inputCoin]?.address),
-        ),
-      },
-      enabled,
-    ),
-    outputTokenUsdPrice: useTokenUsdRate(
-      {
-        ...params,
-        tokenAddress: fallbackQ(
-          mapQuery(pool, pool => pool.wrappedCoinAddresses[outputCoin]),
-          mapQuery(apiPool, pool => pool.coins[outputCoin]?.address),
-        ),
-      },
-      enabled,
+    outputTokenUsdPrice: q(
+      useTokenUsdRate(
+        {
+          ...params,
+          tokenAddress: fallbackQ(
+            mapQuery(pool, pool => pool.wrappedCoinAddresses[outputCoin]),
+            mapQuery(apiPool, pool => pool.coins[outputCoin]?.address),
+          ),
+        },
+        enabled,
+      ),
     ),
   }
 }

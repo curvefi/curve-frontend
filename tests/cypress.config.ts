@@ -11,6 +11,18 @@ import { assert } from '@primitives/objects.utils'
 const testSeed = (process.env.TEST_SEED = process.env.TEST_SEED?.trim() || randomUUID())
 console.info(`Cypress test seed: ${testSeed}`)
 
+// The config runs in a child process; its parent owns Cypress's stdout.
+const forwardBrowserConsole = (
+  { family }: Cypress.Browser,
+  { args, ...launchOptions }: Cypress.BeforeBrowserLaunchOptions,
+) => ({
+  ...launchOptions,
+  args:
+    process.platform === 'linux' && family === 'chromium'
+      ? [...args, '--enable-logging', '--log-level=0', `--log-file=/proc/${process.ppid}/fd/1`]
+      : args,
+})
+
 export default defineConfig({
   // Temporary workaround for Chrome network stalls/reloads.
   // https://github.com/cypress-io/cypress/issues/34969 https://github.com/cypress-io/cypress/issues/34158
@@ -25,6 +37,7 @@ export default defineConfig({
     supportFile: 'cypress/support/e2e.ts',
     specPattern: 'cypress/e2e/**/*',
     setupNodeEvents(on, config) {
+      on('before:browser:launch', forwardBrowserConsole)
       on('file:preprocessor', vitePreprocessor())
       return config
     },
@@ -47,7 +60,7 @@ export default defineConfig({
             `--log-net-log=${resolve(config.screenshotsFolder, `chrome-netlog-${randomUUID()}.json`)}`,
           )
         }
-        return launchOptions
+        return forwardBrowserConsole(browser, launchOptions)
       })
       on('before:run', () => {
         deployerPromise = undefined
