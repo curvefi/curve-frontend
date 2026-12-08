@@ -82,6 +82,7 @@ export const createDepositScenario = ({
     wrappedDecimals: coins.map(coin => coin.decimals),
     curve: { isNoRPC: false },
     stats: {
+      parameters: createStub({ lpTokenSupply: seed ? '0' : '1000' }),
       underlyingBalances: createStub(seed ? ['0', '0'] : ['100', '200']),
       wrappedBalances: createStub(seed ? ['0', '0'] : ['100', '200']),
     },

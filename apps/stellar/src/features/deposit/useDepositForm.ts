@@ -8,17 +8,23 @@ import { useDepositMutation } from '@/stellar/mutations/deposit.mutation'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { depositFormValidationSuite } from '@/stellar/queries/validation/deposit.validation'
 import { fromEntries, maybe } from '@primitives/objects.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
-import { getPoolAmounts, getPoolDefaultValues, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import {
+  getPoolAmounts,
+  getPoolDefaultValues,
+  type PoolDepositComputed,
+  type PoolDepositValues,
+  poolMaxAmountField,
+} from '@ui/features/pool-forms/pool-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { DepositCalculatedValues, DepositFormContext, DepositFormValues } from './types'
+import type { DepositFormContext } from './types'
 
 export function useDepositForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
@@ -31,7 +37,7 @@ export function useDepositForm(poolParams: PoolQuery) {
     () => ({ ...maybe(tokenCount, getPoolDefaultValues), isBalanced: false }),
     [tokenCount],
   )
-  const inputs = useFormValues<DepositFormValues, DepositFormContext>({
+  const inputs = useFormValues<PoolDepositValues, DepositFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0, slippage: STELLAR_DEFAULT_SLIPPAGE },
     context: { network, pool, account },
   })
@@ -41,16 +47,15 @@ export function useDepositForm(poolParams: PoolQuery) {
 
   const { tokens, decimals: tokenDecimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses }) ?? {}
   const decimals = combineQueries([config, ...(tokenDecimals ?? [])], (_, ...decimals) => decimals)
-  const supply = usePoolSupply(inputs.params)
+  const isSeed = usePoolIsSeed(inputs.params)
   const queryParams = {
     ...inputs.params,
     decimals: decimals.data,
-    supply: supply.data,
+    isSeed: isSeed.data,
     amounts: getPoolAmounts(inputs.params, tokenCount),
   }
   const expectedLp = useExpectedLp({ ...queryParams, isDeposit: true })
   const priceImpact = useDepositPriceImpact(queryParams, expectedLp)
-  const isSeed = mapQuery(supply, supply => !+supply)
 
   const {
     onSubmit,
@@ -64,14 +69,13 @@ export function useDepositForm(poolParams: PoolQuery) {
     onReset: () => reset(userDefaultValues),
   })
 
-  const form = useFormValidation<DepositFormValues, DepositFormContext, DepositCalculatedValues>({
+  const form = useFormValidation<PoolDepositValues, DepositFormContext, PoolDepositComputed>({
     inputs,
     validation: depositFormValidationSuite,
     computed: {
       decimals,
-      supply,
-      expectedLp,
       isSeed,
+      expectedLp,
       ...fromEntries(maxAmounts?.map((max, index) => [poolMaxAmountField(index), max]) ?? []),
     },
     isSubmitting: isPending,

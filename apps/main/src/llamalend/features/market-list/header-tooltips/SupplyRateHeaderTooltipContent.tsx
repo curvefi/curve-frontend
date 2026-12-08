@@ -12,7 +12,7 @@ const SupplyRateTooltip = ({ children }: { children: ReactNode }) => (
     />
     <TooltipDescription text={t`Does not apply to collateral.`} />
     <TooltipDescription
-      text={t`Mint markets take no supply: they show the scrvUSD yield, which their revenue funds. Deposit crvUSD in the Savings Vault to earn it.`}
+      text={t`Mint markets take no supply: they show the scrvUSD yield, which part of their revenue funds. Deposit crvUSD in the Savings Vault to earn it.`}
     />
   </TooltipWrapper>
 )

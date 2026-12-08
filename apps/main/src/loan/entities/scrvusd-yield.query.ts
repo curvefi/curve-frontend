@@ -1,8 +1,8 @@
 import { getYield, type Yield } from '@curvefi/prices-api/savings'
-import { timeOptionValidationSuite, type TimeOption } from '@evm-ui/queries/validation/time-option-validation'
 import { addMovingAverages } from '@ui/features/charts/chart.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { TIME_OPTION_MS } from '@ui/lib/time'
+import { timeOptionValidationSuite, type TimeOption } from '@ui/lib/validation/time-option-validation'
 
 export type ScrvUsdYieldWithAverages = Yield & { proj_apy_7d_avg: number; proj_apy_total_avg: number }
 
