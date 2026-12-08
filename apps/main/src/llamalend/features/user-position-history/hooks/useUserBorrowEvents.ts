@@ -148,7 +148,11 @@ const COLLATERAL_EVENTS = {
 }
 
 /** With `txHash`, empties the events and reloads them with that transaction, so they never show the history without it. */
-export const invalidateUserCollateralEvents = (marketType: MarketType, params: UserContractQuery, txHash?: Hex) => {
+export const invalidateUserCollateralEvents = ({
+  marketType,
+  txHash,
+  ...params
+}: UserContractQuery & { marketType: MarketType; txHash?: Hex }) => {
   const { invalidate, reset } = COLLATERAL_EVENTS[marketType]
   if (txHash) addPendingTx(params, txHash)
   return txHash ? reset(params) : invalidate(params)
