@@ -4,12 +4,12 @@ import { isComplete } from '@primitives/array.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { getBalancedAmounts } from '../balanced-amounts.utils'
-import { poolAmountField, type PoolDepositComputed } from '../pool-form.utils'
+import { poolAmountField } from '../pool-form.utils'
 import { PoolTokenInputs } from '../PoolTokenInputs'
 import { BalancedDepositCheckbox } from './BalancedDepositCheckbox'
 import { DepositForm, type DepositFormProps } from './DepositForm'
 
-export const AdvancedDepositForm = <TComputed extends PoolDepositComputed>(props: DepositFormProps<TComputed>) => {
+export const AdvancedDepositForm = (props: DepositFormProps) => {
   const { form, tokens, reserves, decimals, isSeed, inputsDisabled, maxAmounts, isPending, wallet } = props
   return (
     <DepositForm {...props}>

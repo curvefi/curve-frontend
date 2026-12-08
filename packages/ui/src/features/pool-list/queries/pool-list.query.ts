@@ -2,8 +2,8 @@ import { listLitePoolChains, listPoolChains, listPools, type ListPoolsParams } f
 import { queryFactory } from '@ui/features/queries/factory'
 import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { ACTIVE_POOL_DAYS, MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from '@ui/lib/time'
-import { chainValidationSuite } from '@ui/lib/validation/chain-validation'
 import { EmptyValidationSuite } from '@ui/lib/validation/lib'
+import { pricesApiChainIdValidationSuite } from '@ui/lib/validation/prices-api-validation'
 import { type FieldsOf } from '@ui/lib/validation/types'
 
 type PoolListRequestParams = Pick<
@@ -85,7 +85,7 @@ export const { useQuery: usePoolList } = queryFactory({
 
     return { ...poolList, pageCount: getPageCount(poolList.count, poolList.pagination) }
   },
-  validationSuite: chainValidationSuite,
+  validationSuite: pricesApiChainIdValidationSuite,
   category: 'dex.pools',
   // We want this to prevent a layout shift with skeleton rows when navigating pages.
   keepPreviousData: (previous, current) => previous.chainId === current.chainId,

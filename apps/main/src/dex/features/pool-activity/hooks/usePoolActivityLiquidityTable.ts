@@ -1,16 +1,15 @@
-import { usePoolContext } from '@/dex/features/pool-context'
-import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import type { PoolLiquidityEvent } from '@curvefi/prices-api/pools'
-import { evmAddressDisplay } from '@evm-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import { usePoolLiquidityEvents } from '@ui/features/pools/queries/pool-liquidity.query'
 import { useCombinedQueries } from '@ui/features/queries/combine'
+import type { QueryProp } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
 import { useManualPagination } from '@ui/features/tables/activity-table/hooks/useManualPagination'
 import type { ActivityRow } from '@ui/features/tables/activity-table/types'
 import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
+import type { PoolActivityParams } from './usePoolActivitySwapsTable'
 
 export type PoolLiquidityRow = PoolLiquidityEvent & { poolTokens: Token[] }
 
@@ -59,15 +58,20 @@ export const toActivityRow = ({
 })
 
 /** Create an ActivityTable for pool liquidity events. */
-export const usePoolActivityLiquidityTable = () => {
-  const { chainId, blockchainId, poolAddress, apiPool, userAddress } = usePoolContext()
-  const network = getPricesApiBlockchainId(blockchainId)
+export const usePoolActivityLiquidityTable = ({
+  chainId,
+  blockchainId,
+  poolAddress,
+  poolTokens,
+  addressDisplay,
+  userAddress,
+}: PoolActivityParams & { poolTokens: QueryProp<Token[]> }) => {
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 
   const columnVisibility = useActivityVisibility({ hasValue: false })
 
   const poolLiquidityEvents = usePoolLiquidityEvents({
-    blockchainId: network,
+    blockchainId,
     poolAddress,
     page: apiPage,
     perPage: DEFAULT_PAGE_SIZE,
@@ -77,8 +81,8 @@ export const usePoolActivityLiquidityTable = () => {
   const pageCount = getPageCount(liquidityData?.count, DEFAULT_PAGE_SIZE)
 
   return useActivityTable({
-    meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
-    query: useCombinedQueries([poolLiquidityEvents, apiPool], (liquidityData, { coins: poolTokens }) =>
+    meta: { chainId, blockchainId, addressDisplay, userAddress },
+    query: useCombinedQueries([poolLiquidityEvents, poolTokens], (liquidityData, poolTokens) =>
       liquidityData.events.map(event => toActivityRow({ ...event, poolTokens })),
     ),
     state: { columnVisibility, pagination },

@@ -2,16 +2,16 @@ import { rateAdjustedValue } from '@/stellar/lib/amounts'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolRates } from '@/stellar/queries/pool/pool-rates.query'
 import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
-import type { QuoteParams } from '@/stellar/queries/validation/liquidity.validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { scaleReserves } from '@ui/features/pool-forms/balanced-amounts.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { type Query } from '@ui/features/queries/util'
 import { calculatePriceImpact } from '@ui/lib/price-impact.util'
+import type { DepositParams } from './types'
 
 /** Compare the deposit quote with equal rate-adjusted value deposited in the active reserve proportions. */
-export function useDepositPriceImpact(params: QuoteParams, expectedLp: Query<Decimal>) {
+export function useDepositPriceImpact(params: DepositParams, expectedLp: Query<Decimal>) {
   const reserves = usePoolReserves(params)
   const rates = usePoolRates(params)
   const balancedAmounts = combineQueries([reserves, rates], (reserves, rates) =>
