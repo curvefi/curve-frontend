@@ -109,7 +109,7 @@ export function checkCoinSelection(
       () => cy.get(`[data-testid="menu-${columnId}"] [value="${symbol}"]`).click(), // select the token
     )
 
-    getTableCellAssets().find(`[data-testid^="token-icon-${symbol}"]`).should('exist') // token might be hidden behind other tokens
+    getTableCellAssets().find(`[data-testid="market-icon-${symbol}"]`).should('exist')
     cy.url().should('include', `assets_${type}_symbol=${encodeURIComponent(symbol)}`)
 
     return withMultiSelectFilter({ id: columnId, clearOnClose: true })

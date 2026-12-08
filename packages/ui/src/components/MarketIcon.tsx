@@ -36,9 +36,13 @@ export type MarketIconSize = Extract<TokenIconsSize, 'xl' | 'xxl' | '3xl' | '4xl
 const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: IconToken; size: MarketIconSize }) => {
   const { data: lpCoins, isLoading } = toQuery(token.lpCoins ?? null)
   const hiddenCount = getHiddenTokenCount(lpCoins?.length ?? 0, 'llamalend')
+  const label = getTokenTooltip(token)
   return (
-    <Tooltip title={getTokenTooltip(token)} placement="top">
+    <Tooltip title={label} placement="top">
       <Box
+        data-testid={`market-icon-${token.symbol}`}
+        role="img"
+        aria-label={label}
         sx={{
           position: 'relative',
           overflow: 'hidden',
