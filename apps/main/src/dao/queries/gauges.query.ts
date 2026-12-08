@@ -10,7 +10,6 @@ export type GaugeFormattedData = Omit<Gauge, 'weight'> & { title: string; platfo
 
 export type GaugeMapper = Record<string, GaugeFormattedData>
 
-/** A lending market gauge. Prices also gives a market to some Fundraising and LMCallback gauges, which are not lending. */
 export const isLendingGauge = (gauge: Pick<GaugeFormattedData, 'market' | 'type'> | undefined) =>
   !!gauge?.market && !['Fundraising', 'LMCallback'].includes(gauge.type)
 
