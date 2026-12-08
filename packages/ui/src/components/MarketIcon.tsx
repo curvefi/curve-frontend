@@ -66,7 +66,6 @@ const Pill = ({ blockchainId, token, size }: { blockchainId: string; token: Icon
             <TokenIcons
               blockchainId={blockchainId}
               tokens={lpCoins?.length ? lpCoins : [{ address: token.address, symbol: token.symbol }]}
-              size={size}
               showTooltips={false}
               fill
               overflowMode="topRow"
