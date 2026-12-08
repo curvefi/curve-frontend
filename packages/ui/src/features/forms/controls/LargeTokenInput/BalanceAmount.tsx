@@ -1,8 +1,9 @@
-import Typography from '@mui/material/Typography'
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { maybe } from '@primitives/objects.utils'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
+import { type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import type { SxProps } from '@ui/lib/mui'
 
 /**
@@ -11,30 +12,27 @@ import type { SxProps } from '@ui/lib/mui'
  */
 export const BalanceAmount = <T extends Amount>({
   children,
-  loading = false,
   disabled,
   testId = 'balance-value',
   sx,
 }: {
   disabled?: boolean
-  children: T | undefined
-  loading?: boolean
+  children: QueryOrValue<T> | undefined
   testId?: string
   sx?: SxProps
 }) => (
-  <WithSkeleton loading={loading} sx={sx}>
-    <Typography
-      className="balance"
-      variant="highlightXs"
-      {...(children != null && { 'data-testid': testId })}
-      data-value={children ?? ''}
-      sx={{
-        ...VERTICAL_CENTER_TEXT,
-        color: t => t.design.Inputs.Text[disabled ? 'Disabled' : children == null ? 'MetaSubtle' : 'Value'],
-        ...sx,
-      }}
-    >
-      {loading ? '?????' : formatNumber(children, 'token.compact')}
-    </Typography>
-  </WithSkeleton>
+  <TypographySkeleton
+    query={toQuery(children)}
+    placeholder="amount"
+    format={value => formatNumber(value, 'token.compact')}
+    className="balance"
+    variant="highlightXs"
+    {...maybe(toValue(children), data => ({ 'data-testid': testId, 'data-value': data }))}
+    skeletonSx={sx}
+    sx={{
+      ...VERTICAL_CENTER_TEXT,
+      color: t => t.design.Inputs.Text[disabled ? 'Disabled' : toValue(children) == null ? 'MetaSubtle' : 'Value'],
+      ...sx,
+    }}
+  />
 )

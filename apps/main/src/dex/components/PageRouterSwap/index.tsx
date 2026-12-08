@@ -208,9 +208,7 @@ export const QuickSwap = ({
   const config = useConfig()
   const updateFormValues = useCallback(
     (updatedFormValues?: Partial<FormValues>, isGetMaxFrom?: boolean, isFullReset?: boolean, isRefetch?: boolean) => {
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setTxInfoBar(null)
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setConfirmedLoss(false)
 
       void setFormValues(
@@ -341,11 +339,7 @@ export const QuickSwap = ({
                       } as HighSlippagePriceImpactProps)}
                     />
                   ),
-                  cancelBtnProps: {
-                    label: t`Cancel`,
-                    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
-                    onClick: () => setConfirmedLoss(false),
-                  },
+                  cancelBtnProps: { label: t`Cancel`, onClick: () => setConfirmedLoss(false) },
                   primaryBtnProps: {
                     onClick: () => {
                       if (routesAndOutput && maxSlippage) {
@@ -450,6 +444,7 @@ export const QuickSwap = ({
 
   // maxSlippage
   useEffect(() => {
+    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refreshing the swap quote clears transaction feedback and price impact confirmation.
     if (isReady && maxSlippage) updateFormValues()
     // Intentionally depend on `storeSlippage`, not `maxSlippage` which changes when route metadata resolves - that can trigger a slippage/activeKey refresh loop.
     // eslint-disable-next-line @eslint-react/exhaustive-deps

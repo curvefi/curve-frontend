@@ -1,3 +1,4 @@
+import { getSupplyRate } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
 import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
@@ -45,7 +46,7 @@ export const borrowRateColumn = columnHelper.accessor('rates.borrowApr', {
   filterFn: rangeFilterFn,
 })
 
-export const supplyRateColumn = columnHelper.accessor('rates.lendApy', {
+export const supplyRateColumn = columnHelper.accessor(({ rates }) => getSupplyRate(rates), {
   id: MarketColumnId.SupplyRate,
   header: MARKET_TITLES[MarketColumnId.SupplyRate],
   cell: RateCell,

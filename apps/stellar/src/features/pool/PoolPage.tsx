@@ -3,7 +3,7 @@ import { asAddress } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { AdvancedWithdrawTab } from '@/stellar/features/withdraw/AdvancedWithdrawTab'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenName } from '@/stellar/queries/token/token-name.query'
 import Alert from '@mui/material/Alert'
@@ -15,6 +15,7 @@ import { PageState } from '@ui/features/layout/PageState'
 import { PoolCompositionCard } from '@ui/features/pools/PoolCompositionCard'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
+import { UserPosition } from '@ui/features/pools/UserPosition'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { useLocation, useParams } from '@ui/hooks/router'
@@ -25,10 +26,10 @@ import { SwapTab } from '../swap/SwapTab'
 import { OneCoinWithdrawTab } from '../withdraw/OneCoinWithdrawTab'
 import { PoolAdvancedDetails } from './PoolAdvancedDetails'
 import { useIsRegisteredPool } from './useIsRegisteredPool'
+import { useLiquidityDetails } from './useLiquidityDetails'
 import { useLitePool } from './useLitePool'
 import { usePoolComposition } from './usePoolComposition'
 import { usePoolTokens } from './usePoolTokens'
-import { UserPosition } from './UserPosition'
 
 const menu = [
   {
@@ -64,12 +65,13 @@ export const PoolPage = () => {
   const { address: account } = useWallet()
   const params = { network, pool }
   const config = usePoolConfig(params)
-  const supply = usePoolSupply(params)
+  const isSeed = usePoolIsSeed(params)
   const { query: litePool } = useLitePool(params)
   const registration = useIsRegisteredPool(params, config, litePool)
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const { tokens, symbols, decimals } = usePoolTokens({ network, account, tokenAddresses }) ?? {}
   const composition = usePoolComposition({ ...params, tokenAddresses, symbols, decimals })
+  const liquidityDetails = useLiquidityDetails(params, litePool, composition.totalUsd)
   const tokenName = useTokenName({ network, token: pool })
 
   return (
@@ -92,14 +94,10 @@ export const PoolPage = () => {
         formTabs={{
           placement: 'inline',
           content:
-            supply.data == null ? (
-              supply.error && <FormError error={supply.error} label={t`Transactions are unavailable for this pool.`} />
+            isSeed.data == null ? (
+              isSeed.error && <FormError error={isSeed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
-              <FormTabs
-                menu={menu}
-                params={{ ...params, isSeed: !+supply.data }}
-                defaultValue={defaultTab?.toString()}
-              />
+              <FormTabs menu={menu} params={{ ...params, isSeed: isSeed.data }} defaultValue={defaultTab?.toString()} />
             ),
         }}
       >
@@ -110,7 +108,7 @@ export const PoolPage = () => {
               : t`Some pool data is unavailable from the API.`}
           </Alert>
         )}
-        <UserPosition {...params} litePool={litePool} totalUsd={composition.totalUsd} />
+        <UserPosition blockchainId={network} {...liquidityDetails} />
         <PoolCampaigns {...params} />
         <PoolCompositionCard {...composition} />
         <PoolAdvancedDetails network={network} pool={pool} tokens={tokens} litePool={litePool} />

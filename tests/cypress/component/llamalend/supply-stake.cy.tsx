@@ -35,7 +35,7 @@ const testCases: (Omit<Parameters<typeof createStakeScenario>[0], 'chainId'> & {
     confirmLowSolvency: true,
   },
   { title: 'blocks staking below the low solvency boundary', solvencyPercent: SOLVENCY_THRESHOLDS.low - 1 },
-  { title: 'blocks staking for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' },
+  { title: 'blocks staking for a disabled market', controller: '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86' }, // sDOLA - crvUSD
 ]
 
 describe('StakeForm (mocked)', () => {

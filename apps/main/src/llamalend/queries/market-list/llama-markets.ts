@@ -12,6 +12,7 @@ import {
   isLeverageAllowed,
   lowSolvencyDeprecatedMessage,
 } from '@/llamalend/llama.utils'
+import { getScrvUsdStatisticsOptions } from '@/llamalend/queries/scrvusd-statistics.query'
 import {
   getMarketCampaigns,
   getSupplyCampaigns,
@@ -77,14 +78,7 @@ export type LlamaMarket = {
   ammPrice: number
   monetaryPolicyAddress?: Address
   oracleAddress?: Address
-  parameters: {
-    A: number | null
-    // TODO: workaround, remove once the user stats endpoints return price_low and price_high
-    basePrice: number
-    loanDiscount: Decimal
-    liquidationDiscount: Decimal
-    adminFee: Decimal
-  }
+  parameters: { A: number | null; loanDiscount: Decimal; liquidationDiscount: Decimal; adminFee: Decimal }
   utilizationPercent: number
   liquidity: number
   liquidityUsd: number
@@ -100,6 +94,7 @@ export type LlamaMarket = {
     lendCrvAprBoosted: number | null
     lendTotalApyMinBoosted: number | null
     lendTotalApyMaxBoosted: number | null // supply rate + rebasing yield + total extra incentives + max boosted yield
+    scrvUsdApy: number | null // mint markets only
     borrowApy: number // base borrow APY %
     borrowApr: number
     borrowTotalApr: number // borrow APR - collateral yields - borrow campaigns
@@ -127,7 +122,7 @@ const toMarketVersion = (version: number): MarketVersion =>
   assert({ 1: MarketVersion.v1, 2: MarketVersion.v2 }[version], `Unsupported LlamaLend market version: ${version}`)
 
 /** Converts API 1e18-scaled discount fractions to UI percent units (div by 1e18*100). */
-const scaledFractionToPercent = (value: number): Decimal =>
+export const scaledFractionToPercent = (value: number): Decimal =>
   decimalDiv(assert(decimal(value), `Invalid scaled discount: ${value}`), '10000000000000000')
 
 /** Max equity leverage needs the zap V2, so the V0 zap mint markets have none */
@@ -168,7 +163,6 @@ const convertLendingVault = (
     extraRewardApr,
     maxLtv,
     ammA,
-    basePrice,
     loanDiscount,
     liquidationDiscount,
     minBand,
@@ -239,7 +233,6 @@ const convertLendingVault = (
     oracleAddress: oracle,
     parameters: {
       A: ammA,
-      basePrice,
       loanDiscount: scaledFractionToPercent(loanDiscount),
       liquidationDiscount: scaledFractionToPercent(liquidationDiscount),
       adminFee: scaledFractionToPercent(adminFee),
@@ -260,6 +253,7 @@ const convertLendingVault = (
       lendCrvAprBoosted,
       lendTotalApyMinBoosted: totalMinBoost,
       lendTotalApyMaxBoosted: totalMaxBoost,
+      scrvUsdApy: null,
       borrowApy,
       borrowApr,
       borrowTotalApr: getEstimatedNetBorrowApr(borrowApr, collateralYields, borrowCampaignsApr),
@@ -317,7 +311,6 @@ const convertMintMarket = (
     priceOracle,
     ammPrice,
     ammA,
-    basePrice,
     loanDiscount,
     liquidationDiscount,
     minBand,
@@ -328,6 +321,7 @@ const convertMintMarket = (
   campaigns: Record<string, CampaignRewards[]> = {},
   userMintMarkets: Set<Address> | undefined,
   collateralIndex: number, // index in the list of markets with the same collateral token, used to create a unique name
+  scrvUsdApy: number | null,
   badDebtUsd?: number,
 ): LlamaMarket => {
   const marketType = MarketType.Mint
@@ -396,7 +390,6 @@ const convertMintMarket = (
     oracleAddress: oracle,
     parameters: {
       A: ammA ?? null,
-      basePrice,
       loanDiscount: scaledFractionToPercent(loanDiscount),
       liquidationDiscount: scaledFractionToPercent(liquidationDiscount),
       adminFee: '0',
@@ -417,6 +410,7 @@ const convertMintMarket = (
       lendCrvAprUnboosted: null,
       lendTotalApyMinBoosted: null,
       lendTotalApyMaxBoosted: null,
+      scrvUsdApy,
       borrowApy,
       borrowApr,
       borrowTotalApr: getEstimatedNetBorrowApr(borrowApr, collateralYields, borrowCampaignsApr),
@@ -453,6 +447,7 @@ type LlamaMarketsQueries = [
   ReturnType<typeof getCampaignsExternalOptions>,
   ReturnType<typeof getCampaignsMarketsMerklOptions>,
   ReturnType<typeof getFavoriteMarketOptions>,
+  ReturnType<typeof getScrvUsdStatisticsOptions>,
 ]
 
 export type LlamaMarketParams = { userAddress: Address | undefined; enableDeprecatedMarkets: boolean }
@@ -473,6 +468,7 @@ export const useLlamaMarkets = ({ userAddress, enableDeprecatedMarkets }: LlamaM
         getCampaignsExternalOptions(getAddress, enabled),
         getCampaignsMarketsMerklOptions(getAddress, enabled),
         getFavoriteMarketOptions({}, enabled),
+        getScrvUsdStatisticsOptions({}, enabled),
       ],
       [enabled],
     ),
@@ -487,6 +483,7 @@ export const useLlamaMarkets = ({ userAddress, enableDeprecatedMarkets }: LlamaM
           externalCampaigns,
           merklCampaigns,
           favoriteMarkets,
+          scrvUsdStatistics,
         ] = results
         const favoriteMarketsSet = new Set(favoriteMarkets.data)
         const { userBorrows, userMints, userSuppliesByChain, userHasPositions = null } = userPositions.data ?? {}
@@ -520,6 +517,7 @@ export const useLlamaMarkets = ({ userAddress, enableDeprecatedMarkets }: LlamaM
                     campaigns,
                     userMints?.[market.chain],
                     countMarket(market),
+                    scrvUsdStatistics.data?.apyProjected ?? null,
                     getMintMarketBadDebt(market.chain, market.address),
                   ),
                 ),

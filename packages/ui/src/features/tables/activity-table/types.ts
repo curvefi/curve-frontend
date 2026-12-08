@@ -35,7 +35,7 @@ export type ActivityRow = {
 
 export type ActivityTableMeta = TableMeta<CurveTableFeatures, ActivityRow> & {
   chainId: number
-  blockchainId: string
+  blockchainId: string | undefined
   addressDisplay: ActivityDisplay
   userAddress?: Address
 }
