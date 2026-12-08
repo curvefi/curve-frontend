@@ -160,6 +160,8 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     () => updateForm({ leverageEnabled: positionLeverageEnabled ?? undefined }, { mode: 'automatic' }),
     [positionLeverageEnabled, updateForm],
   )
+  // kept while the events reload after a transaction, so the form doesn't swap its leverage control
+  const isPositionZapLeveraged = usePreviousValue(maybe(collateralEvents.data, events => !!events.isZapLeveraged))
 
   const isControllerApproved = useBorrowMoreControllerApproval({
     chainId,
@@ -222,7 +224,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     // todo: delete this if users do not complain about it, for now dev-only feature
     showUserBorrowed: isLeverageEnabled && !!canLeverageUserBorrowed(market) && IS_DEVELOPMENT,
     isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
-    isZapLeveraged: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
+    isZapLeveraged: isEquityLeverage && !!isPositionZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
