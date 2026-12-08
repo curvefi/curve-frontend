@@ -1,5 +1,5 @@
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
-import { hasEstimatedNetBorrowApr, hasNetSupplyRate } from '@/llamalend/llama.utils'
+import { hasEstimatedNetBorrowApr, hasNetSupplyRate, hasScrvUsd } from '@/llamalend/llama.utils'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { MarketRateType } from '@evm-ui/types/market'
 import { useMarketExtraIncentives } from './useMarketExtraIncentives'
@@ -18,7 +18,7 @@ export const useHasNetRate = (
     {
       [MarketRateType.Borrow]: hasEstimatedNetBorrowApr({ extraRewards, collateralYields }),
       [MarketRateType.Supply]:
-        rates.scrvUsdApy != null ||
+        hasScrvUsd(type) ||
         hasNetSupplyRate({ extraRewards, extraIncentives, rebasingYieldApy: assets.borrowed.rebasingYield }),
     } satisfies Record<MarketRateType, boolean>
   )[rateType]
