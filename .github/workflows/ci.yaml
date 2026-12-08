@@ -164,7 +164,7 @@ jobs:
         env:
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-rpc
+          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-1
           CYPRESS_TENDERLY_ACCOUNT_SLUG: ${{ vars.TENDERLY_ACCOUNT_SLUG }}
           CYPRESS_TENDERLY_PROJECT_SLUG: ${{ vars.TENDERLY_PROJECT_SLUG }}
           CYPRESS_TENDERLY_ACCESS_KEY: ${{ secrets.TENDERLY_ACCESS_KEY }}
@@ -227,7 +227,7 @@ jobs:
         env:
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-stellar-${{ matrix.browser }}-${{ matrix.iteration }}
+          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.iteration }}
           CYPRESS_VIDEO: ${{ matrix.browser == 'firefox' && 'false' || 'true' }} # Firefox doesn't support recording
 
       - uses: actions/upload-artifact@v7
