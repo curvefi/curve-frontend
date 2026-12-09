@@ -47,7 +47,10 @@ type E2eScenario = { mode: 'e2e'; hasApi: true }
 
 export type LlamalendScenario = MockedScenario | RpcScenario
 
-/** Only mocked loan scenarios can start without the controller approval; real test wallets don't need it */
+/**
+ * Leverage through Zap V2 needs a one-time delegation per market (the "Approve leverage delegation" modal).
+ * Only mocked loan scenarios set it, to test that modal; rpc and e2e tests don't use leverage, so it counts as approved.
+ */
 type ControllerApproval = { controllerApproved?: boolean }
 
 /** What the form helpers read from the scenario */
