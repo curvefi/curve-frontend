@@ -6,18 +6,19 @@ import {
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
 
-const testCases = [
+const testCases: (Omit<MockedOptions<'create-loan'>, 'leverage'> & {
+  title: string
+  hasLeverage: boolean
+  leverageEnabled: boolean
+})[] = [
   ...[
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: false, title: 'fills, approves, and submits' },
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: true, title: 'fills and submits' },
+    { approved: false, title: 'fills, approves, and submits' },
+    { approved: true, title: 'fills and submits' },
   ].flatMap(testCase => [
     { ...testCase, hasLeverage: false, leverageEnabled: false },
     { ...testCase, title: `${testCase.title} with leverage`, hasLeverage: true, leverageEnabled: true },

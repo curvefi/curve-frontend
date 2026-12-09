@@ -12,15 +12,10 @@ import {
   selectMaxSupplyInput,
 } from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import type { createStakeScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-stake.mocks'
+import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const testCases: (Parameters<typeof createStakeScenario>[0] & {
-  title: string
-  validate?: boolean
-  confirmLowSolvency?: boolean
-})[] = [
+const testCases: (MockedOptions<'stake'> & { title: string; validate?: boolean; confirmLowSolvency?: boolean })[] = [
   { title: 'validates amounts, fills and submits (already approved)', validate: true },
   { title: 'fills, approves, and submits', approved: false },
   { title: 'stakes the exact share balance with Max', isFull: true, approved: false },
@@ -61,17 +56,13 @@ describe('StakeForm (mocked)', () => {
         }
         if (isFull) selectMaxSupplyInput(scenario, { type: 'stake' })
         else writeStakeForm({ assets: input.amount })
-        if (options.controller || expected.solvencyPercent < SOLVENCY_THRESHOLDS.low) {
+        if (expected.blocked) {
           cy.get('[data-testid="alert-disable-form"]').should('be.visible')
           cy.get('[data-testid="supply-stake-submit-button"]').should('not.exist')
           cy.then(assert.blocked)
           return
         }
-        checkStakeSubmit(scenario, {
-          buttonText: approved ? 'Stake' : 'Approve & Stake',
-          hasGauge,
-          gaugeKilled: options.gaugeKilled,
-        })
+        checkStakeSubmit(scenario, { buttonText: expected.buttonText, hasGauge, gaugeKilled: options.gaugeKilled })
         if (hasGauge === false) {
           cy.then(assert.blocked)
           return

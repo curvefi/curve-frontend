@@ -70,6 +70,8 @@ export const createDepositScenario = ({
     expected: {
       max,
       solvencyPercent,
+      buttonText: approved ? 'Deposit' : 'Approve & Deposit',
+      blocked: !!controller || solvencyPercent < SOLVENCY_THRESHOLDS.low,
       actionInfo: {
         supplyApy: futureApy,
         prevSupplyApy: currentApy,

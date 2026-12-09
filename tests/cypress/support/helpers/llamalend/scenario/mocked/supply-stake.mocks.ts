@@ -66,6 +66,8 @@ export const createStakeScenario = ({
     expected: {
       max: supplyAssets(balances.vaultShares),
       solvencyPercent,
+      buttonText: approved ? 'Stake' : 'Approve & Stake',
+      blocked: !!controller || solvencyPercent < SOLVENCY_THRESHOLDS.low,
       actionInfo: {
         supplyApy: currentApy,
         vaultShares: decimalSum(balances.gauge, stakeShares),

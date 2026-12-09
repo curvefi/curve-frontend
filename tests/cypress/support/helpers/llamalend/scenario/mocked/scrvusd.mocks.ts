@@ -127,7 +127,11 @@ export const createScrvUsdWithdrawScenario = ({ isFull }: { isFull: boolean }) =
       ...llamaApi,
       st_crvUSD: { ...sharedStubs, userBalances, previewRedeem, redeem, estimateGas: { redeem: estimateGasRedeem } },
     },
-    expected: { actionInfo: { exchangeRate, received }, remainingBalance: updatedBalances.st_crvUSD },
+    expected: {
+      actionInfo: { exchangeRate, received },
+      remainingBalance: updatedBalances.st_crvUSD,
+      buttonText: isFull ? ('Redeem' as const) : ('Withdraw' as const),
+    },
     assert: scrvUsdWithdrawAssert({
       amount,
       exchangeRateAmount: EXCHANGE_RATE_AMOUNT,

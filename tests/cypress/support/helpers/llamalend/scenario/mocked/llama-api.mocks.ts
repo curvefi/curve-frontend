@@ -11,11 +11,6 @@ import { recordEntries } from '@primitives/objects.utils'
 import { TEST_ADDRESS } from '../../../test-account'
 
 export const ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA = `0x${'00'.repeat(9_401)}` as const
-export const DEFAULT_CONTROLLER_APPROVAL_TEST_CASE = {
-  controllerApproved: undefined,
-  marketVersion: undefined,
-  routeCalldata: undefined,
-}
 
 export const MOCK_CHAIN_ID: LlamaChainId = Chain.Ethereum
 

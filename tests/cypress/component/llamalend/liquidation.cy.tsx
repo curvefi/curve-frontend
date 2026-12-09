@@ -25,7 +25,7 @@ import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { queryClient } from '@ui/features/queries/query-client'
 
-const testCases = [
+const testCases: { approved: boolean; title: string }[] = [
   { approved: true, title: 'fills and submits (already approved)' },
   { approved: false, title: 'fills, approves, and submits' },
 ]
@@ -34,7 +34,7 @@ describe('Soft Liquidation Forms (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   describe('ImproveHealthForm', () => {
-    testCases.forEach(({ approved, title }: { approved: boolean; title: string }) => {
+    testCases.forEach(({ approved, title }) => {
       it(title, () => {
         const scenario = setupMockedScenario('improve-health', { approved })
         const { borrow, debt, debtAfterImprove, assert } = scenario
@@ -72,7 +72,7 @@ describe('Soft Liquidation Forms (mocked)', () => {
       })
     })
 
-    testCases.forEach(({ approved, title }: { approved: boolean; title: string }) => {
+    testCases.forEach(({ approved, title }) => {
       it(title, () => {
         const scenario = setupMockedScenario('close', { approved })
         const { debt, assert } = scenario
@@ -116,7 +116,7 @@ describe('Soft Liquidation Forms (mocked)', () => {
       cy.then(() => expect(stubs.repay).to.not.have.been.called)
     })
 
-    testCases.forEach(({ approved, title }: { approved: boolean; title: string }) => {
+    testCases.forEach(({ approved, title }) => {
       it(title, () => {
         const scenario = setupMockedScenario('reset', { approved })
         const { convertedBorrowed, debt, expected, futureDebt, stubs, userBorrowed, assert } = scenario

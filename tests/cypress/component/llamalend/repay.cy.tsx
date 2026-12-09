@@ -7,27 +7,27 @@ import {
 } from '@cy/support/helpers/llamalend/forms/repay.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 
-const testCases = [
+const testCases: (MockedOptions<'repay'> & {
+  title: string
+  leverage: boolean
+  repayToken: 'borrowed' | 'collateral'
+})[] = [
   ...[
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: true, title: 'fills and submits (already approved)' },
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: false, title: 'fills, approves, and submits' },
+    { approved: true, title: 'fills and submits (already approved)' },
+    { approved: false, title: 'fills, approves, and submits' },
   ].map(testCase => ({ ...testCase, leverage: false, repayToken: 'borrowed' as const })),
   {
-    ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
     approved: true, // repaying from the position collateral needs no token approval
     title: 'fills and submits with leverage',
     leverage: true,
-    repayToken: 'collateral' as const,
+    repayToken: 'collateral',
   },
   {
     title: 'approves delegation and repays on LLv2 with oversized calldata',

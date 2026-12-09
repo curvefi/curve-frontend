@@ -10,15 +10,10 @@ import {
   checkSupplyInputValidation,
 } from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import type { createDepositScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-deposit.mocks'
+import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const testCases: (Parameters<typeof createDepositScenario>[0] & {
-  title: string
-  validate?: boolean
-  confirmLowSolvency?: boolean
-})[] = [
+const testCases: (MockedOptions<'deposit'> & { title: string; validate?: boolean; confirmLowSolvency?: boolean })[] = [
   { title: 'validates amounts, fills and submits (already approved)', validate: true },
   { title: 'fills, approves, and submits', approved: false },
   { title: 'caps Max by the wallet balance', maxLimitedBy: 'wallet', useMax: true },
@@ -53,13 +48,12 @@ describe('DepositForm (mocked)', () => {
         } else {
           writeDepositForm({ amount: input.amount })
         }
-        const blocked = !!controller || expected.solvencyPercent < SOLVENCY_THRESHOLDS.low
         checkDepositSubmit(scenario, {
-          buttonText: approved ? 'Deposit' : 'Approve & Deposit',
+          buttonText: expected.buttonText,
           withDisabledAlert: !!controller,
           solvencyPercent: expected.solvencyPercent,
         })
-        if (blocked) {
+        if (expected.blocked) {
           cy.then(assert.blocked)
           return
         }

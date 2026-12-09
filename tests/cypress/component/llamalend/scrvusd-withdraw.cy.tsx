@@ -12,14 +12,14 @@ import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mock
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
 const testCases = [
-  { isFull: false, title: 'corrects an excessive amount and partially withdraws', buttonText: 'Withdraw' },
-  { isFull: true, title: 'selects Max and redeems the full balance', buttonText: 'Redeem' },
+  { isFull: false, title: 'corrects an excessive amount and partially withdraws' },
+  { isFull: true, title: 'selects Max and redeems the full balance' },
 ] as const
 
 describe('ScrvUsdWithdrawForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ isFull, title, buttonText }) => {
+  testCases.forEach(({ isFull, title }) => {
     it(title, () => {
       const scenario = setupMockedScenario('scrvusd-withdraw', { isFull })
       const { input, expected, assert } = scenario
@@ -34,10 +34,10 @@ describe('ScrvUsdWithdrawForm (mocked)', () => {
         writeInvalidThenValidScrvUsdWithdraw({ invalidAmount: input.invalidAmount, validAmount: input.amount })
       }
       checkScrvUsdActionInfoValues(scenario, { type: 'withdraw', ...expected.actionInfo })
-      checkScrvUsdSubmitButton(scenario, { type: 'withdraw', buttonText })
+      checkScrvUsdSubmitButton(scenario, { type: 'withdraw', buttonText: expected.buttonText })
 
       cy.then(assert.beforeSubmit)
-      submitScrvUsdWithdrawForm(scenario, { buttonText }).then(assert.afterSubmit)
+      submitScrvUsdWithdrawForm(scenario, { buttonText: expected.buttonText }).then(assert.afterSubmit)
       checkScrvUsdFormReset('withdraw')
       readScrvUsdWithdrawBalance(scenario).should('equal', expected.remainingBalance)
     })
