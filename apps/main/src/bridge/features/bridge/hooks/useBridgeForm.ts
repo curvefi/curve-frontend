@@ -81,7 +81,7 @@ export const useBridgeForm = ({ chainId, networks }: { chainId: number; networks
     error: approveError,
   } = useBridgeApproveMutation({
     chainId,
-    onApproved: async () => await invalidateBridgeIsApproved(params),
+    syncWithChain: async () => await invalidateBridgeIsApproved(params),
     onReset: noop, // don't reset on approval, keep the values
   })
 

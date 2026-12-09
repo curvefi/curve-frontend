@@ -28,7 +28,7 @@ export const useWithdrawMutation = ({ onReset, tokens, expectedLp, ...params }: 
     pendingMessage: () => t`Preparing withdrawal`,
     successMessage: () => t`Withdrawal confirmed`,
     onReset,
-    onSuccess: async (_, values, context) => {
+    syncWithChain: async (_, values, context) => {
       const submitted = { ...values, ...context }
       await Promise.allSettled([
         invalidatePoolLiquidity(submitted),

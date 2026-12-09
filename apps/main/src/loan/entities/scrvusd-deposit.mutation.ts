@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import type { ChainId } from '@/loan/types/loan.types'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type OnTransactionSuccess, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Address, Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
@@ -16,10 +16,10 @@ type ScrvUsdDepositOptions = {
   chainId: ChainId
   userAddress: Address | undefined
   onReset: () => void
-  onSuccess?: OnTransactionSuccess<ScrvUsdDepositMutation>
+  syncWithChain?: SyncWithChain<ScrvUsdDepositMutation>
 }
 
-export const useScrvUsdDepositMutation = ({ chainId, userAddress, onSuccess, ...props }: ScrvUsdDepositOptions) => {
+export const useScrvUsdDepositMutation = ({ chainId, userAddress, syncWithChain, ...props }: ScrvUsdDepositOptions) => {
   const config = useConfig()
   const { mutate, error, isPending } = useEvmMutation<ScrvUsdDepositMutation>({
     mutationKey: [{ chainId, userAddress, name: 'st_crvUSD.deposit' }] as const,
@@ -39,9 +39,9 @@ export const useScrvUsdDepositMutation = ({ chainId, userAddress, onSuccess, ...
     validationParams: { chainId, userAddress },
     pendingMessage: ({ depositAmount }) => t`Depositing... ${formatToken(depositAmount, 'crvUSD', 'amount')}`,
     successMessage: ({ depositAmount }) => t`Deposit successful! ${formatToken(depositAmount, 'crvUSD', 'amount')}`,
-    onSuccess: async (data, receipt, variables, context) => {
+    syncWithChain: async (data, receipt, variables, context) => {
       await invalidateScrvUsdMutationQueries({ chainId, config, userAddress })
-      await onSuccess?.(data, receipt, variables, context)
+      await syncWithChain?.(data, receipt, variables, context)
     },
     ...props,
   })

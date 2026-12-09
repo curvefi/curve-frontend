@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type OnTransactionSuccess, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
 import type { ExtendLockMutation } from '../queries/extend-lock.types'
@@ -9,11 +9,11 @@ import { extendLockQueryValidationSuite } from '../queries/extend-lock.validatio
 export const useExtendLockMutation = ({
   chainId,
   onReset,
-  onExtended,
+  syncWithChain,
 }: {
   chainId: number
   onReset: () => void
-  onExtended: OnTransactionSuccess<ExtendLockMutation>
+  syncWithChain: SyncWithChain<ExtendLockMutation>
 }) => {
   const { mutate, error, isPending } = useEvmMutation<ExtendLockMutation>({
     mutationKey: [{ chainId, name: 'lockCrv.extend' }] as const,
@@ -22,7 +22,7 @@ export const useExtendLockMutation = ({
     validationParams: { chainId },
     pendingMessage: () => t`Extending lock...`,
     successMessage: () => t`Lock date updated`,
-    onSuccess: onExtended,
+    syncWithChain,
     onReset,
   })
   return { onSubmit: useCallback((values: ExtendLockMutation) => mutate(values), [mutate]), error, isPending }

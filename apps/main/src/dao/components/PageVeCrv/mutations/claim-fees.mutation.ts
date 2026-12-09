@@ -47,7 +47,7 @@ export const useClaimFeesMutation = ({
     pendingMessage: ({ token }) => t`Claiming ${token} fees...`,
     successMessage: ({ token }) => t`${token} fees have been claimed and sent to your wallet.`,
     onReset: noop,
-    onSuccess: async (_, _receipt, { token }, { chainId, userAddress }) => {
+    syncWithChain: async (_, _receipt, { token }, { chainId, userAddress }) => {
       await Promise.all([
         ...CLAIM_FEES_TOKENS.map(token => invalidateClaimableFees({ chainId, userAddress, token })),
         invalidateTokenBalances(config, {
