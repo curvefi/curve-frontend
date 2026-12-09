@@ -5,6 +5,7 @@ import { oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { assert } from '@primitives/objects.utils'
 import { decimal } from '@ui/lib/decimal'
+import { getLeverageToggle } from '../../forms/create-loan.helpers'
 import { getLeverageType, type LoanKind, needsControllerApproval } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
@@ -159,6 +160,7 @@ export const createCreateLoanScenario = ({
     collateral,
     borrow,
     implementation,
+    leverage: getLeverageToggle(!!getLeverageType(kind), withLeverage),
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,

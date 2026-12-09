@@ -1,4 +1,3 @@
-import { getTokens } from '@/llamalend/llama.utils'
 import {
   checkRepayDetailsLoaded,
   selectRepayToken,
@@ -19,7 +18,6 @@ import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
-import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 
 const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
@@ -60,22 +58,14 @@ describe('RepayForm (mocked)', () => {
   testCases.forEach(({ title, buttonText, ...options }) => {
     it(`${options.kind}: ${title}`, () => {
       const scenario = setupMockedScenario('repay', options)
-      const { borrow, collateral, currentDebt, futureDebt, implementation, market, assert } = scenario
-      const fromCollateral = options.repayFrom === 'collateral'
-      const { collateralToken } = getTokens(market)
-      const token = fromCollateral
-        ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
-        : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }
+      const { amount, borrow, currentDebt, futureDebt, implementation, repayToken, assert } = scenario
 
       seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: borrow })
 
       cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 
-      selectRepayToken({ ...token, hasRepayTokenDropdown: canRepayFromCollateral(options.kind) })
-      writeRepayLoanForm(scenario, {
-        amount: fromCollateral ? collateral : borrow,
-        waitForRoutes: implementation === 'zapV2',
-      })
+      selectRepayToken(repayToken)
+      writeRepayLoanForm(scenario, { amount, waitForRoutes: implementation === 'zapV2' })
       cy.get('[data-testid="repay-submit-button"]').should('be.enabled').and('have.text', buttonText)
       checkRepayDetailsLoaded(scenario, {
         debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
@@ -96,15 +86,10 @@ describe('RepayForm (mocked)', () => {
         repayFrom: 'collateral',
         routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
       })
-      const { collateralToken } = getTokens(scenario.market)
       cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 
-      selectRepayToken({
-        symbol: collateralToken.symbol,
-        tokenAddress: collateralToken.address,
-        hasRepayTokenDropdown: true,
-      })
-      writeRepayLoanForm(scenario, { amount: scenario.collateral })
+      selectRepayToken(scenario.repayToken)
+      writeRepayLoanForm(scenario, { amount: scenario.amount })
       cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
       cy.get('[data-testid="loan-form-error-routeId"]').should('be.visible')
       cy.get('[data-testid="repay-submit-button"]').should('be.disabled')

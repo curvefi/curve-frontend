@@ -1,7 +1,8 @@
 import type { Hex } from 'viem'
-import { isMintMarket } from '@/llamalend/llama.utils'
+import { getTokens, isMintMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
+import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
 import { getRepayFromCollateral, type LoanKind, needsControllerApproval } from '../../kinds'
@@ -158,9 +159,20 @@ export const createRepayScenario = ({
   const repayArgs = isMint ? [borrow] : [{ debt: borrow }]
   const expectedRoute = { ...routeMutationMeta, calldata: routeCalldata ?? routeMutationMeta.calldata }
   const zapV2Args = { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute }
+  const { collateralToken } = getTokens(market)
+  const fromCollateral = repayFrom === 'collateral'
   return {
     borrow,
     collateral,
+    /** The amount typed in the form, in the repay token */
+    amount: fromCollateral ? collateral : borrow,
+    repayToken: {
+      ...(fromCollateral
+        ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
+        : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }),
+      // only kinds that can repay from the position collateral let the user pick the token
+      hasRepayTokenDropdown: !!getRepayFromCollateral(kind),
+    },
     currentDebt,
     futureDebt: full
       ? '0'

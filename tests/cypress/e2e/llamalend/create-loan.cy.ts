@@ -3,6 +3,7 @@ import { mockMerklCampaigns } from '@cy/support/helpers/lending-mocks'
 import {
   checkLoanDetailsLoaded,
   checkLoanRangeSlider,
+  getLeverageToggle,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { getMarketTitle, getMarketPath, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
@@ -21,16 +22,16 @@ describe('Create loan', () => {
       controller,
       loanAmounts: { collateral, borrow },
     } = market
-    const hasLeverage = !!isLeverageAllowed(chainId, controller)
-    const leverageEnabled = hasLeverage && false // "max_borrowable" query always fails because of the 'fake' e2e account :(
+    // leverage stays off: the "max_borrowable" query always fails because of the 'fake' e2e account :(
+    const leverage = getLeverageToggle(!!isLeverageAllowed(chainId, controller))
     const expectError = 'maximum collateral amount'
 
     it(getMarketTitle(market), () => {
       cy.visit(getMarketPath(market), { onBeforeLoad: win => (win.CypressTestConnectorChain = chainId) })
-      writeCreateLoanForm(E2E_SCENARIO, { collateral, borrow, leverageEnabled, hasLeverage })
-      checkLoanDetailsLoaded(E2E_SCENARIO, { leverageEnabled, expectError })
+      writeCreateLoanForm(E2E_SCENARIO, { collateral, borrow, leverage })
+      checkLoanDetailsLoaded(E2E_SCENARIO, { leverage, expectError })
       checkLoanRangeSlider(E2E_SCENARIO)
-      checkLoanDetailsLoaded(E2E_SCENARIO, { leverageEnabled, expectError })
+      checkLoanDetailsLoaded(E2E_SCENARIO, { leverage, expectError })
       // e2e tests run with a 'fake' account so the transaction fails
       cy.get(`[data-testid="create-loan-submit-button"]`).should('be.disabled')
     })

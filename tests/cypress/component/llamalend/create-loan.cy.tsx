@@ -48,19 +48,12 @@ describe('CreateLoanForm (mocked)', () => {
   testCases.forEach(({ title, ...options }) => {
     it(`${options.kind}: ${title}`, () => {
       const scenario = setupMockedScenario('create-loan', options)
-      const { borrow, collateral, implementation, assert } = scenario
-      const leverageEnabled = implementation !== 'unleveraged'
+      const { borrow, collateral, implementation, leverage, assert } = scenario
 
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-      writeCreateLoanForm(scenario, {
-        collateral,
-        borrow,
-        leverageEnabled,
-        hasLeverage: !!getLeverageType(options.kind),
-        waitForRoutes: implementation === 'zapV2',
-      })
-      checkLoanDetailsLoaded(scenario, { leverageEnabled })
+      writeCreateLoanForm(scenario, { collateral, borrow, leverage, waitForRoutes: implementation === 'zapV2' })
+      checkLoanDetailsLoaded(scenario, { leverage })
 
       cy.then(assert.beforeSubmit)
       submitCreateLoanForm(scenario).then(assert.afterSubmit)
@@ -74,16 +67,10 @@ describe('CreateLoanForm (mocked)', () => {
         withLeverage: true,
         routeCalldata: routerCalldataOfSize(9_400),
       })
-      const { borrow, collateral } = scenario
+      const { borrow, collateral, leverage } = scenario
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-      writeCreateLoanForm(scenario, {
-        collateral,
-        borrow,
-        leverageEnabled: true,
-        hasLeverage: true,
-        waitForRoutes: true,
-      })
+      writeCreateLoanForm(scenario, { collateral, borrow, leverage, waitForRoutes: true })
       cy.get(ROUTE_ERROR).should('not.exist')
     })
 
@@ -93,10 +80,10 @@ describe('CreateLoanForm (mocked)', () => {
         withLeverage: true,
         routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
       })
-      const { borrow, collateral } = scenario
+      const { borrow, collateral, leverage } = scenario
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-      writeCreateLoanForm(scenario, { collateral, borrow, leverageEnabled: true, hasLeverage: true })
+      writeCreateLoanForm(scenario, { collateral, borrow, leverage })
       cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
       cy.get(ROUTE_ERROR).should('be.visible')
       cy.get('[data-testid="create-loan-submit-button"]').should('be.disabled')

@@ -2,9 +2,9 @@ import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
-import type { Decimal } from '@primitives/decimal.utils'
 import { assert } from '@primitives/objects.utils'
 import { decimalSum } from '@ui/lib/decimal'
+import { getLeverageToggle } from '../../forms/create-loan.helpers'
 import { hasLeveragedBorrowMore, type LoanKind, needsControllerApproval } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
@@ -25,7 +25,7 @@ export const createBorrowMoreScenario = ({
   kind,
   withLeverage = false,
   approved = true,
-  collateral = '0' as const,
+  withCollateral = false,
   routeCalldata,
   controllerApproved = true,
 }: {
@@ -33,7 +33,8 @@ export const createBorrowMoreScenario = ({
   /** Whether the test case turns leverage on, only kinds with leveraged borrow more support it */
   withLeverage?: boolean
   approved?: boolean
-  collateral?: Decimal
+  /** Whether the test case also adds collateral from the wallet */
+  withCollateral?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
 }) => {
@@ -43,6 +44,8 @@ export const createBorrowMoreScenario = ({
     `${kind} has no controller approval to give`,
   )
   const borrow = oneDecimal(1, 45, 2)
+  const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
+  const collateral = userCollateral ?? '0'
   const expectedCurrentDebt = oneDecimal(10, 200, 2)
   const expectedFutureDebt = decimalSum(expectedCurrentDebt, borrow)
 
@@ -180,6 +183,8 @@ export const createBorrowMoreScenario = ({
 
   return {
     borrow,
+    userCollateral,
+    leverage: getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage),
     expectedCurrentDebt,
     expectedFutureDebt,
     market,

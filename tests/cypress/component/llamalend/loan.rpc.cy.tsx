@@ -8,6 +8,7 @@ import {
 } from '@cy/support/helpers/llamalend/forms/borrow-more.helpers'
 import {
   checkLoanDetailsLoaded,
+  getLeverageToggle,
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
@@ -44,8 +45,6 @@ testCases.forEach(market => {
     borrowed: { address: borrowedAddress, symbol: borrowedSymbol },
     loanAmounts: { collateral, borrow, borrowMore, repay },
   } = market
-  const hasLeverage = !!isLeverageAllowed(chainId, controller)
-  const hasBorrowMoreLeverage = !!getMarketLeverage(market)?.borrowMore
   describe(getMarketTitle(market), () => {
     skipTestsAfterFailure()
 
@@ -59,30 +58,31 @@ testCases.forEach(market => {
      * NOTE: (Odos has been discontinued and is dead)
      * It will soon be migrated to our own router API, so it will be easier to mock.
      */
-    const leverageEnabled = hasLeverage && false
+    const leverage = getLeverageToggle(!!isLeverageAllowed(chainId, controller))
+    const borrowMoreLeverage = getLeverageToggle(!!getMarketLeverage(market)?.borrowMore)
 
     const mount = (form: LoanForm) =>
       cy.mount(<LlamalendFormTest scenario={scenario} form={form} onPricesUpdated={cy.stub().as('onPricesUpdated')} />)
 
     it(`creates the loan`, () => {
       mount('create-loan')
-      writeCreateLoanForm(scenario, { collateral, borrow, leverageEnabled, hasLeverage })
-      checkLoanDetailsLoaded(scenario, { leverageEnabled })
+      writeCreateLoanForm(scenario, { collateral, borrow, leverage })
+      checkLoanDetailsLoaded(scenario, { leverage })
       submitCreateLoanForm(scenario)
       assertLoanCreated(scenario, { debt: borrow })
     })
 
     it(`borrows more`, () => {
       mount('borrow-more')
-      writeBorrowMoreForm(scenario, { debt: borrowMore, leverageEnabled, hasBorrowMoreLeverage }) // todo: implement add collateral in some markets
+      writeBorrowMoreForm(scenario, { debt: borrowMore, leverage: borrowMoreLeverage }) // todo: implement add collateral in some markets
       checkBorrowMoreDetailsLoaded(scenario, {
         expectedCurrentDebt: borrow,
         expectedFutureDebt: debtAfterBorrowMore,
-        leverageEnabled,
+        leverage: borrowMoreLeverage,
         borrowedSymbol,
       })
       submitBorrowMoreForm(scenario)
-      assertBorrowedMore(scenario, { debt: debtAfterBorrowMore, leverageEnabled, hasLeverage: hasBorrowMoreLeverage })
+      assertBorrowedMore(scenario, { debt: debtAfterBorrowMore, leverage: borrowMoreLeverage })
     })
 
     it(`repays the loan`, () => {
@@ -95,7 +95,7 @@ testCases.forEach(market => {
       writeRepayLoanForm(scenario, { amount: repay })
       checkRepayDetailsLoaded(scenario, {
         debt: { current: debtAfterBorrowMore, future: debtAfterRepay, symbol: borrowedSymbol },
-        leverageEnabled,
+        leverageEnabled: false,
       })
       submitRepayForm(scenario)
       assertRepaid(scenario, { debt: debtAfterRepay })

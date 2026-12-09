@@ -17,7 +17,7 @@ import { submitLoanForm } from './loan-form.helpers'
  */
 export function checkLoanDetailsLoaded(
   scenario: FormScenario,
-  { leverageEnabled, expectError }: { leverageEnabled: boolean; expectError?: string },
+  { leverage, expectError }: { leverage: LeverageToggle; expectError?: string },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
@@ -27,7 +27,7 @@ export function checkLoanDetailsLoaded(
   getActionValue('borrow-ltv', category, 'previous').should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && scenario.controllerApproved !== false, category })
 
-  if (leverageEnabled) {
+  if (leverage === 'on') {
     cy.get('[data-testid="loan-action-settings"]').within(() => {
       getActionValue('borrow-price-impact', category).should('include', '%')
       cy.get('[data-testid="borrow-slippage"]').should('be.visible')
@@ -47,19 +47,19 @@ const getCollateralInput = () => cy.get('[data-testid="borrow-collateral-input"]
 const getMaxBorrowBalance = (options?: { timeout?: number }) =>
   cy.get('[data-testid="borrow-set-debt-to-max"] [data-testid="balance-value"]', options)
 
-export const checkLeverageCheckbox = ({
-  leverageEnabled,
-  hasLeverage,
-}: {
-  leverageEnabled: boolean
-  hasLeverage: boolean
-}) => {
-  if (hasLeverage) {
-    cy.get('[data-testid="leverage-checkbox"]').should('be.visible')
-    cy.get('[data-testid="leverage-checkbox"] input').should(leverageEnabled ? 'be.checked' : 'not.be.checked')
-    if (!leverageEnabled) cy.get('[data-testid="loan-action-settings"]').should('not.be.visible')
-  } else {
+/** The leverage checkbox of a form: absent when the market has no leverage for it, else unticked or ticked by the test */
+export type LeverageToggle = 'unavailable' | 'off' | 'on'
+
+export const getLeverageToggle = (hasLeverage: boolean, enabled = false): LeverageToggle =>
+  enabled ? 'on' : hasLeverage ? 'off' : 'unavailable'
+
+export const checkLeverageCheckbox = (leverage: LeverageToggle) => {
+  if (leverage === 'unavailable') {
     cy.get('[data-testid="leverage-checkbox"]').should('not.exist')
+  } else {
+    cy.get('[data-testid="leverage-checkbox"]').should('be.visible')
+    cy.get('[data-testid="leverage-checkbox"] input').should(leverage === 'on' ? 'be.checked' : 'not.be.checked')
+    if (leverage === 'off') cy.get('[data-testid="loan-action-settings"]').should('not.be.visible')
   }
 }
 
@@ -82,10 +82,9 @@ export function writeCreateLoanForm(
   {
     collateral,
     borrow,
-    leverageEnabled,
-    hasLeverage,
+    leverage,
     waitForRoutes,
-  }: { collateral: Decimal; borrow: Decimal; leverageEnabled: boolean; hasLeverage: boolean; waitForRoutes?: boolean },
+  }: { collateral: Decimal; borrow: Decimal; leverage: LeverageToggle; waitForRoutes?: boolean },
 ) {
   const contractReadCategory = getScenarioTimeout(scenario, 'contractRead')
   cy.get('[data-testid="borrow-debt-input"]', TIMEOUTS['ui.render']).should('be.visible')
@@ -100,8 +99,8 @@ export function writeCreateLoanForm(
   getBorrowInput().type(borrow)
   getBorrowInput().blur()
   getActionValue('borrow-health', contractReadCategory).should('match', DECIMAL_REGEX)
-  if (leverageEnabled) toggleLeverage()
-  checkLeverageCheckbox({ leverageEnabled, hasLeverage })
+  if (leverage === 'on') toggleLeverage()
+  checkLeverageCheckbox(leverage)
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'create-loan-submit-button')
 }
 

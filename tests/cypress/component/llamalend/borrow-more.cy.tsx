@@ -1,4 +1,3 @@
-import { oneDecimal } from '@cy/support/generators'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
@@ -16,11 +15,7 @@ import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 
-type TestCase = Omit<MockedOptions<'borrow-more'>, 'collateral'> & {
-  title: string
-  withCollateral: boolean
-  buttonText: string
-}
+type TestCase = MockedOptions<'borrow-more'> & { title: string; buttonText: string }
 
 const VARIANTS = [
   { approved: true, title: 'fills and submits (already approved)', withCollateral: false, buttonText: 'Borrow More' },
@@ -60,27 +55,19 @@ const testCases: TestCase[] = [
 describe('BorrowMoreForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ title, withCollateral, buttonText, ...options }) => {
+  testCases.forEach(({ title, buttonText, ...options }) => {
     it(`${options.kind}: ${title}`, () => {
-      const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
-      const scenario = setupMockedScenario('borrow-more', { ...options, collateral: userCollateral })
-      const { borrow, expectedCurrentDebt, expectedFutureDebt, assert } = scenario
-      const leverageEnabled = !!options.withLeverage
+      const scenario = setupMockedScenario('borrow-more', options)
+      const { borrow, userCollateral, leverage, expectedCurrentDebt, expectedFutureDebt, assert } = scenario
 
       cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
-      writeBorrowMoreForm(scenario, {
-        debt: borrow,
-        userCollateral,
-        hasBorrowMoreLeverage: hasLeveragedBorrowMore(options.kind),
-        leverageEnabled,
-        waitForRoutes: leverageEnabled,
-      })
+      writeBorrowMoreForm(scenario, { debt: borrow, userCollateral, leverage, waitForRoutes: leverage === 'on' })
       // enabled once the debounced inputs apply, so the details below are for the typed values
       cy.get('[data-testid="borrow-more-submit-button"]').should('be.enabled').and('have.text', buttonText)
       checkBorrowMoreDetailsLoaded(scenario, {
         expectedCurrentDebt,
         expectedFutureDebt,
-        leverageEnabled,
+        leverage,
         borrowedSymbol: 'crvUSD',
       })
       cy.then(assert.beforeSubmit)
@@ -97,7 +84,7 @@ describe('BorrowMoreForm (mocked)', () => {
       })
       cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
 
-      writeBorrowMoreForm(scenario, { debt: scenario.borrow, hasBorrowMoreLeverage: true, leverageEnabled: true })
+      writeBorrowMoreForm(scenario, { debt: scenario.borrow, leverage: scenario.leverage })
       cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
       cy.get('[data-testid="loan-form-error-routeId"]').should('be.visible')
       cy.get('[data-testid="borrow-more-submit-button"]').should('be.disabled')
