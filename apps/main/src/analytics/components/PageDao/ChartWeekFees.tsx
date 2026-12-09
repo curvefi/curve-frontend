@@ -3,6 +3,7 @@ import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonF
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { BAR_X_AXIS, createChartOptions, createPalette, createTooltip } from '@/analytics/features/charts/options'
 import { boxLegend, OTHER_LABEL } from '@/analytics/features/charts/series'
+import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { useTheme } from '@mui/material/styles'
 import { formatDate } from '@primitives/date.utils'
 import { formatNumber } from '@primitives/number.utils'
@@ -14,6 +15,7 @@ import { constQ } from '@ui/features/queries/util'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { useCrvUsdWeeklyFees } from '../PageHome/queries/useCrvUsdWeeklyFees.query'
+import { useLastFeeConversion } from '../PageHome/queries/useLastFeeConversion.query'
 import { usePendingPoolFees } from '../PageHome/queries/usePendingPoolFees.query'
 import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query'
 import { WEEK_MS } from './queries'
@@ -44,6 +46,11 @@ export function ChartWeekFees() {
   const pools = usePoolsWeeklyFees({})
   const crvUsd = useCrvUsdWeeklyFees({})
   const pending = usePendingPoolFees({})
+  const distributions = useVeCrvFeesQuery({ weeks: 2 })
+  const lastConversion = useLastFeeConversion({})
+  const [now] = useState(Date.now)
+  // The distributor dates the payout being filled by its payout day, so it is the one in the future.
+  const nextPayout = useMemo(() => distributions.data?.find(x => x.timestamp > now), [distributions.data, now])
   const waiting = view === VIEWS[1]
   const loading = waiting ? pending.isFetching : pools.isFetching || crvUsd.isFetching
 
@@ -140,10 +147,19 @@ export function ChartWeekFees() {
             <>
               <Metric
                 category="analytics.chartStats"
+                label={t`Next payout so far`}
+                value={nextPayout && Number(nextPayout.feesUsd)}
+                valueOptions={{ unit: 'dollar' }}
+                notional={constQ(maybe(nextPayout, ({ timestamp }) => t`Pays out ${formatDate(timestamp)}`) ?? null)}
+              />
+              <Metric
+                category="analytics.chartStats"
                 label={t`Collected so far`}
                 value={week && soFar}
                 valueOptions={{ unit: 'dollar' }}
-                notional={constQ(maybe(week, ({ start }) => t`Week closes ${formatDate(start + WEEK_MS)}`) ?? null)}
+                notional={constQ(
+                  maybe(lastConversion.data, time => t`Last converted ${formatDate(time, 'long')}`) ?? null,
+                )}
               />
               <Metric
                 category="analytics.chartStats"
@@ -165,7 +181,7 @@ export function ChartWeekFees() {
         description={
           waiting
             ? t`Admin fees pools have earned but not yet sent to the DAO, across every chain. They join the weekly total once claimed.`
-            : t`Fees the DAO has collected since the week started: admin fees from pools on each chain and interest from each crvUSD mint market. They are converted and paid to veCRV holders after the week closes.`
+            : t`Next payout so far is the crvUSD already in the fee distributor for the coming payout. The bars show fees the DAO has collected since the week started, by source: admin fees from pools on each chain and interest from each crvUSD mint market. Collected fees are converted to crvUSD in batches, so they reach the payout later.`
         }
       />
     </EChartsCard>

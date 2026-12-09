@@ -34,7 +34,12 @@ import { ChartScrvUsdYield } from '../PageHome/components/ChartScrvUsdYield'
 import { ChartTopPoolsByFees } from '../PageHome/components/ChartTopPoolsByFees'
 import { ChartVoteIncentives } from '../PageHome/components/ChartVoteIncentives'
 import { ChartYieldBasis } from '../PageHome/components/ChartYieldBasis'
-import { EarnDexCard, EarnLlamalendCard, EcosystemProtocolsCard } from '../PageHome/components/EarnCards'
+import {
+  EarnDexCard,
+  EarnLlamalendCard,
+  EcosystemProtocolsCard,
+  LiquidLockersCard,
+} from '../PageHome/components/EarnCards'
 import { useAllDexVolume } from '../PageHome/queries/useAllDexVolume.query'
 import { useChainFees } from '../PageHome/queries/useChainFees.query'
 import { useCrvUsdSupply } from '../PageHome/queries/useCrvUsdSupply.query'
@@ -322,6 +327,7 @@ export const PageEcosystem = () => {
       hero={
         <Stack sx={{ gap: Spacing.md }}>
           <EcosystemProtocolsCard />
+          <LiquidLockersCard />
           <ChartVoteIncentives />
         </Stack>
       }

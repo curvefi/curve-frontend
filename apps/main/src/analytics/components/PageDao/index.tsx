@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChartSizeContext } from '@/analytics/features/charts/components/EChartsCard'
 import { ActionLink } from '@/analytics/features/charts/components/LinkListCard'
+import { useStatsVecrvQuery } from '@/dao/entities/stats-vecrv'
 import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { daoPages } from '@evm-ui/shared/routes'
@@ -14,12 +15,14 @@ import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { constQ } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
+import { useVoteIncentives } from '../PageHome/queries/useVoteIncentives.query'
+import { ChartGaugeMovers } from './ChartGaugeMovers'
 import { ChartLocks } from './ChartLocks'
 import { ChartVeCrvHolders } from './ChartVeCrvHolders'
 import { ChartVeCrvRewards } from './ChartVeCrvRewards'
 import { ChartWeekFees } from './ChartWeekFees'
 import { HoldersTable } from './HoldersTable'
-import { useLockedShare, useVeCrvUsd, WEEK_MS, weeklyToApr } from './queries'
+import { recentWeeklyIncentives, useLockedShare, useVeCrvUsd, WEEK_MS, weeklyToApr } from './queries'
 
 const { Spacing } = SizesAndSpaces
 const AVERAGE_WEEKS = 4
@@ -30,6 +33,8 @@ export const PageDao = () => {
   const fees = useVeCrvFeesQuery({ weeks: AVERAGE_WEEKS + 2 })
   const holders = useVeCrvHoldersQuery({})
   const locked = useLockedShare({})
+  const stats = useStatsVecrvQuery({})
+  const incentives = useVoteIncentives({})
   const [now] = useState(Date.now)
 
   const { lastPaid, nextPayout, apr, aprAvg } = useMemo(() => {
@@ -46,6 +51,21 @@ export const PageDao = () => {
         recent.every(x => x != null) && recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : undefined,
     }
   }, [fees.data, veCrvUsd.data, now])
+
+  const weeklyBribes = maybe(incentives.data, ({ rounds }) => recentWeeklyIncentives(rounds, now))
+  const aprWithIncentives =
+    aprAvg != null && weeklyBribes != null && veCrvUsd.data
+      ? aprAvg + weeklyToApr(weeklyBribes, veCrvUsd.data)
+      : undefined
+  // A 4-year lock gives 1 veCRV per CRV and decays linearly, so veCRV / CRV locked is the average time left, in max locks.
+  const avgLockYears = maybe(
+    stats.data,
+    ({ totalVeCrv, totalLockedCrv }) => (4 * Number(totalVeCrv)) / Number(totalLockedCrv),
+  )
+  const yearlyPerVeCrv =
+    aprWithIncentives != null && veCrvUsd.data && stats.data
+      ? (aprWithIncentives / 100) * (veCrvUsd.data / Number(stats.data.totalVeCrv))
+      : undefined
 
   return (
     <Grid
@@ -70,6 +90,16 @@ export const PageDao = () => {
             />
             <Metric
               category="analytics.pageStats"
+              label={t`APR with vote incentives`}
+              value={aprWithIncentives}
+              valueOptions={{ unit: 'percentage' }}
+              labelTooltip={{
+                title: t`4-week average of fees plus Votium and Votemarket incentives, spread over all veCRV.`,
+              }}
+              notional={constQ(maybe(yearlyPerVeCrv, usd => t`$${usd.toFixed(3)} a year per veCRV`) ?? null)}
+            />
+            <Metric
+              category="analytics.pageStats"
               label={t`Fees distributed, last week`}
               value={lastPaid && Number(lastPaid.feesUsd)}
               valueOptions={{ unit: 'dollar' }}
@@ -80,7 +110,20 @@ export const PageDao = () => {
               label={t`CRV locked`}
               value={locked.data?.at(-1)?.lockedPct}
               valueOptions={{ unit: 'percentage' }}
-              notional={constQ(t`of circulating CRV`)}
+              notional={constQ(
+                maybe(
+                  stats.data,
+                  ({ lockedPercentage }) =>
+                    t`of circulating CRV · ${formatNumber(Number(lockedPercentage), 'percent.value')} of all CRV`,
+                ) ?? t`of circulating CRV`,
+              )}
+            />
+            <Metric
+              category="analytics.pageStats"
+              label={t`Average lock`}
+              value={avgLockYears}
+              valueOptions={{ decimals: 1 }}
+              notional={constQ(t`years left, of 4 max`)}
             />
             <Metric
               category="analytics.pageStats"
@@ -105,6 +148,9 @@ export const PageDao = () => {
       </Grid>
       <Grid size={6}>
         <ChartLocks />
+      </Grid>
+      <Grid size={{ mobile: 6, desktop: 12 }}>
+        <ChartGaugeMovers />
       </Grid>
       <Grid size={{ mobile: 6, desktop: 12 }}>
         <HoldersTable />

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { formatUnits } from 'viem'
 import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
@@ -12,10 +13,16 @@ import {
 import { boxLegend } from '@/analytics/features/charts/series'
 import { useScrvUsdRevenue } from '@/loan/entities/scrvusd-revenue.query'
 import { useTheme } from '@mui/material/styles'
+import { formatDate } from '@primitives/date.utils'
 import { formatNumber } from '@primitives/number.utils'
+import { maybe } from '@primitives/objects.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
+import { constQ } from '@ui/features/queries/util'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
+import { useScrvUsdStaked } from '../queries/useScrvUsdStaked.query'
 
 const REVENUE_LABEL = t`Paid to savers`
 
@@ -23,6 +30,8 @@ const REVENUE_LABEL = t`Paid to savers`
 export function ChartScrvUsdRevenue() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const { data, isFetching: loading, dataUpdatedAt } = useScrvUsdRevenue({})
+  const staked = useScrvUsdStaked({})
+  const last = useMemo(() => data?.history.toSorted((a, b) => b.timestamp - a.timestamp)[0], [data])
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -58,6 +67,23 @@ export function ChartScrvUsdRevenue() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Last distribution`}
+            value={last && Number(formatUnits(last.gain, 18))}
+            valueOptions={{ unit: 'dollar' }}
+            notional={constQ(maybe(last, x => formatDate(x.timestamp)) ?? null)}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`crvUSD staked`}
+            value={staked.data}
+            valueOptions={{ unit: 'dollar' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           <ButtonExport filename="scrvusd_revenue" data={{ revenue: chartData }} fullscreen={fullscreen} />

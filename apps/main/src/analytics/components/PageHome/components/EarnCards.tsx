@@ -1,13 +1,17 @@
 import { useMemo } from 'react'
 import { LinkListCard } from '@/analytics/features/charts/components/LinkListCard'
+import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
+import { formatHolderName } from '@/dao/utils'
 import { useLlamaMarkets } from '@/llamalend/queries/market-list/llama-markets'
 import { useScrvUsdStatistics } from '@/llamalend/queries/scrvusd-statistics.query'
 import { crvUsdPages, dexPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
+import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { ECOSYSTEM_PROTOCOLS, useEcosystemProtocols } from '../queries/useEcosystemProtocols.query'
+import { PEG_SIZE, useLiquidLockers } from '../queries/useLiquidLockers.query'
 import { useTopPoolYields } from '../queries/useTopPoolYields.query'
 
 const ETHEREUM = { blockchainId: 'ethereum' }
@@ -79,6 +83,36 @@ export function EcosystemProtocolsCard() {
         value: t`TVL ${usd(data?.find(x => x.slug === p.slug)?.tvl)}`,
         href: p.url,
       }))}
+    />
+  )
+}
+
+const tokens = (value: number | undefined) => formatNumber(value, 'token.compact')
+
+/** Liquid lockers: how much veCRV each holds and how close its token trades to CRV in its Curve pool. */
+export function LiquidLockersCard() {
+  const { data, isLoading } = useLiquidLockers({})
+  const holders = useVeCrvHoldersQuery({})
+  const rows = (data ?? []).map(locker => {
+    const holder = holders.data?.find(h => formatHolderName(h.user) === locker.protocol)
+    return {
+      key: locker.symbol,
+      title: t`${locker.symbol} · ${locker.protocol}`,
+      subtitle: t`${holder ? formatNumber(Number(holder.weightRatio), 'percent.value') : '–'} of veCRV · pool ${tokens(locker.crvBalance)} CRV / ${tokens(locker.wrapperBalance)} ${locker.symbol}`,
+      value: t`${formatNumber(locker.crvOut && (100 * locker.crvOut) / PEG_SIZE, 'percent.value')} peg`,
+      href: dexPages.pool({ blockchainId: 'ethereum', poolAddress: locker.pool }),
+    }
+  })
+  return (
+    <LinkListCard
+      title={t`Liquid lockers`}
+      loading={isLoading}
+      rows={rows}
+      footer={
+        <Typography variant="bodyXsRegular" color="textTertiary">
+          {t`Peg is the CRV you get for selling ${PEG_SIZE.toLocaleString()} tokens in the Curve pool, read on-chain.`}
+        </Typography>
+      }
     />
   )
 }

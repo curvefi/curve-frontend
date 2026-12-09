@@ -11,14 +11,17 @@ import {
 } from '@/analytics/features/charts/options'
 import { boxLegend, OTHER_LABEL, periodStart } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
+import { useStatsVecrvQuery } from '@/dao/entities/stats-vecrv'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { formatHolderName } from '@/dao/utils'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { maybe } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
+import { constQ } from '@ui/features/queries/util'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { PROPOSAL_MIN_VECRV, useLockedShare } from './queries'
@@ -34,6 +37,7 @@ export function ChartVeCrvHolders() {
   const [view, setView] = useState<(typeof VIEWS)[number]>(VIEWS[0])
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const holders = useVeCrvHoldersQuery({})
+  const stats = useStatsVecrvQuery({})
   const locked = useLockedShare({})
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const lockedRows = useMemo(() => {
@@ -87,6 +91,16 @@ export function ChartVeCrvHolders() {
       onCloseFullscreen={closeFullscreen}
       metrics={
         <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Total veCRV`}
+            value={maybe(stats.data, x => Number(x.totalVeCrv))}
+            valueOptions={{ abbreviate: true }}
+            notional={constQ(
+              maybe(stats.data, x => t`from ${formatNumber(Number(x.totalLockedCrv), 'token.compact')} CRV locked`) ??
+                null,
+            )}
+          />
           <Metric
             category="analytics.chartStats"
             label={t`Top 3 share`}
