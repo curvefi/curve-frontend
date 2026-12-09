@@ -2,6 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { useScrvUsdStatistics } from '@/llamalend/queries/scrvusd-statistics.query'
 import { Pages } from '@evm-ui/shared/routes'
+import { MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
@@ -14,8 +15,11 @@ import { maybe, type Nullish } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { RouterLink } from '@ui/components/RouterLink'
+import { TokenIcon } from '@ui/components/TokenIcon'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { t } from '@ui/lib/i18n'
+import { CURVE_LOGO_URL } from '@ui/lib/resource.constants'
 import { useVeCrvUsd, weeklyToApr } from '../../PageDao/queries'
 import { useChainFees } from '../queries/useChainFees.query'
 import { useCrvUsdMarkets } from '../queries/useCrvUsdMarkets.query'
@@ -24,7 +28,7 @@ import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
 import { useCurveFees, useCurveVolumeAllTime } from '../queries/useCurveFees.query'
 import { useCurveTvl } from '../queries/useCurveTvl.query'
 
-const { Spacing } = SizesAndSpaces
+const { Spacing, IconSize } = SizesAndSpaces
 
 const usd = (x: number | Nullish) => formatNumber(x, 'usd.notional')
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
@@ -104,13 +108,13 @@ export const OverviewHeadline = () => {
 
 const Door = ({
   name,
-  why,
+  icon,
   series,
   href,
   children,
 }: {
   name: string
-  why: string
+  icon: ReactNode
   series: number[]
   href: string
   /** The door's Metrics */
@@ -120,11 +124,13 @@ const Door = ({
     <CardActionArea component={RouterLink} href={href} sx={{ height: '100%' }}>
       {/* The trend and link sit at the bottom, so they line up across cards whose metrics and copy differ in height */}
       <CardContent component={Stack} sx={{ gap: Spacing.md, height: '100%', boxSizing: 'border-box' }}>
-        <Typography variant="headingXsBold" color="primary">
-          {name}
-        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.sm }}>
+          {icon}
+          <Typography variant="headingXsBold" color="primary">
+            {name}
+          </Typography>
+        </Stack>
         <MetricsGrid variant="fill">{children}</MetricsGrid>
-        <Typography variant="bodySRegular">{why}</Typography>
         <Stack sx={{ gap: Spacing.sm, marginBlockStart: 'auto' }}>
           <Sparkline values={series} />
           <Typography variant="bodySBold" color="primary">
@@ -146,7 +152,7 @@ const DoorMetric = ({
   unit?: 'dollar' | 'percentage'
 }) => <Metric category="analytics.chartStats" label={label} value={value ?? undefined} valueOptions={{ unit }} />
 
-/** DEX, Llamalend and DAO, each with the two numbers a would-be LP, saver, borrower or locker looks for, a trend line and why it matters. They replace the page's metric row. */
+/** DEX, Llamalend and DAO, each with the two numbers a would-be LP, saver, borrower or locker looks for, and a trend line. They replace the page's metric row. */
 export const OverviewDoors = () => {
   const tvl = useCurveTvl({})
   const volume = useCurveDexVolume({})
@@ -178,7 +184,7 @@ export const OverviewDoors = () => {
     >
       <Door
         name={t`DEX`}
-        why={t`Where swaps happen and liquidity providers earn the fees.`}
+        icon={<Box component="img" src={CURVE_LOGO_URL} alt="" sx={{ width: IconSize.md, height: IconSize.md }} />}
         series={daily}
         href={Pages.analytics.dex(ETHEREUM)}
       >
@@ -187,7 +193,7 @@ export const OverviewDoors = () => {
       </Door>
       <Door
         name={t`Llamalend`}
-        why={t`Borrow against your crypto without selling it, or lend and earn interest.`}
+        icon={<LlamaIcon sx={{ width: IconSize.md, height: IconSize.md }} />}
         series={supply}
         href={Pages.analytics.llamalend(ETHEREUM)}
       >
@@ -196,7 +202,7 @@ export const OverviewDoors = () => {
       </Door>
       <Door
         name={t`DAO`}
-        why={t`Lock CRV to vote on where emissions go and earn a share of every fee.`}
+        icon={<TokenIcon blockchainId="ethereum" token={{ address: MAINNET_CRV_ADDRESS }} size="mui-md" />}
         series={paid}
         href={Pages.analytics.dao(ETHEREUM)}
       >
