@@ -1,4 +1,5 @@
 import { asAddress, stellarAddressDisplay } from '@/stellar/features/connect-wallet/address'
+import { usePoolPrices } from '@/stellar/features/pool/hooks/usePoolPrices'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
 import { STELLAR_POOL_TYPE_LABEL } from '@/stellar/lib/pool.constants'
 import { usePoolInfo } from '@/stellar/queries/pool/pool-info.query'
@@ -24,7 +25,9 @@ export const PoolAdvancedDetails = ({
 }: PoolQuery & { tokens: QueryProp<PoolToken>[] | undefined; litePool: QueryProp<LitePool | null> }) => {
   const currentDate = useCurrentDate()
   const params = { network, pool }
-  const { data: info, isLoading: isInfoLoading } = usePoolInfo(params)
+  const infoQuery = q(usePoolInfo(params))
+  const { data: info, isLoading: isInfoLoading } = infoQuery
+  const oraclePrices = usePoolPrices(params, 'price_oracle', infoQuery)
   const snapshotQuery = usePoolSnapshot(params)
   const { data: snapshot, isLoading: isSnapshotLoading } = snapshotQuery
   const { coins: tokenAddresses } = info ?? {}
@@ -42,7 +45,7 @@ export const PoolAdvancedDetails = ({
         ),
       }}
       contracts={{ poolAddress: asAddress(pool), lpTokenAddress: asAddress(pool) }}
-      prices={{ tokenSymbols, tokenAddresses: tokenAddresses?.map(asAddress) }}
+      prices={{ tokenSymbols, tokenAddresses: tokenAddresses?.map(asAddress), priceOracleData: oraclePrices.data }}
       parameters={{
         A,
         offpegFeeMultiplier,
