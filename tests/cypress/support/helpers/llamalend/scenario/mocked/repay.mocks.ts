@@ -44,7 +44,7 @@ export const createRepayScenario = ({
 }: {
   kind: LoanKind
   repayFrom?: RepayFrom
-  /** Repays the whole debt from the wallet, which closes the position */
+  /** Repays the whole debt, which closes the position */
   full?: boolean
   approved?: boolean
   routeCalldata?: Hex
@@ -89,7 +89,7 @@ export const createRepayScenario = ({
   const deleverageStubs = {
     repayStablecoins: createStub({ stablecoins: expectedBorrowed.totalBorrowed, routeIdx: oneInt(0, 5) }),
     isAvailable: createStub(true),
-    isFullRepayment: createStub(false),
+    isFullRepayment: createStub(full),
     repayHealth: createStub(oneDecimal(30, 95, 2)),
     repayPrices: prices(),
     priceImpact: createStub(oneDecimal(0.01, 1, 3)),
@@ -106,7 +106,7 @@ export const createRepayScenario = ({
     }),
     repayIsApproved: createStub(true),
     repayIsAvailable: createStub(true),
-    repayIsFull: createStub(false),
+    repayIsFull: createStub(full),
     repayApprove: createTransactionStub(TEST_TX_HASH),
     repay: createTransactionStub(TEST_TX_HASH),
     repayExpectedBorrowed: createStub(expectedBorrowed),
@@ -214,7 +214,8 @@ export const createRepayScenario = ({
         metrics: {
           stateCollateral: collateral,
           userCollateral: DEFAULT_USER_BORROWED,
-          healthIsFull: true,
+          // the price range is skipped when the repay closes the position, so only the liquidation buffer health is loaded
+          healthIsFull: !full,
           address: TEST_ADDRESS,
           ...routeMeta,
           calldata: expectedRoute.calldata,

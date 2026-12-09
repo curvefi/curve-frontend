@@ -40,13 +40,21 @@ const testCases: TestCase[] = [
       buttonText: 'Approve, Repay & Close Position',
     },
   ].flatMap(row => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
-  // repaying from the position collateral needs no token approval
-  ...pickKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
-    kind,
-    repayFrom: 'collateral' as const,
-    title: 'repays from the position collateral',
-    buttonText: 'Repay from Position',
-  })),
+  // repaying from the position collateral needs no token approval, and a full repay sells it through the zap too
+  ...[
+    { title: 'repays from the position collateral', buttonText: 'Repay from Position' },
+    {
+      full: true,
+      title: 'repays in full from the position collateral and closes',
+      buttonText: 'Repay & Close Position',
+    },
+  ].flatMap(row =>
+    pickKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
+      ...row,
+      kind,
+      repayFrom: 'collateral' as const,
+    })),
+  ),
   // the delegation zaps have no legacy calldata limit
   ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
