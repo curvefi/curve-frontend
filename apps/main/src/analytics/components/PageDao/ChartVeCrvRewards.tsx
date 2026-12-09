@@ -25,7 +25,8 @@ import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query
 import { useVeCrvUsd, WEEK_MS, weeklyToApr } from './queries'
 
 const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
-const VIEWS = [t`Distributions`, t`APR`] as const
+const VIEWS = [t`Paid to veCRV`, t`Collected by source`, t`APR`] as const
+const PAID = t`Paid to veCRV`
 const POOLS = t`Pool fees`
 const CRVUSD = t`crvUSD interest`
 const APR = t`APR`
@@ -34,7 +35,7 @@ const AVERAGE_WEEKS = 4
 
 type Row = { time: number; values: Record<string, number> }
 
-/** Adds each item's USD to its week; weeks still in progress go to `current` instead of the chart. */
+/** Adds each item's USD to its week. */
 const addWeeks = (rows: Map<number, Row>, items: { timestamp: number; feesUsd: number }[], key: string) =>
   items.forEach(({ timestamp, feesUsd }) => {
     const row = rows.get(timestamp) ?? { time: timestamp, values: {} }
@@ -44,7 +45,7 @@ const addWeeks = (rows: Map<number, Row>, items: { timestamp: number; feesUsd: n
 
 const total = (row: Row | undefined) => Object.values(row?.values ?? {}).reduce((a, b) => a + b, 0)
 
-/** veCRV rewards: weekly fees by source, or the yearly rate they pay */
+/** veCRV rewards: what was paid each week, what the DAO collected by source, or the yearly rate paid */
 export function ChartVeCrvRewards() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const [view, setView] = useState<(typeof VIEWS)[number]>(VIEWS[0])
@@ -54,43 +55,49 @@ export function ChartVeCrvRewards() {
   const crvUsd = useCrvUsdWeeklyFees({})
   const distributions = useVeCrvFeesQuery({ weeks: 60 })
   const veCrvUsd = useVeCrvUsd()
-  const isApr = view === VIEWS[1]
+  const isCollected = view === VIEWS[1]
+  const isApr = view === VIEWS[2]
   const loading = pools.isFetching || crvUsd.isFetching || distributions.isFetching
 
   const theme = useTheme()
   const palette = createPalette({ theme })
 
-  const { rows, current } = useMemo(() => {
-    const since = periodStart(period)
+  // Collected weeks are dated by their start; the one still in progress is kept apart, never drawn as a full bar.
+  const { collected, current } = useMemo(() => {
     const done = now - WEEK_MS
     const weeks = new Map<number, Row>()
     addWeeks(weeks, pools.data ?? [], POOLS)
     addWeeks(weeks, crvUsd.data ?? [], CRVUSD)
     const all = [...weeks.values()].toSorted((a, b) => a.time - b.time)
-    return { rows: all.filter(x => x.time >= since && x.time <= done), current: all.find(x => x.time > done) }
-  }, [pools.data, crvUsd.data, period, now])
+    return { collected: all.filter(x => x.time <= done), current: all.find(x => x.time > done) }
+  }, [pools.data, crvUsd.data, now])
 
-  const aprRows = useMemo(() => {
+  // Payouts are dated by payout day; a future date is next week's payout, still filling up.
+  const paid = useMemo(
+    () =>
+      (distributions.data ?? [])
+        .filter(x => x.timestamp <= now)
+        .toSorted((a, b) => a.timestamp - b.timestamp)
+        .map(x => ({ time: x.timestamp, values: { [PAID]: Number(x.feesUsd) } })),
+    [distributions.data, now],
+  )
+
+  const aprs = useMemo(() => {
     if (!veCrvUsd.data) return []
-    const since = periodStart(period)
-    // Distributions are dated by payout; a future date is next week's payout, still filling up.
-    const paid = (distributions.data ?? [])
-      .filter(x => x.timestamp <= now)
-      .toSorted((a, b) => a.timestamp - b.timestamp)
-    const aprs = paid.map(x => weeklyToApr(Number(x.feesUsd), veCrvUsd.data!))
-    return paid
-      .map((x, i) => {
-        const last = aprs.slice(Math.max(0, i - AVERAGE_WEEKS + 1), i + 1)
-        return {
-          time: x.timestamp,
-          values: { [APR]: aprs[i], [APR_AVG]: last.reduce((a, b) => a + b, 0) / last.length },
-        }
-      })
-      .filter(x => x.time >= since)
-  }, [distributions.data, veCrvUsd.data, period, now])
+    const rates = paid.map(x => weeklyToApr(x.values[PAID], veCrvUsd.data!))
+    return paid.map((x, i) => {
+      const last = rates.slice(Math.max(0, i - AVERAGE_WEEKS + 1), i + 1)
+      return { time: x.time, values: { [APR]: rates[i], [APR_AVG]: last.reduce((a, b) => a + b, 0) / last.length } }
+    })
+  }, [paid, veCrvUsd.data])
 
-  const keys = useMemo(() => (isApr ? [APR, APR_AVG] : [POOLS, CRVUSD]), [isApr])
-  const shown = isApr ? aprRows : rows
+  const keys = useMemo(() => (isApr ? [APR, APR_AVG] : isCollected ? [POOLS, CRVUSD] : [PAID]), [isApr, isCollected])
+  const { shown, usd } = useMemo(() => {
+    const since = periodStart(period)
+    const inPeriod = (rows: Row[]) => rows.filter(x => x.time >= since)
+    const usdRows = inPeriod(isCollected ? collected : paid)
+    return { shown: isApr ? inPeriod(aprs) : usdRows, usd: usdRows }
+  }, [period, isApr, isCollected, collected, paid, aprs])
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
   const option = useMemo(
@@ -110,11 +117,11 @@ export function ChartVeCrvRewards() {
     [legendSets, shown, keys, isApr, palette],
   )
 
-  const sum = rows.reduce((a, r) => a + total(r), 0)
+  const sum = usd.reduce((a, r) => a + total(r), 0)
   return (
     <EChartsCard
       source="Curve API"
-      updatedAt={pools.dataUpdatedAt}
+      updatedAt={isCollected ? pools.dataUpdatedAt : distributions.dataUpdatedAt}
       title={t`veCRV rewards`}
       loading={loading}
       option={option}
@@ -124,35 +131,37 @@ export function ChartVeCrvRewards() {
         <MetricsGrid>
           <Metric
             category="analytics.chartStats"
-            label={t`Total in period`}
+            label={isCollected ? t`Collected in period` : t`Paid in period`}
             value={sum}
             valueOptions={{ unit: 'dollar' }}
           />
           <Metric
             category="analytics.chartStats"
             label={t`Weekly average`}
-            value={rows.length ? sum / rows.length : undefined}
+            value={usd.length ? sum / usd.length : undefined}
             valueOptions={{ unit: 'dollar' }}
           />
           <Metric
             category="analytics.chartStats"
-            label={t`Last week`}
-            value={total(rows.at(-1))}
+            label={isCollected ? t`Collected last week` : t`Last payout`}
+            value={total(usd.at(-1))}
             valueOptions={{ unit: 'dollar' }}
           />
-          <Metric
-            category="analytics.chartStats"
-            label={t`This week so far`}
-            value={total(current)}
-            valueOptions={{ unit: 'dollar' }}
-          />
+          {isCollected && (
+            <Metric
+              category="analytics.chartStats"
+              label={t`Collected this week so far`}
+              value={total(current)}
+              valueOptions={{ unit: 'dollar' }}
+            />
+          )}
         </MetricsGrid>
       }
       action={
         <>
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonExport
-            filename={isApr ? 'vecrv_apr' : 'vecrv_rewards'}
+            filename={isApr ? 'vecrv_apr' : isCollected ? 'vecrv_fees_collected' : 'vecrv_paid'}
             data={exportRows(keys, shown)}
             fullscreen={fullscreen}
           />
@@ -168,7 +177,9 @@ export function ChartVeCrvRewards() {
         description={
           isApr
             ? t`Each week's payout as a yearly rate on today's veCRV value, with its 4-week average. Past weeks use today's CRV price, so they show what the payout would yield now.`
-            : t`Fees sent to veCRV holders each completed week: admin fees from pools and interest from crvUSD mint markets. The week in progress is shown above as "This week so far".`
+            : isCollected
+              ? t`Fees the DAO collected each completed week: admin fees from pools and interest from crvUSD mint markets. Collected fees are converted and paid out later, so these totals differ from payouts.`
+              : t`USD paid to veCRV holders each week, dated by payout day.`
         }
       />
     </EChartsCard>

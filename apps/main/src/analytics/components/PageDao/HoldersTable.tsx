@@ -52,7 +52,6 @@ const columns = column.columns([
       const time = getValue()
       return time ? formatDate(time) : '–'
     },
-    meta: numeric,
   }),
   // hidden: only here so the search also matches the full address
   column.accessor('user', { header: '', cell: () => null, enableSorting: false }),

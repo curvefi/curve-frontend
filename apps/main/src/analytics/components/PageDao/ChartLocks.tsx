@@ -10,6 +10,7 @@ import {
   timeToCategory,
 } from '@/analytics/features/charts/options'
 import { boxLegend } from '@/analytics/features/charts/series'
+import { DAYS, type Period } from '@/analytics/features/charts/types'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { useVeCrvLocksQuery } from '@/dao/entities/vecrv-locks'
 import { useTheme } from '@mui/material/styles'
@@ -17,11 +18,12 @@ import { formatNumber } from '@primitives/number.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
+import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 
-const VIEWS = [t`Net locks`, t`Unlock schedule`] as const
-const DAYS = 180
+const VIEWS = [t`Net locks`, t`Cumulative`, t`Unlock schedule`] as const
+const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
 const MONTHS = 12
 const DAY_MS = 86_400_000
 const NET = t`Net locked`
@@ -35,11 +37,13 @@ const monthKey = (time: number) => new Date(time).toISOString().slice(0, 7)
 /** Daily net CRV locked into veCRV, or how much CRV unlocks each month ahead */
 export function ChartLocks() {
   const [view, setView] = useState<(typeof VIEWS)[number]>(VIEWS[0])
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]>('6m')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const [now] = useState(Date.now)
-  const locks = useVeCrvLocksQuery({ days: DAYS })
+  const locks = useVeCrvLocksQuery({ days: DAYS[period] })
   const holders = useVeCrvHoldersQuery({})
-  const schedule = view === VIEWS[1]
+  const schedule = view === VIEWS[2]
+  const cumulativeView = view === VIEWS[1]
   const loading = locks.isFetching || holders.isFetching
 
   const theme = useTheme()
@@ -69,7 +73,7 @@ export function ChartLocks() {
     return { months: [...byMonth], next30d }
   }, [holders.data, now])
 
-  const keys = useMemo(() => (schedule ? [UNLOCKING] : [NET, CUMULATIVE]), [schedule])
+  const keys = useMemo(() => [schedule ? UNLOCKING : cumulativeView ? CUMULATIVE : NET], [schedule, cumulativeView])
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
   const option = useMemo(
@@ -85,14 +89,13 @@ export function ChartLocks() {
           yAxis: { axisLabel: { formatter: crv } },
           series: schedule
             ? [{ name: UNLOCKING, type: 'bar', data: unlocks.months.map(([, v]) => v) }]
-            : [
-                { name: NET, type: 'bar', data: daily.map(x => x.net) },
-                { name: CUMULATIVE, type: 'line', data: daily.map(x => x.cumulative) },
-              ],
+            : cumulativeView
+              ? [{ name: CUMULATIVE, type: 'line', data: daily.map(x => x.cumulative) }]
+              : [{ name: NET, type: 'bar', data: daily.map(x => x.net) }],
         },
         palette,
       }),
-    [legendSets, schedule, unlocks, daily, palette],
+    [legendSets, schedule, cumulativeView, unlocks, daily, palette],
   )
 
   const since30d = now - 30 * DAY_MS
@@ -123,12 +126,18 @@ export function ChartLocks() {
       }
       action={
         <>
+          {!schedule && (
+            <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
+          )}
           <ButtonExport
-            filename={schedule ? 'crv_unlock_schedule' : 'vecrv_net_locks'}
+            filename={schedule ? 'crv_unlock_schedule' : 'vecrv_locks'}
             data={
               schedule
                 ? { unlocking: unlocks.months.map(([m, value]) => ({ time: Date.parse(`${m}-01`), value })) }
-                : { net: daily.map(x => ({ time: x.time, value: x.net })) }
+                : {
+                    net: daily.map(x => ({ time: x.time, value: x.net })),
+                    cumulative: daily.map(x => ({ time: x.time, value: x.cumulative })),
+                  }
             }
             fullscreen={fullscreen}
           />
@@ -144,7 +153,9 @@ export function ChartLocks() {
         description={
           schedule
             ? t`CRV whose veCRV lock ends in each of the next 12 months. Holders often relock, so not all of it will be sold or withdrawn.`
-            : t`CRV locked minus CRV withdrawn each day over the last ${DAYS} days, with the running total.`
+            : cumulativeView
+              ? t`Running total of CRV locked minus CRV withdrawn over the period.`
+              : t`CRV locked minus CRV withdrawn each day.`
         }
       />
     </EChartsCard>

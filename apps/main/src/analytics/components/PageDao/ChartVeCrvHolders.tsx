@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -8,7 +9,8 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import { boxLegend, OTHER_LABEL } from '@/analytics/features/charts/series'
+import { boxLegend, OTHER_LABEL, periodStart } from '@/analytics/features/charts/series'
+import type { Period } from '@/analytics/features/charts/types'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { formatHolderName } from '@/dao/utils'
 import { useTheme } from '@mui/material/styles'
@@ -16,14 +18,16 @@ import { formatNumber } from '@primitives/number.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
+import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
-import { useLockedShare } from './queries'
+import { PROPOSAL_MIN_VECRV, useLockedShare } from './queries'
 
 const VIEWS = [t`Now`, t`Over time`] as const
 const SHARE = t`% of veCRV`
 const LOCKED = t`% of circulating CRV locked`
 const TOP = 7
+const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
 
 /** Who holds veCRV now, and how much of circulating CRV is locked over time */
 export function ChartVeCrvHolders() {
@@ -31,6 +35,11 @@ export function ChartVeCrvHolders() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const holders = useVeCrvHoldersQuery({})
   const locked = useLockedShare({})
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
+  const lockedRows = useMemo(() => {
+    const since = periodStart(period)
+    return (locked.data ?? []).filter(x => x.time >= since)
+  }, [locked.data, period])
   const overTime = view === VIEWS[1]
   const loading = holders.isFetching || locked.isFetching
 
@@ -55,16 +64,16 @@ export function ChartVeCrvHolders() {
         options: {
           tooltip: createTooltip(value => formatNumber(value, 'percent.value')),
           xAxis: overTime
-            ? { data: (locked.data ?? []).map(x => timeToCategory(x.time)) }
+            ? { data: lockedRows.map(x => timeToCategory(x.time)) }
             : { ...BAR_X_AXIS, data: shares.map(x => x.label) },
           yAxis: { axisLabel: { formatter: (v: number) => formatNumber(v, 'percent.value') } },
           series: overTime
-            ? [{ name: LOCKED, type: 'line', data: (locked.data ?? []).map(x => x.lockedPct) }]
+            ? [{ name: LOCKED, type: 'line', data: lockedRows.map(x => x.lockedPct) }]
             : [{ name: SHARE, type: 'bar', data: shares.map(x => x.share) }],
         },
         palette,
       }),
-    [legendSets, overTime, locked.data, shares, palette],
+    [legendSets, overTime, lockedRows, shares, palette],
   )
 
   return (
@@ -84,10 +93,32 @@ export function ChartVeCrvHolders() {
             value={shares.slice(0, 3).reduce((a, x) => a + x.share, 0) || undefined}
             valueOptions={{ unit: 'percentage' }}
           />
-          <Metric category="analytics.chartStats" label={t`Holders`} value={holders.data?.length} valueOptions={{}} />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Can create a proposal`}
+            value={holders.data?.filter(h => Number(h.weight) >= PROPOSAL_MIN_VECRV).length}
+            valueOptions={{}}
+            labelTooltip={{ title: t`Holders with at least ${PROPOSAL_MIN_VECRV.toLocaleString()} veCRV` }}
+          />
         </MetricsGrid>
       }
-      action={<ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />}
+      action={
+        <>
+          {overTime && (
+            <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
+          )}
+          <ButtonExport
+            filename={overTime ? 'crv_locked_share' : 'vecrv_holder_share'}
+            data={
+              overTime
+                ? { lockedPct: lockedRows.map(x => ({ time: x.time, value: x.lockedPct })) }
+                : Object.fromEntries(shares.map(x => [x.label, [{ time: holders.dataUpdatedAt, value: x.share }]]))
+            }
+            fullscreen={fullscreen}
+          />
+          <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
+        </>
+      }
     >
       <ChartFooter
         legendSets={legendSets}
@@ -96,7 +127,7 @@ export function ChartVeCrvHolders() {
         onToggleChange={(_, next) => next && setView(next)}
         description={
           overTime
-            ? t`Share of circulating CRV locked as veCRV, daily over the last year.`
+            ? t`Share of circulating CRV locked as veCRV, daily.`
             : t`Share of all veCRV by holder. Convex, Yearn and Stake DAO lock CRV on behalf of their users.`
         }
       />

@@ -5,6 +5,7 @@ import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { daoPages } from '@evm-ui/shared/routes'
 import Grid from '@mui/material/Grid'
+import Stack from '@mui/material/Stack'
 import { formatDate } from '@primitives/date.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
@@ -20,7 +21,6 @@ import { HoldersTable } from './HoldersTable'
 import { useLockedShare, useVeCrvUsd, WEEK_MS, weeklyToApr } from './queries'
 
 const { Spacing } = SizesAndSpaces
-const PROPOSAL_MIN_VECRV = 2500
 const AVERAGE_WEEKS = 4
 
 /** Analytics › DAO: what veCRV pays, who holds it and how locks move. Reads the Governance data, changes none of it. */
@@ -46,8 +46,6 @@ export const PageDao = () => {
     }
   }, [fees.data, veCrvUsd.data, now])
 
-  const canPropose = holders.data?.filter(h => Number(h.weight) >= PROPOSAL_MIN_VECRV).length
-
   return (
     <Grid
       container
@@ -57,38 +55,41 @@ export const PageDao = () => {
       data-testid="analytics-dao"
     >
       <Grid size={{ mobile: 6, desktop: 12 }}>
-        <MetricsGrid>
-          <Metric
-            category="analytics.pageStats"
-            label={t`veCRV APR`}
-            value={apr}
-            valueOptions={{ unit: 'percentage' }}
-            notional={constQ(maybe(aprAvg, avg => `${formatNumber(avg, 'percent.value')} ${t`4-week avg`}`) ?? null)}
-          />
-          <Metric
-            category="analytics.pageStats"
-            label={t`Fees distributed, last week`}
-            value={lastPaid && Number(lastPaid.feesUsd)}
-            valueOptions={{ unit: 'dollar' }}
-            notional={constQ(maybe(nextPayout, time => t`Next: ${formatDate(time)}`) ?? null)}
-          />
-          <Metric
-            category="analytics.pageStats"
-            label={t`CRV locked`}
-            value={locked.data?.at(-1)?.lockedPct}
-            valueOptions={{ unit: 'percentage' }}
-            notional={constQ(t`of circulating CRV`)}
-          />
-          <Metric
-            category="analytics.pageStats"
-            label={t`veCRV holders`}
-            value={holders.data?.length}
-            valueOptions={{}}
-            labelTooltip={maybe(canPropose, n => ({
-              title: t`${n} can create a proposal (${PROPOSAL_MIN_VECRV.toLocaleString()} veCRV)`,
-            }))}
-          />
-        </MetricsGrid>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md, flexWrap: 'wrap' }}
+        >
+          <MetricsGrid>
+            <Metric
+              category="analytics.pageStats"
+              label={t`veCRV APR`}
+              value={apr}
+              valueOptions={{ unit: 'percentage' }}
+              notional={constQ(maybe(aprAvg, avg => `${formatNumber(avg, 'percent.value')} ${t`4-week avg`}`) ?? null)}
+            />
+            <Metric
+              category="analytics.pageStats"
+              label={t`Fees distributed, last week`}
+              value={lastPaid && Number(lastPaid.feesUsd)}
+              valueOptions={{ unit: 'dollar' }}
+              notional={constQ(maybe(nextPayout, time => t`Next: ${formatDate(time)}`) ?? null)}
+            />
+            <Metric
+              category="analytics.pageStats"
+              label={t`CRV locked`}
+              value={locked.data?.at(-1)?.lockedPct}
+              valueOptions={{ unit: 'percentage' }}
+              notional={constQ(t`of circulating CRV`)}
+            />
+            <Metric
+              category="analytics.pageStats"
+              label={t`veCRV holders`}
+              value={holders.data?.length}
+              valueOptions={{}}
+            />
+          </MetricsGrid>
+          <ActionLink label={t`Lock CRV`} href={daoPages.veCrv()} />
+        </Stack>
       </Grid>
       <Grid size={{ mobile: 6, desktop: 12 }}>
         <ChartSizeContext value="lg">

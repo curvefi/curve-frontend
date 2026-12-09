@@ -34,6 +34,9 @@ export const useVeCrvUsd = () => {
   )
 }
 
+/** veCRV needed to create a DAO proposal. */
+export const PROPOSAL_MIN_VECRV = 2500
+
 export const WEEKS_PER_YEAR = 52
 export const WEEK_MS = 7 * 86_400_000
 
