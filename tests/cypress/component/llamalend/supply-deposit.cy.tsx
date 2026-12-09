@@ -31,37 +31,35 @@ const testCases: (MockedOptions<'deposit'> & { title: string; validate?: boolean
 describe('DepositForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(
-    ({ title, useMax, validate, approved = true, solvencyPercent, confirmLowSolvency, controller, ...options }) => {
-      it(title, () => {
-        const scenario = setupMockedScenario('deposit', { approved, useMax, solvencyPercent, controller, ...options })
-        const { input, expected, assert } = scenario
-        cy.mount(<LlamalendFormTest scenario={scenario} form="deposit" />)
+  testCases.forEach(({ title, validate, confirmLowSolvency, ...options }) => {
+    it(title, () => {
+      const scenario = setupMockedScenario('deposit', options)
+      const { input, expected, assert } = scenario
+      cy.mount(<LlamalendFormTest scenario={scenario} form="deposit" />)
 
-        if (validate) {
-          checkSupplyInputValidation({ type: 'deposit', max: expected.max })
-          cy.then(assert.blocked)
-        }
-        if (useMax) {
-          cy.get('[data-testid="supply-deposit-input"] [data-testid="input-chip-100%"]').click()
-          cy.get('[data-testid="supply-deposit-input"] input').should('have.attr', 'data-value', input.amount)
-        } else {
-          writeDepositForm({ amount: input.amount })
-        }
-        checkDepositSubmit(scenario, {
-          buttonText: expected.buttonText,
-          withDisabledAlert: !!controller,
-          solvencyPercent: expected.solvencyPercent,
-        })
-        if (expected.blocked) {
-          cy.then(assert.blocked)
-          return
-        }
-        checkSupplyActionInfoValues(scenario, expected.actionInfo)
-        cy.then(assert.beforeSubmit)
-        submitDepositForm(scenario, { confirmLowSolvency, assertBlocked: assert.blocked }).then(assert.afterSubmit)
-        checkSupplyFormReset({ type: 'deposit' })
+      if (validate) {
+        checkSupplyInputValidation({ type: 'deposit', max: expected.max })
+        cy.then(assert.blocked)
+      }
+      if (options.useMax) {
+        cy.get('[data-testid="supply-deposit-input"] [data-testid="input-chip-100%"]').click()
+        cy.get('[data-testid="supply-deposit-input"] input').should('have.attr', 'data-value', input.amount)
+      } else {
+        writeDepositForm({ amount: input.amount })
+      }
+      checkDepositSubmit(scenario, {
+        buttonText: expected.buttonText,
+        withDisabledAlert: !!options.controller,
+        solvencyPercent: expected.solvencyPercent,
       })
-    },
-  )
+      if (expected.blocked) {
+        cy.then(assert.blocked)
+        return
+      }
+      checkSupplyActionInfoValues(scenario, expected.actionInfo)
+      cy.then(assert.beforeSubmit)
+      submitDepositForm(scenario, { confirmLowSolvency, assertBlocked: assert.blocked }).then(assert.afterSubmit)
+      checkSupplyFormReset({ type: 'deposit' })
+    })
+  })
 })

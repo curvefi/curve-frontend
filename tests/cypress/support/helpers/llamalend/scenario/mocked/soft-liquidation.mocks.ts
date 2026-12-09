@@ -17,7 +17,7 @@ import {
   seedMarketBalances,
 } from './shared.mocks'
 
-export const createSoftLiquidationScenario = ({ approved }: { approved: boolean }) => {
+export const createSoftLiquidationScenario = ({ approved = true }: { approved?: boolean } = {}) => {
   seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.02, 0.6, 3)
@@ -109,11 +109,11 @@ export const createSoftLiquidationScenario = ({ approved }: { approved: boolean 
 }
 
 export const createResetPositionScenario = ({
-  approved,
+  approved = true,
   minBorrowed = '1000',
   isResetAvailable = true,
 }: {
-  approved: boolean
+  approved?: boolean
   minBorrowed?: Decimal
   isResetAvailable?: boolean
 }) => {

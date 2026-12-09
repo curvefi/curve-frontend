@@ -21,13 +21,13 @@ import {
 } from './shared.mocks'
 
 export const createRepayScenario = ({
-  approved,
+  approved = true,
   leverage = false,
   routeCalldata,
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
 }: {
-  approved: boolean
+  approved?: boolean
   leverage?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean

@@ -13,22 +13,22 @@ import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mock
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
 const testCases = [
-  { title: 'validates amounts, fills and submits', isFull: false },
-  { title: 'unstakes the exact share balance with Max', isFull: true },
+  { title: 'validates amounts, fills and submits', useMax: false },
+  { title: 'unstakes the exact share balance with Max', useMax: true },
 ]
 
 describe('UnstakeForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ title, isFull }) => {
+  testCases.forEach(({ title, useMax }) => {
     it(title, () => {
-      const scenario = setupMockedScenario('unstake', { isFull })
+      const scenario = setupMockedScenario('unstake', { useMax })
       const { input, expected, assert } = scenario
       cy.mount(<LlamalendFormTest scenario={scenario} form="unstake" />)
 
       checkSupplyAlert('alert-unstake-only')
       getSupplyInputBalanceValueAttr(scenario, { type: 'unstake' }).should('equal', expected.max)
-      if (isFull) {
+      if (useMax) {
         selectMaxSupplyInput(scenario, { type: 'unstake' })
       } else {
         checkSupplyInputValidation({ type: 'unstake', max: expected.max })

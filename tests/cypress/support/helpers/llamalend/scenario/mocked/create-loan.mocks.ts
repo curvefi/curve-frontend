@@ -25,14 +25,14 @@ import {
 
 export const createCreateLoanScenario = ({
   presetRange = 50,
-  approved,
+  approved = true,
   leverage = false,
   routeCalldata,
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
 }: {
   presetRange?: number
-  approved: boolean
+  approved?: boolean
   leverage?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean

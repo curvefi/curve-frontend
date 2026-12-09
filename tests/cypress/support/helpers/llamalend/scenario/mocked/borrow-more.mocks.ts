@@ -64,14 +64,14 @@ const createBorrowMoreMintMarket = ({
   })
 
 export const createBorrowMoreScenario = ({
-  approved,
+  approved = true,
   collateral = '0' as const,
   leverage = false,
   routeCalldata,
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
 }: {
-  approved: boolean
+  approved?: boolean
   collateral?: Decimal
   leverage?: boolean
   routeCalldata?: Hex

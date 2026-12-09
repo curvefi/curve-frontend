@@ -8,20 +8,20 @@ type Stubs = Record<string, unknown>
 export const unstakeAssert = ({
   amount,
   unstakeShares,
-  isFull,
+  useMax,
   sharedStubs,
   stubs: { unstake, ...stubs },
 }: {
   amount: Decimal
   unstakeShares: Decimal
-  isFull: boolean
+  useMax: boolean
   sharedStubs: Stubs
   stubs: Stubs & { unstake: { callCount: number } }
 }): ScenarioAssert & { blocked: () => void } => ({
   beforeSubmit: () => {
     expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
     expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-    if (!isFull) expect(stubs.convertToShares).to.have.been.calledWithExactly(amount)
+    if (!useMax) expect(stubs.convertToShares).to.have.been.calledWithExactly(amount)
     expect(stubs.estimateGasUnstake).to.have.been.calledWithExactly(unstakeShares)
     expect(unstake.callCount).to.equal(0)
   },

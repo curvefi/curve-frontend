@@ -11,14 +11,14 @@ import { createBaseSupplyMarket, createSupplyConversions, oneSupplyShareBalance,
 
 export const createStakeScenario = ({
   approved = true,
-  isFull = false,
+  useMax = false,
   hasGauge = true,
   gaugeKilled = false,
   solvencyPercent = oneFloat(SOLVENCY_THRESHOLDS.solvent, 100),
   controller,
 }: {
   approved?: boolean
-  isFull?: boolean
+  useMax?: boolean
   hasGauge?: boolean
   gaugeKilled?: boolean
   solvencyPercent?: number
@@ -30,7 +30,7 @@ export const createStakeScenario = ({
     vaultShares: oneSupplyShareBalance(),
     gauge: oneDecimal(1, 20, 2),
   } as const
-  const stakeShares = isFull ? balances.vaultShares : oneDecimal(1, 10, 2)
+  const stakeShares = useMax ? balances.vaultShares : oneDecimal(1, 10, 2)
   const amount = supplyAssets(stakeShares)
   const currentApy = oneDecimal(0.03, 0.06, 4)
   const stakeApprove = createTransactionStub([TEST_TX_HASH])
@@ -81,7 +81,7 @@ export const createStakeScenario = ({
       amount,
       stakeShares,
       approved,
-      isFull,
+      useMax,
       sharedStubs,
       stubs: {
         convertToShares: conversions.convertToShares,

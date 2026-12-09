@@ -12,22 +12,22 @@ import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mock
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
 const testCases = [
-  { isFull: false, title: 'corrects an excessive amount and partially withdraws' },
-  { isFull: true, title: 'selects Max and redeems the full balance' },
+  { useMax: false, title: 'corrects an excessive amount and partially withdraws' },
+  { useMax: true, title: 'selects Max and redeems the full balance' },
 ] as const
 
 describe('ScrvUsdWithdrawForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ isFull, title }) => {
+  testCases.forEach(({ useMax, title }) => {
     it(title, () => {
-      const scenario = setupMockedScenario('scrvusd-withdraw', { isFull })
+      const scenario = setupMockedScenario('scrvusd-withdraw', { useMax })
       const { input, expected, assert } = scenario
 
       cy.mount(<LlamalendFormTest scenario={scenario} form="scrvusd-withdraw" />)
 
       checkScrvUsdFormReset('withdraw')
-      if (isFull) {
+      if (useMax) {
         readScrvUsdWithdrawBalance(scenario).should('equal', input.amount)
         selectMaxScrvUsdWithdraw()
       } else {

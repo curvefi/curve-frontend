@@ -10,21 +10,21 @@ export const stakeAssert = ({
   amount,
   stakeShares,
   approved,
-  isFull,
+  useMax,
   sharedStubs,
   stubs,
 }: {
   amount: Decimal
   stakeShares: Decimal
   approved: boolean
-  isFull: boolean
+  useMax: boolean
   sharedStubs: Stubs
   stubs: Stubs
 }): ScenarioAssert & { blocked: () => void } => ({
   beforeSubmit: () => {
     expect(sharedStubs.walletBalances).to.have.been.calledWithExactly(TEST_ADDRESS)
     expect(sharedStubs.statsRates).to.have.been.calledWithExactly(false, false)
-    if (!isFull) expect(stubs.convertToShares).to.have.been.calledWithExactly(amount)
+    if (!useMax) expect(stubs.convertToShares).to.have.been.calledWithExactly(amount)
     expect(stubs.stakeIsApproved).to.have.been.calledWithExactly(stakeShares)
     if (approved) {
       expect(stubs.estimateGasStake).to.have.been.calledWithExactly(stakeShares)

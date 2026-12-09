@@ -43,7 +43,7 @@ const createScrvUsdScenario = () => {
   return { balances, exchangeRate, market, llamaApi: createMockLlamaApi(market), sharedStubs: { convertToShares } }
 }
 
-export const createScrvUsdDepositScenario = ({ approved }: { approved: boolean }) => {
+export const createScrvUsdDepositScenario = ({ approved = true }: { approved?: boolean } = {}) => {
   const { balances, exchangeRate, market, llamaApi, sharedStubs } = createScrvUsdScenario()
   const amount = decimalMultiply(balances.crvUSD, oneDecimal(PARTIAL_AMOUNT_RATIO.min, PARTIAL_AMOUNT_RATIO.max))
   const approveInfinite = oneBool()
@@ -100,9 +100,9 @@ export const createScrvUsdDepositScenario = ({ approved }: { approved: boolean }
   }
 }
 
-export const createScrvUsdWithdrawScenario = ({ isFull }: { isFull: boolean }) => {
+export const createScrvUsdWithdrawScenario = ({ useMax }: { useMax: boolean }) => {
   const { balances, exchangeRate, market, llamaApi, sharedStubs } = createScrvUsdScenario()
-  const amount = isFull
+  const amount = useMax
     ? balances.st_crvUSD
     : decimalMultiply(balances.st_crvUSD, oneDecimal(PARTIAL_AMOUNT_RATIO.min, PARTIAL_AMOUNT_RATIO.max))
   const received = decimalDiv(amount, exchangeRate)
@@ -130,7 +130,7 @@ export const createScrvUsdWithdrawScenario = ({ isFull }: { isFull: boolean }) =
     expected: {
       actionInfo: { exchangeRate, received },
       remainingBalance: updatedBalances.st_crvUSD,
-      buttonText: isFull ? ('Redeem' as const) : ('Withdraw' as const),
+      buttonText: useMax ? ('Redeem' as const) : ('Withdraw' as const),
     },
     assert: scrvUsdWithdrawAssert({
       amount,

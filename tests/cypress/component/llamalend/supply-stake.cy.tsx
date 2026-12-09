@@ -18,7 +18,7 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 const testCases: (MockedOptions<'stake'> & { title: string; validate?: boolean; confirmLowSolvency?: boolean })[] = [
   { title: 'validates amounts, fills and submits (already approved)', validate: true },
   { title: 'fills, approves, and submits', approved: false },
-  { title: 'stakes the exact share balance with Max', isFull: true, approved: false },
+  { title: 'stakes the exact share balance with Max', useMax: true, approved: false },
   { title: 'blocks staking without a gauge', hasGauge: false },
   { title: 'warns and still submits with a killed gauge', gaugeKilled: true },
   {
@@ -33,45 +33,38 @@ const testCases: (MockedOptions<'stake'> & { title: string; validate?: boolean; 
 describe('StakeForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(
-    ({
-      title,
-      validate,
-      approved = true,
-      isFull = false,
-      hasGauge,
-      solvencyPercent,
-      confirmLowSolvency,
-      ...options
-    }) => {
-      it(title, () => {
-        const scenario = setupMockedScenario('stake', { approved, isFull, hasGauge, solvencyPercent, ...options })
-        const { input, expected, assert } = scenario
-        cy.mount(<LlamalendFormTest scenario={scenario} form="stake" />)
+  testCases.forEach(({ title, validate, confirmLowSolvency, ...options }) => {
+    it(title, () => {
+      const scenario = setupMockedScenario('stake', options)
+      const { input, expected, assert } = scenario
+      cy.mount(<LlamalendFormTest scenario={scenario} form="stake" />)
 
-        getSupplyInputBalanceValueAttr(scenario, { type: 'stake' }).should('equal', expected.max)
-        if (validate) {
-          checkSupplyInputValidation({ type: 'stake', max: expected.max })
-          cy.then(assert.blocked)
-        }
-        if (isFull) selectMaxSupplyInput(scenario, { type: 'stake' })
-        else writeStakeForm({ assets: input.amount })
-        if (expected.blocked) {
-          cy.get('[data-testid="alert-disable-form"]').should('be.visible')
-          cy.get('[data-testid="supply-stake-submit-button"]').should('not.exist')
-          cy.then(assert.blocked)
-          return
-        }
-        checkStakeSubmit(scenario, { buttonText: expected.buttonText, hasGauge, gaugeKilled: options.gaugeKilled })
-        if (hasGauge === false) {
-          cy.then(assert.blocked)
-          return
-        }
-        checkSupplyActionInfoValues(scenario, expected.actionInfo)
-        cy.then(assert.beforeSubmit)
-        submitStakeForm(scenario, { confirmLowSolvency, assertBlocked: assert.blocked }).then(assert.afterSubmit)
-        checkSupplyFormReset({ type: 'stake' })
+      getSupplyInputBalanceValueAttr(scenario, { type: 'stake' }).should('equal', expected.max)
+      if (validate) {
+        checkSupplyInputValidation({ type: 'stake', max: expected.max })
+        cy.then(assert.blocked)
+      }
+      if (options.useMax) selectMaxSupplyInput(scenario, { type: 'stake' })
+      else writeStakeForm({ assets: input.amount })
+      if (expected.blocked) {
+        cy.get('[data-testid="alert-disable-form"]').should('be.visible')
+        cy.get('[data-testid="supply-stake-submit-button"]').should('not.exist')
+        cy.then(assert.blocked)
+        return
+      }
+      checkStakeSubmit(scenario, {
+        buttonText: expected.buttonText,
+        hasGauge: options.hasGauge,
+        gaugeKilled: options.gaugeKilled,
       })
-    },
-  )
+      if (options.hasGauge === false) {
+        cy.then(assert.blocked)
+        return
+      }
+      checkSupplyActionInfoValues(scenario, expected.actionInfo)
+      cy.then(assert.beforeSubmit)
+      submitStakeForm(scenario, { confirmLowSolvency, assertBlocked: assert.blocked }).then(assert.afterSubmit)
+      checkSupplyFormReset({ type: 'stake' })
+    })
+  })
 })
