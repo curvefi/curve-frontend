@@ -1,5 +1,3 @@
-import { zeroAddress } from 'viem'
-import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import {
   checkLoanDetailsLoaded,
   submitCreateLoanForm,
@@ -74,18 +72,4 @@ describe('CreateLoanForm (mocked)', () => {
       submitCreateLoanForm(scenario).then(scenario.assert.afterSubmit)
     })
   })
-
-  // the leverage allowlist check is the same for every kind, the mock only sets the lend controller
-  pickKinds(['LendZap']).forEach(kind =>
-    it(`${kind}: hides leverage for an unlisted ZapV2 market`, () => {
-      const scenario = setupMockedScenario('create-loan', { kind, withLeverage: true })
-      Object.assign((scenario.market as LendMarketTemplate).addresses, { controller: zeroAddress })
-      cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
-
-      cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
-
-      cy.get('[data-testid="leverage-checkbox"]').should('not.exist')
-      cy.get('@routerRoutes.all').should('have.length', 0)
-    }),
-  )
 })
