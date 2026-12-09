@@ -10,7 +10,10 @@ export const { useQuery: useBadDebt } = queryFactory({
       getBadDebt({ endpoint: 'crvusd' }),
       getBadDebt({ endpoint: 'lending' }),
     ])
-    return [...crvusd, ...lending]
+    return [
+      ...crvusd.map(x => ({ ...x, kind: 'crvusd' as const })),
+      ...lending.map(x => ({ ...x, kind: 'lending' as const })),
+    ]
   },
   validationSuite: EmptyValidationSuite,
 })

@@ -5,6 +5,8 @@ import { BAR_X_AXIS, createChartOptions, createPalette, createTooltip } from '@/
 import { boxLegend } from '@/analytics/features/charts/series'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { useSwitch } from '@ui/hooks/useSwitch'
@@ -51,6 +53,22 @@ export function ChartTopPoolsByFees() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Top pool, 24h`}
+            value={pools[0]?.totalDailyFeesUSD}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Top pools combined, 24h`}
+            value={data && pools.reduce((a, x) => a + x.totalDailyFeesUSD, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           <ChartSelect options={CHAINS} activeOption={chain} setActiveOption={setChain} isLoading={loading} />

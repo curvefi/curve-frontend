@@ -6,6 +6,8 @@ import { boxLegend } from '@/analytics/features/charts/series'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -62,6 +64,30 @@ export function ChartCrvUsdDebtCeiling() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`crvUSD minted`}
+            value={data?.reduce((a, x) => a + x.borrowed, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Debt ceiling`}
+            value={data?.reduce((a, x) => a + x.debtCeiling, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Ceiling used`}
+            value={
+              data && (100 * data.reduce((a, x) => a + x.borrowed, 0)) / data.reduce((a, x) => a + x.debtCeiling, 0)
+            }
+            valueOptions={{ unit: 'percentage' }}
+          />
+        </MetricsGrid>
+      }
       action={<ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />}
     >
       <ChartFooter

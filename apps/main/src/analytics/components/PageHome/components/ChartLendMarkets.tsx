@@ -6,6 +6,8 @@ import { boxLegend } from '@/analytics/features/charts/series'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -16,6 +18,14 @@ const CEILING_LABEL = t`Supplied`
 const MAX_MARKETS = 12
 
 /** Largest LlamaLend markets by amount borrowed, with what lenders supplied */
+const lendTotal = (
+  data: Record<string, { totalDebtUsd: number; totalAssetsUsd: number }[]>,
+  key: 'totalDebtUsd' | 'totalAssetsUsd',
+) =>
+  Object.values(data)
+    .flat()
+    .reduce((a, x) => a + x[key], 0)
+
 export function ChartLendMarkets() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const { data, isFetching: loading, dataUpdatedAt } = useLendMarkets({})
@@ -64,6 +74,28 @@ export function ChartLendMarkets() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Borrowed`}
+            value={data && lendTotal(data, 'totalDebtUsd')}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Supplied`}
+            value={data && lendTotal(data, 'totalAssetsUsd')}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Utilization`}
+            value={data && (100 * lendTotal(data, 'totalDebtUsd')) / lendTotal(data, 'totalAssetsUsd')}
+            valueOptions={{ unit: 'percentage' }}
+          />
+        </MetricsGrid>
+      }
       action={<ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />}
     >
       <ChartFooter

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
@@ -7,7 +6,6 @@ import { useChainPicker } from '@/analytics/features/charts/components/useChainP
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
 import {
   boxLegend,
-  exportRows,
   foldSeries,
   pickChain,
   periodStart,
@@ -24,7 +22,7 @@ import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { useCurveTvl } from '../queries/useCurveTvl.query'
 
-const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['1m', '3m', '6m', '1y', 'all'] as const satisfies Period[]
 
 /** Curve TVL over time, stacked by chain */
 export function ChartCurveTvl() {
@@ -92,7 +90,6 @@ export function ChartCurveTvl() {
         <>
           {picker}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport filename="curve_tvl_by_chain" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -12,6 +11,8 @@ import {
 import { boxLegend } from '@/analytics/features/charts/series'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -55,9 +56,24 @@ export function ChartRefuelDonations() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Donated, last 30 days`}
+            value={data && chartData.slice(-30).reduce((a, x) => a + x.value, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Donated, all time`}
+            value={data && chartData.reduce((a, x) => a + x.value, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
-          <ButtonExport filename="fxswap_refuel_donations" data={{ revenue: chartData }} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

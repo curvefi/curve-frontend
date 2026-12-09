@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
@@ -11,14 +10,7 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import {
-  boxLegend,
-  exportRows,
-  foldSeries,
-  pickChain,
-  periodStart,
-  stackedSeries,
-} from '@/analytics/features/charts/series'
+import { boxLegend, foldSeries, pickChain, periodStart, stackedSeries } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
@@ -29,7 +21,7 @@ import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
 
-const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['1m', '3m', '6m', '1y', 'all'] as const satisfies Period[]
 
 /** Curve DEX volume over time, stacked by chain */
 export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
@@ -88,7 +80,6 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
           {picker}
           {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport filename="curve_dex_volume_by_chain" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

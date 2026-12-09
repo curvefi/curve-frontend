@@ -13,9 +13,9 @@ const SUPPLY_DAYS = 365
 /** Daily CRV locked in veCRV as a percentage of circulating CRV. Time in unix ms. */
 export const { useQuery: useLockedShare } = queryFactory({
   category: 'analytics.chart',
-  queryKey: () => ({ name: 'dao-locked-share', days: SUPPLY_DAYS }) as const,
-  queryFn: async () =>
-    (await getSupply(SUPPLY_DAYS))
+  queryKey: ({ days = SUPPLY_DAYS }: { days?: number }) => ({ name: 'dao-locked-share', days }) as const,
+  queryFn: async ({ days = SUPPLY_DAYS }: { days?: number }) =>
+    (await getSupply(days))
       .map(x => ({ time: x.timestamp, lockedPct: (100 * Number(x.crvEscrowed)) / Number(x.circulatingSupply) }))
       .toSorted((a, b) => a.time - b.time),
   validationSuite: EmptyValidationSuite,

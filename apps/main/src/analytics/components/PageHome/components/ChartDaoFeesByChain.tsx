@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
@@ -13,7 +12,6 @@ import {
 } from '@/analytics/features/charts/options'
 import {
   boxLegend,
-  exportRows,
   foldSeries,
   pickChain,
   periodStart,
@@ -98,7 +96,6 @@ export function ChartDaoFeesByChain() {
         <>
           {picker}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport filename="dao_fees_by_chain" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -10,7 +9,7 @@ import {
   timeToCategory,
 } from '@/analytics/features/charts/options'
 import { boxLegend, OTHER_LABEL, periodStart } from '@/analytics/features/charts/series'
-import type { Period } from '@/analytics/features/charts/types'
+import { DAYS, type Period } from '@/analytics/features/charts/types'
 import { useStatsVecrvQuery } from '@/dao/entities/stats-vecrv'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { formatHolderName } from '@/dao/utils'
@@ -30,7 +29,7 @@ const VIEWS = [t`Now`, t`Over time`] as const
 const SHARE = t`% of veCRV`
 const LOCKED = t`% of circulating CRV locked`
 const TOP = 7
-const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['3m', '6m', '1y', 'all'] as const satisfies Period[]
 
 /** Who holds veCRV now, and how much of circulating CRV is locked over time */
 export function ChartVeCrvHolders() {
@@ -38,8 +37,9 @@ export function ChartVeCrvHolders() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const holders = useVeCrvHoldersQuery({})
   const stats = useStatsVecrvQuery({})
-  const locked = useLockedShare({})
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
+  // The full history is ~3 MB, so it is only fetched when asked for.
+  const locked = useLockedShare({ days: period === 'all' ? DAYS.all : undefined })
   const lockedRows = useMemo(() => {
     const since = periodStart(period)
     return (locked.data ?? []).filter(x => x.time >= since)
@@ -121,15 +121,6 @@ export function ChartVeCrvHolders() {
           {overTime && (
             <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           )}
-          <ButtonExport
-            filename={overTime ? 'crv_locked_share' : 'vecrv_holder_share'}
-            data={
-              overTime
-                ? { lockedPct: lockedRows.map(x => ({ time: x.time, value: x.lockedPct })) }
-                : Object.fromEntries(shares.map(x => [x.label, [{ time: holders.dataUpdatedAt, value: x.share }]]))
-            }
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

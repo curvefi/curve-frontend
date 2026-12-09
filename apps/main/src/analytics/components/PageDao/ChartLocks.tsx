@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -23,7 +22,7 @@ import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 
 const VIEWS = [t`Net locks`, t`Cumulative`, t`Unlock schedule`] as const
-const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['3m', '6m', '1y', 'all'] as const satisfies Period[]
 const MONTHS = 12
 const DAY_MS = 86_400_000
 const NET = t`Net locked`
@@ -129,18 +128,6 @@ export function ChartLocks() {
           {!schedule && (
             <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           )}
-          <ButtonExport
-            filename={schedule ? 'crv_unlock_schedule' : 'vecrv_locks'}
-            data={
-              schedule
-                ? { unlocking: unlocks.months.map(([m, value]) => ({ time: Date.parse(`${m}-01`), value })) }
-                : {
-                    net: daily.map(x => ({ time: x.time, value: x.net })),
-                    cumulative: daily.map(x => ({ time: x.time, value: x.cumulative })),
-                  }
-            }
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

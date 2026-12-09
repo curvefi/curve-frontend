@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
@@ -7,6 +6,8 @@ import { llama } from '@/analytics/llamadash'
 import { useScrvUsdYield } from '@/loan/entities/scrvusd-yield.query'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import type { LegendItem } from '@ui/features/charts/LegendSet'
@@ -70,6 +71,22 @@ export function ChartScrvUsdYield() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`APY now`}
+            value={chartData.at(-1)?.apy}
+            valueOptions={{ unit: 'percentage' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`7-day average`}
+            value={chartData.at(-1)?.avg}
+            valueOptions={{ unit: 'percentage' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           <ChartSelect
@@ -77,11 +94,6 @@ export function ChartScrvUsdYield() {
             activeOption={timeOption}
             setActiveOption={setTimeOption}
             isLoading={loading}
-          />
-          <ButtonExport
-            filename="scrvusd_yield"
-            data={{ apy: chartData.map(x => ({ time: x.time, value: x.apy })) }}
-            fullscreen={fullscreen}
           />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>

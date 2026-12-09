@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { formatUnits } from 'viem'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -86,7 +85,6 @@ export function ChartScrvUsdRevenue() {
       }
       action={
         <>
-          <ButtonExport filename="scrvusd_revenue" data={{ revenue: chartData }} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

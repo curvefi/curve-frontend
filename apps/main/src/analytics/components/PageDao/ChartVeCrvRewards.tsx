@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -9,7 +8,7 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import { boxLegend, exportRows, periodStart, stackedSeries } from '@/analytics/features/charts/series'
+import { boxLegend, periodStart, stackedSeries } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { useTheme } from '@mui/material/styles'
@@ -26,7 +25,7 @@ import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query
 import { useVoteIncentives } from '../PageHome/queries/useVoteIncentives.query'
 import { useVeCrvUsd, WEEK_MS, weeklyIncentivesAt, weeklyToApr } from './queries'
 
-const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['3m', '6m', '1y', 'all'] as const satisfies Period[]
 const VIEWS = [t`Paid to veCRV`, t`Collected by source`, t`APR`] as const
 const PAID = t`Paid to veCRV`
 const POOLS = t`Pool fees`
@@ -56,7 +55,7 @@ export function ChartVeCrvRewards() {
   const [now] = useState(Date.now)
   const pools = usePoolsWeeklyFees({})
   const crvUsd = useCrvUsdWeeklyFees({})
-  const distributions = useVeCrvFeesQuery({ weeks: 60 })
+  const distributions = useVeCrvFeesQuery({ weeks: period === 'all' ? undefined : 60 })
   const veCrvUsd = useVeCrvUsd()
   const incentives = useVoteIncentives({})
   const isCollected = view === VIEWS[1]
@@ -169,11 +168,6 @@ export function ChartVeCrvRewards() {
       action={
         <>
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport
-            filename={isApr ? 'vecrv_apr' : isCollected ? 'vecrv_fees_collected' : 'vecrv_paid'}
-            data={exportRows(keys, shown)}
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

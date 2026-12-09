@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -9,18 +8,13 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import {
-  boxLegend,
-  exportRows,
-  foldSeries,
-  periodStart,
-  stackedSeries,
-  toValues,
-} from '@/analytics/features/charts/series'
+import { boxLegend, foldSeries, periodStart, stackedSeries, toValues } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { useSwitch } from '@ui/hooks/useSwitch'
@@ -84,10 +78,25 @@ export function ChartCrvUsdFeesByCollateral() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Fees last week`}
+            value={rows.length ? Object.values(rows.at(-1)!.values).reduce((a, b) => a + b, 0) : undefined}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Fees in period`}
+            value={rows.length ? rows.flatMap(x => Object.values(x.values)).reduce((a, b) => a + b, 0) : undefined}
+            valueOptions={{ unit: 'dollar' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport filename="crvusd_fees_by_collateral" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

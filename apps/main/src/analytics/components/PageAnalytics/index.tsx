@@ -14,7 +14,6 @@ import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { ChartBadDebt } from '../PageHome/components/ChartBadDebt'
-import { ChartChainActivity } from '../PageHome/components/ChartChainActivity'
 import { ChartCrvUsdDebtCeiling } from '../PageHome/components/ChartCrvUsdDebtCeiling'
 import { ChartCrvUsdFeesByCollateral } from '../PageHome/components/ChartCrvUsdFeesByCollateral'
 import { ChartCrvUsdPrice } from '../PageHome/components/ChartCrvUsdPrice'
@@ -346,11 +345,7 @@ export const PageEcosystem = () => {
           <ChartVoteIncentives />
         </Stack>
       }
-      charts={[
-        <ChartYieldBasis key="yb" />,
-        <ChartRefuelDonations key="refuel" />,
-        <ChartChainActivity key="activity" />,
-      ]}
+      charts={[<ChartYieldBasis key="yb" />, <ChartRefuelDonations key="refuel" />]}
     />
   )
 }

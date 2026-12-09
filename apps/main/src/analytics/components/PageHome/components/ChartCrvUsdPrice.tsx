@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
@@ -9,6 +8,8 @@ import { useCrvUsdPriceHistory } from '@evm-ui/queries/crvusd-price.query'
 import { useTheme } from '@mui/material/styles'
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import type { LegendItem } from '@ui/features/charts/LegendSet'
@@ -76,14 +77,31 @@ export function ChartCrvUsdPrice() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Price now`}
+            value={chartData.at(-1)?.price}
+            valueOptions={{ unit: 'dollar', abbreviate: false, decimals: 4 }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Lowest in period`}
+            value={chartData.length ? Math.min(...chartData.map(x => x.price)) : undefined}
+            valueOptions={{ unit: 'dollar', abbreviate: false, decimals: 4 }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Highest in period`}
+            value={chartData.length ? Math.max(...chartData.map(x => x.price)) : undefined}
+            valueOptions={{ unit: 'dollar', abbreviate: false, decimals: 4 }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport
-            filename="crvusd_price"
-            data={{ price: chartData.map(x => ({ time: x.time, value: x.price })) }}
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

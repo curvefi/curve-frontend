@@ -6,6 +6,8 @@ import { boxLegend } from '@/analytics/features/charts/series'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -58,6 +60,17 @@ export function ChartPegKeeperProfit() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Profit, all time`}
+            value={data?.reduce((a, x) => a + x.totalProfit, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric category="analytics.chartStats" label={t`Peg keepers`} value={data?.length} valueOptions={{}} />
+        </MetricsGrid>
+      }
       action={<ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />}
     >
       <ChartFooter

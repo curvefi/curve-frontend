@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
@@ -14,7 +13,6 @@ import {
 import {
   ALL_CHAINS,
   boxLegend,
-  exportRows,
   foldSeries,
   periodStart,
   pickChain,
@@ -31,7 +29,7 @@ import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { useCurveFees } from '../queries/useCurveFees.query'
 
-const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['3m', '6m', '1y', 'all'] as const satisfies Period[]
 const VIEWS = [t`By source`, t`By chain`] as const
 const WEEK_MS = 7 * 86_400_000
 
@@ -101,7 +99,6 @@ export function ChartFeesEarned({ toggle }: { toggle?: ReactNode }) {
           {toggle}
           {byChain && picker}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport filename="curve_fees_earned" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo, useState } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
@@ -8,6 +7,8 @@ import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import type { LegendItem } from '@ui/features/charts/LegendSet'
@@ -17,7 +18,7 @@ import { useAllDexVolume } from '../queries/useAllDexVolume.query'
 import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
 
 const SHARE_LABEL = t`Curve share`
-const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['1m', '3m', '6m', '1y', 'all'] as const satisfies Period[]
 
 /** Curve's daily volume as a share of all DEX volume */
 export function ChartDexVolumeShare({ toggle }: { toggle?: ReactNode }) {
@@ -72,15 +73,26 @@ export function ChartDexVolumeShare({ toggle }: { toggle?: ReactNode }) {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Share, latest day`}
+            value={chartData.at(-1)?.share}
+            valueOptions={{ unit: 'percentage' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Average in period`}
+            value={chartData.length ? chartData.reduce((a, x) => a + x.share, 0) / chartData.length : undefined}
+            valueOptions={{ unit: 'percentage' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport
-            filename="curve_dex_volume_share"
-            data={{ share: chartData.map(x => ({ time: x.time, value: x.share })) }}
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

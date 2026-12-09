@@ -6,6 +6,8 @@ import { boxLegend } from '@/analytics/features/charts/series'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -58,6 +60,22 @@ export function ChartBadDebt() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Bad debt, all markets`}
+            value={data?.reduce((a, x) => a + x.badDebt, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Markets with bad debt`}
+            value={data?.filter(x => x.badDebt > 0).length}
+            valueOptions={{}}
+          />
+        </MetricsGrid>
+      }
       action={<ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />}
     >
       <ChartFooter

@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import {
@@ -81,14 +80,6 @@ export function ChartVoteIncentives({ toggle }: { toggle?: ReactNode }) {
       action={
         <>
           {toggle}
-          <ButtonExport
-            filename="vote_incentives"
-            data={{
-              votium: rounds.map(x => ({ time: x.time, value: x.votium })),
-              votemarket: rounds.map(x => ({ time: x.time, value: x.votemarket })),
-            }}
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

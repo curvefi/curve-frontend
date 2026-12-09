@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
@@ -9,6 +8,8 @@ import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
 import { fromEntries, mapRecord, notFalsy, recordEntries, recordValues } from '@primitives/objects.utils'
 import { joinButtonText } from '@primitives/string.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import type { LegendItem } from '@ui/features/charts/LegendSet'
@@ -47,9 +48,13 @@ const ALL_EXCLUDED = joinButtonText(
 
 const MINT_MARKETS_LABEL = t`Mint markets`
 
-const PERIODS = ['7d', '1m', '3m', '6m', '1y'] as const satisfies Period[]
+const PERIODS = ['7d', '1m', '3m', '6m', '1y', 'all'] as const satisfies Period[]
 
 /** Chart component displaying crvUSD supply breakdown over time as stacked areas per market category */
+/** Total supply at one point: every column but the timestamp. */
+const supplyAt = (row?: Record<string, number>) =>
+  row ? Object.entries(row).reduce((a, [k, v]) => (k === 'time' ? a : a + v), 0) : 0
+
 export function ChartCrvUsdSupplyBreakdown() {
   const [period, setPeriod] = useState<Period>('6m')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
@@ -139,17 +144,25 @@ export function ChartCrvUsdSupplyBreakdown() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Supply now`}
+            value={supplyAt(chartData.at(-1))}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Change in period`}
+            value={chartData.length > 1 ? (100 * supplyAt(chartData.at(-1))) / supplyAt(chartData[0]) - 100 : undefined}
+            valueOptions={{ unit: 'percentage' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
-          <ButtonExport
-            filename="crvusd_supply"
-            data={{
-              mintMarkets: chartData.map(x => ({ time: x.time, value: x.mintMarkets })),
-              ...mapRecord(MARKET_LABELS, key => chartData.map(x => ({ time: x.time, value: x[key] }))),
-            }}
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
@@ -7,6 +6,8 @@ import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import type { LegendItem } from '@ui/features/charts/LegendSet'
 import { useSwitch } from '@ui/hooks/useSwitch'
@@ -68,13 +69,30 @@ export function ChartYieldBasis() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`crvUSD allocated`}
+            value={chartData.at(-1)?.apy}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`AMM debt`}
+            value={chartData.at(-1)?.avg}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`Volume, 7d`}
+            value={data?.volume.volume7d}
+            valueOptions={{ unit: 'dollar' }}
+          />
+        </MetricsGrid>
+      }
       action={
         <>
-          <ButtonExport
-            filename="yield_basis_crvusd"
-            data={{ apy: chartData.map(x => ({ time: x.time, value: x.apy })) }}
-            fullscreen={fullscreen}
-          />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
       }

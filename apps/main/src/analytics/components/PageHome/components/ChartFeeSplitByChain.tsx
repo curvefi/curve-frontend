@@ -6,6 +6,8 @@ import { boxLegend } from '@/analytics/features/charts/series'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
 import { formatNumber } from '@primitives/number.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -76,6 +78,28 @@ export function ChartFeeSplitByChain() {
       option={option}
       fullscreen={fullscreen}
       onCloseFullscreen={closeFullscreen}
+      metrics={
+        <MetricsGrid>
+          <Metric
+            category="analytics.chartStats"
+            label={t`Fees, 24h`}
+            value={data?.reduce((a, x) => a + x.totalDailyFeesUSD, 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`To veCRV, 24h`}
+            value={data?.reduce((a, x) => a + (x.feesToDao ?? 0), 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+          <Metric
+            category="analytics.chartStats"
+            label={t`To liquidity providers, 24h`}
+            value={data?.reduce((a, x) => a + (x.feesToLp ?? 0), 0)}
+            valueOptions={{ unit: 'dollar' }}
+          />
+        </MetricsGrid>
+      }
       action={<ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />}
     >
       <ChartFooter
