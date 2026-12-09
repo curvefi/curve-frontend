@@ -9,7 +9,7 @@ import type { FormUpdates, UseFormReturn } from '@ui/features/forms'
 import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
 import type { PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { decimal } from '@ui/lib/decimal'
-import type { CreatePoolFormValues, PoolParameters } from './types'
+import type { CreatePoolFormValues, CreatePoolInitialPriceField, PoolParameters } from './types'
 
 /**
  * Binds compact text and numeric inputs to the form, including conversion, labels and field errors.
@@ -40,7 +40,7 @@ export const CreatePoolField = ({
   additionalUpdates?: FormUpdates<CreatePoolFormValues>
 } & (
   | { inputType: 'text'; name: 'poolName' | 'symbol' }
-  | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField }
+  | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField | CreatePoolInitialPriceField }
 )) => {
   const id = useId()
   const error = isTouched(name) && errors[name]?.message

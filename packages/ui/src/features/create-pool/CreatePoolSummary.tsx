@@ -23,7 +23,12 @@ import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
-import { getCreatePoolTokens } from './create-pool.utils'
+import {
+  createPoolInitialPriceField,
+  createPoolTokenSymbolField,
+  getCreatePoolTokens,
+  getCreatePoolInitialPriceIndices,
+} from './create-pool.utils'
 import type { CreatePoolSummaryProps } from './types'
 
 const { Spacing } = SizesAndSpaces
@@ -109,6 +114,19 @@ const SummaryCard = ({
               value={values.poolType ? formatNumber(values[name], format) : UNAVAILABLE_NOTATION}
             />
           ))}
+          {poolType?.requiresInitialPrices &&
+            getCreatePoolInitialPriceIndices(values.tokenCount).map(index => (
+              <ActionInfo
+                key={createPoolInitialPriceField(index)}
+                size="small"
+                label={t`Initial price of ${values[createPoolTokenSymbolField(index)] ?? `${t`Token`} ${index + 1}`}`}
+                value={
+                  values[createPoolInitialPriceField(index)] == null
+                    ? UNAVAILABLE_NOTATION
+                    : `${formatNumber(values[createPoolInitialPriceField(index)], 'token.amount')} ${values.symbol_0 ?? `${t`Token`} 1`}`
+                }
+              />
+            ))}
         </SummarySection>
         <SummarySection title={t`Initial liquidity`}>
           {values.poolType ? (
