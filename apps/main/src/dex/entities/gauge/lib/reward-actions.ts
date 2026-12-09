@@ -36,7 +36,7 @@ export const useAddRewardToken = ({ chainId, poolAddress, onReset }: GaugeReward
     validationParams: { chainId, poolAddress },
     pendingMessage: mutation => t`Adding reward token ${getRewardTokenSymbol(mutation)}`,
     successMessage: mutation => t`Added reward token ${getRewardTokenSymbol(mutation)}`,
-    onSuccess: () =>
+    syncWithChain: () =>
       Promise.all([
         invalidateGaugeDistributors({ chainId, poolAddress, userAddress }),
         invalidateDepositRewardAvailable({ chainId, poolAddress }),
@@ -74,7 +74,7 @@ export const useDepositReward = ({ chainId, poolAddress, onReset }: GaugeRewardM
     validationParams: { chainId, poolAddress },
     pendingMessage: mutation => t`Depositing reward token ${getRewardTokenSymbol(mutation)}`,
     successMessage: mutation => t`Deposited reward token ${getRewardTokenSymbol(mutation)}`,
-    onSuccess: () => invalidateDepositRewardAvailable({ chainId, poolAddress }),
+    syncWithChain: () => invalidateDepositRewardAvailable({ chainId, poolAddress }),
     onReset,
   })
 

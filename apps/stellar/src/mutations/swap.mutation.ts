@@ -19,7 +19,7 @@ export const useSwapMutation = ({ tokens, onReset, ...params }: SwapMutationOpti
     pendingMessage: () => t`Preparing swap`,
     successMessage: () => t`Swap confirmed`,
     onReset,
-    onSuccess: async (_, values, { account }) => {
+    syncWithChain: async (_, values, { account }) => {
       const submitted = { ...values, ...params, account }
       await Promise.allSettled([
         invalidatePoolLiquidity({ ...submitted, tokens }),

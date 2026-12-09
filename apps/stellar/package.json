@@ -16,10 +16,10 @@
     "typecheck": "tsc --tsBuildInfoFile ../../.cache/typecheck/apps-stellar.tsbuildinfo"
   },
   "dependencies": {
-    "@creit.tech/stellar-wallets-kit": "2.7.1",
+    "@creit.tech/stellar-wallets-kit": "2.8.0",
     "@curvefi/api-server": "workspace:^",
     "@curvefi/ui": "workspace:^",
-    "@stellar/stellar-sdk": "17.4.0",
+    "@stellar/stellar-sdk": "17.5.0",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-query-devtools": "5.108.4",
     "@tanstack/react-router": "1.170.46",

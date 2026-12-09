@@ -50,19 +50,13 @@ const meta = {
       description: 'Responsive size of the complete icon group',
     },
     showChainIcon: { control: 'boolean', description: 'Whether to show the blockchain badge' },
-    overflowMode: {
+    variant: {
       control: 'select',
-      options: ['counter', 'stack'],
+      options: ['grid', 'stack'],
       description: 'How to display token groups with five or more tokens',
     },
   },
-  args: {
-    blockchainId: 'ethereum',
-    tokens: TOKENS.slice(0, 2),
-    size: 'xl',
-    showChainIcon: false,
-    overflowMode: 'counter',
-  },
+  args: { blockchainId: 'ethereum', tokens: TOKENS.slice(0, 2), size: 'xl', showChainIcon: false, variant: 'grid' },
   parameters: {
     docs: {
       description: {
@@ -124,7 +118,7 @@ export const WithChainIcon: Story = {
       <TokenIcons {...args} tokens={TOKENS.slice(0, 2)} />
       <TokenIcons {...args} tokens={TOKENS.slice(0, 3)} />
       <TokenIcons {...args} tokens={TOKENS.slice(0, 4)} />
-      <TokenIcons {...args} tokens={TOKENS.slice(0, 9)} overflowMode="stack" />
+      <TokenIcons {...args} tokens={TOKENS.slice(0, 9)} variant="stack" />
     </Stack>
   ),
   parameters: {
@@ -134,7 +128,7 @@ export const WithChainIcon: Story = {
 }
 
 export const WithStackOverflow: Story = {
-  args: { tokens: TOKENS.slice(0, 9), overflowMode: 'stack' },
+  args: { tokens: TOKENS.slice(0, 9), variant: 'stack' },
   parameters: {
     docs: {
       description: { story: 'Nine tokens using the stacked overflow treatment instead of the overflow counter.' },

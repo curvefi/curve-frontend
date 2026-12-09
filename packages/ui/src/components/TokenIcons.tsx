@@ -1,16 +1,15 @@
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
+import { mapRecord } from '@primitives/objects.utils'
 import { IconStack } from '@ui/components/IconStack'
-import { toValue } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { borderStyle } from '@ui/lib/mui'
+import { getHiddenTokenCount, getTokenTooltip, TOKEN_ICONS_VARIANTS, type TokenIconsVariant } from './token-icon.utils'
 import { type IconToken, TokenIcon } from './TokenIcon'
+import { TokenIconsCounter } from './TokenIconsCounter'
 
 const { IconSize } = SizesAndSpaces
 
 type TokenPosition = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter'
-type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
-type TokenIconsOverflowMode = 'counter' | 'stack'
+export type TokenIconsSize = Extract<keyof typeof IconSize, 'md' | 'lg' | 'xl' | 'xxl' | '3xl' | '4xl'>
 
 const TOKEN_POSITIONS = {
   topLeft: { top: 0, left: 0 },
@@ -29,6 +28,8 @@ const TOKEN_LAYOUTS = {
 
 const TOKEN_SIZE = 'calc(2 * 100% / 3)' as const // The size of each token icon relative to the overall TokenIcons component.
 const OVERFLOW_SIZE = '60%' as const // The size of the overflow counter relative to the overall TokenIcons component. This is slightly smaller than the token icons to make it visually distinct.
+/** 100% at every breakpoint, so it overrides the responsive sizes of the icons instead of losing to their media queries. */
+const FILL_SIZE = mapRecord(IconSize.md, () => '100%')
 const STACK_ICON_SIZE = {
   md: 'xs',
   lg: 'sm',
@@ -38,12 +39,6 @@ const STACK_ICON_SIZE = {
   '4xl': '3xl',
 } as const satisfies Record<TokenIconsSize, keyof typeof IconSize>
 
-/** The coins' symbols for an LP token, e.g. reUSD/sfrxUSD, otherwise the token's symbol */
-const getTooltip = ({ symbol, lpCoins }: IconToken) => {
-  const coins = lpCoins && toValue(lpCoins)
-  return coins?.length ? coins.map(coin => coin.symbol).join('/') : symbol
-}
-
 export type TokenIconsProps = {
   blockchainId: string
   tokens: IconToken[] | undefined
@@ -51,8 +46,7 @@ export type TokenIconsProps = {
   size?: TokenIconsSize
   showChainIcon?: boolean
   showTooltips?: boolean
-  /** How to render token collections containing more than four tokens. */
-  overflowMode?: TokenIconsOverflowMode
+  variant?: TokenIconsVariant
 }
 
 /**
@@ -66,7 +60,8 @@ export type TokenIconsProps = {
  * | 4 | A 2x2 grid of four tokens. |
  * | 5 or more | A 2x2 grid containing three tokens and a box showing how many additional tokens are hidden. |
  *
- * When `overflowMode` is `stack`, collections of five or more tokens are rendered as an `IconStack` instead.
+ * The `stack` variant renders five or more tokens as an `IconStack` instead, and the `pill` variant fills its parent
+ * and shows only the top row.
  * An LP token takes one slot, and its icon is made of its coins.
  */
 export function TokenIcons({
@@ -75,8 +70,10 @@ export function TokenIcons({
   size = 'xl',
   showChainIcon = false,
   showTooltips = true,
-  overflowMode = 'counter',
+  variant = 'grid',
 }: TokenIconsProps) {
+  const boxSize = TOKEN_ICONS_VARIANTS[variant].fill ? FILL_SIZE : IconSize[size]
+
   // Trivial base case of zero tokens.
   if (tokens.length === 0) {
     return null
@@ -89,17 +86,18 @@ export function TokenIcons({
       <TokenIcon
         blockchainId={blockchainId}
         token={token}
-        {...(showTooltips && { tooltip: getTooltip(token) })}
+        {...(showTooltips && { tooltip: getTokenTooltip(token) })}
         showChainIcon={showChainIcon}
-        sx={{ width: IconSize[size], height: IconSize[size] }}
+        sx={{ width: boxSize, height: boxSize }}
       />
     )
   }
 
-  const hasOverflow = tokens.length > 4
+  const hiddenCount = getHiddenTokenCount(tokens.length, variant)
+  const hasOverflow = hiddenCount > 0
 
   // When we're overflowing it's worth first checking if the we show simply use an icon stack instead of the counter layout.
-  if (hasOverflow && overflowMode === 'stack') {
+  if (hasOverflow && variant === 'stack') {
     return (
       <IconStack iconSize={STACK_ICON_SIZE[size]}>
         {tokens.map((token, index) => (
@@ -107,7 +105,7 @@ export function TokenIcons({
             key={token.address}
             blockchainId={blockchainId}
             token={token}
-            {...(showTooltips && { tooltip: getTooltip(token) })}
+            {...(showTooltips && { tooltip: getTokenTooltip(token) })}
             showChainIcon={showChainIcon && index === 0}
             sx={{
               width: IconSize[STACK_ICON_SIZE[size]],
@@ -120,12 +118,12 @@ export function TokenIcons({
     )
   }
 
-  // We now fall back to the counter layout, which is used for 2-4 tokens and 5+ tokens when overflowMode is 'counter'.
-  const displayedTokens = hasOverflow ? tokens.slice(0, 3) : tokens
-  const positions = TOKEN_LAYOUTS[tokens.length > 4 ? 'overflow' : (tokens.length as 2 | 3 | 4)]
+  // We now fall back to the counter layout, which is used for 2-4 tokens and 5+ tokens in the grid and pill variants.
+  const displayedTokens = tokens.slice(0, tokens.length - hiddenCount)
+  const positions = TOKEN_LAYOUTS[hasOverflow ? 'overflow' : (tokens.length as 2 | 3 | 4)]
 
   return (
-    <Box data-testid="token-icons" sx={{ position: 'relative', width: IconSize[size], height: IconSize[size] }}>
+    <Box data-testid="token-icons" sx={{ position: 'relative', width: boxSize, height: boxSize }}>
       {displayedTokens.map((token, index) => (
         // Wrapper box is needed because positioning TokenIcon directly breaks when the optional chain icon adds an extra wrapper.
         <Box
@@ -142,33 +140,25 @@ export function TokenIcons({
           <TokenIcon
             blockchainId={blockchainId}
             token={token}
-            {...(showTooltips && { tooltip: getTooltip(token) })}
+            {...(showTooltips && { tooltip: getTokenTooltip(token) })}
             showChainIcon={showChainIcon && index === 0}
-            sx={{ width: '100%', height: '100%' }}
+            sx={{ width: FILL_SIZE, height: FILL_SIZE }}
           />
         </Box>
       ))}
 
-      {hasOverflow && (
-        <Box
-          data-testid="token-icons-extra-count"
+      {hasOverflow && variant === 'grid' && (
+        <TokenIconsCounter
+          count={hiddenCount}
+          size={size}
           sx={{
             position: 'absolute',
             width: OVERFLOW_SIZE,
             height: OVERFLOW_SIZE,
             zIndex: displayedTokens.length + 1,
             ...TOKEN_POSITIONS.bottomRight,
-            display: 'grid',
-            placeItems: 'center',
-            backgroundColor: t => t.design.Layer[2].Fill,
-            border: borderStyle,
-            userSelect: 'none',
           }}
-        >
-          <Typography variant={size === 'md' ? 'buttonXxs' : 'buttonXs'} color="textPrimary">
-            +{size !== 'md' && tokens.length - displayedTokens.length}
-          </Typography>
-        </Box>
+        />
       )}
     </Box>
   )
