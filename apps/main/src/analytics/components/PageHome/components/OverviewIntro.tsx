@@ -9,12 +9,13 @@ import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
-import type { Nullish } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { RouterLink } from '@ui/components/RouterLink'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
+import { useVeCrvUsd, weeklyToApr } from '../../PageDao/queries'
 import { useChainFees } from '../queries/useChainFees.query'
 import { useCrvUsdSupply } from '../queries/useCrvUsdSupply.query'
 import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
@@ -131,9 +132,15 @@ const Door = ({
   </Card>
 )
 
-const DoorMetric = ({ label, value }: { label: string; value: number | Nullish }) => (
-  <Metric category="analytics.chartStats" label={label} value={value ?? undefined} valueOptions={{ unit: 'dollar' }} />
-)
+const DoorMetric = ({
+  label,
+  value,
+  unit = 'dollar',
+}: {
+  label: string
+  value: number | Nullish
+  unit?: 'dollar' | 'percentage'
+}) => <Metric category="analytics.chartStats" label={label} value={value ?? undefined} valueOptions={{ unit }} />
 
 /** DEX, Llamalend and DAO, each with its key numbers, a trend line and why it matters. They replace the page's metric row. */
 export const OverviewDoors = () => {
@@ -143,6 +150,7 @@ export const OverviewDoors = () => {
   const supply = useSupplySeries()
   const markets = useLendMarkets({})
   const distributions = useVeCrvFeesQuery({ weeks: 12 })
+  const veCrvUsd = useVeCrvUsd()
   const [now] = useState(Date.now)
   const daily = (volume.data ?? []).slice(-31, -1).map(x => sum(Object.values(x.values)))
   const lastTvl = tvl.data && Math.max(...tvl.data.map(x => x.time))
@@ -186,6 +194,12 @@ export const OverviewDoors = () => {
         series={paid}
         href={Pages.analytics.dao(ETHEREUM)}
       >
+        {/* Same as Insights › DAO: last week's payout, annualised over the value of all veCRV */}
+        <DoorMetric
+          label={t`veCRV APR`}
+          value={maybe(paid.at(-1), fees => maybe(veCrvUsd.data, usd => weeklyToApr(fees, usd)))}
+          unit="percentage"
+        />
         <DoorMetric label={t`Fees this week, so far`} value={next && Number(next.feesUsd)} />
         <DoorMetric label={t`Paid to veCRV last week`} value={paid.at(-1)} />
       </Door>
