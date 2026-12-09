@@ -119,6 +119,8 @@ export const METRIC_CATEGORIES = {
   'loan.scrvusdUserPositionSecondary': METRIC_TYPES.secondaryDetail,
   'loan.pegKeeperOverview': METRIC_TYPES.primaryStat,
   'loan.pegKeeperDetailAmounts': METRIC_TYPES.secondaryStat,
+  'analytics.pageStats': METRIC_TYPES.primaryStat,
+  'analytics.chartStats': METRIC_TYPES.secondaryStat,
 } as const satisfies Record<string, MetricViewportLayout>
 
 export type MetricCategory = keyof typeof METRIC_CATEGORIES

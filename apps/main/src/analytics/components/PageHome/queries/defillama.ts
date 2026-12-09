@@ -54,3 +54,27 @@ export const getAllDexVolume = async () => {
   )
   return totalDataChart.map(([date, volume]) => ({ time: date * 1000, volume }))
 }
+
+const historicalPricesSchema = z.object({
+  coins: z.record(z.string(), z.object({ prices: z.array(z.object({ timestamp: z.number(), price: z.number() })) })),
+})
+
+const PRICE_SEARCH_SECONDS = 6 * 3600
+
+/**
+ * USD prices of Ethereum tokens at the given unix times (seconds), from DefiLlama coins.
+ * Returns a lookup; it gives undefined when DefiLlama has no price within 6h of that time.
+ */
+export const getHistoricalPrices = async (wanted: Record<string, number[]>) => {
+  const coins = JSON.stringify(
+    Object.fromEntries(Object.entries(wanted).map(([address, times]) => [`ethereum:${address}`, times])),
+  )
+  const { coins: result } = historicalPricesSchema.parse(
+    await fetchJson(`https://coins.llama.fi/batchHistorical?coins=${encodeURIComponent(coins)}&searchWidth=6h`),
+  )
+  const byToken = new Map(
+    Object.entries(result).map(([coin, { prices }]) => [coin.split(':')[1].toLowerCase(), prices]),
+  )
+  return (address: string, time: number) =>
+    byToken.get(address.toLowerCase())?.find(p => Math.abs(p.timestamp - time) <= PRICE_SEARCH_SECONDS)?.price
+}

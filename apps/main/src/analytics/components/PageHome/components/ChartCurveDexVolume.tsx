@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
@@ -23,7 +23,7 @@ import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
 const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
 
 /** Curve DEX volume over time, stacked by chain */
-export function ChartCurveDexVolume() {
+export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('3m')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const { data, isFetching: loading } = useCurveDexVolume({})
@@ -67,6 +67,7 @@ export function ChartCurveDexVolume() {
       onCloseFullscreen={closeFullscreen}
       action={
         <>
+          {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonExport filename="curve_dex_volume_by_chain" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />

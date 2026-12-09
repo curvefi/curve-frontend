@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
@@ -20,7 +20,7 @@ const SHARE_LABEL = t`Curve share`
 const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
 
 /** Curve's daily volume as a share of all DEX volume */
-export function ChartDexVolumeShare() {
+export function ChartDexVolumeShare({ toggle }: { toggle?: ReactNode }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const { data: curve, isFetching: loadingCurve } = useCurveDexVolume({})
@@ -72,6 +72,7 @@ export function ChartDexVolumeShare() {
       onCloseFullscreen={closeFullscreen}
       action={
         <>
+          {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonExport
             filename="curve_dex_volume_share"

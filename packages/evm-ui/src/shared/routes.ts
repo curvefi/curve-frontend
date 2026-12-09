@@ -83,7 +83,11 @@ const analyticsPages = {
   root: ({ blockchainId }: ChainParams) => appRoot({ app: 'analytics', blockchainId }),
   legal: (network: ChainParams) => [analyticsPages.root(network), 'legal'].join('/'),
   integrations: (network: ChainParams) => [analyticsPages.root(network), 'integrations'].join('/'),
-  home: (network: ChainParams) => [analyticsPages.root(network), 'home'].join('/'),
+  overview: (network: ChainParams) => [analyticsPages.root(network), 'overview'].join('/'),
+  dao: (network: ChainParams) => [analyticsPages.root(network), 'dao'].join('/'),
+  dex: (network: ChainParams) => [analyticsPages.root(network), 'dex'].join('/'),
+  llamalend: (network: ChainParams) => [analyticsPages.root(network), 'llamalend'].join('/'),
+  ecosystem: (network: ChainParams) => [analyticsPages.root(network), 'ecosystem'].join('/'),
 }
 
 export const bridgePages = {
@@ -142,7 +146,16 @@ export const APP_LINK: Record<AppMenuOption, AppNavigation> = {
     ],
   },
   bridge: { label: t`Bridge`, routes: [{ app: 'bridge', route: bridgePages.root, label: () => t`Bridge` }] },
-  analytics: { label: 'Analytics', routes: [{ app: 'analytics', route: analyticsPages.home, label: () => t`Home` }] },
+  analytics: {
+    label: 'Analytics',
+    routes: [
+      { app: 'analytics', route: analyticsPages.overview, label: () => t`Overview` },
+      { app: 'analytics', route: analyticsPages.dao, label: () => t`DAO` },
+      { app: 'analytics', route: analyticsPages.dex, label: () => t`DEX` },
+      { app: 'analytics', route: analyticsPages.llamalend, label: () => t`Llamalend` },
+      { app: 'analytics', route: analyticsPages.ecosystem, label: () => t`Ecosystem` },
+    ],
+  },
 }
 
 const removeTrailingSlash = (pathname: string) => pathname.replace(/\/$/, '')
