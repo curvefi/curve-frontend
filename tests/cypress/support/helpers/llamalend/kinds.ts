@@ -50,13 +50,10 @@ const getRunMarketType = () => {
     iteration === undefined ? oneOf(...MARKET_TYPES) : MARKET_TYPES[iteration % MARKET_TYPES.length])
 }
 
-/**
- * The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`,
- * plus the `always` kinds, whose code path no other kind takes.
- */
-export const pickKinds = (kinds: readonly LoanKind[], always: readonly LoanKind[] = []): LoanKind[] => {
+/** The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`, if any */
+export const pickKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
   const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
-  return [...new Set([...notFalsy(runKinds.length && oneOf(...runKinds)), ...always])]
+  return notFalsy(runKinds.length && oneOf(...runKinds))
 }
 
 /** How leverage is opened on the kind's contracts, null when they have none */

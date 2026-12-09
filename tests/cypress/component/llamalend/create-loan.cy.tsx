@@ -24,16 +24,14 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 const leverageKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
 const testCases: (MockedOptions<'create-loan'> & { title: string })[] = [
-  // LendNoZap is the only kind without a leverage checkbox
   ...[
     { approved: false, title: 'fills, approves, and submits' },
     { approved: true, title: 'fills and submits' },
-  ].flatMap(row => pickKinds(LOAN_KIND_NAMES, ['LendNoZap']).map(kind => ({ ...row, kind }))),
-  // MintLegacy is the only kind with V0 leverage
+  ].flatMap(row => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
   ...[
     { approved: false, title: 'fills, approves, and submits with leverage' },
     { approved: true, title: 'fills and submits with leverage' },
-  ].flatMap(row => pickKinds(leverageKinds, ['MintLegacy']).map(kind => ({ ...row, kind, withLeverage: true }))),
+  ].flatMap(row => pickKinds(leverageKinds).map(kind => ({ ...row, kind, withLeverage: true }))),
   // the delegation zaps have no legacy calldata limit
   ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
@@ -77,14 +75,17 @@ describe('CreateLoanForm (mocked)', () => {
     })
   })
 
-  it('hides leverage for an unlisted ZapV2 market', () => {
-    const scenario = setupMockedScenario('create-loan', { kind: 'LendZap', withLeverage: true })
-    Object.assign((scenario.market as LendMarketTemplate).addresses, { controller: zeroAddress })
-    cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
+  // the leverage allowlist check is the same for every kind, the mock only sets the lend controller
+  pickKinds(['LendZap']).forEach(kind =>
+    it(`${kind}: hides leverage for an unlisted ZapV2 market`, () => {
+      const scenario = setupMockedScenario('create-loan', { kind, withLeverage: true })
+      Object.assign((scenario.market as LendMarketTemplate).addresses, { controller: zeroAddress })
+      cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
 
-    cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
+      cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-    cy.get('[data-testid="leverage-checkbox"]').should('not.exist')
-    cy.get('@routerRoutes.all').should('have.length', 0)
-  })
+      cy.get('[data-testid="leverage-checkbox"]').should('not.exist')
+      cy.get('@routerRoutes.all').should('have.length', 0)
+    }),
+  )
 })

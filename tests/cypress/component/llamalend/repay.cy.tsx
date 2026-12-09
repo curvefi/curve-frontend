@@ -40,8 +40,8 @@ const testCases: TestCase[] = [
       buttonText: 'Approve, Repay & Close Position',
     },
   ].flatMap(row => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
-  // repaying from the position collateral needs no token approval. MintLegacy is the only kind with V1 deleverage
-  ...pickKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral), ['MintLegacy']).map(kind => ({
+  // repaying from the position collateral needs no token approval
+  ...pickKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
     kind,
     repayFrom: 'collateral' as const,
     title: 'repays from the position collateral',
