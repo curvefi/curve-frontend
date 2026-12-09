@@ -12,6 +12,9 @@ const getPendingKey = ({ blockchainId, contractAddress, userAddress }: UserContr
 export const addPendingTx = (params: UserContractQuery, txHash: Hex) =>
   pendingTxs.set(getPendingKey(params), new Set([...(pendingTxs.get(getPendingKey(params)) ?? []), txHash]))
 
+const IMPORT_RETRIES = 5
+const IMPORT_RETRY_DELAY_MS = 2000
+
 /** Polled in `fetchWithPendingTxs`, so the query doesn't retry it once the polling gives up */
 class TxNotImportedError extends NoRetryError {}
 
@@ -32,7 +35,11 @@ export async function fetchWithPendingTxs<T extends { newTxImported: boolean }>(
         if (!result.newTxImported) throw new TxNotImportedError(`The prices API has not imported transaction ${txHash}`)
         return result
       },
-      { retries: 5, delay: () => 2000, shouldRetry: error => error instanceof TxNotImportedError },
+      {
+        retries: IMPORT_RETRIES,
+        delay: () => IMPORT_RETRY_DELAY_MS,
+        shouldRetry: error => error instanceof TxNotImportedError,
+      },
     )
     pending.delete(txHash)
   }
