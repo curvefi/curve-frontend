@@ -2,7 +2,6 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
-import { useChainPicker } from '@/analytics/features/charts/components/useChainPicker'
 import {
   BAR_X_AXIS,
   createChartOptions,
@@ -10,15 +9,7 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import {
-  ALL_CHAINS,
-  boxLegend,
-  foldSeries,
-  periodStart,
-  pickChain,
-  stackedSeries,
-  toValues,
-} from '@/analytics/features/charts/series'
+import { boxLegend, foldSeries, periodStart, stackedSeries, toValues } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
@@ -41,15 +32,12 @@ export function ChartFeesEarned({ toggle }: { toggle?: ReactNode }) {
   const { data, isFetching: loading, dataUpdatedAt } = useCurveFees({})
   const byChain = view === VIEWS[1]
 
-  const chains = useMemo(() => data?.byChain.flatMap(x => Object.keys(x.values)), [data])
-  const { chain, picker } = useChainPicker(chains, loading)
-
   const theme = useTheme()
   const palette = createPalette({ theme })
 
   const { keys, rows } = useMemo(() => {
     const since = periodStart(period)
-    const days = (byChain ? pickChain(chain, data?.byChain ?? []) : data?.bySource) ?? []
+    const days = (byChain ? (data?.byChain ?? []) : data?.bySource) ?? []
     return foldSeries(
       llama(days.filter(x => x.time >= since))
         .groupBy(x => Math.floor(x.time / WEEK_MS) * WEEK_MS)
@@ -65,7 +53,7 @@ export function ChartFeesEarned({ toggle }: { toggle?: ReactNode }) {
         .orderBy(x => x.time, 'asc')
         .value(),
     )
-  }, [data, period, byChain, chain])
+  }, [data, period, byChain])
 
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
@@ -97,7 +85,6 @@ export function ChartFeesEarned({ toggle }: { toggle?: ReactNode }) {
       action={
         <>
           {toggle}
-          {byChain && picker}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>
@@ -108,11 +95,7 @@ export function ChartFeesEarned({ toggle }: { toggle?: ReactNode }) {
         toggleOptions={VIEWS}
         activeToggleOption={view}
         onToggleChange={(_, next) => next && setView(next)}
-        description={
-          byChain && chain !== ALL_CHAINS
-            ? t`Weekly fees paid by traders and borrowers on ${chain}.`
-            : t`Weekly fees paid by traders and borrowers across the DEX, crvUSD and LlamaLend. LPs keep their share in the pools; veCRV holders get theirs each week.`
-        }
+        description={t`Weekly fees paid by traders and borrowers across the DEX, crvUSD and LlamaLend. LPs keep their share in the pools; veCRV holders get theirs each week.`}
       />
     </EChartsCard>
   )

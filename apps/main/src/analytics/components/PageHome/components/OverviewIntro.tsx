@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { Pages } from '@evm-ui/shared/routes'
 import Box from '@mui/material/Box'
@@ -10,18 +10,21 @@ import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { RouterLink } from '@ui/components/RouterLink'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
+import { useChainFees } from '../queries/useChainFees.query'
 import { useCrvUsdSupply } from '../queries/useCrvUsdSupply.query'
 import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
 import { useCurveFees, useCurveVolumeAllTime } from '../queries/useCurveFees.query'
-import { useTopPools } from '../queries/useTopPools.query'
+import { useCurveTvl } from '../queries/useCurveTvl.query'
+import { useLendMarkets } from '../queries/useLendMarkets.query'
 
 const { Spacing } = SizesAndSpaces
 
 const usd = (x: number | Nullish) => formatNumber(x, 'usd.notional')
-const pct = (x: number | Nullish) => (x == null ? '–' : `${x > 0 ? '+' : ''}${formatNumber(x, 'percent.value')}`)
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const ETHEREUM = { blockchainId: 'ethereum' }
 
@@ -78,44 +81,46 @@ const useSupplySeries = () => {
   }, [data])
 }
 
+/** A number inside the headline, in the accent color so the live figures stand out from the sentence. */
+const Live = ({ value }: { value: number | Nullish }) => (
+  <Box component="span" sx={{ color: 'primary.main' }}>
+    {usd(value)}
+  </Box>
+)
+
 /** The front door of Insights: one sentence that says what Curve is, in live numbers. */
 export const OverviewHeadline = () => {
   const allVolume = useCurveVolumeAllTime({})
   const allFees = useCurveFees({})
   return (
     <Typography variant="headingXxl" component="h1" sx={{ maxWidth: '24ch' }}>
-      {t`Curve has traded ${usd(allVolume.data)} in ${YEARS_LIVE} years and paid ${usd(allFees.data?.feesAllTime)} in fees.`}
+      {t`Curve has traded`} <Live value={allVolume.data} /> {t`in ${YEARS_LIVE} years and paid`}{' '}
+      <Live value={allFees.data?.feesAllTime} /> {t`in fees.`}
     </Typography>
   )
 }
 
 const Door = ({
   name,
-  value,
-  label,
   why,
   series,
   href,
+  children,
 }: {
   name: string
-  value: string
-  label: string
   why: string
   series: number[]
   href: string
+  /** The door's Metrics */
+  children: ReactNode
 }) => (
   <Card size="small" sx={{ height: '100%' }}>
     <CardActionArea component={RouterLink} href={href} sx={{ height: '100%' }}>
-      <CardContent component={Stack} sx={{ gap: Spacing.sm }}>
+      <CardContent component={Stack} sx={{ gap: Spacing.md }}>
         <Typography variant="headingXsBold" color="primary">
           {name}
         </Typography>
-        <Stack>
-          <Typography variant="highlightXl">{value}</Typography>
-          <Typography variant="bodySRegular" color="textSecondary">
-            {label}
-          </Typography>
-        </Stack>
+        <MetricsGrid>{children}</MetricsGrid>
         <Sparkline values={series} />
         <Typography variant="bodySRegular">{why}</Typography>
         <Typography variant="bodySBold" color="primary">
@@ -126,90 +131,64 @@ const Door = ({
   </Card>
 )
 
-/** DEX, Llamalend and DAO, each with one number, its trend and why it matters. */
+const DoorMetric = ({ label, value }: { label: string; value: number | Nullish }) => (
+  <Metric category="analytics.chartStats" label={label} value={value ?? undefined} valueOptions={{ unit: 'dollar' }} />
+)
+
+/** DEX, Llamalend and DAO, each with its key numbers, a trend line and why it matters. They replace the page's metric row. */
 export const OverviewDoors = () => {
+  const tvl = useCurveTvl({})
   const volume = useCurveDexVolume({})
+  const fees = useChainFees({})
   const supply = useSupplySeries()
+  const markets = useLendMarkets({})
   const distributions = useVeCrvFeesQuery({ weeks: 12 })
   const [now] = useState(Date.now)
   const daily = (volume.data ?? []).slice(-31, -1).map(x => sum(Object.values(x.values)))
-  const paid = (distributions.data ?? [])
-    .filter(x => x.timestamp <= now)
-    .toSorted((a, b) => a.timestamp - b.timestamp)
-    .map(x => Number(x.feesUsd))
+  const lastTvl = tvl.data && Math.max(...tvl.data.map(x => x.time))
+  const sorted = (distributions.data ?? []).toSorted((a, b) => a.timestamp - b.timestamp)
+  const paid = sorted.filter(x => x.timestamp <= now).map(x => Number(x.feesUsd))
+  // The distributor dates the payout being filled by its payout day, so it is the one in the future.
+  const next = sorted.find(x => x.timestamp > now)
   return (
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { mobile: '1fr', tablet: 'repeat(3, minmax(0, 1fr))' },
+        gridTemplateColumns: { mobile: '1fr', desktop: 'repeat(3, minmax(0, 1fr))' },
         gap: Spacing.md,
       }}
     >
       <Door
         name={t`DEX`}
-        value={usd(sum(daily.slice(-7)))}
-        label={t`traded in the last 7 days`}
         why={t`Where swaps happen and liquidity providers earn the fees.`}
         series={daily}
         href={Pages.analytics.dex(ETHEREUM)}
-      />
+      >
+        <DoorMetric label={t`TVL`} value={tvl.data && sum(tvl.data.filter(x => x.time === lastTvl).map(x => x.tvl))} />
+        <DoorMetric label={t`Volume, 24h`} value={daily.at(-1)} />
+        <DoorMetric label={t`Fees, 24h`} value={fees.data && sum(fees.data.map(x => x.totalDailyFeesUSD))} />
+      </Door>
       <Door
         name={t`Llamalend`}
-        value={usd(supply.at(-1))}
-        label={t`crvUSD in circulation`}
         why={t`Borrow against your crypto without selling it, or lend and earn interest.`}
         series={supply}
         href={Pages.analytics.llamalend(ETHEREUM)}
-      />
+      >
+        <DoorMetric label={t`crvUSD supply`} value={supply.at(-1)} />
+        <DoorMetric
+          label={t`Lending borrowed`}
+          value={markets.data && sum(Object.values(markets.data).flatMap(xs => xs.map(x => x.totalDebtUsd)))}
+        />
+      </Door>
       <Door
         name={t`DAO`}
-        value={usd(paid.at(-1))}
-        label={t`paid to veCRV holders last week`}
         why={t`Lock CRV to vote on where emissions go and earn a share of every fee.`}
         series={paid}
         href={Pages.analytics.dao(ETHEREUM)}
-      />
+      >
+        <DoorMetric label={t`Fees this week, so far`} value={next && Number(next.feesUsd)} />
+        <DoorMetric label={t`Paid to veCRV last week`} value={paid.at(-1)} />
+      </Door>
     </Box>
-  )
-}
-
-/** What changed since Thursday, for people who come back. */
-export const OverviewThisWeek = () => {
-  const distributions = useVeCrvFeesQuery({ weeks: 2 })
-  const [now] = useState(Date.now)
-  const next = distributions.data?.find(x => x.timestamp > now)
-  const pools = useTopPools({ chain: 'ethereum' })
-  const supply = useSupplySeries()
-  const week = supply.slice(-8)
-  const change = week.length > 1 ? (100 * week.at(-1)!) / week[0] - 100 : null
-  const items = [
-    { value: usd(next && Number(next.feesUsd)), label: t`heading to veCRV holders so far this week` },
-    { value: pools.data?.[0]?.name ?? '–', label: t`earned the most fees on Ethereum today` },
-    { value: pct(change), label: t`change in crvUSD supply over 7 days` },
-  ]
-  return (
-    <Card size="small">
-      <CardContent component={Stack} sx={{ gap: Spacing.md }}>
-        <Typography variant="headingSBold" component="h2">
-          {t`This week on Curve`}
-        </Typography>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { mobile: '1fr', tablet: 'repeat(3, minmax(0, 1fr))' },
-            gap: Spacing.md,
-          }}
-        >
-          {items.map(({ value, label }) => (
-            <Stack key={label}>
-              <Typography variant="highlightL">{value}</Typography>
-              <Typography variant="bodySRegular" color="textSecondary">
-                {label}
-              </Typography>
-            </Stack>
-          ))}
-        </Box>
-      </CardContent>
-    </Card>
   )
 }

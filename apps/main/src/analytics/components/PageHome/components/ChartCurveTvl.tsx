@@ -1,17 +1,9 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
-import { useChainPicker } from '@/analytics/features/charts/components/useChainPicker'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
-import {
-  boxLegend,
-  foldSeries,
-  pickChain,
-  periodStart,
-  stackedSeries,
-  toValues,
-} from '@/analytics/features/charts/series'
+import { boxLegend, foldSeries, periodStart, stackedSeries, toValues } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
@@ -25,13 +17,10 @@ import { useCurveTvl } from '../queries/useCurveTvl.query'
 const PERIODS = ['1m', '3m', '6m', '1y', 'all'] as const satisfies Period[]
 
 /** Curve TVL over time, stacked by chain */
-export function ChartCurveTvl() {
+export function ChartCurveTvl({ toggle }: { toggle?: ReactNode }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const { data, isFetching: loading, dataUpdatedAt } = useCurveTvl({})
-
-  const chains = useMemo(() => data?.map(x => x.chain), [data])
-  const { chain, picker } = useChainPicker(chains, loading)
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -39,25 +28,22 @@ export function ChartCurveTvl() {
   const { keys, rows } = useMemo(() => {
     const since = periodStart(period)
     return foldSeries(
-      pickChain(
-        chain,
-        llama(data ?? [])
-          .filter(x => x.time >= since)
-          .groupBy(x => x.time)
-          .entries()
-          .map(([time, xs]) => ({
-            time: Number(time),
-            values: toValues(
-              xs,
-              x => x.chain,
-              x => x.tvl,
-            ),
-          }))
-          .orderBy(x => x.time, 'asc')
-          .value(),
-      ),
+      llama(data ?? [])
+        .filter(x => x.time >= since)
+        .groupBy(x => x.time)
+        .entries()
+        .map(([time, xs]) => ({
+          time: Number(time),
+          values: toValues(
+            xs,
+            x => x.chain,
+            x => x.tvl,
+          ),
+        }))
+        .orderBy(x => x.time, 'asc')
+        .value(),
     )
-  }, [data, period, chain])
+  }, [data, period])
 
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
@@ -88,7 +74,7 @@ export function ChartCurveTvl() {
       onCloseFullscreen={closeFullscreen}
       action={
         <>
-          {picker}
+          {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
         </>

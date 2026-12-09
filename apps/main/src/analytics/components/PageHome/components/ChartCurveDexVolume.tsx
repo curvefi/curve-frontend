@@ -2,7 +2,6 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
 import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
-import { useChainPicker } from '@/analytics/features/charts/components/useChainPicker'
 import {
   BAR_X_AXIS,
   createChartOptions,
@@ -10,7 +9,7 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import { boxLegend, foldSeries, pickChain, periodStart, stackedSeries } from '@/analytics/features/charts/series'
+import { boxLegend, foldSeries, periodStart, stackedSeries } from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
@@ -29,24 +28,18 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const { data, isFetching: loading, dataUpdatedAt } = useCurveDexVolume({})
 
-  const chains = useMemo(() => data?.flatMap(x => Object.keys(x.values)), [data])
-  const { chain, picker } = useChainPicker(chains, loading)
-
   const theme = useTheme()
   const palette = createPalette({ theme })
 
   const { keys, rows } = useMemo(() => {
     const since = periodStart(period)
     return foldSeries(
-      pickChain(
-        chain,
-        llama(data ?? [])
-          .filter(x => x.time >= since)
-          .orderBy(x => x.time, 'asc')
-          .value(),
-      ),
+      llama(data ?? [])
+        .filter(x => x.time >= since)
+        .orderBy(x => x.time, 'asc')
+        .value(),
     )
-  }, [data, period, chain])
+  }, [data, period])
 
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
@@ -77,7 +70,6 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
       onCloseFullscreen={closeFullscreen}
       action={
         <>
-          {picker}
           {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />

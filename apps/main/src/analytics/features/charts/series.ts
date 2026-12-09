@@ -52,9 +52,3 @@ export const toValues = <T>(xs: T[], key: (x: T) => string, value: (x: T) => num
   xs.forEach(x => (values[key(x)] = (values[key(x)] ?? 0) + value(x)))
   return values
 }
-
-export const ALL_CHAINS = t`All chains`
-
-/** Keeps only the picked chain's values, or all of them. */
-export const pickChain = (chain: string, rows: Row[]): Row[] =>
-  chain === ALL_CHAINS ? rows : rows.map(({ time, values }) => ({ time, values: { [chain]: values[chain] ?? 0 } }))

@@ -7,15 +7,11 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import CircularProgress from '@mui/material/CircularProgress'
 import Stack from '@mui/material/Stack'
-import { formatDate, formatTime } from '@primitives/date.utils'
-import { Badge } from '@ui/components/Badge'
-import { Tooltip } from '@ui/components/Tooltip'
 import { WithWrapper } from '@ui/components/WithWrapper'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
 import { DialogFullscreen } from '@ui/features/charts/DialogFullscreen'
 import type { LegendItem } from '@ui/features/charts/LegendSet'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { t } from '@ui/lib/i18n'
 import { ButtonExportView } from './ButtonExportView'
 
 const { Spacing, Height } = SizesAndSpaces
@@ -60,8 +56,6 @@ export const EChartsCard = ({
   onCloseFullscreen,
   children,
   testId,
-  source,
-  updatedAt,
 }: ChartCardProps) => {
   const height = Height.chart[use(ChartSizeContext)]
   // Clicking a legend entry hides its series; colors are fixed per series beforehand, so the rest keep theirs.
@@ -117,19 +111,6 @@ export const EChartsCard = ({
           </Box>
 
           {footer}
-          {!!updatedAt && (
-            <Tooltip
-              title={t`Updated ${formatDate(updatedAt, 'long')}`}
-              body={source && t`Source: ${source}. Refreshes while the page is open.`}
-              placement="top"
-            >
-              <Badge
-                size="extraSmall"
-                label={t`Updated ${formatTime(updatedAt, { precise: false })}`}
-                sx={{ alignSelf: 'start' }}
-              />
-            </Tooltip>
-          )}
         </CardContent>
       </Card>
     </WithWrapper>

@@ -34,14 +34,12 @@ import { ChartTopPoolsByFees } from '../PageHome/components/ChartTopPoolsByFees'
 import { ChartYieldBasis } from '../PageHome/components/ChartYieldBasis'
 import { EarnDexCard, EarnLlamalendCard, EcosystemProtocolsCard } from '../PageHome/components/EarnCards'
 import { LiveActivityTable } from '../PageHome/components/LiveActivityTable'
-import { OverviewDoors, OverviewHeadline, OverviewThisWeek } from '../PageHome/components/OverviewIntro'
+import { OverviewDoors, OverviewHeadline } from '../PageHome/components/OverviewIntro'
 import { useAllDexVolume } from '../PageHome/queries/useAllDexVolume.query'
 import { useChainFees } from '../PageHome/queries/useChainFees.query'
 import { useCrvUsdSupply } from '../PageHome/queries/useCrvUsdSupply.query'
 import { useCurveDexVolume } from '../PageHome/queries/useCurveDexVolume.query'
-import { useCurveTvl } from '../PageHome/queries/useCurveTvl.query'
 import { useLendMarkets } from '../PageHome/queries/useLendMarkets.query'
-import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query'
 import { useRefuelDonations } from '../PageHome/queries/useRefuelDonations.query'
 import { useYieldBasis } from '../PageHome/queries/useYieldBasis.query'
 
@@ -96,56 +94,27 @@ const PageMetric = (props: Omit<Parameters<typeof Metric>[0], 'category'>) => (
   <Metric category="analytics.pageStats" {...props} />
 )
 
-export const PageOverview = () => {
-  const tvl = useCurveTvl({})
-  const volume = useCurveDexVolume({})
-  const fees = useChainFees({})
-  const daoFees = usePoolsWeeklyFees({})
-  return (
-    <AnalyticsLayout
-      testId="analytics-overview"
-      metrics={
-        <Stack sx={{ gap: Spacing.lg }}>
-          <OverviewHeadline />
-          <MetricsGrid>
-            <PageMetric
-              label={t`TVL`}
-              value={mapQuery(tvl, d => sum(lastBy(d).map(x => x.tvl)))}
-              valueOptions={{ unit: 'dollar' }}
-            />
-            <PageMetric
-              label={t`Volume, 24h`}
-              value={mapQuery(volume, d => sum(Object.values(d.at(-1)?.values ?? {})))}
-              valueOptions={{ unit: 'dollar' }}
-            />
-            <PageMetric
-              label={t`Fees, 24h`}
-              value={mapQuery(fees, d => sum(d.map(x => x.totalDailyFeesUSD)))}
-              valueOptions={{ unit: 'dollar' }}
-            />
-            <PageMetric
-              label={t`DAO fees, last week`}
-              value={mapQuery(daoFees, d => sum(lastBy(d.map(x => ({ ...x, time: x.timestamp }))).map(x => x.feesUsd)))}
-              valueOptions={{ unit: 'dollar' }}
-            />
-          </MetricsGrid>
-          <OverviewDoors />
-          <OverviewThisWeek />
-        </Stack>
-      }
-      hero={
-        <ChartSwitch
-          charts={[
-            { label: t`Fees earned`, Chart: ChartFeesEarned },
-            { label: t`TVL`, Chart: ChartCurveTvl },
-          ]}
-        />
-      }
-      charts={[<ChartFeeSplitByChain key="split" />, <ChartDaoFeesByChain key="dao-fees" />]}
-      action={<LiveActivityTable />}
-    />
-  )
-}
+export const PageOverview = () => (
+  <AnalyticsLayout
+    testId="analytics-overview"
+    metrics={
+      <Stack sx={{ gap: Spacing.lg }}>
+        <OverviewHeadline />
+        <OverviewDoors />
+      </Stack>
+    }
+    hero={
+      <ChartSwitch
+        charts={[
+          { label: t`Fees earned`, Chart: ChartFeesEarned },
+          { label: t`TVL`, Chart: ChartCurveTvl },
+        ]}
+      />
+    }
+    charts={[<ChartFeeSplitByChain key="split" />, <ChartDaoFeesByChain key="dao-fees" />]}
+    action={<LiveActivityTable />}
+  />
+)
 
 export { PageDao } from '../PageDao'
 
