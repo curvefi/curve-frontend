@@ -41,15 +41,13 @@ export const LOAN_KIND_NAMES = objectKeys(LOAN_KINDS)
 
 let runMarketType: MarketType | undefined
 
-/** CI alternates mint and lend between its iterations, so each push tests both. Other runs draw one from the seed */
+const MARKET_TYPES = Object.values(MarketType)
+
+/** CI cycles through the market types across its iterations. Other runs draw one from the seed */
 const getRunMarketType = () => {
   const iteration = getTestIteration()
   return (runMarketType ??=
-    iteration === undefined
-      ? oneOf(MarketType.Mint, MarketType.Lend)
-      : iteration % 2
-        ? MarketType.Lend
-        : MarketType.Mint)
+    iteration === undefined ? oneOf(...MARKET_TYPES) : MARKET_TYPES[iteration % MARKET_TYPES.length])
 }
 
 /**
