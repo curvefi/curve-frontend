@@ -2,7 +2,7 @@ import type { StellarAddress } from '@/stellar/features/connect-wallet/address'
 import { LOBSTR_ID } from '@creit.tech/stellar-wallets-kit/modules/lobstr'
 import { defaultModules } from '@creit.tech/stellar-wallets-kit/modules/utils'
 import { StellarWalletsKit } from '@creit.tech/stellar-wallets-kit/sdk'
-import { activeModule } from '@creit.tech/stellar-wallets-kit/state'
+import { activeModule, resetWalletState, selectedModuleId } from '@creit.tech/stellar-wallets-kit/state'
 import { type ISupportedWallet, KitEventType } from '@creit.tech/stellar-wallets-kit/types'
 import { type contract, rpc, StrKey } from '@stellar/stellar-sdk'
 
@@ -11,6 +11,9 @@ export type WalletConnector = ISupportedWallet
 export const initWallet = (onError: (error: Error) => void) => {
   const modules = defaultModules()
   StellarWalletsKit.init({ modules })
+  if (selectedModuleId.value === 'freighter' && modules.some(wallet => wallet.productId === 'varial'))
+    StellarWalletsKit.setWallet('varial') // migrate the Freighter wallet to Varial
+  if (!activeModule.value) resetWalletState() // Clear saved sessions whose wallet is now unknown
   const refreshAddress = () => activeModule.value && void StellarWalletsKit.fetchAddress().catch(onError)
   modules.forEach(wallet =>
     wallet.onChange?.(
@@ -34,7 +37,7 @@ export const initWallet = (onError: (error: Error) => void) => {
 
 export const onWalletAddressChanged = (onChange: (address: StellarAddress | undefined) => void) =>
   StellarWalletsKit.on(KitEventType.STATE_UPDATED, ({ payload }) =>
-    onChange(payload.address as StellarAddress | undefined),
+    onChange(activeModule.value && (payload.address as StellarAddress | undefined)),
   )
 
 export const refreshSupportedWallets = () => StellarWalletsKit.refreshSupportedWallets()
