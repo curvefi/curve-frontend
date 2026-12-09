@@ -32,7 +32,7 @@ export async function fetchWithPendingTxs<T extends { newTxImported: boolean }>(
         if (!result.newTxImported) throw new TxNotImportedError(`The prices API has not imported transaction ${txHash}`)
         return result
       },
-      { retries: 10, delay: () => 2000, shouldRetry: error => error instanceof TxNotImportedError },
+      { retries: 5, delay: () => 2000, shouldRetry: error => error instanceof TxNotImportedError },
     )
     pending.delete(txHash)
   }
