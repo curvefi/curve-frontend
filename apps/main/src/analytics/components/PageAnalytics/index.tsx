@@ -2,10 +2,7 @@ import { type ReactNode, useMemo } from 'react'
 import { ChartSwitch } from '@/analytics/features/charts/components/ChartSwitch'
 import { ChartSizeContext } from '@/analytics/features/charts/components/EChartsCard'
 import { ActionLink } from '@/analytics/features/charts/components/LinkListCard'
-import { CrvStats } from '@/dao/components/PageAnalytics/CrvStats'
-import { DailyLocks } from '@/dao/components/PageAnalytics/DailyLocksChart'
-import { TopLockers } from '@/dao/components/PageAnalytics/TopHoldersChart'
-import { crvUsdPages, daoPages, dexPages, llamalendRoutes } from '@evm-ui/shared/routes'
+import { crvUsdPages, dexPages, llamalendRoutes } from '@evm-ui/shared/routes'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
@@ -35,7 +32,6 @@ import { ChartRefuelDonations } from '../PageHome/components/ChartRefuelDonation
 import { ChartScrvUsdRevenue } from '../PageHome/components/ChartScrvUsdRevenue'
 import { ChartScrvUsdYield } from '../PageHome/components/ChartScrvUsdYield'
 import { ChartTopPoolsByFees } from '../PageHome/components/ChartTopPoolsByFees'
-import { ChartVeCrvDistributions } from '../PageHome/components/ChartVeCrvDistributions'
 import { ChartVoteIncentives } from '../PageHome/components/ChartVoteIncentives'
 import { ChartYieldBasis } from '../PageHome/components/ChartYieldBasis'
 import { EarnDexCard, EarnLlamalendCard, EcosystemProtocolsCard } from '../PageHome/components/EarnCards'
@@ -166,17 +162,7 @@ export const PageOverview = () => {
   )
 }
 
-export const PageDao = () => (
-  <Stack sx={{ gap: Spacing.md, marginBlockStart: Spacing.md }}>
-    <CrvStats />
-    <AnalyticsLayout
-      testId="analytics-dao"
-      hero={<ChartVeCrvDistributions />}
-      charts={[<DailyLocks key="locks" />, <TopLockers key="holders" />]}
-      action={<ActionLink label={t`Lock CRV`} href={daoPages.veCrv()} />}
-    />
-  </Stack>
-)
+export { PageDao } from '../PageDao'
 
 export const PageDex = () => {
   const volume = useCurveDexVolume({})

@@ -1,0 +1,41 @@
+import { useMemo } from 'react'
+import { useStatsVecrvQuery } from '@/dao/entities/stats-vecrv'
+import { getSupply } from '@curvefi/prices-api/dao'
+import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
+import { MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
+import { Chain } from '@primitives/network.utils'
+import { queryFactory } from '@ui/features/queries/factory'
+import { EmptyValidationSuite } from '@ui/lib/validation/lib'
+
+const SUPPLY_DAYS = 365
+
+/** Daily CRV locked in veCRV as a percentage of circulating CRV. Time in unix ms. */
+export const { useQuery: useLockedShare } = queryFactory({
+  category: 'analytics.chart',
+  queryKey: () => ({ name: 'dao-locked-share', days: SUPPLY_DAYS }) as const,
+  queryFn: async () =>
+    (await getSupply(SUPPLY_DAYS))
+      .map(x => ({ time: x.timestamp, lockedPct: (100 * Number(x.crvEscrowed)) / Number(x.circulatingSupply) }))
+      .toSorted((a, b) => a.time - b.time),
+  validationSuite: EmptyValidationSuite,
+})
+
+/**
+ * USD value of all veCRV, priced on Ethereum whatever chain the wallet is on
+ * (the Governance page reads the wallet chain and shows 0% elsewhere).
+ */
+export const useVeCrvUsd = () => {
+  const stats = useStatsVecrvQuery({})
+  const crvPrice = useTokenUsdRate({ chainId: Chain.Ethereum, tokenAddress: MAINNET_CRV_ADDRESS })
+  const value = stats.data && crvPrice.data ? Number(stats.data.totalVeCrv) * crvPrice.data : undefined
+  return useMemo(
+    () => ({ data: value, isLoading: stats.isLoading || crvPrice.isLoading, error: stats.error ?? crvPrice.error }),
+    [value, stats.isLoading, crvPrice.isLoading, stats.error, crvPrice.error],
+  )
+}
+
+export const WEEKS_PER_YEAR = 52
+export const WEEK_MS = 7 * 86_400_000
+
+/** A week's distribution as a yearly rate on today's veCRV value, in percent. */
+export const weeklyToApr = (feesUsd: number, veCrvUsd: number) => (100 * WEEKS_PER_YEAR * feesUsd) / veCrvUsd
