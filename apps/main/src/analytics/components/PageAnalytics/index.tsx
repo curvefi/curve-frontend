@@ -48,7 +48,10 @@ import { useYieldBasis } from '../PageHome/queries/useYieldBasis.query'
 const { Spacing } = SizesAndSpaces
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
-const lastBy = <T extends { time: number }>(xs: T[]) => xs.filter(x => x.time === Math.max(...xs.map(y => y.time)))
+const lastBy = <T extends { time: number }>(xs: T[]) => {
+  const last = xs.reduce((max, x) => Math.max(max, x.time), -Infinity)
+  return xs.filter(x => x.time === last)
+}
 
 /** Page anatomy, copied from the Llamalend market page: key numbers, one full-width hero chart, then two-column cards. */
 const AnalyticsLayout = ({
