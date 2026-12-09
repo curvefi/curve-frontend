@@ -64,6 +64,8 @@ export type PoolParameter = {
   unit?: string
   advanced?: boolean
   summaryLabel?: string
+  /** Stored value divided by this scale is shown in inputs and the summary. */
+  displayScale?: Decimal
 }
 
 export type PoolPreset = { id: string; label: string; values: StablePoolParameters | CryptoPoolParameters }

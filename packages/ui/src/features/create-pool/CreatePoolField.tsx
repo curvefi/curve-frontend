@@ -4,12 +4,12 @@ import FormHelperText from '@mui/material/FormHelperText'
 import FormLabel from '@mui/material/FormLabel'
 import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
-import { fromEntries } from '@primitives/objects.utils'
+import { fromEntries, maybe } from '@primitives/objects.utils'
 import type { FormUpdates, UseFormReturn } from '@ui/features/forms'
 import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
 import type { PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
-import { decimal } from '@ui/lib/decimal'
-import type { CreatePoolFormValues, CreatePoolInitialPriceField, PoolParameters } from './types'
+import { decimal, decimalDiv, decimalMultiply } from '@ui/lib/decimal'
+import type { CreatePoolFormValues, CreatePoolInitialPriceField, PoolParameter, PoolParameters } from './types'
 
 /**
  * Binds compact text and numeric inputs to the form, including conversion, labels and field errors.
@@ -30,6 +30,7 @@ export const CreatePoolField = ({
   disabled,
   placeholder,
   additionalUpdates,
+  displayScale,
 }: {
   form: UseFormReturn<CreatePoolFormValues>
   label: string
@@ -38,6 +39,7 @@ export const CreatePoolField = ({
   disabled: boolean
   placeholder?: string
   additionalUpdates?: FormUpdates<CreatePoolFormValues>
+  displayScale?: PoolParameter['displayScale']
 } & (
   | { inputType: 'text'; name: 'poolName' | 'symbol' }
   | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField | CreatePoolInitialPriceField }
@@ -57,8 +59,13 @@ export const CreatePoolField = ({
       ) : (
         <NumericTextField
           {...inputProps}
-          value={values[name]}
-          onChange={value => update({ ...additionalUpdates, ...fromEntries([[name, decimal(value)]]) })}
+          value={maybe(values[name], value => decimalDiv(value, displayScale ?? '1'))}
+          onChange={value =>
+            update({
+              ...additionalUpdates,
+              [name]: maybe(decimal(value), value => decimalMultiply(value, displayScale ?? '1')),
+            })
+          }
           slotProps={{ input: { endAdornment: unit && <InputAdornment position="end">{unit}</InputAdornment> } }}
         />
       )}

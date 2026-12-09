@@ -29,6 +29,7 @@ const ParameterField = ({
   helperText,
   ranges,
   disabled,
+  displayScale,
 }: PoolParameter & { form: UseFormReturn<CreatePoolFormValues>; disabled: boolean; ranges: PoolParameterRanges }) => (
   <Grid size={CREATE_POOL_GRID_SIZE}>
     <CreatePoolField
@@ -39,6 +40,7 @@ const ParameterField = ({
       unit={unit}
       disabled={disabled}
       additionalUpdates={{ preset: 'custom' }}
+      displayScale={displayScale}
     />
   </Grid>
 )
