@@ -27,6 +27,7 @@ export const useUnstakeMutation = ({
 }: UnstakeOptions) => {
   const { mutate, error, isPending } = useMarketMutation<UnstakeMutation>({
     network,
+    isLoanAction: false,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'unstake' }] as const,
     mutationFn: async (variables, { market }) => {

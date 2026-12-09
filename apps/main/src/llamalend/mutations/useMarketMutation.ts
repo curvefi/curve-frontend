@@ -47,7 +47,7 @@ export function useMarketMutation<TVariables extends object>({
   /** Token balances affected by the mutation that should be refetched after success. Defaults to market collateral + borrow tokens. */
   mutationTokenAddresses?: (variables: TVariables, context: MarketContext) => Address[] | undefined
   /** Changes the user's loan, so the prices API imports the transaction before the loan history reloads */
-  isLoanAction?: true
+  isLoanAction: boolean
 }) {
   const { llamaApi } = useCurve()
   const { address: userAddress } = useConnection()

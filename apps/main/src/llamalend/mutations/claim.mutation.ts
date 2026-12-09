@@ -31,6 +31,7 @@ export const useClaimCrvMutation = ({
 }: ClaimOptions & { crvTokenAddress: Address | undefined }) => {
   const { mutate, error, isPending } = useMarketMutation<ClaimMutation>({
     network,
+    isLoanAction: false,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'claimCrv' }] as const,
     mutationFn: async (_, { market }) => ({ hash: (await requireVault(market).vault.claimCrv()) as Hex }),
@@ -55,6 +56,7 @@ export const useClaimRewardsMutation = ({
 }: ClaimOptions & { rewardTokenAddresses: Address[] }) => {
   const { mutate, error, isPending } = useMarketMutation<ClaimMutation>({
     network,
+    isLoanAction: false,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'claimRewards' }] as const,
     mutationFn: async (_, { market }) => ({ hash: (await requireGauge(market.id).vault.claimRewards()) as Hex }),
