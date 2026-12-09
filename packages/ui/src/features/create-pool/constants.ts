@@ -1,5 +1,8 @@
 import { formatNumber } from '@primitives/number.utils'
 import { t } from '@ui/lib/i18n'
+import { CryptoswapPreview } from './CryptoswapPreview'
+import { CRYPTOSWAP_PARAMETERS, FXSWAP_PARAMETERS } from './parameters'
+import { CRYPTOSWAP_PRESETS, FXSWAP_PRESETS } from './presets'
 import { StableswapPricePreview } from './StableswapPricePreview'
 import type { PoolParameter, PoolType, PoolTypeOption } from './types'
 
@@ -78,19 +81,18 @@ export const POOL_TYPES = {
     requiresInitialPrices: true,
     label: 'Cryptoswap',
     description: t`Assets whose prices move apart, such as BTC/USD. Liquidity re-centres on the price.`,
-    // Presets, parameters and the curve preview will be added when Cryptoswap creation is supported.
-    defaultPreset: '',
-    presets: [],
-    parameters: [],
+    defaultPreset: 'crypto',
+    presets: CRYPTOSWAP_PRESETS,
+    parameters: CRYPTOSWAP_PARAMETERS,
+    CurvePreview: CryptoswapPreview,
   },
   fxswap: {
     id: 'fxswap',
     requiresInitialPrices: true,
     label: 'FXSwap',
     description: t`Currency pairs that drift slowly, such as EUR/USD.`,
-    // Presets, parameters and the curve preview will be added when FXSwap creation is supported.
-    defaultPreset: '',
-    presets: [],
-    parameters: [],
+    defaultPreset: 'fxswap-v3',
+    presets: FXSWAP_PRESETS,
+    parameters: FXSWAP_PARAMETERS,
   },
 } satisfies Record<PoolType, Omit<PoolTypeOption, 'disabled'>>
