@@ -9,9 +9,7 @@ import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTe
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Decimal } from '@primitives/decimal.utils'
-import { Chain } from '@primitives/network.utils'
 
-const chainId = Chain.Ethereum
 const testCases: { title: string; claimableCrv: Decimal; claimableRewards: { amount: Decimal; symbol: string }[] }[] = [
   { title: 'no rewards', claimableCrv: '0', claimableRewards: [] },
   { title: 'crv only', claimableCrv: '5.00', claimableRewards: [] },
@@ -25,7 +23,6 @@ describe('SupplyClaimTab (mocked)', () => {
   testCases.forEach(({ title, claimableCrv, claimableRewards }) => {
     it(`shows ${title} state`, () => {
       const scenario = setupMockedScenario('supply-claim', {
-        chainId,
         claimableCrv,
         claimableRewards: claimableRewards.map(reward => ({ ...reward, token: oneAddress() })),
       })

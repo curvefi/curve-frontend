@@ -8,7 +8,7 @@ import { decimal } from '@ui/lib/decimal'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { createLoanAssert } from './assert/create-loan'
-import { createMockLlamaApi, createMockMintMarket } from './llama-api.mocks'
+import { createMockLlamaApi, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
 import {
   DEFAULT_COLLATERAL_ADDRESS,
   DEFAULT_USER_BORROWED,
@@ -24,7 +24,6 @@ import {
 } from './shared.mocks'
 
 export const createCreateLoanScenario = ({
-  chainId,
   presetRange = 50,
   approved,
   leverage = false,
@@ -32,7 +31,6 @@ export const createCreateLoanScenario = ({
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
 }: {
-  chainId: number
   presetRange?: number
   approved: boolean
   leverage?: boolean
@@ -92,9 +90,9 @@ export const createCreateLoanScenario = ({
     calcMinRecv: createSyncStub(ROUTE_MIN_RECV),
   } as const
 
-  seedMarketBalances(chainId, collateralAddress)
+  seedMarketBalances(collateralAddress)
 
-  if (leverage) mockRouterRoutes(chainId, routeCalldata)
+  if (leverage) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -176,13 +174,13 @@ export const createCreateLoanScenario = ({
         createLoan: normalStubs.createLoan,
       })
 
-  if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId, market, solvencyPercent: 100 })
+  if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
   return {
     collateral,
     borrow,
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     assert: createLoanAssert({
       leverage,
       approved,

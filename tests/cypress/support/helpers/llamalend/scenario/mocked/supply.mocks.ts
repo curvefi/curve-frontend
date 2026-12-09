@@ -12,27 +12,26 @@ import {
   createMockLendVault,
   type MockLendEstimateGas,
   type MockLendVault,
+  MOCK_CHAIN_ID,
 } from './llama-api.mocks'
 
 const seedSupplyMarketBalances = ({
-  chainId,
   borrowedTokenAddress,
   vaultAddress,
   borrowedBalance,
 }: {
-  chainId: number
   borrowedTokenAddress: Address
   vaultAddress: Address
   borrowedBalance: Decimal
 }) => {
   seedErc20BalanceForAddresses({
-    chainId,
+    chainId: MOCK_CHAIN_ID,
     tokenAddress: getAddress(borrowedTokenAddress),
     addresses: [TEST_ADDRESS],
     rawBalance: parseUnits(borrowedBalance, 18),
   })
   seedErc20BalanceForAddresses({
-    chainId,
+    chainId: MOCK_CHAIN_ID,
     tokenAddress: vaultAddress,
     addresses: [TEST_ADDRESS],
     rawBalance: 10n ** 22n,
@@ -79,7 +78,6 @@ export const createSupplyConversions = () => ({
 })
 
 export const createBaseSupplyMarket = ({
-  chainId,
   walletBalances,
   vaultOverrides,
   currentApy,
@@ -88,7 +86,6 @@ export const createBaseSupplyMarket = ({
   controller = SUPPLY_MARKET_ADDRESSES.controller,
   borrowedBalance = oneDecimal(100, 10000, 2),
 }: {
-  chainId: number
   walletBalances: { collateral: Decimal; borrowed: Decimal; vaultShares: Decimal; gauge: Decimal }
   vaultOverrides: Partial<Omit<MockLendVault, 'estimateGas'>> & { estimateGas?: Partial<MockLendEstimateGas> }
   currentApy: Decimal
@@ -106,7 +103,6 @@ export const createBaseSupplyMarket = ({
   const convertToShares = otherVaultOverrides.convertToShares ?? defaultVault.convertToShares
 
   seedSupplyMarketBalances({
-    chainId,
     borrowedTokenAddress: SUPPLY_MARKET_ADDRESSES.borrowed,
     vaultAddress: SUPPLY_MARKET_ADDRESSES.vault,
     borrowedBalance,

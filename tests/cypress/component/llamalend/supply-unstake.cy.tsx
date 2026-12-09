@@ -11,9 +11,7 @@ import { submitUnstakeForm, writeUnstakeForm } from '@cy/support/helpers/llamale
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import { Chain } from '@primitives/network.utils'
 
-const chainId = Chain.Ethereum
 const testCases = [
   { title: 'validates amounts, fills and submits', isFull: false },
   { title: 'unstakes the exact share balance with Max', isFull: true },
@@ -24,7 +22,7 @@ describe('UnstakeForm (mocked)', () => {
 
   testCases.forEach(({ title, isFull }) => {
     it(title, () => {
-      const scenario = setupMockedScenario('unstake', { chainId, isFull })
+      const scenario = setupMockedScenario('unstake', { isFull })
       const { input, expected, assert } = scenario
       cy.mount(<LlamalendFormTest scenario={scenario} form="unstake" />)
 

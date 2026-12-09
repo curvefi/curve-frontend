@@ -8,7 +8,7 @@ import { decimalSum } from '@ui/lib/decimal'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
-import { createMockLlamaApi, createMockMintMarket } from './llama-api.mocks'
+import { createMockLlamaApi, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
 import {
   createControllerApprovalStubs,
   createMockLendLoanMarket,
@@ -64,7 +64,6 @@ const createBorrowMoreMintMarket = ({
   })
 
 export const createBorrowMoreScenario = ({
-  chainId,
   approved,
   collateral = '0' as const,
   leverage = false,
@@ -73,7 +72,6 @@ export const createBorrowMoreScenario = ({
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
 }: {
-  chainId: number
   approved: boolean
   collateral?: Decimal
   leverage?: boolean
@@ -82,7 +80,7 @@ export const createBorrowMoreScenario = ({
   controllerApproved?: boolean
   marketVersion?: MarketVersion
 }) => {
-  seedMarketBalances(chainId, DEFAULT_COLLATERAL_ADDRESS)
+  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(1, 45, 2)
   const expectedCurrentDebt = oneDecimal(10, 200, 2)
   const expectedFutureDebt = decimalSum(expectedCurrentDebt, borrow)
@@ -136,7 +134,7 @@ export const createBorrowMoreScenario = ({
   } as const
   const useZapV2 = leverage && leverageImplementation === 'zapV2'
 
-  if (useZapV2) mockRouterRoutes(chainId, routeCalldata)
+  if (useZapV2) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -221,14 +219,14 @@ export const createBorrowMoreScenario = ({
       })
     : createBorrowMoreMintMarket({ normalStubs, expectedCurrentDebt, version: marketVersion })
 
-  if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId, market, solvencyPercent: 100 })
+  if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
   return {
     borrow,
     expectedCurrentDebt,
     expectedFutureDebt,
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     assert: borrowMoreAssert({
       useZapV2,
       approved,

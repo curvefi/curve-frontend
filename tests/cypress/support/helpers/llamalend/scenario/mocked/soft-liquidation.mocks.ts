@@ -17,8 +17,8 @@ import {
   seedMarketBalances,
 } from './shared.mocks'
 
-export const createSoftLiquidationScenario = ({ chainId, approved }: { chainId: number; approved: boolean }) => {
-  seedMarketBalances(chainId, DEFAULT_COLLATERAL_ADDRESS)
+export const createSoftLiquidationScenario = ({ approved }: { approved: boolean }) => {
+  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.02, 0.6, 3)
   const stateBorrowed = oneDecimal(0.2, 8, 2)
@@ -83,7 +83,7 @@ export const createSoftLiquidationScenario = ({ chainId, approved }: { chainId: 
     debt,
     debtAfterImprove: decimalMinus(debt, borrow),
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     stubs,
     assert: {
       improveHealth: improveHealthAssert({
@@ -109,17 +109,15 @@ export const createSoftLiquidationScenario = ({ chainId, approved }: { chainId: 
 }
 
 export const createResetPositionScenario = ({
-  chainId,
   approved,
   minBorrowed = '1000',
   isResetAvailable = true,
 }: {
-  chainId: number
   approved: boolean
   minBorrowed?: Decimal
   isResetAvailable?: boolean
 }) => {
-  seedMarketBalances(chainId, DEFAULT_COLLATERAL_ADDRESS)
+  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const convertedBorrowed = '4500' as const
   const userBorrowed = '1000' as const
   const moreUserBorrowed = '2000' as const
@@ -204,7 +202,7 @@ export const createResetPositionScenario = ({
     futureDebt: getFutureDebt(userBorrowed),
     getFutureDebt,
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     expected,
     getExpected,
     stubs,

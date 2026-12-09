@@ -15,10 +15,8 @@ import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTe
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import type { createStakeScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-stake.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import { Chain } from '@primitives/network.utils'
 
-const chainId = Chain.Ethereum
-const testCases: (Omit<Parameters<typeof createStakeScenario>[0], 'chainId'> & {
+const testCases: (Parameters<typeof createStakeScenario>[0] & {
   title: string
   validate?: boolean
   confirmLowSolvency?: boolean
@@ -52,14 +50,7 @@ describe('StakeForm (mocked)', () => {
       ...options
     }) => {
       it(title, () => {
-        const scenario = setupMockedScenario('stake', {
-          chainId,
-          approved,
-          isFull,
-          hasGauge,
-          solvencyPercent,
-          ...options,
-        })
+        const scenario = setupMockedScenario('stake', { approved, isFull, hasGauge, solvencyPercent, ...options })
         const { input, expected, assert } = scenario
         cy.mount(<LlamalendFormTest scenario={scenario} form="stake" />)
 

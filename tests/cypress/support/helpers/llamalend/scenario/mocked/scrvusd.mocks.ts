@@ -8,7 +8,7 @@ import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createTransactionStub, type TestStub } from '../../test-stub.utils'
 import { scrvUsdDepositAssert } from './assert/scrvusd-deposit'
 import { scrvUsdWithdrawAssert } from './assert/scrvusd-withdraw'
-import { createMockLlamaApi, createMockLendMarket } from './llama-api.mocks'
+import { createMockLlamaApi, createMockLendMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
 
 const BALANCE_RANGE = { min: 10, max: 10_000 }
 const EXCHANGE_RATE_RANGE = { min: 0.7, max: 0.99 }
@@ -17,7 +17,7 @@ const GAS_RANGE = { min: 80_000, max: 220_000 }
 const APPROVAL_GAS_RANGE = { min: 70_000, max: 150_000 }
 const EXCHANGE_RATE_AMOUNT = 1
 
-const createScrvUsdScenario = ({ chainId }: { chainId: number }) => {
+const createScrvUsdScenario = () => {
   const market = createMockLendMarket()
   const balances = {
     crvUSD: oneDecimal(BALANCE_RANGE.min, BALANCE_RANGE.max),
@@ -33,24 +33,18 @@ const createScrvUsdScenario = ({ chainId }: { chainId: number }) => {
     ] as const
   ).forEach(([tokenAddress, balance]) =>
     seedErc20BalanceForAddresses({
-      chainId,
+      chainId: MOCK_CHAIN_ID,
       tokenAddress,
       addresses: [TEST_ADDRESS],
       rawBalance: parseUnits(balance, CRVUSD_DECIMALS),
     }),
   )
 
-  return {
-    balances,
-    exchangeRate,
-    market,
-    llamaApi: createMockLlamaApi(chainId, market),
-    sharedStubs: { convertToShares },
-  }
+  return { balances, exchangeRate, market, llamaApi: createMockLlamaApi(market), sharedStubs: { convertToShares } }
 }
 
-export const createScrvUsdDepositScenario = ({ chainId, approved }: { chainId: number; approved: boolean }) => {
-  const { balances, exchangeRate, market, llamaApi, sharedStubs } = createScrvUsdScenario({ chainId })
+export const createScrvUsdDepositScenario = ({ approved }: { approved: boolean }) => {
+  const { balances, exchangeRate, market, llamaApi, sharedStubs } = createScrvUsdScenario()
   const amount = decimalMultiply(balances.crvUSD, oneDecimal(PARTIAL_AMOUNT_RATIO.min, PARTIAL_AMOUNT_RATIO.max))
   const approveInfinite = oneBool()
   const received = decimalMultiply(amount, exchangeRate)
@@ -106,8 +100,8 @@ export const createScrvUsdDepositScenario = ({ chainId, approved }: { chainId: n
   }
 }
 
-export const createScrvUsdWithdrawScenario = ({ chainId, isFull }: { chainId: number; isFull: boolean }) => {
-  const { balances, exchangeRate, market, llamaApi, sharedStubs } = createScrvUsdScenario({ chainId })
+export const createScrvUsdWithdrawScenario = ({ isFull }: { isFull: boolean }) => {
+  const { balances, exchangeRate, market, llamaApi, sharedStubs } = createScrvUsdScenario()
   const amount = isFull
     ? balances.st_crvUSD
     : decimalMultiply(balances.st_crvUSD, oneDecimal(PARTIAL_AMOUNT_RATIO.min, PARTIAL_AMOUNT_RATIO.max))

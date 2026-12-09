@@ -6,7 +6,7 @@ import { createStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowClaimAssert } from './assert/borrow-claim'
 import { createMockLendMarket, createMockLlamaApi } from './llama-api.mocks'
 
-export const createBorrowClaimScenario = ({ chainId, claimableCrv }: { chainId: number; claimableCrv: Decimal }) => {
+export const createBorrowClaimScenario = ({ claimableCrv }: { claimableCrv: Decimal }) => {
   const collateralRewards = {
     claimableCrv: createStub(claimableCrv),
     estimateGas: { claimCrv: createStub(77_000) },
@@ -17,7 +17,7 @@ export const createBorrowClaimScenario = ({ chainId, claimableCrv }: { chainId: 
 
   return {
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     expected: {
       shouldClaimCrv,
       crvButtonDisabled: !shouldClaimCrv,

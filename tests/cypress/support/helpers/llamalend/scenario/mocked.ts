@@ -2,6 +2,7 @@ import { setGasInfo, setLlamaApi } from '../test-context.helpers'
 import { createBorrowClaimScenario } from './mocked/borrow-claim.mocks'
 import { createBorrowMoreScenario } from './mocked/borrow-more.mocks'
 import { createCreateLoanScenario } from './mocked/create-loan.mocks'
+import { MOCK_CHAIN_ID } from './mocked/llama-api.mocks'
 import { createRepayScenario } from './mocked/repay.mocks'
 import { createScrvUsdDepositScenario, createScrvUsdWithdrawScenario } from './mocked/scrvusd.mocks'
 import { createResetPositionScenario, createSoftLiquidationScenario } from './mocked/soft-liquidation.mocks'
@@ -43,6 +44,7 @@ export const setupMockedScenario = <F extends MockedForm>(
 ): ReturnType<MockedBuilders[F]> & MockedScenario => {
   const built = (MOCKED_BUILDERS[form] as (options: unknown) => ReturnType<MockedBuilders[F]>)(options)
   setLlamaApi(built.llamaApi)
-  setGasInfo({ chainId: built.llamaApi.chainId })
-  return { ...built, mode: 'mocked', hasApi: true } as ReturnType<MockedBuilders[F]> & MockedScenario
+  setGasInfo({ chainId: MOCK_CHAIN_ID })
+  return { ...built, mode: 'mocked', hasApi: true, chainId: MOCK_CHAIN_ID } as ReturnType<MockedBuilders[F]> &
+    MockedScenario
 }

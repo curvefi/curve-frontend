@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { DEPRECATED_LLAMAS, MARKETS_ALERTS, MARKETS_LEVERAGE_CONFIG } from '@/llamalend/markets.constants'
+import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import { oneAddress, oneDecimal, oneOf } from '@cy/support/generators'
@@ -16,9 +17,11 @@ export const DEFAULT_CONTROLLER_APPROVAL_TEST_CASE = {
   routeCalldata: undefined,
 }
 
-export const createMockLlamaApi = (chainId: number, mockMarket: unknown) => ({
+export const MOCK_CHAIN_ID: LlamaChainId = Chain.Ethereum
+
+export const createMockLlamaApi = (mockMarket: unknown) => ({
   ___mock: true,
-  chainId,
+  chainId: MOCK_CHAIN_ID,
   signerAddress: TEST_ADDRESS,
   // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
   getUsdRate: async () => 1,

@@ -10,7 +10,6 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 
 const routerCalldataOfSize = (bytes: number): Hex => `0x${'00'.repeat(bytes)}`
-const CHAIN_ID = 1
 const ROUTE_ERROR = '[data-testid="loan-form-error-routeId"]'
 
 const checkOversizedCalldataBlocked = (submitButtonTestId: string) => {
@@ -24,7 +23,6 @@ describe('ZapV2 router calldata size', () => {
 
   it('accepts calldata at the size limit', () => {
     const scenario = setupMockedScenario('create-loan', {
-      chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       routeCalldata: routerCalldataOfSize(9_400),
@@ -38,7 +36,6 @@ describe('ZapV2 router calldata size', () => {
 
   it('warns and blocks create loan calldata above the size limit', () => {
     const scenario = setupMockedScenario('create-loan', {
-      chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
@@ -52,7 +49,6 @@ describe('ZapV2 router calldata size', () => {
 
   it('warns and blocks borrow more calldata above the size limit', () => {
     const scenario = setupMockedScenario('borrow-more', {
-      chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       leverageImplementation: 'zapV2',
@@ -66,7 +62,6 @@ describe('ZapV2 router calldata size', () => {
 
   it('warns and blocks repay calldata above the size limit', () => {
     const scenario = setupMockedScenario('repay', {
-      chainId: CHAIN_ID,
       approved: true,
       leverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,

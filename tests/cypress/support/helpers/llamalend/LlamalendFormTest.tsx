@@ -118,7 +118,7 @@ const MockedProviders = ({
       }}
     >
       <WalletStateSync />
-      <MarketForm market={market} marketType={getTemplateMarketType(market)} chainId={llamaApi.chainId as LlamaChainId}>
+      <MarketForm market={market} marketType={getTemplateMarketType(market)} chainId={llamaApi.chainId}>
         {children}
       </MarketForm>
     </CurveContext>

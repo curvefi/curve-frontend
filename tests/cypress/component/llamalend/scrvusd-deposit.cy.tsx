@@ -10,9 +10,7 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import { Chain } from '@primitives/network.utils'
 
-const chainId = Chain.Ethereum
 const testCases = [
   { approved: true, title: 'fills and submits an approved deposit' },
   { approved: false, title: 'corrects an excessive amount, approves, and deposits' },
@@ -23,7 +21,7 @@ describe('ScrvUsdDepositForm (mocked)', () => {
 
   testCases.forEach(({ approved, title }) => {
     it(title, () => {
-      const scenario = setupMockedScenario('scrvusd-deposit', { chainId, approved })
+      const scenario = setupMockedScenario('scrvusd-deposit', { approved })
       const { input, expected, assert } = scenario
 
       cy.mount(<LlamalendFormTest scenario={scenario} form="scrvusd-deposit" />)

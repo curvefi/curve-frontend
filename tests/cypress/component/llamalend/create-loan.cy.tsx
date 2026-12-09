@@ -14,8 +14,6 @@ import {
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
 
-const CHAIN_ID = 1
-
 const testCases = [
   ...[
     { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: false, title: 'fills, approves, and submits' },
@@ -42,7 +40,6 @@ describe('CreateLoanForm (mocked)', () => {
     ({ approved, hasLeverage, leverageEnabled, title, controllerApproved = true, marketVersion, routeCalldata }) => {
       it(title, () => {
         const scenario = setupMockedScenario('create-loan', {
-          chainId: CHAIN_ID,
           presetRange: 50,
           approved,
           leverage: hasLeverage,
@@ -70,12 +67,7 @@ describe('CreateLoanForm (mocked)', () => {
   )
 
   it('hides leverage for an unlisted ZapV2 market', () => {
-    const scenario = setupMockedScenario('create-loan', {
-      chainId: CHAIN_ID,
-      presetRange: 50,
-      approved: true,
-      leverage: true,
-    })
+    const scenario = setupMockedScenario('create-loan', { presetRange: 50, approved: true, leverage: true })
     Object.assign((scenario.market as LendMarketTemplate).addresses, { controller: zeroAddress })
     cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
 

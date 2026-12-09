@@ -6,11 +6,10 @@ import { decimalSum } from '@ui/lib/decimal'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createTransactionStub } from '../../test-stub.utils'
 import { stakeAssert } from './assert/stake'
-import { createMockLlamaApi } from './llama-api.mocks'
+import { createMockLlamaApi, MOCK_CHAIN_ID } from './llama-api.mocks'
 import { createBaseSupplyMarket, createSupplyConversions, oneSupplyShareBalance, supplyAssets } from './supply.mocks'
 
 export const createStakeScenario = ({
-  chainId,
   approved = true,
   isFull = false,
   hasGauge = true,
@@ -18,7 +17,6 @@ export const createStakeScenario = ({
   solvencyPercent = oneFloat(SOLVENCY_THRESHOLDS.solvent, 100),
   controller,
 }: {
-  chainId: number
   approved?: boolean
   isFull?: boolean
   hasGauge?: boolean
@@ -44,7 +42,6 @@ export const createStakeScenario = ({
   const stakedAssets = supplyAssets(balances.gauge)
 
   const { market, sharedStubs } = createBaseSupplyMarket({
-    chainId,
     walletBalances: balances,
     currentApy,
     futureApy: currentApy,
@@ -60,12 +57,12 @@ export const createStakeScenario = ({
       estimateGas: { stake: estimateGasStake, stakeApprove: estimateGasStakeApprove },
     },
   })
-  seedLendMarketSolvencyQueries({ chainId, market, solvencyPercent })
+  seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent })
 
   return {
     input: { amount },
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     expected: {
       max: supplyAssets(balances.vaultShares),
       solvencyPercent,

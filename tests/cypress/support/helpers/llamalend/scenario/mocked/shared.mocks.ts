@@ -16,7 +16,7 @@ import {
   type TestStub,
   type TestStubArg,
 } from '../../test-stub.utils'
-import { createMockLendMarket, createMockLendStats, createMockMintMarket } from './llama-api.mocks'
+import { createMockLendMarket, createMockLendStats, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
 
 export const createControllerApprovalStubs = (approved = true) => {
   const setControllerApproval = createTransactionStub([TEST_TX_HASH])
@@ -33,7 +33,7 @@ export const createControllerApprovalStubs = (approved = true) => {
 }
 
 /** Seed token balances for both collateral and borrow (crvUSD) tokens so useReadContracts doesn't make real RPC calls */
-export const seedMarketBalances = (chainId: number, collateralAddress: Address) => {
+export const seedMarketBalances = (collateralAddress: Address) => {
   const balances = [
     { tokenAddress: collateralAddress, rawBalance: 10n ** 20n },
     { tokenAddress: CRVUSD_ADDRESS, rawBalance: 10n ** 22n },
@@ -41,7 +41,7 @@ export const seedMarketBalances = (chainId: number, collateralAddress: Address) 
 
   balances.forEach(({ tokenAddress, rawBalance }) =>
     seedErc20BalanceForAddresses({
-      chainId,
+      chainId: MOCK_CHAIN_ID,
       tokenAddress: getAddress(tokenAddress),
       addresses: [TEST_ADDRESS],
       rawBalance,
@@ -88,7 +88,7 @@ export const routeMeta = {
 
 export const routeMutationMeta = { ...routeMeta, minRecv: ROUTE_MIN_RECV } as const
 
-export const mockRouterRoutes = (chainId: number, calldata: Hex = ROUTER_CALLDATA) => {
+export const mockRouterRoutes = (calldata: Hex = ROUTER_CALLDATA) => {
   cy.intercept('GET', '**/api/router/v1/routes*', req => {
     const { router, amountIn, tokenIn, tokenOut } = req.query as Record<keyof RoutesQuery, string | string[]>
     req.reply({
@@ -110,7 +110,7 @@ export const mockRouterRoutes = (chainId: number, calldata: Hex = ROUTER_CALLDAT
             protocol: 'curve',
             action: 'swap',
             args: {},
-            chainId,
+            chainId: MOCK_CHAIN_ID,
           },
         ],
         tx: { to: ROUTER_ADDRESS, data: calldata, from: TEST_ADDRESS, value: '0' },

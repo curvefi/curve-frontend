@@ -17,8 +17,6 @@ import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 
-const CHAIN_ID = 1
-
 const testCases = [
   ...[
     { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: true, title: 'fills and submits (already approved)' },
@@ -49,7 +47,6 @@ describe('RepayForm (mocked)', () => {
     ({ approved, leverage, repayToken, title, controllerApproved = true, marketVersion, routeCalldata }) => {
       it(title, () => {
         const scenario = setupMockedScenario('repay', {
-          chainId: CHAIN_ID,
           approved,
           leverage,
           controllerApproved,
@@ -64,7 +61,7 @@ describe('RepayForm (mocked)', () => {
             ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
             : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }
 
-        seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: borrow })
+        seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: borrow })
 
         cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 

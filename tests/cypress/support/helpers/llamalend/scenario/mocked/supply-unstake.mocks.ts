@@ -6,7 +6,7 @@ import { unstakeAssert } from './assert/unstake'
 import { createMockLlamaApi } from './llama-api.mocks'
 import { createBaseSupplyMarket, createSupplyConversions, oneSupplyShareBalance, supplyAssets } from './supply.mocks'
 
-export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: number; isFull?: boolean }) => {
+export const createUnstakeScenario = ({ isFull = false }: { isFull?: boolean }) => {
   const balances = { collateral: '0', borrowed: '0', vaultShares: '0', gauge: oneSupplyShareBalance() } as const
   const unstakeShares = isFull ? balances.gauge : oneDecimal(1, 10, 2)
   const amount = supplyAssets(unstakeShares)
@@ -17,7 +17,6 @@ export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: nu
   const stakedAssets = supplyAssets(balances.gauge)
 
   const { market, sharedStubs } = createBaseSupplyMarket({
-    chainId,
     walletBalances: balances,
     currentApy,
     futureApy: currentApy,
@@ -27,7 +26,7 @@ export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: nu
   return {
     input: { amount },
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     expected: {
       max: stakedAssets,
       actionInfo: {

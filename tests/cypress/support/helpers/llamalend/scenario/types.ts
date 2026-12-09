@@ -26,6 +26,7 @@ export type ScenarioAssert = { beforeSubmit: () => void; afterSubmit: () => void
 export type MockedScenario = {
   mode: 'mocked'
   hasApi: true
+  chainId: LlamaChainId
   llamaApi: ReturnType<typeof createMockLlamaApi>
   market: MarketTemplate
 }

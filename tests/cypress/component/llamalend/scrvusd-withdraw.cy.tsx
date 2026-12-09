@@ -10,9 +10,7 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import { Chain } from '@primitives/network.utils'
 
-const chainId = Chain.Ethereum
 const testCases = [
   { isFull: false, title: 'corrects an excessive amount and partially withdraws', buttonText: 'Withdraw' },
   { isFull: true, title: 'selects Max and redeems the full balance', buttonText: 'Redeem' },
@@ -23,7 +21,7 @@ describe('ScrvUsdWithdrawForm (mocked)', () => {
 
   testCases.forEach(({ isFull, title, buttonText }) => {
     it(title, () => {
-      const scenario = setupMockedScenario('scrvusd-withdraw', { chainId, isFull })
+      const scenario = setupMockedScenario('scrvusd-withdraw', { isFull })
       const { input, expected, assert } = scenario
 
       cy.mount(<LlamalendFormTest scenario={scenario} form="scrvusd-withdraw" />)

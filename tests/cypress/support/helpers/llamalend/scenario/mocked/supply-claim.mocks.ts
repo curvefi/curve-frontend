@@ -9,11 +9,9 @@ import { createMockLlamaApi } from './llama-api.mocks'
 import { createBaseSupplyMarket } from './supply.mocks'
 
 export const createClaimScenario = ({
-  chainId,
   claimableCrv = '5.00',
   claimableRewards = [{ amount: '2.50', symbol: 'CVX', token: oneAddress() }],
 }: {
-  chainId: number
   claimableCrv?: Decimal
   claimableRewards?: { amount: Decimal; symbol: string; token: Address }[]
 }) => {
@@ -25,7 +23,6 @@ export const createClaimScenario = ({
   const estimateGasClaimRewards = createStub(`${99_000}`)
 
   const { market } = createBaseSupplyMarket({
-    chainId,
     walletBalances: { collateral: '0', borrowed: '0', vaultShares: '0', gauge: '0' },
     currentApy: '0.0400',
     futureApy: '0.0400',
@@ -68,7 +65,7 @@ export const createClaimScenario = ({
 
   return {
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     expected,
     stubs,
     assert: supplyClaimAssert({ expected, stubs }),

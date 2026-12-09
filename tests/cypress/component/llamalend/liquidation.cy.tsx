@@ -25,7 +25,6 @@ import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { queryClient } from '@ui/features/queries/query-client'
 
-const CHAIN_ID = 1
 const testCases = [
   { approved: true, title: 'fills and submits (already approved)' },
   { approved: false, title: 'fills, approves, and submits' },
@@ -37,10 +36,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
   describe('ImproveHealthForm', () => {
     testCases.forEach(({ approved, title }: { approved: boolean; title: string }) => {
       it(title, () => {
-        const scenario = setupMockedScenario('improve-health', { chainId: CHAIN_ID, approved })
+        const scenario = setupMockedScenario('improve-health', { approved })
         const { borrow, debt, debtAfterImprove, assert } = scenario
 
-        seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: borrow })
+        seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: borrow })
 
         cy.mount(<LlamalendFormTest scenario={scenario} form="improve-health" />)
 
@@ -59,7 +58,7 @@ describe('Soft Liquidation Forms (mocked)', () => {
 
   describe('ClosePositionForm', () => {
     it('blocks direct submission when wallet funds are insufficient', () => {
-      const scenario = setupMockedScenario('close', { chainId: CHAIN_ID, approved: true })
+      const scenario = setupMockedScenario('close', { approved: true })
       const { market, stubs } = scenario
       market.userState = cy.stub().resolves({ collateral: '1', stablecoin: '0', debt: '100' })
       market.wallet.balances = cy.stub().resolves({ collateral: '1', stablecoin: '0' })
@@ -75,10 +74,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
 
     testCases.forEach(({ approved, title }: { approved: boolean; title: string }) => {
       it(title, () => {
-        const scenario = setupMockedScenario('close', { chainId: CHAIN_ID, approved })
+        const scenario = setupMockedScenario('close', { approved })
         const { debt, assert } = scenario
 
-        seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: `${oneInt(15, 90)}` })
+        seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: `${oneInt(15, 90)}` })
 
         cy.mount(<LlamalendFormTest scenario={scenario} form="close" />)
 
@@ -92,9 +91,9 @@ describe('Soft Liquidation Forms (mocked)', () => {
 
   describe('ResetPositionForm', () => {
     it('revalidates updated converted collateral without replacing the wallet input', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true })
+      const scenario = setupMockedScenario('reset', { approved: true })
       const { convertedBorrowed, debt, market, moreUserBorrowed, stubs } = scenario
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: moreUserBorrowed })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: moreUserBorrowed })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
       checkResetPositionInputsLoaded({ convertedBorrowed })
       writeResetPositionWalletAmount({ amount: moreUserBorrowed })
@@ -102,7 +101,7 @@ describe('Soft Liquidation Forms (mocked)', () => {
 
       cy.then(() =>
         queryClient.setQueryData(
-          [getUserStateKey({ chainId: CHAIN_ID, marketId: market.id, userAddress: TEST_ADDRESS })],
+          [getUserStateKey({ chainId: scenario.chainId, marketId: market.id, userAddress: TEST_ADDRESS })],
           { collateral: '10', convertedBorrowed: '8500', debt },
         ),
       )
@@ -119,10 +118,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
 
     testCases.forEach(({ approved, title }: { approved: boolean; title: string }) => {
       it(title, () => {
-        const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved })
+        const scenario = setupMockedScenario('reset', { approved })
         const { convertedBorrowed, debt, expected, futureDebt, stubs, userBorrowed, assert } = scenario
 
-        seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: userBorrowed })
+        seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: userBorrowed })
         cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
         checkResetPositionInputsLoaded({ convertedBorrowed })
@@ -145,10 +144,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
     })
 
     it('blocks reset when repay with shrink is not available', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true, isResetAvailable: false })
+      const scenario = setupMockedScenario('reset', { approved: true, isResetAvailable: false })
       const { convertedBorrowed, expected, stubs, userBorrowed } = scenario
 
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: userBorrowed })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: userBorrowed })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
       checkResetPositionInputsLoaded({ convertedBorrowed })
@@ -176,11 +175,11 @@ describe('Soft Liquidation Forms (mocked)', () => {
     })
 
     it('allows empty wallet amount when no wallet tokens are required', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true, minBorrowed: '0' })
+      const scenario = setupMockedScenario('reset', { approved: true, minBorrowed: '0' })
       const { convertedBorrowed, debt, getExpected, getFutureDebt, stubs } = scenario
       const expected = getExpected('0')
 
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: '0' })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: '0' })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
       checkResetPositionInputsLoaded({ convertedBorrowed })
@@ -213,10 +212,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
     })
 
     it('requires the minimum wallet amount', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true })
+      const scenario = setupMockedScenario('reset', { approved: true })
       const { belowMinBorrowed, convertedBorrowed, minBorrowed } = scenario
 
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: minBorrowed })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: minBorrowed })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
       checkResetPositionInputsLoaded({ convertedBorrowed })
@@ -230,11 +229,11 @@ describe('Soft Liquidation Forms (mocked)', () => {
     })
 
     it('allows more than the minimum wallet amount', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true })
+      const scenario = setupMockedScenario('reset', { approved: true })
       const { convertedBorrowed, debt, getExpected, getFutureDebt, moreUserBorrowed, stubs } = scenario
       const expected = getExpected(moreUserBorrowed)
 
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: moreUserBorrowed })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: moreUserBorrowed })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
       checkResetPositionInputsLoaded({ convertedBorrowed })
@@ -260,10 +259,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
     })
 
     it('requires the wallet amount to be within the user balance', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true })
+      const scenario = setupMockedScenario('reset', { approved: true })
       const { convertedBorrowed, moreUserBorrowed, userBorrowed } = scenario
 
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: userBorrowed, max: userBorrowed })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: userBorrowed, max: userBorrowed })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
       checkResetPositionInputsLoaded({ convertedBorrowed })
@@ -276,10 +275,10 @@ describe('Soft Liquidation Forms (mocked)', () => {
     })
 
     it('blocks full repay through reset', () => {
-      const scenario = setupMockedScenario('reset', { chainId: CHAIN_ID, approved: true })
+      const scenario = setupMockedScenario('reset', { approved: true })
       const { convertedBorrowed, fullRepayUserBorrowed } = scenario
 
-      seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: fullRepayUserBorrowed })
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: fullRepayUserBorrowed })
       cy.mount(<LlamalendFormTest scenario={scenario} form="reset" />)
 
       checkResetPositionInputsLoaded({ convertedBorrowed })

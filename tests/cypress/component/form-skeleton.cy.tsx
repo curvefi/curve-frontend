@@ -38,7 +38,7 @@ describe('FormSkeleton', () => {
 
   it('matches the layout heights of a one-input deposit form', () => {
     cy.mount(
-      <LlamalendTestProviders scenario={setupMockedScenario('deposit', { chainId: 1, approved: true })}>
+      <LlamalendTestProviders scenario={setupMockedScenario('deposit', { approved: true })}>
         <Stack>
           <Stack data-testid="skeleton-form">
             <FormSkeleton />

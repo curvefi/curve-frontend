@@ -14,13 +14,11 @@ import {
 } from './supply.mocks'
 
 export const createWithdrawScenario = ({
-  chainId,
   useMax = false,
   depositedShares = oneSupplyShareBalance(),
   liquidityLimited = false,
   maxWithdrawBelowShareValue = false,
 }: {
-  chainId: number
   useMax?: boolean
   depositedShares?: Decimal
   liquidityLimited?: boolean
@@ -48,7 +46,6 @@ export const createWithdrawScenario = ({
   const suppliedAssets = decimalSum(supplyAssets(depositedShares), supplyAssets(stakedShares))
 
   const { market, sharedStubs } = createBaseSupplyMarket({
-    chainId,
     walletBalances: balances,
     currentApy,
     futureApy,
@@ -66,7 +63,7 @@ export const createWithdrawScenario = ({
   return {
     input: { amount },
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     expected: {
       max: maxWithdrawAmount,
       buttonText: redeemAll ? 'Withdraw All' : 'Withdraw',

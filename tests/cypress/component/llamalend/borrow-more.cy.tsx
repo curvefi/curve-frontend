@@ -12,9 +12,6 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
-import { Chain } from '@primitives/network.utils'
-
-const chainId = Chain.Ethereum
 
 const testCases = [
   ...[
@@ -79,7 +76,6 @@ describe('BorrowMoreForm (mocked)', () => {
       it(title, () => {
         const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
         const scenario = setupMockedScenario('borrow-more', {
-          chainId,
           approved,
           collateral: userCollateral,
           leverage,

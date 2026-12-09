@@ -21,21 +21,19 @@ import {
 } from './shared.mocks'
 
 export const createRepayScenario = ({
-  chainId,
   approved,
   leverage = false,
   routeCalldata,
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
 }: {
-  chainId: number
   approved: boolean
   leverage?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
   marketVersion?: MarketVersion
 }) => {
-  seedMarketBalances(chainId, DEFAULT_COLLATERAL_ADDRESS)
+  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.05, 2, 3)
   // more than the repaid collateral, so the position keeps some and its LTV stays defined
@@ -83,7 +81,7 @@ export const createRepayScenario = ({
     calcMinRecv: createSyncStub(ROUTE_MIN_RECV),
   } as const
 
-  if (leverage) mockRouterRoutes(chainId, routeCalldata)
+  if (leverage) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -174,7 +172,7 @@ export const createRepayScenario = ({
     currentDebt,
     futureDebt: decimalMinus(currentDebt, leverage ? expectedBorrowed.totalBorrowed : borrow),
     market,
-    llamaApi: createMockLlamaApi(chainId, market),
+    llamaApi: createMockLlamaApi(market),
     assert: repayAssert({
       leverage,
       approved,
