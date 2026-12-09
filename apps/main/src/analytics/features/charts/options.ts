@@ -125,3 +125,6 @@ const createSerieDefaults = (serie: SeriesOption, color: string, surfaceColor: s
 
 /** Converts a UTC timestamp (ms) to an ISO date string (YYYY-MM-DD) for use as an ECharts category axis value. */
 export const timeToCategory = (x: number) => new Date(x).toISOString().slice(0, 10)
+
+/** Bars need gaps at the axis edges and centered labels; the defaults above are tuned for lines. */
+export const BAR_X_AXIS = { boundaryGap: true, axisLabel: { align: 'center' } } as const

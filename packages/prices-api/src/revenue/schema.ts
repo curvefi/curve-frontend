@@ -9,9 +9,21 @@ const coin = z
 const chainRevenue = z.object({ chain: z.string(), totalDailyFeesUSD: z.number() })
 
 const currentChainRevenue = z
-  .object({ chain: z.string(), total_fees: z.number() })
+  .object({
+    chain: z.string(),
+    total_fees: z.number(),
+    fees_to_lp: z.number().optional(),
+    fees_to_dao: z.number().optional(),
+    fees_to_treasury: z.number().optional(),
+  })
   .transform(camelizeKeys)
-  .transform(({ chain, totalFees }) => ({ chain, totalDailyFeesUSD: totalFees }))
+  .transform(({ chain, totalFees, feesToLp, feesToDao, feesToTreasury }) => ({
+    chain,
+    totalDailyFeesUSD: totalFees,
+    feesToLp,
+    feesToDao,
+    feesToTreasury,
+  }))
 
 const chainTopPoolRevenue = z.object({ name: z.string(), totalDailyFeesUSD: z.number() })
 

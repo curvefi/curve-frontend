@@ -69,6 +69,7 @@ export const QUERY_CATEGORIES = {
 
   // Analytics
   'analytics.chart': chart,
+  'analytics.external': staticData, // third-party APIs (DefiLlama) with daily data
 } as const
 
 export type QueryCategory = keyof typeof QUERY_CATEGORIES

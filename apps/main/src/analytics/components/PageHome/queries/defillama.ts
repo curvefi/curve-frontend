@@ -1,0 +1,56 @@
+import { z } from 'zod/v4'
+import { fetchJson } from '@primitives/fetch.utils'
+
+const HOST = 'https://api.llama.fi'
+export const DEFILLAMA_SLUGS = { protocol: 'curve-finance', dex: 'curve-dex' } as const
+
+/** DefiLlama reports staking, borrowed and pool2 as extra "chains" like `Ethereum-borrowed`; those aren't TVL. */
+const isChainTvl = (key: string) => !key.includes('-') && !['staking', 'borrowed', 'pool2'].includes(key)
+
+const protocolSchema = z.object({
+  chainTvls: z.record(
+    z.string(),
+    z.object({ tvl: z.array(z.object({ date: z.number(), totalLiquidityUSD: z.number() })) }),
+  ),
+})
+
+const dexSummarySchema = z.object({
+  totalDataChartBreakdown: z.array(z.tuple([z.number(), z.record(z.string(), z.record(z.string(), z.number()))])),
+})
+
+const dexOverviewSchema = z.object({ totalDataChart: z.array(z.tuple([z.number(), z.number()])) })
+
+/** Daily TVL per chain. Time in unix ms. */
+export const getCurveTvlByChain = async () => {
+  const { chainTvls } = protocolSchema.parse(await fetchJson(`${HOST}/protocol/${DEFILLAMA_SLUGS.protocol}`))
+  return Object.entries(chainTvls)
+    .filter(([chain]) => isChainTvl(chain))
+    .flatMap(([chain, { tvl }]) =>
+      tvl.map(({ date, totalLiquidityUSD }) => ({ chain, time: date * 1000, tvl: totalLiquidityUSD })),
+    )
+}
+
+/** Daily Curve DEX volume per chain. Time in unix ms. */
+export const getCurveDexVolumeByChain = async () => {
+  const { totalDataChartBreakdown } = dexSummarySchema.parse(
+    await fetchJson(`${HOST}/summary/dexs/${DEFILLAMA_SLUGS.dex}?excludeTotalDataChart=true`),
+  )
+  return totalDataChartBreakdown.map(([date, chains]) => ({
+    time: date * 1000,
+    values: Object.fromEntries(
+      Object.entries(chains).map(([chain, byProtocol]) => [
+        chain,
+        Object.values(byProtocol).reduce((a, b) => a + b, 0),
+      ]),
+    ),
+  }))
+}
+
+/** Daily volume of all DEXs tracked by DefiLlama. Time in unix ms. */
+export const getAllDexVolume = async () => {
+  // The per-protocol breakdown is over 120 KB and unused here.
+  const { totalDataChart } = dexOverviewSchema.parse(
+    await fetchJson(`${HOST}/overview/dexs?excludeTotalDataChartBreakdown=true`),
+  )
+  return totalDataChart.map(([date, volume]) => ({ time: date * 1000, volume }))
+}
