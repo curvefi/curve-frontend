@@ -1,7 +1,7 @@
 import { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
-import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { constQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
 
@@ -25,7 +25,7 @@ export function ReturnToWalletActionInfo({
         <ActionInfo
           label=""
           valueTooltip={formatToken(second.value, second.symbol, 'amount')}
-          value={second ? formatNumber(second.value, { abbreviate: true }) : '-'}
+          value={constQ(second ? formatNumber(second.value, { abbreviate: true }) : '-')}
           valueRight={second.symbol}
           size="small"
           testId="return-to-wallet"

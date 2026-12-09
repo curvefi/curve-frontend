@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { type Nullish, objectKeys } from '@primitives/objects.utils'
+import { maybe, type Nullish, objectKeys } from '@primitives/objects.utils'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { type QueryOptions } from '@ui/features/queries/query-hooks'
 
@@ -82,24 +82,22 @@ export const fallbackQ = <const TQueries extends readonly QueryProp<unknown>[]>(
     queries.find(q => q.data === null) ??
     queries[0]) as QueryProp<TQueries[number]['data']>
 
-/** The future query, or the current one while the future query is idle (disabled, e.g. empty inputs) */
-export const futureOrCurrentQ = <T>(future: QueryProp<T>, current: QueryProp<T>) =>
-  future.data === undefined && !future.isLoading && !future.error ? current : future
-
 /**
  * Maps a Query type to extract partial data from it.
- * Preserves error and loading states while transforming the data.
+ * Preserves error and loading states while transforming the data, or returns undefined for an absent query.
  */
-export const mapQuery = <TSource, TResult>(
-  { data, isLoading, error }: Query<TSource>,
+export const mapQuery = <TSource, TResult, TQuery = Query<TSource>>(
+  query: TQuery & (Query<TSource> | Nullish),
   selector: (data: TSource) => TResult | undefined,
 ) =>
-  q({
-    isLoading,
-    // eslint-disable-next-line local/use-maybe-pattern -- queries may return null, but not undefined
-    data: data === undefined ? undefined : selector(data),
-    error,
-  })
+  maybe(query, ({ data, isLoading, error }) =>
+    q({
+      isLoading,
+      // eslint-disable-next-line local/use-maybe-pattern -- queries may return null, but not undefined
+      data: data === undefined ? undefined : selector(data),
+      error,
+    }),
+  )
 
 /** Creates a QueryProp constant data, no loading or error state. */
 export const constQ = <T>(data: T) => q({ data, isLoading: false, error: null })
@@ -110,10 +108,7 @@ export const constQ = <T>(data: T) => q({ data, isLoading: false, error: null })
  **/
 export const loadingQ = <T>(data: T | undefined) => q({ data, isLoading: data == null, error: null })
 
-/**
- * A disabled query without any data. ActionInfo currently requires a query and doesn't accept undefined.
- * TODO: Get rid of this and create `type MaybeQuery<T> = T | QueryProp<T>`
- */
+/** A disabled query without any data. */
 export const DISABLED_Q = constQ(undefined)
 
 /** Hook similar to mapQuery for queries that need memoization */

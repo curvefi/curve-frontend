@@ -1,6 +1,7 @@
 import { zeroAddress } from 'viem'
 import { CreateLoanForm } from '@/llamalend/features/borrow/components/CreateLoanForm'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
+import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
 import {
   checkLoanDetailsLoaded,
   submitCreateLoanForm,
@@ -76,6 +77,13 @@ describe('CreateLoanForm (mocked)', () => {
           isMocked: true,
         })
         checkLoanDetailsLoaded({ leverageEnabled, controllerApproved, isMocked: true })
+
+        if (leverageEnabled) {
+          getActionValue('leverage', 'mock.contractRead', 'previous').should('equal', '-')
+          getActionValue('borrow-leverage', 'mock.simulation')
+            .should('be.a', 'string')
+            .then(future => getActionValue('leverage', 'mock.simulation').should('equal', future))
+        }
 
         cy.then(assertPreSubmit)
         submitCreateLoanForm({ controllerApproved, isMocked: true }).then(assertSubmit)

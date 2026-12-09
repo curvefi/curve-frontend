@@ -6,7 +6,7 @@ import { formatNumber } from '@primitives/number.utils'
 import { ExternalLink } from '@ui/components/ExternalLink'
 import { Tooltip } from '@ui/components/Tooltip'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
-import { mapQuery } from '@ui/features/queries/util'
+import { constQ, mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { InfoCircledIcon } from '@ui/icons/InfoCircledIcon'
 import { amount } from '@ui/lib/decimal'
@@ -33,7 +33,7 @@ export const PegKeeperAdvancedDetails = ({
   <Stack>
     <ActionInfo
       label={t`Pool`}
-      value={shortenAddress(poolAddress, { digits: 2 })}
+      value={constQ(shortenAddress(poolAddress, { digits: 2 }))}
       valueTooltip={
         <ExternalLink href={dexPages.pool({ blockchainId: 'ethereum', poolAddress })} label={t`View pool`} />
       }
@@ -44,7 +44,7 @@ export const PegKeeperAdvancedDetails = ({
 
     <ActionInfo
       label={t`Contract`}
-      value={shortenAddress(address, { digits: 2 })}
+      value={constQ(shortenAddress(address, { digits: 2 }))}
       valueTooltip={<ExternalLink href={`https://etherscan.io/address/${address}`} label={t`View on Etherscan`} />}
       copyValue={address}
       format={getAddress}

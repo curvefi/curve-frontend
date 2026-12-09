@@ -2,31 +2,29 @@ import type { ComponentProps, ReactNode } from 'react'
 import { shortenAddress } from '@evm-ui/utils'
 import { Stack } from '@mui/material'
 import Switch from '@mui/material/Switch'
+import { maybe } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ExternalLink } from '@ui/components/ExternalLink'
 import { ActionInfo, ActionInfoSize } from '@ui/features/forms/action-info/ActionInfo'
-import { q } from '@ui/features/queries/util'
+import { constQ, q } from '@ui/features/queries/util'
 import { FireIcon } from '@ui/icons/FireIcon'
 import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { t } from '@ui/lib/i18n'
 
 const SIZES: ActionInfoSize[] = ['small', 'medium']
 
-type ActionInfoStoryArgs = Omit<ComponentProps<typeof ActionInfo>, 'value' | 'prevValue'> & {
+type ActionInfoStoryArgs = Omit<ComponentProps<typeof ActionInfo>, 'value' | 'futureValue'> & {
   value?: ReactNode
-  prevValue?: ReactNode
+  futureValue?: ReactNode
   loading?: boolean
   errorMessage?: string
 }
 
-const ActionInfoStory = ({ loading, errorMessage, value, ...args }: ActionInfoStoryArgs) => (
+const ActionInfoStory = ({ loading, errorMessage, value, futureValue, ...args }: ActionInfoStoryArgs) => (
   <ActionInfo
     {...args}
-    value={
-      loading || errorMessage
-        ? q({ data: value, isLoading: !!loading, error: errorMessage ? new Error(errorMessage) : null })
-        : value
-    }
+    value={q({ data: value, isLoading: !!loading, error: errorMessage ? new Error(errorMessage) : null })}
+    futureValue={maybe(futureValue, constQ)}
   />
 )
 

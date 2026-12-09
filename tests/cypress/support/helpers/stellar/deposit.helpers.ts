@@ -64,7 +64,6 @@ export const checkDepositDetail = (
   getActionValue(
     `pool-deposit-${detail === 'projected-lp' ? 'current-lp' : detail}`,
     detail === 'current-lp' ? 'stellar.read' : 'stellar.simulation',
-    detail === 'current-lp' ? 'previous' : 'value',
   ).should('equal', formatNumber(amount, 'token.balance'))
 
 export const checkDepositBalances = ({ coins, lp }: PoolState) => {
@@ -109,6 +108,7 @@ export const submitDepositAndCheck = (state: PoolState, amounts: PoolAmounts) =>
     .then(projected => {
       submitDepositForm(state)
       getActionValue('pool-deposit-current-lp', 'stellar.read').should('equal', projected)
+      getActionValue('pool-deposit-expected-lp', 'stellar.simulation').should('be.undefined')
       state.coins.map(({ address, symbol, balance }) =>
         poolInput(address)
           .find('[data-testid="balance-value"]', TIMEOUTS['stellar.read'])

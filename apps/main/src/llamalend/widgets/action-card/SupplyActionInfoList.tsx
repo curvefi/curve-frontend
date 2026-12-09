@@ -4,7 +4,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { ActionInfoGasEstimate, type TxGasInfo } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
-import { mapQuery, DISABLED_Q, type QueryProp } from '@ui/features/queries/util'
+import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { useShowNetRate } from '@ui/features/storage/useLocalStorage'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
@@ -73,8 +73,8 @@ export const SupplyActionInfoList = ({
           {(supplyApy ?? prevSupplyApy) && (
             <ActionInfo
               label={SUPPLY_RATE_TITLE}
-              value={mapQuery(prevSupplyApy ?? DISABLED_Q, data => formatCappedRatePercent(data))}
-              futureValue={mapQuery(supplyApy ?? DISABLED_Q, data => formatCappedRatePercent(data))}
+              value={mapQuery(prevSupplyApy, formatCappedRatePercent)}
+              futureValue={mapQuery(supplyApy, formatCappedRatePercent)}
               size="small"
               testId="supply-apy"
             />
@@ -82,8 +82,8 @@ export const SupplyActionInfoList = ({
           {shouldShowNetSupplyApy && (
             <ActionInfo
               label={NET_SUPPLY_RATE_TITLE}
-              value={mapQuery(prevNetSupplyApy ?? DISABLED_Q, data => formatCappedRatePercent(data))}
-              futureValue={mapQuery(netSupplyApy ?? DISABLED_Q, data => formatCappedRatePercent(data))}
+              value={mapQuery(prevNetSupplyApy, formatCappedRatePercent)}
+              futureValue={mapQuery(netSupplyApy, formatCappedRatePercent)}
               size="small"
               testId="supply-net-apy"
             />
@@ -92,16 +92,16 @@ export const SupplyActionInfoList = ({
         <Stack>
           <ActionInfo
             label={sharesLabel}
-            value={mapQuery(prevVaultShares ?? DISABLED_Q, data => formatAmount(data))}
-            futureValue={mapQuery(vaultShares, data => formatAmount(data))}
+            value={mapQuery(prevVaultShares, formatAmount)}
+            futureValue={mapQuery(vaultShares, formatAmount)}
             size="small"
             testId="supply-vault-shares"
           />
           {(suppliedAssets != null || prevSuppliedAssets != null) && (
             <ActionInfo
               label={amountLabel}
-              value={mapQuery(prevSuppliedAssets ?? DISABLED_Q, data => formatNumber(data, { abbreviate: false }))}
-              futureValue={mapQuery(suppliedAssets ?? DISABLED_Q, data => formatNumber(data, { abbreviate: false }))}
+              value={mapQuery(prevSuppliedAssets, data => formatNumber(data, { abbreviate: false }))}
+              futureValue={mapQuery(suppliedAssets, data => formatNumber(data, { abbreviate: false }))}
               valueRight={suppliedSymbol}
               size="small"
               testId="supply-amount"

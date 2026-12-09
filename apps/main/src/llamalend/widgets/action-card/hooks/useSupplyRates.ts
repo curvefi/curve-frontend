@@ -71,7 +71,7 @@ export function useSupplyRates<ChainId extends IChainId>(
   const userSupplyBoostQuery = useUserSupplyBoost({ chainId, marketId, userAddress }, enabled)
   const campaignsQuery = useMarketCampaignsByAddress({ blockchainId, address: controllerAddress })
 
-  // Without `reservesDelta`, `rates`/`netSupplyApy` are disabled on purpose. `ActionInfo` shows `prevRates` as current.
+  // Omit future queries when the action does not change reserves.
   const [rates, netSupplyApy] = addNetApy(
     useMarketSupplyFutureRates({ chainId, marketId, reserves: reservesDelta }, enabled),
     snapshotsQuery,
@@ -87,5 +87,10 @@ export function useSupplyRates<ChainId extends IChainId>(
     userSupplyBoostQuery,
   )
 
-  return { prevRates, rates, prevNetSupplyApy, netSupplyApy }
+  return {
+    prevRates,
+    rates: Number(reservesDelta) ? rates : undefined,
+    prevNetSupplyApy,
+    netSupplyApy: Number(reservesDelta) ? netSupplyApy : undefined,
+  }
 }
