@@ -53,11 +53,7 @@ testCases.forEach(market => {
 
     const scenario = setupRpcScenario({ name: 'loan-integration', market, loan: 'new', hasApi: HAS_API })
 
-    /**
-     * Leverage disabled in the tests for now because it depends on Odos routes.
-     * NOTE: (Odos has been discontinued and is dead)
-     * It will soon be migrated to our own router API, so it will be easier to mock.
-     */
+    // leverage stays off: the fork has no mocked router, so leveraged routes would depend on live quotes
     const leverage = getLeverageToggle(!!isLeverageAllowed(chainId, controller))
     const borrowMoreLeverage = getLeverageToggle(!!getMarketLeverage(market)?.borrowMore)
 
