@@ -34,9 +34,9 @@ export const ErrorPage = ({
   const [resetClicked, setResetClicked] = useState(false)
   const [isReportOpen, openReportModal, closeReportModal] = useSwitch(false)
   const onRetry = useCallback(async () => {
-    queryClient.clear()
     await Promise.resolve(persister?.removeClient?.()).catch(e => console.warn('Unable to clear saved query data:', e))
     if (resetError && !resetClicked) {
+      queryClient.clear()
       setResetClicked(true)
       resetError()
     } else {
