@@ -72,7 +72,7 @@ export function useMarketMutation<TVariables extends object>({
           marketId: market.id,
           userAddress,
           blockchainId,
-          txHash: isLoanAction && receipt.transactionHash,
+          txHash: isLoanAction ? receipt.transactionHash : undefined,
         }),
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
       ])
