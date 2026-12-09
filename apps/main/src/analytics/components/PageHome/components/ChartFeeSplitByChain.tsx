@@ -20,7 +20,6 @@ const SPLITS = [
 const MAX_CHAINS = 10
 
 /** The legacy response shape has no split; those chains show as zero. */
-type ChainFeeSplit = Partial<Record<(typeof SPLITS)[number]['key'], number>>
 
 /** Fees earned in the last 24h per chain, split by who receives them */
 export function ChartFeeSplitByChain() {
@@ -60,7 +59,7 @@ export function ChartFeeSplitByChain() {
             name: label,
             type: 'bar' as const,
             stack: 'total',
-            data: chains.map(x => (x as ChainFeeSplit)[key] ?? 0),
+            data: chains.map(x => x[key] ?? 0),
           })),
         },
         palette,
