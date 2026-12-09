@@ -128,17 +128,21 @@ export const PageDex = () => (
         <DexCards />
       </Stack>
     }
-    hero={<EarnDexCard />}
-    charts={[
-      <ChartSwitch
-        key="volume"
-        charts={[
-          { label: t`Volume`, Chart: ChartCurveDexVolume },
-          { label: t`Share`, Chart: ChartDexVolumeShare },
-        ]}
-      />,
-      <ChartTopPoolsByFees key="top-pools" />,
-    ]}
+    hero={
+      <Stack sx={{ gap: Spacing.md }}>
+        <EarnDexCard />
+        <ChartSizeContext value="md">
+          <ChartSwitch
+            charts={[
+              { label: t`Volume`, Chart: ChartCurveDexVolume },
+              { label: t`TVL`, Chart: ChartCurveTvl },
+              { label: t`Share`, Chart: ChartDexVolumeShare },
+            ]}
+          />
+        </ChartSizeContext>
+      </Stack>
+    }
+    charts={[<ChartTopPoolsByFees key="top-pools" />, <ChartFeeSplitByChain key="split" />]}
     action={<LiveActivityTable swapsOnly />}
   />
 )

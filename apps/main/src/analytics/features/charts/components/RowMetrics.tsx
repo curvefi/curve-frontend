@@ -14,10 +14,13 @@ export function RowMetrics({
   rows,
   kind,
   averageLabel,
+  latestLabel,
 }: {
   rows: Row[]
   kind: 'level' | 'flow'
   averageLabel?: string
+  /** Adds the last row's total to a `flow` series */
+  latestLabel?: string
 }) {
   const totals = rows.map(rowTotal)
   const sum = totals.reduce((a, b) => a + b, 0)
@@ -36,6 +39,14 @@ export function RowMetrics({
         </>
       ) : (
         <>
+          {latestLabel && (
+            <Metric
+              category="analytics.chartStats"
+              label={latestLabel}
+              value={last}
+              valueOptions={{ unit: 'dollar' }}
+            />
+          )}
           <Metric
             category="analytics.chartStats"
             label={t`Total in period`}

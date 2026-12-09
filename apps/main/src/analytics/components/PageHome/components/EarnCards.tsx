@@ -9,16 +9,17 @@ import { crvUsdPages, dexPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
-import type { Nullish } from '@primitives/objects.utils'
+import { notFalsy, type Nullish } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { ECOSYSTEM_PROTOCOLS, useEcosystemProtocols } from '../queries/useEcosystemProtocols.query'
 import { PEG_SIZE, useLiquidLockers } from '../queries/useLiquidLockers.query'
-import { useTopPoolYields } from '../queries/useTopPoolYields.query'
+import { COUNT as POOL_COUNT, MIN_TVL_USD, useTopPoolYields } from '../queries/useTopPoolYields.query'
 
 const ETHEREUM = { blockchainId: 'ethereum' }
 const MIN_LIQUIDITY_USD = 100_000
 const COUNT = 5
 
+const percent = (value: number) => formatNumber(value, 'percent.value')
 const usd = (value: number | Nullish) => formatNumber(value, 'usd.notional')
 
 /** Pools across chains that pay the most in fees, CRV and incentives together. */
@@ -27,6 +28,7 @@ export function EarnDexCard() {
   return (
     <OpportunityCards
       title={t`Where to earn now: pools`}
+      selection={t`The ${POOL_COUNT} pools paying the most across all chains, counting last week's trading fees, CRV without a boost and extra incentives. Only pools holding over ${usd(MIN_TVL_USD)}. Yield Basis pools are left out, since their fees go to Yield Basis depositors.`}
       loading={isLoading}
       items={(data ?? []).map(pool => ({
         key: `${pool.blockchainId}-${pool.address}`,
@@ -34,6 +36,11 @@ export function EarnDexCard() {
         subtitle: t`${pool.blockchainId} · TVL ${usd(pool.tvlUsd)}`,
         apy: pool.totalApr,
         rate: t`APR`,
+        breakdown: notFalsy(
+          !!pool.baseWeeklyApr && t`Fees ${percent(pool.baseWeeklyApr)}`,
+          !!pool.crvApr && t`CRV ${percent(pool.crvApr)}`,
+          !!pool.incentivesApr && t`Incentives ${percent(pool.incentivesApr)}`,
+        ).join(' + '),
         href: dexPages.pool({ blockchainId: pool.blockchainId, poolAddress: pool.address }),
         blockchainId: pool.blockchainId,
         tokens: pool.coins,
@@ -73,7 +80,14 @@ export function EarnLlamalendCard() {
     ],
     [data, scrvUsd.data],
   )
-  return <OpportunityCards title={t`Where to earn now: lending`} loading={isLoading} items={items} />
+  return (
+    <OpportunityCards
+      title={t`Where to earn now: lending`}
+      selection={t`scrvUSD, plus the ${COUNT} lending markets with the highest supply rate and at least ${usd(MIN_LIQUIDITY_USD)} available.`}
+      loading={isLoading}
+      items={items}
+    />
+  )
 }
 
 /** Protocols that raise what a Curve LP earns, with their TVL. */

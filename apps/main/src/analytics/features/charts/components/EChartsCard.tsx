@@ -86,7 +86,7 @@ export const EChartsCard = ({
         <CardHeader
           title={title}
           action={
-            <Stack direction="row" sx={{ gap: Spacing.xs }}>
+            <Stack direction="row" sx={{ gap: Spacing.xs, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {action}
               <ButtonExportView
                 filename={typeof title === 'string' ? title.toLowerCase().replaceAll(/\W+/g, '_') : 'curve_chart'}
@@ -95,7 +95,11 @@ export const EChartsCard = ({
               />
             </Stack>
           }
-          {...(fullscreen && { sx: { marginInlineStart: Spacing.md }, variant: 'inline' })}
+          sx={{
+            '& .MuiCardHeader-action': { flexShrink: 1 }, // lets the actions wrap on a phone
+            ...(fullscreen && { marginInlineStart: Spacing.md }),
+          }}
+          {...(fullscreen && { variant: 'inline' })}
         />
 
         <CardContent component={Stack} sx={{ gap: Spacing.md, flexGrow: 1 }}>

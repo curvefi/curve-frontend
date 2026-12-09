@@ -3,8 +3,8 @@ import { queryFactory } from '@ui/features/queries/factory'
 import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 
 /** Pools below this TVL can show huge APYs that a real deposit would dilute away. */
-const MIN_TVL_USD = 1_000_000
-const COUNT = 6
+export const MIN_TVL_USD = 1_000_000
+export const COUNT = 5
 
 /** Their fees go to Yield Basis LPs and veYB holders, so a plain Curve deposit is not how to earn them. */
 const isYieldBasis = (name: string) => /yield basis|^yb\b/i.test(name)
@@ -27,12 +27,15 @@ const getTopPoolYields = async () => {
           sortDirection: 'desc',
           pagination: PER_CHAIN,
         })
-      ).pools.map(pool => ({
-        ...pool,
-        blockchainId: name,
-        totalApr:
-          (pool.baseWeeklyApr ?? 0) + (pool.crvApr ?? 0) + pool.extraRewardsApr.reduce((sum, x) => sum + x.apr, 0),
-      })),
+      ).pools.map(pool => {
+        const incentivesApr = pool.extraRewardsApr.reduce((sum, x) => sum + x.apr, 0)
+        return {
+          ...pool,
+          blockchainId: name,
+          incentivesApr,
+          totalApr: (pool.baseWeeklyApr ?? 0) + (pool.crvApr ?? 0) + incentivesApr,
+        }
+      }),
     ),
   )
   return perChain

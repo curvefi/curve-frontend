@@ -62,7 +62,7 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
     <EChartsCard
       source="DefiLlama"
       updatedAt={dataUpdatedAt}
-      metrics={<RowMetrics rows={rows} kind="flow" averageLabel={t`Daily average`} />}
+      metrics={<RowMetrics rows={rows} kind="flow" averageLabel={t`Daily average`} latestLabel={t`Last 24h`} />}
       title={t`DEX volume by chain`}
       loading={loading}
       option={option}

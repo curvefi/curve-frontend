@@ -27,29 +27,34 @@ export type Opportunity = {
   apy: number | Nullish
   /** Defaults to APY; say APR when the rate doesn't compound */
   rate?: string
+  /** What the rate is made of */
+  breakdown?: string
   href: string
   blockchainId: string
   tokens?: IconToken[]
   action?: string
 }
 
-/** Where to earn, as offers: the APY large, what a deposit earns in a year, one button. */
+/** Where to earn, as offers: the APY large, what a deposit earns in a year, one button, and how the list was picked. */
 export const OpportunityCards = ({
   title,
+  selection,
   items,
   loading,
 }: {
   title: string
+  /** How the offers are picked, in plain words */
+  selection: string
   items: Opportunity[]
   loading: boolean
 }) => (
   <Card size="small" sx={{ height: '100%' }}>
     <CardHeader title={title} />
-    <CardContent>
+    <CardContent component={Stack} sx={{ gap: Spacing.md }}>
       {loading && !items.length && <CircularProgress sx={{ display: 'block', marginInline: 'auto' }} />}
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: Spacing.sm }}>
-        {items.map(({ key, title, subtitle, apy, href, blockchainId, tokens, action, rate }) => (
-          <Card key={key} variant="outlined" component={Stack} sx={{ padding: Spacing.md, gap: Spacing.sm }}>
+        {items.map(({ key, title, subtitle, apy, href, blockchainId, tokens, action, rate, breakdown }) => (
+          <Stack key={key} sx={{ padding: Spacing.md, gap: Spacing.sm, backgroundColor: t => t.design.Layer[2].Fill }}>
             <Stack direction="row" sx={{ gap: Spacing.sm, alignItems: 'center' }}>
               {!!tokens?.length && <TokenIcons blockchainId={blockchainId} tokens={tokens} size="lg" />}
               <Stack sx={{ minWidth: 0 }}>
@@ -71,7 +76,12 @@ export const OpportunityCards = ({
             </Stack>
             {apy != null && (
               <Typography variant="bodySRegular">
-                {t`$1,000 here earns about ${formatNumber((EXAMPLE_DEPOSIT * apy) / 100, { unit: 'dollar', abbreviate: false, decimals: 0 })} a year`}
+                {t`≈ ${formatNumber((EXAMPLE_DEPOSIT * apy) / 100, { unit: 'dollar', abbreviate: false, decimals: 0 })}/year per $1K`}
+              </Typography>
+            )}
+            {breakdown && (
+              <Typography variant="bodyXsRegular" color="textTertiary">
+                {breakdown}
               </Typography>
             )}
             <Button
@@ -83,9 +93,12 @@ export const OpportunityCards = ({
             >
               {action ?? t`Deposit`}
             </Button>
-          </Card>
+          </Stack>
         ))}
       </Box>
+      <Typography variant="bodyXsRegular" color="textTertiary">
+        {selection}
+      </Typography>
     </CardContent>
   </Card>
 )
