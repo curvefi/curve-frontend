@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { PagedTable } from '@/analytics/features/tables/PagedTable'
 import { TOP_HOLDERS } from '@/dao/constants'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { formatHolderName } from '@/dao/utils'
@@ -169,87 +170,93 @@ export function HoldersTable() {
   return (
     <Stack>
       <TableHeader title={t`veCRV holders`} onReload={holders.refetch} isLoading={holders.isFetching} />
-      <DataTable
+      <PagedTable
         table={table}
-        emptyState={{
-          title: t`No holders match`,
-          description: t`Try adjusting your filters or search query.`,
-          button: { label: t`Reset filters`, onClick: resetFilters },
-        }}
-        errorState={{ title: t`Could not load veCRV holders`, onReload: holders.refetch }}
-      >
-        <TableFilters
-          testIdPrefix="vecrv-holders"
-          disableSearchAutoFocus
-          searchText={globalFilter}
-          onSearch={setGlobalFilter}
-          chips={
-            <Grid container spacing={Spacing.sm} size={{ mobile: 12, tablet: 'auto' }}>
-              <GridChip
-                label={t`Can create a proposal`}
-                selected={canPropose}
-                selectableChipSize="medium"
-                variant="ghost"
-                toggle={toggleCanPropose}
-              />
-            </Grid>
-          }
-          collapsibleFilters={{
-            hasActiveFilters,
-            collapsible: hasActiveFilters && (
-              <TableActiveFiltersBar hasActiveFilters resetFilters={resetFilters} testId="vecrv-holders-filters">
-                <TableActiveFilterGroups
-                  groups={[
-                    {
-                      key: 'type',
-                      title: t`Type`,
-                      labels: type ? [TYPE_OPTIONS.find(o => o.value === type)?.label ?? type] : null,
-                      onRemove: () => setColumnFilter(HolderFilterId.Type, null),
-                    },
-                    {
-                      key: 'veCrv',
-                      title: t`veCRV`,
-                      labels: veCrvLabel ? [veCrvLabel] : null,
-                      onRemove: () => setColumnFilter(HolderFilterId.VeCrv, null),
-                    },
-                    {
-                      key: 'unlocks',
-                      title: t`Unlocks`,
-                      labels: unlocks ? [UNLOCK_OPTIONS.find(o => o.value === unlocks)?.label ?? unlocks] : null,
-                      onRemove: () => setColumnFilter(HolderFilterId.Unlocks, null),
-                    },
-                    {
-                      key: 'canPropose',
-                      title: t`Proposals`,
-                      labels: canPropose ? [t`Can create a proposal`] : null,
-                      onRemove: toggleCanPropose,
-                    },
-                  ]}
+        filters={
+          <TableFilters
+            testIdPrefix="vecrv-holders"
+            disableSearchAutoFocus
+            searchText={globalFilter}
+            onSearch={setGlobalFilter}
+            chips={
+              <Grid container spacing={Spacing.sm} size={{ mobile: 12, tablet: 'auto' }}>
+                <GridChip
+                  label={t`Can create a proposal`}
+                  selected={canPropose}
+                  selectableChipSize="medium"
+                  variant="ghost"
+                  toggle={toggleCanPropose}
                 />
-              </TableActiveFiltersBar>
-            ),
-          }}
-          filterChip={
-            <TableFiltersChip
-              popoverFilterChipRef={filterChipRef}
-              open={filtersOpen}
-              setOpen={setFiltersOpen}
-              testId="btn-open-filters-vecrv-holders"
-            />
-          }
-          sortChip={
-            isMobile && (
-              <TableSortDrawer
-                buttonTestId="btn-drawer-sort-vecrv-holders"
-                drawerTestId="drawer-sort-menu-vecrv-holders"
-                onSortingChange={setSorting}
-                options={SORT_OPTIONS}
-                sortField={sorting[0]?.id ?? 'share'}
+              </Grid>
+            }
+            collapsibleFilters={{
+              hasActiveFilters,
+              collapsible: hasActiveFilters && (
+                <TableActiveFiltersBar hasActiveFilters resetFilters={resetFilters} testId="vecrv-holders-filters">
+                  <TableActiveFilterGroups
+                    groups={[
+                      {
+                        key: 'type',
+                        title: t`Type`,
+                        labels: type ? [TYPE_OPTIONS.find(o => o.value === type)?.label ?? type] : null,
+                        onRemove: () => setColumnFilter(HolderFilterId.Type, null),
+                      },
+                      {
+                        key: 'veCrv',
+                        title: t`veCRV`,
+                        labels: veCrvLabel ? [veCrvLabel] : null,
+                        onRemove: () => setColumnFilter(HolderFilterId.VeCrv, null),
+                      },
+                      {
+                        key: 'unlocks',
+                        title: t`Unlocks`,
+                        labels: unlocks ? [UNLOCK_OPTIONS.find(o => o.value === unlocks)?.label ?? unlocks] : null,
+                        onRemove: () => setColumnFilter(HolderFilterId.Unlocks, null),
+                      },
+                      {
+                        key: 'canPropose',
+                        title: t`Proposals`,
+                        labels: canPropose ? [t`Can create a proposal`] : null,
+                        onRemove: toggleCanPropose,
+                      },
+                    ]}
+                  />
+                </TableActiveFiltersBar>
+              ),
+            }}
+            filterChip={
+              <TableFiltersChip
+                popoverFilterChipRef={filterChipRef}
+                open={filtersOpen}
+                setOpen={setFiltersOpen}
+                testId="btn-open-filters-vecrv-holders"
               />
-            )
-          }
+            }
+            sortChip={
+              isMobile && (
+                <TableSortDrawer
+                  buttonTestId="btn-drawer-sort-vecrv-holders"
+                  drawerTestId="drawer-sort-menu-vecrv-holders"
+                  onSortingChange={setSorting}
+                  options={SORT_OPTIONS}
+                  sortField={sorting[0]?.id ?? 'share'}
+                />
+              )
+            }
+          />
+        }
+      >
+        <DataTable
+          category="scrollable"
+          table={table}
+          emptyState={{
+            title: t`No holders match`,
+            description: t`Try adjusting your filters or search query.`,
+            button: { label: t`Reset filters`, onClick: resetFilters },
+          }}
+          errorState={{ title: t`Could not load veCRV holders`, onReload: holders.refetch }}
         />
-      </DataTable>
+      </PagedTable>
       <TableFiltersOverlay
         title={t`Filter holders`}
         anchorRef={filterChipRef}

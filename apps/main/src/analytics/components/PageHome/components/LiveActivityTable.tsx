@@ -1,4 +1,5 @@
-import { type ReactNode, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { PagedTable } from '@/analytics/features/tables/PagedTable'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
@@ -68,43 +69,47 @@ const LiveActivityTab = ({ kinds, filters }: { kinds: LiveKind[] | null; filters
     initialState: { pagination: { pageIndex: 0, pageSize: 20 } },
   })
   return (
-    <>
-      <TableFilters
-        testIdPrefix="live-activity"
-        disableSearchAutoFocus
-        searchText={search}
-        onSearch={setSearch}
-        chips={
-          <Grid container spacing={Spacing.sm} size={{ mobile: 12, tablet: 'auto' }}>
-            {PRODUCTS.map(({ value, label }) => (
-              <GridChip
-                key={value}
-                label={label}
-                selected={products.has(value)}
-                toggle={() => toggleProduct(value)}
-                selectableChipSize="medium"
-                variant="ghost"
-              />
-            ))}
-            {MIN_VALUES.map(({ value, label }) => (
-              <GridChip
-                key={value}
-                label={label}
-                selected={minValue === value}
-                toggle={() => toggleMinValue(value)}
-                selectableChipSize="medium"
-                variant="ghost"
-              />
-            ))}
-          </Grid>
-        }
-      />
+    <PagedTable
+      table={table}
+      filters={
+        <TableFilters
+          testIdPrefix="live-activity"
+          disableSearchAutoFocus
+          searchText={search}
+          onSearch={setSearch}
+          chips={
+            <Grid container spacing={Spacing.sm} size={{ mobile: 12, tablet: 'auto' }}>
+              {PRODUCTS.map(({ value, label }) => (
+                <GridChip
+                  key={value}
+                  label={label}
+                  selected={products.has(value)}
+                  toggle={() => toggleProduct(value)}
+                  selectableChipSize="medium"
+                  variant="ghost"
+                />
+              ))}
+              {MIN_VALUES.map(({ value, label }) => (
+                <GridChip
+                  key={value}
+                  label={label}
+                  selected={minValue === value}
+                  toggle={() => toggleMinValue(value)}
+                  selectableChipSize="medium"
+                  variant="ghost"
+                />
+              ))}
+            </Grid>
+          }
+        />
+      }
+    >
       <ActivityTable
         table={table}
         emptyState={{ title: t`No activity matches these filters.` }}
         errorState={{ title: t`Could not load activity.` }}
       />
-    </>
+    </PagedTable>
   )
 }
 
@@ -121,10 +126,6 @@ const MENU = [
   tab('repays', t`Repays`, ['repay']),
   tab('liquidations', t`Liquidations`, ['liquidation']),
 ]
-
-const ContentWrapper = ({ children }: { children: ReactNode }) => (
-  <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill }}>{children}</Stack>
-)
 
 /** Latest swaps, borrows, repays and liquidations on Ethereum, laid out like the market page's activity tabs. */
 export function LiveActivityTable() {
@@ -146,7 +147,7 @@ export function LiveActivityTable() {
   )
   return (
     <Stack data-testid="live-activity">
-      <Tabs menu={MENU} params={params} variant="contained" ContentWrapper={ContentWrapper} />
+      <Tabs menu={MENU} params={params} variant="contained" />
     </Stack>
   )
 }
