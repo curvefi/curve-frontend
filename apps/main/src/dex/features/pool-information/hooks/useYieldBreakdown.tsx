@@ -5,8 +5,8 @@ import { usePoolGaugeStatus } from '@/dex/queries/pool-gauge-status.query'
 import { usePoolRewardsApy } from '@/dex/queries/pool-rewards-apy.query'
 import type { ChainId } from '@/dex/types/main.types'
 import { useTokenUsdRate, useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
-import { MAINNET_CRV, MAINNET_CRV_ADDRESS, shortenAddress } from '@evm-ui/utils/address'
-import { scanAddressPath, scanTokenPath } from '@legacy-ui/utils'
+import { evmAddressDisplay, MAINNET_CRV, MAINNET_CRV_ADDRESS, shortenAddress } from '@evm-ui/utils/address'
+import { scanTokenPath } from '@legacy-ui/utils'
 import type { Address } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { maybe, maybes, notFalsy } from '@primitives/objects.utils'
@@ -49,7 +49,7 @@ export const useYieldBreakdown = ({
   return getYieldBreakdown({
     chainId,
     blockchainId: network.blockchainId,
-    addressDisplay: { shortenAddress, scanTokenPath, scanAddressPath },
+    addressDisplay: evmAddressDisplay,
     base,
     rewards: mapQuery(
       other,

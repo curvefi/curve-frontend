@@ -26,8 +26,6 @@ export type YieldBreakdownReward = {
   price: QueryProp<number | null>
 }
 
-type YieldBreakdownAddressDisplay = AddressDisplay & { scanTokenPath: AddressDisplay['scanAddressPath'] }
-
 /** Assembles normalized rates without fetching or interpreting chain-specific addresses and gauges. */
 export const getYieldBreakdown = ({
   chainId,
@@ -40,7 +38,7 @@ export const getYieldBreakdown = ({
 }: {
   chainId: number
   blockchainId: string
-  addressDisplay: YieldBreakdownAddressDisplay
+  addressDisplay: AddressDisplay
   base: QueryProp<{ day: number | null; week: number | null } | null>
   rewards: QueryProp<YieldBreakdownReward[] | null>
   campaigns: QueryProp<CampaignRewards[] | null>
@@ -103,7 +101,7 @@ const getRewardRow = ({
 }: {
   chainId: number
   blockchainId: string
-  addressDisplay: YieldBreakdownAddressDisplay
+  addressDisplay: AddressDisplay
   reward: YieldBreakdownReward
 }): YieldBreakdownRow => ({
   source: { token: { address }, blockchainId, iconPosition: 'left', primary: symbol },
@@ -120,7 +118,7 @@ const getCampaignRows = ({
   campaigns,
 }: {
   chainId: number
-  addressDisplay: YieldBreakdownAddressDisplay
+  addressDisplay: AddressDisplay
   campaigns: CampaignRewards[]
 }) =>
   campaigns.flatMap(({ reward, symbol, platform, platformImageId }) =>

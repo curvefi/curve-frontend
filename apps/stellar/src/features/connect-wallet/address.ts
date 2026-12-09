@@ -37,5 +37,6 @@ export const stellarAddressDisplay = {
   formatAddress: (address: string) => address,
   scanAddressPath: (chainId: number, address: Address) =>
     `${getExplorerUrl(chainId)}/${address.startsWith('G') ? 'account' : 'contract'}/${address}`,
+  scanTokenPath: (chainId: number, address: Address) => `${getExplorerUrl(chainId)}/contract/${address}`,
   scanTxPath: (chainId: number, txHash: string) => `${getExplorerUrl(chainId)}/tx/${txHash}`,
 }
