@@ -1,8 +1,8 @@
-import { type ReactNode, useMemo } from 'react'
+import type { ReactNode } from 'react'
 import { ChartSwitch } from '@/analytics/features/charts/components/ChartSwitch'
 import { ChartSizeContext } from '@/analytics/features/charts/components/EChartsCard'
 import { ActionLink } from '@/analytics/features/charts/components/LinkListCard'
-import { crvUsdPages, dexPages, llamalendRoutes } from '@evm-ui/shared/routes'
+import { crvUsdPages, llamalendRoutes } from '@evm-ui/shared/routes'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
@@ -32,13 +32,11 @@ import { ChartScrvUsdRevenue } from '../PageHome/components/ChartScrvUsdRevenue'
 import { ChartScrvUsdYield } from '../PageHome/components/ChartScrvUsdYield'
 import { ChartTopPoolsByFees } from '../PageHome/components/ChartTopPoolsByFees'
 import { ChartYieldBasis } from '../PageHome/components/ChartYieldBasis'
+import { DexCards, DexHeadline } from '../PageHome/components/DexIntro'
 import { EarnDexCard, EarnLlamalendCard, EcosystemProtocolsCard } from '../PageHome/components/EarnCards'
 import { LiveActivityTable } from '../PageHome/components/LiveActivityTable'
 import { OverviewDoors, OverviewHeadline } from '../PageHome/components/OverviewIntro'
-import { useAllDexVolume } from '../PageHome/queries/useAllDexVolume.query'
-import { useChainFees } from '../PageHome/queries/useChainFees.query'
 import { useCrvUsdSupply } from '../PageHome/queries/useCrvUsdSupply.query'
-import { useCurveDexVolume } from '../PageHome/queries/useCurveDexVolume.query'
 import { useLendMarkets } from '../PageHome/queries/useLendMarkets.query'
 import { useRefuelDonations } from '../PageHome/queries/useRefuelDonations.query'
 import { useYieldBasis } from '../PageHome/queries/useYieldBasis.query'
@@ -121,55 +119,29 @@ export const PageOverview = () => (
 
 export { PageDao } from '../PageDao'
 
-export const PageDex = () => {
-  const volume = useCurveDexVolume({})
-  const all = useAllDexVolume({})
-  const fees = useChainFees({})
-  const share = useMemo(() => {
-    const last = volume.data?.at(-2) // the last day is still in progress
-    const total = all.data?.find(x => x.time === last?.time)?.volume
-    return last && total ? (100 * sum(Object.values(last.values))) / total : undefined
-  }, [volume.data, all.data])
-  return (
-    <AnalyticsLayout
-      testId="analytics-dex"
-      metrics={
-        <MetricsGrid>
-          <PageMetric
-            label={t`Volume, 24h`}
-            value={mapQuery(volume, d => sum(Object.values(d.at(-1)?.values ?? {})))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-          <PageMetric
-            label={t`Volume, 7d`}
-            value={mapQuery(volume, d => sum(d.slice(-7).flatMap(x => Object.values(x.values))))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-          <PageMetric label={t`Share of DEX volume`} value={share} valueOptions={{ unit: 'percentage' }} />
-          <PageMetric
-            label={t`Fees, 24h`}
-            value={mapQuery(fees, d => sum(d.map(x => x.totalDailyFeesUSD)))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-        </MetricsGrid>
-      }
-      hero={
-        <ChartSwitch
-          charts={[
-            { label: t`Volume`, Chart: ChartCurveDexVolume },
-            { label: t`Share`, Chart: ChartDexVolumeShare },
-          ]}
-        />
-      }
-      charts={[
-        <EarnDexCard key="earn" />,
-        <ChartTopPoolsByFees key="top-pools" />,
-        <ChartDaoFeesByChain key="dao-fees" />,
-      ]}
-      action={<ActionLink label={t`See all pools`} href={dexPages.pools(ETHEREUM)} />}
-    />
-  )
-}
+export const PageDex = () => (
+  <AnalyticsLayout
+    testId="analytics-dex"
+    metrics={
+      <Stack sx={{ gap: Spacing.lg }}>
+        <DexHeadline />
+        <DexCards />
+      </Stack>
+    }
+    hero={<EarnDexCard />}
+    charts={[
+      <ChartSwitch
+        key="volume"
+        charts={[
+          { label: t`Volume`, Chart: ChartCurveDexVolume },
+          { label: t`Share`, Chart: ChartDexVolumeShare },
+        ]}
+      />,
+      <ChartTopPoolsByFees key="top-pools" />,
+    ]}
+    action={<LiveActivityTable swapsOnly />}
+  />
+)
 
 const MintTab = () => (
   <AnalyticsLayout

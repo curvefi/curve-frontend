@@ -6,7 +6,15 @@ import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 const MIN_TVL_USD = 1_000_000
 const COUNT = 6
 
-/** Highest base APY pools across all chains, from the same API as the DEX pool list. */
+/** Their fees go to Yield Basis LPs and veYB holders, so a plain Curve deposit is not how to earn them. */
+const isYieldBasis = (name: string) => /yield basis|^yb\b/i.test(name)
+/** Pools to ask each chain for, so enough are left once Yield Basis is out. */
+const PER_CHAIN = 2 * COUNT
+
+/**
+ * Pools that pay the most across all chains, ranked like the DEX pool list: last week's fees as a yearly rate,
+ * CRV at no boost, and other incentives.
+ */
 const getTopPoolYields = async () => {
   const chains = await listPoolChains()
   const perChain = await Promise.all(
@@ -15,22 +23,28 @@ const getTopPoolYields = async () => {
         await listPools({
           chainId,
           minTvl: MIN_TVL_USD,
-          sortBy: 'base_weekly_apr',
+          sortBy: 'aggregate_apr',
           sortDirection: 'desc',
-          pagination: COUNT,
+          pagination: PER_CHAIN,
         })
-      ).pools.map(pool => ({ ...pool, blockchainId: name })),
+      ).pools.map(pool => ({
+        ...pool,
+        blockchainId: name,
+        totalApr:
+          (pool.baseWeeklyApr ?? 0) + (pool.crvApr ?? 0) + pool.extraRewardsApr.reduce((sum, x) => sum + x.apr, 0),
+      })),
     ),
   )
   return perChain
     .flat()
-    .toSorted((a, b) => (b.baseWeeklyApr ?? 0) - (a.baseWeeklyApr ?? 0))
+    .filter(pool => !isYieldBasis(pool.name))
+    .toSorted((a, b) => b.totalApr - a.totalApr)
     .slice(0, COUNT)
 }
 
 export const { useQuery: useTopPoolYields } = queryFactory({
   category: 'analytics.chart',
-  queryKey: () => ({ name: 'top-pool-yields' }) as const,
+  queryKey: () => ({ name: 'top-pool-yields', by: 'total' }) as const,
   queryFn: getTopPoolYields,
   validationSuite: EmptyValidationSuite,
 })

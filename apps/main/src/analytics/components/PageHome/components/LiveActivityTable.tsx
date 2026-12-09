@@ -28,6 +28,9 @@ const MIN_VALUES = [
 ]
 
 type Filters = {
+  /** Hidden where the page covers a single product */
+  showProducts: boolean
+
   search: string
   setSearch: (x: string) => void
   products: ReadonlySet<LiveProduct>
@@ -44,7 +47,7 @@ const toggled = <T,>(set: ReadonlySet<T>, x: T) => {
 
 /** One tab: the shared search and chips, then the activity table the market and pool pages use. */
 const LiveActivityTab = ({ kinds, filters }: { kinds: LiveKind[] | null; filters: Filters }) => {
-  const { search, setSearch, products, toggleProduct, minValue, toggleMinValue } = filters
+  const { showProducts, search, setSearch, products, toggleProduct, minValue, toggleMinValue } = filters
   const activity = useLiveActivity({})
   const columnVisibility = useActivityVisibility({ hasValue: true })
   const query = useMemo(
@@ -79,16 +82,17 @@ const LiveActivityTab = ({ kinds, filters }: { kinds: LiveKind[] | null; filters
           onSearch={setSearch}
           chips={
             <Grid container spacing={Spacing.sm} size={{ mobile: 12, tablet: 'auto' }}>
-              {PRODUCTS.map(({ value, label }) => (
-                <GridChip
-                  key={value}
-                  label={label}
-                  selected={products.has(value)}
-                  toggle={() => toggleProduct(value)}
-                  selectableChipSize="medium"
-                  variant="ghost"
-                />
-              ))}
+              {showProducts &&
+                PRODUCTS.map(({ value, label }) => (
+                  <GridChip
+                    key={value}
+                    label={label}
+                    selected={products.has(value)}
+                    toggle={() => toggleProduct(value)}
+                    selectableChipSize="medium"
+                    variant="ghost"
+                  />
+                ))}
               {MIN_VALUES.map(({ value, label }) => (
                 <GridChip
                   key={value}
@@ -127,14 +131,17 @@ const MENU = [
   tab('liquidations', t`Liquidations`, ['liquidation']),
 ]
 
+const SWAPS_MENU = MENU.filter(x => x.value === 'swaps')
+
 /** Latest swaps, borrows, repays and liquidations on Ethereum, laid out like the market page's activity tabs. */
-export function LiveActivityTable() {
+export function LiveActivityTable({ swapsOnly = false }: { swapsOnly?: boolean }) {
   const [search, setSearch] = useState('')
   const [products, setProducts] = useState<ReadonlySet<LiveProduct>>(new Set())
   const [minValue, setMinValue] = useState<number | null>(null)
   const params = useMemo(
     () => ({
       filters: {
+        showProducts: !swapsOnly,
         search,
         setSearch,
         products,
@@ -143,11 +150,11 @@ export function LiveActivityTable() {
         toggleMinValue: (x: number) => setMinValue(prev => (prev === x ? null : x)),
       },
     }),
-    [search, products, minValue],
+    [swapsOnly, search, products, minValue],
   )
   return (
     <Stack data-testid="live-activity">
-      <Tabs menu={MENU} params={params} variant="contained" />
+      <Tabs menu={swapsOnly ? SWAPS_MENU : MENU} params={params} variant="contained" />
     </Stack>
   )
 }

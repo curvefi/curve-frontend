@@ -21,7 +21,7 @@ const COUNT = 5
 
 const usd = (value: number | Nullish) => formatNumber(value, 'usd.notional')
 
-/** Highest base APY pools across chains; base APY is paid by trading fees, before CRV and incentives. */
+/** Pools across chains that pay the most in fees, CRV and incentives together. */
 export function EarnDexCard() {
   const { data, isLoading } = useTopPoolYields({})
   return (
@@ -32,7 +32,8 @@ export function EarnDexCard() {
         key: `${pool.blockchainId}-${pool.address}`,
         title: pool.name,
         subtitle: t`${pool.blockchainId} · TVL ${usd(pool.tvlUsd)}`,
-        apy: pool.baseWeeklyApr,
+        apy: pool.totalApr,
+        rate: t`APR`,
         href: dexPages.pool({ blockchainId: pool.blockchainId, poolAddress: pool.address }),
         blockchainId: pool.blockchainId,
         tokens: pool.coins,

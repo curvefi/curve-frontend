@@ -25,6 +25,8 @@ export type Opportunity = {
   subtitle: string
   /** In percent, e.g. 12.5 */
   apy: number | Nullish
+  /** Defaults to APY; say APR when the rate doesn't compound */
+  rate?: string
   href: string
   blockchainId: string
   tokens?: IconToken[]
@@ -45,13 +47,13 @@ export const OpportunityCards = ({
     <CardHeader title={title} />
     <CardContent>
       {loading && !items.length && <CircularProgress sx={{ display: 'block', marginInline: 'auto' }} />}
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: Spacing.sm }}>
-        {items.map(({ key, title, subtitle, apy, href, blockchainId, tokens, action }) => (
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: Spacing.sm }}>
+        {items.map(({ key, title, subtitle, apy, href, blockchainId, tokens, action, rate }) => (
           <Card key={key} variant="outlined" component={Stack} sx={{ padding: Spacing.md, gap: Spacing.sm }}>
             <Stack direction="row" sx={{ gap: Spacing.sm, alignItems: 'center' }}>
               {!!tokens?.length && <TokenIcons blockchainId={blockchainId} tokens={tokens} size="lg" />}
               <Stack sx={{ minWidth: 0 }}>
-                <Typography variant="bodyMBold" noWrap>
+                <Typography variant="bodyMBold" noWrap title={title}>
                   {title}
                 </Typography>
                 <Typography variant="bodyXsRegular" color="textTertiary" noWrap>
@@ -64,7 +66,7 @@ export const OpportunityCards = ({
                 {formatNumber(apy, 'percent.value')}
               </Typography>
               <Typography variant="bodySRegular" color="textSecondary">
-                {t`APY`}
+                {rate ?? t`APY`}
               </Typography>
             </Stack>
             {apy != null && (

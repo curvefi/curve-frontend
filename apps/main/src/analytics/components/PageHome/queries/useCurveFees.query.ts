@@ -1,11 +1,18 @@
 import { queryFactory } from '@ui/features/queries/factory'
 import { EmptyValidationSuite } from '@ui/lib/validation/lib'
-import { getCurveFees, getCurveVolumeAllTime } from './defillama'
+import { getCurveFees, getCurveVolumeAllTime, getDexLpFees } from './defillama'
 
 export const { useQuery: useCurveFees } = queryFactory({
   category: 'analytics.external',
   queryKey: () => ({ name: 'curve-fees' }) as const,
   queryFn: getCurveFees,
+  validationSuite: EmptyValidationSuite,
+})
+
+export const { useQuery: useDexLpFees } = queryFactory({
+  category: 'analytics.external',
+  queryKey: () => ({ name: 'dex-lp-fees' }) as const,
+  queryFn: getDexLpFees,
   validationSuite: EmptyValidationSuite,
 })
 

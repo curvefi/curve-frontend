@@ -85,6 +85,8 @@ const feesSummarySchema = z.object({
   totalDataChartBreakdown: z.array(z.tuple([z.number(), z.record(z.string(), z.record(z.string(), z.number()))])),
 })
 
+const dexLpFeesSchema = feesSummarySchema.omit({ totalDataChartBreakdown: true })
+
 /** DefiLlama's parent `curve-finance` covers the DEX, crvUSD and LlamaLend. */
 const getCurveFeesSummary = async (dataType: 'dailyFees' | 'dailySupplySideRevenue' | 'dailyHoldersRevenue') =>
   feesSummarySchema.parse(await fetchJson(`${HOST}/summary/fees/${DEFILLAMA_SLUGS.protocol}?dataType=${dataType}`))
@@ -113,6 +115,16 @@ export const getCurveFees = async () => {
       ),
     })),
   }
+}
+
+/** Fees pools paid to LPs per day, plus the all-time total. DEX only, so no crvUSD or LlamaLend interest. Time in unix ms. */
+export const getDexLpFees = async () => {
+  const { totalAllTime, totalDataChart } = dexLpFeesSchema.parse(
+    await fetchJson(
+      `${HOST}/summary/fees/${DEFILLAMA_SLUGS.dex}?dataType=dailySupplySideRevenue&excludeTotalDataChartBreakdown=true`,
+    ),
+  )
+  return { allTime: totalAllTime, days: totalDataChart.map(([date, fees]) => ({ time: date * 1000, fees })) }
 }
 
 /** All-time Curve DEX volume. */
