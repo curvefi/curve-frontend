@@ -54,21 +54,14 @@ export function checkBorrowMoreDetailsLoaded(
     expectedFutureDebt,
     expectedCurrentDebt,
     borrowedSymbol,
-    controllerApproved = true,
-  }: {
-    expectedFutureDebt: Decimal
-    expectedCurrentDebt: Decimal
-    leverageEnabled: boolean
-    borrowedSymbol: string
-    controllerApproved?: boolean
-  },
+  }: { expectedFutureDebt: Decimal; expectedCurrentDebt: Decimal; leverageEnabled: boolean; borrowedSymbol: string },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-apr', category).should('include', '%')
   getActionValue('borrow-health', category).should('match', DECIMAL_REGEX)
   getActionValue('borrow-health', category, 'previous').should('match', DECIMAL_REGEX)
   getActionValue('borrow-liquidation-buffer', category).should('include', '%')
-  checkEstimatedTxCost({ hasValue: scenario.hasApi && controllerApproved, category })
+  checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, { current: expectedCurrentDebt, future: expectedFutureDebt, symbol: borrowedSymbol })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
   if (leverageEnabled) {
@@ -80,13 +73,10 @@ export function checkBorrowMoreDetailsLoaded(
   }
 }
 
-export const submitBorrowMoreForm = (
-  scenario: SubmitScenario,
-  { controllerApproved = true }: { controllerApproved?: boolean } = {},
-) =>
+export const submitBorrowMoreForm = (scenario: SubmitScenario) =>
   submitLoanForm(scenario, {
     form: 'borrow-more',
     message: 'Borrowed more!',
     approvalMessage: 'Approved borrow more',
-    approveDelegation: !controllerApproved,
+    approveDelegation: scenario.controllerApproved === false,
   })

@@ -17,11 +17,7 @@ import { submitLoanForm } from './loan-form.helpers'
  */
 export function checkLoanDetailsLoaded(
   scenario: FormScenario,
-  {
-    leverageEnabled,
-    expectError,
-    controllerApproved = true,
-  }: { leverageEnabled: boolean; expectError?: string; controllerApproved?: boolean },
+  { leverageEnabled, expectError }: { leverageEnabled: boolean; expectError?: string },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
@@ -29,7 +25,7 @@ export function checkLoanDetailsLoaded(
   getActionValue('borrow-apr', category, 'previous').should('include', '%')
   getActionValue('borrow-ltv', category).should('include', '%')
   getActionValue('borrow-ltv', category, 'previous').should('include', '%')
-  checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && controllerApproved, category })
+  checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && scenario.controllerApproved !== false, category })
 
   if (leverageEnabled) {
     cy.get('[data-testid="loan-action-settings"]').within(() => {
@@ -128,13 +124,10 @@ export const checkLoanRangeSlider = (scenario: FormScenario) => {
 /**
  * Submit the create loan form and wait for the button to be re-enabled.
  */
-export const submitCreateLoanForm = (
-  scenario: SubmitScenario,
-  { controllerApproved = true }: { controllerApproved?: boolean } = {},
-) =>
+export const submitCreateLoanForm = (scenario: SubmitScenario) =>
   submitLoanForm(scenario, {
     form: 'create-loan',
     message: 'Loan created',
     approvalMessage: 'Approved loan creation',
-    approveDelegation: !controllerApproved,
+    approveDelegation: scenario.controllerApproved === false,
   })

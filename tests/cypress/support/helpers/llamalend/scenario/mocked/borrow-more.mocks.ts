@@ -227,6 +227,7 @@ export const createBorrowMoreScenario = ({
     expectedFutureDebt,
     market,
     llamaApi: createMockLlamaApi(market),
+    controllerApproved,
     assert: borrowMoreAssert({
       useZapV2,
       approved,

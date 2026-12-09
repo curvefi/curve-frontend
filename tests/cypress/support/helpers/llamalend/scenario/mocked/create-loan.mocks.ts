@@ -181,6 +181,7 @@ export const createCreateLoanScenario = ({
     borrow,
     market,
     llamaApi: createMockLlamaApi(market),
+    controllerApproved,
     assert: createLoanAssert({
       leverage,
       approved,

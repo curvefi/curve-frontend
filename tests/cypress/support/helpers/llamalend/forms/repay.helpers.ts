@@ -49,8 +49,7 @@ export function checkRepayDetailsLoaded(
     leverageEnabled,
     debt,
     isPriceChanged = true,
-    controllerApproved = true,
-  }: { debt: DebtCheck; leverageEnabled?: boolean; isPriceChanged?: boolean; controllerApproved?: boolean },
+  }: { debt: DebtCheck; leverageEnabled?: boolean; isPriceChanged?: boolean },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="borrow-leverage-info-list"]', TIMEOUTS['ui.render']).should(
@@ -64,18 +63,15 @@ export function checkRepayDetailsLoaded(
     /(\d(\.\d+)?) - (\d(\.\d+)?)/,
   )
   getActionValue('borrow-apr', category).should('include', '%')
-  checkEstimatedTxCost({ hasValue: scenario.hasApi && controllerApproved, category })
+  checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, debt)
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
-export const submitRepayForm = (
-  scenario: SubmitScenario,
-  { controllerApproved = true }: { controllerApproved?: boolean } = {},
-) =>
+export const submitRepayForm = (scenario: SubmitScenario) =>
   submitLoanForm(scenario, {
     form: 'repay',
     message: 'Loan repaid!',
     approvalMessage: 'Approved repayment',
-    approveDelegation: !controllerApproved,
+    approveDelegation: scenario.controllerApproved === false,
   })

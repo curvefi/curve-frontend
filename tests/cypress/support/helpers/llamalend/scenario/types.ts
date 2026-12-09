@@ -47,11 +47,14 @@ type E2eScenario = { mode: 'e2e'; hasApi: true }
 
 export type LlamalendScenario = MockedScenario | RpcScenario
 
+/** Only mocked loan scenarios can start without the controller approval; real test wallets don't need it */
+type ControllerApproval = { controllerApproved?: boolean }
+
 /** What the form helpers read from the scenario */
-export type FormScenario = Pick<LlamalendScenario | E2eScenario, 'mode' | 'hasApi'>
+export type FormScenario = Pick<LlamalendScenario | E2eScenario, 'mode' | 'hasApi'> & ControllerApproval
 
 /** Submitting needs a wallet that can sign, which e2e tests don't have */
-export type SubmitScenario = Pick<LlamalendScenario, 'mode' | 'hasApi'>
+export type SubmitScenario = Pick<LlamalendScenario, 'mode' | 'hasApi'> & ControllerApproval
 
 export const E2E_SCENARIO: E2eScenario = { mode: 'e2e', hasApi: true }
 

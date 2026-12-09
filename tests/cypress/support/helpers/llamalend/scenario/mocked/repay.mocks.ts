@@ -173,6 +173,7 @@ export const createRepayScenario = ({
     futureDebt: decimalMinus(currentDebt, leverage ? expectedBorrowed.totalBorrowed : borrow),
     market,
     llamaApi: createMockLlamaApi(market),
+    controllerApproved,
     assert: repayAssert({
       leverage,
       approved,

@@ -63,16 +63,7 @@ describe('BorrowMoreForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   testCases.forEach(
-    ({
-      approved,
-      title,
-      withCollateral,
-      leverage,
-      buttonText,
-      controllerApproved = true,
-      marketVersion,
-      routeCalldata,
-    }) => {
+    ({ approved, title, withCollateral, leverage, buttonText, controllerApproved, marketVersion, routeCalldata }) => {
       it(title, () => {
         const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
         const scenario = setupMockedScenario('borrow-more', {
@@ -101,10 +92,9 @@ describe('BorrowMoreForm (mocked)', () => {
           expectedFutureDebt,
           leverageEnabled: leverage,
           borrowedSymbol: 'crvUSD',
-          controllerApproved,
         })
         cy.then(assert.beforeSubmit)
-        submitBorrowMoreForm(scenario, { controllerApproved }).then(assert.afterSubmit)
+        submitBorrowMoreForm(scenario).then(assert.afterSubmit)
       })
     },
   )

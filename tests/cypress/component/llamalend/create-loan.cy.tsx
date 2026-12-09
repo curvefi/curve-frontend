@@ -37,7 +37,7 @@ describe('CreateLoanForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   testCases.forEach(
-    ({ approved, hasLeverage, leverageEnabled, title, controllerApproved = true, marketVersion, routeCalldata }) => {
+    ({ approved, hasLeverage, leverageEnabled, title, controllerApproved, marketVersion, routeCalldata }) => {
       it(title, () => {
         const scenario = setupMockedScenario('create-loan', {
           presetRange: 50,
@@ -58,10 +58,10 @@ describe('CreateLoanForm (mocked)', () => {
           hasLeverage,
           waitForRoutes: leverageEnabled,
         })
-        checkLoanDetailsLoaded(scenario, { leverageEnabled, controllerApproved })
+        checkLoanDetailsLoaded(scenario, { leverageEnabled })
 
         cy.then(assert.beforeSubmit)
-        submitCreateLoanForm(scenario, { controllerApproved }).then(assert.afterSubmit)
+        submitCreateLoanForm(scenario).then(assert.afterSubmit)
       })
     },
   )

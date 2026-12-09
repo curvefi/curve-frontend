@@ -43,39 +43,36 @@ const testCases = [
 describe('RepayForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(
-    ({ approved, leverage, repayToken, title, controllerApproved = true, marketVersion, routeCalldata }) => {
-      it(title, () => {
-        const scenario = setupMockedScenario('repay', {
-          approved,
-          leverage,
-          controllerApproved,
-          marketVersion,
-          routeCalldata,
-        })
-        const { borrow, collateral, currentDebt, futureDebt, market, assert } = scenario
-        const amount = repayToken === 'collateral' ? collateral : borrow
-        const { collateralToken } = getTokens(market)
-        const token =
-          repayToken === 'collateral'
-            ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
-            : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }
-
-        seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: borrow })
-
-        cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
-
-        selectRepayToken({ ...token, hasRepayTokenDropdown: leverage })
-        writeRepayLoanForm(scenario, { amount, waitForRoutes: leverage })
-        checkRepayDetailsLoaded(scenario, {
-          debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
-          leverageEnabled: leverage,
-          controllerApproved,
-        })
-
-        cy.then(assert.beforeSubmit)
-        submitRepayForm(scenario, { controllerApproved }).then(assert.afterSubmit)
+  testCases.forEach(({ approved, leverage, repayToken, title, controllerApproved, marketVersion, routeCalldata }) => {
+    it(title, () => {
+      const scenario = setupMockedScenario('repay', {
+        approved,
+        leverage,
+        controllerApproved,
+        marketVersion,
+        routeCalldata,
       })
-    },
-  )
+      const { borrow, collateral, currentDebt, futureDebt, market, assert } = scenario
+      const amount = repayToken === 'collateral' ? collateral : borrow
+      const { collateralToken } = getTokens(market)
+      const token =
+        repayToken === 'collateral'
+          ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
+          : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }
+
+      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: borrow })
+
+      cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
+
+      selectRepayToken({ ...token, hasRepayTokenDropdown: leverage })
+      writeRepayLoanForm(scenario, { amount, waitForRoutes: leverage })
+      checkRepayDetailsLoaded(scenario, {
+        debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
+        leverageEnabled: leverage,
+      })
+
+      cy.then(assert.beforeSubmit)
+      submitRepayForm(scenario).then(assert.afterSubmit)
+    })
+  })
 })
