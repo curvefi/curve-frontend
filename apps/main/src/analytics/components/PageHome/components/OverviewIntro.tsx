@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react'
 import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
+import { useScrvUsdStatistics } from '@/llamalend/queries/scrvusd-statistics.query'
 import { Pages } from '@evm-ui/shared/routes'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -17,11 +18,11 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { useVeCrvUsd, weeklyToApr } from '../../PageDao/queries'
 import { useChainFees } from '../queries/useChainFees.query'
+import { useCrvUsdMarkets } from '../queries/useCrvUsdMarkets.query'
 import { useCrvUsdSupply } from '../queries/useCrvUsdSupply.query'
 import { useCurveDexVolume } from '../queries/useCurveDexVolume.query'
 import { useCurveFees, useCurveVolumeAllTime } from '../queries/useCurveFees.query'
 import { useCurveTvl } from '../queries/useCurveTvl.query'
-import { useLendMarkets } from '../queries/useLendMarkets.query'
 
 const { Spacing } = SizesAndSpaces
 
@@ -142,13 +143,19 @@ const DoorMetric = ({
   unit?: 'dollar' | 'percentage'
 }) => <Metric category="analytics.chartStats" label={label} value={value ?? undefined} valueOptions={{ unit }} />
 
-/** DEX, Llamalend and DAO, each with its key numbers, a trend line and why it matters. They replace the page's metric row. */
+/** DEX, Llamalend and DAO, each with the two numbers a would-be LP, saver, borrower or locker looks for, a trend line and why it matters. They replace the page's metric row. */
 export const OverviewDoors = () => {
   const tvl = useCurveTvl({})
   const volume = useCurveDexVolume({})
   const fees = useChainFees({})
   const supply = useSupplySeries()
-  const markets = useLendMarkets({})
+  const scrvUsd = useScrvUsdStatistics({})
+  const mint = useCrvUsdMarkets({})
+  // Debt-weighted base rate of the mint markets, before collateral yield: what a new borrower typically pays.
+  const borrowRate = maybe(mint.data, xs => {
+    const debt = sum(xs.map(x => x.borrowedUsd))
+    return debt ? sum(xs.map(x => x.borrowApr * x.borrowedUsd)) / debt : undefined
+  })
   const distributions = useVeCrvFeesQuery({ weeks: 12 })
   const veCrvUsd = useVeCrvUsd()
   const [now] = useState(Date.now)
@@ -173,7 +180,6 @@ export const OverviewDoors = () => {
         href={Pages.analytics.dex(ETHEREUM)}
       >
         <DoorMetric label={t`TVL`} value={tvl.data && sum(tvl.data.filter(x => x.time === lastTvl).map(x => x.tvl))} />
-        <DoorMetric label={t`Volume, 24h`} value={daily.at(-1)} />
         <DoorMetric label={t`Fees, 24h`} value={fees.data && sum(fees.data.map(x => x.totalDailyFeesUSD))} />
       </Door>
       <Door
@@ -182,11 +188,8 @@ export const OverviewDoors = () => {
         series={supply}
         href={Pages.analytics.llamalend(ETHEREUM)}
       >
-        <DoorMetric label={t`crvUSD supply`} value={supply.at(-1)} />
-        <DoorMetric
-          label={t`Lending borrowed`}
-          value={markets.data && sum(Object.values(markets.data).flatMap(xs => xs.map(x => x.totalDebtUsd)))}
-        />
+        <DoorMetric label={t`Save with scrvUSD`} value={scrvUsd.data?.apyProjected} unit="percentage" />
+        <DoorMetric label={t`Borrow crvUSD at`} value={borrowRate} unit="percentage" />
       </Door>
       <Door
         name={t`DAO`}
@@ -201,7 +204,6 @@ export const OverviewDoors = () => {
           unit="percentage"
         />
         <DoorMetric label={t`Fees this week, so far`} value={next && Number(next.feesUsd)} />
-        <DoorMetric label={t`Paid to veCRV last week`} value={paid.at(-1)} />
       </Door>
     </Box>
   )
