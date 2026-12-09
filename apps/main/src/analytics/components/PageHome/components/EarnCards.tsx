@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { LinkListCard } from '@/analytics/features/charts/components/LinkListCard'
+import { OpportunityCards } from '@/analytics/features/charts/components/OpportunityCards'
 import { useVeCrvHoldersQuery } from '@/dao/entities/vecrv-holders'
 import { formatHolderName } from '@/dao/utils'
 import { useLlamaMarkets } from '@/llamalend/queries/market-list/llama-markets'
@@ -18,22 +19,23 @@ const ETHEREUM = { blockchainId: 'ethereum' }
 const MIN_LIQUIDITY_USD = 100_000
 const COUNT = 5
 
-const apy = (value: number | Nullish) => formatNumber(value, 'percent.value')
 const usd = (value: number | Nullish) => formatNumber(value, 'usd.notional')
 
 /** Highest base APY pools across chains; base APY is paid by trading fees, before CRV and incentives. */
 export function EarnDexCard() {
   const { data, isLoading } = useTopPoolYields({})
   return (
-    <LinkListCard
+    <OpportunityCards
       title={t`Where to earn now: pools`}
       loading={isLoading}
-      rows={(data ?? []).map(pool => ({
+      items={(data ?? []).map(pool => ({
         key: `${pool.blockchainId}-${pool.address}`,
         title: pool.name,
         subtitle: t`${pool.blockchainId} · TVL ${usd(pool.tvlUsd)}`,
-        value: apy(pool.baseWeeklyApr),
+        apy: pool.baseWeeklyApr,
         href: dexPages.pool({ blockchainId: pool.blockchainId, poolAddress: pool.address }),
+        blockchainId: pool.blockchainId,
+        tokens: pool.coins,
       }))}
     />
   )
@@ -43,14 +45,15 @@ export function EarnDexCard() {
 export function EarnLlamalendCard() {
   const { data, isLoading } = useLlamaMarkets({ userAddress: undefined, enableDeprecatedMarkets: false })
   const scrvUsd = useScrvUsdStatistics({})
-  const rows = useMemo(
+  const items = useMemo(
     () => [
       {
         key: 'scrvusd',
         title: t`scrvUSD savings`,
         subtitle: t`Deposit crvUSD, earn from crvUSD borrowers`,
-        value: apy(scrvUsd.data?.apyProjected),
+        apy: scrvUsd.data?.apyProjected,
         href: crvUsdPages.crvUsdStaking(ETHEREUM),
+        blockchainId: 'ethereum',
       },
       ...(data?.markets ?? [])
         .filter(m => m.type === MarketType.Lend && m.liquidityUsd >= MIN_LIQUIDITY_USD && m.rates.lendApy != null)
@@ -60,13 +63,16 @@ export function EarnLlamalendCard() {
           key: m.controllerAddress,
           title: t`Lend ${m.assets.borrowed.symbol} against ${m.assets.collateral.symbol}`,
           subtitle: t`${m.blockchainId} · ${usd(m.liquidityUsd)} available`,
-          value: apy(m.rates.lendApy),
+          apy: m.rates.lendApy,
           href: m.url,
+          blockchainId: m.blockchainId,
+          tokens: [m.assets.borrowed, m.assets.collateral],
+          action: t`Supply`,
         })),
     ],
     [data, scrvUsd.data],
   )
-  return <LinkListCard title={t`Where to earn now: lending`} loading={isLoading} rows={rows} />
+  return <OpportunityCards title={t`Where to earn now: lending`} loading={isLoading} items={items} />
 }
 
 /** Protocols that raise what a Curve LP earns, with their TVL. */

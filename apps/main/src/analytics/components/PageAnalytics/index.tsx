@@ -31,19 +31,14 @@ import { ChartRefuelDonations } from '../PageHome/components/ChartRefuelDonation
 import { ChartScrvUsdRevenue } from '../PageHome/components/ChartScrvUsdRevenue'
 import { ChartScrvUsdYield } from '../PageHome/components/ChartScrvUsdYield'
 import { ChartTopPoolsByFees } from '../PageHome/components/ChartTopPoolsByFees'
-import { ChartVoteIncentives } from '../PageHome/components/ChartVoteIncentives'
 import { ChartYieldBasis } from '../PageHome/components/ChartYieldBasis'
-import {
-  EarnDexCard,
-  EarnLlamalendCard,
-  EcosystemProtocolsCard,
-  LiquidLockersCard,
-} from '../PageHome/components/EarnCards'
+import { EarnDexCard, EarnLlamalendCard, EcosystemProtocolsCard } from '../PageHome/components/EarnCards'
+import { LiveActivityTable } from '../PageHome/components/LiveActivityTable'
+import { OverviewDoors, OverviewHeadline, OverviewThisWeek } from '../PageHome/components/OverviewIntro'
 import { useAllDexVolume } from '../PageHome/queries/useAllDexVolume.query'
 import { useChainFees } from '../PageHome/queries/useChainFees.query'
 import { useCrvUsdSupply } from '../PageHome/queries/useCrvUsdSupply.query'
 import { useCurveDexVolume } from '../PageHome/queries/useCurveDexVolume.query'
-import { useCurveFees, useCurveVolumeAllTime } from '../PageHome/queries/useCurveFees.query'
 import { useCurveTvl } from '../PageHome/queries/useCurveTvl.query'
 import { useLendMarkets } from '../PageHome/queries/useLendMarkets.query'
 import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query'
@@ -54,9 +49,6 @@ const { BorderWidth, ButtonSize, Spacing } = SizesAndSpaces
 
 /** Links out of analytics go to Ethereum, Curve's main chain. */
 const ETHEREUM = { blockchainId: 'ethereum' }
-
-/** Curve's first pools went live in January 2020. */
-const YEARS_LIVE = (Date.now() - Date.UTC(2020, 0, 1)) / (365.25 * 86_400_000)
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const lastBy = <T extends { time: number }>(xs: T[]) => {
@@ -109,13 +101,12 @@ export const PageOverview = () => {
   const volume = useCurveDexVolume({})
   const fees = useChainFees({})
   const daoFees = usePoolsWeeklyFees({})
-  const allFees = useCurveFees({})
-  const allVolume = useCurveVolumeAllTime({})
   return (
     <AnalyticsLayout
       testId="analytics-overview"
       metrics={
-        <Stack sx={{ gap: Spacing.md }}>
+        <Stack sx={{ gap: Spacing.lg }}>
+          <OverviewHeadline />
           <MetricsGrid>
             <PageMetric
               label={t`TVL`}
@@ -138,19 +129,8 @@ export const PageOverview = () => {
               valueOptions={{ unit: 'dollar' }}
             />
           </MetricsGrid>
-          <MetricsGrid>
-            <PageMetric
-              label={t`Volume, all time`}
-              value={mapQuery(allVolume, v => v)}
-              valueOptions={{ unit: 'dollar' }}
-            />
-            <PageMetric
-              label={t`Fees paid, all time`}
-              value={mapQuery(allFees, d => d.feesAllTime)}
-              valueOptions={{ unit: 'dollar' }}
-            />
-            <PageMetric label={t`Years live`} value={YEARS_LIVE} valueOptions={{ decimals: 1 }} />
-          </MetricsGrid>
+          <OverviewDoors />
+          <OverviewThisWeek />
         </Stack>
       }
       hero={
@@ -162,6 +142,7 @@ export const PageOverview = () => {
         />
       }
       charts={[<ChartFeeSplitByChain key="split" />, <ChartDaoFeesByChain key="dao-fees" />]}
+      action={<LiveActivityTable />}
     />
   )
 }
@@ -338,13 +319,7 @@ export const PageEcosystem = () => {
           />
         </MetricsGrid>
       }
-      hero={
-        <Stack sx={{ gap: Spacing.md }}>
-          <EcosystemProtocolsCard />
-          <LiquidLockersCard />
-          <ChartVoteIncentives />
-        </Stack>
-      }
+      hero={<EcosystemProtocolsCard />}
       charts={[<ChartYieldBasis key="yb" />, <ChartRefuelDonations key="refuel" />]}
     />
   )

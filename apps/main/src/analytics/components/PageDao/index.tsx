@@ -15,6 +15,8 @@ import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { constQ } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
+import { ChartVoteIncentives } from '../PageHome/components/ChartVoteIncentives'
+import { LiquidLockersCard } from '../PageHome/components/EarnCards'
 import { useVoteIncentives } from '../PageHome/queries/useVoteIncentives.query'
 import { ChartGaugeMovers } from './ChartGaugeMovers'
 import { ChartLocks } from './ChartLocks'
@@ -142,6 +144,13 @@ export const PageDao = () => {
       </Grid>
       <Grid size={{ mobile: 6, desktop: 12 }}>
         <ChartWeekFees />
+      </Grid>
+      {/* Bribes and liquid lockers are the other half of what veCRV earns, so they sit with the fees */}
+      <Grid size={6}>
+        <ChartVoteIncentives />
+      </Grid>
+      <Grid size={6}>
+        <LiquidLockersCard />
       </Grid>
       <Grid size={6}>
         <ChartVeCrvHolders />

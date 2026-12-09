@@ -147,7 +147,7 @@ export const APP_LINK: Record<AppMenuOption, AppNavigation> = {
   },
   bridge: { label: t`Bridge`, routes: [{ app: 'bridge', route: bridgePages.root, label: () => t`Bridge` }] },
   analytics: {
-    label: 'Analytics',
+    label: 'Insights',
     routes: [
       { app: 'analytics', route: analyticsPages.overview, label: () => t`Overview` },
       { app: 'analytics', route: analyticsPages.dex, label: () => t`DEX` },
