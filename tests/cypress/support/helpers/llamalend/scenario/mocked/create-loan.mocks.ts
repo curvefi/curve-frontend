@@ -6,7 +6,7 @@ import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { assert } from '@primitives/objects.utils'
 import { decimal } from '@ui/lib/decimal'
 import { getLeverageToggle } from '../../forms/create-loan.helpers'
-import { getLeverageType, type LoanKind, needsControllerApproval } from '../../kinds'
+import { getLeverageType, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { createLoanAssert } from './assert/create-loan'
@@ -15,6 +15,7 @@ import {
   createControllerApprovalStubs,
   createMockLoanMarket,
   DEFAULT_USER_BORROWED,
+  type FormOutcome,
   leverageMetrics,
   mockRouterRoutes,
   oneAprPair,
@@ -39,6 +40,7 @@ export const createCreateLoanScenario = ({
   approved = true,
   routeCalldata,
   controllerApproved = true,
+  outcome = 'submits',
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, the kind decides how the leverage works */
@@ -47,12 +49,10 @@ export const createCreateLoanScenario = ({
   approved?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
+  outcome?: FormOutcome
 }) => {
   const implementation = getImplementation(kind, withLeverage)
-  assert(
-    controllerApproved || (implementation === 'zapV2' && needsControllerApproval(kind)),
-    `${kind} has no controller approval to give`,
-  )
+  const routed = implementation === 'zapV2'
   const collateral = oneDecimal(0.05, 1.2, 3)
   const borrow = oneDecimal(5, 140, 2)
   const lowPrice = oneDecimal(900, 2300, 2)
@@ -156,11 +156,11 @@ export const createCreateLoanScenario = ({
 
   const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
+  const leverage = getLeverageToggle(!!getLeverageType(kind), withLeverage)
   return {
-    collateral,
-    borrow,
-    implementation,
-    leverage: getLeverageToggle(!!getLeverageType(kind), withLeverage),
+    outcome,
+    inputs: { collateral, borrow, leverage, waitForRoutes: routed && outcome === 'submits' },
+    details: { leverage },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,

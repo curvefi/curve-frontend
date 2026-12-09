@@ -2,10 +2,9 @@ import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
-import { assert } from '@primitives/objects.utils'
 import { decimalSum } from '@ui/lib/decimal'
 import { getLeverageToggle } from '../../forms/create-loan.helpers'
-import { hasLeveragedBorrowMore, type LoanKind, needsControllerApproval } from '../../kinds'
+import { hasLeveragedBorrowMore, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
@@ -14,6 +13,7 @@ import {
   createControllerApprovalStubs,
   createMockLoanMarket,
   DEFAULT_USER_BORROWED,
+  type FormOutcome,
   leverageMetrics,
   mockRouterRoutes,
   oneRatePair,
@@ -28,6 +28,7 @@ export const createBorrowMoreScenario = ({
   withCollateral = false,
   routeCalldata,
   controllerApproved = true,
+  outcome = 'submits',
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, only kinds with leveraged borrow more support it */
@@ -37,12 +38,8 @@ export const createBorrowMoreScenario = ({
   withCollateral?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
+  outcome?: FormOutcome
 }) => {
-  assert(!withLeverage || hasLeveragedBorrowMore(kind), `${kind} markets can't borrow more with leverage`)
-  assert(
-    controllerApproved || (withLeverage && needsControllerApproval(kind)),
-    `${kind} has no controller approval to give`,
-  )
   const borrow = oneDecimal(1, 45, 2)
   const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
   const collateral = userCollateral ?? '0'
@@ -181,12 +178,11 @@ export const createBorrowMoreScenario = ({
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
+  const leverage = getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage)
   return {
-    borrow,
-    userCollateral,
-    leverage: getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage),
-    expectedCurrentDebt,
-    expectedFutureDebt,
+    outcome,
+    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && outcome === 'submits' },
+    details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,

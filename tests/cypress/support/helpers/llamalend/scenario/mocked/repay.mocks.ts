@@ -5,7 +5,7 @@ import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
-import { getRepayFromCollateral, type LoanKind, needsControllerApproval } from '../../kinds'
+import { getRepayFromCollateral, type LoanKind } from '../../kinds'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { repayAssert } from './assert/repay'
 import { createMockLlamaApi } from './llama-api.mocks'
@@ -13,6 +13,7 @@ import {
   createControllerApprovalStubs,
   createMockLoanMarket,
   DEFAULT_USER_BORROWED,
+  type FormOutcome,
   expectedBorrowedMetrics,
   mockRouterRoutes,
   oneRatePair,
@@ -39,6 +40,7 @@ export const createRepayScenario = ({
   approved = true,
   routeCalldata,
   controllerApproved = true,
+  outcome = 'submits',
 }: {
   kind: LoanKind
   repayFrom?: RepayFrom
@@ -47,13 +49,10 @@ export const createRepayScenario = ({
   approved?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
+  outcome?: FormOutcome
 }) => {
   const implementation = getImplementation(kind, repayFrom)
-  assert(!full || implementation === 'unleveraged', 'Only the full repay from the wallet is mocked')
-  assert(
-    controllerApproved || (implementation === 'zapV2' && needsControllerApproval(kind)),
-    `${kind} has no controller approval to give`,
-  )
+  const routed = implementation === 'zapV2'
   const partialRepay = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.05, 2, 3)
   // more than the repaid collateral, so the position keeps some and its LTV stays defined
@@ -162,10 +161,7 @@ export const createRepayScenario = ({
   const { collateralToken } = getTokens(market)
   const fromCollateral = repayFrom === 'collateral'
   return {
-    borrow,
-    collateral,
-    /** The amount typed in the form, in the repay token */
-    amount: fromCollateral ? collateral : borrow,
+    outcome,
     repayToken: {
       ...(fromCollateral
         ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
@@ -173,11 +169,20 @@ export const createRepayScenario = ({
       // only kinds that can repay from the position collateral let the user pick the token
       hasRepayTokenDropdown: !!getRepayFromCollateral(kind),
     },
-    currentDebt,
-    futureDebt: full
-      ? '0'
-      : decimalMinus(currentDebt, repayFrom === 'wallet' ? borrow : expectedBorrowed.totalBorrowed),
-    implementation,
+    // the amount is in the repay token
+    inputs: { amount: fromCollateral ? collateral : borrow, waitForRoutes: routed && outcome === 'submits' },
+    details: {
+      debt: {
+        current: currentDebt,
+        future: full
+          ? ('0' as const)
+          : decimalMinus(currentDebt, fromCollateral ? expectedBorrowed.totalBorrowed : borrow),
+        symbol: 'crvUSD',
+      },
+      // the legacy mint deleverage has no leverage value, so it shows no leverage details
+      leverageEnabled: routed,
+      closesPosition: full,
+    },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,

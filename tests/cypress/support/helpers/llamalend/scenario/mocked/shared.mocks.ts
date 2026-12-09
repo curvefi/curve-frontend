@@ -121,6 +121,9 @@ type MockStub = TestStub<readonly TestStubArg[], unknown>
  * Builds a llamalend.js market of the kind around the form's stubs. It reuses a real catalog market of the kind, so the
  * library itself picks the zap from the market id and the real aliases, like `getZapAddress` does on chain.
  */
+/** What the test case expects from the form: submitting, or blocking a route whose calldata is over the zap limit */
+export type FormOutcome = 'submits' | 'blocked'
+
 export const createMockLoanMarket = ({
   kind,
   loan,

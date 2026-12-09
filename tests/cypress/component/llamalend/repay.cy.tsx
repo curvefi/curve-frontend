@@ -1,3 +1,4 @@
+import { checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   checkRepayDetailsLoaded,
   selectRepayToken,
@@ -12,16 +13,21 @@ import {
   needsControllerApproval,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import {
+  ZAP_V2_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
-import { TIMEOUTS } from '@cy/support/timeout-categories'
 
 const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
-const testCases: (MockedOptions<'repay'> & { title: string; buttonText: string })[] = [
+/** The submit button label is only checked when the form can submit */
+type TestCase = MockedOptions<'repay'> & { title: string } & (
+    { outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' }
+  )
+
+const testCases: TestCase[] = [
   ...LOAN_KIND_NAMES.flatMap(kind => [
     { kind, approved: true, title: 'fills and submits (already approved)', buttonText: 'Repay' },
     { kind, approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Repay' },
@@ -50,49 +56,40 @@ const testCases: (MockedOptions<'repay'> & { title: string; buttonText: string }
     title: 'approves delegation and repays from the position with oversized calldata',
     buttonText: 'Approve & Repay from Position',
   })),
+  ...LOAN_KIND_NAMES.filter(hasCalldataLimit).flatMap(kind => [
+    {
+      kind,
+      repayFrom: 'collateral' as const,
+      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      title: 'submits calldata at the size limit',
+      buttonText: 'Repay from Position',
+    },
+    {
+      kind,
+      repayFrom: 'collateral' as const,
+      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      outcome: 'blocked' as const,
+      title: 'warns and blocks calldata above the size limit',
+    },
+  ]),
 ]
 
 describe('RepayForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ title, buttonText, ...options }) => {
-    it(`${options.kind}: ${title}`, () => {
-      const scenario = setupMockedScenario('repay', options)
-      const { amount, borrow, currentDebt, futureDebt, implementation, repayToken, assert } = scenario
-
-      seedCrvUsdBalance({ chainId: scenario.chainId, addresses: [TEST_ADDRESS], min: borrow })
-
-      cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
-
-      selectRepayToken(repayToken)
-      writeRepayLoanForm(scenario, { amount, waitForRoutes: implementation === 'zapV2' })
-      cy.get('[data-testid="repay-submit-button"]').should('be.enabled').and('have.text', buttonText)
-      checkRepayDetailsLoaded(scenario, {
-        debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
-        // the legacy mint deleverage has no leverage value, so it shows no leverage details
-        leverageEnabled: implementation === 'zapV2',
-        closesPosition: !!options.full,
-      })
-
-      cy.then(assert.beforeSubmit)
-      submitRepayForm(scenario).then(assert.afterSubmit)
-    })
-  })
-
-  LOAN_KIND_NAMES.filter(hasCalldataLimit).forEach(kind => {
-    it(`${kind}: warns and blocks calldata above the size limit`, () => {
-      const scenario = setupMockedScenario('repay', {
-        kind,
-        repayFrom: 'collateral',
-        routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-      })
+  testCases.forEach(testCase => {
+    it(`${testCase.kind}: ${testCase.title}`, () => {
+      const scenario = setupMockedScenario('repay', testCase)
       cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 
       selectRepayToken(scenario.repayToken)
-      writeRepayLoanForm(scenario, { amount: scenario.amount })
-      cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
-      cy.get('[data-testid="loan-form-error-routeId"]').should('be.visible')
-      cy.get('[data-testid="repay-submit-button"]').should('be.disabled')
+      writeRepayLoanForm(scenario, scenario.inputs)
+      if (testCase.outcome === 'blocked') return checkRouteBlocked('repay')
+      cy.get('[data-testid="repay-submit-button"]').should('be.enabled').and('have.text', testCase.buttonText)
+      checkRepayDetailsLoaded(scenario, scenario.details)
+
+      cy.then(scenario.assert.beforeSubmit)
+      submitRepayForm(scenario).then(scenario.assert.afterSubmit)
     })
   })
 })

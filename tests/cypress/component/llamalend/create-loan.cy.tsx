@@ -1,10 +1,11 @@
-import { type Hex, zeroAddress } from 'viem'
+import { zeroAddress } from 'viem'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import {
   checkLoanDetailsLoaded,
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
+import { checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   getLeverageType,
   hasCalldataLimit,
@@ -13,12 +14,11 @@ import {
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import {
+  ZAP_V2_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import { TIMEOUTS } from '@cy/support/timeout-categories'
-
-const ROUTE_ERROR = '[data-testid="loan-form-error-routeId"]'
-const routerCalldataOfSize = (bytes: number): Hex => `0x${'00'.repeat(bytes)}`
 
 const leverageKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
@@ -40,6 +40,21 @@ const testCases: (MockedOptions<'create-loan'> & { title: string })[] = [
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     title: 'approves delegation and creates a leveraged loan with oversized calldata',
   })),
+  ...LOAN_KIND_NAMES.filter(hasCalldataLimit).flatMap(kind => [
+    {
+      kind,
+      withLeverage: true,
+      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      title: 'submits calldata at the size limit',
+    },
+    {
+      kind,
+      withLeverage: true,
+      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      outcome: 'blocked' as const,
+      title: 'warns and blocks calldata above the size limit',
+    },
+  ]),
 ]
 
 describe('CreateLoanForm (mocked)', () => {
@@ -48,45 +63,14 @@ describe('CreateLoanForm (mocked)', () => {
   testCases.forEach(({ title, ...options }) => {
     it(`${options.kind}: ${title}`, () => {
       const scenario = setupMockedScenario('create-loan', options)
-      const { borrow, collateral, implementation, leverage, assert } = scenario
-
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-      writeCreateLoanForm(scenario, { collateral, borrow, leverage, waitForRoutes: implementation === 'zapV2' })
-      checkLoanDetailsLoaded(scenario, { leverage })
+      writeCreateLoanForm(scenario, scenario.inputs)
+      if (scenario.outcome === 'blocked') return checkRouteBlocked('create-loan')
+      checkLoanDetailsLoaded(scenario, scenario.details)
 
-      cy.then(assert.beforeSubmit)
-      submitCreateLoanForm(scenario).then(assert.afterSubmit)
-    })
-  })
-
-  LOAN_KIND_NAMES.filter(hasCalldataLimit).forEach(kind => {
-    it(`${kind}: accepts calldata at the size limit`, () => {
-      const scenario = setupMockedScenario('create-loan', {
-        kind,
-        withLeverage: true,
-        routeCalldata: routerCalldataOfSize(9_400),
-      })
-      const { borrow, collateral, leverage } = scenario
-      cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
-
-      writeCreateLoanForm(scenario, { collateral, borrow, leverage, waitForRoutes: true })
-      cy.get(ROUTE_ERROR).should('not.exist')
-    })
-
-    it(`${kind}: warns and blocks calldata above the size limit`, () => {
-      const scenario = setupMockedScenario('create-loan', {
-        kind,
-        withLeverage: true,
-        routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-      })
-      const { borrow, collateral, leverage } = scenario
-      cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
-
-      writeCreateLoanForm(scenario, { collateral, borrow, leverage })
-      cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
-      cy.get(ROUTE_ERROR).should('be.visible')
-      cy.get('[data-testid="create-loan-submit-button"]').should('be.disabled')
+      cy.then(scenario.assert.beforeSubmit)
+      submitCreateLoanForm(scenario).then(scenario.assert.afterSubmit)
     })
   })
 
