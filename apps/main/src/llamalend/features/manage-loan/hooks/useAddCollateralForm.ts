@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useAddCollateralMutation } from '@/llamalend/mutations/add-collateral.mutation'
 import { useAddCollateralIsApproved } from '@/llamalend/queries/add-collateral/add-collateral-approved.query'
@@ -24,7 +25,8 @@ export const useAddCollateralForm = <ChainId extends LlamaChainId>({
   network: LlamaNetwork<ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
 }) => {
-  const { market, marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
+  const { market, marketId, marketQuery, tokens } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
 
   const collateralToken = tokens?.collateralToken

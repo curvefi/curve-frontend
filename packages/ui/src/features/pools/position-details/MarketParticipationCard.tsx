@@ -8,14 +8,14 @@ import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import type { LiquidityDetailsData } from './types'
+import type { PoolPositionDetailsData } from './types'
 
 const { Spacing } = SizesAndSpaces
 
 export const MarketParticipationCard = ({
   marketParticipation: { stakedBalance, stakedPercent, unstakedBalance, unstakedPercent, userLpShare },
 }: {
-  marketParticipation: LiquidityDetailsData['marketParticipation']
+  marketParticipation: PoolPositionDetailsData['marketParticipation']
 }) => (
   <Card size="extraSmall" variant="inline">
     <CardHeader title={t`Market Participation`} />

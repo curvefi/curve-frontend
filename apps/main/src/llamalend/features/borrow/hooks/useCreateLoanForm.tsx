@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import { useCreateLoanEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
@@ -54,9 +55,9 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     controllerAddress,
     tokens: { borrowToken, collateralToken },
     marketType,
-    userAddress,
     leverageProviders,
   } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })

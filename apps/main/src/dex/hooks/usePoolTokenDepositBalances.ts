@@ -1,32 +1,33 @@
-import { useMemo } from 'react'
 import { type Address, isAddressEqual, zeroAddress } from 'viem'
 import type { Config } from 'wagmi'
-import { useCurve } from '@evm-ui/features/connect-wallet'
+import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { fetchTokenBalance, useTokenBalance } from '@evm-ui/hooks/useTokenBalance'
-import type { ChainQuery, PoolQuery, UserQuery } from '@evm-ui/queries/query-types'
 import { q } from '@ui/features/queries/util'
-import type { FieldsOf } from '@ui/lib/validation/types'
-import { tryGetPool } from '../pool.utils'
 
-type Query = ChainQuery & UserQuery & PoolQuery
-type Params = FieldsOf<Query>
+/** Helper function to get deposit token addresses with correct type for a given pool template to use with usePoolTokenDepositBalances */
+export const getPoolDepositTokenAddresses = (pool: PoolTemplate | undefined) => ({
+  lpTokenAddress: pool?.lpToken as Address | undefined,
+  gaugeAddress: pool?.gauge.address as Address | undefined,
+})
 
 /** Hook to get lp token and possible gauge token balances */
-export function usePoolTokenDepositBalances({ chainId, userAddress, poolAddress }: Params, enabled?: boolean) {
-  const { curveApi, isHydrated } = useCurve()
-  const pool = useMemo(
-    () => (isHydrated && poolAddress ? tryGetPool(poolAddress, curveApi) : undefined),
-    [curveApi, isHydrated, poolAddress],
-  )
-
-  const hasGauge = pool?.gauge.address != null && !isAddressEqual(pool.gauge.address as Address, zeroAddress)
+export function usePoolTokenDepositBalances({
+  chainId,
+  userAddress,
+  lpTokenAddress,
+  gaugeAddress,
+}: {
+  chainId: number
+  userAddress: Address | undefined
+  lpTokenAddress: Address | undefined
+  gaugeAddress: Address | undefined
+}) {
+  const hasGauge = gaugeAddress != null && !isAddressEqual(gaugeAddress, zeroAddress)
   return {
     hasGauge,
-    lpTokenBalance: q(useTokenBalance({ chainId, userAddress, tokenAddress: pool?.lpToken as Address }, enabled)),
-    gaugeTokenBalance: q(
-      useTokenBalance({ chainId, userAddress, tokenAddress: pool?.gauge.address as Address }, hasGauge && enabled),
-    ),
+    lpTokenBalance: q(useTokenBalance({ chainId, userAddress, tokenAddress: lpTokenAddress })),
+    gaugeTokenBalance: q(useTokenBalance({ chainId, userAddress, tokenAddress: gaugeAddress }, hasGauge)),
   }
 }
 

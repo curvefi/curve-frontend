@@ -1,4 +1,5 @@
 import { isAddressEqual } from 'viem'
+import { useConnection } from 'wagmi'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useMarketCollateralEvents } from '@/llamalend/queries/market/market-collateral-events.query'
 import type { MarketCollateralEvent } from '@curvefi/prices-api/lending'
@@ -91,7 +92,8 @@ export const useMarketActivityBorrowEventsTable = ({
   borrowToken,
   endpoint,
 }: MarketBorrowActivityProps) => {
-  const { controllerAddress, userAddress } = useMarketContext()
+  const { controllerAddress } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const columnVisibility = useActivityVisibility({ hasValue: true })
   const { pagination, onPaginationChange, apiPage: page } = useManualPagination(PAGE_SIZE)
   const eventsQuery = useMarketCollateralEvents({

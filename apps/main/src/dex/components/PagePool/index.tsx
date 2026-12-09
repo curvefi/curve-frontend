@@ -7,7 +7,6 @@ import { FormDepositStake } from '@/dex/components/PagePool/Deposit/components/F
 import { FormStake } from '@/dex/components/PagePool/Deposit/components/FormStake'
 import { LegacyFormDeposit } from '@/dex/components/PagePool/Deposit/components/LegacyFormDeposit'
 import { PoolAdvancedDetails } from '@/dex/components/PagePool/PoolAdvancedDetails'
-import { PoolHistoricalBaseRateChart } from '@/dex/components/PagePool/PoolHistoricalBaseRateChart'
 import { Swap } from '@/dex/components/PagePool/Swap'
 import type { PageTransferProps, TransferTabsParams } from '@/dex/components/PagePool/types'
 import {
@@ -29,7 +28,8 @@ import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
 import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
-import { useLiquidityDetails } from '@/dex/features/user-position/liquidity-details/hooks/useLiquidityDetails'
+import { usePoolPositionDetails } from '@/dex/features/user-position/hooks/usePoolPositionDetails'
+import { PoolPositionEmptyState } from '@/dex/features/user-position/PoolPositionEmptyState'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
@@ -55,6 +55,8 @@ import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPag
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { Alerts } from '@ui/features/pools/Alerts'
+import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
+import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
 import { PoolInformation } from '@ui/features/pools/PoolInformation'
@@ -69,7 +71,6 @@ import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { stackedCardHeadersSx } from '@ui/lib/mui'
 import { PoolAlertBanner } from '../PoolAlertBanner'
-import { OhlcAndActivity } from './components/OhlcAndActivity'
 
 const legacyMenu = [
   {
@@ -247,7 +248,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const volume = usePoolVolume({ chainId, poolAddress })
   const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
   const metrics = useMetrics()
-  const liquidityDetails = useLiquidityDetails({ chainId, poolAddress, tokenAddresses })
+  const positionDetails = usePoolPositionDetails()
   const { address: userAddress, isConnecting, isConnected } = useConnection()
   const { connect } = useWallet()
   const pricesApiChain = getPricesApiBlockchainId(blockchainId)
@@ -327,7 +328,12 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }}
       >
         <PoolCampaignRewardsBanner />
-        <UserPosition blockchainId={blockchainId} {...liquidityDetails} />
+        <UserPosition
+          blockchainId={blockchainId}
+          {...positionDetails}
+          tabLabel={t`Your position`}
+          emptyState={<PoolPositionEmptyState balance={positionDetails.metrics.lpTokenTotal} />}
+        />
         {!isLiteChain(chainId) && apiPool.data && (
           <OhlcAndActivity
             chainId={chainId}

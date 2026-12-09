@@ -5,12 +5,12 @@ import { networksIdMapper } from '@/dao/networks'
 import type { NetworkUrlParams } from '@/dao/types/dao.types'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { ConnectWalletPrompt } from '@evm-ui/features/connect-wallet/ui/ConnectWalletPrompt'
-import { EvmErrorMessage } from '@evm-ui/shared/ui/EvmErrorMessage'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
 import { formatCategory } from '@ui/components/metric.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
+import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
 import { FormPlacementProvider } from '@ui/features/form-context/FormPlacementProvider'
 import { FormSkeleton } from '@ui/features/forms/tabs/FormSkeleton'
 import { mapQuery } from '@ui/features/queries/util'
@@ -64,7 +64,7 @@ export const VeCrv = () => {
         <Box sx={{ maxWidth: MaxWidth.actionCard, marginInline: 'auto' }}>
           {data && <FormCrvLocker chainId={chainId} {...data} />}
           {isLoading && <FormSkeleton />}
-          {error && <EvmErrorMessage title={t`Locker Error`} error={error} />}
+          {error && <ErrorMessage title={t`Locker Error`} error={error} userAddress={userAddress} />}
           {!userAddress && <ConnectWalletPrompt description={t`Please connect your wallet to view your locked CRV.`} />}
         </Box>
       </Stack>

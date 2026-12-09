@@ -1,4 +1,3 @@
-import { zeroAddress } from 'viem'
 import { MarketContext, createMarketContextValue } from '@/llamalend/features/market-context'
 import { BorrowPositionDetails } from '@/llamalend/features/market-position-details/BorrowPositionDetails'
 import type { PositionStatus } from '@/llamalend/health.utils'
@@ -17,6 +16,8 @@ import { getUserPricesKey } from '@/llamalend/queries/user/user-prices.query'
 import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
+import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
+import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'
 import { oneViewport, openTooltip } from '@cy/support/ui'
 import { getTokenUsdRateKey } from '@evm-ui/queries/token-usd-rate.query'
 import { MarketType } from '@evm-ui/types/market'
@@ -31,7 +32,7 @@ import { ReleaseChannel } from '@ui/lib/env'
 const ALERT_TEST_ID = '[data-testid="borrow-position-status-alert"]'
 
 const baseProps = {
-  params: { chainId: 1, marketId: 'one-way-market-7', userAddress: zeroAddress },
+  params: { chainId: 1, marketId: 'one-way-market-7', userAddress: TEST_ADDRESS },
   healthNotFull: 1.56,
   healthFull: 96,
   userPrices: [`0.47`, `0.69`] as Range<Decimal>,
@@ -67,7 +68,7 @@ const PositionDetailsTest = ({
   leverage,
   params,
 }: typeof baseProps) => (
-  <ComponentTestWrapper>
+  <ComponentTestWrapper config={mockedWagmiConfig} autoConnect>
     <MarketContext
       value={{
         ...createMarketContextValue({
@@ -76,7 +77,6 @@ const PositionDetailsTest = ({
           marketQuery: constQ(undefined as MarketTemplate | undefined),
           apiMarket: constQ(undefined as LlamaMarket | undefined),
           marketType: MarketType.Mint,
-          userAddress: params.userAddress,
           api: null,
           releaseChannel: ReleaseChannel.Beta,
           tokens: {

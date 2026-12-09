@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import { useMaxDepositTokenValues } from '@/llamalend/features/supply/hooks/useMaxDeposit'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
@@ -20,7 +21,8 @@ import { useMarketContext } from '../../market-context'
 const userDefaultValues = { depositAmount: undefined }
 
 export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, marketQuery, controllerAddress, tokens, marketType, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, controllerAddress, tokens, marketType } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })

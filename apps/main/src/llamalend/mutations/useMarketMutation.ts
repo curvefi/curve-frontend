@@ -35,7 +35,7 @@ type MarketMutationOptions<TVariables extends object> = Omit<
 export function useMarketMutation<TVariables extends object>({
   network: { chainId, blockchainId },
   marketId,
-  onSuccess,
+  syncWithChain,
   mutationTokenAddresses,
   isLoanAction,
   ...options
@@ -62,7 +62,7 @@ export function useMarketMutation<TVariables extends object>({
       market: getMarket(assert(marketId, 'Missing llama market ID')),
       userAddress: assert(userAddress, 'Missing userAddress'),
     }),
-    onSuccess: async (data, receipt, variables, context) => {
+    syncWithChain: async (data, receipt, variables, context) => {
       const { market, userAddress } = context
       const tokenAddresses = mutationTokenAddresses?.(variables, context) ?? getDefaultAddresses(market)
 
@@ -77,7 +77,7 @@ export function useMarketMutation<TVariables extends object>({
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
       ])
 
-      await onSuccess?.(data, receipt, variables, context)
+      await syncWithChain?.(data, receipt, variables, context)
     },
   })
 }

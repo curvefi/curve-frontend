@@ -2,22 +2,22 @@ import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { BalancedWithdrawCard } from './BalancedWithdrawCard'
-import { Metrics } from './LiquidityDetailsMetrics'
 import { MarketParticipationCard } from './MarketParticipationCard'
-import type { LiquidityDetailsData } from './types'
+import { PoolPositionMetrics } from './PoolPositionMetrics'
+import type { PoolPositionDetailsData } from './types'
 
 const { Spacing } = SizesAndSpaces
 
 const CARD_GRID_SIZE = { mobile: 12, desktop: 6 } as const
 
-export const LiquidityDetails = ({
+export const PoolPositionDetails = ({
   blockchainId,
   marketParticipation,
   metrics,
   rows,
-}: { blockchainId: string } & LiquidityDetailsData) => (
-  <Stack sx={{ gap: Spacing.md, padding: Spacing.sm }}>
-    <Metrics {...metrics} />
+}: { blockchainId: string } & PoolPositionDetailsData) => (
+  <Stack sx={{ gap: Spacing.md, padding: Spacing.sm, backgroundColor: t => t.design.Layer[1].Fill }}>
+    <PoolPositionMetrics {...metrics} />
 
     <Grid container spacing={Spacing.md}>
       <Grid size={CARD_GRID_SIZE}>

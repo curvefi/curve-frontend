@@ -9,6 +9,7 @@ const SKELETON_CATEGORIES = {
   'content.block': { variant: 'rectangular' },
   'content.fullWidth': { variant: 'rectangular', width: '100%' },
   'content.tokenIcon': { variant: 'circular' },
+  'content.tokenIconFill': { variant: 'circular', width: '100%', height: '100%' },
   'table.value': { width: Sizing[700] },
   'table.rewardIcon': { variant: 'circular', width: Sizing[200], height: Sizing[200] },
   'header.tokenIcon': { variant: 'circular', width: Sizing[500], height: Sizing[500] },

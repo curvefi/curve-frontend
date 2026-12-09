@@ -8,8 +8,8 @@ import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import { maybe } from '@primitives/objects.utils'
 import { Badge } from '@ui/components/Badge'
+import { MarketIcon } from '@ui/components/MarketIcon'
 import { PageHeader } from '@ui/components/PageHeader'
-import { TokenIcons } from '@ui/components/TokenIcons'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
 import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
@@ -71,7 +71,7 @@ export const MarketPageHeader = () => {
         icon={
           <WithSkeleton loading={tokens.isLoading} category="header.tokenIcon">
             {maybe(tokens.data, ({ collateralToken, borrowToken }) => (
-              <TokenIcons blockchainId={blockchainId} tokens={[collateralToken, borrowToken]} overflowMode="stack" />
+              <MarketIcon blockchainId={blockchainId} collateralToken={collateralToken} borrowToken={borrowToken} />
             ))}
           </WithSkeleton>
         }

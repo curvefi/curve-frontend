@@ -4,7 +4,7 @@
 
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { AlertSlippage } from '@/dex/components/AlertSlippage'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
@@ -46,13 +46,13 @@ import { t } from '@ui/lib/i18n'
 export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps) => {
   const {
     chainId,
-    userAddress: signerAddress,
     poolAddress,
     pool: poolQuery,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const { data: gaugeStatus } = usePoolGaugeStatus({ chainId, poolAddress })
   const isSubscribedRef = useRef(false)
 
@@ -73,8 +73,6 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   const [slippageConfirmed, setSlippageConfirmed] = useState(false)
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
-
-  const haveSigner = !!signerAddress
 
   const config = useConfig()
 
@@ -220,7 +218,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
       updateFormValues({}, null, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // max Slippage
   useEffect(() => {
@@ -251,7 +249,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   }, [
     chainId,
     poolAddress,
-    signerAddress,
+    userAddress,
     formValues,
     formStatus,
     slippage.isHighSlippage,
@@ -259,7 +257,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
     maxSlippage,
   ])
 
-  const activeStep = haveSigner ? getActiveStep(steps) : null
+  const activeStep = userAddress ? getActiveStep(steps) : null
   const disableForm = seed.data == null || formStatus.formProcessing
 
   const estLpTokenReceivedUsdAmount = useMemo(() => {
@@ -276,7 +274,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
       <FieldsDeposit
         formProcessing={disableForm}
         formValues={formValues}
-        haveSigner={haveSigner}
+        haveSigner={!!userAddress}
         isSeed={seed.data}
         updateFormValues={updateFormValues}
       />
@@ -292,7 +290,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
 
         <DetailInfoSlippage {...slippage} />
 
-        {haveSigner && (
+        {userAddress && (
           <DetailInfoEstGas
             isDivider
             chainId={chainId}
@@ -300,11 +298,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
             stepProgress={activeStep && steps.length > 1 ? { active: activeStep, total: steps.length } : null}
           />
         )}
-        <SlippageToleranceActionInfo
-          maxSlippage={maxSlippage}
-          type={getSlippageType(pool)}
-          userAddress={signerAddress}
-        />
+        <SlippageToleranceActionInfo maxSlippage={maxSlippage} type={getSlippageType(pool)} userAddress={userAddress} />
       </div>
 
       {poolAlert && poolAlert?.isInformationOnlyAndShowInForm && (

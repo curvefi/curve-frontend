@@ -55,7 +55,7 @@ export const useCreatePoolMutation = ({
       return { pool: result.pool, values }
     },
     successMessage: () => t`Pool deployment confirmed`,
-    onSuccess: ({ pool }) => {
+    syncWithChain: ({ pool }) => {
       setCreatedPools(pools => [...pools, asAddress(pool)])
       return invalidateLitePoolList({ chainId: STELLAR_NETWORKS[network].chainId })
     },

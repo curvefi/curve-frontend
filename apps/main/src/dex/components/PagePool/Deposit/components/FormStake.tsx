@@ -5,7 +5,7 @@
 import { BigNumber } from 'bignumber.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useConnection, useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
 import { AlertGaugeKilled } from '@/dex/components/PagePool/components/AlertGaugeKilled'
@@ -17,7 +17,7 @@ import { FieldsWrapper } from '@/dex/components/PagePool/styles'
 import type { TransferProps } from '@/dex/components/PagePool/types'
 import { DEFAULT_ESTIMATED_GAS } from '@/dex/components/PagePool/utils'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
+import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { usePoolGaugeStatus } from '@/dex/queries/pool-gauge-status.query'
 import { usePoolRewardsApy } from '@/dex/queries/pool-rewards-apy.query'
 import { useStore } from '@/dex/store/useStore'
@@ -37,13 +37,13 @@ import { t } from '@ui/lib/i18n'
 export const FormStake = ({ seed }: TransferProps) => {
   const {
     chainId,
-    userAddress: signerAddress,
     poolAddress,
     pool: poolQuery,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const { data: gaugeStatus } = usePoolGaugeStatus({ chainId, poolAddress })
   const isSubscribedRef = useRef(false)
 
@@ -59,8 +59,6 @@ export const FormStake = ({ seed }: TransferProps) => {
 
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
-
-  const haveSigner = !!signerAddress
 
   const config = useConfig()
 
@@ -174,7 +172,7 @@ export const FormStake = ({ seed }: TransferProps) => {
       updateFormValues({})
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // steps
   useEffect(() => {
@@ -184,13 +182,16 @@ export const FormStake = ({ seed }: TransferProps) => {
       setSteps(updatedSteps)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, pool, signerAddress, formValues, formStatus])
+  }, [chainId, pool, userAddress, formValues, formStatus])
 
-  const activeStep = signerAddress ? getActiveStep(steps) : null
+  const activeStep = userAddress ? getActiveStep(steps) : null
   const disableForm = seed.data == null || formStatus.formProcessing
 
-  const { address: userAddress } = useConnection()
-  const { lpTokenBalance } = usePoolTokenDepositBalances({ chainId, userAddress, poolAddress })
+  const { lpTokenBalance } = usePoolTokenDepositBalances({
+    chainId,
+    userAddress,
+    ...getPoolDepositTokenAddresses(pool),
+  })
 
   return (
     <FormContent>
@@ -201,7 +202,7 @@ export const FormStake = ({ seed }: TransferProps) => {
           amount={formValues.lpToken}
           balance={lpTokenBalance}
           isNotEnough={
-            haveSigner &&
+            !!userAddress &&
             !!formValues.lpToken &&
             new BigNumber(formValues.lpToken).isGreaterThan(lpTokenBalance.data ?? '0')
           }
@@ -213,7 +214,7 @@ export const FormStake = ({ seed }: TransferProps) => {
       <div>
         <DetailInfoExpectedApy lpTokenAmount={formValues.lpToken} pool={poolQuery} crvApr={rewardsApy?.crv?.[0]} />
 
-        {haveSigner && (
+        {userAddress && (
           <DetailInfoEstGas
             chainId={chainId}
             {...formEstGas}
