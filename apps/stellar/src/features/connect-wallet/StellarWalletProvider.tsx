@@ -41,10 +41,8 @@ const useConnect = ({
 
       setConnectingToId(connector.id)
       return connectWallet(connector)
-        .then(address => {
-          setAddress(address)
-          closeModal()
-        }, setError)
+        .then(setAddress)
+        .then(closeModal, setError)
         .finally(() => setConnectingToId(null))
     },
     [closeModal, openModal, setAddress, setError, startLoadingConnectors, stopLoadingConnectors],
