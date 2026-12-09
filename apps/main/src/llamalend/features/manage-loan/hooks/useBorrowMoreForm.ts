@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import { LEVERAGE } from '@/llamalend/constants'
 import { useMaxBorrowMoreValues } from '@/llamalend/features/manage-loan/hooks/useMaxBorrowMoreValues'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
@@ -88,9 +89,9 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     controllerAddress,
     tokens,
     marketType,
-    userAddress,
     leverageProviders,
   } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })
   const disabledAlert = (marketAlert?.isBorrowDisabled ? marketAlert : undefined) ?? lowSolvency.disabledAlert
@@ -176,7 +177,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
 
   const isLeverageEnabled = isLeverageBorrowMore(market, values.leverageEnabled)
   const expectedCollateral = useBorrowMoreExpectedCollateral(params, values.leverageEnabled)
-  const collateralLeverage = useBorrowMoreLeverage(params)
+  const collateralLeverage = useBorrowMoreLeverage(params, !isEquityLeverage)
   const equityLeverage = useBorrowMoreEquityLeverage(params)
   return {
     form,

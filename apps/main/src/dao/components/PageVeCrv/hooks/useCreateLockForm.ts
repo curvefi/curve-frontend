@@ -62,7 +62,7 @@ export const useCreateLockForm = ({ chainId }: { chainId: number }) => {
     chainId,
     userAddress,
     onReset: () => form.reset(defaultValues),
-    onCreated: () => invalidateVeCrvQueries({ chainId, userAddress }),
+    syncWithChain: () => invalidateVeCrvQueries({ chainId, userAddress }),
   })
 
   return {

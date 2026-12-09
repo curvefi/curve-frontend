@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useUnstakeMutation } from '@/llamalend/mutations/unstake.mutation'
 import {
@@ -31,7 +32,8 @@ const { useQuery: useUnstakeAssetsToShares } = queryFactory({
 })
 
 export const useUnstakeForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, tokens } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
 
   const { borrowToken, collateralToken } = tokens

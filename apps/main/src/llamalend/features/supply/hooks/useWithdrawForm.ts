@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { useMaxWithdrawTokenValues } from '@/llamalend/features/supply/hooks/useMaxWithdraw'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useWithdrawMutation } from '@/llamalend/mutations/withdraw.mutation'
@@ -16,7 +17,8 @@ import { useMarketContext } from '../../market-context'
 const userDefaultValues = { withdrawAmount: undefined }
 
 export const useWithdrawForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, tokens } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
   const { borrowToken } = tokens
 

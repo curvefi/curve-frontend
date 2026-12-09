@@ -1,4 +1,4 @@
-import { useMarketContext } from '@/llamalend/features/market-context'
+import { useConnection } from 'wagmi'
 import { useMarketSupplyEvents } from '@/llamalend/queries/market/market-supply-events.query'
 import type { VaultEvent } from '@curvefi/prices-api/llamalend'
 import { evmAddressDisplay } from '@evm-ui/utils'
@@ -47,7 +47,7 @@ export const useMarketActivitySupplyEventsTable = ({
   borrowToken,
   vaultToken,
 }: MarketSupplyActivityProps) => {
-  const { userAddress } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const columnVisibility = useActivityVisibility({ hasValue: false })
   const { pagination, onPaginationChange, apiPage: page } = useManualPagination()
   const eventsQuery = useMarketSupplyEvents({

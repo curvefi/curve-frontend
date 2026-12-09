@@ -1,7 +1,7 @@
 import type { EquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 import {
   TooltipDescription,
   TooltipFormula,
@@ -13,24 +13,34 @@ import {
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
+const UNTRACKED_LEVERAGE_NOTICE = t`Leverage isn't shown for this market: its leverage history isn't recorded.`
+
 /**
  * A position opened without leverage would show a wrong opening leverage, so it only shows for positions opened with
  * leverage.
  * There is no loading state: it comes from the same collateral events query as the leverage, so the card metric and the
  * table cell only render once that query has loaded.
  */
-const getOpeningLeverageNotice = ({ data, error }: QueryProp<Decimal | null>) =>
-  error
-    ? t`Could not load the opening leverage: ${error.message}`
-    : data
-      ? undefined
-      : t`The opening leverage is only known when the position's first action is a recorded leverage zap.`
+const getOpeningLeverageNotice = ({ data, error }: QueryProp<Decimal | null>, isZapLeveraged: boolean | Nullish) =>
+  isZapLeveraged === null
+    ? UNTRACKED_LEVERAGE_NOTICE
+    : error
+      ? t`Could not load the opening leverage: ${error.message}`
+      : data
+        ? undefined
+        : t`The opening leverage is only known when the position's first action is a recorded leverage zap.`
 
-export const OpeningLeverageTooltipContent = ({ openingLeverage }: { openingLeverage: QueryProp<Decimal | null> }) => (
+export const OpeningLeverageTooltipContent = ({
+  openingLeverage,
+  isZapLeveraged,
+}: {
+  openingLeverage: QueryProp<Decimal | null>
+  isZapLeveraged: boolean | Nullish
+}) => (
   <TooltipWrapper>
     <TooltipDescription
       text={
-        getOpeningLeverageNotice(openingLeverage) ??
+        getOpeningLeverageNotice(openingLeverage, isZapLeveraged) ??
         t`The position opened at ${formatNumber(openingLeverage.data, 'multiplier')}. Leverage moves with price after that.`
       }
     />
@@ -49,10 +59,11 @@ export const LeverageTooltipContent = ({
     <TooltipDescription
       text={t`It moves with price: it rises when collateral falls and drops when collateral gains.`}
     />
+    {equityLeverage?.isZapLeveraged.data === null && <TooltipDescription text={UNTRACKED_LEVERAGE_NOTICE} />}
     {equityLeverage?.isZapLeveraged.data && (
       <TooltipItems secondary>
         <TooltipItem title={t`Opened at`}>{formatNumber(equityLeverage.opening.data, 'multiplier')}</TooltipItem>
-        {maybe(getOpeningLeverageNotice(equityLeverage.opening), notice => (
+        {maybe(getOpeningLeverageNotice(equityLeverage.opening, equityLeverage.isZapLeveraged.data), notice => (
           <TooltipDescription text={notice} />
         ))}
       </TooltipItems>

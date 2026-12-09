@@ -1,9 +1,9 @@
 import Fuse from 'fuse.js'
 import { useMemo, useState } from 'react'
-import { EmptyStateEvmCard } from '@evm-ui/shared/ui/EmptyStateEvmCard'
 import type { Partner } from '@evm-ui/shared/ui/PartnerCard'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { EmptyStateCard } from '@ui/components/EmptyStateCard'
 import { SearchField } from '@ui/components/SearchField'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useIsMobile } from '@ui/hooks/useBreakpoints'
@@ -51,7 +51,7 @@ export const BridgeOverview = ({ bridges, title }: { bridges: Partner[]; title: 
         <BridgeGrid bridges={filteredBridges} sx={{ paddingBlock: Spacing.md }} />
       ) : (
         <Stack sx={{ paddingBlock: Spacing.md, alignItems: 'center' }}>
-          <EmptyStateEvmCard
+          <EmptyStateCard
             title={t`No bridges found`}
             description={t`Try adjusting your search query`}
             button={{ label: t`Clear search`, onClick: () => setSearchText('') }}
