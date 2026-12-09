@@ -3,10 +3,8 @@ import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
 import { recordEntries } from '@primitives/objects.utils'
 import type { ExpandedState } from '@tanstack/react-table'
-import { EmptyStateCard } from '@ui/components/EmptyStateCard'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
-import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
 import { PoolExpandedPanel } from '@ui/features/pool-list/components/PoolExpandedPanel'
 import { usePoolsVisibility } from '@ui/features/pool-list/hooks/usePoolsVisibility'
 import { getPoolTableMeta } from '@ui/features/pool-list/table-meta'
@@ -17,7 +15,8 @@ import type {
   UserPositionsTableData,
   UserPositionsTableVariant,
 } from '@ui/features/pool-list/types'
-import { CenteredEmptyState } from '@ui/features/tables/CenteredEmptyState'
+import { PositionState } from '@ui/features/position/PositionState'
+import { mapQuery } from '@ui/features/queries/util'
 import { useCurveTable } from '@ui/features/tables/data-table.utils'
 import { DataTable } from '@ui/features/tables/DataTable'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
@@ -67,7 +66,8 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
     isFetching,
     onReload,
     alerts,
-    cardStates: { errorTitle, loading, empty },
+    emptyTitle = t`No active positions`,
+    emptyDescription,
     addressDisplay,
     crvToken,
     Actions,
@@ -114,58 +114,47 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
         visibilitySettings={rowCount > 0 ? { isOpen: visibilitySettingsOpen, open: openVisibilitySettings } : undefined}
       />
       <Stack ref={anchorRef} sx={directChildrenAfterFirst({ borderTop: borderStyle })}>
-        {rowCount > 0 ? (
-          <>
-            <MetricsGrid
-              variant="fillMobile"
-              sx={{ paddingBlock: Spacing.sm, paddingInline: Spacing.md, backgroundColor: t => t.design.Layer[1].Fill }}
-            >
-              {props.variant === 'userPositions' && (
-                <Metric
-                  category="dex.poolListSummary"
-                  label={t`Total liquidity provided`}
-                  value={props.totalLiquidityUsd}
-                  valueOptions={{ unit: 'dollar' }}
-                />
-              )}
+        <PositionState
+          hasPosition={mapQuery(tableQuery, () => rowCount > 0)}
+          wallet={{ address: userAddress }}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+        >
+          <MetricsGrid
+            variant="fillMobile"
+            sx={{ paddingBlock: Spacing.sm, paddingInline: Spacing.md, backgroundColor: t => t.design.Layer[1].Fill }}
+          >
+            {props.variant === 'userPositions' && (
               <Metric
                 category="dex.poolListSummary"
-                label={t`Claimable rewards`}
-                value={claimablesTotalUsd}
+                label={t`Total liquidity provided`}
+                value={props.totalLiquidityUsd}
                 valueOptions={{ unit: 'dollar' }}
               />
-            </MetricsGrid>
-            <DataTable
-              category="limited"
-              table={table}
-              emptyState={empty}
-              errorState={{ title: errorTitle, onReload }}
-              expandedPanel={{ Body: UserPositionsExpandedPanel, Actions }}
-              shouldStickFirstColumn={Boolean(isTablet && rowCount)}
-            />
-            <TableVisibilitySettingsPopover
-              anchorRef={anchorRef}
-              visibilityGroups={columnSettings}
-              toggleVisibility={toggleVisibility}
-              open={visibilitySettingsOpen}
-              onClose={closeVisibilitySettings}
-            />
-          </>
-        ) : (
-          <CenteredEmptyState>
-            {tableQuery.error ? (
-              <ErrorMessage
-                userAddress={userAddress}
-                title={errorTitle}
-                subtitle={tableQuery.error.message}
-                error={tableQuery.error}
-                refreshData={onReload}
-              />
-            ) : (
-              <EmptyStateCard {...(tableQuery.isLoading ? loading : empty)} />
             )}
-          </CenteredEmptyState>
-        )}
+            <Metric
+              category="dex.poolListSummary"
+              label={t`Claimable rewards`}
+              value={claimablesTotalUsd}
+              valueOptions={{ unit: 'dollar' }}
+            />
+          </MetricsGrid>
+          <DataTable
+            category="limited"
+            table={table}
+            emptyState={{ title: emptyTitle, description: emptyDescription }}
+            errorState={{ title: t`Could not load your position`, onReload }}
+            expandedPanel={{ Body: UserPositionsExpandedPanel, Actions }}
+            shouldStickFirstColumn={Boolean(isTablet && rowCount)}
+          />
+          <TableVisibilitySettingsPopover
+            anchorRef={anchorRef}
+            visibilityGroups={columnSettings}
+            toggleVisibility={toggleVisibility}
+            open={visibilitySettingsOpen}
+            onClose={closeVisibilitySettings}
+          />
+        </PositionState>
       </Stack>
     </Stack>
   )

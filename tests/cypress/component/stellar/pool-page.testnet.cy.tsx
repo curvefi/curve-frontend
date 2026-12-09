@@ -99,14 +99,16 @@ describe('Stellar testnet pool page', () => {
     mountPoolPage()
 
     cy.wait('@campaigns')
-    cy.get('[data-testid="data-table-cell-rate"]').should('have.length', 1).and('contain.text', '7%')
+    cy.get('[data-testid="data-table-cell-rate"]').should('have.length', 2).and('contain.text', '7%')
     cy.get('[data-testid="data-table-cell-multiplier"]').should('contain.text', 'PTS')
     cy.get('[data-testid="data-table-cell-campaignUrl"]')
       .find('a')
       .should('have.attr', 'href', `https://app.merkl.xyz/opportunities/${TEST_NETWORK}/POOL/${pool}-PTS`)
-    cy.get('[data-testid="yield-rate-tooltip-trigger"]').trigger(breakpoint === 'mobile' ? 'touchstart' : 'mouseover', {
-      touches: [{ pageX: width / 2, clientY: height / 2 }],
-    })
+    cy.get('[data-testid="yield-rate-tooltip-trigger"]')
+      .first()
+      .trigger(breakpoint === 'mobile' ? 'touchstart' : 'mouseover', {
+        touches: [{ pageX: width / 2, clientY: height / 2 }],
+      })
     cy.get('[data-testid="tooltip-value-link"]')
       .should('be.visible')
       .and('have.attr', 'href', `https://app.merkl.xyz/opportunities/${TEST_NETWORK}/POOL/${pool}-RWD`)

@@ -44,7 +44,7 @@ export const useLiquidityDetails = (
   )
 
   return {
-    hasPosition: !!account && !!balance.data && decimalGreaterThan(balance.data, '0'),
+    hasPosition: maybe(balance.data, balance => decimalGreaterThan(balance, '0')),
     metrics: { lpTokenTotal: q(balance), positionValue: fallbackQ(lpValue, underlyingValue) },
     marketParticipation: { userLpShare: combineQueries([balance, supply], decimalPercent) },
     rows: mapQuery(tokenAddresses, addresses =>

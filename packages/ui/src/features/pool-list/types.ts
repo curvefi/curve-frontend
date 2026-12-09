@@ -3,7 +3,6 @@ import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import type { TableMeta } from '@tanstack/react-table'
-import type { EmptyStateCardProps } from '@ui/components/EmptyStateCard'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { CurveTableFeatures } from '@ui/features/tables/data-table.utils'
@@ -118,7 +117,8 @@ export type PoolsTableData = PoolTableData & { pageCount: number; userHasPositio
 
 export type ResidualClaimsTableData = PoolTableData & {
   claimablesTotalUsd: QueryProp<Decimal>
-  cardStates: { errorTitle: string; loading: EmptyStateCardProps; empty: EmptyStateCardProps }
+  emptyTitle?: string
+  emptyDescription: string
 }
 
 export type UserPositionsTableData = ResidualClaimsTableData & { totalLiquidityUsd: QueryProp<Decimal> }

@@ -8,7 +8,6 @@ import { type UserPoolClaimables, useUserPoolClaimables } from '@/dex/queries/us
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
-import { EMPTY_POOL_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
 import { useLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
@@ -109,10 +108,6 @@ export const useUserPositionsTable = (
     alerts: getPoolListAlerts(tableQuery.data, blockchainId),
     claimablesTotalUsd: combineSubQueries(tableQuery, row => row.userPosition?.claimablesUsd, decimalSum),
     totalLiquidityUsd: combineSubQueries(tableQuery, row => row.userPosition?.depositsUsd, decimalSum),
-    cardStates: {
-      errorTitle: t`Could not load pool positions`,
-      loading: { ...EMPTY_POOL_POSITION_CARD, isLoading: true },
-      empty: EMPTY_POOL_POSITION_CARD,
-    },
+    emptyDescription: t`Provide liquidity to a pool to see your positions here.`,
   }
 }

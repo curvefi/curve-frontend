@@ -1,15 +1,12 @@
 import type { LlamaMarketsTableResult } from '@/llamalend/queries/market-list/llama-market-stats'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { lendPages } from '@evm-ui/shared/routes'
-import { EMPTY_MARKET_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
 import { MarketRateType } from '@evm-ui/types/market'
 import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
 import { fromEntries, maybe, recordValues } from '@primitives/objects.utils'
-import { EmptyStateCard } from '@ui/components/EmptyStateCard'
-import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
+import { PositionState } from '@ui/features/position/PositionState'
 import { mapQuery, QueryProp } from '@ui/features/queries/util'
-import { CenteredEmptyState } from '@ui/features/tables/CenteredEmptyState'
 import { TableHeader } from '@ui/features/tables/TableHeader'
 import { t } from '@ui/lib/i18n'
 import { borderStyle, directChildrenAfterFirst } from '@ui/lib/mui'
@@ -45,46 +42,36 @@ export const UserPositionsTables = ({
     <Stack>
       <TableHeader title={t`Your Positions`} onReload={onReload} isLoading={isLoading} />
       <Stack sx={directChildrenAfterFirst({ borderTop: borderStyle })}>
-        {hasUserPositions ? (
-          <>
-            <UserPositionSummary markets={queryData?.markets} selectedChains={undefined} />
-            {[hasUserPositions?.[MarketRateType.Borrow], error].some(Boolean) && (
-              <UserPositionsMarketRateTable
-                tableQuery={mapQuery(tableQuery, ({ markets }) =>
-                  markets.filter(market => market.userHasPositions?.[MarketRateType.Borrow]),
-                )}
-                marketRateType={MarketRateType.Borrow}
-                onReload={onReload}
-              />
-            )}
-            {[hasUserPositions?.[MarketRateType.Supply], error].some(Boolean) && (
-              <UserPositionsMarketRateTable
-                tableQuery={mapQuery(tableQuery, ({ markets }) =>
-                  markets
-                    .filter(market => market.userHasPositions?.[MarketRateType.Supply])
-                    // For supply positions, navigate to vault page instead of borrow page
-                    .map(market => ({ ...market, url: buildVaultUrl(market) })),
-                )}
-                marketRateType={MarketRateType.Supply}
-                onReload={onReload}
-              />
-            )}
-          </>
-        ) : (
-          <CenteredEmptyState>
-            {error ? (
-              <ErrorMessage
-                userAddress={userAddress}
-                title={t`Could not load positions`}
-                subtitle={error.message}
-                error={error}
-                refreshData={onReload}
-              />
-            ) : (
-              <EmptyStateCard {...EMPTY_MARKET_POSITION_CARD} isLoading={isLoading} />
-            )}
-          </CenteredEmptyState>
-        )}
+        <PositionState
+          hasPosition={mapQuery(tableQuery, () =>
+            maybe(hasUserPositions, positions => Object.values(positions).some(Boolean)),
+          )}
+          wallet={{ address: userAddress }}
+          emptyDescription={t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`}
+        >
+          <UserPositionSummary markets={queryData?.markets} selectedChains={undefined} />
+          {[hasUserPositions?.[MarketRateType.Borrow], error].some(Boolean) && (
+            <UserPositionsMarketRateTable
+              tableQuery={mapQuery(tableQuery, ({ markets }) =>
+                markets.filter(market => market.userHasPositions?.[MarketRateType.Borrow]),
+              )}
+              marketRateType={MarketRateType.Borrow}
+              onReload={onReload}
+            />
+          )}
+          {[hasUserPositions?.[MarketRateType.Supply], error].some(Boolean) && (
+            <UserPositionsMarketRateTable
+              tableQuery={mapQuery(tableQuery, ({ markets }) =>
+                markets
+                  .filter(market => market.userHasPositions?.[MarketRateType.Supply])
+                  // For supply positions, navigate to vault page instead of borrow page
+                  .map(market => ({ ...market, url: buildVaultUrl(market) })),
+              )}
+              marketRateType={MarketRateType.Supply}
+              onReload={onReload}
+            />
+          )}
+        </PositionState>
       </Stack>
     </Stack>
   )

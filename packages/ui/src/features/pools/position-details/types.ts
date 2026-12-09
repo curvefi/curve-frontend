@@ -5,7 +5,7 @@ import type { QueryProp } from '@ui/features/queries/util'
 export type BalancedWithdrawRow = { address: Address; symbol: QueryProp<string>; amount: QueryProp<Decimal> }
 
 export type PoolPositionDetailsData = {
-  hasPosition: boolean
+  hasPosition: boolean | undefined
   metrics: {
     positionValue: QueryProp<Decimal | null>
     lpTokenTotal: QueryProp<Decimal>

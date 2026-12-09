@@ -156,7 +156,11 @@ export const PoolPage = () => {
             message={t`Liquidity providers in this pool also earn ${hasPoints ? t`points` : t`additional tokens`}!`}
           />
         ))}
-        <UserPosition blockchainId={network} {...liquidityDetails} />
+        <UserPosition
+          blockchainId={network}
+          {...liquidityDetails}
+          wallet={{ address: userAddress, isConnecting, isConnected, connect }}
+        />
         {!isLite && apiPool.data && (
           <OhlcAndActivity
             chainId={chainId}

@@ -8,20 +8,14 @@ import { usePoolAddresses } from '@/dex/queries/pool-addresses.query'
 import { useUserPoolClaimables } from '@/dex/queries/user-pool-claimables.query'
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { useCurve } from '@evm-ui/features/connect-wallet'
-import { PongLoader } from '@ui/components/PongLoader'
 import type { PoolClaimables, ResidualClaimsTableData } from '@ui/features/pool-list/types'
 import { hasClaimableRewards, claimablesTotalUsd } from '@ui/features/pool-list/utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { constQ, DISABLED_Q, mapQuery, q } from '@ui/features/queries/util'
-import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimalCompare, decimalGreaterThan, decimalSum, ZERO } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { curvePoolToRowData, enrichPoolRow, getPoolListAlerts } from '../utils'
 import { useUserPoolPositions } from './useUserPoolPositions'
-
-const { Spacing, IconSize } = SizesAndSpaces
-
-const CARD_SIZE = { size: 'sm', direction: 'horizontal' } as const
 
 const getPoolUserPosition = (claimables: PoolClaimables) => ({
   lpBalance: ZERO,
@@ -70,8 +64,6 @@ export const useResidualClaimsTable = (
       : undefined,
   )
 
-  const scanPoolCount = poolAddresses.data?.length
-
   return {
     isFetching: positions.isFetching || isCampaignsLoading || poolAddresses.isFetching || claimables.isFetching,
     onReload: () => resetPoolLists({ chainId, userAddress }),
@@ -80,19 +72,7 @@ export const useResidualClaimsTable = (
     claimablesTotalUsd: mapQuery({ ...tableQuery, error: null }, rows =>
       decimalSum(...rows.map(row => row.userPosition?.claimablesUsd.data)),
     ),
-    cardStates: {
-      errorTitle: t`Could not scan pools for unclaimed rewards`,
-      loading: {
-        title: t`Searching for your residual rewards`,
-        description: t`Scanning ${scanPoolCount ? scanPoolCount.toString() : 'all'} ${capitalize(blockchainId)} pools. This may take a while.`,
-        icon: <PongLoader sx={{ '--ldr-size': IconSize.lg, marginInlineEnd: Spacing.md }} />,
-        ...CARD_SIZE,
-      },
-      empty: {
-        title: t`No residual rewards`,
-        description: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
-        ...CARD_SIZE,
-      },
-    },
+    emptyTitle: t`No residual rewards`,
+    emptyDescription: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
   }
 }
