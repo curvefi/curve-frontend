@@ -1,12 +1,12 @@
 import { oneAddress } from '@cy/support/generators'
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   checkClaimDetailsLoaded,
   checkClaimTableState,
   submitClaimAndSettle,
   validateClaimTabState,
-} from '@cy/support/helpers/llamalend/supply/claim.helpers'
+} from '@cy/support/helpers/llamalend/forms/supply/claim.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'

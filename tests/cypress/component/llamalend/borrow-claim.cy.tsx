@@ -3,7 +3,7 @@ import {
   checkBorrowClaimTableState,
   submitBorrowClaim,
   validateBorrowClaimFormState,
-} from '@cy/support/helpers/llamalend/borrow/claim.helpers'
+} from '@cy/support/helpers/llamalend/forms/borrow-claim.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'

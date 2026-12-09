@@ -1,7 +1,3 @@
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import type { createWithdrawScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-withdraw.mocks'
 import {
   checkSupplyActionInfoValues,
   checkSupplyFormReset,
@@ -9,9 +5,13 @@ import {
   checkSupplySubmitButtonText,
   getSupplyInputBalanceValueAttr,
   selectMaxSupplyInput,
-} from '@cy/support/helpers/llamalend/supply/supply.helpers'
-import { submitWithdrawForm, writeWithdrawForm } from '@cy/support/helpers/llamalend/supply/withdraw.helpers'
+} from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
+import { submitWithdrawForm, writeWithdrawForm } from '@cy/support/helpers/llamalend/forms/supply/withdraw.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import type { createWithdrawScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-withdraw.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { Chain } from '@primitives/network.utils'
 import { queryClient } from '@ui/features/queries/query-client'
 

@@ -1,12 +1,40 @@
 import { zeroAddress } from 'viem'
+import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { DEPRECATED_LLAMAS, MARKETS_ALERTS, MARKETS_LEVERAGE_CONFIG } from '@/llamalend/markets.constants'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import { oneAddress, oneDecimal, oneOf } from '@cy/support/generators'
-import { blockUnmockedApis, mockNewTxCollateralEvents } from '@cy/support/helpers/llamalend/market-list-mocks'
 import { CRVUSD_ADDRESS, MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
 import { Chain } from '@primitives/network.utils'
 import { recordEntries } from '@primitives/objects.utils'
+import { TEST_ADDRESS } from '../../../test-account'
+
+export const ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA = `0x${'00'.repeat(9_401)}` as const
+export const DEFAULT_CONTROLLER_APPROVAL_TEST_CASE = {
+  controllerApproved: undefined,
+  marketVersion: undefined,
+  routeCalldata: undefined,
+}
+
+export const createMockLlamaApi = (chainId: number, mockMarket: unknown) => ({
+  ___mock: true,
+  chainId,
+  signerAddress: TEST_ADDRESS,
+  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
+  getUsdRate: async () => 1,
+  getMintMarket: () => mockMarket,
+  getLendMarket: () => mockMarket,
+  setCustomFeeData: () => Promise.resolve(undefined),
+  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
+  userState: async () => ({ collateral: '0', borrowed: '0', debt: '0', N: '0' }),
+})
+
+export const fakeCollateralEvents: UserBorrowEvents = {
+  events: [],
+  originalLeverage: `1`,
+  isZapLeveraged: false,
+  openingLeverage: null,
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type MockMethod = (...args: any[]) => any
@@ -153,6 +181,3 @@ export const createMockLendMarket = (overrides?: object) =>
     vault: createMockLendVault(),
     ...overrides,
   }) as LendMarketTemplate
-
-export const setupLlammalendTestCaseMocks = ({ hasApi = true }: { hasApi?: boolean } = {}) =>
-  hasApi ? mockNewTxCollateralEvents() : blockUnmockedApis()

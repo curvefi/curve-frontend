@@ -1,5 +1,9 @@
 import type { Decimal } from '@primitives/decimal.utils'
-import { checkCurrentStakedAmount, checkCurrentSuppliedAmount, touchSupplyInput } from '../../../supply/supply.helpers'
+import {
+  checkCurrentStakedAmount,
+  checkCurrentSuppliedAmount,
+  touchSupplyInput,
+} from '../../../forms/supply/supply.helpers'
 import type { RpcScenario } from '../../types'
 
 /** The form shows the new supplied amount read from the fork */

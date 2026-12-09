@@ -5,11 +5,11 @@ import { createVirtualTestnet } from '@cy/support/helpers/tenderly'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import { fundErc20, fundEth } from '@cy/support/helpers/tenderly/vnet-fund'
 import { assert } from '@primitives/objects.utils'
-import { setupLlv2BorrowingLiquidity } from '../borrow-cap.helpers'
-import { setupTenderlyLoan } from '../loan-setup.helpers'
+import { setupLlv2BorrowingLiquidity } from '../fork/borrow-cap.helpers'
+import { setupTenderlyLoan } from '../fork/loan-setup.helpers'
+import { blockUnmockedApis, mockNewTxCollateralEvents } from '../market-list-mocks'
 import type { TestMarket } from '../markets.constants'
 import type { LoanTestMarket } from '../markets.utils'
-import { setupLlammalendTestCaseMocks } from '../mock-market.helpers'
 import type { RpcScenario } from './types'
 
 const LOAN_FUND_AMOUNT = '0x3635c9adc5dea00000' // 1000 ETH=1e21 wei
@@ -116,7 +116,7 @@ export const setupRpcScenario = ({
       })
   }
 
-  beforeEach(() => setupLlammalendTestCaseMocks({ hasApi }))
+  beforeEach(() => (hasApi ? mockNewTxCollateralEvents() : blockUnmockedApis()))
 
   return scenario
 }

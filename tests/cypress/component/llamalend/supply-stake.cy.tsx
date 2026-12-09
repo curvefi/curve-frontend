@@ -1,15 +1,19 @@
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import type { createStakeScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-stake.mocks'
-import { checkStakeSubmit, submitStakeForm, writeStakeForm } from '@cy/support/helpers/llamalend/supply/stake.helpers'
+import {
+  checkStakeSubmit,
+  submitStakeForm,
+  writeStakeForm,
+} from '@cy/support/helpers/llamalend/forms/supply/stake.helpers'
 import {
   checkSupplyActionInfoValues,
   checkSupplyFormReset,
   checkSupplyInputValidation,
   getSupplyInputBalanceValueAttr,
   selectMaxSupplyInput,
-} from '@cy/support/helpers/llamalend/supply/supply.helpers'
+} from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import type { createStakeScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-stake.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 

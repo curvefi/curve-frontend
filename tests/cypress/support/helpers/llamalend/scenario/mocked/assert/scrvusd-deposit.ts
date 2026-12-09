@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import type { Decimal } from '@primitives/decimal.utils'
-import { TEST_ADDRESS } from '../../../mock-loan-test-data'
 import type { ScenarioAssert } from '../../types'
 
 type Stubs = Record<string, unknown>

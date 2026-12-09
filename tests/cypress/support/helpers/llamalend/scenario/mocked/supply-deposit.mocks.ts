@@ -1,11 +1,12 @@
 import type { Address } from 'viem'
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import { oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
+import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createTransactionStub } from '../../test-stub.utils'
 import { depositAssert } from './assert/deposit'
+import { createMockLlamaApi } from './llama-api.mocks'
 import { createBaseSupplyMarket, createSupplyConversions, supplyAssets, supplyShares } from './supply.mocks'
 
 export const createDepositScenario = ({

@@ -1,11 +1,11 @@
 import type { Hex } from 'viem'
 import { oneDecimal, oneInt } from '@cy/support/generators'
+import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { MarketVersion } from '@evm-ui/types/market'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../../mock-loan-test-data'
-import { createMockMintMarket } from '../../mock-market.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { repayAssert } from './assert/repay'
+import { createMockLlamaApi, createMockMintMarket } from './llama-api.mocks'
 import {
   createMockLendLoanMarket,
   createControllerApprovalStubs,

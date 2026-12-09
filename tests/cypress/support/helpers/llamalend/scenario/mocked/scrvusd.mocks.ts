@@ -1,14 +1,14 @@
 import { parseUnits } from 'viem'
 import { oneBool, oneDecimal, oneInt } from '@cy/support/generators'
+import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS } from '@evm-ui/utils'
 import { decimalDiv, decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../../mock-loan-test-data'
-import { createMockLendMarket } from '../../mock-market.helpers'
+import { CRVUSD_DECIMALS } from '../../fork/supply-setup.helpers'
 import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
-import { CRVUSD_DECIMALS } from '../../supply/supply-setup.helpers'
 import { createIsApprovedStub, createStub, createTransactionStub, type TestStub } from '../../test-stub.utils'
 import { scrvUsdDepositAssert } from './assert/scrvusd-deposit'
 import { scrvUsdWithdrawAssert } from './assert/scrvusd-withdraw'
+import { createMockLlamaApi, createMockLendMarket } from './llama-api.mocks'
 
 const BALANCE_RANGE = { min: 10, max: 10_000 }
 const EXCHANGE_RATE_RANGE = { min: 0.7, max: 0.99 }

@@ -1,7 +1,7 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { checkCurrentDebt } from '../../../action-info.helpers'
-import { touchBorrowMoreForm } from '../../../borrow-more.helpers'
-import { checkLeverageCheckbox } from '../../../create-loan.helpers'
+import { touchBorrowMoreForm } from '../../../forms/borrow-more.helpers'
+import { checkLeverageCheckbox } from '../../../forms/create-loan.helpers'
 import type { RpcScenario } from '../../types'
 
 /** The form shows the new debt read from the fork */

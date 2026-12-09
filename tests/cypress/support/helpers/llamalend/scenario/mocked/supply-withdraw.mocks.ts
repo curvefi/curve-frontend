@@ -1,9 +1,10 @@
 import { oneDecimal, oneInt } from '@cy/support/generators'
+import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
 import { createStub, createTransactionStub } from '../../test-stub.utils'
 import { withdrawAssert } from './assert/withdraw'
+import { createMockLlamaApi } from './llama-api.mocks'
 import {
   createBaseSupplyMarket,
   createSupplyConversions,

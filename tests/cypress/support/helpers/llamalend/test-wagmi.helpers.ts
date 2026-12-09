@@ -1,10 +1,10 @@
 import { custom, type RpcTransactionReceipt, zeroAddress } from 'viem'
+import { TEST_PRIVATE_KEY, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { createChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { defaultGetRpcUrls } from '@evm-ui/features/connect-wallet/lib/wagmi/transports'
 import { createWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
 import { createTestConnector } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test'
 import { Chain } from '@primitives/network.utils'
-import { TEST_PRIVATE_KEY, TEST_TX_HASH } from './mock-loan-test-data'
 
 const testTransactionReceipt: RpcTransactionReceipt = {
   blockHash: `0x${'0'.repeat(64)}` as const,

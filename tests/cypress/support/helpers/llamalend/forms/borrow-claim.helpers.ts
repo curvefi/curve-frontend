@@ -1,42 +1,11 @@
-import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
-import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { notFalsy } from '@primitives/objects.utils'
 import { checkEstimatedTxCost } from '../action-info.helpers'
-import { createMockLlamaApi, TEST_TX_HASH } from '../mock-loan-test-data'
-import { createMockLendMarket } from '../mock-market.helpers'
-import { borrowClaimAssert } from '../scenario/mocked/assert/borrow-claim'
-import { checkClaimTableState } from '../supply/claim.helpers'
-import { createStub, createTransactionStub } from '../test-stub.utils'
+import { checkClaimTableState } from './supply/claim.helpers'
 
 const getBorrowClaimSubmitButton = () =>
   cy.get('[data-testid="borrow-claim-crv-rewards-submit-button"]', TIMEOUTS['mock.contractRead'])
-
-export const createBorrowClaimScenario = ({ chainId, claimableCrv }: { chainId: number; claimableCrv: Decimal }) => {
-  const collateralRewards = {
-    claimableCrv: createStub(claimableCrv),
-    estimateGas: { claimCrv: createStub(77_000) },
-    claimCrv: createTransactionStub(TEST_TX_HASH),
-  } satisfies Pick<LendMarketTemplate['collateralRewards'], 'claimableCrv' | 'estimateGas' | 'claimCrv'>
-  const market = createMockLendMarket({ version: 'v2', collateralRewards })
-  const shouldClaimCrv = Number(claimableCrv) > 0
-
-  return {
-    market,
-    llamaApi: createMockLlamaApi(chainId, market),
-    expected: {
-      shouldClaimCrv,
-      crvButtonDisabled: !shouldClaimCrv,
-      table: {
-        rows: notFalsy(shouldClaimCrv && { amount: claimableCrv, symbol: 'CRV', notional: Number(claimableCrv) }),
-        totalNotional: shouldClaimCrv ? Number(claimableCrv) : undefined,
-      },
-    },
-    assert: borrowClaimAssert({ shouldClaimCrv, collateralRewards }),
-  }
-}
 
 export function validateBorrowClaimFormState({ crvButtonDisabled }: { crvButtonDisabled: boolean }) {
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')

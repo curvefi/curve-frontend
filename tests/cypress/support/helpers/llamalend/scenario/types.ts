@@ -4,7 +4,7 @@ import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interf
 import type { TenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly/vnet'
 import { getTimeoutCategory } from '@cy/support/timeout-categories'
 import type { TestMarket } from '../markets.constants'
-import type { createMockLlamaApi } from '../mock-loan-test-data'
+import type { createMockLlamaApi } from './mocked/llama-api.mocks'
 
 export type LoanForm =
   | 'create-loan'
@@ -16,8 +16,8 @@ export type LoanForm =
   | 'close'
   | 'reset'
   | 'borrow-claim'
-export type SupplyForm = 'deposit' | 'withdraw' | 'stake' | 'unstake' | 'supply-claim'
-export type ScrvUsdForm = 'scrvusd-deposit' | 'scrvusd-withdraw'
+type SupplyForm = 'deposit' | 'withdraw' | 'stake' | 'unstake' | 'supply-claim'
+type ScrvUsdForm = 'scrvusd-deposit' | 'scrvusd-withdraw'
 export type LlamalendForm = LoanForm | SupplyForm | ScrvUsdForm
 
 export type ScenarioAssert = { beforeSubmit: () => void; afterSubmit: () => void }

@@ -4,7 +4,7 @@ import {
   checkLoanDetailsLoaded,
   checkLoanRangeSlider,
   writeCreateLoanForm,
-} from '@cy/support/helpers/llamalend/create-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { getMarketTitle, getMarketPath, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { E2E_SCENARIO } from '@cy/support/helpers/llamalend/scenario/types'
 import { MarketType } from '@evm-ui/types/market'

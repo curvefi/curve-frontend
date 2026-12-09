@@ -1,5 +1,3 @@
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   checkScrvUsdActionInfoValues,
   checkScrvUsdFormReset,
@@ -8,7 +6,9 @@ import {
   selectMaxScrvUsdWithdraw,
   submitScrvUsdWithdrawForm,
   writeInvalidThenValidScrvUsdWithdraw,
-} from '@cy/support/helpers/llamalend/scrvusd.helpers'
+} from '@cy/support/helpers/llamalend/forms/scrvusd.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 

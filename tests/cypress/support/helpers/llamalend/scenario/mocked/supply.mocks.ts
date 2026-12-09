@@ -1,18 +1,18 @@
 import { BigNumber } from 'bignumber.js'
 import { type Address, getAddress, parseUnits, zeroAddress } from 'viem'
 import { oneDecimal } from '@cy/support/generators'
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimal, decimalSum } from '@ui/lib/decimal'
-import { TEST_ADDRESS } from '../../mock-loan-test-data'
+import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
+import { createStub, type TestStub } from '../../test-stub.utils'
 import {
   createMockLendMarket,
   createMockLendVault,
   type MockLendEstimateGas,
   type MockLendVault,
-} from '../../mock-market.helpers'
-import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
-import { createStub, type TestStub } from '../../test-stub.utils'
+} from './llama-api.mocks'
 
 const seedSupplyMarketBalances = ({
   chainId,

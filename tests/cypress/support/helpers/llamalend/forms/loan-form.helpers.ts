@@ -1,7 +1,7 @@
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { notFalsy } from '@primitives/objects.utils'
-import { getWalletTimeout, type SubmitScenario } from './scenario/types'
+import { getWalletTimeout, type SubmitScenario } from '../scenario/types'
 
 export function submitLoanForm(
   scenario: SubmitScenario,

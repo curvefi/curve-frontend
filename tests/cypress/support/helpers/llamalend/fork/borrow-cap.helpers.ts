@@ -3,7 +3,7 @@ import { sendAdminTransaction } from '@cy/support/helpers/tenderly/vnet-tx'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
-import { fundErc20, fundEth } from '../tenderly/vnet-fund'
+import { fundErc20, fundEth } from '../../tenderly/vnet-fund'
 
 const CONTROLLER_V2_ABI = parseAbi([
   'function configurator() view returns (address)',

@@ -9,8 +9,8 @@ import {
   checkEstimatedTxCost as checkEstimatedTxCostValue,
   DECIMAL_REGEX,
   getActionValue,
-} from '../action-info.helpers'
-import { type FormScenario, getScenarioTimeout, getWalletTimeout, type SubmitScenario } from '../scenario/types'
+} from '../../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, getWalletTimeout, type SubmitScenario } from '../../scenario/types'
 
 type SupplyFormType = 'deposit' | 'withdraw' | 'stake' | 'unstake'
 export type SupplySubmitOptions = { confirmLowSolvency?: boolean; assertBlocked?: () => void }

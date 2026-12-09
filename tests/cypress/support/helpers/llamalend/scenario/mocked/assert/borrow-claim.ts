@@ -1,5 +1,5 @@
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
-import { TEST_ADDRESS } from '../../../mock-loan-test-data'
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import type { ScenarioAssert } from '../../types'
 
 /** Checks the llamalend.js calls of the borrow claim form */

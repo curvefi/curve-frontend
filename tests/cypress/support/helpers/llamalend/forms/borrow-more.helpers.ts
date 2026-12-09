@@ -2,12 +2,12 @@ import {
   checkLeverageCheckbox,
   toggleLeverage,
   waitForRoutesLoaded,
-} from '@cy/support/helpers/llamalend/create-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { checkDebt, checkEstimatedTxCost, DECIMAL_REGEX, getActionValue, touchInput } from './action-info.helpers'
+import { checkDebt, checkEstimatedTxCost, DECIMAL_REGEX, getActionValue, touchInput } from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 type BorrowMoreField = 'collateral' | 'user-borrowed' | 'debt'
 

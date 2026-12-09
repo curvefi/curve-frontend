@@ -1,9 +1,9 @@
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { checkEstimatedTxCost, getActionValue, touchInput } from './action-info.helpers'
+import { checkEstimatedTxCost, getActionValue, touchInput } from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 type CollateralInput = 'add-collateral-input' | 'remove-collateral-input'
 

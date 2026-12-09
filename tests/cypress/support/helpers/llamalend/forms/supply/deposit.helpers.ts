@@ -1,6 +1,6 @@
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import type { Decimal } from '@primitives/decimal.utils'
-import type { SubmitScenario } from '../scenario/types'
+import type { SubmitScenario } from '../../scenario/types'
 import {
   checkSupplyActionInfoValues,
   checkSupplySubmitButtonText,

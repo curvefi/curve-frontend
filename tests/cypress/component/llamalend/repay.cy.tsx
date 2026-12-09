@@ -1,19 +1,19 @@
 import { getTokens } from '@/llamalend/llama.utils'
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  TEST_ADDRESS,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import {
   checkRepayDetailsLoaded,
   selectRepayToken,
   submitRepayForm,
   writeRepayLoanForm,
-} from '@cy/support/helpers/llamalend/repay-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/repay.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import {
+  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
+  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 

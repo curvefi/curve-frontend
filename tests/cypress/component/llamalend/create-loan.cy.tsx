@@ -4,13 +4,13 @@ import {
   checkLoanDetailsLoaded,
   submitCreateLoanForm,
   writeCreateLoanForm,
-} from '@cy/support/helpers/llamalend/create-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
 

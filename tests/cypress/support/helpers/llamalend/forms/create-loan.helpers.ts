@@ -7,9 +7,9 @@ import {
   DECIMAL_REGEX,
   getActionInfo,
   getActionValue,
-} from './action-info.helpers'
+} from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 /**
  * Check all loan detail values are loaded and valid.

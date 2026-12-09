@@ -1,14 +1,14 @@
 import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
+import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { MarketVersion } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimalSum } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
-import { createMockMintMarket } from '../../mock-market.helpers'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
+import { createMockLlamaApi, createMockMintMarket } from './llama-api.mocks'
 import {
   createControllerApprovalStubs,
   createMockLendLoanMarket,

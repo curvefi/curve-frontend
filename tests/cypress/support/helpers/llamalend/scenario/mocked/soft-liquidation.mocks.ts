@@ -1,14 +1,14 @@
 import { BigNumber } from 'bignumber.js'
 import { oneDecimal, oneInt } from '@cy/support/generators'
+import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimal, decimalMinus, decimalSum } from '@ui/lib/decimal'
 import { formatToken } from '@ui/lib/tokens'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../../mock-loan-test-data'
-import { createMockLendMarket, createMockMintMarket } from '../../mock-market.helpers'
 import { createIsApprovedStub, createStub, createTransactionStub } from '../../test-stub.utils'
 import { closeAssert } from './assert/close'
 import { improveHealthAssert } from './assert/improve-health'
 import { resetAssert } from './assert/reset'
+import { createMockLlamaApi, createMockLendMarket, createMockMintMarket } from './llama-api.mocks'
 import {
   DEFAULT_COLLATERAL_ADDRESS,
   DEFAULT_LEVERAGE_SLIPPAGE,

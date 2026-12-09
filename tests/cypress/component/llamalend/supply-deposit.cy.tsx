@@ -1,17 +1,17 @@
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
-import type { createDepositScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-deposit.mocks'
 import {
   checkDepositSubmit,
   submitDepositForm,
   writeDepositForm,
-} from '@cy/support/helpers/llamalend/supply/deposit.helpers'
+} from '@cy/support/helpers/llamalend/forms/supply/deposit.helpers'
 import {
   checkSupplyActionInfoValues,
   checkSupplyFormReset,
   checkSupplyInputValidation,
-} from '@cy/support/helpers/llamalend/supply/supply.helpers'
+} from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import type { createDepositScenario } from '@cy/support/helpers/llamalend/scenario/mocked/supply-deposit.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 

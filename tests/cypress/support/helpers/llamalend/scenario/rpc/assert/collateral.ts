@@ -1,5 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
-import { checkCurrentCollateral, touchCollateralForm } from '../../../collateral.helpers'
+import { checkCurrentCollateral, touchCollateralForm } from '../../../forms/collateral.helpers'
 import type { RpcScenario } from '../../types'
 
 /** The form shows the new collateral read from the fork */

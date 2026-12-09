@@ -2,13 +2,13 @@ import { BigNumber } from 'bignumber.js'
 import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneAddress, oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
+import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { MarketVersion } from '@evm-ui/types/market'
 import { decimal } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
-import { createMockMintMarket } from '../../mock-market.helpers'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { createLoanAssert } from './assert/create-loan'
+import { createMockLlamaApi, createMockMintMarket } from './llama-api.mocks'
 import {
   DEFAULT_COLLATERAL_ADDRESS,
   DEFAULT_USER_BORROWED,

@@ -7,9 +7,9 @@ import {
   DECIMAL_RANGE_REGEX,
   DECIMAL_REGEX,
   getActionValue,
-} from './action-info.helpers'
+} from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 const getResetPositionConvertedInput = () =>
   cy.get('[data-testid="reset-position-input-converted-borrowed"] input[type="text"]', TIMEOUTS['ui.render'])

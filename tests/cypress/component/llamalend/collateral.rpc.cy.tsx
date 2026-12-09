@@ -3,7 +3,7 @@ import {
   getCollateralInput,
   submitCollateralAddForm,
   submitCollateralRemoveForm,
-} from '@cy/support/helpers/llamalend/collateral.helpers'
+} from '@cy/support/helpers/llamalend/forms/collateral.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'

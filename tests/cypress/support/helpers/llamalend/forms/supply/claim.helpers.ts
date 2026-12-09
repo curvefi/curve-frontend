@@ -1,30 +1,14 @@
-import { type Address, createPublicClient, encodeFunctionData, http, parseAbi } from 'viem'
-import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
-import type { CreateVirtualTestnetResponse } from '@cy/support/helpers/tenderly/vnet-create'
-import { advanceVirtualNetworkClock } from '@cy/support/helpers/tenderly/vnet-time'
+import type { Address } from 'viem'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { loadTenderlyAccount } from '../../tenderly/account'
-import { sendVnetTransaction } from '../../tenderly/vnet-tx'
-import { checkEstimatedTxCost as checkEstimatedTxCostValue } from '../action-info.helpers'
-import { type FormScenario, getScenarioTimeout, type RpcScenario, type SubmitScenario } from '../scenario/types'
-import { REWARD_ACCRUAL_SECONDS, submitSupplyForm, SupplyActionType } from './supply.helpers'
+import { checkEstimatedTxCost as checkEstimatedTxCostValue } from '../../action-info.helpers'
+import { hasClaimableOtherRewards } from '../../fork/supply-claim-setup.helpers'
+import { type FormScenario, getScenarioTimeout, type RpcScenario, type SubmitScenario } from '../../scenario/types'
+import { submitSupplyForm, SupplyActionType } from './supply.helpers'
 
 const CLAIMABLE_AMOUNT_REGEX = /(\d[\d,]*(?:\.\d+)?)/
 type ClaimRewardType = 'crv' | 'other'
-const GAUGE_ABI = parseAbi([
-  'function deposit(uint256 _value)',
-  'function withdraw(uint256 _value)',
-  'function user_checkpoint(address _addr) returns (bool)',
-  'function manager() view returns (address)',
-  'function add_reward(address _reward_token, address _distributor)',
-  'function deposit_reward_token(address _reward_token, uint256 _amount, uint256 _epoch)',
-  'function reward_count() view returns (uint256)',
-  'function reward_tokens(uint256 _index) view returns (address)',
-  'function claimable_reward(address _user, address _reward_token) view returns (uint256)',
-])
-
 const submitClaimForm = (scenario: SubmitScenario, type: SupplyActionType) =>
   submitSupplyForm(scenario, { form: type, message: 'Claimed rewards!' })
 
@@ -46,37 +30,6 @@ export const submitClaimAndSettle = (
       touchClaimForm(scenario, rewardTypeId)
     }
   })
-}
-
-const checkpointTenderlySupplyRewards = (
-  {
-    vnet,
-    userAddress,
-    gaugeAddress,
-  }: { vnet: CreateVirtualTestnetResponse; userAddress: Address; gaugeAddress: Address }, // Some gauges expose freshly accrued rewards only after a user checkpoint updates internal reward accounting for that address.
-) =>
-  loadTenderlyAccount().then(TIMEOUTS['tenderly.submit'], async tenderlyAccount => {
-    await sendVnetTransaction({
-      tenderly: { ...tenderlyAccount, vnetId: vnet.id },
-      tx: {
-        from: userAddress,
-        to: gaugeAddress,
-        data: encodeFunctionData({ abi: GAUGE_ABI, functionName: 'user_checkpoint', args: [userAddress] }),
-      },
-    })
-  })
-
-export const prepareClaimRewards = (
-  { vnet, userAddress }: RpcScenario,
-  {
-    gaugeAddress,
-    rewardAccrualSeconds = REWARD_ACCRUAL_SECONDS,
-  }: { gaugeAddress: Address; rewardAccrualSeconds?: number },
-) => {
-  // Time travel to accrue rewards for the staked position.
-  advanceVirtualNetworkClock({ vnet, seconds: rewardAccrualSeconds })
-  // Trigger gauge accounting refresh
-  return checkpointTenderlySupplyRewards({ vnet, userAddress, gaugeAddress })
 }
 
 /**
@@ -201,40 +154,6 @@ export function checkClaimTableState({
     cy.contains(formatNumber(totalNotional, 'usd.notional')).should('be.visible')
   }
 }
-
-/** Some gauges also pay external rewards on top of CRV */
-const hasClaimableOtherRewards = ({
-  vnet,
-  userAddress,
-  gaugeAddress,
-}: {
-  vnet: CreateVirtualTestnetResponse
-  userAddress: Address
-  gaugeAddress: Address
-}) =>
-  cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
-    const client = createPublicClient({ transport: http(getRpcUrls(vnet).publicRpcUrl) })
-    const count = await client.readContract({ address: gaugeAddress, abi: GAUGE_ABI, functionName: 'reward_count' })
-    const amounts = await Promise.all(
-      Cypress._.range(Number(count)).map(async index =>
-        client.readContract({
-          address: gaugeAddress,
-          abi: GAUGE_ABI,
-          functionName: 'claimable_reward',
-          args: [
-            userAddress,
-            await client.readContract({
-              address: gaugeAddress,
-              abi: GAUGE_ABI,
-              functionName: 'reward_tokens',
-              args: [BigInt(index)],
-            }),
-          ],
-        }),
-      ),
-    )
-    return amounts.some(amount => amount > 0n)
-  })
 
 /** Claims the CRV rewards, and the external rewards if any */
 export const claimSupplyRewards = (scenario: RpcScenario, { gaugeAddress }: { gaugeAddress: Address }) =>

@@ -1,5 +1,3 @@
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   checkSupplyActionInfoValues,
   checkSupplyAlert,
@@ -8,8 +6,10 @@ import {
   checkSupplySubmitButtonText,
   getSupplyInputBalanceValueAttr,
   selectMaxSupplyInput,
-} from '@cy/support/helpers/llamalend/supply/supply.helpers'
-import { submitUnstakeForm, writeUnstakeForm } from '@cy/support/helpers/llamalend/supply/unstake.helpers'
+} from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
+import { submitUnstakeForm, writeUnstakeForm } from '@cy/support/helpers/llamalend/forms/supply/unstake.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { Chain } from '@primitives/network.utils'
 

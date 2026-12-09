@@ -1,15 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
 import { oneInt } from '@cy/support/generators'
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { TEST_ADDRESS } from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import {
   checkRepayDetailsLoaded,
   submitRepayForm,
   writeRepayLoanForm,
-} from '@cy/support/helpers/llamalend/repay-loan.helpers'
-import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+} from '@cy/support/helpers/llamalend/forms/repay.helpers'
 import {
   checkClosePositionDetailsLoaded,
   checkResetPositionDetailsLoaded,
@@ -20,8 +16,12 @@ import {
   submitClosePositionForm,
   submitResetPositionForm,
   writeResetPositionWalletAmount,
-} from '@cy/support/helpers/llamalend/soft-liquidation.helpers'
+} from '@cy/support/helpers/llamalend/forms/soft-liquidation.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { queryClient } from '@ui/features/queries/query-client'
 

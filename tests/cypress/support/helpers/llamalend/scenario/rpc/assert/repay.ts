@@ -1,6 +1,6 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { checkDebt } from '../../../action-info.helpers'
-import { touchRepayLoanForm } from '../../../repay-loan.helpers'
+import { touchRepayLoanForm } from '../../../forms/repay.helpers'
 import type { RpcScenario } from '../../types'
 
 /** The form shows the remaining debt read from the fork */

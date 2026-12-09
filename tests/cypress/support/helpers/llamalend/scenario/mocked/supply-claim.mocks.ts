@@ -1,11 +1,12 @@
 import type { Address } from 'viem'
 import { oneAddress } from '@cy/support/generators'
+import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
-import { createMockLlamaApi, TEST_ADDRESS, TEST_TX_HASH } from '../mock-loan-test-data'
-import { supplyClaimAssert } from '../scenario/mocked/assert/supply-claim'
-import { createBaseSupplyMarket } from '../scenario/mocked/supply.mocks'
-import { createStub, createTransactionStub } from '../test-stub.utils'
+import { createStub, createTransactionStub } from '../../test-stub.utils'
+import { supplyClaimAssert } from './assert/supply-claim'
+import { createMockLlamaApi } from './llama-api.mocks'
+import { createBaseSupplyMarket } from './supply.mocks'
 
 export const createClaimScenario = ({
   chainId,

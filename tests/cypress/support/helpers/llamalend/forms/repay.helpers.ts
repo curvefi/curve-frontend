@@ -1,11 +1,11 @@
 import { getAddress } from 'viem'
-import { waitForRoutesLoaded } from '@cy/support/helpers/llamalend/create-loan.helpers'
+import { waitForRoutesLoaded } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
-import { checkDebt, checkEstimatedTxCost, type DebtCheck, getActionValue, touchInput } from './action-info.helpers'
+import { checkDebt, checkEstimatedTxCost, type DebtCheck, getActionValue, touchInput } from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from './scenario/types'
 
 const getRepayInput = () => cy.get('[data-testid^="repay-input-"] input[type="text"]', TIMEOUTS['ui.render']).first()
 

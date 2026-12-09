@@ -1,14 +1,11 @@
-import { createPublicClient, erc20Abi, formatUnits, http, type Address } from 'viem'
-import { CRVUSD_DECIMALS } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
-import { CRVUSD_ADDRESS, SCRVUSD_VAULT_ADDRESS } from '@evm-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { decimalCompare, decimalMinus } from '@ui/lib/decimal'
 import { formatToken } from '@ui/lib/tokens'
-import { DECIMAL_REGEX, getActionValue, getMetricValue } from './action-info.helpers'
-import { type FormScenario, getScenarioTimeout, getWalletTimeout, type SubmitScenario } from './scenario/types'
+import { DECIMAL_REGEX, getActionValue, getMetricValue } from '../action-info.helpers'
+import { type FormScenario, getScenarioTimeout, getWalletTimeout, type SubmitScenario } from '../scenario/types'
 
 type ScrvUsdFormType = 'deposit' | 'withdraw'
 
@@ -68,34 +65,6 @@ export const setScrvUsdInfiniteAllowance = ({ approveInfinite }: { approveInfini
   })
   cy.get('[data-testid="scrvusd-infinite-allowance"] input[role="switch"]', TIMEOUTS['ui.render']).should('be.checked')
 }
-
-const readCrvUsdAllowance = ({ publicRpcUrl, userAddress }: { publicRpcUrl: string; userAddress: Address }) =>
-  cy.then(TIMEOUTS['tenderly.allowance'], async () => {
-    const publicClient = createPublicClient({ transport: http(publicRpcUrl) })
-    const allowance = await publicClient.readContract({
-      address: CRVUSD_ADDRESS,
-      abi: erc20Abi,
-      functionName: 'allowance',
-      args: [userAddress, SCRVUSD_VAULT_ADDRESS],
-    })
-
-    return formatUnits(allowance, CRVUSD_DECIMALS) as Decimal
-  })
-
-export const checkScrvUsdDepositAllowance = ({
-  approveInfinite,
-  publicRpcUrl,
-  userAddress,
-  depositAmount,
-}: {
-  approveInfinite: boolean
-  publicRpcUrl: string
-  userAddress: Address
-  depositAmount: Decimal
-}) =>
-  readCrvUsdAllowance({ publicRpcUrl, userAddress }).should(allowance =>
-    expect(decimalCompare(allowance, approveInfinite ? depositAmount : '0')).to.equal(approveInfinite ? 1 : 0),
-  )
 
 const checkNoFormErrors = () => {
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')

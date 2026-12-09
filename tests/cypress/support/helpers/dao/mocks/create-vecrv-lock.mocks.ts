@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { oneDecimal } from '@cy/support/generators'
-import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import {
   createIsApprovedStub,
   createStub,
   createSyncStub,
   createTransactionStub,
 } from '@cy/support/helpers/llamalend/test-stub.utils'
+import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { globalLibs } from '@evm-ui/features/connect-wallet/lib/utils'
 import { dayjs } from '@evm-ui/utils/dayjs'

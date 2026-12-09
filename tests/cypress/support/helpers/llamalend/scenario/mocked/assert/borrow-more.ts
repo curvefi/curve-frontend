@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import { TEST_ADDRESS } from '../../../mock-loan-test-data'
+import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import type { ScenarioAssert } from '../../types'
 import type { createControllerApprovalStubs } from '../shared.mocks'
 

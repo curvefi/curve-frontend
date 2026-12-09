@@ -5,10 +5,9 @@ import { UserPosition } from '@/loan/components/PageCrvUsdStaking/UserPosition'
 import { networks } from '@/loan/networks'
 import { oneBool, oneDecimal } from '@cy/support/generators'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
-import type { SubmitScenario } from '@cy/support/helpers/llamalend/scenario/types'
+import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/fork/supply-setup.helpers'
 import {
   checkScrvUsdDepositDetailsLoaded,
-  checkScrvUsdDepositAllowance,
   checkScrvUsdPositionDetails,
   checkScrvUsdWithdrawBalanceGreaterThan,
   checkScrvUsdWithdrawBalanceDecreasedBy,
@@ -22,8 +21,9 @@ import {
   submitScrvUsdWithdrawForm,
   writeInvalidThenValidScrvUsdDeposit,
   writeInvalidThenValidScrvUsdWithdraw,
-} from '@cy/support/helpers/llamalend/scrvusd.helpers'
-import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/supply/supply-setup.helpers'
+} from '@cy/support/helpers/llamalend/forms/scrvusd.helpers'
+import { checkScrvUsdDepositAllowance } from '@cy/support/helpers/llamalend/scenario/rpc/assert/scrvusd-deposit'
+import type { SubmitScenario } from '@cy/support/helpers/llamalend/scenario/types'
 import { createVirtualTestnet, createTenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly'
 import { getRpcUrls, type TenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly/vnet'
 import { skipTestsAfterFailure } from '@cy/support/ui'

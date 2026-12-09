@@ -5,21 +5,21 @@ import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
   writeBorrowMoreForm,
-} from '@cy/support/helpers/llamalend/borrow-more.helpers'
+} from '@cy/support/helpers/llamalend/forms/borrow-more.helpers'
 import {
   checkLoanDetailsLoaded,
   submitCreateLoanForm,
   writeCreateLoanForm,
-} from '@cy/support/helpers/llamalend/create-loan.helpers'
-import { getMarketLeverage } from '@cy/support/helpers/llamalend/kinds'
-import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+} from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import {
   checkRepayDetailsLoaded,
   selectRepayToken,
   submitRepayForm,
   writeRepayLoanForm,
-} from '@cy/support/helpers/llamalend/repay-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/repay.helpers'
+import { getMarketLeverage } from '@cy/support/helpers/llamalend/kinds'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
 import { assertBorrowedMore } from '@cy/support/helpers/llamalend/scenario/rpc/assert/borrow-more'
 import { assertLoanCreated } from '@cy/support/helpers/llamalend/scenario/rpc/assert/create-loan'

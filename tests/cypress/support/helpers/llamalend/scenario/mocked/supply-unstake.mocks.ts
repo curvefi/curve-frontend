@@ -1,8 +1,9 @@
 import { oneDecimal, oneInt } from '@cy/support/generators'
+import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { decimalMinus } from '@ui/lib/decimal'
-import { createMockLlamaApi, TEST_TX_HASH } from '../../mock-loan-test-data'
 import { createStub, createTransactionStub } from '../../test-stub.utils'
 import { unstakeAssert } from './assert/unstake'
+import { createMockLlamaApi } from './llama-api.mocks'
 import { createBaseSupplyMarket, createSupplyConversions, oneSupplyShareBalance, supplyAssets } from './supply.mocks'
 
 export const createUnstakeScenario = ({ chainId, isFull = false }: { chainId: number; isFull?: boolean }) => {
