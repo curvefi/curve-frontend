@@ -1,9 +1,11 @@
 import { PoolCampaigns } from '@/stellar/features/campaigns/PoolCampaigns'
+import { formatCampaignAddress, usePoolCampaigns } from '@/stellar/features/campaigns/usePoolCampaigns'
 import { asAddress, stellarAddressDisplay } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { PoolComposition } from '@/stellar/features/pool-information/components/PoolComposition'
 import { usePoolComposition } from '@/stellar/features/pool-information/hooks/usePoolComposition'
 import { getMetrics } from '@/stellar/features/pool-information/metrics'
+import { getStellarYieldBreakdown } from '@/stellar/features/pool-information/yield-breakdown'
 import { AdvancedWithdrawTab } from '@/stellar/features/withdraw/AdvancedWithdrawTab'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
@@ -13,11 +15,15 @@ import { useTokenName } from '@/stellar/queries/token/token-name.query'
 import { getPricesApiBlockchainId } from '@curvefi/prices-api'
 import Alert from '@mui/material/Alert'
 import Stack from '@mui/material/Stack'
+import { maybe } from '@primitives/objects.utils'
 import type { RouterState } from '@ui/components/RouterLink'
+import { CampaignRewardsBanner } from '@ui/features/campaigns/CampaignRewardsBanner'
+import { useCampaignsByAddress } from '@ui/features/campaigns/campaigns.query'
 import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PageState } from '@ui/features/layout/PageState'
+import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
 import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
@@ -80,6 +86,15 @@ export const PoolPage = () => {
   const userAddress = asAddress(account)
   const params = { network, pool }
   const apiPool = q(usePoolPricesApi({ chainId, poolAddress }, !isLite))
+  const campaigns = useCampaignsByAddress(usePoolCampaigns({ network }), {
+    address: poolAddress,
+    formatAddress: formatCampaignAddress,
+  })
+  const yieldBreakdown = getStellarYieldBreakdown({ network, apiPool, campaigns })
+  const netAprTooltip = maybe(yieldBreakdown.data?.tooltipData, data => (
+    <NetRateTooltipContent {...data} crvToken={undefined} />
+  ))
+  const hasPoints = campaigns.data?.some(campaign => campaign.tags.includes('points'))
   const config = usePoolConfig(params)
   const isSeed = usePoolIsSeed(params)
   const { query: litePool } = useLitePool(params)
@@ -107,6 +122,8 @@ export const PoolPage = () => {
             blockchainId={network}
             rightItems={
               <PoolHeaderMetrics
+                netApr={mapQuery(yieldBreakdown, data => data.total)}
+                netAprTooltip={netAprTooltip}
                 tvl={fallbackQ(
                   composition.totalUsd,
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
@@ -133,6 +150,12 @@ export const PoolPage = () => {
               : t`Some pool data is unavailable from the API.`}
           </Alert>
         )}
+        {maybe(campaigns.data, campaigns => (
+          <CampaignRewardsBanner
+            campaignRewards={campaigns}
+            message={t`Liquidity providers in this pool also earn ${hasPoints ? t`points` : t`additional tokens`}!`}
+          />
+        ))}
         <UserPosition blockchainId={network} {...liquidityDetails} />
         {!isLite && apiPool.data && (
           <OhlcAndActivity
@@ -156,7 +179,7 @@ export const PoolPage = () => {
               userAddress={userAddress}
             />
           )}
-          <PoolCampaigns {...params} />
+          <PoolCampaigns campaigns={campaigns} yieldBreakdown={yieldBreakdown} totalTooltip={netAprTooltip} />
         </Stack>
         <PoolInformation
           metrics={<Metrics {...metrics} />}
