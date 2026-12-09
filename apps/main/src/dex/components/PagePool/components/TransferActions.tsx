@@ -17,7 +17,6 @@ export const TransferActions = ({
 }: { loading?: boolean; children: ReactNode } & Pick<TransferProps, 'seed'>) => {
   const {
     chainId,
-    userAddress: signerAddress,
     pool,
     poolAddress,
     isWrapped,
@@ -50,7 +49,7 @@ export const TransferActions = ({
     <>
       {alert && !alert.isInformationOnly ? <AlertBox alertType={alert.alertType}>{alert.message}</AlertBox> : null}
       <AlertSeedAmounts seed={seed} />
-      {signerAddress && walletBalancesError && <AlertBox alertType="error">{walletBalancesError.message}</AlertBox>}
+      {userAddress && walletBalancesError && <AlertBox alertType="error">{walletBalancesError.message}</AlertBox>}
       <FormConnectWallet loading={isLoading}>{children}</FormConnectWallet>
     </>
   )

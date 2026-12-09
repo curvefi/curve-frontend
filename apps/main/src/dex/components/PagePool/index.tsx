@@ -28,7 +28,8 @@ import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
 import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
-import { useLiquidityDetails } from '@/dex/features/user-position/liquidity-details/hooks/useLiquidityDetails'
+import { usePoolPositionDetails } from '@/dex/features/user-position/hooks/usePoolPositionDetails'
+import { PoolPositionEmptyState } from '@/dex/features/user-position/PoolPositionEmptyState'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
@@ -251,7 +252,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
   ))
   const metrics = useMetrics()
-  const liquidityDetails = useLiquidityDetails({ chainId, poolAddress, tokenAddresses })
+  const positionDetails = usePoolPositionDetails()
   const { address: userAddress, isConnecting, isConnected } = useConnection()
   const { connect } = useWallet()
   const pricesApiChain = getPricesApiBlockchainId(blockchainId)
@@ -329,7 +330,12 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }}
       >
         <PoolCampaignRewardsBanner />
-        <UserPosition blockchainId={blockchainId} {...liquidityDetails} />
+        <UserPosition
+          blockchainId={blockchainId}
+          {...positionDetails}
+          tabLabel={t`Your position`}
+          emptyState={<PoolPositionEmptyState balance={positionDetails.metrics.lpTokenTotal} />}
+        />
         {!isLiteChain(chainId) && apiPool.data && (
           <OhlcAndActivity
             chainId={chainId}

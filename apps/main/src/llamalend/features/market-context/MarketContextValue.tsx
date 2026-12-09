@@ -1,7 +1,6 @@
 import type { IChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { LlamaApi } from '@evm-ui/features/connect-wallet/lib/types'
 import type { MarketType } from '@evm-ui/types/market'
-import type { Address } from '@primitives/address.utils'
 import { fallbackQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import type { ReleaseChannel } from '@ui/lib/env'
 import {
@@ -26,14 +25,12 @@ export const createMarketContextValue = <ChainId extends IChainId>({
   marketQuery,
   apiMarket,
   marketType,
-  userAddress,
   api,
   releaseChannel,
   tokens,
 }: {
   chainId: ChainId
   blockchainId: LlamaNetworkId
-  userAddress: Address | undefined
   api: LlamaApi | null
   releaseChannel: ReleaseChannel
   /** The market tokens, with the coins of LP tokens, see `useMarketTokens` */
@@ -46,7 +43,6 @@ export const createMarketContextValue = <ChainId extends IChainId>({
   return {
     chainId,
     blockchainId,
-    userAddress,
     api,
     market: marketQuery.data,
     marketQuery,
