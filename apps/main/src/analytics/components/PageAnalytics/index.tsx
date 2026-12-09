@@ -104,12 +104,15 @@ export const PageOverview = () => (
       </Stack>
     }
     hero={
-      <ChartSwitch
-        charts={[
-          { label: t`Fees earned`, Chart: ChartFeesEarned },
-          { label: t`TVL`, Chart: ChartCurveTvl },
-        ]}
-      />
+      // The headline and cards sit above it, so a lg chart would not fit a 1280×720 window under the sticky header.
+      <ChartSizeContext value="md">
+        <ChartSwitch
+          charts={[
+            { label: t`Fees earned`, Chart: ChartFeesEarned },
+            { label: t`TVL`, Chart: ChartCurveTvl },
+          ]}
+        />
+      </ChartSizeContext>
     }
     charts={[<ChartFeeSplitByChain key="split" />, <ChartDaoFeesByChain key="dao-fees" />]}
     action={<LiveActivityTable />}
