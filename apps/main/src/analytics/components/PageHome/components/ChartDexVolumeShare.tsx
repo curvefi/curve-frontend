@@ -23,7 +23,7 @@ const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
 export function ChartDexVolumeShare({ toggle }: { toggle?: ReactNode }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data: curve, isFetching: loadingCurve } = useCurveDexVolume({})
+  const { data: curve, isFetching: loadingCurve, dataUpdatedAt } = useCurveDexVolume({})
   const { data: all, isFetching: loadingAll } = useAllDexVolume({})
   const loading = loadingCurve || loadingAll
 
@@ -65,6 +65,8 @@ export function ChartDexVolumeShare({ toggle }: { toggle?: ReactNode }) {
 
   return (
     <EChartsCard
+      source="DefiLlama"
+      updatedAt={dataUpdatedAt}
       title={t`Curve share of DEX volume`}
       loading={loading}
       option={option}
@@ -85,7 +87,7 @@ export function ChartDexVolumeShare({ toggle }: { toggle?: ReactNode }) {
     >
       <ChartFooter
         legendSets={legendSets}
-        description={t`Curve's daily trading volume as a percentage of volume across all DEXs. A rising share means traders route more of their swaps through Curve. Source: DefiLlama.`}
+        description={t`Curve's daily trading volume as a percentage of volume across all DEXs. A rising share means traders route more of their swaps through Curve.`}
       />
     </EChartsCard>
   )

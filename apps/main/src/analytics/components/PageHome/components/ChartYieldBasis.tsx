@@ -19,7 +19,7 @@ const AVG_LABEL = t`AMM debt`
 /** crvUSD lent to Yield Basis over time */
 export function ChartYieldBasis() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useYieldBasis({})
+  const { data, isFetching: loading, dataUpdatedAt } = useYieldBasis({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -61,6 +61,8 @@ export function ChartYieldBasis() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Yield Basis: crvUSD lent and volume`}
       loading={loading}
       option={option}

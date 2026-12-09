@@ -25,7 +25,7 @@ type ChainFeeSplit = Partial<Record<(typeof SPLITS)[number]['key'], number>>
 /** Fees earned in the last 24h per chain, split by who receives them */
 export function ChartFeeSplitByChain() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useChainFees({})
+  const { data, isFetching: loading, dataUpdatedAt } = useChainFees({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -70,6 +70,8 @@ export function ChartFeeSplitByChain() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Where fees go, last 24h`}
       loading={loading}
       option={option}

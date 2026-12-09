@@ -22,7 +22,7 @@ const REVENUE_LABEL = t`Distributed`
 /** Weekly fees distributed to veCRV holders */
 export function ChartVeCrvDistributions() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useVeCrvFeesQuery({ weeks: 100 })
+  const { data, isFetching: loading, dataUpdatedAt } = useVeCrvFeesQuery({ weeks: 100 })
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -51,6 +51,8 @@ export function ChartVeCrvDistributions() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`veCRV fee distributions`}
       loading={loading}
       option={option}

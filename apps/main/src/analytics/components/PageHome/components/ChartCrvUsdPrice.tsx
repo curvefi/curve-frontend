@@ -27,7 +27,7 @@ export function ChartCrvUsdPrice() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('6m')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
 
-  const { data, isFetching: loading } = useCrvUsdPriceHistory({ days: DAYS[period] })
+  const { data, isFetching: loading, dataUpdatedAt } = useCrvUsdPriceHistory({ days: DAYS[period] })
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -69,6 +69,8 @@ export function ChartCrvUsdPrice() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`crvUSD Price`}
       loading={loading}
       option={option}

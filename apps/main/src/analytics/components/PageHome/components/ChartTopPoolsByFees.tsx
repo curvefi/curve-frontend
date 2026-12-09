@@ -18,7 +18,7 @@ const CHAINS = ['ethereum', 'arbitrum', 'base', 'optimism', 'polygon', 'fraxtal'
 export function ChartTopPoolsByFees() {
   const [chain, setChain] = useState<(typeof CHAINS)[number]>('ethereum')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useTopPools({ chain })
+  const { data, isFetching: loading, dataUpdatedAt } = useTopPools({ chain })
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -44,6 +44,8 @@ export function ChartTopPoolsByFees() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Top pools by fees`}
       loading={loading}
       option={option}

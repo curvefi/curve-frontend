@@ -38,7 +38,7 @@ export function ChartChainActivity() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('3m')
   const [metric, setMetric] = useState<(typeof METRICS)[number]['value']>('txs')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useChainActivity({})
+  const { data, isFetching: loading, dataUpdatedAt } = useChainActivity({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -86,6 +86,8 @@ export function ChartChainActivity() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Transactions and users by chain`}
       loading={loading}
       option={option}

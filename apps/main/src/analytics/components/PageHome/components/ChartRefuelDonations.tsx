@@ -22,7 +22,7 @@ const REVENUE_LABEL = t`Donations`
 /** Daily FXSwap refuel donations, summed over all pools */
 export function ChartRefuelDonations() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useRefuelDonations({})
+  const { data, isFetching: loading, dataUpdatedAt } = useRefuelDonations({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -48,6 +48,8 @@ export function ChartRefuelDonations() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`FXSwap refuel donations`}
       loading={loading}
       option={option}

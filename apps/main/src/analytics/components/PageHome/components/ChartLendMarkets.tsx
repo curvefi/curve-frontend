@@ -18,7 +18,7 @@ const MAX_MARKETS = 12
 /** Largest LlamaLend markets by amount borrowed, with what lenders supplied */
 export function ChartLendMarkets() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useLendMarkets({})
+  const { data, isFetching: loading, dataUpdatedAt } = useLendMarkets({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -57,6 +57,8 @@ export function ChartLendMarkets() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`LlamaLend borrowed and supplied`}
       loading={loading}
       option={option}

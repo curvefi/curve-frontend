@@ -21,7 +21,7 @@ const AVG_LABEL = t`7-day average`
 export function ChartScrvUsdYield() {
   const [timeOption, setTimeOption] = useState<TimeOption>('6M')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useScrvUsdYield({ timeOption })
+  const { data, isFetching: loading, dataUpdatedAt } = useScrvUsdYield({ timeOption })
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -63,6 +63,8 @@ export function ChartScrvUsdYield() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`scrvUSD yield`}
       loading={loading}
       option={option}

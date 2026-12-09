@@ -18,7 +18,7 @@ const MAX_MARKETS = 12
 /** crvUSD mint markets: current debt next to the debt ceiling */
 export function ChartCrvUsdDebtCeiling() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useCrvUsdMarkets({})
+  const { data, isFetching: loading, dataUpdatedAt } = useCrvUsdMarkets({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -55,6 +55,8 @@ export function ChartCrvUsdDebtCeiling() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Mint markets: debt vs ceiling`}
       loading={loading}
       option={option}

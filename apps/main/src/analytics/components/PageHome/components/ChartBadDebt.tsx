@@ -17,7 +17,7 @@ const MAX_MARKETS = 12
 /** Bad debt per market, crvUSD and LlamaLend */
 export function ChartBadDebt() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useBadDebt({})
+  const { data, isFetching: loading, dataUpdatedAt } = useBadDebt({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -51,6 +51,8 @@ export function ChartBadDebt() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Bad debt by market`}
       loading={loading}
       option={option}

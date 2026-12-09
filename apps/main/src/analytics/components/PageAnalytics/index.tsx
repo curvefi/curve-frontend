@@ -1,8 +1,11 @@
 import { type ReactNode, useMemo } from 'react'
 import { ChartSwitch } from '@/analytics/features/charts/components/ChartSwitch'
+import { ChartSizeContext } from '@/analytics/features/charts/components/EChartsCard'
+import { ActionLink } from '@/analytics/features/charts/components/LinkListCard'
 import { CrvStats } from '@/dao/components/PageAnalytics/CrvStats'
 import { DailyLocks } from '@/dao/components/PageAnalytics/DailyLocksChart'
 import { TopLockers } from '@/dao/components/PageAnalytics/TopHoldersChart'
+import { crvUsdPages, daoPages, dexPages, llamalendRoutes } from '@evm-ui/shared/routes'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
@@ -23,6 +26,7 @@ import { ChartCurveDexVolume } from '../PageHome/components/ChartCurveDexVolume'
 import { ChartCurveTvl } from '../PageHome/components/ChartCurveTvl'
 import { ChartDaoFeesByChain } from '../PageHome/components/ChartDaoFeesByChain'
 import { ChartDexVolumeShare } from '../PageHome/components/ChartDexVolumeShare'
+import { ChartFeesEarned } from '../PageHome/components/ChartFeesEarned'
 import { ChartFeeSplitByChain } from '../PageHome/components/ChartFeeSplitByChain'
 import { ChartLendMarkets } from '../PageHome/components/ChartLendMarkets'
 import { ChartLiquidationsOverview } from '../PageHome/components/ChartLiquidationsOverview'
@@ -34,11 +38,12 @@ import { ChartTopPoolsByFees } from '../PageHome/components/ChartTopPoolsByFees'
 import { ChartVeCrvDistributions } from '../PageHome/components/ChartVeCrvDistributions'
 import { ChartVoteIncentives } from '../PageHome/components/ChartVoteIncentives'
 import { ChartYieldBasis } from '../PageHome/components/ChartYieldBasis'
+import { EarnDexCard, EarnLlamalendCard, EcosystemProtocolsCard } from '../PageHome/components/EarnCards'
 import { useAllDexVolume } from '../PageHome/queries/useAllDexVolume.query'
-import { useBadDebt } from '../PageHome/queries/useBadDebt.query'
 import { useChainFees } from '../PageHome/queries/useChainFees.query'
 import { useCrvUsdSupply } from '../PageHome/queries/useCrvUsdSupply.query'
 import { useCurveDexVolume } from '../PageHome/queries/useCurveDexVolume.query'
+import { useCurveFees, useCurveVolumeAllTime } from '../PageHome/queries/useCurveFees.query'
 import { useCurveTvl } from '../PageHome/queries/useCurveTvl.query'
 import { useLendMarkets } from '../PageHome/queries/useLendMarkets.query'
 import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query'
@@ -46,6 +51,12 @@ import { useRefuelDonations } from '../PageHome/queries/useRefuelDonations.query
 import { useYieldBasis } from '../PageHome/queries/useYieldBasis.query'
 
 const { Spacing } = SizesAndSpaces
+
+/** Links out of analytics go to Ethereum, Curve's main chain. */
+const ETHEREUM = { blockchainId: 'ethereum' }
+
+/** Curve's first pools went live in January 2020. */
+const YEARS_LIVE = (Date.now() - Date.UTC(2020, 0, 1)) / (365.25 * 86_400_000)
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 const lastBy = <T extends { time: number }>(xs: T[]) => {
@@ -59,11 +70,14 @@ const AnalyticsLayout = ({
   metrics,
   hero,
   charts = [],
+  action,
 }: {
   testId: string
   metrics?: ReactNode
   hero: ReactNode
   charts?: ReactNode[]
+  /** The page's one call to action, after the charts */
+  action?: ReactNode
 }) => (
   <Grid
     container
@@ -73,13 +87,16 @@ const AnalyticsLayout = ({
     data-testid={testId}
   >
     {metrics && <Grid size={{ mobile: 6, desktop: 12 }}>{metrics}</Grid>}
-    <Grid size={{ mobile: 6, desktop: 12 }}>{hero}</Grid>
+    <Grid size={{ mobile: 6, desktop: 12 }}>
+      <ChartSizeContext value="lg">{hero}</ChartSizeContext>
+    </Grid>
     {charts.map((chart, i) => (
       // eslint-disable-next-line @eslint-react/no-array-index-key -- static list, never reordered
       <Grid key={i} size={6}>
         {chart}
       </Grid>
     ))}
+    {action && <Grid size={{ mobile: 6, desktop: 12 }}>{action}</Grid>}
   </Grid>
 )
 
@@ -92,34 +109,58 @@ export const PageOverview = () => {
   const volume = useCurveDexVolume({})
   const fees = useChainFees({})
   const daoFees = usePoolsWeeklyFees({})
+  const allFees = useCurveFees({})
+  const allVolume = useCurveVolumeAllTime({})
   return (
     <AnalyticsLayout
       testId="analytics-overview"
       metrics={
-        <MetricsGrid>
-          <PageMetric
-            label={t`TVL`}
-            value={mapQuery(tvl, d => sum(lastBy(d).map(x => x.tvl)))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-          <PageMetric
-            label={t`Volume, 24h`}
-            value={mapQuery(volume, d => sum(Object.values(d.at(-1)?.values ?? {})))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-          <PageMetric
-            label={t`Fees, 24h`}
-            value={mapQuery(fees, d => sum(d.map(x => x.totalDailyFeesUSD)))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-          <PageMetric
-            label={t`DAO fees, last week`}
-            value={mapQuery(daoFees, d => sum(lastBy(d.map(x => ({ ...x, time: x.timestamp }))).map(x => x.feesUsd)))}
-            valueOptions={{ unit: 'dollar' }}
-          />
-        </MetricsGrid>
+        <Stack sx={{ gap: Spacing.md }}>
+          <MetricsGrid>
+            <PageMetric
+              label={t`TVL`}
+              value={mapQuery(tvl, d => sum(lastBy(d).map(x => x.tvl)))}
+              valueOptions={{ unit: 'dollar' }}
+            />
+            <PageMetric
+              label={t`Volume, 24h`}
+              value={mapQuery(volume, d => sum(Object.values(d.at(-1)?.values ?? {})))}
+              valueOptions={{ unit: 'dollar' }}
+            />
+            <PageMetric
+              label={t`Fees, 24h`}
+              value={mapQuery(fees, d => sum(d.map(x => x.totalDailyFeesUSD)))}
+              valueOptions={{ unit: 'dollar' }}
+            />
+            <PageMetric
+              label={t`DAO fees, last week`}
+              value={mapQuery(daoFees, d => sum(lastBy(d.map(x => ({ ...x, time: x.timestamp }))).map(x => x.feesUsd)))}
+              valueOptions={{ unit: 'dollar' }}
+            />
+          </MetricsGrid>
+          <MetricsGrid>
+            <PageMetric
+              label={t`Volume, all time`}
+              value={mapQuery(allVolume, v => v)}
+              valueOptions={{ unit: 'dollar' }}
+            />
+            <PageMetric
+              label={t`Fees paid, all time`}
+              value={mapQuery(allFees, d => d.feesAllTime)}
+              valueOptions={{ unit: 'dollar' }}
+            />
+            <PageMetric label={t`Years live`} value={YEARS_LIVE} valueOptions={{ decimals: 1 }} />
+          </MetricsGrid>
+        </Stack>
       }
-      hero={<ChartCurveTvl />}
+      hero={
+        <ChartSwitch
+          charts={[
+            { label: t`Fees earned`, Chart: ChartFeesEarned },
+            { label: t`TVL`, Chart: ChartCurveTvl },
+          ]}
+        />
+      }
       charts={[<ChartFeeSplitByChain key="split" />, <ChartDaoFeesByChain key="dao-fees" />]}
     />
   )
@@ -132,6 +173,7 @@ export const PageDao = () => (
       testId="analytics-dao"
       hero={<ChartVeCrvDistributions />}
       charts={[<DailyLocks key="locks" />, <TopLockers key="holders" />]}
+      action={<ActionLink label={t`Lock CRV`} href={daoPages.veCrv()} />}
     />
   </Stack>
 )
@@ -176,7 +218,12 @@ export const PageDex = () => {
           ]}
         />
       }
-      charts={[<ChartTopPoolsByFees key="top-pools" />, <ChartDaoFeesByChain key="dao-fees" />]}
+      charts={[
+        <EarnDexCard key="earn" />,
+        <ChartTopPoolsByFees key="top-pools" />,
+        <ChartDaoFeesByChain key="dao-fees" />,
+      ]}
+      action={<ActionLink label={t`See all pools`} href={dexPages.pools(ETHEREUM)} />}
     />
   )
 }
@@ -193,10 +240,18 @@ const MintTab = () => (
       <ChartScrvUsdYield key="scrvusd-yield" />,
       <ChartScrvUsdRevenue key="scrvusd-revenue" />,
     ]}
+    action={<ActionLink label={t`Earn with scrvUSD`} href={crvUsdPages.crvUsdStaking(ETHEREUM)} />}
   />
 )
 
-const LendTab = () => <AnalyticsLayout testId="analytics-llamalend-lend" hero={<ChartLendMarkets />} />
+const LendTab = () => (
+  <AnalyticsLayout
+    testId="analytics-llamalend-lend"
+    hero={<ChartLendMarkets />}
+    charts={[<EarnLlamalendCard key="earn" />]}
+    action={<ActionLink label={t`See all markets`} href={llamalendRoutes.markets(ETHEREUM)} />}
+  />
+)
 
 const RiskTab = () => (
   <AnalyticsLayout
@@ -222,7 +277,6 @@ export const PageLlamalend = () => {
   const tab = useTabFromSearchParam(LLAMALEND_TABS)
   const supply = useCrvUsdSupply({ days: 7 })
   const markets = useLendMarkets({})
-  const badDebt = useBadDebt({})
   const lend = (d: NonNullable<typeof markets.data>) => Object.values(d).flat()
   return (
     <Stack sx={{ gap: Spacing.md, marginBlockStart: Spacing.md }} data-testid="analytics-llamalend">
@@ -240,11 +294,6 @@ export const PageLlamalend = () => {
         <PageMetric
           label={t`Lending supplied`}
           value={mapQuery(markets, d => sum(lend(d).map(x => x.totalAssetsUsd)))}
-          valueOptions={{ unit: 'dollar' }}
-        />
-        <PageMetric
-          label={t`Bad debt`}
-          value={mapQuery(badDebt, d => sum(d.map(x => x.badDebt)))}
           valueOptions={{ unit: 'dollar' }}
         />
       </MetricsGrid>
@@ -284,7 +333,12 @@ export const PageEcosystem = () => {
           />
         </MetricsGrid>
       }
-      hero={<ChartVoteIncentives />}
+      hero={
+        <Stack sx={{ gap: Spacing.md }}>
+          <EcosystemProtocolsCard />
+          <ChartVoteIncentives />
+        </Stack>
+      }
       charts={[
         <ChartYieldBasis key="yb" />,
         <ChartRefuelDonations key="refuel" />,

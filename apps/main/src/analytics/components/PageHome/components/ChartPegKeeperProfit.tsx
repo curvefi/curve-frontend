@@ -17,7 +17,7 @@ const MAX_MARKETS = 12
 /** Lifetime profit per crvUSD PegKeeper */
 export function ChartPegKeeperProfit() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = usePegKeepers({})
+  const { data, isFetching: loading, dataUpdatedAt } = usePegKeepers({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -51,6 +51,8 @@ export function ChartPegKeeperProfit() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`PegKeeper profit by keeper`}
       loading={loading}
       option={option}

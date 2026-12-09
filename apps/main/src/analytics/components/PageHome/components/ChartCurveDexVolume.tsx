@@ -2,6 +2,8 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
+import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
+import { useChainPicker } from '@/analytics/features/charts/components/useChainPicker'
 import {
   BAR_X_AXIS,
   createChartOptions,
@@ -9,7 +11,14 @@ import {
   createTooltip,
   timeToCategory,
 } from '@/analytics/features/charts/options'
-import { boxLegend, exportRows, foldSeries, periodStart, stackedSeries } from '@/analytics/features/charts/series'
+import {
+  boxLegend,
+  exportRows,
+  foldSeries,
+  pickChain,
+  periodStart,
+  stackedSeries,
+} from '@/analytics/features/charts/series'
 import type { Period } from '@/analytics/features/charts/types'
 import { llama } from '@/analytics/llamadash'
 import { useTheme } from '@mui/material/styles'
@@ -26,7 +35,10 @@ const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
 export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('3m')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useCurveDexVolume({})
+  const { data, isFetching: loading, dataUpdatedAt } = useCurveDexVolume({})
+
+  const chains = useMemo(() => data?.flatMap(x => Object.keys(x.values)), [data])
+  const { chain, picker } = useChainPicker(chains, loading)
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -34,12 +46,15 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
   const { keys, rows } = useMemo(() => {
     const since = periodStart(period)
     return foldSeries(
-      llama(data ?? [])
-        .filter(x => x.time >= since)
-        .orderBy(x => x.time, 'asc')
-        .value(),
+      pickChain(
+        chain,
+        llama(data ?? [])
+          .filter(x => x.time >= since)
+          .orderBy(x => x.time, 'asc')
+          .value(),
+      ),
     )
-  }, [data, period])
+  }, [data, period, chain])
 
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
@@ -60,6 +75,9 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
 
   return (
     <EChartsCard
+      source="DefiLlama"
+      updatedAt={dataUpdatedAt}
+      metrics={<RowMetrics rows={rows} kind="flow" averageLabel={t`Daily average`} />}
       title={t`DEX volume by chain`}
       loading={loading}
       option={option}
@@ -67,6 +85,7 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
       onCloseFullscreen={closeFullscreen}
       action={
         <>
+          {picker}
           {toggle}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonExport filename="curve_dex_volume_by_chain" data={exportRows(keys, rows)} fullscreen={fullscreen} />
@@ -76,7 +95,7 @@ export function ChartCurveDexVolume({ toggle }: { toggle?: ReactNode }) {
     >
       <ChartFooter
         legendSets={legendSets}
-        description={t`Daily trading volume on Curve pools, split by chain. Volume drives the fees paid to LPs and veCRV holders. Source: DefiLlama.`}
+        description={t`Daily trading volume on Curve pools, split by chain. Volume drives the fees paid to LPs and veCRV holders.`}
       />
     </EChartsCard>
   )

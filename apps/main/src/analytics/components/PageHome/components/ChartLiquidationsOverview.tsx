@@ -17,7 +17,7 @@ const CEILING_LABEL = t`LlamaLend`
 /** Debt that can be liquidated right now, per chain, crvUSD vs LlamaLend */
 export function ChartLiquidationsOverview() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useLiquidationsOverview({})
+  const { data, isFetching: loading, dataUpdatedAt } = useLiquidationsOverview({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -55,6 +55,8 @@ export function ChartLiquidationsOverview() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`Liquidations overview`}
       loading={loading}
       option={option}

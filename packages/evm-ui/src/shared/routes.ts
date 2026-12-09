@@ -150,9 +150,9 @@ export const APP_LINK: Record<AppMenuOption, AppNavigation> = {
     label: 'Analytics',
     routes: [
       { app: 'analytics', route: analyticsPages.overview, label: () => t`Overview` },
-      { app: 'analytics', route: analyticsPages.dao, label: () => t`DAO` },
       { app: 'analytics', route: analyticsPages.dex, label: () => t`DEX` },
       { app: 'analytics', route: analyticsPages.llamalend, label: () => t`Llamalend` },
+      { app: 'analytics', route: analyticsPages.dao, label: () => t`DAO` },
       { app: 'analytics', route: analyticsPages.ecosystem, label: () => t`Ecosystem` },
     ],
   },

@@ -22,7 +22,7 @@ const REVENUE_LABEL = t`Paid to savers`
 /** Weekly revenue distributed to scrvUSD holders */
 export function ChartScrvUsdRevenue() {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useScrvUsdRevenue({})
+  const { data, isFetching: loading, dataUpdatedAt } = useScrvUsdRevenue({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -51,6 +51,8 @@ export function ChartScrvUsdRevenue() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`scrvUSD revenue paid out`}
       loading={loading}
       option={option}

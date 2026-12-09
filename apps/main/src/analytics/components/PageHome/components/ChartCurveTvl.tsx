@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react'
 import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
+import { RowMetrics } from '@/analytics/features/charts/components/RowMetrics'
+import { useChainPicker } from '@/analytics/features/charts/components/useChainPicker'
 import { createChartOptions, createPalette, createTooltip, timeToCategory } from '@/analytics/features/charts/options'
 import {
   boxLegend,
   exportRows,
   foldSeries,
+  pickChain,
   periodStart,
   stackedSeries,
   toValues,
@@ -27,7 +30,10 @@ const PERIODS = ['1m', '3m', '6m', '1y'] as const satisfies Period[]
 export function ChartCurveTvl() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useCurveTvl({})
+  const { data, isFetching: loading, dataUpdatedAt } = useCurveTvl({})
+
+  const chains = useMemo(() => data?.map(x => x.chain), [data])
+  const { chain, picker } = useChainPicker(chains, loading)
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -35,22 +41,25 @@ export function ChartCurveTvl() {
   const { keys, rows } = useMemo(() => {
     const since = periodStart(period)
     return foldSeries(
-      llama(data ?? [])
-        .filter(x => x.time >= since)
-        .groupBy(x => x.time)
-        .entries()
-        .map(([time, xs]) => ({
-          time: Number(time),
-          values: toValues(
-            xs,
-            x => x.chain,
-            x => x.tvl,
-          ),
-        }))
-        .orderBy(x => x.time, 'asc')
-        .value(),
+      pickChain(
+        chain,
+        llama(data ?? [])
+          .filter(x => x.time >= since)
+          .groupBy(x => x.time)
+          .entries()
+          .map(([time, xs]) => ({
+            time: Number(time),
+            values: toValues(
+              xs,
+              x => x.chain,
+              x => x.tvl,
+            ),
+          }))
+          .orderBy(x => x.time, 'asc')
+          .value(),
+      ),
     )
-  }, [data, period])
+  }, [data, period, chain])
 
   const legendSets = useMemo(() => boxLegend(keys, palette.colors), [keys, palette.colors])
 
@@ -71,6 +80,9 @@ export function ChartCurveTvl() {
 
   return (
     <EChartsCard
+      source="DefiLlama"
+      updatedAt={dataUpdatedAt}
+      metrics={<RowMetrics rows={rows} kind="level" />}
       title={t`Curve TVL by chain`}
       loading={loading}
       option={option}
@@ -78,6 +90,7 @@ export function ChartCurveTvl() {
       onCloseFullscreen={closeFullscreen}
       action={
         <>
+          {picker}
           <ChartSelect options={PERIODS} activeOption={period} setActiveOption={setPeriod} isLoading={loading} />
           <ButtonExport filename="curve_tvl_by_chain" data={exportRows(keys, rows)} fullscreen={fullscreen} />
           <ButtonFullscreen onToggle={toggleFullscreen} fullscreen={fullscreen} />
@@ -86,7 +99,7 @@ export function ChartCurveTvl() {
     >
       <ChartFooter
         legendSets={legendSets}
-        description={t`Total value locked in Curve pools and LlamaLend, split by chain. Source: DefiLlama.`}
+        description={t`Total value locked in Curve pools and LlamaLend, split by chain.`}
       />
     </EChartsCard>
   )

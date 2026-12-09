@@ -78,3 +78,52 @@ export const getHistoricalPrices = async (wanted: Record<string, number[]>) => {
   return (address: string, time: number) =>
     byToken.get(address.toLowerCase())?.find(p => Math.abs(p.timestamp - time) <= PRICE_SEARCH_SECONDS)?.price
 }
+
+const feesSummarySchema = z.object({
+  totalAllTime: z.number(),
+  totalDataChart: z.array(z.tuple([z.number(), z.number()])),
+  totalDataChartBreakdown: z.array(z.tuple([z.number(), z.record(z.string(), z.record(z.string(), z.number()))])),
+})
+
+/** DefiLlama's parent `curve-finance` covers the DEX, crvUSD and LlamaLend. */
+const getCurveFeesSummary = async (dataType: 'dailyFees' | 'dailySupplySideRevenue' | 'dailyHoldersRevenue') =>
+  feesSummarySchema.parse(await fetchJson(`${HOST}/summary/fees/${DEFILLAMA_SLUGS.protocol}?dataType=${dataType}`))
+
+/** Daily fees paid to LPs and to veCRV holders, plus all fees per chain. Time in unix ms. */
+export const getCurveFees = async () => {
+  const [all, lps, holders] = await Promise.all([
+    getCurveFeesSummary('dailyFees'),
+    getCurveFeesSummary('dailySupplySideRevenue'),
+    getCurveFeesSummary('dailyHoldersRevenue'),
+  ])
+  const holdersByDay = new Map(holders.totalDataChart)
+  return {
+    feesAllTime: all.totalAllTime,
+    bySource: lps.totalDataChart.map(([date, lp]) => ({
+      time: date * 1000,
+      values: { LPs: lp, veCRV: holdersByDay.get(date) ?? 0 },
+    })),
+    byChain: all.totalDataChartBreakdown.map(([date, chains]) => ({
+      time: date * 1000,
+      values: Object.fromEntries(
+        Object.entries(chains).map(([chain, byProtocol]) => [
+          chain,
+          Object.values(byProtocol).reduce((a, b) => a + b, 0),
+        ]),
+      ),
+    })),
+  }
+}
+
+/** All-time Curve DEX volume. */
+export const getCurveVolumeAllTime = async () =>
+  z
+    .object({ totalAllTime: z.number() })
+    .parse(
+      await fetchJson(
+        `${HOST}/summary/dexs/${DEFILLAMA_SLUGS.dex}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`,
+      ),
+    ).totalAllTime
+
+/** Current TVL of a DefiLlama protocol slug, in USD. */
+export const getProtocolTvl = async (slug: string) => z.number().parse(await fetchJson(`${HOST}/tvl/${slug}`))

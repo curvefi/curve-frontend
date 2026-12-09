@@ -33,7 +33,7 @@ const PERIODS = ['3m', '6m', '1y'] as const satisfies Period[]
 export function ChartCrvUsdFeesByCollateral() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('1y')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
-  const { data, isFetching: loading } = useCrvUsdWeeklyFees({})
+  const { data, isFetching: loading, dataUpdatedAt } = useCrvUsdWeeklyFees({})
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -77,6 +77,8 @@ export function ChartCrvUsdFeesByCollateral() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`crvUSD mint market fees by collateral`}
       loading={loading}
       option={option}

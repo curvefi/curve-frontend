@@ -54,7 +54,7 @@ export function ChartCrvUsdSupplyBreakdown() {
   const [period, setPeriod] = useState<Period>('6m')
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
 
-  const { data, isFetching: loading } = useCrvUsdSupply({ days: DAYS[period] })
+  const { data, isFetching: loading, dataUpdatedAt } = useCrvUsdSupply({ days: DAYS[period] })
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -132,6 +132,8 @@ export function ChartCrvUsdSupplyBreakdown() {
 
   return (
     <EChartsCard
+      source="Curve API"
+      updatedAt={dataUpdatedAt}
       title={t`crvUSD Supply Breakdown`}
       loading={loading}
       option={option}

@@ -27,7 +27,7 @@ const VOTEMARKET_LABEL = t`Votemarket`
 export function ChartVoteIncentives({ toggle }: { toggle?: ReactNode }) {
   const [fullscreen, , closeFullscreen, toggleFullscreen] = useSwitch(false)
   const query = useVoteIncentives({})
-  const { data, isFetching: loading } = query
+  const { data, isFetching: loading, dataUpdatedAt } = query
 
   const theme = useTheme()
   const palette = createPalette({ theme })
@@ -55,6 +55,8 @@ export function ChartVoteIncentives({ toggle }: { toggle?: ReactNode }) {
 
   return (
     <EChartsCard
+      source="Votium contract on Ethereum, priced by DefiLlama; Stake DAO"
+      updatedAt={dataUpdatedAt}
       title={t`Vote incentives for Curve gauges`}
       loading={loading}
       option={option}
