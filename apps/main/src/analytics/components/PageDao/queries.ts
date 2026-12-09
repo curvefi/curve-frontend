@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useStatsVecrvQuery } from '@/dao/entities/stats-vecrv'
+import { useVeCrvFeesQuery } from '@/dao/entities/vecrv-fees'
 import { getSupply } from '@curvefi/prices-api/dao'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
@@ -43,6 +44,34 @@ export const WEEK_MS = 7 * 86_400_000
 
 /** A week's distribution as a yearly rate on today's veCRV value, in percent. */
 export const weeklyToApr = (feesUsd: number, veCrvUsd: number) => (100 * WEEKS_PER_YEAR * feesUsd) / veCrvUsd
+
+/** Single payouts swing a lot from week to week, so the APR we lead with averages this many. */
+export const AVERAGE_WEEKS = 4
+
+/** Payouts to veCRV holders and the APR they make: the 4-week average at each of the last `weeks` payouts, oldest first. */
+export const useVeCrvPayouts = ({ weeks }: { weeks: number }) => {
+  // The weeks before the first average, plus the payout still filling up.
+  const { data: fees } = useVeCrvFeesQuery({ weeks: weeks + AVERAGE_WEEKS })
+  const { data: veCrvUsd } = useVeCrvUsd()
+  const [now] = useState(Date.now)
+  return useMemo(() => {
+    const sorted = (fees ?? []).toSorted((a, b) => a.timestamp - b.timestamp)
+    const paid = sorted.filter(x => x.timestamp <= now)
+    const aprs = veCrvUsd
+      ? paid
+          .slice(AVERAGE_WEEKS - 1)
+          .map(({ timestamp }, i) => ({
+            time: timestamp,
+            apr: weeklyToApr(
+              paid.slice(i, i + AVERAGE_WEEKS).reduce((sum, x) => sum + Number(x.feesUsd), 0) / AVERAGE_WEEKS,
+              veCrvUsd,
+            ),
+          }))
+      : []
+    // The distributor dates the payout being filled by its payout day, so it is the one in the future.
+    return { next: sorted.find(x => x.timestamp > now), aprs, apr: aprs.at(-1)?.apr }
+  }, [fees, veCrvUsd, now])
+}
 
 const ROUND_MS = 2 * WEEK_MS
 

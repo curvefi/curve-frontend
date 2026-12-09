@@ -23,7 +23,7 @@ import { t } from '@ui/lib/i18n'
 import { useCrvUsdWeeklyFees } from '../PageHome/queries/useCrvUsdWeeklyFees.query'
 import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query'
 import { useVoteIncentives } from '../PageHome/queries/useVoteIncentives.query'
-import { useVeCrvUsd, WEEK_MS, weeklyIncentivesAt, weeklyToApr } from './queries'
+import { AVERAGE_WEEKS, useVeCrvUsd, WEEK_MS, weeklyIncentivesAt, weeklyToApr } from './queries'
 
 const PERIODS = ['3m', '6m', '1y', 'all'] as const satisfies Period[]
 const VIEWS = [t`Paid to veCRV`, t`Collected by source`, t`APR`] as const
@@ -33,7 +33,6 @@ const CRVUSD = t`crvUSD interest`
 const APR = t`APR`
 const APR_AVG = t`4-week average`
 const APR_INCENTIVES = t`With vote incentives`
-const AVERAGE_WEEKS = 4
 
 type Row = { time: number; values: Record<string, number> }
 
