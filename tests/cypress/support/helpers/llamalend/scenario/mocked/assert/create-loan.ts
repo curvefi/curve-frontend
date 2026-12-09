@@ -35,7 +35,7 @@ export const createLoanAssert = ({
         expect(leverageStubs.createLoan).to.not.have.been.called
         expect(leverageStubs.createLoanExpectedMetrics).to.have.been.calledWithMatch(leverageExpected.expectedMetrics)
         expect(leverageStubs.createLoanMaxRecv).to.have.been.calledWithMatch(leverageExpected.maxRecv)
-        expect(leverageStubs.createLoanIsApproved).to.have.been.calledWithMatch(leverageExpected.approved)
+        expect(leverageStubs.createLoanIsApproved).to.have.been.calledWithMatch(leverageExpected.isApproved)
         expect(leverageStubs.createLoanExpectedCollateral).to.have.been.calledWithMatch(
           leverageExpected.expectedCollateral,
         )
@@ -55,7 +55,7 @@ export const createLoanAssert = ({
         expect(normalStubs.createLoanHealth).to.have.been.calledWithExactly(...normalExpected.query, false)
         expect(normalStubs.createLoanPrices).to.have.been.calledWithExactly(...normalExpected.query)
         expect(normalStubs.createLoanMaxRecv).to.have.been.calledWithExactly(...normalExpected.maxRecv)
-        expect(normalStubs.createLoanIsApproved).to.have.been.calledWithExactly(...normalExpected.approved)
+        expect(normalStubs.createLoanIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
         if (approved) {
           expect(normalStubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...normalExpected.estimateGas)
           expect(normalStubs.estimateGasCreateLoanApprove).to.not.have.been.called
