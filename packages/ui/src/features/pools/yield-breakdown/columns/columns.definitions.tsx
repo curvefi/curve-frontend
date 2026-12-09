@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import type { ColumnVisibilityState } from '@tanstack/react-table'
@@ -7,6 +6,7 @@ import { InlineTableCell } from '@ui/components/InlineTableCell'
 import { TokenCell } from '@ui/components/TokenCell'
 import { TokenInfo } from '@ui/components/TokenInfo'
 import { Tooltip } from '@ui/components/Tooltip'
+import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
 import type { YieldBreakdownRow } from '../types'
@@ -44,8 +44,11 @@ export const YIELD_BREAKDOWN_COLUMNS = columnHelper.columns([
     id: YieldBreakdownColumnId.Price,
     header: headers[YieldBreakdownColumnId.Price],
     cell: ({ getValue }) => (
-      <InlineTableCell>
-        <Typography variant="tableCellValue">{formatNumber(getValue(), 'usd.precise')}</Typography>
+      <InlineTableCell sx={{ alignItems: 'end' }}>
+        <TokenInfo
+          iconPosition="right"
+          primary={mapQuery(getValue() ?? DISABLED_Q, price => formatNumber(price, 'usd.precise'))}
+        />
       </InlineTableCell>
     ),
     enableSorting: false,

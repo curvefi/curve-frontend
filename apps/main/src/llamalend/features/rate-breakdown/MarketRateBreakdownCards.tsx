@@ -96,7 +96,7 @@ export const RateBreakdownTable = ({
     columns,
     state: { columnVisibility: useIsMobile() ? MOBILE_COLUMN_VISIBILITY : undefined },
   })
-  const showFooter = query.data?.hasAdjustments
+  const showFooter = !query.isLoading && query.data?.hasAdjustments
 
   return (
     <Card size="small" data-testid={`${rateType.toLowerCase()}-rate-breakdown`}>
