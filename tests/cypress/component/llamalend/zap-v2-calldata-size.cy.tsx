@@ -51,7 +51,6 @@ describe('ZapV2 router calldata size', () => {
     const scenario = setupMockedScenario('borrow-more', {
       approved: true,
       leverage: true,
-      leverageImplementation: 'zapV2',
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     })
     cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)

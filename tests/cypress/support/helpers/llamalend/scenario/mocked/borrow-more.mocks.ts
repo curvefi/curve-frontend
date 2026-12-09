@@ -67,7 +67,6 @@ export const createBorrowMoreScenario = ({
   approved,
   collateral = '0' as const,
   leverage = false,
-  leverageImplementation,
   routeCalldata,
   controllerApproved = true,
   marketVersion = MarketVersion.v1,
@@ -75,7 +74,6 @@ export const createBorrowMoreScenario = ({
   approved: boolean
   collateral?: Decimal
   leverage?: boolean
-  leverageImplementation?: 'zapV2'
   routeCalldata?: Hex
   controllerApproved?: boolean
   marketVersion?: MarketVersion
@@ -132,9 +130,8 @@ export const createBorrowMoreScenario = ({
     loanExists: normalStubs.loanExists,
     userPrices: normalStubs.userPrices,
   } as const
-  const useZapV2 = leverage && leverageImplementation === 'zapV2'
 
-  if (useZapV2) mockRouterRoutes(routeCalldata)
+  if (leverage) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -205,7 +202,7 @@ export const createBorrowMoreScenario = ({
     borrowMore: normalStubs.borrowMore,
     borrowMorePrices: normalStubs.borrowMorePrices,
   }
-  const market = useZapV2
+  const market = leverage
     ? createMockLendLoanMarket({
         version: marketVersion,
         loan,
@@ -229,7 +226,7 @@ export const createBorrowMoreScenario = ({
     llamaApi: createMockLlamaApi(market),
     controllerApproved,
     assert: borrowMoreAssert({
-      useZapV2,
+      leverage,
       approved,
       controllerApproved,
       controllerApproval,

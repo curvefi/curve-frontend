@@ -70,7 +70,6 @@ describe('BorrowMoreForm (mocked)', () => {
           approved,
           collateral: userCollateral,
           leverage,
-          leverageImplementation: leverage ? 'zapV2' : undefined,
           controllerApproved,
           marketVersion,
           routeCalldata,
