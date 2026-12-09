@@ -22,7 +22,7 @@ export const invalidateAllUserMarketDetails = ({
   txHash,
 }: Omit<UserMarketQuery<IChainId>, 'marketId'> &
   Pick<UserContractQuery, 'blockchainId'> & {
-    /** Pass the market itself when the current library may belong to another chain, e.g. after a transaction */
+    /** The market or its id. After a transaction, pass the market itself: the user may have switched chain, so looking up the id would fail */
     market: MarketTemplate | string
     txHash?: Hex
   }) => {
