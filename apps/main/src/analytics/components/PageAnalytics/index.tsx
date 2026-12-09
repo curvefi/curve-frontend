@@ -7,11 +7,11 @@ import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
-import { Tabs } from '@ui/components/Tabs/Tabs'
+import { DetailPageSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
+import { DetailPageSectionNav } from '@ui/features/layout/DetailPageLayout/DetailPageSectionNav'
+import { useLayoutStore } from '@ui/features/layout/store'
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { getSearchString, useSearchParams } from '@ui/hooks/router'
-import { useTabFromSearchParam } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
 import { ChartBadDebt } from '../PageHome/components/ChartBadDebt'
 import { ChartChainActivity } from '../PageHome/components/ChartChainActivity'
@@ -51,7 +51,7 @@ import { usePoolsWeeklyFees } from '../PageHome/queries/usePoolsWeeklyFees.query
 import { useRefuelDonations } from '../PageHome/queries/useRefuelDonations.query'
 import { useYieldBasis } from '../PageHome/queries/useYieldBasis.query'
 
-const { Spacing } = SizesAndSpaces
+const { BorderWidth, ButtonSize, Spacing } = SizesAndSpaces
 
 /** Links out of analytics go to Ethereum, Curve's main chain. */
 const ETHEREUM = { blockchainId: 'ethereum' }
@@ -252,25 +252,29 @@ const RiskTab = () => (
   />
 )
 
-type LlamalendTabParams = { searchParams: URLSearchParams }
+const LLAMALEND_SECTIONS = [
+  { value: 'mint', label: { default: t`Mint markets & crvUSD`, short: t`crvUSD` }, Section: MintTab },
+  { value: 'lend', label: { default: t`Lending markets`, short: t`Lending` }, Section: LendTab },
+  { value: 'risk', label: { default: t`Risk` }, Section: RiskTab },
+] as const
 
-const LLAMALEND_TABS = [
-  { value: 'mint', label: t`Mint markets & crvUSD`, component: MintTab },
-  { value: 'lend', label: t`Lending markets`, component: LendTab },
-  { value: 'risk', label: t`Risk`, component: RiskTab },
-].map(tab => ({
-  ...tab,
-  href: ({ searchParams }: LlamalendTabParams) => getSearchString({ tab: tab.value }, searchParams),
-}))
-
+/** One scrolling page with a sticky section nav, the same pattern as the Llamalend market page. */
 export const PageLlamalend = () => {
-  const searchParams = useSearchParams()
-  const tab = useTabFromSearchParam(LLAMALEND_TABS)
+  const navHeight = useLayoutStore(state => state.navHeight)
   const supply = useCrvUsdSupply({ days: 7 })
   const markets = useLendMarkets({})
   const lend = (d: NonNullable<typeof markets.data>) => Object.values(d).flat()
   return (
-    <Stack sx={{ gap: Spacing.md, marginBlockStart: Spacing.md }} data-testid="analytics-llamalend">
+    <Stack
+      sx={{
+        marginBlockStart: Spacing.md,
+        // keep a section's top clear of the global nav and the sticky section nav when jumped to
+        '& section[id]': {
+          scrollMarginTop: { mobile: `${navHeight}px`, tablet: `calc(${navHeight}px + ${ButtonSize.sm})` },
+        },
+      }}
+      data-testid="analytics-llamalend"
+    >
       <MetricsGrid sx={{ marginInline: Spacing.md }}>
         <PageMetric
           label={t`crvUSD supply`}
@@ -288,13 +292,24 @@ export const PageLlamalend = () => {
           valueOptions={{ unit: 'dollar' }}
         />
       </MetricsGrid>
-      <Tabs
-        menu={LLAMALEND_TABS}
-        params={useMemo(() => ({ searchParams }), [searchParams])}
-        value={tab}
-        variant="contained"
-        sx={{ marginInline: Spacing.md }}
-      />
+      <Stack
+        sx={{
+          position: { tablet: 'sticky' },
+          // -1 hides the nav's top border under the global nav, as on the market page
+          top: { tablet: `calc(${navHeight}px - ${BorderWidth.thin})` },
+          zIndex: theme => theme.zIndex.appBar - 1,
+          marginBlockStart: Spacing.md,
+          paddingInline: Spacing.md,
+          backgroundColor: theme => theme.palette.background.default,
+        }}
+      >
+        <DetailPageSectionNav sections={LLAMALEND_SECTIONS} />
+      </Stack>
+      {LLAMALEND_SECTIONS.map(({ value, Section }) => (
+        <DetailPageSection key={value} id={value}>
+          <Section />
+        </DetailPageSection>
+      ))}
     </Stack>
   )
 }
