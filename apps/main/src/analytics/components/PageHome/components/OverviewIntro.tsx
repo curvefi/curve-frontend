@@ -118,16 +118,19 @@ const Door = ({
 }) => (
   <Card size="small" sx={{ height: '100%' }}>
     <CardActionArea component={RouterLink} href={href} sx={{ height: '100%' }}>
-      <CardContent component={Stack} sx={{ gap: Spacing.md }}>
+      {/* The trend and link sit at the bottom, so they line up across cards whose metrics and copy differ in height */}
+      <CardContent component={Stack} sx={{ gap: Spacing.md, height: '100%', boxSizing: 'border-box' }}>
         <Typography variant="headingXsBold" color="primary">
           {name}
         </Typography>
-        <MetricsGrid>{children}</MetricsGrid>
-        <Sparkline values={series} />
+        <MetricsGrid variant="fill">{children}</MetricsGrid>
         <Typography variant="bodySRegular">{why}</Typography>
-        <Typography variant="bodySBold" color="primary">
-          {t`Open ${name} insights`}
-        </Typography>
+        <Stack sx={{ gap: Spacing.sm, marginBlockStart: 'auto' }}>
+          <Sparkline values={series} />
+          <Typography variant="bodySBold" color="primary">
+            {t`Open ${name} insights`}
+          </Typography>
+        </Stack>
       </CardContent>
     </CardActionArea>
   </Card>
