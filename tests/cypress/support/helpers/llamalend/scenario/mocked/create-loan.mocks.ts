@@ -1,16 +1,18 @@
 import { BigNumber } from 'bignumber.js'
 import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
-import { oneAddress, oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
+import { oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
-import { MarketVersion } from '@evm-ui/types/market'
+import { assert } from '@primitives/objects.utils'
 import { decimal } from '@ui/lib/decimal'
+import { getLeverageType, type LoanKind, needsControllerApproval } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { createLoanAssert } from './assert/create-loan'
-import { createMockLlamaApi, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
+import { createMockLlamaApi, MOCK_CHAIN_ID } from './llama-api.mocks'
 import {
-  DEFAULT_COLLATERAL_ADDRESS,
+  createControllerApprovalStubs,
+  createMockLoanMarket,
   DEFAULT_USER_BORROWED,
   leverageMetrics,
   mockRouterRoutes,
@@ -18,30 +20,44 @@ import {
   ROUTE_MIN_RECV,
   routeMeta,
   routeMutationMeta,
-  seedMarketBalances,
-  createMockLendLoanMarket,
-  createControllerApprovalStubs,
 } from './shared.mocks'
 
+/** How the form creates the loan: on the market, through the legacy mint V0 zap or through a ZapV2 */
+export type CreateLoanImplementation = 'unleveraged' | 'V0' | 'zapV2'
+
+const getImplementation = (kind: LoanKind, withLeverage: boolean): CreateLoanImplementation => {
+  if (!withLeverage) return 'unleveraged'
+  const leverageType = assert(getLeverageType(kind), `${kind} markets have no leverage`)
+  return leverageType === 'v0' ? 'V0' : 'zapV2'
+}
+
 export const createCreateLoanScenario = ({
+  kind,
+  withLeverage = false,
   presetRange = 50,
   approved = true,
-  leverage = false,
   routeCalldata,
   controllerApproved = true,
-  marketVersion = MarketVersion.v1,
 }: {
+  kind: LoanKind
+  /** Whether the test case turns leverage on, the kind decides how the leverage works */
+  withLeverage?: boolean
   presetRange?: number
   approved?: boolean
-  leverage?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
-  marketVersion?: MarketVersion
 }) => {
+  const implementation = getImplementation(kind, withLeverage)
+  assert(
+    controllerApproved || (implementation === 'zapV2' && needsControllerApproval(kind)),
+    `${kind} has no controller approval to give`,
+  )
   const collateral = oneDecimal(0.05, 1.2, 3)
   const borrow = oneDecimal(5, 140, 2)
-  const collateralAddress = DEFAULT_COLLATERAL_ADDRESS
   const lowPrice = oneDecimal(900, 2300, 2)
+  const prices = [decimal(new BigNumber(lowPrice).plus(oneFloat(40, 800)).decimalPlaces(2))!, lowPrice]
+  const maxDebt = decimal(new BigNumber(borrow).plus(oneFloat(10, 400)).decimalPlaces(2))!
+  const maxTotalCollateral = decimal(new BigNumber(collateral).plus(oneFloat(0.1, 2)).decimalPlaces(3))!
   const createLoanApprove = createTransactionStub(TEST_TX_HASH)
   const createLoanLeverageApprove = createTransactionStub(TEST_TX_HASH)
   const controllerApproval = createControllerApprovalStubs(controllerApproved)
@@ -49,31 +65,37 @@ export const createCreateLoanScenario = ({
 
   const normalStubs = {
     createLoanHealth: createStub(oneDecimal(1, 98, 2)),
-    createLoanPrices: createStub([
-      decimal(new BigNumber(lowPrice).plus(oneFloat(40, 800)).decimalPlaces(2))!,
-      lowPrice,
-    ]),
-    createLoanMaxRecv: createStub(decimal(new BigNumber(borrow).plus(oneFloat(10, 400)).decimalPlaces(2))!),
+    createLoanPrices: createStub(prices),
+    createLoanMaxRecv: createStub(maxDebt),
     createLoanIsApproved: approved ? createStub(true) : createIsApprovedStub(createLoanApprove),
     estimateGasCreateLoan: createStub(`${oneInt(80_000, 220_000)}`),
     createLoan: createTransactionStub(TEST_TX_HASH),
     createLoanApprove,
     estimateGasCreateLoanApprove: createStub(`${oneInt(70_000, 200_000)}`),
-    createLoanExpectedCollateral: createStub(leverageMetrics()),
-    createLoanPriceImpact: createStub(oneDecimal(0.01, 1, 3)),
-    maxLeverage: createStub(maxLeverage),
   } as const
 
-  const leverageStubs = {
+  /** In llamalend.js the V0 leverage shares the approval methods of the market */
+  const v0Stubs = {
+    maxLeverage: createStub(maxLeverage),
+    createLoanMaxRecv: createStub({ maxBorrowable: maxDebt, maxCollateral: maxTotalCollateral, leverage: maxLeverage }),
+    createLoanCollateral: createStub({ collateral: maxTotalCollateral, leverage: oneDecimal(1.1, 6, 2) }),
+    createLoanHealth: createStub(oneDecimal(1, 98, 2)),
+    createLoanPrices: createStub(prices),
+    priceImpact: createStub(oneDecimal(0.01, 1, 3)),
+    estimateGasCreateLoan: createStub(`${oneInt(80_000, 220_000)}`),
+    createLoan: createTransactionStub(TEST_TX_HASH),
+  } as const
+
+  const zapV2Stubs = {
     createLoanExpectedMetrics: createStub({
       health: oneDecimal(1, 98, 2),
-      prices: [decimal(new BigNumber(lowPrice).plus(oneFloat(40, 800)).decimalPlaces(2))!, lowPrice],
+      prices,
       priceImpact: oneDecimal(0.01, 1, 3),
       bands: [oneInt(1, 5), oneInt(6, 15)],
     }),
     createLoanMaxRecv: createStub({
-      maxDebt: decimal(new BigNumber(borrow).plus(oneFloat(10, 400)).decimalPlaces(2))!,
-      maxTotalCollateral: decimal(new BigNumber(collateral).plus(oneFloat(0.1, 2)).decimalPlaces(3))!,
+      maxDebt,
+      maxTotalCollateral,
       maxLeverage,
       userCollateral: collateral,
       collateralFromUserBorrowed: DEFAULT_USER_BORROWED,
@@ -90,108 +112,87 @@ export const createCreateLoanScenario = ({
     calcMinRecv: createSyncStub(ROUTE_MIN_RECV),
   } as const
 
-  seedMarketBalances(collateralAddress)
+  if (implementation === 'zapV2') mockRouterRoutes(routeCalldata)
 
-  if (leverage) mockRouterRoutes(routeCalldata)
-
-  const leverageZapV2 = {
-    hasLeverage: () => true,
-    isControllerApproved: controllerApproval.isControllerApproved,
-    setControllerApproval: controllerApproval.setControllerApproval,
-    maxLeverage: leverageStubs.maxLeverage,
-    createLoanExpectedMetrics: leverageStubs.createLoanExpectedMetrics,
-    createLoanMaxRecv: leverageStubs.createLoanMaxRecv,
-    createLoanIsApproved: leverageStubs.createLoanIsApproved,
-    createLoanApprove: leverageStubs.createLoanApprove,
-    createLoan: leverageStubs.createLoan,
-    createLoanExpectedCollateral: leverageStubs.createLoanExpectedCollateral,
-    calcMinRecv: leverageStubs.calcMinRecv,
-    estimateGas: {
-      setControllerApproval: controllerApproval.estimateGasSetControllerApproval,
-      createLoan: leverageStubs.estimateGasCreateLoan,
-      createLoanApprove: leverageStubs.estimateGasCreateLoanApprove,
+  const { market, leverageSlippage } = createMockLoanMarket({
+    kind,
+    loan: {
+      estimateGas: {
+        createLoan: normalStubs.estimateGasCreateLoan,
+        createLoanApprove: normalStubs.estimateGasCreateLoanApprove,
+      },
+      createLoanHealth: normalStubs.createLoanHealth,
+      createLoanPrices: normalStubs.createLoanPrices,
+      createLoanMaxRecv: normalStubs.createLoanMaxRecv,
+      createLoanIsApproved: normalStubs.createLoanIsApproved,
+      createLoanApprove: normalStubs.createLoanApprove,
+      createLoan: normalStubs.createLoan,
     },
-  }
-
-  const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
-  const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
-  const leverageExpected = {
-    query: { userCollateral: collateral, userBorrowed: DEFAULT_USER_BORROWED, debt: borrow, range: presetRange },
-    estimateGas: { userCollateral: collateral, debt: borrow, range: presetRange, ...expectedMutationRoute },
-    maxRecv: { userCollateral: collateral, range: presetRange },
-    isApproved: { userCollateral: collateral },
-    estimateGasApprove: { userCollateral: collateral },
-    approve: { userCollateral: collateral },
-    submit: { userCollateral: collateral, debt: borrow, range: presetRange, ...expectedMutationRoute },
-    expectedCollateral: { userCollateral: collateral, debt: borrow, ...expectedRoute },
-    expectedMetrics: { userCollateral: collateral, debt: borrow, range: presetRange, ...expectedRoute },
-  } as const
-  const normalExpected = {
-    query: [collateral, borrow, presetRange] as const,
-    estimateGas: [collateral, borrow, presetRange] as const,
-    maxRecv: [collateral, presetRange] as const,
-    isApproved: [collateral] as const,
-    estimateGasApprove: [collateral] as const,
-    approve: [collateral] as const,
-    submit: [collateral, borrow, presetRange] as const,
-  } as const
-
-  const market = leverage
-    ? createMockLendLoanMarket({
-        version: marketVersion,
-        loan: {
-          estimateGas: {
-            createLoan: normalStubs.estimateGasCreateLoan,
-            createLoanApprove: normalStubs.estimateGasCreateLoanApprove,
-          },
-          createLoanHealth: normalStubs.createLoanHealth,
-          createLoanPrices: normalStubs.createLoanPrices,
-          createLoanMaxRecv: normalStubs.createLoanMaxRecv,
-          createLoanIsApproved: normalStubs.createLoanIsApproved,
-          createLoanApprove: normalStubs.createLoanApprove,
-          createLoan: normalStubs.createLoan,
-        },
-        leverage: { maxLeverage: leverageStubs.maxLeverage },
-        leverageZapV2,
-        stats: { parameters: createStub(oneAprPair()) },
-        userState: createStub({ collateral: '0', stablecoin: '0', debt: '0' }),
-      })
-    : createMockMintMarket({
-        version: marketVersion,
-        collateral: collateralAddress,
-        controller: oneAddress(),
-        stats: { parameters: createStub(oneAprPair()) },
-        userState: createStub({ collateral: '0', stablecoin: '0', debt: '0' }),
-        estimateGas: {
-          createLoan: normalStubs.estimateGasCreateLoan,
-          createLoanApprove: normalStubs.estimateGasCreateLoanApprove,
-        },
-        createLoanHealth: normalStubs.createLoanHealth,
-        createLoanPrices: normalStubs.createLoanPrices,
-        createLoanMaxRecv: normalStubs.createLoanMaxRecv,
-        createLoanIsApproved: normalStubs.createLoanIsApproved,
-        createLoanApprove: normalStubs.createLoanApprove,
-        createLoan: normalStubs.createLoan,
-      })
+    leverage: {
+      ...v0Stubs,
+      createLoanIsApproved: normalStubs.createLoanIsApproved,
+      createLoanApprove: normalStubs.createLoanApprove,
+      estimateGas: {
+        createLoan: v0Stubs.estimateGasCreateLoan,
+        createLoanApprove: normalStubs.estimateGasCreateLoanApprove,
+      },
+    },
+    leverageZapV2: {
+      ...zapV2Stubs,
+      isControllerApproved: controllerApproval.isControllerApproved,
+      setControllerApproval: controllerApproval.setControllerApproval,
+      estimateGas: {
+        setControllerApproval: controllerApproval.estimateGasSetControllerApproval,
+        createLoan: zapV2Stubs.estimateGasCreateLoan,
+        createLoanApprove: zapV2Stubs.estimateGasCreateLoanApprove,
+      },
+    },
+    parameters: createStub(oneAprPair()),
+    userState: createStub({ collateral: '0', stablecoin: '0', debt: '0' }),
+  })
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
+  const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
+  const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
   return {
     collateral,
     borrow,
+    implementation,
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,
     assert: createLoanAssert({
-      leverage,
+      implementation,
       approved,
       controllerApproved,
       controllerApproval,
-      collateral,
       normalStubs,
-      leverageStubs,
-      normalExpected,
-      leverageExpected,
+      v0Stubs,
+      zapV2Stubs,
+      normalExpected: {
+        query: [collateral, borrow, presetRange],
+        maxRecv: [collateral, presetRange],
+        isApproved: [collateral],
+        estimateGasApprove: [collateral],
+        approve: [collateral],
+      },
+      v0Expected: {
+        maxRecv: [collateral, presetRange],
+        expectedCollateral: [collateral, borrow],
+        priceImpact: [collateral, borrow],
+        submit: [collateral, borrow, presetRange, leverageSlippage],
+      },
+      zapV2Expected: {
+        estimateGas: { userCollateral: collateral, debt: borrow, range: presetRange, ...expectedMutationRoute },
+        maxRecv: { userCollateral: collateral, range: presetRange },
+        isApproved: { userCollateral: collateral },
+        estimateGasApprove: { userCollateral: collateral },
+        approve: { userCollateral: collateral },
+        submit: { userCollateral: collateral, debt: borrow, range: presetRange, ...expectedMutationRoute },
+        expectedCollateral: { userCollateral: collateral, debt: borrow, ...expectedRoute },
+        expectedMetrics: { userCollateral: collateral, debt: borrow, range: presetRange, ...expectedRoute },
+      },
     }),
   }
 }

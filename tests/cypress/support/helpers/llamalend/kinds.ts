@@ -1,5 +1,6 @@
 import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
+import { objectKeys } from '@primitives/objects.utils'
 import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
@@ -32,6 +33,23 @@ const LOAN_KINDS = {
 } as const satisfies Record<string, LoanKindSpec>
 
 export type LoanKind = keyof typeof LOAN_KINDS
+
+/** Every kind, to build the test tables by filtering on what each kind supports */
+export const LOAN_KIND_NAMES = objectKeys(LOAN_KINDS)
+
+/** How leverage is opened on the kind's contracts, null when they have none */
+export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
+
+const getKindLeverage = (kind: LoanKind) => {
+  const leverageType = getLeverageType(kind)
+  return leverageType && LEVERAGE_TYPES[leverageType]
+}
+
+export const hasLeveragedBorrowMore = (kind: LoanKind) => !!getKindLeverage(kind)?.borrowMore
+/** How the kind repays from the position collateral, null when it can only repay from the wallet */
+export const getRepayFromCollateral = (kind: LoanKind) => getKindLeverage(kind)?.repayFromCollateral ?? null
+export const hasCalldataLimit = (kind: LoanKind) => !!getKindLeverage(kind)?.calldataLimit
+export const needsControllerApproval = (kind: LoanKind) => !!getKindLeverage(kind)?.controllerApproval
 
 /** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
 export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => {

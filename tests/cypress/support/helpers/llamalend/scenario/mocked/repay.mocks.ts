@@ -1,15 +1,16 @@
 import type { Hex } from 'viem'
+import { isMintMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
-import { MarketVersion } from '@evm-ui/types/market'
+import { assert } from '@primitives/objects.utils'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
+import { getRepayFromCollateral, type LoanKind, needsControllerApproval } from '../../kinds'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { repayAssert } from './assert/repay'
-import { createMockLlamaApi, createMockMintMarket } from './llama-api.mocks'
+import { createMockLlamaApi } from './llama-api.mocks'
 import {
-  createMockLendLoanMarket,
   createControllerApprovalStubs,
-  DEFAULT_COLLATERAL_ADDRESS,
+  createMockLoanMarket,
   DEFAULT_USER_BORROWED,
   expectedBorrowedMetrics,
   mockRouterRoutes,
@@ -17,53 +18,85 @@ import {
   ROUTE_MIN_RECV,
   routeMeta,
   routeMutationMeta,
-  seedMarketBalances,
 } from './shared.mocks'
 
+/** Where the repaid debt comes from: the wallet, or the position collateral sold through the kind's zap */
+export type RepayFrom = 'wallet' | 'collateral'
+
+/** How the form repays: from the wallet, with the legacy mint V1 deleverage zap, or through a ZapV2 */
+export type RepayImplementation = 'unleveraged' | 'deleverage' | 'zapV2'
+
+const getImplementation = (kind: LoanKind, repayFrom: RepayFrom): RepayImplementation =>
+  repayFrom === 'wallet'
+    ? 'unleveraged'
+    : assert(getRepayFromCollateral(kind), `${kind} markets can't repay from the position collateral`)
+
 export const createRepayScenario = ({
+  kind,
+  repayFrom = 'wallet',
+  full = false,
   approved = true,
-  leverage = false,
   routeCalldata,
   controllerApproved = true,
-  marketVersion = MarketVersion.v1,
 }: {
+  kind: LoanKind
+  repayFrom?: RepayFrom
+  /** Repays the whole debt from the wallet, which closes the position */
+  full?: boolean
   approved?: boolean
-  leverage?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
-  marketVersion?: MarketVersion
 }) => {
-  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
-  const borrow = oneDecimal(0.5, 20, 2)
+  const implementation = getImplementation(kind, repayFrom)
+  assert(!full || implementation === 'unleveraged', 'Only the full repay from the wallet is mocked')
+  assert(
+    controllerApproved || (implementation === 'zapV2' && needsControllerApproval(kind)),
+    `${kind} has no controller approval to give`,
+  )
+  const partialRepay = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.05, 2, 3)
   // more than the repaid collateral, so the position keeps some and its LTV stays defined
   const positionCollateral = decimalSum(collateral, oneDecimal(0.05, 2, 3))
-  const currentDebt = decimalSum(borrow, oneDecimal(0.5, 50, 2))
+  const currentDebt = decimalSum(partialRepay, oneDecimal(0.5, 50, 2))
+  const borrow = full ? currentDebt : partialRepay
   const expectedBorrowed = {
     ...expectedBorrowedMetrics(),
     totalBorrowed: oneDecimal(0.1, Math.max(0.2, Number(currentDebt) - 0.1), 2),
   }
   const repayApproveStub = createTransactionStub(TEST_TX_HASH)
+  const fullRepayApproveStub = createTransactionStub(TEST_TX_HASH)
   const controllerApproval = createControllerApprovalStubs(controllerApproved)
-  const estimateGasRepayApproveStub = createStub(oneInt(90_000, 180_000))
+  const prices = () => createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)])
 
   const normalStubs = {
     parameters: createStub(oneRatePair()),
     estimateGasRepay: createStub(oneInt(120_000, 260_000)),
-    estimateGasRepayApprove: estimateGasRepayApproveStub,
+    estimateGasRepayApprove: createStub(oneInt(90_000, 180_000)),
     repayHealth: createStub(oneDecimal(30, 95, 2)),
-    repayPrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
+    repayPrices: prices(),
     repayIsApproved: approved ? createStub(true) : createIsApprovedStub(repayApproveStub),
     repayApprove: repayApproveStub,
     repay: createTransactionStub(TEST_TX_HASH),
-    repayExpectedBorrowed: createStub(expectedBorrowed),
+    estimateGasFullRepay: createStub(oneInt(120_000, 260_000)),
+    estimateGasFullRepayApprove: createStub(oneInt(90_000, 180_000)),
+    fullRepayIsApproved: approved ? createStub(true) : createIsApprovedStub(fullRepayApproveStub),
+    fullRepayApprove: fullRepayApproveStub,
+    fullRepay: createTransactionStub(TEST_TX_HASH),
     repayFutureLeverage: createStub(oneDecimal(1.1, 6, 2)),
-    repayPriceImpact: createStub(oneDecimal(0.01, 1, 3)),
     loanExists: createStub(true),
-    userPrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
+    userPrices: prices(),
   } as const
-  const leverageStubs = {
-    parameters: normalStubs.parameters,
+  const deleverageStubs = {
+    repayStablecoins: createStub({ stablecoins: expectedBorrowed.totalBorrowed, routeIdx: oneInt(0, 5) }),
+    isAvailable: createStub(true),
+    isFullRepayment: createStub(false),
+    repayHealth: createStub(oneDecimal(30, 95, 2)),
+    repayPrices: prices(),
+    priceImpact: createStub(oneDecimal(0.01, 1, 3)),
+    estimateGasRepay: createStub(oneInt(120_000, 260_000)),
+    repay: createTransactionStub(TEST_TX_HASH),
+  } as const
+  const zapV2Stubs = {
     estimateGasRepay: createStub(oneInt(120_000, 260_000)),
     estimateGasRepayApprove: createStub(oneInt(90_000, 180_000)),
     repayExpectedMetrics: createStub({
@@ -81,108 +114,99 @@ export const createRepayScenario = ({
     calcMinRecv: createSyncStub(ROUTE_MIN_RECV),
   } as const
 
-  if (leverage) mockRouterRoutes(routeCalldata)
+  if (implementation === 'zapV2') mockRouterRoutes(routeCalldata)
 
-  const leverageZapV2 = {
-    hasLeverage: () => true,
-    isControllerApproved: controllerApproval.isControllerApproved,
-    setControllerApproval: controllerApproval.setControllerApproval,
-    repayExpectedMetrics: leverageStubs.repayExpectedMetrics,
-    repayIsApproved: leverageStubs.repayIsApproved,
-    repayIsAvailable: leverageStubs.repayIsAvailable,
-    repayIsFull: leverageStubs.repayIsFull,
-    repayApprove: leverageStubs.repayApprove,
-    repay: leverageStubs.repay,
-    repayExpectedBorrowed: leverageStubs.repayExpectedBorrowed,
-    repayFutureLeverage: leverageStubs.repayFutureLeverage,
-    calcMinRecv: leverageStubs.calcMinRecv,
-    estimateGas: {
-      repay: leverageStubs.estimateGasRepay,
-      repayApprove: leverageStubs.estimateGasRepayApprove,
-      setControllerApproval: controllerApproval.estimateGasSetControllerApproval,
+  const { market, leverageSlippage, rates } = createMockLoanMarket({
+    kind,
+    loan: {
+      estimateGas: {
+        repay: normalStubs.estimateGasRepay,
+        repayApprove: normalStubs.estimateGasRepayApprove,
+        fullRepay: normalStubs.estimateGasFullRepay,
+        fullRepayApprove: normalStubs.estimateGasFullRepayApprove,
+      },
+      repayHealth: normalStubs.repayHealth,
+      repayPrices: normalStubs.repayPrices,
+      repayIsApproved: normalStubs.repayIsApproved,
+      repayApprove: normalStubs.repayApprove,
+      repay: normalStubs.repay,
+      fullRepayIsApproved: normalStubs.fullRepayIsApproved,
+      fullRepayApprove: normalStubs.fullRepayApprove,
+      fullRepay: normalStubs.fullRepay,
+      repayFutureLeverage: normalStubs.repayFutureLeverage,
     },
-  }
+    deleverage: { ...deleverageStubs, estimateGas: { repay: deleverageStubs.estimateGasRepay } },
+    leverageZapV2: {
+      ...zapV2Stubs,
+      isControllerApproved: controllerApproval.isControllerApproved,
+      setControllerApproval: controllerApproval.setControllerApproval,
+      estimateGas: {
+        repay: zapV2Stubs.estimateGasRepay,
+        repayApprove: zapV2Stubs.estimateGasRepayApprove,
+        setControllerApproval: controllerApproval.estimateGasSetControllerApproval,
+      },
+    },
+    parameters: normalStubs.parameters,
+    userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
+    userHealth: createStub(oneDecimal(20, 80, 2)),
+    loanExists: normalStubs.loanExists,
+    userPrices: normalStubs.userPrices,
+  })
 
+  // mint markets take the repaid debt as is, lend markets take it in an object
+  const isMint = isMintMarket(market)
+  const repayArgs = isMint ? [borrow] : [{ debt: borrow }]
   const expectedRoute = { ...routeMutationMeta, calldata: routeCalldata ?? routeMutationMeta.calldata }
-  const leverageExpected = {
-    metrics: {
-      stateCollateral: collateral,
-      userCollateral: DEFAULT_USER_BORROWED,
-      healthIsFull: true,
-      address: TEST_ADDRESS,
-      ...routeMeta,
-      calldata: expectedRoute.calldata,
-    },
-    estimateGas: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
-    submit: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
-    expectedBorrowed: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
-  } as const
-  const normalExpected = {
-    health: [borrow, false] as const,
-    prices: [borrow, TEST_ADDRESS] as const,
-    isApproved: [borrow] as const,
-    estimateGas: [borrow] as const,
-    estimateGasApprove: [borrow] as const,
-    approve: [borrow] as const,
-    submit: [borrow] as const,
-  } as const
-
-  const loan = {
-    estimateGas: {
-      repay: normalStubs.estimateGasRepay,
-      ...(!approved && { repayApprove: normalStubs.estimateGasRepayApprove }),
-    },
-    repayHealth: normalStubs.repayHealth,
-    repayPrices: normalStubs.repayPrices,
-    repayIsApproved: normalStubs.repayIsApproved,
-    ...(!approved && { repayApprove: normalStubs.repayApprove }),
-    repay: normalStubs.repay,
-  }
-  const market = leverage
-    ? createMockLendLoanMarket({
-        version: marketVersion,
-        loan,
-        leverage: { maxLeverage: createStub(oneDecimal(1.5, 10, 2)) },
-        leverageZapV2,
-        stats: { parameters: normalStubs.parameters },
-        userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
-        userHealth: createStub(oneDecimal(20, 80, 2)),
-        loanExists: normalStubs.loanExists,
-        userPrices: normalStubs.userPrices,
-      })
-    : createMockMintMarket({
-        version: marketVersion,
-        collateral: DEFAULT_COLLATERAL_ADDRESS,
-        stats: { parameters: normalStubs.parameters },
-        estimateGas: loan.estimateGas,
-        userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
-        userHealth: createStub(oneDecimal(20, 80, 2)),
-        loanExists: normalStubs.loanExists,
-        userPrices: normalStubs.userPrices,
-        repayHealth: normalStubs.repayHealth,
-        repayPrices: normalStubs.repayPrices,
-        repayIsApproved: normalStubs.repayIsApproved,
-        ...(!approved && { repayApprove: normalStubs.repayApprove }),
-        repay: normalStubs.repay,
-      })
-
+  const zapV2Args = { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute }
   return {
     borrow,
     collateral,
     currentDebt,
-    futureDebt: decimalMinus(currentDebt, leverage ? expectedBorrowed.totalBorrowed : borrow),
+    futureDebt: full
+      ? '0'
+      : decimalMinus(currentDebt, repayFrom === 'wallet' ? borrow : expectedBorrowed.totalBorrowed),
+    implementation,
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,
     assert: repayAssert({
-      leverage,
+      implementation,
+      full,
       approved,
       controllerApproved,
       controllerApproval,
-      normalStubs,
-      leverageStubs,
-      normalExpected,
-      leverageExpected,
+      normalStubs: { ...normalStubs, rates },
+      deleverageStubs,
+      zapV2Stubs,
+      normalExpected: {
+        health: isMint ? [borrow, false] : [{ debt: borrow, full: false }],
+        prices: isMint ? [borrow, TEST_ADDRESS] : repayArgs,
+        isApproved: [borrow],
+        estimateGas: repayArgs,
+        estimateGasApprove: [borrow],
+        approve: [borrow],
+        submit: repayArgs,
+      },
+      deleverageExpected: {
+        stablecoins: [collateral],
+        withAddress: [collateral, TEST_ADDRESS],
+        health: [collateral, false],
+        priceImpact: [collateral],
+        submit: [collateral, leverageSlippage],
+      },
+      zapV2Expected: {
+        metrics: {
+          stateCollateral: collateral,
+          userCollateral: DEFAULT_USER_BORROWED,
+          healthIsFull: true,
+          address: TEST_ADDRESS,
+          ...routeMeta,
+          calldata: expectedRoute.calldata,
+        },
+        estimateGas: zapV2Args,
+        submit: zapV2Args,
+        expectedBorrowed: zapV2Args,
+      },
     }),
   }
 }
