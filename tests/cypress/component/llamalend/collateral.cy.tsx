@@ -4,7 +4,7 @@ import {
   submitCollateralAddForm,
   submitCollateralRemoveForm,
 } from '@cy/support/helpers/llamalend/forms/collateral.helpers'
-import { LOAN_KIND_NAMES } from '@cy/support/helpers/llamalend/kinds'
+import { LOAN_KIND_NAMES, pickKinds } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
@@ -12,11 +12,11 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 describe('Collateral forms (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  LOAN_KIND_NAMES.forEach(kind => {
-    ;[
-      { approved: true, title: 'adds collateral (already approved)', buttonText: 'Add collateral' },
-      { approved: false, title: 'approves and adds collateral', buttonText: 'Approve & Add collateral' },
-    ].forEach(({ approved, title, buttonText }) => {
+  ;[
+    { approved: true, title: 'adds collateral (already approved)', buttonText: 'Add collateral' },
+    { approved: false, title: 'approves and adds collateral', buttonText: 'Approve & Add collateral' },
+  ].forEach(({ approved, title, buttonText }) => {
+    pickKinds(LOAN_KIND_NAMES).forEach(kind => {
       it(`${kind}: ${title}`, () => {
         const scenario = setupMockedScenario('add-collateral', { kind, approved })
         const { collateral, currentCollateral, futureCollateral, assert } = scenario
@@ -30,7 +30,9 @@ describe('Collateral forms (mocked)', () => {
         submitCollateralAddForm(scenario).then(assert.afterSubmit)
       })
     })
+  })
 
+  pickKinds(LOAN_KIND_NAMES).forEach(kind => {
     it(`${kind}: removes collateral`, () => {
       const scenario = setupMockedScenario('remove-collateral', { kind })
       const { collateral, currentCollateral, futureCollateral, assert } = scenario

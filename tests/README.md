@@ -46,6 +46,8 @@ TEST_SEED=18273645-1-1 yarn cy:run:e2e --browser firefox --spec cypress/e2e/llam
 TEST_SEED=18273645-1-1 yarn cy:run:component --browser firefox --spec cypress/component/<path>/<test>.cy.tsx
 ```
 
+The mocked llamalend component tests run on mint markets when `TEST_ITERATION` is even and on lend markets when it is odd, so CI covers both in its two iterations. To replay a CI run, also pass its iteration, e.g. `TEST_SEED=18273645-1-1 TEST_ITERATION=1`.
+
 ### Flake Detection
 
 Run repeated component or end-to-end tests with the manual `Cypress Flake Detection` workflow:

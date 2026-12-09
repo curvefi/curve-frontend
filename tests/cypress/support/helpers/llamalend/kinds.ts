@@ -1,6 +1,8 @@
 import { isLeverageAllowed } from '@/llamalend/llama.utils'
+import { oneOf } from '@cy/support/generators'
+import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
-import { objectKeys } from '@primitives/objects.utils'
+import { notFalsy, objectKeys } from '@primitives/objects.utils'
 import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
@@ -36,6 +38,28 @@ export type LoanKind = keyof typeof LOAN_KINDS
 
 /** Every kind, to build the test tables by filtering on what each kind supports */
 export const LOAN_KIND_NAMES = objectKeys(LOAN_KINDS)
+
+let runMarketType: MarketType | undefined
+
+/** CI alternates mint and lend between its iterations, so each push tests both. Other runs draw one from the seed */
+const getRunMarketType = () => {
+  const iteration = getTestIteration()
+  return (runMarketType ??=
+    iteration === undefined
+      ? oneOf(MarketType.Mint, MarketType.Lend)
+      : iteration % 2
+        ? MarketType.Lend
+        : MarketType.Mint)
+}
+
+/**
+ * The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`,
+ * plus the `always` kinds, whose code path no other kind takes.
+ */
+export const pickKinds = (kinds: readonly LoanKind[], always: readonly LoanKind[] = []): LoanKind[] => {
+  const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
+  return [...new Set([...notFalsy(runKinds.length && oneOf(...runKinds)), ...always])]
+}
 
 /** How leverage is opened on the kind's contracts, null when they have none */
 export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType

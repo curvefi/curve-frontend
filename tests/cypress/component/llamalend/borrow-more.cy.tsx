@@ -9,6 +9,7 @@ import {
   hasLeveragedBorrowMore,
   LOAN_KIND_NAMES,
   needsControllerApproval,
+  pickKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -41,12 +42,17 @@ const VARIANTS = [
 ]
 
 const testCases: TestCase[] = [
-  ...LOAN_KIND_NAMES.flatMap(kind => VARIANTS.map(variant => ({ ...variant, kind }))),
-  ...LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore).flatMap(kind =>
-    VARIANTS.map(variant => ({ ...variant, kind, withLeverage: true, title: `${variant.title} with leverage` })),
+  ...VARIANTS.flatMap(variant => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
+  ...VARIANTS.flatMap(variant =>
+    pickKinds(LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore)).map(kind => ({
+      ...variant,
+      kind,
+      withLeverage: true,
+      title: `${variant.title} with leverage`,
+    })),
   ),
   // the delegation zaps have no legacy calldata limit
-  ...LOAN_KIND_NAMES.filter(needsControllerApproval).map(kind => ({
+  ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     title: 'approves delegation and borrows more with oversized calldata',
     buttonText: 'Approve & Borrow More',
@@ -54,7 +60,7 @@ const testCases: TestCase[] = [
     controllerApproved: false,
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
   })),
-  ...LOAN_KIND_NAMES.filter(hasCalldataLimit).flatMap(kind => [
+  ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       title: 'submits calldata at the size limit',

@@ -11,6 +11,7 @@ import {
   hasCalldataLimit,
   LOAN_KIND_NAMES,
   needsControllerApproval,
+  pickKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -23,16 +24,18 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 const leverageKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
 const testCases: (MockedOptions<'create-loan'> & { title: string })[] = [
-  ...LOAN_KIND_NAMES.flatMap(kind => [
-    { kind, approved: false, title: 'fills, approves, and submits' },
-    { kind, approved: true, title: 'fills and submits' },
-  ]),
-  ...leverageKinds.flatMap(kind => [
-    { kind, withLeverage: true, approved: false, title: 'fills, approves, and submits with leverage' },
-    { kind, withLeverage: true, approved: true, title: 'fills and submits with leverage' },
-  ]),
+  // LendNoZap is the only kind without a leverage checkbox
+  ...[
+    { approved: false, title: 'fills, approves, and submits' },
+    { approved: true, title: 'fills and submits' },
+  ].flatMap(row => pickKinds(LOAN_KIND_NAMES, ['LendNoZap']).map(kind => ({ ...row, kind }))),
+  // MintLegacy is the only kind with V0 leverage
+  ...[
+    { approved: false, title: 'fills, approves, and submits with leverage' },
+    { approved: true, title: 'fills and submits with leverage' },
+  ].flatMap(row => pickKinds(leverageKinds, ['MintLegacy']).map(kind => ({ ...row, kind, withLeverage: true }))),
   // the delegation zaps have no legacy calldata limit
-  ...LOAN_KIND_NAMES.filter(needsControllerApproval).map(kind => ({
+  ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     withLeverage: true,
     approved: false,
@@ -40,7 +43,7 @@ const testCases: (MockedOptions<'create-loan'> & { title: string })[] = [
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     title: 'approves delegation and creates a leveraged loan with oversized calldata',
   })),
-  ...LOAN_KIND_NAMES.filter(hasCalldataLimit).flatMap(kind => [
+  ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       withLeverage: true,

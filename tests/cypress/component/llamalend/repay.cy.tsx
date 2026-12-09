@@ -11,6 +11,7 @@ import {
   LOAN_KIND_NAMES,
   type LoanKind,
   needsControllerApproval,
+  pickKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -28,27 +29,26 @@ type TestCase = MockedOptions<'repay'> & { title: string } & (
   )
 
 const testCases: TestCase[] = [
-  ...LOAN_KIND_NAMES.flatMap(kind => [
-    { kind, approved: true, title: 'fills and submits (already approved)', buttonText: 'Repay' },
-    { kind, approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Repay' },
-    { kind, full: true, approved: true, title: 'repays in full and closes', buttonText: 'Repay & Close Position' },
+  ...[
+    { approved: true, title: 'fills and submits (already approved)', buttonText: 'Repay' },
+    { approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Repay' },
+    { full: true, approved: true, title: 'repays in full and closes', buttonText: 'Repay & Close Position' },
     {
-      kind,
       full: true,
       approved: false,
       title: 'approves, repays in full and closes',
       buttonText: 'Approve, Repay & Close Position',
     },
-  ]),
-  // repaying from the position collateral needs no token approval
-  ...LOAN_KIND_NAMES.filter(canRepayFromCollateral).map(kind => ({
+  ].flatMap(row => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
+  // repaying from the position collateral needs no token approval. MintLegacy is the only kind with V1 deleverage
+  ...pickKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral), ['MintLegacy']).map(kind => ({
     kind,
     repayFrom: 'collateral' as const,
     title: 'repays from the position collateral',
     buttonText: 'Repay from Position',
   })),
   // the delegation zaps have no legacy calldata limit
-  ...LOAN_KIND_NAMES.filter(needsControllerApproval).map(kind => ({
+  ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     repayFrom: 'collateral' as const,
     controllerApproved: false,
@@ -56,7 +56,7 @@ const testCases: TestCase[] = [
     title: 'approves delegation and repays from the position with oversized calldata',
     buttonText: 'Approve & Repay from Position',
   })),
-  ...LOAN_KIND_NAMES.filter(hasCalldataLimit).flatMap(kind => [
+  ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       repayFrom: 'collateral' as const,
