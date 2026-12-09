@@ -180,7 +180,6 @@ export const createBorrowMoreScenario = ({
 
   const leverage = getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage)
   return {
-    outcome,
     inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && outcome === 'submits' },
     details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },
     market,

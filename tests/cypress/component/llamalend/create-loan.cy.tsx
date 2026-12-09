@@ -65,7 +65,7 @@ describe('CreateLoanForm (mocked)', () => {
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
       writeCreateLoanForm(scenario, scenario.inputs)
-      if (scenario.outcome === 'blocked') return checkRouteBlocked('create-loan')
+      if (options.outcome === 'blocked') return checkRouteBlocked('create-loan')
       checkLoanDetailsLoaded(scenario, scenario.details)
 
       cy.then(scenario.assert.beforeSubmit)

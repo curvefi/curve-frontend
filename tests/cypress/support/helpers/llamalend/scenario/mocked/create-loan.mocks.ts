@@ -158,7 +158,6 @@ export const createCreateLoanScenario = ({
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
   const leverage = getLeverageToggle(!!getLeverageType(kind), withLeverage)
   return {
-    outcome,
     inputs: { collateral, borrow, leverage, waitForRoutes: routed && outcome === 'submits' },
     details: { leverage },
     market,
