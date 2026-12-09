@@ -17,6 +17,7 @@ import { t } from '@ui/lib/i18n'
 import { ChartLocks } from './ChartLocks'
 import { ChartVeCrvHolders } from './ChartVeCrvHolders'
 import { ChartVeCrvRewards } from './ChartVeCrvRewards'
+import { ChartWeekFees } from './ChartWeekFees'
 import { HoldersTable } from './HoldersTable'
 import { useLockedShare, useVeCrvUsd, WEEK_MS, weeklyToApr } from './queries'
 
@@ -95,6 +96,9 @@ export const PageDao = () => {
         <ChartSizeContext value="lg">
           <ChartVeCrvRewards />
         </ChartSizeContext>
+      </Grid>
+      <Grid size={{ mobile: 6, desktop: 12 }}>
+        <ChartWeekFees />
       </Grid>
       <Grid size={6}>
         <ChartVeCrvHolders />

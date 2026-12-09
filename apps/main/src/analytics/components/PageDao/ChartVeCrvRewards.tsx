@@ -62,14 +62,14 @@ export function ChartVeCrvRewards() {
   const theme = useTheme()
   const palette = createPalette({ theme })
 
-  // Collected weeks are dated by their start; the one still in progress is kept apart, never drawn as a full bar.
-  const { collected, current } = useMemo(() => {
+  // Collected weeks are dated by their start; the one in progress is left out here (see ChartWeekFees).
+  const collected = useMemo(() => {
     const done = now - WEEK_MS
     const weeks = new Map<number, Row>()
     addWeeks(weeks, pools.data ?? [], POOLS)
     addWeeks(weeks, crvUsd.data ?? [], CRVUSD)
     const all = [...weeks.values()].toSorted((a, b) => a.time - b.time)
-    return { collected: all.filter(x => x.time <= done), current: all.find(x => x.time > done) }
+    return all.filter(x => x.time <= done)
   }, [pools.data, crvUsd.data, now])
 
   // Payouts are dated by payout day; a future date is next week's payout, still filling up.
@@ -147,14 +147,6 @@ export function ChartVeCrvRewards() {
             value={total(usd.at(-1))}
             valueOptions={{ unit: 'dollar' }}
           />
-          {isCollected && (
-            <Metric
-              category="analytics.chartStats"
-              label={t`Collected this week so far`}
-              value={total(current)}
-              valueOptions={{ unit: 'dollar' }}
-            />
-          )}
         </MetricsGrid>
       }
       action={
