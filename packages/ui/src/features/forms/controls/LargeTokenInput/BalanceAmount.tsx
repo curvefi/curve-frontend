@@ -3,7 +3,7 @@ import { formatNumber } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
-import { type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { mapQuery, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import type { SxProps } from '@ui/lib/mui'
 
 /**
@@ -22,9 +22,8 @@ export const BalanceAmount = <T extends Amount>({
   sx?: SxProps
 }) => (
   <TypographySkeleton
-    query={toQuery(children)}
+    query={mapQuery(toQuery(children), value => formatNumber(value, 'token.compact'))}
     placeholder="amount"
-    format={value => formatNumber(value, 'token.compact')}
     className="balance"
     variant="highlightXs"
     {...maybe(toValue(children), data => ({ 'data-testid': testId, 'data-value': data }))}
