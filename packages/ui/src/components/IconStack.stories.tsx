@@ -83,7 +83,13 @@ export const OverlapPercentages: Story = {
           </IconStack>
           <IconStack iconSize="lg" overlap={overlap}>
             {TOKENS.map(({ address, symbol }) => (
-              <TokenIcon key={`${address}-${symbol}`} blockchainId="ethereum" token={{ address }} tooltip={symbol} />
+              <TokenIcon
+                key={`${address}-${symbol}`}
+                blockchainId="ethereum"
+                token={{ address }}
+                tooltip={symbol}
+                size="lg"
+              />
             ))}
           </IconStack>
         </Stack>

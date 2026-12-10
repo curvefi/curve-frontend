@@ -30,7 +30,7 @@ export const Default: Story = {
     docs: {
       description: {
         component: 'TokenIcon displays a token logo with fallback to default image',
-        story: 'Default view with small size',
+        story: 'Default view with large size',
       },
     },
   },
