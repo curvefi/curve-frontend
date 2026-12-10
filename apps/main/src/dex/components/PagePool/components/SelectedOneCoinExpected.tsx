@@ -53,7 +53,7 @@ export const SelectedOneCoinExpected = ({
               value={tokenAddress}
             >
               <StyledTokenIcon
-                size="sm"
+                size="lg"
                 blockchainId={blockchainId}
                 tooltip={symbol}
                 token={{ address: tokenAddress as Address }}

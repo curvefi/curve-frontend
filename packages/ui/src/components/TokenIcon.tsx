@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react'
 import Box from '@mui/material/Box'
-import type { Theme } from '@mui/material/styles'
 import type { Token } from '@primitives/address.utils'
 import { toArray } from '@primitives/array.utils'
 import { Tooltip } from '@ui/components/Tooltip'
@@ -46,19 +45,10 @@ const TokenImage = ({
   />
 )
 
-const getTokenIconSizeSx = (
-  theme: Theme,
-  size: Size, // The original 'sm' size with a 400 breakpoint is a remainder from legacy code.
-) =>
-  // I didn't want to break the existing interface as it's used everywhere.
-  size === 'sm'
-    ? { ...squareSize('1.75rem'), [theme.breakpoints.down(400)]: squareSize('1.5rem') }
-    : handleBreakpoints(squareSize(MAIN_ICON_SIZE[size]))
-
 // TODO: For another time, we should infer the size type from `keyof typeof IconSize` and generate
 // the corresponding size classes programmatically. This component is also used in legacy UI,
 // where 'sm' differs from MUI's 'sm'. At the moment of writing this refactor is out of scope.
-export type Size = 'sm' | 'mui-sm' | 'mui-md' | 'xs' | 'lg' | 'xl'
+export type Size = 'mui-sm' | 'mui-md' | 'xs' | 'lg' | 'xl'
 
 export const DEFAULT_SIZE: Size = 'mui-sm'
 
@@ -105,8 +95,11 @@ export const TokenIcon = ({
   sx,
 }: TokenIconProps) => {
   const iconSx = applySxProps(
-    { display: 'block' }, // Not sure why, but without this the image is sometimes not properly centered and/or may have extra space below it
-    theme => ({ borderRadius: '50%', ...getTokenIconSizeSx(theme, size) }),
+    {
+      display: 'block', // Not sure why, but without this the image is sometimes not properly centered and/or may have extra space below it
+      borderRadius: '50%',
+      ...handleBreakpoints(squareSize(MAIN_ICON_SIZE[size])),
+    },
     sx,
     disabled && { filter: 'saturate(0)' },
   )

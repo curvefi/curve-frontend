@@ -6,7 +6,7 @@ import { TokenIcon, DEFAULT_SIZE, type Size, type TokenIconProps } from './Token
 
 const { Spacing } = SizesAndSpaces
 
-const LABEL_SPACING = { xs: 'xs', sm: 'sm', 'mui-sm': 'sm', 'mui-md': 'sm', lg: 'sm', xl: 'md' } satisfies Record<
+const LABEL_SPACING = { xs: 'xs', 'mui-sm': 'sm', 'mui-md': 'sm', lg: 'sm', xl: 'md' } satisfies Record<
   Size,
   keyof typeof Spacing
 >

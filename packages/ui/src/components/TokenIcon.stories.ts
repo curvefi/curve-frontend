@@ -19,7 +19,7 @@ const meta: Meta<typeof TokenIcon> = {
     tooltip: 'ETH',
     token: { address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2' },
     disabled: false,
-    size: 'sm',
+    size: 'lg',
   },
 }
 
