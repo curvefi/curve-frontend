@@ -144,3 +144,17 @@ export const priceFormatter = (x: number, delta: number) => {
 
   return x.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: decimals, useGrouping: false })
 }
+
+/** The library's default. Wider ranges don't need finer steps. */
+const DEFAULT_MIN_MOVE_DECIMALS = 2
+
+/**
+ * Smallest step between price axis labels and gridlines.
+ * The library default of 0.01 leaves tight ranges without any, so allow at least a hundred steps within the range.
+ * Never finer than the decimals `priceFormatter` shows, which would repeat labels.
+ */
+export const priceMinMove = (maxPrice: number, delta: number) => {
+  const maxDecimals = maxPrice < 1 ? MAX_SUB_UNIT_PRICE_DECIMALS : MAX_PRICE_DECIMALS
+  const decimals = delta > 0 ? 2 - Math.floor(Math.log10(delta)) : DEFAULT_MIN_MOVE_DECIMALS
+  return 10 ** -Math.min(maxDecimals, Math.max(DEFAULT_MIN_MOVE_DECIMALS, decimals))
+}
