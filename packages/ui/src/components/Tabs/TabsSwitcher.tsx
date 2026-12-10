@@ -31,7 +31,7 @@ export type TabOption<T> = Pick<TabProps, 'label' | 'disabled' | 'icon' | 'sx'> 
   alwaysInKebab?: boolean
 }
 
-export type TabsSwitcherProps<T> = Pick<TabsProps, 'sx' | 'children'> & {
+export type TabsSwitcherProps<T> = Pick<TabsProps, 'sx'> & {
   size?: keyof typeof TABS_SIZES_CLASSES
   variant?: TabSwitcherVariants
   /** The overflow behavior of the tabs. This is directly mapped to the MUI's variant prop. */
@@ -66,7 +66,6 @@ export const TabsSwitcher = <T extends string | number>({
   hideInactiveBorders = false,
   testIdPrefix = 'tab',
   sx,
-  children,
   ...props
 }: TabsSwitcherProps<T>) => {
   // TODO: make kebab mode also available in vertical orientation
@@ -164,7 +163,6 @@ export const TabsSwitcher = <T extends string | number>({
               />
             ),
           )}
-          {children}
         </Tabs>
       </Stack>
       {/* Kebab tab button */}
