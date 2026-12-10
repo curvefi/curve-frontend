@@ -196,6 +196,7 @@ const TokenSummary = ({ blockchainId, token, chainId, swapType }: TokenSummary) 
         blockchainId={blockchainId}
         tooltip={token.symbol}
         token={{ address: token.address as Address }}
+        size="lg"
       />
       <Box flex flexColumn>
         <TokenSymbol className="token-symbol">
