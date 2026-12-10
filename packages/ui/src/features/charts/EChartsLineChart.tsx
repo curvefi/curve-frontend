@@ -76,6 +76,7 @@ export const EChartsLineChart = <
   const theme = useTheme()
   const {
     design: { Color, Text },
+    typography,
   } = theme
 
   const gridLineColor = Color.Neutral[300]
@@ -103,6 +104,7 @@ export const EChartsLineChart = <
   const option: EChartsOption = useMemo(
     () => ({
       animation: false,
+      textStyle: { fontFamily: typography.bodyMRegular.fontFamily as string },
       grid: { left: 0, top: 0, right: 0, bottom: markLines?.some(ml => ml.label) ? 24 : 0 },
       xAxis: {
         type: xAxisType ?? 'time',
@@ -196,6 +198,7 @@ export const EChartsLineChart = <
       gridTextColor,
       markLines,
       tooltipFormatter,
+      typography.bodyMRegular.fontFamily,
       xAxisType,
       xKey,
       xTickFormatterRef,
