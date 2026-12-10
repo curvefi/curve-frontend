@@ -36,7 +36,7 @@ export const toActivityRow = ({
   action: { label: t`Swap` },
   valueUsd: maybe(tokensBoughtUsd, Math.abs) ?? null,
   deltas: getSwapDeltas(
-    { token: tokenSold, amount: tokensSold, amountUsd: maybe(tokensSoldUsd, usd => (usd > 0 ? -usd : usd)) ?? null },
+    { token: tokenSold, amount: tokensSold, amountUsd: maybe(tokensSoldUsd, x => -x) ?? null },
     { token: tokenBought, amount: tokensBought, amountUsd: tokensBoughtUsd },
   ),
 })
