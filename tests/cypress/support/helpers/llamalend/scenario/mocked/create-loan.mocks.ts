@@ -1,10 +1,8 @@
-import { BigNumber } from 'bignumber.js'
 import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
-import { oneDecimal, oneFloat, oneInt } from '@cy/support/generators'
+import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { assert } from '@primitives/objects.utils'
-import { decimal } from '@ui/lib/decimal'
 import { getLeverageToggle } from '../../forms/create-loan.helpers'
 import { getLeverageType, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
@@ -56,9 +54,9 @@ export const createCreateLoanScenario = ({
   const collateral = oneDecimal(0.05, 1.2, 3)
   const borrow = oneDecimal(5, 140, 2)
   const lowPrice = oneDecimal(900, 2300, 2)
-  const prices = [decimal(new BigNumber(lowPrice).plus(oneFloat(40, 800)).decimalPlaces(2))!, lowPrice]
-  const maxDebt = decimal(new BigNumber(borrow).plus(oneFloat(10, 400)).decimalPlaces(2))!
-  const maxTotalCollateral = decimal(new BigNumber(collateral).plus(oneFloat(0.1, 2)).decimalPlaces(3))!
+  const prices = [oneDecimal(Number(lowPrice) + 40, Number(lowPrice) + 800, 2), lowPrice]
+  const maxDebt = oneDecimal(Number(borrow) + 10, Number(borrow) + 400, 2)
+  const maxTotalCollateral = oneDecimal(Number(collateral) + 0.1, Number(collateral) + 2, 3)
   const createLoanApprove = createTransactionStub(TEST_TX_HASH)
   const createLoanLeverageApprove = createTransactionStub(TEST_TX_HASH)
   const controllerApproval = createControllerApprovalStubs(controllerApproved)
