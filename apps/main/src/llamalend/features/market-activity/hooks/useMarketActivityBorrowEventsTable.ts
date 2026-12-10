@@ -42,7 +42,7 @@ const getAction = ({
     case 'RemoveCollateral':
       return { label: t`Remove collateral` }
     case 'Repay':
-      return isInSoftLiquidation ? { label: t`Increase buffer` } : { label: leverage ? t`Deleverage` : t`Repay` }
+      return { label: isInSoftLiquidation ? t`Increase buffer` : leverage ? t`Deleverage` : t`Repay` }
   }
 }
 
