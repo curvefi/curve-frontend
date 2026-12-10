@@ -64,7 +64,13 @@ export const TokenIcons: Story = {
   render: args => (
     <IconStack {...args}>
       {TOKENS.map(({ address, symbol }) => (
-        <TokenIcon key={`${address}-${symbol}`} blockchainId="ethereum" token={{ address }} tooltip={symbol} />
+        <TokenIcon
+          key={`${address}-${symbol}`}
+          blockchainId="ethereum"
+          token={{ address }}
+          tooltip={symbol}
+          size="lg"
+        />
       ))}
     </IconStack>
   ),
