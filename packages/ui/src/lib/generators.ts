@@ -7,6 +7,7 @@ import { TIME_FRAMES } from './time'
 
 export const MAX_USD_VALUE = 400_000_000
 
+/** One giant factory function because that's easier than adding an optional randomization function to each one and having to use it. */
 export const createGenerators = (random: () => number = Math.random) => {
   const oneFloat = (minOrMax = 1, maxExclusive?: number): number =>
     maxExclusive == null ? random() * minOrMax : minOrMax + random() * (maxExclusive - minOrMax)
