@@ -6,11 +6,9 @@ import { range } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
+import { oneAddress, oneFloat, oneTx } from '@ui/lib/generators'
 import { type PoolLiquidityRow, toActivityRow as toLiquidityActivityRow } from './hooks/usePoolActivityLiquidityTable'
 import { type PoolSwapRow, toActivityRow as toSwapActivityRow } from './hooks/usePoolActivitySwapsTable'
-
-const generateAddress = (seed: number): Address => `0x${seed.toString(16).padStart(40, '0')}`
-const generateTxHash = (seed: number): Address => `0x${seed.toString(16).padStart(64, '0')}`
 
 // DEX Pool Mock Tokens (TriCrypto - USDT/WBTC/WETH)
 const USDT_TOKEN = {
@@ -45,8 +43,8 @@ const generatePoolTrades = (count: number): PoolSwapRow[] => {
     const tokenSold = tokens[soldIndex]
     const tokenBought = tokens[boughtIndex]
 
-    const tokensSold = Math.random() * 10000 + 100
-    const tokensBought = Math.random() * 5 + 0.1
+    const tokensSold = oneFloat(100, 10100)
+    const tokensBought = oneFloat(0.1, 5.1)
     const price = tokensSold / tokensBought
     const soldUsd = tokensSold * (soldIndex === 0 ? 1 : soldIndex === 1 ? 42000 : 2600)
 
@@ -60,10 +58,10 @@ const generatePoolTrades = (count: number): PoolSwapRow[] => {
       price,
       blockNumber: 19000000 + i * 100,
       time: fromDate(new Date(now - i * 3600000)), // 1 hour apart
-      txHash: generateTxHash(1000 + i),
-      buyer: generateAddress(2000 + i),
-      fee: Math.random() * 0.01,
-      usdFee: Math.random() * 10,
+      txHash: oneTx(),
+      buyer: oneAddress(),
+      fee: oneFloat(0.01),
+      usdFee: oneFloat(10),
       tokenSold,
       tokenBought,
       poolState: null,
@@ -91,12 +89,12 @@ const generatePoolLiquidity = (count: number): PoolLiquidityRow[] => {
 
   return range(count).map(i => ({
     ...events[i % events.length],
-    fees: [Math.random() * 10, Math.random() * 0.001, Math.random() * 0.01],
-    tokenSupply: 1000000 + Math.random() * 500000,
+    fees: [oneFloat(10), oneFloat(0.001), oneFloat(0.01)],
+    tokenSupply: oneFloat(1000000, 1500000),
     blockNumber: 19000000 + i * 50,
     time: fromDate(new Date(now - i * 7200000)), // 2 hours apart
-    txHash: generateTxHash(3000 + i),
-    provider: generateAddress(4000 + i),
+    txHash: oneTx(),
+    provider: oneAddress(),
     poolTokens: POOL_TOKENS,
   }))
 }

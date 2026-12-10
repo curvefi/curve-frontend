@@ -1,5 +1,5 @@
 import { BigNumber } from 'bignumber.js'
-import type { Address } from '@primitives/address.utils'
+import type { Address, Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { range, recordValues } from '@primitives/objects.utils'
 import { decimal } from './decimal'
@@ -22,14 +22,17 @@ export const createGenerators = (random: () => number = Math.random) => {
   const oneBool = () => oneOf(true, false)
   const oneValueOf = <K extends PropertyKey, T>(obj: Record<K, T>) => oneOf(...recordValues(obj))
 
-  const oneAddress = (): Address =>
-    `0x${range(4) // create separate ints otherwise they aren't large enough
+  const oneHex = (chunks: number, digitsPerChunk: number): Hex =>
+    `0x${range(chunks)
       .map(() =>
-        oneInt(0, 16 ** 10)
+        oneInt(0, 16 ** digitsPerChunk)
           .toString(16)
-          .padStart(10, '0'),
+          .padStart(digitsPerChunk, '0'),
       )
       .join('')}`
+
+  const oneAddress = (): Address => oneHex(4, 10)
+  const oneTx = (): Hex => oneHex(8, 8)
 
   const onePrice = (max = MAX_USD_VALUE) => oneFloat(max)
 
@@ -47,8 +50,19 @@ export const createGenerators = (random: () => number = Math.random) => {
     maxDate = new Date(Date.now()),
   }: { minDate?: Date; maxDate?: Date } = {}): Date => new Date(oneFloat(minDate.getTime(), maxDate.getTime()))
 
-  return { oneFloat, oneDecimal, oneInt, oneOf, oneBool, oneValueOf, oneAddress, onePrice, shuffle, oneDate }
+  return { oneFloat, oneDecimal, oneInt, oneOf, oneBool, oneValueOf, oneAddress, oneTx, onePrice, shuffle, oneDate }
 }
 
-export const { oneFloat, oneDecimal, oneInt, oneOf, oneBool, oneValueOf, oneAddress, onePrice, shuffle, oneDate } =
-  createGenerators()
+export const {
+  oneFloat,
+  oneDecimal,
+  oneInt,
+  oneOf,
+  oneBool,
+  oneValueOf,
+  oneAddress,
+  oneTx,
+  onePrice,
+  shuffle,
+  oneDate,
+} = createGenerators()
