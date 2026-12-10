@@ -529,6 +529,10 @@ describe('formatNumber', () => {
       expect(formatNumber(0.1234, 'percent.rate')).toBe('0.12%')
     })
 
+    it('shows a bound for rates below the displayed precision', () => {
+      expect(formatNumber(0.0001, 'percent.rate')).toBe('<0.01%')
+    })
+
     it('uses category fallbacks for missing-like and NaN values', () => {
       expect(formatNumber(undefined, 'token.amount')).toBe('-')
       expect(formatNumber(null, 'usd.notional')).toBe('-')

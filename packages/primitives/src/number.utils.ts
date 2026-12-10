@@ -1,5 +1,5 @@
 import type { Amount } from './decimal.utils'
-import { type Nullish, notFalsy } from './objects.utils'
+import { notFalsy, type Nullish } from './objects.utils'
 import { getUnitOptions, type Unit } from './units.util'
 
 // Sometimes API returns overflowed USD values. Don't show them!
@@ -79,6 +79,13 @@ export const abbreviateNumber = <T extends Amount>(value: T): T | number => {
  */
 const formatterReset = { style: undefined, currency: undefined, notation: undefined, unit: undefined }
 
+const formatBound = ({
+  value,
+  threshold,
+  signDisplay,
+}: { value: number; threshold: number } & Pick<NumberFormatOptions, 'signDisplay'>) =>
+  `${value > 0 ? `<${signDisplay === 'exceptZero' || signDisplay === 'always' ? '+' : ''}` : '>-'}${threshold}`
+
 /**
  * Default formatter for numeric values with comprehensive edge case handling.
  *
@@ -97,8 +104,9 @@ const formatterReset = { style: undefined, currency: undefined, notation: undefi
  * - Returns "∞" for positive infinity values
  * - Returns "-∞" for negative infinity values
  * - Returns "0" for exactly zero values regardless of decimal configuration
+ * - Nonzero values still rounded to zero after the precision fallback return a bound (e.g., "<0.01" or ">-0.01")
  * - For positive values smaller than 0.00001, returns "<0.00001"
- * - For negative values between -0.0001 and 0, returns ">-0.0001"
+ * - For negative values between -0.00001 and 0, returns ">-0.00001"
  * - When `signDisplay` shows positive signs, tiny positive values return "<+0.00001"
  * - True integer numbers will have no decimals, unless trailingZeroDisplay is set to 'auto'
  * - When formatted output would show "0.00", "1.00", or just "0"/"1" but value has more precision, switches to 6 significant digits
@@ -121,16 +129,15 @@ export const defaultNumberFormatter = (
 
   const usesSignificantDigits = options.minimumSignificantDigits != null || options.maximumSignificantDigits != null
 
-  const absValue = Math.abs(value)
-  if (!usesSignificantDigits && absValue > 0 && absValue < 0.00001)
-    return value > 0
-      ? `<${options.signDisplay === 'exceptZero' || options.signDisplay === 'always' ? '+' : ''}0.00001`
-      : '>-0.00001'
+  if (!usesSignificantDigits && Math.abs(value) < 0.00001) {
+    return formatBound({ value, threshold: 0.00001, ...options })
+  }
 
+  const maximumFractionDigits = options.maximumFractionDigits ?? (highPrecision ? Math.max(4, decimals) : decimals)
   const formatted = value.toLocaleString(LOCALE, {
     ...(!usesSignificantDigits && {
       minimumFractionDigits: Math.min(decimals, options.maximumFractionDigits ?? Infinity),
-      maximumFractionDigits: highPrecision ? Math.max(4, decimals) : decimals,
+      maximumFractionDigits,
     }),
     trailingZeroDisplay,
     ...options,
@@ -149,8 +156,9 @@ export const defaultNumberFormatter = (
    * - formatNumber(1.0001, { decimals: 2 }) would show "1.00" but we want "1.0001"
    * - formatNumber(1.0001, { decimals: 0 }) would show "1" but we want "1.0001"
    */
-  if (value !== 0 && /^[+-]?[01](?:\.0+)?$/.test(formatted)) {
-    return value.toLocaleString(LOCALE, { maximumSignificantDigits: 6, ...options, ...formatterReset })
+  if (value && [0, 1].includes(Math.abs(+formatted))) {
+    const precise = value.toLocaleString(LOCALE, { maximumSignificantDigits: 6, ...options, ...formatterReset })
+    return +precise ? precise : formatBound({ value, threshold: 10 ** -maximumFractionDigits, ...options })
   }
 
   return formatted
