@@ -1,5 +1,8 @@
 import { isLeverageAllowed } from '@/llamalend/llama.utils'
+import { oneOf } from '@cy/support/generators'
+import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
+import { notFalsy, objectKeys } from '@primitives/objects.utils'
 import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
@@ -33,6 +36,40 @@ const LOAN_KINDS = {
 
 export type LoanKind = keyof typeof LOAN_KINDS
 
+/** Every kind, to build the test tables by filtering on what each kind supports */
+export const LOAN_KIND_NAMES = objectKeys(LOAN_KINDS)
+
+let runMarketType: MarketType | undefined
+
+const MARKET_TYPES = Object.values(MarketType)
+
+/** CI cycles through the market types across its iterations. Other runs draw one from the seed */
+const getRunMarketType = () => {
+  const iteration = getTestIteration()
+  return (runMarketType ??=
+    iteration === undefined ? oneOf(...MARKET_TYPES) : MARKET_TYPES[iteration % MARKET_TYPES.length])
+}
+
+/** The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`, if any */
+export const pickKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
+  const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
+  return notFalsy(runKinds.length && oneOf(...runKinds))
+}
+
+/** How leverage is opened on the kind's contracts, null when they have none */
+export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
+
+const getKindLeverage = (kind: LoanKind) => {
+  const leverageType = getLeverageType(kind)
+  return leverageType && LEVERAGE_TYPES[leverageType]
+}
+
+export const hasLeveragedBorrowMore = (kind: LoanKind) => !!getKindLeverage(kind)?.borrowMore
+/** How the kind repays from the position collateral, null when it can only repay from the wallet */
+export const getRepayFromCollateral = (kind: LoanKind) => getKindLeverage(kind)?.repayFromCollateral ?? null
+export const hasCalldataLimit = (kind: LoanKind) => !!getKindLeverage(kind)?.calldataLimit
+export const needsControllerApproval = (kind: LoanKind) => !!getKindLeverage(kind)?.controllerApproval
+
 /** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
 export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => {
   const { leverageType } = LOAN_KINDS[kind]
@@ -40,3 +77,5 @@ export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => 
 }
 export const getMarketType = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].marketType
 export const getMarketVersion = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].version
+export const byMarketType = <R extends Record<MarketType, unknown>>(kind: LoanKind, values: R): R[MarketType] =>
+  values[getMarketType({ kind })]

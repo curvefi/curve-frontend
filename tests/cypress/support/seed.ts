@@ -25,3 +25,9 @@ export const getTestSeed = () => {
   if (typeof seed !== 'string' || seed.length === 0) throw new Error('Missing Cypress TEST_SEED')
   return `${seed}:${Cypress.spec.relative.replaceAll('\\', '/')}`
 }
+
+/** The CI matrix iteration of this run, undefined outside CI */
+export const getTestIteration = () => {
+  const iteration = process.env.TEST_ITERATION
+  return iteration ? Number(iteration) : undefined
+}

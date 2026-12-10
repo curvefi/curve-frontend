@@ -2,84 +2,47 @@ import type { Hex } from 'viem'
 import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
-import { MarketVersion } from '@evm-ui/types/market'
-import type { Decimal } from '@primitives/decimal.utils'
 import { decimalSum } from '@ui/lib/decimal'
+import { getLeverageToggle } from '../../forms/create-loan.helpers'
+import { hasLeveragedBorrowMore, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
-import { createMockLlamaApi, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
+import { createMockLlamaApi, MOCK_CHAIN_ID } from './llama-api.mocks'
 import {
   createControllerApprovalStubs,
-  createMockLendLoanMarket,
-  DEFAULT_COLLATERAL_ADDRESS,
+  createMockLoanMarket,
   DEFAULT_USER_BORROWED,
+  type FormOutcome,
   leverageMetrics,
   mockRouterRoutes,
   oneRatePair,
   ROUTE_MIN_RECV,
   routeMutationMeta,
-  seedMarketBalances,
 } from './shared.mocks'
 
-const createBorrowMoreMintMarket = ({
-  normalStubs,
-  expectedCurrentDebt,
-  version,
-}: {
-  normalStubs: {
-    parameters: object
-    estimateGasBorrowMore: object
-    estimateGasBorrowMoreApprove: object
-    borrowMoreHealth: object
-    borrowMoreMaxRecv: object
-    borrowMoreIsApproved: object
-    borrowMoreApprove: object
-    borrowMore: object
-    borrowMorePrices: object
-    loanExists: object
-    userPrices: object
-  }
-  expectedCurrentDebt: Decimal
-  version: MarketVersion
-}) =>
-  createMockMintMarket({
-    version,
-    collateral: DEFAULT_COLLATERAL_ADDRESS,
-    stats: { parameters: normalStubs.parameters },
-    estimateGas: {
-      borrowMore: normalStubs.estimateGasBorrowMore,
-      borrowMoreApprove: normalStubs.estimateGasBorrowMoreApprove,
-    },
-    userState: createStub({ collateral: '1', stablecoin: '0', debt: expectedCurrentDebt }),
-    userHealth: createStub(oneDecimal(20, 80, 2)),
-    borrowMoreHealth: normalStubs.borrowMoreHealth,
-    borrowMoreMaxRecv: normalStubs.borrowMoreMaxRecv,
-    borrowMoreIsApproved: normalStubs.borrowMoreIsApproved,
-    borrowMoreApprove: normalStubs.borrowMoreApprove,
-    borrowMore: normalStubs.borrowMore,
-    borrowMorePrices: normalStubs.borrowMorePrices,
-    loanExists: normalStubs.loanExists,
-    userPrices: normalStubs.userPrices,
-  })
-
 export const createBorrowMoreScenario = ({
+  kind,
+  withLeverage = false,
   approved = true,
-  collateral = '0' as const,
-  leverage = false,
+  withCollateral = false,
   routeCalldata,
   controllerApproved = true,
-  marketVersion = MarketVersion.v1,
+  outcome = 'submits',
 }: {
+  kind: LoanKind
+  /** Whether the test case turns leverage on, only kinds with leveraged borrow more support it */
+  withLeverage?: boolean
   approved?: boolean
-  collateral?: Decimal
-  leverage?: boolean
+  /** Whether the test case also adds collateral from the wallet */
+  withCollateral?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
-  marketVersion?: MarketVersion
+  outcome?: FormOutcome
 }) => {
-  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(1, 45, 2)
+  const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
+  const collateral = userCollateral ?? '0'
   const expectedCurrentDebt = oneDecimal(10, 200, 2)
   const expectedFutureDebt = decimalSum(expectedCurrentDebt, borrow)
 
@@ -131,7 +94,7 @@ export const createBorrowMoreScenario = ({
     userPrices: normalStubs.userPrices,
   } as const
 
-  if (leverage) mockRouterRoutes(routeCalldata)
+  if (withLeverage) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -202,35 +165,32 @@ export const createBorrowMoreScenario = ({
     borrowMore: normalStubs.borrowMore,
     borrowMorePrices: normalStubs.borrowMorePrices,
   }
-  const market = leverage
-    ? createMockLendLoanMarket({
-        version: marketVersion,
-        loan,
-        leverage: { maxLeverage: zapV2Stubs.maxLeverage },
-        leverageZapV2,
-        stats: { parameters: normalStubs.parameters },
-        userState: createStub({ collateral: '1', stablecoin: '0', debt: expectedCurrentDebt }),
-        userHealth: createStub(oneDecimal(20, 80, 2)),
-        loanExists: normalStubs.loanExists,
-        userPrices: normalStubs.userPrices,
-      })
-    : createBorrowMoreMintMarket({ normalStubs, expectedCurrentDebt, version: marketVersion })
+  const { market, rates } = createMockLoanMarket({
+    kind,
+    loan,
+    leverageZapV2,
+    parameters: normalStubs.parameters,
+    userState: createStub({ collateral: '1', stablecoin: '0', debt: expectedCurrentDebt }),
+    userHealth: createStub(oneDecimal(20, 80, 2)),
+    loanExists: normalStubs.loanExists,
+    userPrices: normalStubs.userPrices,
+  })
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
+  const leverage = getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage)
   return {
-    borrow,
-    expectedCurrentDebt,
-    expectedFutureDebt,
+    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && outcome === 'submits' },
+    details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,
     assert: borrowMoreAssert({
-      leverage,
+      withLeverage,
       approved,
       controllerApproved,
       controllerApproval,
-      normalStubs,
+      normalStubs: { ...normalStubs, rates },
       zapV2Stubs,
       normalExpected,
       zapV2Expected,

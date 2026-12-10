@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import type { ScenarioAssert } from '../../types'
+import type { CreateLoanImplementation } from '../create-loan.mocks'
 import type { createControllerApprovalStubs } from '../shared.mocks'
 
 type Stubs = Record<string, unknown>
@@ -8,81 +9,104 @@ type ControllerApproval = ReturnType<typeof createControllerApprovalStubs>
 
 /** Checks the llamalend.js calls of the create-loan form */
 export const createLoanAssert = ({
-  leverage,
+  implementation,
   approved,
   controllerApproved,
   controllerApproval,
-  collateral,
   normalStubs,
-  leverageStubs,
+  v0Stubs,
+  zapV2Stubs,
   normalExpected,
-  leverageExpected,
+  v0Expected,
+  zapV2Expected,
 }: {
-  leverage: boolean
+  implementation: CreateLoanImplementation
   approved: boolean
   controllerApproved: boolean
   controllerApproval: ControllerApproval
-  collateral: string
   normalStubs: Stubs
-  leverageStubs: Stubs
+  v0Stubs: Stubs
+  zapV2Stubs: Stubs
   normalExpected: Record<string, readonly unknown[]>
-  leverageExpected: Record<string, object>
-}): ScenarioAssert => ({
-  beforeSubmit: leverage
-    ? () => {
-        expect(controllerApproval.isControllerApproved).to.have.been.calledWithExactly(TEST_ADDRESS)
-        expect(controllerApproval.setControllerApproval).to.not.have.been.called
-        expect(leverageStubs.createLoan).to.not.have.been.called
-        expect(leverageStubs.createLoanExpectedMetrics).to.have.been.calledWithMatch(leverageExpected.expectedMetrics)
-        expect(leverageStubs.createLoanMaxRecv).to.have.been.calledWithMatch(leverageExpected.maxRecv)
-        expect(leverageStubs.createLoanIsApproved).to.have.been.calledWithMatch(leverageExpected.isApproved)
-        expect(leverageStubs.createLoanExpectedCollateral).to.have.been.calledWithMatch(
-          leverageExpected.expectedCollateral,
-        )
-        if (!controllerApproved) {
-          expect(leverageStubs.estimateGasCreateLoan).to.not.have.been.called
-          expect(leverageStubs.estimateGasCreateLoanApprove).to.not.have.been.called
-        } else if (approved) {
-          expect(leverageStubs.estimateGasCreateLoan).to.have.been.calledWithMatch(leverageExpected.estimateGas)
-          expect(leverageStubs.estimateGasCreateLoanApprove).to.not.have.been.called
-        } else {
-          expect(leverageStubs.estimateGasCreateLoanApprove).to.have.been.calledWithMatch(
-            leverageExpected.estimateGasApprove,
-          )
-        }
-      }
-    : () => {
+  v0Expected: Record<string, readonly unknown[]>
+  zapV2Expected: Record<string, object>
+}): ScenarioAssert => {
+  const checkMarketApproval = (stubs: Stubs, estimateGas: readonly unknown[]) => {
+    expect(normalStubs.createLoanIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
+    if (approved) {
+      expect(stubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...estimateGas)
+      expect(normalStubs.estimateGasCreateLoanApprove).to.not.have.been.called
+    } else {
+      expect(normalStubs.estimateGasCreateLoanApprove).to.have.been.calledWithExactly(
+        ...normalExpected.estimateGasApprove,
+      )
+    }
+  }
+  const checkMarketSubmit = (stubs: Stubs, submit: readonly unknown[]) => {
+    expect(controllerApproval.isControllerApproved).to.not.have.been.called
+    expect(stubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...submit)
+    if (approved) {
+      expect(normalStubs.createLoanApprove).to.not.have.been.called
+    } else {
+      expect(normalStubs.createLoanApprove).to.have.been.calledWithExactly(...normalExpected.approve)
+    }
+    expect(stubs.createLoan).to.have.been.calledWithExactly(...submit)
+  }
+  return {
+    unleveraged: {
+      beforeSubmit: () => {
         expect(normalStubs.createLoanHealth).to.have.been.calledWithExactly(...normalExpected.query, false)
         expect(normalStubs.createLoanPrices).to.have.been.calledWithExactly(...normalExpected.query)
         expect(normalStubs.createLoanMaxRecv).to.have.been.calledWithExactly(...normalExpected.maxRecv)
-        expect(normalStubs.createLoanIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
-        if (approved) {
-          expect(normalStubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...normalExpected.estimateGas)
-          expect(normalStubs.estimateGasCreateLoanApprove).to.not.have.been.called
+        checkMarketApproval(normalStubs, normalExpected.query)
+      },
+      afterSubmit: () => checkMarketSubmit(normalStubs, normalExpected.query),
+    },
+    V0: {
+      beforeSubmit: () => {
+        expect(normalStubs.createLoan).to.not.have.been.called
+        expect(v0Stubs.createLoan).to.not.have.been.called
+        expect(v0Stubs.createLoanMaxRecv).to.have.been.calledWithExactly(...v0Expected.maxRecv)
+        expect(v0Stubs.createLoanCollateral).to.have.been.calledWithExactly(...v0Expected.expectedCollateral)
+        expect(v0Stubs.createLoanHealth).to.have.been.calledWithExactly(...normalExpected.query, false)
+        expect(v0Stubs.createLoanPrices).to.have.been.calledWithExactly(...normalExpected.query)
+        expect(v0Stubs.priceImpact).to.have.been.calledWithExactly(...v0Expected.priceImpact)
+        checkMarketApproval(v0Stubs, v0Expected.submit)
+      },
+      afterSubmit: () => {
+        checkMarketSubmit(v0Stubs, v0Expected.submit)
+        expect(normalStubs.createLoan).to.not.have.been.called
+      },
+    },
+    zapV2: {
+      beforeSubmit: () => {
+        expect(controllerApproval.isControllerApproved).to.have.been.calledWithExactly(TEST_ADDRESS)
+        expect(controllerApproval.setControllerApproval).to.not.have.been.called
+        expect(zapV2Stubs.createLoan).to.not.have.been.called
+        expect(zapV2Stubs.createLoanExpectedMetrics).to.have.been.calledWithMatch(zapV2Expected.expectedMetrics)
+        expect(zapV2Stubs.createLoanMaxRecv).to.have.been.calledWithMatch(zapV2Expected.maxRecv)
+        expect(zapV2Stubs.createLoanIsApproved).to.have.been.calledWithMatch(zapV2Expected.isApproved)
+        expect(zapV2Stubs.createLoanExpectedCollateral).to.have.been.calledWithMatch(zapV2Expected.expectedCollateral)
+        if (!controllerApproved) {
+          expect(zapV2Stubs.estimateGasCreateLoan).to.not.have.been.called
+          expect(zapV2Stubs.estimateGasCreateLoanApprove).to.not.have.been.called
+        } else if (approved) {
+          expect(zapV2Stubs.estimateGasCreateLoan).to.have.been.calledWithMatch(zapV2Expected.estimateGas)
+          expect(zapV2Stubs.estimateGasCreateLoanApprove).to.not.have.been.called
         } else {
-          expect(normalStubs.estimateGasCreateLoanApprove).to.have.been.calledWithExactly(
-            ...normalExpected.estimateGasApprove,
-          )
+          expect(zapV2Stubs.estimateGasCreateLoanApprove).to.have.been.calledWithMatch(zapV2Expected.estimateGasApprove)
         }
       },
-  afterSubmit: leverage
-    ? () => {
+      afterSubmit: () => {
         expect(controllerApproval.setControllerApproval.callCount).to.equal(controllerApproved ? 0 : 1)
-        expect(leverageStubs.estimateGasCreateLoan).to.have.been.calledWithMatch(leverageExpected.estimateGas)
+        expect(zapV2Stubs.estimateGasCreateLoan).to.have.been.calledWithMatch(zapV2Expected.estimateGas)
         if (approved) {
-          expect(leverageStubs.createLoanApprove).to.not.have.been.called
+          expect(zapV2Stubs.createLoanApprove).to.not.have.been.called
         } else {
-          expect(leverageStubs.createLoanApprove).to.have.been.calledWithMatch({ userCollateral: collateral })
+          expect(zapV2Stubs.createLoanApprove).to.have.been.calledWithMatch(zapV2Expected.approve)
         }
-        expect(leverageStubs.createLoan).to.have.been.calledWithMatch(leverageExpected.submit)
-      }
-    : () => {
-        expect(normalStubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...normalExpected.estimateGas)
-        if (approved) {
-          expect(normalStubs.createLoanApprove).to.not.have.been.called
-        } else {
-          expect(normalStubs.createLoanApprove).to.have.been.calledWithExactly(...normalExpected.approve)
-        }
-        expect(normalStubs.createLoan).to.have.been.calledWithExactly(...normalExpected.submit)
+        expect(zapV2Stubs.createLoan).to.have.been.calledWithMatch(zapV2Expected.submit)
       },
-})
+    },
+  }[implementation]
+}
