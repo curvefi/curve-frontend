@@ -37,7 +37,7 @@ export const TokenSelectButton = ({
         <TokenLabel
           blockchainId={token.chain}
           token={token}
-          size="mui-md"
+          size="md"
           label={token.symbol}
           disabled={disabled}
           noWrap

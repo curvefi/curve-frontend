@@ -11,6 +11,6 @@ export const MetricExpandedPanel = ({ icon, valueOptions, ...props }: MetricExpa
     {...props}
     category="table.mobileExpandedPanel"
     valueOptions={{ abbreviate: false, fallback: UNAVAILABLE_NOTATION, ...valueOptions }}
-    icon={icon?.token && <TokenIcon blockchainId={icon.blockchainId} token={icon.token} size="mui-sm" />}
+    icon={icon?.token && <TokenIcon blockchainId={icon.blockchainId} token={icon.token} />}
   />
 )

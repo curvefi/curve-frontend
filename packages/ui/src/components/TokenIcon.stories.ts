@@ -11,7 +11,7 @@ const meta: Meta<typeof TokenIcon> = {
     token: { control: 'object', description: 'Token whose icon is shown, with the coins of an LP token' },
     badgeAddress: { control: 'text', description: 'Secondary token contract address shown as a bottom-right badge' },
     disabled: { control: 'boolean', description: 'Whether the icon belongs to a disabled element or not' },
-    size: { control: 'select', options: ['sm', 'mui-sm', 'mui-md', 'lg', 'xl'], description: 'Size of the icon' },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'], description: 'Size of the icon' },
     showChainIcon: { control: 'boolean', description: 'Whether to show the blockchain chain badge icon' },
   },
   args: {
@@ -36,9 +36,8 @@ export const Default: Story = {
   },
 }
 
-export const MuiSmall: Story = { args: { size: 'mui-sm' } }
-
-export const MuiMedium: Story = { args: { size: 'mui-md' } }
+export const MuiSmall: Story = { args: { size: 'sm' } }
+export const MuiMedium: Story = { args: { size: 'md' } }
 
 export const WithFallback: Story = { args: { token: { address: '0x0' } } }
 

@@ -17,7 +17,7 @@ export const TokensCell = ({ pool }: { pool: PoolRow }) => (
         token={{ address }}
         blockchainId={pool.blockchainId}
         iconPosition="right"
-        iconSize="mui-sm"
+        iconSize="sm"
         primary={symbol}
       />
     ))}

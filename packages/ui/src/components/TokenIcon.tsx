@@ -18,13 +18,9 @@ import { WithWrapper } from './WithWrapper'
 const { IconSize } = SizesAndSpaces
 
 // Note: sm size is omitted because it has a custom size
-const MAIN_ICON_SIZE = {
-  xs: IconSize.xs,
-  'mui-sm': IconSize.sm,
-  'mui-md': IconSize.md,
-  lg: IconSize.lg,
-  xl: IconSize.xl,
-} as const
+const MAIN_ICON_SIZE = { xs: IconSize.xs, sm: IconSize.sm, md: IconSize.md, lg: IconSize.lg, xl: IconSize.xl } as const
+export type Size = keyof typeof MAIN_ICON_SIZE
+export const DEFAULT_SIZE: Size = 'sm'
 
 const squareSize = <T,>(value: T) => ({ width: value, height: value })
 
@@ -44,13 +40,6 @@ const TokenImage = ({
     {...props}
   />
 )
-
-// TODO: For another time, we should infer the size type from `keyof typeof IconSize` and generate
-// the corresponding size classes programmatically. This component is also used in legacy UI,
-// where 'sm' differs from MUI's 'sm'. At the moment of writing this refactor is out of scope.
-export type Size = 'mui-sm' | 'mui-md' | 'xs' | 'lg' | 'xl'
-
-export const DEFAULT_SIZE: Size = 'mui-sm'
 
 /**
  * The token whose icon is shown. An LP token's icon is made of its `lpCoins`, and shows a skeleton while they load.
