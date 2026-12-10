@@ -12,10 +12,12 @@ import { useSwitch } from '@ui/hooks/useSwitch'
 import { WalletContext } from './useWallet'
 
 const useConnect = ({
+  setAddress,
   setError,
   openModal,
   closeModal,
 }: {
+  setAddress: (address: StellarAddress) => void
   setError: (error: Error | undefined) => void
   openModal: () => void
   closeModal: () => void
@@ -39,10 +41,11 @@ const useConnect = ({
 
       setConnectingToId(connector.id)
       return connectWallet(connector)
+        .then(setAddress)
         .then(closeModal, setError)
         .finally(() => setConnectingToId(null))
     },
-    [closeModal, openModal, setError, startLoadingConnectors, stopLoadingConnectors],
+    [closeModal, openModal, setAddress, setError, startLoadingConnectors, stopLoadingConnectors],
   )
 
   return { connect, connectors, connectingToId, isConnecting: isLoadingConnectors || connectingToId !== null }
@@ -76,7 +79,12 @@ export const StellarWalletProvider = ({ children }: { children: ReactNode }) => 
   const [address, setAddress] = useState<StellarAddress>()
   const [showModal, openModal, closeModal] = useSwitch(false)
   const [error, setError] = useState<Error>()
-  const { connect, connectors, connectingToId, isConnecting } = useConnect({ setError, openModal, closeModal })
+  const { connect, connectors, connectingToId, isConnecting } = useConnect({
+    setAddress,
+    setError,
+    openModal,
+    closeModal,
+  })
   const disconnect = useDisconnect({ setError, openModal, closeModal })
 
   useEffect(() => initWallet(setError), [])
