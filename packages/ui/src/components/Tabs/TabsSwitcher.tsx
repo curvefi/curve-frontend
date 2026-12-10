@@ -154,11 +154,12 @@ export const TabsSwitcher = <T extends string | number>({
                     size={size}
                   />
                 }
-                sx={{
-                  ...tabSx,
-                  ...(isKebabMode &&
-                    hiddenValues.has(val) && { visibility: 'hidden', position: 'absolute', pointerEvents: 'none' }),
-                }}
+                sx={applySxProps(
+                  tabSx,
+                  options.length === 1 && !href && { pointerEvents: 'none' },
+                  isKebabMode &&
+                    hiddenValues.has(val) && { visibility: 'hidden', position: 'absolute', pointerEvents: 'none' },
+                )}
                 {...(href && { href, component: Link })}
               />
             ),
