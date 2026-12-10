@@ -47,7 +47,7 @@ const getCollateralInput = () => cy.get('[data-testid="borrow-collateral-input"]
 const getMaxBorrowBalance = (options?: { timeout?: number }) =>
   cy.get('[data-testid="borrow-set-debt-to-max"] [data-testid="balance-value"]', options)
 
-/** The leverage checkbox of a form: absent when the market has no leverage for it, else unticked or ticked by the test */
+/** The leverage checkbox of a form: `unavailable` when the market has no leverage for it, else `off` or `on` (ticked by the test) */
 export type LeverageToggle = 'unavailable' | 'off' | 'on'
 
 export const getLeverageToggle = (hasLeverage: boolean, enabled = false): LeverageToggle =>

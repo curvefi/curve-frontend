@@ -22,7 +22,7 @@ describe('Create loan', () => {
       controller,
       loanAmounts: { collateral, borrow },
     } = market
-    // leverage stays off: the "max_borrowable" query always fails because of the 'fake' e2e account :(
+    // never ticks leverage, as the "max_borrowable" query always fails for the 'fake' e2e account: the market only decides whether the checkbox shows
     const leverage = getLeverageToggle(!!isLeverageAllowed(chainId, controller))
     const expectError = 'maximum collateral amount'
 

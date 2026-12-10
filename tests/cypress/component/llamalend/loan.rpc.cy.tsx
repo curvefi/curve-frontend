@@ -53,7 +53,7 @@ testCases.forEach(market => {
 
     const scenario = setupRpcScenario({ name: 'loan-integration', market, loan: 'new', hasApi: HAS_API })
 
-    // leverage stays off: the fork has no mocked router, so leveraged routes would depend on live quotes
+    // never ticks leverage, as the fork has no mocked router: the market only decides whether the checkbox shows
     const leverage = getLeverageToggle(!!isLeverageAllowed(chainId, controller))
     const borrowMoreLeverage = getLeverageToggle(!!getMarketLeverage(market)?.borrowMore)
 
