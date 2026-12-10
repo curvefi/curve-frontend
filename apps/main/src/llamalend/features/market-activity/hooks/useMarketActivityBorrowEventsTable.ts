@@ -30,10 +30,7 @@ const getAction = ({
 }: MarketCollateralEvent): ActivityRow['action'] => {
   const isSelfLiquidation = liquidation && isAddressEqual(user, liquidation.liquidator)
   if (type === 'Repay' && liquidation) {
-    return {
-      label: isSelfLiquidation ? t`Close position` : t`Liquidation`,
-      ...(!isSelfLiquidation && { color: 'error' }),
-    }
+    return isSelfLiquidation ? { label: t`Close position` } : { label: t`Liquidation`, color: 'error' }
   }
 
   switch (type) {
