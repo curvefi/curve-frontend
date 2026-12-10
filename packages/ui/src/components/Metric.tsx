@@ -10,7 +10,7 @@ import {
   formatNumber,
   type NumberFormatOptions,
 } from '@primitives/number.utils'
-import type { Nullish } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
 import { Spinner } from '@ui/components/Spinner'
@@ -211,23 +211,22 @@ const MetricValue = ({ value, valueOptions = {}, change, size, copyValue, toolti
 }
 
 const Notional = ({ data, error, isLoading }: QueryProp<NotionalValue>) => (
-  <Stack direction="row" sx={{ alignItems: 'baseline', gap: Spacing.xxs }}>
-    {error && <ErrorIconButton size="extraExtraSmall" error={error} />}
-    {isLoading && data != null && <Spinner size={12} sx={{ margin: 0, alignSelf: 'center' }} />}
-    <TypographySkeleton
-      query={q({ data, error, isLoading })}
-      placeholder="usdNotional"
-      format={data =>
+  <TypographySkeleton
+    query={q({
+      data: maybe(data, data =>
         typeof data === 'string'
           ? data // `Decimal` values must be formatted beforehand.
           : typeof data === 'number'
             ? formatNumber(data, { abbreviate: true })
-            : formatNumber(data.value, { abbreviate: true, ...data })
-      }
-      variant="highlightXsNotional"
-      color="textTertiary"
-    />
-  </Stack>
+            : formatNumber(data.value, { abbreviate: true, ...data }),
+      ),
+      error,
+      isLoading,
+    })}
+    placeholder="usdNotional"
+    variant="highlightXsNotional"
+    color="textTertiary"
+  />
 )
 
 export type MetricProps = {
