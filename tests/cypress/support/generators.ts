@@ -43,8 +43,6 @@ export const shuffle = <T>(...options: T[]): T[] => {
   return result
 }
 
-export type TokenType = 'collateral' | 'borrowed'
-
 export const oneDate = ({
   minDate = new Date(Date.now() - TIME_FRAMES.YEAR_MS), // 1 year ago
   maxDate = new Date(Date.now()),
