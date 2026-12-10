@@ -137,11 +137,9 @@ export const createMockLoanMarket = ({
   loanExists,
 }: {
   kind: LoanKind
-  /** The unleveraged loan methods: `market.loan` on lend markets, the market itself on mint markets */
   loan: object
   /** Used when the kind's leverage is a ZapV2 */
   leverageZapV2?: object
-  /** V0 leverage and V1 deleverage, used when the kind's leverage is V0 */
   leverage?: object
   deleverage?: object
   parameters: MockStub
@@ -175,7 +173,6 @@ export const createMockLoanMarket = ({
         collateralSymbol: collateral.symbol,
         collateralDecimals: collateral.decimals,
         llamalend,
-        // legacy markets have no factory index; every Ethereum factory market is past the transient zap start id
         index: leverageType === 'v0' ? undefined : Number(ALIASES_ETHEREUM.leverage_mint_markets_transient_start_id),
         leverageZap: leverageType === 'v0' ? oneAddress() : zeroAddress,
         deleverageZap: leverageType === 'v0' ? oneAddress() : zeroAddress,
@@ -209,11 +206,9 @@ export const createMockLoanMarket = ({
         userPosition: { currentLeverage: createStub(oneDecimal(1.1, 6, 2)), ...userPosition },
         ...(loanExists && { loanExists }),
       })
-  // the form starts from the market's default leverage slippage, which depends on its assets
   return {
     market,
     leverageSlippage: Number(getMarketLeverageSlippage(MOCK_CHAIN_ID, controller)),
-    /** The stub the form reads the current rates from: lend markets have their own, mint markets read the parameters */
     rates: isMint ? parameters : (lendStats.rates as MockStub),
   }
 }

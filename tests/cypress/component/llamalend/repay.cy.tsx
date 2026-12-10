@@ -23,7 +23,6 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 
 const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
-/** The submit button label is only checked when the form can submit */
 type TestCase = MockedTestCase<'repay'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
 
 const testCases: TestCase[] = [

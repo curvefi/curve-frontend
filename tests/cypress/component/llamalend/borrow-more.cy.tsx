@@ -19,7 +19,6 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-/** The submit button label is only checked when the form can submit */
 type TestCase = MockedTestCase<'borrow-more'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
 
 const VARIANTS = [

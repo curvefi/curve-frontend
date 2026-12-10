@@ -31,7 +31,6 @@ export const createLoanAssert = ({
   v0Expected: Record<string, readonly unknown[]>
   zapV2Expected: Record<string, object>
 }): ScenarioAssert => {
-  /** Unleveraged and V0 loans share the approval of the market */
   const checkMarketApproval = (stubs: Stubs, estimateGas: readonly unknown[]) => {
     expect(normalStubs.createLoanIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
     if (approved) {

@@ -75,7 +75,6 @@ export const createCreateLoanScenario = ({
     estimateGasCreateLoanApprove: createStub(`${oneInt(70_000, 200_000)}`),
   } as const
 
-  /** In llamalend.js the V0 leverage shares the approval methods of the market */
   const v0Stubs = {
     maxLeverage: createStub(maxLeverage),
     createLoanMaxRecv: createStub({ maxBorrowable: maxDebt, maxCollateral: maxTotalCollateral, leverage: maxLeverage }),
