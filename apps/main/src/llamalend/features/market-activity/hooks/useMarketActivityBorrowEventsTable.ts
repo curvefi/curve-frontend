@@ -38,8 +38,7 @@ const getAction = ({
 
   switch (type) {
     case 'Borrow':
-      if ((loanChange ?? 0) === 0) return { label: t`Add collateral` }
-      return { label: leverage ? t`Leverage` : t`Borrow` }
+      return { label: loanChange ? (leverage ? t`Leverage` : t`Borrow`) : t`Add collateral` }
     case 'RemoveCollateral':
       return { label: t`Remove collateral` }
     case 'Repay':
