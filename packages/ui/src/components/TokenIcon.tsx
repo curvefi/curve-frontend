@@ -60,7 +60,7 @@ const getTokenIconSizeSx = (
 // where 'sm' differs from MUI's 'sm'. At the moment of writing this refactor is out of scope.
 export type Size = 'sm' | 'mui-sm' | 'mui-md' | 'xs' | 'lg' | 'xl'
 
-export const DEFAULT_SIZE: Size = 'sm'
+export const DEFAULT_SIZE: Size = 'mui-sm'
 
 /**
  * The token whose icon is shown. An LP token's icon is made of its `lpCoins`, and shows a skeleton while they load.
