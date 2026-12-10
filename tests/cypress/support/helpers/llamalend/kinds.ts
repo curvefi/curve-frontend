@@ -77,3 +77,5 @@ export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => 
 }
 export const getMarketType = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].marketType
 export const getMarketVersion = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].version
+export const byMarketType = <R extends Record<MarketType, unknown>>(kind: LoanKind, values: R): R[MarketType] =>
+  values[getMarketType({ kind })]

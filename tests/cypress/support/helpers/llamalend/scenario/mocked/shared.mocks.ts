@@ -9,7 +9,7 @@ import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { toArray } from '@primitives/array.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
-import { getLeverageType, getMarketType, getMarketVersion, type LoanKind } from '../../kinds'
+import { byMarketType, getLeverageType, getMarketVersion, type LoanKind } from '../../kinds'
 import { oneMarketOfKind } from '../../markets.utils'
 import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
 import { createStub, createTransactionStub, type TestStub, type TestStubArg } from '../../test-stub.utils'
@@ -159,10 +159,10 @@ export const createMockLoanMarket = ({
     ...(loanExists && { userLoanExists: loanExists, loanExists }),
   }
   seedMarketBalances(collateral.address)
-  const isMint = getMarketType({ kind }) === MarketType.Mint
   const lendStats = createMockLendStats()
-  const market = isMint
-    ? createMockMintMarket({
+  const market = byMarketType(kind, {
+    [MarketType.Mint]: () =>
+      createMockMintMarket({
         id,
         controller,
         address: oneAddress(), // the AMM
@@ -184,8 +184,9 @@ export const createMockLoanMarket = ({
         stats: { parameters },
         ...loan,
         ...userPosition,
-      })
-    : createMockLendMarket({
+      }),
+    [MarketType.Lend]: () =>
+      createMockLendMarket({
         id,
         version: getMarketVersion({ kind }),
         llamalend,
@@ -205,11 +206,12 @@ export const createMockLoanMarket = ({
         leverageZapV2: zapV2,
         userPosition: { currentLeverage: createStub(oneDecimal(1.1, 6, 2)), ...userPosition },
         ...(loanExists && { loanExists }),
-      })
+      }),
+  })()
   return {
     market,
     leverageSlippage: Number(getMarketLeverageSlippage(MOCK_CHAIN_ID, controller)),
-    rates: isMint ? parameters : (lendStats.rates as MockStub),
+    rates: byMarketType(kind, { [MarketType.Mint]: parameters, [MarketType.Lend]: lendStats.rates as MockStub }),
   }
 }
 

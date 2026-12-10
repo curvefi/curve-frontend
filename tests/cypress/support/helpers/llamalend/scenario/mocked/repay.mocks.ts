@@ -1,11 +1,12 @@
 import type { Hex } from 'viem'
-import { getTokens, isMintMarket } from '@/llamalend/llama.utils'
+import { getTokens } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
+import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
 import { decimalMinus, decimalSum } from '@ui/lib/decimal'
-import { getRepayFromCollateral, type LoanKind } from '../../kinds'
+import { byMarketType, getRepayFromCollateral, type LoanKind } from '../../kinds'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { repayAssert } from './assert/repay'
 import { createMockLlamaApi } from './llama-api.mocks'
@@ -154,8 +155,7 @@ export const createRepayScenario = ({
   })
 
   // mint markets take the repaid debt as is, lend markets take it in an object
-  const isMint = isMintMarket(market)
-  const repayArgs = isMint ? [borrow] : [{ debt: borrow }]
+  const repayArgs = byMarketType(kind, { [MarketType.Mint]: [borrow], [MarketType.Lend]: [{ debt: borrow }] })
   const expectedRoute = { ...routeMutationMeta, calldata: routeCalldata ?? routeMutationMeta.calldata }
   const zapV2Args = { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute }
   const { collateralToken } = getTokens(market)
@@ -195,8 +195,11 @@ export const createRepayScenario = ({
       deleverageStubs,
       zapV2Stubs,
       normalExpected: {
-        health: isMint ? [borrow, false] : [{ debt: borrow, full: false }],
-        prices: isMint ? [borrow, TEST_ADDRESS] : repayArgs,
+        health: byMarketType(kind, {
+          [MarketType.Mint]: [borrow, false],
+          [MarketType.Lend]: [{ debt: borrow, full: false }],
+        }),
+        prices: byMarketType(kind, { [MarketType.Mint]: [borrow, TEST_ADDRESS], [MarketType.Lend]: repayArgs }),
         isApproved: [borrow],
         estimateGas: repayArgs,
         estimateGasApprove: [borrow],
