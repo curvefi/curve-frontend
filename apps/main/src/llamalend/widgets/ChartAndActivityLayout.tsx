@@ -201,15 +201,25 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
   const borrowSymbol = borrowToken?.symbol
   const chartFooterLegendSets = useMemo(
     () =>
-      showBands && hasUserBands
-        ? notFalsy<LegendItem>(
-            ...chart.legendSets,
-            collateralSymbol && { label: collateralSymbol, box: { fill: bandsPalette.userCollateralShareColor } },
-            borrowSymbol && { label: borrowSymbol, box: { fill: bandsPalette.userBorrowedShareColor } },
-          )
-        : chart.legendSets,
+      notFalsy<LegendItem>(
+        ...chart.legendSets,
+        {
+          label: t`Bands`,
+          box: { fill: bandsPalette.marketBandColor },
+          toggled: showBands,
+          onToggle: toggleBandsVisible,
+        },
+        showBands &&
+          hasUserBands &&
+          collateralSymbol && { label: collateralSymbol, box: { fill: bandsPalette.userCollateralShareColor } },
+        showBands &&
+          hasUserBands &&
+          borrowSymbol && { label: borrowSymbol, box: { fill: bandsPalette.userBorrowedShareColor } },
+      ),
     [
       showBands,
+      toggleBandsVisible,
+      bandsPalette.marketBandColor,
       hasUserBands,
       chart.legendSets,
       collateralSymbol,
@@ -292,15 +302,25 @@ const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLay
   const borrowSymbol = borrowToken?.symbol
   const chartFooterLegendSets = useMemo(
     () =>
-      showBands && hasUserBands
-        ? notFalsy<LegendItem>(
-            ...chart.legendSets,
-            collateralSymbol && { label: collateralSymbol, box: { fill: bandsPalette.userCollateralShareColor } },
-            borrowSymbol && { label: borrowSymbol, box: { fill: bandsPalette.userBorrowedShareColor } },
-          )
-        : chart.legendSets,
+      notFalsy<LegendItem>(
+        ...chart.legendSets,
+        {
+          label: t`Bands`,
+          box: { fill: bandsPalette.marketBandColor },
+          toggled: showBands,
+          onToggle: toggleBandsVisible,
+        },
+        showBands &&
+          hasUserBands &&
+          collateralSymbol && { label: collateralSymbol, box: { fill: bandsPalette.userCollateralShareColor } },
+        showBands &&
+          hasUserBands &&
+          borrowSymbol && { label: borrowSymbol, box: { fill: bandsPalette.userBorrowedShareColor } },
+      ),
     [
       showBands,
+      toggleBandsVisible,
+      bandsPalette.marketBandColor,
       hasUserBands,
       chart.legendSets,
       collateralSymbol,
