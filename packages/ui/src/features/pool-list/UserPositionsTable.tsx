@@ -68,6 +68,7 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
     alerts,
     emptyTitle = t`No active positions`,
     emptyDescription,
+    loading,
     addressDisplay,
     crvToken,
     Actions,
@@ -119,6 +120,8 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
           wallet={{ address: userAddress }}
           emptyTitle={emptyTitle}
           emptyDescription={emptyDescription}
+          loading={loading}
+          onReload={onReload}
         >
           <MetricsGrid
             variant="fillMobile"

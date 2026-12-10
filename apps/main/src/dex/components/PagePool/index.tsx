@@ -329,11 +329,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }}
       >
         <PoolCampaignRewardsBanner />
-        <UserPosition
-          blockchainId={blockchainId}
-          {...positionDetails}
-          wallet={{ address: userAddress, isConnecting, isConnected, connect }}
-        />
+        <UserPosition {...positionDetails} />
         {!isLiteChain(chainId) && apiPool.data && (
           <OhlcAndActivity
             chainId={chainId}

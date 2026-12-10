@@ -22,7 +22,7 @@ export const useLiquidityDetails = (
   litePool: QueryProp<LitePool | null>,
   totalUsd: QueryProp<Decimal>,
 ): PoolPositionDetailsData => {
-  const { address: account } = useWallet()
+  const { address: account, isConnecting, isConnected, connect } = useWallet()
   const params = { network, pool }
   const config = usePoolConfig(params)
   const tokenAddresses = mapQuery(config, config => config.tokens)
@@ -44,6 +44,8 @@ export const useLiquidityDetails = (
   )
 
   return {
+    blockchainId: network,
+    wallet: { address: asAddress(account), isConnecting, isConnected, connect },
     hasPosition: maybe(balance.data, balance => decimalGreaterThan(balance, '0')),
     metrics: { lpTokenTotal: q(balance), positionValue: fallbackQ(lpValue, underlyingValue) },
     marketParticipation: { userLpShare: combineQueries([balance, supply], decimalPercent) },

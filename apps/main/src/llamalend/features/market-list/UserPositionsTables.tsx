@@ -47,6 +47,7 @@ export const UserPositionsTables = ({
             maybe(hasUserPositions, positions => Object.values(positions).some(Boolean)),
           )}
           wallet={{ address: userAddress }}
+          onReload={onReload}
           emptyDescription={t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`}
         >
           <UserPositionSummary markets={queryData?.markets} selectedChains={undefined} />

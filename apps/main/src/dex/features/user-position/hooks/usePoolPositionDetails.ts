@@ -6,6 +6,7 @@ import { useUserPoolBalancesQuery } from '@/dex/queries/user-pool-balances.query
 import { useUserPoolBoostQuery } from '@/dex/queries/user-pool-boost.query'
 import { useUserPoolLiquidityUsdQuery } from '@/dex/queries/user-pool-liquidity-usd.query'
 import { useUserPoolShareQuery } from '@/dex/queries/user-pool-share.query'
+import { useWallet } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { zip } from '@primitives/array.utils'
 import { maybe } from '@primitives/objects.utils'
@@ -15,8 +16,9 @@ import { mapQuery, q, toQuery } from '@ui/features/queries/util'
 import { decimalPercent, decimalSum } from '@ui/lib/decimal'
 
 export const usePoolPositionDetails = (): PoolPositionDetailsData => {
-  const { chainId, pool, poolAddress, tokenAddresses } = usePoolContext()
-  const { address: userAddress } = useConnection()
+  const { chainId, blockchainId, pool, poolAddress, tokenAddresses } = usePoolContext()
+  const { address: userAddress, isConnecting, isConnected } = useConnection()
+  const { connect } = useWallet()
   const tokens = useTokens({ chainId })
 
   const { hasGauge, lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
@@ -40,6 +42,8 @@ export const usePoolPositionDetails = (): PoolPositionDetailsData => {
   const unstakedPercent = combineQueries([lpTokenBalance, lpTokenTotal], decimalPercent)
 
   return {
+    blockchainId,
+    wallet: { address: userAddress, isConnecting, isConnected, connect },
     hasPosition,
     marketParticipation: {
       stakedBalance: gaugeTokenBalance,

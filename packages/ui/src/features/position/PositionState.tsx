@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Address } from '@primitives/address.utils'
 import type { AllOrNone } from '@primitives/objects.utils'
-import { EmptyStateCard } from '@ui/components/EmptyStateCard'
+import { EmptyStateCard, type EmptyStateCardProps } from '@ui/components/EmptyStateCard'
 import type { ConnectionProps } from '@ui/features/connect-wallet/ConnectWalletButton'
 import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
 import type { QueryProp } from '@ui/features/queries/util'
@@ -15,12 +15,16 @@ export const PositionState = ({
   wallet: { address, ...connection },
   emptyTitle = t`No active positions`,
   emptyDescription,
+  loading,
+  onReload,
   children,
 }: {
   hasPosition: QueryProp<boolean>
   wallet: PositionWallet
   emptyTitle?: string
   emptyDescription: string
+  loading?: EmptyStateCardProps
+  onReload?: () => Promise<unknown> | void
   children: ReactNode
 }) =>
   address && hasPosition ? (
@@ -34,6 +38,7 @@ export const PositionState = ({
             title={t`Could not load your position`}
             subtitle={error.message}
             error={error}
+            refreshData={onReload}
             size="sm"
           />
         ) : (
@@ -43,6 +48,7 @@ export const PositionState = ({
             size="sm"
             direction="horizontal"
             isLoading={isLoading}
+            {...(isLoading && loading)}
           />
         )
       ) : (
