@@ -3,7 +3,7 @@ import {
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
-import { checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
+import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   getLeverageType,
   hasCalldataLimit,
@@ -21,15 +21,23 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 
 const leverageKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
-const testCases: MockedTestCase<'create-loan'>[] = [
-  ...[
-    { approved: false, title: 'fills, approves, and submits' },
-    { approved: true, title: 'fills and submits' },
-  ].flatMap(row => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
-  ...[
-    { approved: false, title: 'fills, approves, and submits with leverage' },
-    { approved: true, title: 'fills and submits with leverage' },
-  ].flatMap(row => pickKinds(leverageKinds).map(kind => ({ ...row, kind, withLeverage: true }))),
+type TestCase = MockedTestCase<'create-loan'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
+
+const VARIANTS = [
+  { approved: true, title: 'fills and submits', buttonText: 'Borrow' },
+  { approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Borrow' },
+]
+
+const testCases: TestCase[] = [
+  ...VARIANTS.flatMap(variant => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
+  ...VARIANTS.flatMap(variant =>
+    pickKinds(leverageKinds).map(kind => ({
+      ...variant,
+      kind,
+      withLeverage: true,
+      title: `${variant.title} with leverage`,
+    })),
+  ),
   // the delegation zaps have no legacy calldata limit
   ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
@@ -38,6 +46,7 @@ const testCases: MockedTestCase<'create-loan'>[] = [
     controllerApproved: false,
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
     title: 'approves delegation and creates a leveraged loan with oversized calldata',
+    buttonText: 'Approve & Borrow',
   })),
   ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
@@ -45,6 +54,7 @@ const testCases: MockedTestCase<'create-loan'>[] = [
       withLeverage: true,
       routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
       title: 'submits calldata at the size limit',
+      buttonText: 'Borrow',
     },
     {
       kind,
@@ -59,13 +69,14 @@ const testCases: MockedTestCase<'create-loan'>[] = [
 describe('CreateLoanForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(({ title, ...options }) => {
-    it(`${options.kind}: ${title}`, () => {
-      const scenario = setupMockedScenario('create-loan', options)
+  testCases.forEach(testCase => {
+    it(`${testCase.kind}: ${testCase.title}`, () => {
+      const scenario = setupMockedScenario('create-loan', testCase)
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
       writeCreateLoanForm(scenario, scenario.inputs)
-      if (options.outcome === 'blocked') return checkRouteBlocked('create-loan')
+      if (testCase.outcome === 'blocked') return checkRouteBlocked('create-loan')
+      checkLoanSubmitButton('create-loan', testCase.buttonText)
       checkLoanDetailsLoaded(scenario, scenario.details)
 
       cy.then(scenario.assert.beforeSubmit)
