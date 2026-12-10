@@ -1,7 +1,7 @@
-import { type ReactNode, useCallback, useMemo, useState } from 'react'
-import { BandsChart } from '@/llamalend/features/bands-chart/BandsChart'
+import { type ReactNode, useCallback, useMemo } from 'react'
 import { useBandsChartPalette } from '@/llamalend/features/bands-chart/hooks/useBandsChartPalette'
 import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedBandsData'
+import { OhlcChartWithBands } from '@/llamalend/features/bands-chart/OhlcChartWithBands'
 import type { ChartDataPoint } from '@/llamalend/features/bands-chart/types'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import type { LlammaOhlcChartMode } from '@/llamalend/hooks/useLlammaOhlcChartStateModel'
@@ -19,7 +19,7 @@ import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { Tabs } from '@ui/components/Tabs/Tabs'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
-import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
+import type { OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
 import type { TimeOption } from '@ui/features/candle-chart/types'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
@@ -48,12 +48,6 @@ const METRIC_CATEGORY = 'llamalend.marketCharts'
 const LEGACY_SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation threshold, health mostly follows price (and slowly declines from interest). In the liquidation range, health drops on any price movement as collateral is worn down inside the bands.`
 const SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation range, health follows the price. In the liquidation range, health stays at 1.00 and the liquidation buffer drops on any price movement as collateral is worn down inside the bands.`
 const PRICE_VALUE_OPTIONS = { abbreviate: false, formatter: (value: Amount) => formatNumber(value, 'token.precise') }
-
-// Ignore tiny floating-point jitter from chart autoscale updates.
-// This keeps the layout from re-rendering when the visible range is effectively unchanged.
-const VISIBLE_PRICE_RANGE_CHANGE_TOLERANCE = 1e-8
-const hasVisiblePriceRangeChanged = (previous: { min: number; max: number }, next: { min: number; max: number }) =>
-  Math.max(Math.abs(previous.min - next.min), Math.abs(previous.max - next.max)) >= VISIBLE_PRICE_RANGE_CHANGE_TOLERANCE
 
 const useMarketTokenPair = () => {
   const { apiMarket, marketQuery } = useMarketContext()
@@ -201,14 +195,6 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
   const [isBandsVisible, setIsBandsVisible] = useBandsChartVisible()
   const toggleBandsVisible = useCallback(() => setIsBandsVisible(prev => !prev), [setIsBandsVisible])
   const bandsPalette = useBandsChartPalette()
-  const [candlePriceRange, setCandlePriceRange] = useState<{ min: number; max: number } | undefined>()
-
-  const handleVisiblePriceRangeChange = useCallback((min: number, max: number) => {
-    setCandlePriceRange(previous =>
-      previous && !hasVisiblePriceRangeChanged(previous, { min, max }) ? previous : { min, max },
-    )
-  }, [])
-
   const showBands = isBandsVisible
   const hasUserBands = !!bands.data?.some(isUserBand)
   const collateralSymbol = collateralToken?.symbol
@@ -265,30 +251,13 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
       />
       <CardContent component={Stack} sx={{ gap: Spacing.md }}>
         <MarketPriceMetrics />
-        <Stack
-          sx={{
-            display: showBands ? 'grid' : undefined,
-            gridTemplateColumns: showBands ? { mobile: '5fr 1fr', tablet: '7fr 1fr' } : undefined,
-          }}
-        >
-          <OhlcChart
-            {...chart.ohlcChartProps}
-            onVisiblePriceRangeChange={showBands ? handleVisiblePriceRangeChange : undefined}
-          />
-          {showBands && (
-            <BandsChart
-              bands={bands}
-              oraclePrice={chart.ohlcChartProps.latestOraclePrice}
-              collateralToken={collateralToken}
-              borrowToken={borrowToken}
-              newLiquidationRange={chart.ohlcChartProps.liquidationRange?.new}
-              liqRangeCurrentVisible={chart.ohlcChartProps.liqRangeCurrentVisible}
-              liqRangeNewVisible={chart.ohlcChartProps.liqRangeNewVisible}
-              priceRange={candlePriceRange}
-              height={chart.ohlcChartProps.chartHeight}
-            />
-          )}
-        </Stack>
+        <OhlcChartWithBands
+          ohlcChartProps={chart.ohlcChartProps}
+          bands={bands}
+          showBands={showBands}
+          collateralToken={collateralToken}
+          borrowToken={borrowToken}
+        />
         <ChartFooter
           legendSets={chartFooterLegendSets}
           description={useNewLlamalendHealth() ? SOFT_LIQUIDATION_DESCRIPTION : LEGACY_SOFT_LIQUIDATION_DESCRIPTION}
@@ -317,14 +286,6 @@ const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLay
   const [isBandsVisible, setIsBandsVisible] = useBandsChartVisible()
   const toggleBandsVisible = useCallback(() => setIsBandsVisible(prev => !prev), [setIsBandsVisible])
   const bandsPalette = useBandsChartPalette()
-  const [candlePriceRange, setCandlePriceRange] = useState<{ min: number; max: number } | undefined>()
-
-  const handleVisiblePriceRangeChange = useCallback((min: number, max: number) => {
-    setCandlePriceRange(previous =>
-      previous && !hasVisiblePriceRangeChanged(previous, { min, max }) ? previous : { min, max },
-    )
-  }, [])
-
   const showBands = isBandsVisible
   const hasUserBands = !!bands.data?.some(isUserBand)
   const collateralSymbol = collateralToken?.symbol
@@ -375,30 +336,13 @@ const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLay
           />
         }
       />
-      <Stack
-        sx={{
-          display: showBands ? 'grid' : undefined,
-          gridTemplateColumns: showBands ? { mobile: '5fr 1fr', tablet: '7fr 1fr' } : undefined,
-        }}
-      >
-        <OhlcChart
-          {...chart.ohlcChartProps}
-          onVisiblePriceRangeChange={showBands ? handleVisiblePriceRangeChange : undefined}
-        />
-        {showBands && (
-          <BandsChart
-            bands={bands}
-            oraclePrice={chart.ohlcChartProps.latestOraclePrice}
-            collateralToken={collateralToken}
-            borrowToken={borrowToken}
-            newLiquidationRange={chart.ohlcChartProps.liquidationRange?.new}
-            liqRangeCurrentVisible={chart.ohlcChartProps.liqRangeCurrentVisible}
-            liqRangeNewVisible={chart.ohlcChartProps.liqRangeNewVisible}
-            priceRange={candlePriceRange}
-            height={chart.ohlcChartProps.chartHeight}
-          />
-        )}
-      </Stack>
+      <OhlcChartWithBands
+        ohlcChartProps={chart.ohlcChartProps}
+        bands={bands}
+        showBands={showBands}
+        collateralToken={collateralToken}
+        borrowToken={borrowToken}
+      />
       <ChartFooter
         legendSets={chartFooterLegendSets}
         description={useNewLlamalendHealth() ? SOFT_LIQUIDATION_DESCRIPTION : LEGACY_SOFT_LIQUIDATION_DESCRIPTION}
