@@ -120,7 +120,7 @@ export type ResidualClaimsTableData = PoolTableData & {
   claimablesTotalUsd: QueryProp<Decimal>
   emptyTitle?: string
   emptyDescription: string
-  loading?: EmptyStateCardProps
+  emptyState?: EmptyStateCardProps | false
 }
 
 export type UserPositionsTableData = ResidualClaimsTableData & { totalLiquidityUsd: QueryProp<Decimal> }

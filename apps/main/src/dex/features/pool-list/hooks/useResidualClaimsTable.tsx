@@ -80,7 +80,7 @@ export const useResidualClaimsTable = (
     ),
     emptyTitle: t`No residual rewards`,
     emptyDescription: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
-    loading: {
+    emptyState: tableQuery.isLoading && {
       isLoading: false, // Keep the scanning message visible - no skeleton, show the PongLoader instead.
       title: t`Searching for your residual rewards`,
       description: t`Scanning ${scanPoolCount || 'all'} ${capitalize(blockchainId)} pools. This may take a while.`,

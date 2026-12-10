@@ -15,7 +15,7 @@ export const PositionState = ({
   wallet: { address, ...connection },
   emptyTitle = t`No active positions`,
   emptyDescription,
-  loading,
+  emptyState,
   onReload,
   children,
 }: {
@@ -23,7 +23,7 @@ export const PositionState = ({
   wallet: PositionWallet
   emptyTitle?: string
   emptyDescription: string
-  loading?: EmptyStateCardProps
+  emptyState?: EmptyStateCardProps | false
   onReload?: () => Promise<unknown> | void
   children: ReactNode
 }) =>
@@ -48,7 +48,7 @@ export const PositionState = ({
             size="sm"
             direction="horizontal"
             isLoading={isLoading}
-            {...(isLoading && loading)}
+            {...emptyState}
           />
         )
       ) : (

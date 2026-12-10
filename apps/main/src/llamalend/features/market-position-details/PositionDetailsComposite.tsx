@@ -77,6 +77,7 @@ const PositionTab = ({ type, hasPosition: position }: PositionDetailsCompositePr
   return (
     <PositionState
       hasPosition={position}
+      emptyState={{ testId: `no-position-${type.toLowerCase()}` }}
       wallet={{ address: userAddress, isConnecting, isConnected, connect }}
       emptyDescription={t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`}
     >
