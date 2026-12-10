@@ -4,6 +4,7 @@ import {
   submitCollateralAddForm,
   submitCollateralRemoveForm,
 } from '@cy/support/helpers/llamalend/forms/collateral.helpers'
+import { checkLoanSubmitButton } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import { LOAN_KIND_NAMES, pickKinds } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -23,7 +24,7 @@ describe('Collateral forms (mocked)', () => {
         cy.mount(<LlamalendFormTest scenario={scenario} form="add-collateral" />)
 
         getCollateralInput('add-collateral-input').type(collateral)
-        cy.get('[data-testid="add-collateral-submit-button"]').should('be.enabled').and('have.text', buttonText)
+        checkLoanSubmitButton('add-collateral', buttonText)
         checkCollateralDetailsLoaded(scenario, { current: currentCollateral, future: futureCollateral })
 
         cy.then(assert.beforeSubmit)
@@ -39,9 +40,7 @@ describe('Collateral forms (mocked)', () => {
       cy.mount(<LlamalendFormTest scenario={scenario} form="remove-collateral" />)
 
       getCollateralInput('remove-collateral-input').type(collateral)
-      cy.get('[data-testid="remove-collateral-submit-button"]')
-        .should('be.enabled')
-        .and('have.text', 'Remove collateral')
+      checkLoanSubmitButton('remove-collateral', 'Remove collateral')
       checkCollateralDetailsLoaded(scenario, { current: currentCollateral, future: futureCollateral })
 
       cy.then(assert.beforeSubmit)

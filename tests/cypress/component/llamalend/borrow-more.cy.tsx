@@ -3,7 +3,7 @@ import {
   submitBorrowMoreForm,
   writeBorrowMoreForm,
 } from '@cy/support/helpers/llamalend/forms/borrow-more.helpers'
-import { checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
+import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   hasCalldataLimit,
   hasLeveragedBorrowMore,
@@ -86,8 +86,7 @@ describe('BorrowMoreForm (mocked)', () => {
 
       writeBorrowMoreForm(scenario, scenario.inputs)
       if (testCase.outcome === 'blocked') return checkRouteBlocked('borrow-more')
-      // enabled once the debounced inputs apply, so the details below are for the typed values
-      cy.get('[data-testid="borrow-more-submit-button"]').should('be.enabled').and('have.text', testCase.buttonText)
+      checkLoanSubmitButton('borrow-more', testCase.buttonText)
       checkBorrowMoreDetailsLoaded(scenario, scenario.details)
 
       cy.then(scenario.assert.beforeSubmit)

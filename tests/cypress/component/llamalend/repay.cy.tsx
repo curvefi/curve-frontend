@@ -1,4 +1,4 @@
-import { checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
+import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   checkRepayDetailsLoaded,
   selectRepayToken,
@@ -91,7 +91,7 @@ describe('RepayForm (mocked)', () => {
       selectRepayToken(scenario.repayToken)
       writeRepayLoanForm(scenario, scenario.inputs)
       if (testCase.outcome === 'blocked') return checkRouteBlocked('repay')
-      cy.get('[data-testid="repay-submit-button"]').should('be.enabled').and('have.text', testCase.buttonText)
+      checkLoanSubmitButton('repay', testCase.buttonText)
       checkRepayDetailsLoaded(scenario, scenario.details)
 
       cy.then(scenario.assert.beforeSubmit)

@@ -26,6 +26,10 @@ export function submitLoanForm(
   return cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
+/** Enabled once the debounced inputs apply, so the details checked after it are for the typed values */
+export const checkLoanSubmitButton = (form: string, buttonText: string) =>
+  cy.get(`[data-testid="${form}-submit-button"]`).should('be.enabled').and('have.text', buttonText)
+
 /** The form shows the route error and keeps the submit disabled, like for a route whose calldata is over the zap limit */
 export const checkRouteBlocked = (form: string) => {
   cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
