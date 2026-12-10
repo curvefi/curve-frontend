@@ -64,7 +64,7 @@ export const TokensInPoolSummary = ({ blockchainId, chainId }: Props) => {
           tokensInPool[TOKEN_H],
         ) && (
           <Box flex flexAlignItems="center">
-            <StyledBWButtonTokenIcon />
+            <StyledBWButtonTokenIcon size='lg' />
             <SummaryDataPlaceholder>{t`No tokens selected`}</SummaryDataPlaceholder>
           </Box>
         )}
