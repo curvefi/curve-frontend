@@ -6,10 +6,9 @@ import {
   getAddress,
   zeroAddress,
 } from 'viem'
-import { getWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
+import { requireWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
 import type { TokenParams, TokenQuery } from '@evm-ui/queries/query-types'
 import { tokenValidationGroup } from '@evm-ui/queries/validation/token-validation'
-import { assert } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { readContract } from '@wagmi/core'
@@ -22,9 +21,8 @@ export const {
 } = queryFactory({
   queryKey: ({ chainId, tokenAddress }: TokenParams) => ({ name: 'tokenErc4626', chainId, tokenAddress }) as const,
   queryFn: async ({ chainId, tokenAddress }: TokenQuery) => {
-    const config = assert(getWagmiConfig(), 'Wagmi config is unavailable')
     try {
-      const assetAddress = await readContract(config, {
+      const assetAddress = await readContract(requireWagmiConfig(), {
         chainId,
         address: getAddress(tokenAddress),
         abi: erc4626Abi,
