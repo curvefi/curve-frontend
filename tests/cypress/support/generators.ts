@@ -1,49 +1,10 @@
-import { BigNumber } from 'bignumber.js'
-import type { Address } from '@primitives/address.utils'
-import type { Decimal } from '@primitives/decimal.utils'
-import { range, recordValues } from '@primitives/objects.utils'
-import { decimal } from '@ui/lib/decimal'
-import { TIME_FRAMES } from '@ui/lib/time'
+import { createGenerators } from '@ui/lib/generators'
 import { createSeededRandom, getTestSeed } from './seed'
 
-export const MAX_USD_VALUE = 400_000_000
+export { MAX_USD_VALUE } from '@ui/lib/generators'
 
 let seededRandom: (() => number) | undefined
 const random = () => (seededRandom ??= createSeededRandom(getTestSeed()))()
 
-export const oneFloat = (minOrMax = 1, maxExclusive?: number): number =>
-  maxExclusive == null ? random() * minOrMax : minOrMax + random() * (maxExclusive - minOrMax)
-
-export const oneDecimal = (minOrMax = 1, maxExclusive?: number, maxDecimals = 6): Decimal =>
-  decimal(new BigNumber(oneFloat(minOrMax, maxExclusive)).decimalPlaces(maxDecimals, BigNumber.ROUND_DOWN).toString())!
-
-export const oneInt = (minOrMax = 100, maxExclusive?: number): number => Math.floor(oneFloat(minOrMax, maxExclusive))
-
-export const oneOf = <T>(...options: T[]) => options[oneInt(0, options.length)]
-export const oneBool = () => oneOf(true, false)
-export const oneValueOf = <K extends PropertyKey, T>(obj: Record<K, T>) => oneOf(...recordValues(obj))
-
-export const oneAddress = (): Address =>
-  `0x${range(4) // create separate ints otherwise they aren't large enough
-    .map(() =>
-      oneInt(0, 16 ** 10)
-        .toString(16)
-        .padStart(10, '0'),
-    )
-    .join('')}`
-
-export const onePrice = (max = MAX_USD_VALUE) => oneFloat(max)
-
-export const shuffle = <T>(...options: T[]): T[] => {
-  const result = [...options]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = oneInt(i + 1)
-    ;[result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
-}
-
-export const oneDate = ({
-  minDate = new Date(Date.now() - TIME_FRAMES.YEAR_MS), // 1 year ago
-  maxDate = new Date(Date.now()),
-}: { minDate?: Date; maxDate?: Date } = {}): Date => new Date(oneFloat(minDate.getTime(), maxDate.getTime()))
+export const { oneFloat, oneDecimal, oneInt, oneOf, oneBool, oneValueOf, oneAddress, onePrice, shuffle, oneDate } =
+  createGenerators(random)
