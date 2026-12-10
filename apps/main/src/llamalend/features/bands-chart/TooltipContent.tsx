@@ -73,10 +73,10 @@ export const TooltipContent = ({ data, collateralToken, borrowToken }: TooltipCo
                 {getTokenPairUnit([collateralToken?.symbol, borrowToken?.symbol])}
               </TooltipItem>
               <TooltipItem variant="subItem" title={t`Min`}>
-                {formatChartAxisNumber(data.p_down, { abbreviateFrom: false })}
+                {formatChartAxisNumber(Math.min(data.p_down, data.p_up), { abbreviateFrom: false })}
               </TooltipItem>
               <TooltipItem variant="subItem" title={t`Max`}>
-                {formatChartAxisNumber(data.p_up, { abbreviateFrom: false })}
+                {formatChartAxisNumber(Math.max(data.p_down, data.p_up), { abbreviateFrom: false })}
               </TooltipItem>
               <TooltipItem title={t`Band balances`} sx={{ marginTop: Spacing.sm }}>
                 {`${calculateBandShare(data.bandCollateralValue, data.bandTotalValue)} / ${calculateBandShare(data.bandBorrowedAmount, data.bandTotalValue)}`}
