@@ -3,6 +3,7 @@ import { sortBy } from 'lodash'
 import { formatNumber } from '@primitives/number.utils'
 import { maybe, notFalsy } from '@primitives/objects.utils'
 import { toLocalTimestampSeconds } from '@primitives/timestamp.utils'
+import { t } from '@ui/lib/i18n'
 import type { LpPriceOhlcDataFormatted, OraclePriceData } from './types'
 
 type OhlcPoint = {
@@ -158,3 +159,27 @@ export const priceMinMove = (maxPrice: number, delta: number) => {
   const decimals = delta > 0 ? 2 - Math.floor(Math.log10(delta)) : DEFAULT_MIN_MOVE_DECIMALS
   return 10 ** -Math.min(maxDecimals, Math.max(DEFAULT_MIN_MOVE_DECIMALS, decimals))
 }
+
+/** The format of the chart's price axis. */
+export function getPriceFormat(ohlcData: LpPriceOhlcDataFormatted[] | undefined) {
+  // Ignore the same anomalous candles as the price scale does, or one of them decides the precision for the rest.
+  const range = calculateRobustPriceRange(ohlcData?.flatMap(({ low, high }) => [low, high]) ?? [], [], 0.02, 0.98, 0)
+  const { minValue, maxValue } = range ?? { minValue: 0, maxValue: 1 }
+  const delta = maxValue - minValue
+
+  return {
+    type: 'custom' as const,
+    formatter: (price: number) => priceFormatter(price, delta),
+    minMove: priceMinMove(maxValue, delta),
+  }
+}
+
+export const getCandleValues = (
+  { open, high, low, close }: LpPriceOhlcDataFormatted,
+  formatPrice: (price: number) => string,
+) => [
+  { label: t`Open`, value: formatPrice(open) },
+  { label: t`High`, value: formatPrice(high) },
+  { label: t`Low`, value: formatPrice(low) },
+  { label: t`Close`, value: formatPrice(close) },
+]

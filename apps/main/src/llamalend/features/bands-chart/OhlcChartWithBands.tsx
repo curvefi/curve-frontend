@@ -4,7 +4,10 @@ import { EvmChartStateWrapper } from '@evm-ui/shared/ui/EvmChartStateWrapper'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
 import Popper from '@mui/material/Popper'
+import { notFalsy } from '@primitives/objects.utils'
+import { ChartValues } from '@ui/features/candle-chart/ChartValues'
 import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
+import { getCandleValues, getPriceFormat } from '@ui/features/candle-chart/utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { BANDS_WIDTH_RATIO, createBandsPrimitive } from './bands-primitive'
@@ -35,26 +38,33 @@ export const OhlcChartWithBands = ({
 }: OhlcChartWithBandsProps) => {
   const palette = useBandsChartPalette()
   const [hovered, setHovered] = useState<HoveredBand>()
+  const [hoveredTime, setHoveredTime] = useState<Time>()
   const primitive = useMemo(
     () => (showBands && bands.data?.length ? createBandsPrimitive(bands.data, palette) : undefined),
     [showBands, bands.data, palette],
   )
   const handleCrosshairMove = useCallback(
-    ({ point, sourceEvent }: MouseEventParams<Time>) => {
+    ({ point, sourceEvent, time }: MouseEventParams<Time>) => {
+      setHoveredTime(time)
       const band = point && primitive?.bandAt(point)
       setHovered(band && sourceEvent && { band, clientX: sourceEvent.clientX, clientY: sourceEvent.clientY })
     },
     [primitive],
   )
+  const candles = ohlcChartProps.series.data?.ohlcData
+  const formatPrice = useMemo(() => getPriceFormat(candles).formatter, [candles])
+  // There is no hovered candle over the bands, so fall back to the latest.
+  const candle = candles?.find(({ time }) => time === hoveredTime) ?? candles?.at(-1)
 
   return (
     <Box sx={{ position: 'relative' }}>
       <OhlcChart
         {...ohlcChartProps}
         primitive={primitive}
-        onCrosshairMove={primitive && handleCrosshairMove}
+        onCrosshairMove={handleCrosshairMove}
         rightOffsetRatio={showBands ? RIGHT_OFFSET_RATIO : undefined}
       />
+      <ChartValues rows={notFalsy(candle && getCandleValues(candle, formatPrice))} />
       {showBands && !bands.data?.length && (
         <Box sx={{ position: 'absolute', top: 0, right: 0, width: `${BANDS_WIDTH_RATIO * 100}%` }}>
           <EvmChartStateWrapper

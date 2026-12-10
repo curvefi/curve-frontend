@@ -25,7 +25,7 @@ import type { ChartColors } from './hooks/useChartPalette'
 import { useChartRightOffset } from './hooks/useChartRightOffset'
 import { useHistoricalChartPagination } from './hooks/useHistoricalChartPagination'
 import type { LpPriceOhlcDataFormatted, OraclePriceData, LiquidationRanges, LlammaLiquididationRange } from './types'
-import { calculateRobustPriceRange, priceFormatter, priceMinMove } from './utils'
+import { calculateRobustPriceRange, getPriceFormat } from './utils'
 
 type RangeValueAccumulator = { upper?: number; lower?: number }
 
@@ -65,19 +65,6 @@ const normalizeLiquidationRangePoints = (range?: LlammaLiquididationRange | null
   const rangeEndTime = range.endTime ?? fallbackEnd
 
   return orderedPoints.map(point => ({ ...point, time: point.time as Time, rangeStartTime, rangeEndTime }))
-}
-
-function getPriceFormat(ohlcData: LpPriceOhlcDataFormatted[] | undefined) {
-  // Ignore the same anomalous candles as the price scale does, or one of them decides the precision for the rest.
-  const range = calculateRobustPriceRange(ohlcData?.flatMap(({ low, high }) => [low, high]) ?? [], [], 0.02, 0.98, 0)
-  const { minValue, maxValue } = range ?? { minValue: 0, maxValue: 1 }
-  const delta = maxValue - minValue
-
-  return {
-    type: 'custom' as const,
-    formatter: (price: number) => priceFormatter(price, delta),
-    minMove: priceMinMove(maxValue, delta),
-  }
 }
 
 type LiquidationRangeSeriesApi = ISeriesApi<
