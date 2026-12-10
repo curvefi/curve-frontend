@@ -67,7 +67,6 @@ export const FieldToken = ({
           label={token}
           tooltip={isNetworkToken ? t`Balance minus estimated gas` : (tokenAddress ?? '')}
           token={{ address: tokenAddress as Address }}
-          size="lg"
         />
       }
       {...(haveSameTokenName && { label: `${token} ${shortenAddress(tokenAddress)}` })}

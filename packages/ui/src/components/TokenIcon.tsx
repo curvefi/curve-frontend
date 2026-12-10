@@ -20,7 +20,7 @@ const { IconSize } = SizesAndSpaces
 // Note: sm size is omitted because it has a custom size
 const MAIN_ICON_SIZE = { xs: IconSize.xs, sm: IconSize.sm, md: IconSize.md, lg: IconSize.lg, xl: IconSize.xl } as const
 export type Size = keyof typeof MAIN_ICON_SIZE
-export const DEFAULT_SIZE: Size = 'sm'
+export const DEFAULT_SIZE: Size = 'lg'
 
 const squareSize = <T,>(value: T) => ({ width: value, height: value })
 
