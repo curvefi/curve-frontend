@@ -1,25 +1,10 @@
 import type { IChartApi } from 'lightweight-charts'
 import { useEffect, type RefObject } from 'react'
 
-type Params = {
-  chartRef: RefObject<IChartApi | null>
-  onVisibleLogicalRangeChange: () => void
-  enableVisiblePriceRangeSync: boolean
-  scheduleEmitPriceRange: () => void
-}
+type Params = { chartRef: RefObject<IChartApi | null>; onVisibleLogicalRangeChange: () => void }
 
-/**
- * Owns reusable timeScale event subscriptions used by CandleChart:
- * - logical range changes (for fetch-more and related chart state)
- * - size changes (to refresh externally synced visible y-range)
- */
-export const useCandleTimeScaleSubscriptions = ({
-  chartRef,
-  onVisibleLogicalRangeChange,
-  enableVisiblePriceRangeSync,
-  scheduleEmitPriceRange,
-}: Params) => {
-  // Keep data-loading behavior tied to timeScale logical range changes.
+/** Keeps data loading tied to the time scale's visible logical range. */
+export const useCandleTimeScaleSubscriptions = ({ chartRef, onVisibleLogicalRangeChange }: Params) => {
   useEffect(() => {
     if (!chartRef.current) return
 
@@ -30,18 +15,4 @@ export const useCandleTimeScaleSubscriptions = ({
       timeScale.unsubscribeVisibleLogicalRangeChange(onVisibleLogicalRangeChange)
     }
   }, [chartRef, onVisibleLogicalRangeChange])
-
-  // Re-emit visible price range on timeScale size changes when an external
-  // consumer is interested in y-range updates.
-  useEffect(() => {
-    if (!chartRef.current || !enableVisiblePriceRangeSync) return
-
-    const timeScale = chartRef.current.timeScale()
-    timeScale.subscribeSizeChange(scheduleEmitPriceRange)
-    scheduleEmitPriceRange()
-
-    return () => {
-      timeScale.unsubscribeSizeChange(scheduleEmitPriceRange)
-    }
-  }, [chartRef, enableVisiblePriceRangeSync, scheduleEmitPriceRange])
 }

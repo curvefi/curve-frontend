@@ -6,6 +6,8 @@ import type {
   LineWidth,
   IPriceLine,
   CustomSeriesWhitespaceData,
+  ISeriesPrimitive,
+  MouseEventParams,
 } from 'lightweight-charts'
 import { createChart, ColorType, LineStyle, CandlestickSeries, LineSeries } from 'lightweight-charts'
 import { sortBy } from 'lodash'
@@ -20,9 +22,8 @@ import { createLiquidationRangeSeries } from './custom-series/liquidationRangeSe
 import type { LiquidationRangePoint, LiquidationRangeSeriesOptions } from './custom-series/liquidationRangeSeries'
 import { useCandleTimeScaleSubscriptions } from './hooks/useCandleTimeScaleSubscriptions'
 import type { ChartColors } from './hooks/useChartPalette'
+import { useChartRightOffset } from './hooks/useChartRightOffset'
 import { useHistoricalChartPagination } from './hooks/useHistoricalChartPagination'
-import { useInitialChartRightOffset } from './hooks/useInitialChartRightOffset'
-import { useVisiblePriceRangeSync } from './hooks/useVisiblePriceRangeSync'
 import type { LpPriceOhlcDataFormatted, OraclePriceData, LiquidationRanges, LlammaLiquididationRange } from './types'
 import { calculateRobustPriceRange, priceFormatter } from './utils'
 
@@ -130,7 +131,7 @@ const getSeriesAppearance = (variant: 'current' | 'new' | 'historical', colors: 
   }
 }
 
-type Props = {
+export type CandleChartProps = {
   /**
    * If the chart is used on a Llamalend market page we hide the candle series label and label line.
    */
@@ -146,7 +147,12 @@ type Props = {
   liqRangeCurrentVisible?: boolean
   liqRangeNewVisible?: boolean
   latestOraclePrice?: Decimal
-  onVisiblePriceRangeChange?: (min: number, max: number) => void
+  /** Drawn on the price scale of the candles, or of the oracle price when there are no candles. Must be stable. */
+  primitive?: ISeriesPrimitive<Time>
+  /** Must be stable. */
+  onCrosshairMove?: (params: MouseEventParams<Time>) => void
+  /** Free space after the last candle, as a share of the chart width. */
+  rightOffsetRatio?: number
 }
 
 export const CandleChart = ({
@@ -162,8 +168,10 @@ export const CandleChart = ({
   liqRangeCurrentVisible,
   liqRangeNewVisible,
   latestOraclePrice,
-  onVisiblePriceRangeChange,
-}: Props) => {
+  primitive,
+  onCrosshairMove,
+  rightOffsetRatio,
+}: CandleChartProps) => {
   /*
    * lightweight-charts is an imperative canvas charting library: createChart()
    * creates a chart instance, and every series/price line/subscription is a
@@ -434,6 +442,28 @@ export const CandleChart = ({
     }
   }, [])
 
+  useEffect(() => {
+    const chart = chartRef.current
+    if (!chart || !onCrosshairMove) return
+
+    chart.subscribeCrosshairMove(onCrosshairMove)
+    return () => chart.unsubscribeCrosshairMove(onCrosshairMove)
+  }, [onCrosshairMove])
+
+  // A series without data has no price scale to draw on. Colors are dependencies because the candle series is
+  // replaced when they change.
+  const hasCandles = !!ohlcData?.length
+  useEffect(() => {
+    const series = hasCandles ? candlestickSeriesRef.current : oraclePriceSeriesRef.current
+    if (!series || !primitive) return
+
+    series.attachPrimitive(primitive)
+    return () => {
+      // The chart is already removed on unmount.
+      if (chartRef.current) series.detachPrimitive(primitive)
+    }
+  }, [primitive, hasCandles, colors.green, colors.red])
+
   // Update OHLC data and price formatting when it changes
   useEffect(() => {
     if (!chartRef.current || !candlestickSeriesRef.current || !ohlcData) return
@@ -445,7 +475,7 @@ export const CandleChart = ({
     restoreVisibleRangeAfterDataUpdate()
   }, [ohlcData, restoreVisibleRangeAfterDataUpdate])
 
-  useInitialChartRightOffset({ chartRef, hasSeriesData })
+  useChartRightOffset({ chartRef, hasSeriesData, offsetRatio: rightOffsetRatio })
 
   // Update oracle price data and scaling when they change
   useEffect(() => {
@@ -482,44 +512,7 @@ export const CandleChart = ({
     oraclePriceSeriesRef.current.applyOptions({ color: colors.oraclePrice, visible: oraclePriceVisible })
   }, [colors.oraclePrice, oraclePriceVisible])
 
-  const { scheduleEmitPriceRange } = useVisiblePriceRangeSync({
-    chartRef,
-    chartContainerRef,
-    onVisiblePriceRangeChange,
-  })
-  useCandleTimeScaleSubscriptions({
-    chartRef,
-    onVisibleLogicalRangeChange: handleVisibleLogicalRangeChange,
-    enableVisiblePriceRangeSync: !!onVisiblePriceRangeChange,
-    scheduleEmitPriceRange,
-  })
-
-  // Listen to series data updates to catch autoscale changes caused by setData/update.
-  useEffect(() => {
-    if (!onVisiblePriceRangeChange) return
-
-    const watchedSeries = [
-      candlestickSeriesRef.current,
-      oraclePriceSeriesRef.current,
-      currentRangeSeriesRef.current,
-      newRangeSeriesRef.current,
-      ...historicalRangeSeriesRef.current,
-    ]
-
-    watchedSeries.forEach(series => {
-      series?.subscribeDataChanged(scheduleEmitPriceRange)
-    })
-
-    if (watchedSeries.length > 0) {
-      scheduleEmitPriceRange()
-    }
-
-    return () => {
-      watchedSeries.forEach(series => {
-        series?.unsubscribeDataChanged(scheduleEmitPriceRange)
-      })
-    }
-  }, [onVisiblePriceRangeChange, scheduleEmitPriceRange, liqRangeCurrentVisible, liqRangeNewVisible, liquidationRange])
+  useCandleTimeScaleSubscriptions({ chartRef, onVisibleLogicalRangeChange: handleVisibleLogicalRangeChange })
 
   // Update liquidation range data when it changes
   useEffect(() => {
@@ -544,7 +537,6 @@ export const CandleChart = ({
       currentRangeSeriesRef.current?.setData([])
       newRangeSeriesRef.current?.setData([])
       historicalRangeSeriesRef.current.forEach(series => series?.setData([]))
-      scheduleEmitPriceRange()
       return
     }
 
@@ -571,16 +563,7 @@ export const CandleChart = ({
       const normalized = historicalRanges[index] ? normalizeLiquidationRangePoints(historicalRanges[index]) : []
       series.setData(normalized)
     })
-
-    // Liquidation range data can expand the price scale — re-emit so the bands chart stays in sync.
-    scheduleEmitPriceRange()
-  }, [
-    liquidationRange,
-    liquidationRange?.historical,
-    liqRangeCurrentVisible,
-    liqRangeNewVisible,
-    scheduleEmitPriceRange,
-  ])
+  }, [liquidationRange, liquidationRange?.historical, liqRangeCurrentVisible, liqRangeNewVisible])
 
   // Update liquidation range series colors and price line styling
   useEffect(() => {
