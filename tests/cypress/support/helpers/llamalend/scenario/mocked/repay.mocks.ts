@@ -25,7 +25,7 @@ import {
 /** Where the repaid debt comes from: the wallet, or the position collateral sold through the kind's zap */
 type RepayFrom = 'wallet' | 'collateral'
 
-/** How the form repays: from the wallet, with the legacy mint V1 deleverage zap, or through a ZapV2 */
+/** How the form repays: from the wallet, with the legacy mint deleverage zap, or through a ZapV2 */
 export type RepayImplementation = 'unleveraged' | 'deleverage' | 'zapV2'
 
 const getImplementation = (kind: LoanKind, repayFrom: RepayFrom): RepayImplementation =>
