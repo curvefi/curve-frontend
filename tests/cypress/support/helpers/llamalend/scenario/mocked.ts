@@ -41,6 +41,9 @@ type MockedForm = keyof MockedBuilders
 /** The options of a form's scenario builder, to type the test case tables */
 export type MockedOptions<F extends MockedForm> = Parameters<MockedBuilders[F]>[0]
 
+/** A row of a form's test case table */
+export type MockedTestCase<F extends MockedForm> = MockedOptions<F> & { title: string }
+
 /**
  * Stubs the llamalend.js market for the form and installs it with the gas info, ready to mount.
  * Returns the form's inputs and expectations, and `assert` when the form checks its stub calls around submit.

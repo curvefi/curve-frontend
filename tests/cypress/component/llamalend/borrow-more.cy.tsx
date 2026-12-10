@@ -12,7 +12,7 @@ import {
   pickKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   ZAP_V2_LEGACY_LIMIT_CALLDATA,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
@@ -20,9 +20,7 @@ import {
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
 /** The submit button label is only checked when the form can submit */
-type TestCase = MockedOptions<'borrow-more'> & { title: string } & (
-    { outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' }
-  )
+type TestCase = MockedTestCase<'borrow-more'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
 
 const VARIANTS = [
   { approved: true, title: 'fills and submits (already approved)', withCollateral: false, buttonText: 'Borrow More' },

@@ -12,7 +12,7 @@ import {
   pickKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   ZAP_V2_LEGACY_LIMIT_CALLDATA,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
@@ -21,7 +21,7 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 
 const leverageKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
-const testCases: (MockedOptions<'create-loan'> & { title: string })[] = [
+const testCases: MockedTestCase<'create-loan'>[] = [
   ...[
     { approved: false, title: 'fills, approves, and submits' },
     { approved: true, title: 'fills and submits' },

@@ -14,7 +14,7 @@ import {
   pickKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   ZAP_V2_LEGACY_LIMIT_CALLDATA,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
@@ -24,9 +24,7 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
 /** The submit button label is only checked when the form can submit */
-type TestCase = MockedOptions<'repay'> & { title: string } & (
-    { outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' }
-  )
+type TestCase = MockedTestCase<'repay'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
 
 const testCases: TestCase[] = [
   ...[

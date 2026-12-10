@@ -10,10 +10,10 @@ import {
   checkSupplyInputValidation,
 } from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const testCases: (MockedOptions<'deposit'> & { title: string; validate?: boolean; confirmLowSolvency?: boolean })[] = [
+const testCases: (MockedTestCase<'deposit'> & { validate?: boolean; confirmLowSolvency?: boolean })[] = [
   { title: 'validates amounts, fills and submits (already approved)', validate: true },
   { title: 'fills, approves, and submits', approved: false },
   { title: 'caps Max by the wallet balance', maxLimitedBy: 'wallet', useMax: true },
