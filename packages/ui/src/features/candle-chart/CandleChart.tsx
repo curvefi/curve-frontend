@@ -11,7 +11,7 @@ import type {
 } from 'lightweight-charts'
 import { createChart, ColorType, LineStyle, CandlestickSeries, LineSeries } from 'lightweight-charts'
 import { sortBy } from 'lodash'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Box } from '@mui/material'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, notFalsy } from '@primitives/objects.utils'
@@ -25,7 +25,7 @@ import type { ChartColors } from './hooks/useChartPalette'
 import { useChartRightOffset } from './hooks/useChartRightOffset'
 import { useHistoricalChartPagination } from './hooks/useHistoricalChartPagination'
 import type { LpPriceOhlcDataFormatted, OraclePriceData, LiquidationRanges, LlammaLiquididationRange } from './types'
-import { calculateRobustPriceRange, priceFormatter } from './utils'
+import { calculateRobustPriceRange, priceFormatter, priceMinMove } from './utils'
 
 type RangeValueAccumulator = { upper?: number; lower?: number }
 
@@ -68,9 +68,16 @@ const normalizeLiquidationRangePoints = (range?: LlammaLiquididationRange | null
 }
 
 function getPriceFormat(ohlcData: LpPriceOhlcDataFormatted[] | undefined) {
-  const delta = ohlcData?.length ? Math.max(...ohlcData.map(x => x.high)) - Math.min(...ohlcData.map(x => x.low)) : 1
+  // Ignore the same anomalous candles as the price scale does, or one of them decides the precision for the rest.
+  const range = calculateRobustPriceRange(ohlcData?.flatMap(({ low, high }) => [low, high]) ?? [], [], 0.02, 0.98, 0)
+  const { minValue, maxValue } = range ?? { minValue: 0, maxValue: 1 }
+  const delta = maxValue - minValue
 
-  return { type: 'custom' as const, formatter: (price: number) => priceFormatter(price, delta) }
+  return {
+    type: 'custom' as const,
+    formatter: (price: number) => priceFormatter(price, delta),
+    minMove: priceMinMove(maxValue, delta),
+  }
 }
 
 type LiquidationRangeSeriesApi = ISeriesApi<
@@ -464,16 +471,16 @@ export const CandleChart = ({
     }
   }, [primitive, hasCandles, colors.green, colors.red])
 
+  const priceFormat = useMemo(() => getPriceFormat(ohlcData), [ohlcData])
+
   // Update OHLC data and price formatting when it changes
   useEffect(() => {
     if (!chartRef.current || !candlestickSeriesRef.current || !ohlcData) return
 
-    const priceFormat = getPriceFormat(ohlcData)
     candlestickSeriesRef.current.setData(ohlcData)
-    candlestickSeriesRef.current.applyOptions({ priceFormat })
     chartRef.current.applyOptions({ localization: { priceFormatter: priceFormat.formatter } })
     restoreVisibleRangeAfterDataUpdate()
-  }, [ohlcData, restoreVisibleRangeAfterDataUpdate])
+  }, [ohlcData, priceFormat, restoreVisibleRangeAfterDataUpdate])
 
   useChartRightOffset({ chartRef, hasSeriesData, offsetRatio: rightOffsetRatio })
 
@@ -643,9 +650,11 @@ export const CandleChart = ({
     allSeries.forEach(series => {
       if (series) {
         series.setSeriesOrder(order++)
+        // The price scale takes its smallest step from the bottom series, which can be a liquidation range.
+        series.applyOptions({ priceFormat })
       }
     })
-  }, [liquidationRange, liqRangeCurrentVisible, liqRangeNewVisible])
+  }, [liquidationRange, liqRangeCurrentVisible, liqRangeNewVisible, priceFormat])
 
   return <Box sx={{ width: '100%', height: chartHeight, fontVariantNumeric: 'tabular-nums' }} ref={chartContainerRef} />
 }

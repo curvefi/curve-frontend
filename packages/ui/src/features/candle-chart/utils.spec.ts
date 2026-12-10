@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateRobustPriceRange, priceFormatter } from './utils'
+import { calculateRobustPriceRange, priceFormatter, priceMinMove } from './utils'
 
 describe('calculateRobustPriceRange', () => {
   it('returns null when no prices are available', () => {
@@ -35,5 +35,22 @@ describe('priceFormatter', () => {
   it('keeps zero visible and trims trailing decimal zeros', () => {
     expect(priceFormatter(0, 1)).toBe('0')
     expect(priceFormatter(1.2, 1)).toBe('1.2')
+  })
+})
+
+describe('priceMinMove', () => {
+  it.each([
+    { name: 'a stable pair', maxPrice: 1.001, delta: 0.02, minMove: 0.0001 },
+    { name: 'a very tight stable pair', maxPrice: 1.001, delta: 0.0005, minMove: 0.0001 },
+    { name: 'a sub-unit asset', maxPrice: 0.000012, delta: 0.000001, minMove: 0.00000001 },
+    { name: 'a wide range', maxPrice: 60_000, delta: 20_000, minMove: 0.01 },
+    { name: 'a flat price', maxPrice: 1, delta: 0, minMove: 0.01 },
+  ])('keeps labels possible and distinct for $name', ({ maxPrice, delta, minMove }) => {
+    expect(priceMinMove(maxPrice, delta)).toBeCloseTo(minMove, 10)
+  })
+
+  it('never steps finer than the labels can show', () => {
+    const [price, delta] = [1.001, 0.0005]
+    expect(priceFormatter(price + priceMinMove(price, delta), delta)).not.toBe(priceFormatter(price, delta))
   })
 })
