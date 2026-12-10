@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useTheme } from '@mui/material/styles'
+import { alpha, useTheme } from '@mui/material/styles'
 
 export type ChartColors = {
   backgroundColor: string
@@ -30,7 +30,6 @@ export function useChartPalette(): ChartColors {
         Chart: {
           Candles: { Negative, Positive },
           LiquidationZone: { Current, CurrentBottomLine, CurrentTopLine, Future, FutureLine },
-          Lines,
         },
         Layer: Layer,
       },
@@ -48,7 +47,8 @@ export function useChartPalette(): ChartColors {
       green: Positive,
       red: Negative,
       cursorLabel: highlight,
-      cursorVertLine: Lines[1],
+      // Covers the hovered candle, so it has to be see-through.
+      cursorVertLine: alpha(highlight, 0.27),
       volumeRed: Negative,
       volumeGreen: Positive,
       oraclePrice: primary,

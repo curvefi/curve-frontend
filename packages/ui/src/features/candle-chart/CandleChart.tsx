@@ -11,9 +11,11 @@ import { createChart, ColorType, LineStyle, CandlestickSeries, LineSeries } from
 import { sortBy } from 'lodash'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Box } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, notFalsy } from '@primitives/objects.utils'
 import { CHART_LINE_WIDTHS } from '@ui/features/charts/chart.utils'
+import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useLatestValueRef } from '@ui/hooks/useLatestValueRef'
 import { PRICE_SCALE_MARGINS } from './constants'
 import { createLiquidationRangeSeries } from './custom-series/liquidationRangeSeries'
@@ -220,6 +222,22 @@ export const CandleChart = ({
     }
   }, [])
 
+  const {
+    typography: {
+      bodyXsRegular: { fontFamily },
+      htmlFontSize,
+    },
+  } = useTheme()
+
+  useEffect(() => {
+    chartRef.current?.applyOptions({
+      layout: {
+        fontFamily: fontFamily as string,
+        fontSize: Number.parseFloat(SizesAndSpaces.FontSize.xs.desktop) * htmlFontSize,
+      },
+    })
+  }, [fontFamily, htmlFontSize])
+
   // Update chart colors when they change
   useEffect(() => {
     if (!chartRef.current) return
@@ -245,7 +263,7 @@ export const CandleChart = ({
       crosshair: {
         vertLine: {
           width: 4 as LineWidth,
-          color: '#C3BCDB44',
+          color: colors.cursorVertLine,
           style: LineStyle.Solid,
           labelBackgroundColor: colors.cursorLabel,
         },
