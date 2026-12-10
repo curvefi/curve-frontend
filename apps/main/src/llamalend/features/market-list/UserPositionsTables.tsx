@@ -29,11 +29,11 @@ export const UserPositionsTables = ({
   tableQuery: { data: queryData, isLoading, error },
 }: UserPositionsTableProps) => {
   // Tracks whether the user has any positions for each market rate type.
-  const hasUserPositions = maybe(queryData?.userHasPositions, userHasPositions =>
+  const hasUserPositions = maybe(queryData, ({ userHasPositions }) =>
     fromEntries(
       recordValues(MarketRateType).map(rateType => [
         rateType,
-        recordValues(userHasPositions).some(marketHasPositions => marketHasPositions[rateType]),
+        recordValues(userHasPositions ?? {}).some(marketHasPositions => marketHasPositions[rateType]),
       ]),
     ),
   )

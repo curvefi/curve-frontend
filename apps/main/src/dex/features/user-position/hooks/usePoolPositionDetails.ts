@@ -11,7 +11,7 @@ import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { zip } from '@primitives/array.utils'
 import { maybe } from '@primitives/objects.utils'
 import type { PoolPositionDetailsData } from '@ui/features/pools/position-details/types'
-import { combineQueries } from '@ui/features/queries/combine'
+import { combineQueries, combineQueryState } from '@ui/features/queries/combine'
 import { mapQuery, q, toQuery } from '@ui/features/queries/util'
 import { decimalPercent, decimalSum } from '@ui/lib/decimal'
 
@@ -21,15 +21,18 @@ export const usePoolPositionDetails = (): PoolPositionDetailsData => {
   const { connect } = useWallet()
   const tokens = useTokens({ chainId })
 
-  const { hasGauge, lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
+  const { lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
     chainId,
     userAddress,
     ...getPoolDepositTokenAddresses(pool.data),
   })
 
   // Only declare an empty position after all applicable balances have resolved.
-  const lpTokenTotal = hasGauge ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
-  const hasPosition = maybe(pool.data, () => maybe(lpTokenTotal.data, balance => Number(balance) > 0))
+  const lpTokenTotal = {
+    data: (lpTokenBalance.data || gaugeTokenBalance.data) && decimalSum(lpTokenBalance.data, gaugeTokenBalance.data),
+    ...combineQueryState(lpTokenBalance, gaugeTokenBalance),
+  }
+  const hasPosition = maybe(lpTokenTotal.data, balance => Number(balance) > 0)
   const showBoost = !isLiteChain(chainId)
 
   const queryParams = { chainId, poolAddress, userAddress }

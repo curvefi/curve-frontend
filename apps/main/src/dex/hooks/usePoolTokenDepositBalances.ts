@@ -12,7 +12,7 @@ export const getPoolDepositTokenAddresses = (pool: PoolTemplate | undefined) => 
 })
 
 /** Hook to get lp token and possible gauge token balances */
-export function usePoolTokenDepositBalances({
+export const usePoolTokenDepositBalances = ({
   chainId,
   userAddress,
   lpTokenAddress,
@@ -22,14 +22,15 @@ export function usePoolTokenDepositBalances({
   userAddress: Address | undefined
   lpTokenAddress: Address | undefined
   gaugeAddress: Address | undefined
-}) {
-  const hasGauge = gaugeAddress != null && !isAddressEqual(gaugeAddress, zeroAddress)
-  return {
-    hasGauge,
-    lpTokenBalance: q(useTokenBalance({ chainId, userAddress, tokenAddress: lpTokenAddress })),
-    gaugeTokenBalance: q(useTokenBalance({ chainId, userAddress, tokenAddress: gaugeAddress }, hasGauge)),
-  }
-}
+}) => ({
+  lpTokenBalance: q(useTokenBalance({ chainId, userAddress, tokenAddress: lpTokenAddress })),
+  gaugeTokenBalance: q(
+    useTokenBalance(
+      { chainId, userAddress, tokenAddress: gaugeAddress },
+      gaugeAddress != null && !isAddressEqual(gaugeAddress, zeroAddress),
+    ),
+  ),
+})
 
 /** Temporary imperative function for some zustand slices */
 export const fetchPoolLpTokenBalance = (config: Config, curve: CurveApi, poolAddress: Address) =>

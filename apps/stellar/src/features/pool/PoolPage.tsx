@@ -94,7 +94,7 @@ export const PoolPage = () => {
   const netAprTooltip = maybe(yieldBreakdown.data?.tooltipData, data => (
     <NetRateTooltipContent {...data} crvToken={undefined} />
   ))
-  const hasPoints = campaigns.data?.some(campaign => campaign.tags.includes('points'))
+  const hasPoints = campaigns.data?.some(({ reward, symbol }) => reward?.type === 'points' || (!reward?.type && symbol))
   const config = usePoolConfig(params)
   const isSeed = usePoolIsSeed(params)
   const { query: litePool } = useLitePool(params)
