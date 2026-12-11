@@ -79,12 +79,22 @@ export const abbreviateNumber = <T extends Amount>(value: T): T | number => {
  */
 const formatterReset = { style: undefined, currency: undefined, notation: undefined, unit: undefined }
 
+type SignDisplay = NumberFormatOptions['signDisplay']
+
+const SHOW_PLUS: SignDisplay[] = ['exceptZero', 'always']
+
+/** Formats a signed bound using the larger of the threshold and rounding step. */
 const formatBound = ({
   value,
   threshold,
   signDisplay,
-}: { value: number; threshold: number } & Pick<NumberFormatOptions, 'signDisplay'>) =>
-  `${value > 0 ? `<${signDisplay === 'exceptZero' || signDisplay === 'always' ? '+' : ''}` : '>-'}${threshold}`
+  roundingIncrement,
+  maximumFractionDigits,
+}: { value: number; threshold: number } & Pick<
+  NumberFormatOptions,
+  'signDisplay' | 'roundingIncrement' | 'maximumFractionDigits'
+>) =>
+  `${value > 0 ? `<${SHOW_PLUS.includes(signDisplay) ? '+' : ''}` : '>-'}${Math.max(threshold, (roundingIncrement ?? 0) * 10 ** -(maximumFractionDigits ?? 0))}`
 
 /**
  * Default formatter for numeric values with comprehensive edge case handling.
@@ -128,20 +138,19 @@ export const defaultNumberFormatter = (
   if (value === 0) return '0'
 
   const usesSignificantDigits = options.minimumSignificantDigits != null || options.maximumSignificantDigits != null
-
+  const maximumFractionDigits = options.maximumFractionDigits ?? (highPrecision ? Math.max(4, decimals) : decimals)
   if (!usesSignificantDigits && Math.abs(value) < 0.00001) {
-    return formatBound({ value, threshold: 0.00001, ...options })
+    return formatBound({ value, threshold: 0.00001, ...options, maximumFractionDigits })
   }
 
-  const maximumFractionDigits = options.maximumFractionDigits ?? (highPrecision ? Math.max(4, decimals) : decimals)
   const formatted = value.toLocaleString(LOCALE, {
+    ...options,
+    ...formatterReset,
     ...(!usesSignificantDigits && {
       minimumFractionDigits: Math.min(decimals, options.maximumFractionDigits ?? Infinity),
       maximumFractionDigits,
     }),
     trailingZeroDisplay,
-    ...options,
-    ...formatterReset,
   })
 
   /*
@@ -158,7 +167,8 @@ export const defaultNumberFormatter = (
    */
   if (value && [0, 1].includes(Math.abs(+formatted))) {
     const precise = value.toLocaleString(LOCALE, { maximumSignificantDigits: 6, ...options, ...formatterReset })
-    return +precise ? precise : formatBound({ value, threshold: 10 ** -maximumFractionDigits, ...options })
+    const threshold = 10 ** -maximumFractionDigits
+    return +precise ? precise : formatBound({ value, threshold, ...options, maximumFractionDigits })
   }
 
   return formatted

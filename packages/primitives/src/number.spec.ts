@@ -311,6 +311,27 @@ describe('defaultNumberFormatter', () => {
         '123,456',
       )
     })
+
+    it('keeps high precision when fraction digits are undefined', () => {
+      expect(
+        defaultNumberFormatter(0.0001, {
+          highPrecision: true,
+          maximumFractionDigits: undefined,
+          maximumSignificantDigits: undefined,
+        }),
+      ).toBe('0.0001')
+    })
+
+    it('keeps rounding increment in the bound threshold', () => {
+      expect(
+        defaultNumberFormatter(0.02, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+          maximumSignificantDigits: undefined,
+          roundingIncrement: 5,
+        }),
+      ).toBe('<0.05')
+    })
   })
 })
 
