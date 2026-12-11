@@ -45,6 +45,8 @@ const PLACEHOLDERS = {
   tvl: constQ<Record<string, number>>({}),
 }
 
+const EXTERNAL_APPS = [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }]
+
 export const StellarNetworkAwareLayout = () => {
   const { network, pool } = useParams<{ network?: string; pool?: string }>()
   const { href } = useLocation()
@@ -91,6 +93,7 @@ export const StellarNetworkAwareLayout = () => {
               appStats={PLACEHOLDERS.stats}
               pages={pages}
               links={{ dex: { label: t`DEX`, href: chain.href, pages } }}
+              externalLinks={EXTERNAL_APPS}
               sections={getHeaderSections(sectionLinks)}
               tvls={PLACEHOLDERS.tvl}
               connectWalletProps={{
