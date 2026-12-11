@@ -2,7 +2,7 @@ import type { Address, Hex } from 'viem'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { TenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly/vnet'
-import { getTimeoutCategory } from '@cy/support/timeout-categories'
+import { getTimeoutCategory, type TimeoutCategory } from '@cy/support/timeout-categories'
 import type { TestMarket } from '../markets.constants'
 import type { createMockLlamaApi } from './mocked/llama-api.mocks'
 
@@ -67,3 +67,10 @@ export const getScenarioTimeout = <Operation extends 'balances' | 'contractRead'
   { mode }: FormScenario,
   operation: Operation,
 ) => getTimeoutCategory(mode === 'e2e' ? 'evm' : 'tenderly', operation, mode === 'mocked')
+
+/** Mocked tests stub the router, the others call the real one */
+export const ROUTES_TIMEOUTS: Record<FormScenario['mode'], TimeoutCategory> = {
+  mocked: 'mock.router.routes',
+  rpc: 'router.routes',
+  e2e: 'router.routes',
+}

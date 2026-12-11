@@ -8,7 +8,7 @@ import {
   getActionInfo,
   getActionValue,
 } from '../action-info.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
+import { type FormScenario, getScenarioTimeout, ROUTES_TIMEOUTS, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
 
 /**
@@ -65,7 +65,7 @@ export const checkLeverageCheckbox = (leverage: LeverageToggle) => {
 
 export const waitForRoutesLoaded = (scenario: FormScenario, submitButtonTestId: string) => {
   cy.get('[data-testid="loan-action-settings"] [data-testid="route-provider-accordion"]').click()
-  cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
+  cy.wait('@routerRoutes', TIMEOUTS[ROUTES_TIMEOUTS[scenario.mode]])
   cy.get('[data-testid="refresh-button"]').should('be.enabled')
   cy.get(`[data-testid="${submitButtonTestId}"]`, TIMEOUTS[getScenarioTimeout(scenario, 'simulation')]).should(
     'be.enabled',
