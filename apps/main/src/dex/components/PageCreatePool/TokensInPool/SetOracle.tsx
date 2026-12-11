@@ -30,9 +30,9 @@ import { t } from '@ui/lib/i18n'
 
 const { Spacing } = SizesAndSpaces
 
-type OracleInputProps = { token: TokenState; tokenId: TokenId; title: string }
+type OracleInputProps = { chainId: number; token: TokenState; tokenId: TokenId; title: string }
 
-export const SetOracle = () => {
+export const SetOracle = ({ chainId }: { chainId: number }) => {
   const tokens = useStore(state => state.createPool.tokensInPool)
 
   const oracleTokens: { token: TokenState; tokenId: TokenId; title: string }[] = [
@@ -49,20 +49,20 @@ export const SetOracle = () => {
   return (
     <OracleWrapper>
       {oracleTokens.map(({ token, tokenId, title }) => (
-        <OracleInputs key={tokenId} token={token} tokenId={tokenId} title={title} />
+        <OracleInputs key={tokenId} chainId={chainId} token={token} tokenId={tokenId} title={title} />
       ))}
     </OracleWrapper>
   )
 }
 
-const OracleInputs = ({ token, tokenId, title }: OracleInputProps) => {
+const OracleInputs = ({ chainId, token, tokenId, title }: OracleInputProps) => {
   const updateOracleAddress = useStore(state => state.createPool.updateOracleAddress)
   const updateOracleFunction = useStore(state => state.createPool.updateOracleFunction)
 
   const oracleFunction = token.oracle.functionName
   const oracleAddress = token.oracle.address
 
-  const { isLoading, isSuccess, error, rate, decimals } = useOracleValidation({ token, tokenId })
+  const { isLoading, isSuccess, error, rate, decimals } = useOracleValidation({ chainId, token, tokenId })
 
   const formattedRate = useMemo(() => {
     if (!isSuccess || !rate) return null
@@ -97,9 +97,9 @@ const OracleInputs = ({ token, tokenId, title }: OracleInputProps) => {
         label={t`Function (e.g exchangeRate())`}
       />
       {oracleFunction !== '' && !validateOracleFunction(oracleFunction) && (
-        <WarningBox message={t`Oracle function name needs to end with '()'.`} />
+        <WarningBox message={t`Enter a no-argument function signature such as exchangeRate().`} />
       )}
-      {decimals !== ORACLE_DECIMALS && oracleFunction !== '' && !isLoading && !error && !unableToValidateDecimals && (
+      {isSuccess && !isLoading && decimals != null && decimals !== ORACLE_DECIMALS && (
         <WarningBox message={t`Oracle must have a precision of ${ORACLE_DECIMALS} decimals.`} informational />
       )}
       {isLoading && <WarningBox message={t`Validating oracle...`} informational />}
