@@ -30,6 +30,8 @@ import { PageLayout } from '@ui/features/layout/PageLayout'
 import { getNetworkSwitchHref } from '@ui/features/layout/switch-chain/switch-policies'
 import type { Maintenance } from '@ui/features/maintenance/hooks/useMaintenance'
 import { type TvlSource, useNetworksTVL } from '@ui/features/queries/prices-networks.query'
+import { t } from '@ui/lib/i18n'
+import { EXTERNAL_LINKS } from '@ui/lib/resource.constants'
 
 const useAppStats = (currentApp: AppName, network: NetworkDef) =>
   [
@@ -42,7 +44,6 @@ const useAppRoutes = (network: NetworkDef) => ({
   llamalend: useLlamalendRoutes(),
   dex: useDexRoutes(network),
   bridge: APP_LINK.bridge.routes,
-  analytics: APP_LINK.analytics.routes,
 })
 
 const APP_TO_MENU = {
@@ -52,7 +53,6 @@ const APP_TO_MENU = {
   llamalend: 'llamalend',
   dex: 'dex',
   bridge: 'bridge',
-  analytics: 'analytics',
 } as const satisfies Record<AppName, AppMenuOption>
 
 const TVL_SOURCES: Record<AppMenuOption, TvlSource> = {
@@ -60,7 +60,6 @@ const TVL_SOURCES: Record<AppMenuOption, TvlSource> = {
   llamalend: 'lending',
   dao: 'pool', // kind of irrelevant for tvl, since it only supports mainnet
   bridge: 'pool', // only shows lending chains in the form but shows all networks in selector
-  analytics: 'pool', // only has crvUSD charts, but shows all networks in selector
 }
 
 // Sometimes a network has been defined and needs to be accessed for legacy purposes, but we want to hide it from the list for whatever reason.
@@ -73,6 +72,8 @@ const resolveLinks = ({ blockchainId, pathname }: { blockchainId: string; pathna
     href: Pages[route.app].root({ blockchainId }),
     pages: routes.map(route => routeToPage(route, { blockchainId, pathname })),
   }))
+
+const EXTERNAL_APPS = [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }]
 
 export const GlobalLayout = <TId extends string, TChainId extends number>({
   children,
@@ -129,6 +130,7 @@ export const GlobalLayout = <TId extends string, TChainId extends number>({
           appStats={useAppStats(currentApp, network)}
           pages={useAppRoutes(network)[currentMenu].map(route => routeToPage(route, routeContext))}
           links={resolveLinks(routeContext)}
+          externalLinks={EXTERNAL_APPS}
           sections={getHeaderSections(sectionLinks)}
           tvls={useNetworksTVL(TVL_SOURCES[currentMenu])}
           connectWalletProps={{ disconnect, address, addressLabel, isConnecting, isConnected, connect }}

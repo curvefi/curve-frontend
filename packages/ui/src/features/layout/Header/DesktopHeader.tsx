@@ -1,12 +1,14 @@
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
+import Stack from '@mui/material/Stack'
 import Toolbar from '@mui/material/Toolbar'
 import { ConnectWalletIndicator } from '@ui/features/connect-wallet/ConnectWalletIndicator'
 import { ChainSwitcher } from '@ui/features/layout/switch-chain'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { UserProfile } from '@ui/features/user-profile'
 import { AppButtonLinks } from './AppButtonLinks'
+import { ExternalAppButtonLinks } from './ExternalAppButtonLinks'
 import { HeaderLogo } from './HeaderLogo'
 import { HeaderStats } from './HeaderStats'
 import { PageTabsSwitcher } from './PageTabsSwitcher'
@@ -26,6 +28,7 @@ export const DesktopHeader = <TApp extends string>({
   appStats,
   tvls,
   links,
+  externalLinks,
   banners,
   connectWalletProps,
 }: HeaderProps<TApp>) => (
@@ -47,7 +50,8 @@ export const DesktopHeader = <TApp extends string>({
 
         <Box sx={{ flexGrow: 1 }} />
 
-        <Box sx={{ display: 'flex', marginLeft: 2, justifyContent: 'flex-end', gap: 3, alignItems: 'center' }}>
+        <Stack direction="row" sx={{ marginLeft: Spacing.xs, gap: Spacing.sm, alignItems: 'center' }}>
+          <ExternalAppButtonLinks links={externalLinks} />
           <UserProfile {...connectWalletProps} />
           <ChainSwitcher
             networkSwitch={networkSwitch}
@@ -56,7 +60,7 @@ export const DesktopHeader = <TApp extends string>({
             tvls={tvls}
           />
           <ConnectWalletIndicator {...connectWalletProps} />
-        </Box>
+        </Stack>
       </Container>
     </Toolbar>
 

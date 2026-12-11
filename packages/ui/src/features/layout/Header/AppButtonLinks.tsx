@@ -1,5 +1,5 @@
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
 import { recordEntries } from '@primitives/objects.utils'
 import { RouterLink } from '@ui/components/RouterLink'
 import type { HeaderAppLinks } from '@ui/features/layout/Header/types'
@@ -10,7 +10,7 @@ type AppNavAppsProps<TApp extends string> = { currentMenu: TApp; links: HeaderAp
 const { Spacing } = SizesAndSpaces
 
 export const AppButtonLinks = <TApp extends string>({ currentMenu, links }: AppNavAppsProps<TApp>) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginInline: Spacing.md }}>
+  <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs, marginInline: Spacing.md }}>
     {recordEntries(links).map(([menu, { label, href }]) => (
       <Button
         key={menu}
@@ -24,5 +24,5 @@ export const AppButtonLinks = <TApp extends string>({ currentMenu, links }: AppN
         {label}
       </Button>
     ))}
-  </Box>
+  </Stack>
 )

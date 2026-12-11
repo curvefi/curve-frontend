@@ -23,5 +23,4 @@ export const DEFAULT_DISCLAIMERS_TABS: Record<AppName, DisclaimerTab> = {
   llamalend: 'lend',
   dex: 'dex',
   bridge: 'dex',
-  analytics: 'dex',
 }
