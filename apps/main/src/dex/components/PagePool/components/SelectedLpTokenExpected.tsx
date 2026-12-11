@@ -39,6 +39,7 @@ export const SelectedLpTokenExpected = ({
               blockchainId={blockchainId}
               tooltip={symbol}
               token={{ address: tokenAddress as Address }}
+              size="lg"
             />{' '}
             {symbol}
             {haveSameTokenName && <Chip>{shortenAddress(tokenAddress)}</Chip>}

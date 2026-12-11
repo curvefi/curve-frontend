@@ -42,7 +42,7 @@ export const TokenAmount = ({
   tooltipTitle,
   tooltipBody,
   abbreviate = true,
-  iconSize = 'mui-md',
+  iconSize = 'md',
   horizontal = false,
 }: TokenAmountProps) => (
   <Box

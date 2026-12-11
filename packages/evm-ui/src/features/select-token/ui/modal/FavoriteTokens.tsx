@@ -25,7 +25,7 @@ export const FavoriteTokens = <T extends TokenOption>({ tokens, onToken }: Props
         ) => (
           <SelectableChip
             key={token.address}
-            icon={<TokenIcon blockchainId={token.chain} tooltip={token.symbol} token={token} size="mui-md" />}
+            icon={<TokenIcon blockchainId={token.chain} tooltip={token.symbol} token={token} size="md" />}
             label={token.symbol}
             toggle={() => onToken(token)}
             selected={false}
