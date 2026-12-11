@@ -1,3 +1,5 @@
+import { getMarket, isMintMarket } from '@/llamalend/llama.utils'
+import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
 import {
@@ -23,7 +25,7 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '../../forms/repay.helpers'
-import { getMarketLeverage } from '../../kinds'
+import { getLeverageType, getMarketLeverage, isRunLeveraged, needsControllerApproval } from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
@@ -44,41 +46,60 @@ type LoanFlowStep = {
 
 type CollateralForm = 'add-collateral' | 'remove-collateral'
 
-const COLLATERAL_STEPS: Record<CollateralForm, Pick<LoanFlowStep, 'title' | 'submit'>> = {
-  'add-collateral': { title: 'adds collateral', submit: submitCollateralAddForm },
-  'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm },
+const COLLATERAL_STEPS: Record<
+  CollateralForm,
+  Pick<LoanFlowStep, 'title' | 'submit'> & { apply: (current: Decimal, amount: Decimal) => Decimal }
+> = {
+  'add-collateral': { title: 'adds collateral', submit: submitCollateralAddForm, apply: decimalSum },
+  'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm, apply: decimalMinus },
 }
+
+const readPositionCollateral = ({ market, userAddress }: RpcScenario) =>
+  cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
+    const llamaMarket = getMarket(market.id)
+    const { collateral } = isMintMarket(llamaMarket)
+      ? await llamaMarket.userState(userAddress)
+      : await llamaMarket.userPosition.userState(userAddress)
+    return collateral as Decimal
+  })
 
 /**
  * The loan's life on one fork, each step starting from the state the previous one left.
- * Amounts come from the market's loan amounts, so the expected values are exact.
+ * Amounts come from the market's loan amounts. Only the collateral a leveraged loan buys is unknown beforehand, so the
+ * flow reads the position's collateral from the fork once the loan is created.
  */
 export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const { collateral, borrow, borrowMore, repay } = market.loanAmounts
   const { address: borrowedAddress, symbol } = market.borrowed
   const leverage = getMarketLeverage(market)
-  const createLeverage = getLeverageToggle(!!leverage)
+  const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
+  // the zaps that hold the position's collateral need the user's approval before a leveraged loan
+  const createControllerApproved = !(createLeverage === 'on' && needsControllerApproval(market.kind))
   const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore)
   const repayToken = { symbol, tokenAddress: borrowedAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral }
 
   const addedCollateral = decimalMultiply(collateral, '0.1')
-  const removedCollateral = decimalMultiply(addedCollateral, '0.5')
-  const collateralAfterAdd = decimalSum(collateral, addedCollateral)
-  const collateralAfterRemove = decimalMinus(collateralAfterAdd, removedCollateral)
+  let positionCollateral: Decimal
   const debtAfterBorrowMore = decimalSum(borrow, borrowMore)
   const debtAfterRepay = decimalMinus(debtAfterBorrowMore, repay)
 
-  const collateralStep = (
-    form: CollateralForm,
-    amount: Decimal,
-    [current, future]: [Decimal, Decimal],
-  ): LoanFlowStep => ({
-    ...COLLATERAL_STEPS[form],
-    form,
-    write: () => getCollateralInput(`${form}-input`).type(amount),
-    checkDetails: scenario => checkCollateralDetailsLoaded(scenario, { current, future }),
-    assert: scenario => assertCollateralChanged(scenario, { input: `${form}-input`, collateral: future }),
-  })
+  const collateralStep = (form: CollateralForm, amount: Decimal): LoanFlowStep => {
+    const { apply, ...step } = COLLATERAL_STEPS[form]
+    return {
+      ...step,
+      form,
+      write: () => getCollateralInput(`${form}-input`).type(amount),
+      checkDetails: scenario =>
+        checkCollateralDetailsLoaded(scenario, {
+          current: positionCollateral,
+          future: apply(positionCollateral, amount),
+        }),
+      assert: scenario => {
+        positionCollateral = apply(positionCollateral, amount)
+        assertCollateralChanged(scenario, { input: `${form}-input`, collateral: positionCollateral })
+      },
+    }
+  }
 
   const repayStep = (title: string, amount: Decimal | 'max', [current, future]: [Decimal, Decimal]): LoanFlowStep => ({
     title,
@@ -101,10 +122,25 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     {
       title: 'creates the loan',
       form: 'create-loan',
-      write: scenario => writeCreateLoanForm(scenario, { collateral, borrow, leverage: createLeverage }),
-      checkDetails: scenario => checkLoanDetailsLoaded(scenario, { leverage: createLeverage }),
-      submit: submitCreateLoanForm,
-      assert: scenario => assertLoanCreated(scenario, { debt: borrow }),
+      write: scenario =>
+        writeCreateLoanForm(scenario, {
+          collateral,
+          borrow,
+          leverage: createLeverage,
+          waitForRoutes: createLeverage === 'on' && getLeverageType(market.kind) !== 'v0',
+        }),
+      checkDetails: scenario =>
+        checkLoanDetailsLoaded(
+          { ...scenario, controllerApproved: createControllerApproved },
+          { leverage: createLeverage },
+        ),
+      submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
+      assert: scenario => {
+        assertLoanCreated(scenario, { debt: borrow })
+        readPositionCollateral(scenario).then(created => {
+          positionCollateral = created
+        })
+      },
     },
     {
       title: 'borrows more, unleveraged by default',
@@ -120,8 +156,8 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       submit: submitBorrowMoreForm,
       assert: scenario => assertBorrowedMore(scenario, { debt: debtAfterBorrowMore, leverage: borrowMoreLeverage }),
     },
-    collateralStep('add-collateral', addedCollateral, [collateral, collateralAfterAdd]),
-    collateralStep('remove-collateral', removedCollateral, [collateralAfterAdd, collateralAfterRemove]),
+    collateralStep('add-collateral', addedCollateral),
+    collateralStep('remove-collateral', decimalMultiply(addedCollateral, '0.5')),
     repayStep('repays part of the debt', repay, [debtAfterBorrowMore, debtAfterRepay]),
     repayStep('repays in full and closes the loan', 'max', [debtAfterRepay, '0']),
   ]
