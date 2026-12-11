@@ -42,6 +42,13 @@ type LoanFlowStep = {
   assert: (scenario: RpcScenario) => unknown
 }
 
+type CollateralForm = 'add-collateral' | 'remove-collateral'
+
+const COLLATERAL_STEPS: Record<CollateralForm, Pick<LoanFlowStep, 'title' | 'submit'>> = {
+  'add-collateral': { title: 'adds collateral', submit: submitCollateralAddForm },
+  'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm },
+}
+
 /**
  * The loan's life on one fork, each step starting from the state the previous one left.
  * Amounts come from the market's loan amounts, so the expected values are exact.
@@ -62,15 +69,14 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const debtAfterRepay = decimalMinus(debtAfterBorrowMore, repay)
 
   const collateralStep = (
-    form: 'add-collateral' | 'remove-collateral',
+    form: CollateralForm,
     amount: Decimal,
     [current, future]: [Decimal, Decimal],
   ): LoanFlowStep => ({
-    title: form === 'add-collateral' ? 'adds collateral' : 'removes collateral',
+    ...COLLATERAL_STEPS[form],
     form,
     write: () => getCollateralInput(`${form}-input`).type(amount),
     checkDetails: scenario => checkCollateralDetailsLoaded(scenario, { current, future }),
-    submit: form === 'add-collateral' ? submitCollateralAddForm : submitCollateralRemoveForm,
     assert: scenario => assertCollateralChanged(scenario, { input: `${form}-input`, collateral: future }),
   })
 
