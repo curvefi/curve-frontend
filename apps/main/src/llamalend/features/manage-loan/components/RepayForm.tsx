@@ -173,7 +173,6 @@ export const RepayForm = <ChainId extends IChainId>({
               symbol={borrowToken?.symbol}
               balance={maxAmountInBorrowToken}
               onClick={() => updateForm({ [selectedField]: max[selectedField].data })}
-              buttonTestId="repay-set-to-max"
             />
           )
         }
