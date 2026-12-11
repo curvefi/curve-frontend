@@ -99,7 +99,7 @@ const OracleInputs = ({ chainId, token, tokenId, title }: OracleInputProps) => {
       {oracleFunction !== '' && !validateOracleFunction(oracleFunction) && (
         <WarningBox message={t`Enter a no-argument function signature such as exchangeRate().`} />
       )}
-      {isSuccess && !isLoading && decimals != null && decimals !== ORACLE_DECIMALS && (
+      {isSuccess && decimals != null && decimals !== ORACLE_DECIMALS && (
         <WarningBox message={t`Oracle must have a precision of ${ORACLE_DECIMALS} decimals.`} informational />
       )}
       {isLoading && <WarningBox message={t`Validating oracle...`} informational />}
