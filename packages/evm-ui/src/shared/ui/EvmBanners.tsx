@@ -6,6 +6,7 @@ import { Chain } from '@primitives/network.utils'
 import { InlineLink } from '@ui/components/InlineLink'
 import { Banner } from '@ui/features/banners/Banner'
 import { GlobalBanner, type GlobalBannerProps } from '@ui/features/banners/GlobalBanner'
+import { ImpersonationBanner } from '@ui/features/banners/ImpersonationBanner'
 import {
   useDismissAaveBanner,
   useDismissDexDashboardRetirementBanner,
@@ -42,6 +43,7 @@ export const EvmBanners = ({
       chainName={getChainName(chainId)}
       {...bannerProps}
     >
+      <ImpersonationBanner />
       {showDashboardRetirementBanner && currentApp === 'dex' && currentDate < DEX_DASHBOARD_RETIREMENT_BANNER_END && (
         <Banner
           severity="info"

@@ -4,6 +4,7 @@ import { StyleSheetManager } from 'styled-components'
 import { useConnection, WagmiProvider } from 'wagmi'
 import { useNetworksQuery } from '@/dex/entities/networks'
 import { useStore as useDexStore } from '@/dex/store/useStore'
+import { useWalletImpersonation } from '@/shared/dev/useWalletImpersonation'
 import isPropValid from '@emotion/is-prop-valid'
 import { CurveProvider } from '@evm-ui/features/connect-wallet'
 import { useWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/useWagmiConfig'
@@ -52,6 +53,7 @@ const WagmiConfigProvider = ({ children }: { children: ReactNode }) => {
     [networks],
   )
   const config = useWagmiConfig(chainIds)
+  useWalletImpersonation(config)
   return config ? <WagmiProvider config={config}>{children}</WagmiProvider> : <Loading />
 }
 

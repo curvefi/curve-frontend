@@ -8,7 +8,9 @@ import {
   refreshSupportedWallets,
   type WalletConnector,
 } from '@/stellar/features/connect-wallet/stellar-wallet-kit/wallet'
+import { useImpersonatedAddress } from '@ui/features/storage/useLocalStorage'
 import { useSwitch } from '@ui/hooks/useSwitch'
+import { createTestWallet } from './stellar-wallet-kit/test-wallet'
 import { WalletContext } from './useWallet'
 
 const useConnect = ({
@@ -87,7 +89,11 @@ export const StellarWalletProvider = ({ children }: { children: ReactNode }) => 
   })
   const disconnect = useDisconnect({ setError, openModal, closeModal })
 
-  useEffect(() => initWallet(setError), [])
+  const [impersonatedAddress, setImpersonatedAddress] = useImpersonatedAddress()
+  useEffect(
+    () => initWallet(setError, impersonatedAddress ? createTestWallet(impersonatedAddress) : undefined),
+    [impersonatedAddress],
+  )
   useEffect(() => onWalletAddressChanged(setAddress), [])
 
   return (
@@ -96,7 +102,10 @@ export const StellarWalletProvider = ({ children }: { children: ReactNode }) => 
         address,
         connectors,
         connect,
-        disconnect,
+        disconnect: async () => {
+          setImpersonatedAddress(undefined)
+          await disconnect()
+        },
         isConnected: Boolean(address),
         isConnecting,
         connectingToId,

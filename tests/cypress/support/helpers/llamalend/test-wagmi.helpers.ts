@@ -2,7 +2,7 @@ import { custom, type RpcTransactionReceipt, zeroAddress } from 'viem'
 import { createChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { defaultGetRpcUrls } from '@evm-ui/features/connect-wallet/lib/wagmi/transports'
 import { createWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
-import { createTestConnector } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test'
+import { createTestWallet } from '@evm-ui/test/wallet'
 import { Chain } from '@primitives/network.utils'
 import { TEST_PRIVATE_KEY, TEST_TX_HASH } from './mock-loan-test-data'
 
@@ -42,6 +42,6 @@ const mainnet = createChain(Chain.Ethereum, defaultGetRpcUrls)
 
 export const mockedWagmiConfig = createWagmiConfig({
   chains: [mainnet],
-  connectors: [createTestConnector({ account: TEST_PRIVATE_KEY, chain: mainnet })],
+  connectors: [createTestWallet({ account: TEST_PRIVATE_KEY, chain: mainnet })],
   transports: { [mainnet.id]: mockedReceiptTransport },
 })
