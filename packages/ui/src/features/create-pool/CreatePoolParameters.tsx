@@ -3,12 +3,18 @@ import Grid from '@mui/material/Grid'
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
-import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
+import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { Accordion } from '@ui/components/Accordion'
 import type { UseFormReturn } from '@ui/features/forms'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
+import {
+  createPoolInitialPriceField,
+  createPoolTokenSymbolField,
+  getCreatePoolInitialPrices,
+  getCreatePoolInitialPriceIndices,
+} from './create-pool.utils'
 import { CreatePoolField } from './CreatePoolField'
 import type { CreatePoolFormValues, PoolParameter, PoolParameterRanges, PoolPreset, PoolTypeOption } from './types'
 
@@ -21,17 +27,20 @@ const ParameterField = ({
   label,
   unit,
   helperText,
+  ranges,
   disabled,
-}: PoolParameter & { form: UseFormReturn<CreatePoolFormValues>; disabled: boolean; helperText: string }) => (
+  displayScale,
+}: PoolParameter & { form: UseFormReturn<CreatePoolFormValues>; disabled: boolean; ranges: PoolParameterRanges }) => (
   <Grid size={CREATE_POOL_GRID_SIZE}>
     <CreatePoolField
       form={form}
       name={name}
       label={label}
-      helperText={helperText}
+      helperText={helperText(form.values, ranges)}
       unit={unit}
       disabled={disabled}
       additionalUpdates={{ preset: 'custom' }}
+      displayScale={displayScale}
     />
   </Grid>
 )
@@ -75,13 +84,7 @@ export const CreatePoolParameters = ({
       </Grid>
     )
   }
-  const { CurvePreview, presets, parameters } = poolType
-  const helperText = {
-    amplification: t`Range ${formatNumber(ranges.amplification.min, 'pool.parameter')} to ${formatNumber(ranges.amplification.max, 'pool.parameter')}`,
-    fee: t`Range ${ranges.fee.min}% to ${ranges.fee.max}%`,
-    feeMultiplier: t`Raises the fee up to ${formatNumber(values.feeMultiplier, 'multiplier')} when the pool is imbalanced`,
-    priceOracleAveragingWindow: t`Smooths the price oracle`,
-  }
+  const { CurvePreview, presets, parameters, requiresInitialPrices } = poolType
   return (
     <>
       <RadioGroup row value={preset?.id ?? 'custom'}>
@@ -105,6 +108,10 @@ export const CreatePoolParameters = ({
         {CurvePreview && (
           <CurvePreview
             amplification={errors.amplification ? undefined : values.amplification}
+            gamma={errors.gamma ? undefined : values.gamma}
+            initialPrices={getCreatePoolInitialPrices(values, values.tokenCount).map((price, index) =>
+              errors[createPoolInitialPriceField(index + 1)] ? undefined : price,
+            )}
             tokenCount={values.tokenCount}
             tokenSymbol={tokenSymbol}
           />
@@ -113,28 +120,31 @@ export const CreatePoolParameters = ({
           {parameters
             .filter(parameter => !parameter.advanced)
             .map(parameter => (
-              <ParameterField
-                key={parameter.name}
-                form={form}
-                {...parameter}
-                helperText={helperText[parameter.name]}
-                disabled={disabled}
-              />
+              <ParameterField key={parameter.name} form={form} {...parameter} ranges={ranges} disabled={disabled} />
             ))}
         </Grid>
+        {requiresInitialPrices && (
+          <Grid container spacing={Spacing.sm}>
+            {getCreatePoolInitialPriceIndices(values.tokenCount).map(index => (
+              <Grid key={createPoolInitialPriceField(index)} size={CREATE_POOL_GRID_SIZE}>
+                <CreatePoolField
+                  form={form}
+                  name={createPoolInitialPriceField(index)}
+                  label={t`Initial price of ${values[createPoolTokenSymbolField(index)] ?? `${t`Token`} ${index + 1}`}`}
+                  helperText={t`Price in units of ${tokenSymbol ?? `${t`Token`} 1`}`}
+                  disabled={disabled}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        )}
       </Stack>
       <Accordion title={t`Advanced settings`} ghost>
         <Grid container spacing={Spacing.sm}>
           {parameters
             .filter(parameter => parameter.advanced)
             .map(parameter => (
-              <ParameterField
-                key={parameter.name}
-                form={form}
-                {...parameter}
-                helperText={helperText[parameter.name]}
-                disabled={disabled}
-              />
+              <ParameterField key={parameter.name} form={form} {...parameter} ranges={ranges} disabled={disabled} />
             ))}
         </Grid>
       </Accordion>

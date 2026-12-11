@@ -8,7 +8,8 @@ import Divider from '@mui/material/Divider'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
+import { formatNumber } from '@primitives/number.utils'
+import { maybe, maybes } from '@primitives/objects.utils'
 import type { MutationStatus } from '@tanstack/react-query'
 import { RouterLink } from '@ui/components/RouterLink'
 import { TokenIcon } from '@ui/components/TokenIcon'
@@ -21,9 +22,15 @@ import { MobileFormTabsDrawer } from '@ui/features/forms/tabs/MobileFormTabsDraw
 import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { decimalDiv } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
-import { getCreatePoolTokens } from './create-pool.utils'
+import {
+  createPoolInitialPriceField,
+  createPoolTokenSymbolField,
+  getCreatePoolTokens,
+  getCreatePoolInitialPriceIndices,
+} from './create-pool.utils'
 import type { CreatePoolSummaryProps } from './types'
 
 const { Spacing } = SizesAndSpaces
@@ -76,9 +83,9 @@ const SummaryCard = ({
     <CardContent>
       <Stack sx={{ gap: Spacing.sm }}>
         <SummarySection title={t`Pool`}>
-          <ActionInfo size="small" label={t`Type`} value={poolType?.label ?? UNAVAILABLE_NOTATION} />
-          <ActionInfo size="small" label={t`Name`} value={values.poolName || UNAVAILABLE_NOTATION} />
-          <ActionInfo size="small" label={t`LP token symbol`} value={values.symbol || UNAVAILABLE_NOTATION} />
+          <ActionInfo size="small" label={t`Type`} value={poolType?.label} />
+          <ActionInfo size="small" label={t`Name`} value={values.poolName || undefined} />
+          <ActionInfo size="small" label={t`LP token symbol`} value={values.symbol || undefined} />
         </SummarySection>
         <SummarySection title={t`Tokens`}>
           {getCreatePoolTokens(values, values.tokenCount).map((token, index) => (
@@ -91,24 +98,36 @@ const SummaryCard = ({
                   {token?.symbol ?? `${t`Token`} ${index + 1}`}
                 </Stack>
               }
-              value={token ? t`Standard` /* only assetType: 0 is used for now */ : UNAVAILABLE_NOTATION}
+              value={maybe(token, () => t`Standard` /* only assetType: 0 is used for now */)}
             />
           ))}
         </SummarySection>
         <SummarySection title={t`Parameters`}>
-          <ActionInfo
-            size="small"
-            label={t`Preset`}
-            value={preset?.label ?? (poolType ? t`Custom` : UNAVAILABLE_NOTATION)}
-          />
-          {(poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(({ name, label, summaryLabel, format }) => (
-            <ActionInfo
-              key={name}
-              size="small"
-              label={summaryLabel ?? label}
-              value={values.poolType ? formatNumber(values[name], format) : UNAVAILABLE_NOTATION}
-            />
-          ))}
+          <ActionInfo size="small" label={t`Preset`} value={preset?.label ?? maybe(poolType, () => t`Custom`)} />
+          {(poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(
+            ({ name, label, summaryLabel, format, displayScale }) => (
+              <ActionInfo
+                key={name}
+                size="small"
+                label={summaryLabel ?? label}
+                value={maybes([values.poolType, values[name]], (_, value) =>
+                  formatNumber(decimalDiv(value, displayScale ?? '1'), format),
+                )}
+              />
+            ),
+          )}
+          {poolType?.requiresInitialPrices &&
+            getCreatePoolInitialPriceIndices(values.tokenCount).map(index => (
+              <ActionInfo
+                key={createPoolInitialPriceField(index)}
+                size="small"
+                label={t`Initial price of ${values[createPoolTokenSymbolField(index)] ?? `${t`Token`} ${index + 1}`}`}
+                value={maybe(
+                  values[createPoolInitialPriceField(index)],
+                  price => `${formatNumber(price, 'token.amount')} ${values.symbol_0 ?? `${t`Token`} 1`}`,
+                )}
+              />
+            ))}
         </SummarySection>
         <SummarySection title={t`Initial liquidity`}>
           {values.poolType ? (
@@ -148,7 +167,7 @@ const SummaryCard = ({
               <ActionInfo size="small" label={t`Amounts`} value={t`Add later`} />
             )
           ) : (
-            <ActionInfo size="small" label={t`Amounts`} value={UNAVAILABLE_NOTATION} />
+            <ActionInfo size="small" label={t`Amounts`} value={undefined} />
           )}
         </SummarySection>
         {!created && (

@@ -8,7 +8,7 @@ import { requireLib } from '@evm-ui/features/connect-wallet'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Address, Hex } from '@primitives/address.utils'
-import { getCreatePoolTokens } from '@ui/features/create-pool/create-pool.utils'
+import { getCreatePoolInitialPrices, getCreatePoolTokens } from '@ui/features/create-pool/create-pool.utils'
 import { invalidateLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 import { useCreatedPools } from '@ui/features/storage/useSessionStorage'
 import { t } from '@ui/lib/i18n'
@@ -74,7 +74,11 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
 
   const onSubmit = useCallback(
     (values: CreatePoolFormValues) =>
-      mutate({ ...values, coins: getCreatePoolTokens(values, values.tokenCount).map(token => token?.address) }),
+      mutate({
+        ...values,
+        coins: getCreatePoolTokens(values, values.tokenCount).map(token => token?.address),
+        initialPrices: getCreatePoolInitialPrices(values, values.tokenCount),
+      }),
     [mutate],
   )
 
