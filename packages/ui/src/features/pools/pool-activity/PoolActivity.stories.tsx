@@ -1,4 +1,5 @@
 import { fromDate } from '@curvefi/prices-api/timestamp'
+import { oneAddress, oneFloat, oneTx } from '@cy/support/generators'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import type { Address, Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
@@ -6,7 +7,6 @@ import { range } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
-import { oneAddress, oneFloat, oneTx } from '@ui/lib/generators'
 import { type PoolLiquidityRow, toActivityRow as toLiquidityActivityRow } from './hooks/usePoolActivityLiquidityTable'
 import { type PoolSwapRow, toActivityRow as toSwapActivityRow } from './hooks/usePoolActivitySwapsTable'
 
