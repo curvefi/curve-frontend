@@ -7,6 +7,8 @@ import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
   borrowMore: boolean
+  /** Whether leverage swaps through the router API */
+  routed: boolean
   repayFromCollateral: 'deleverage' | 'zapV2'
   calldataLimit: boolean
   controllerApproval: boolean
@@ -15,9 +17,27 @@ type LeverageSpec = {
 /** What each way of opening leverage supports. */
 const LEVERAGE_TYPES = {
   // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
-  v0: { borrowMore: false, repayFromCollateral: 'deleverage', calldataLimit: false, controllerApproval: false },
-  zapV2: { borrowMore: true, repayFromCollateral: 'zapV2', calldataLimit: true, controllerApproval: false },
-  zapV2Delegated: { borrowMore: true, repayFromCollateral: 'zapV2', calldataLimit: false, controllerApproval: true },
+  v0: {
+    borrowMore: false,
+    routed: false,
+    repayFromCollateral: 'deleverage',
+    calldataLimit: false,
+    controllerApproval: false,
+  },
+  zapV2: {
+    borrowMore: true,
+    routed: true,
+    repayFromCollateral: 'zapV2',
+    calldataLimit: true,
+    controllerApproval: false,
+  },
+  zapV2Delegated: {
+    borrowMore: true,
+    routed: true,
+    repayFromCollateral: 'zapV2',
+    calldataLimit: false,
+    controllerApproval: true,
+  },
 } as const satisfies Record<string, LeverageSpec>
 
 type LeverageType = keyof typeof LEVERAGE_TYPES | null

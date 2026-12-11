@@ -25,7 +25,7 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '../../forms/repay.helpers'
-import { getLeverageType, getMarketLeverage, isRunLeveraged, needsControllerApproval } from '../../kinds'
+import { getMarketLeverage, isRunLeveraged, needsControllerApproval } from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
@@ -73,7 +73,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const { address: borrowedAddress, symbol } = market.borrowed
   const leverage = getMarketLeverage(market)
   const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
-  // the zaps that hold the position's collateral need the user's approval before a leveraged loan
+  // delegated zaps act for the user, so their first leveraged loan asks to approve the zap on the controller
   const createControllerApproved = !(createLeverage === 'on' && needsControllerApproval(market.kind))
   const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore)
   const repayToken = { symbol, tokenAddress: borrowedAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral }
@@ -127,7 +127,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           collateral,
           borrow,
           leverage: createLeverage,
-          waitForRoutes: createLeverage === 'on' && getLeverageType(market.kind) !== 'v0',
+          waitForRoutes: createLeverage === 'on' && !!leverage?.routed,
         }),
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
