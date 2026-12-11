@@ -1,22 +1,20 @@
 import Box from '@mui/material/Box'
+import ButtonBase from '@mui/material/ButtonBase'
 import Grid from '@mui/material/Grid'
-import { styled } from '@mui/material/styles'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { ReleaseChannelDialog } from '@ui/features/user-profile/settings/ReleaseChannelDialog'
 import { useIsTiny } from '@ui/hooks/useBreakpoints'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { LlamaImg } from '@ui/images'
-import { ReleaseChannel } from '@ui/lib/env'
+import { t } from '@ui/lib/i18n'
 import { Description } from './Description'
 import { type FooterSection } from './footer-sections.util'
+import { ImpersonationDialog } from './ImpersonationDialog'
 import { Section } from './Section'
-
-const Llama = styled('img')({ alt: 'Llama', position: 'absolute' })
 
 type FooterProps = { sections: FooterSection[] }
 
 export const Footer = ({ sections }: FooterProps) => {
-  const [isBetaModalOpen, openBetaModal, closeBetaModal] = useSwitch()
+  const [isModalOpen, openModal, closeModal] = useSwitch()
   const isTiny = useIsTiny()
   return (
     <Box
@@ -46,14 +44,14 @@ export const Footer = ({ sections }: FooterProps) => {
           </Grid>
         ))}
 
-        <Llama
-          src={LlamaImg}
-          sx={{ height: SizesAndSpaces.IconSize.xxl, right: SizesAndSpaces.Spacing.lg, cursor: 'pointer' }}
-          onClick={openBetaModal}
-        />
-        {isBetaModalOpen != null && (
-          <ReleaseChannelDialog open={isBetaModalOpen} onClose={closeBetaModal} channel={ReleaseChannel.Beta} />
-        )}
+        <ButtonBase
+          aria-label={t`Impersonate an address`}
+          sx={{ position: 'absolute', right: SizesAndSpaces.Spacing.lg }}
+          onClick={openModal}
+        >
+          <Box component="img" src={LlamaImg} alt="" sx={{ height: SizesAndSpaces.IconSize.xxl }} />
+        </ButtonBase>
+        {isModalOpen && <ImpersonationDialog onClose={closeModal} />}
       </Grid>
     </Box>
   )
