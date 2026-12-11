@@ -8,6 +8,7 @@ import { ChainSwitcher } from '@ui/features/layout/switch-chain'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { UserProfile } from '@ui/features/user-profile'
 import { AppButtonLinks } from './AppButtonLinks'
+import { ExternalAppButtonLinks } from './ExternalAppButtonLinks'
 import { HeaderLogo } from './HeaderLogo'
 import { HeaderStats } from './HeaderStats'
 import { PageTabsSwitcher } from './PageTabsSwitcher'
@@ -27,6 +28,7 @@ export const DesktopHeader = <TApp extends string>({
   appStats,
   tvls,
   links,
+  externalLinks,
   banners,
   connectWalletProps,
 }: HeaderProps<TApp>) => (
@@ -49,6 +51,7 @@ export const DesktopHeader = <TApp extends string>({
         <Box sx={{ flexGrow: 1 }} />
 
         <Stack direction="row" sx={{ marginLeft: Spacing.xs, gap: Spacing.sm, alignItems: 'center' }}>
+          <ExternalAppButtonLinks links={externalLinks} />
           <UserProfile {...connectWalletProps} />
           <ChainSwitcher
             networkSwitch={networkSwitch}

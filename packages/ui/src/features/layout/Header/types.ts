@@ -11,6 +11,8 @@ export type HeaderLink = {
   target?: '_self' | '_blank'
 }
 
+export type ExternalHeaderLink = Pick<HeaderLink, 'href' | 'label'>
+
 export type HeaderAppLinks<TApp extends string> = Record<TApp, { label: string; href: string; pages: HeaderLink[] }>
 
 export type HeaderProps<TApp extends string> = {
@@ -21,6 +23,7 @@ export type HeaderProps<TApp extends string> = {
   supportedNetworks: ChainListOption[]
   appStats?: { label: string; value: string }[]
   links: HeaderAppLinks<TApp>
+  externalLinks: ExternalHeaderLink[]
   tvls: QueryProp<Record<string, number>>
   connectWalletProps: ConnectWalletProps
   pages: HeaderLink[]

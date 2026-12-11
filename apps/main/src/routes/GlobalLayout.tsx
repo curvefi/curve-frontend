@@ -30,6 +30,8 @@ import { PageLayout } from '@ui/features/layout/PageLayout'
 import { getNetworkSwitchHref } from '@ui/features/layout/switch-chain/switch-policies'
 import type { Maintenance } from '@ui/features/maintenance/hooks/useMaintenance'
 import { type TvlSource, useNetworksTVL } from '@ui/features/queries/prices-networks.query'
+import { t } from '@ui/lib/i18n'
+import { EXTERNAL_LINKS } from '@ui/lib/resource.constants'
 
 const useAppStats = (currentApp: AppName, network: NetworkDef) =>
   [
@@ -70,6 +72,8 @@ const resolveLinks = ({ blockchainId, pathname }: { blockchainId: string; pathna
     href: Pages[route.app].root({ blockchainId }),
     pages: routes.map(route => routeToPage(route, { blockchainId, pathname })),
   }))
+
+const EXTERNAL_APPS = [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }]
 
 export const GlobalLayout = <TId extends string, TChainId extends number>({
   children,
@@ -126,6 +130,7 @@ export const GlobalLayout = <TId extends string, TChainId extends number>({
           appStats={useAppStats(currentApp, network)}
           pages={useAppRoutes(network)[currentMenu].map(route => routeToPage(route, routeContext))}
           links={resolveLinks(routeContext)}
+          externalLinks={EXTERNAL_APPS}
           sections={getHeaderSections(sectionLinks)}
           tvls={useNetworksTVL(TVL_SOURCES[currentMenu])}
           connectWalletProps={{ disconnect, address, addressLabel, isConnecting, isConnected, connect }}

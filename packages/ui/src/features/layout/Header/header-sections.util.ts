@@ -4,6 +4,7 @@ import { isChinese, t } from '@ui/lib/i18n'
 import { EXTERNAL_LINKS } from '@ui/lib/resource.constants'
 
 export const getHeaderSections = ({ legalHref, integrationsHref }: SectionLinks) => [
+  { title: t`External`, links: [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }] },
   {
     title: t`Documentation`,
     links: [
