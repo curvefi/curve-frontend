@@ -87,7 +87,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         leverageEnabled: false,
         closesPosition: amount === 'max',
       })
-      // the max amount must take the full repay path, whether the debt token still needs an approval or not
+      // the label may start with "Approve, " when the wallet needs a new allowance
       if (amount === 'max') cy.get('[data-testid="repay-submit-button"]').should('contain.text', 'Close Position')
     },
     submit: submitRepayForm,

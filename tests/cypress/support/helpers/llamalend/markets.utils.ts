@@ -67,7 +67,6 @@ const oneMarketOfKindIn = <M extends TestMarket>(markets: readonly M[], kind: Lo
   return oneOf(...ofKind)
 }
 
-/** Mocked markets reuse it */
 export const oneMarketOfKind = (kind: LoanKind) => oneMarketOfKindIn(TEST_MARKETS, kind)
 
 /** A market of the kind with loan amounts, so a loan can be opened on a fork */

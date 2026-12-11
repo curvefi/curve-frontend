@@ -85,7 +85,7 @@ export const setupRpcScenario = ({
     beforeEach(() => {
       const { adminRpcUrl } = getRpcUrls(scenario.vnet)
       fundEth({ adminRpcUrl, amountWei: LOAN_FUND_AMOUNT, recipientAddresses: [userAddress] })
-      // the borrowed token pays the interest of a full repay
+      // interest makes the debt larger than what was borrowed, so a full repay needs extra borrowed tokens
       ;[collateral, borrowed].forEach(({ address }) => {
         fundErc20({
           adminRpcUrl,
