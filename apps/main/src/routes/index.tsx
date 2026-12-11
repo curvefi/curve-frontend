@@ -5,7 +5,6 @@ import { PathParamError } from '@tanstack/router-core'
 import { Loading } from '@ui/components/Loading'
 import { Duration } from '@ui/features/themes/design/0_primitives'
 import { t } from '@ui/lib/i18n'
-import { analyticsRoutes } from './analytics.routes'
 import { bridgeRoutes } from './bridge.routes'
 import { crvusdRoutes } from './crvusd.routes'
 import { daoRoutes } from './dao.routes'
@@ -28,7 +27,6 @@ export const router = createRouter({
   defaultPendingMs: Duration.Transition,
   routeTree: rootRoute.addChildren([
     indexRoute,
-    analyticsRoutes,
     crvusdRoutes,
     daoRoutes,
     dexRoutes,

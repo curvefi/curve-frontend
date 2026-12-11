@@ -259,7 +259,7 @@ jobs:
           - group: dex
             specs: 'cypress/e2e/dex/**/*'
           - group: other
-            specs: 'cypress/e2e/all/**/*,cypress/e2e/analytics/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
+            specs: 'cypress/e2e/all/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
     name: Cypress e2e ${{ matrix.group }} ${{ matrix.browser }} ${{ matrix.iteration }}
     timeout-minutes: 20
     runs-on: ubuntu-26.04

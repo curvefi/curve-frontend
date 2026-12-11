@@ -1,6 +1,6 @@
-import { llama } from '@/analytics/llamadash'
 import IconButton from '@mui/material/IconButton'
 import { DownloadIcon } from '@ui/icons/DownloadIcon'
+import { llama } from '../../llamadash'
 
 /** Plain series data keyed by column name. `time` is a UTC timestamp. */
 type SeriesData = Record<string, { time: number; value: number }[]>

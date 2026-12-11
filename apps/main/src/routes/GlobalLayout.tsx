@@ -42,7 +42,6 @@ const useAppRoutes = (network: NetworkDef) => ({
   llamalend: useLlamalendRoutes(),
   dex: useDexRoutes(network),
   bridge: APP_LINK.bridge.routes,
-  analytics: APP_LINK.analytics.routes,
 })
 
 const APP_TO_MENU = {
@@ -52,7 +51,6 @@ const APP_TO_MENU = {
   llamalend: 'llamalend',
   dex: 'dex',
   bridge: 'bridge',
-  analytics: 'analytics',
 } as const satisfies Record<AppName, AppMenuOption>
 
 const TVL_SOURCES: Record<AppMenuOption, TvlSource> = {
@@ -60,7 +58,6 @@ const TVL_SOURCES: Record<AppMenuOption, TvlSource> = {
   llamalend: 'lending',
   dao: 'pool', // kind of irrelevant for tvl, since it only supports mainnet
   bridge: 'pool', // only shows lending chains in the form but shows all networks in selector
-  analytics: 'pool', // only has crvUSD charts, but shows all networks in selector
 }
 
 // Sometimes a network has been defined and needs to be accessed for legacy purposes, but we want to hide it from the list for whatever reason.
