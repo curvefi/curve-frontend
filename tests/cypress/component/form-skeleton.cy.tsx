@@ -1,12 +1,7 @@
 import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createDepositScenario } from '@cy/support/helpers/llamalend/mocks/supply-deposit.mocks'
-import {
-  llamaNetworks,
-  resetLlamaTestContext,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+import { LlamalendTestProviders } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { llamaNetworks, resetLlamaTestContext } from '@cy/support/helpers/llamalend/test-context.helpers'
 import Stack from '@mui/material/Stack'
 import { FormSkeleton } from '@ui/features/forms/tabs/FormSkeleton'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
@@ -42,13 +37,8 @@ describe('FormSkeleton', () => {
   beforeEach(resetLlamaTestContext)
 
   it('matches the layout heights of a one-input deposit form', () => {
-    const { llamaApi, market } = createDepositScenario({ chainId: 1, approved: true })
-
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId: 1 })
-
     cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
+      <LlamalendTestProviders scenario={setupMockedScenario('deposit', { approved: true })}>
         <Stack>
           <Stack data-testid="skeleton-form">
             <FormSkeleton />
@@ -57,7 +47,7 @@ describe('FormSkeleton', () => {
             <FormTabs params={{}} menu={depositMenu} />
           </Stack>
         </Stack>
-      </MockLoanTestWrapper>,
+      </LlamalendTestProviders>,
     )
 
     cy.get('[data-testid="actual-form"] [data-testid="supply-deposit-input"]').should('be.visible')

@@ -11,7 +11,7 @@ import {
 import { ALIASES_ETHEREUM } from '@curvefi/llamalend-api/lib/constants/aliases'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { oneAddress, oneOf, oneValueOf } from '@cy/support/generators'
-import { createMockLendMarket } from '@cy/support/helpers/llamalend/mock-market.helpers'
+import { createMockLendMarket } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { MarketType } from '@evm-ui/types/market'
 import type { Address } from '@primitives/address.utils'
 // eslint-disable-next-line no-restricted-imports

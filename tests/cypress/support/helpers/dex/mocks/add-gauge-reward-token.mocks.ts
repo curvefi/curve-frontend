@@ -1,7 +1,7 @@
 import { getAddress } from 'viem'
 import { oneAddress, oneInt } from '@cy/support/generators'
-import { TEST_TX_HASH } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import { createStub, createTransactionStub } from '@cy/support/helpers/llamalend/test-stub.utils'
+import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { createBaseGaugePool } from './gauge-management.mocks'
 
 export const createAddRewardTokenScenario = ({

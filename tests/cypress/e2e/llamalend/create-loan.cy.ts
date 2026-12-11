@@ -4,8 +4,9 @@ import {
   checkLoanDetailsLoaded,
   checkLoanRangeSlider,
   writeCreateLoanForm,
-} from '@cy/support/helpers/llamalend/create-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { getMarketTitle, getMarketPath, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+import { E2E_SCENARIO } from '@cy/support/helpers/llamalend/scenario/types'
 import { MarketType } from '@evm-ui/types/market'
 import { recordValues } from '@primitives/objects.utils'
 
@@ -26,10 +27,10 @@ describe('Create loan', () => {
 
     it(getMarketTitle(market), () => {
       cy.visit(getMarketPath(market), { onBeforeLoad: win => (win.CypressTestConnectorChain = chainId) })
-      writeCreateLoanForm({ collateral, borrow, leverageEnabled, hasLeverage })
-      checkLoanDetailsLoaded({ leverageEnabled, expectError })
-      checkLoanRangeSlider()
-      checkLoanDetailsLoaded({ leverageEnabled, expectError })
+      writeCreateLoanForm(E2E_SCENARIO, { collateral, borrow, leverageEnabled, hasLeverage })
+      checkLoanDetailsLoaded(E2E_SCENARIO, { leverageEnabled, expectError })
+      checkLoanRangeSlider(E2E_SCENARIO)
+      checkLoanDetailsLoaded(E2E_SCENARIO, { leverageEnabled, expectError })
       // e2e tests run with a 'fake' account so the transaction fails
       cy.get(`[data-testid="create-loan-submit-button"]`).should('be.disabled')
     })
