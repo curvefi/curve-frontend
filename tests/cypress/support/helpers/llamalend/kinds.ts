@@ -2,7 +2,7 @@ import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { oneOf } from '@cy/support/generators'
 import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
-import { notFalsy, objectKeys } from '@primitives/objects.utils'
+import { assert, notFalsy, objectKeys } from '@primitives/objects.utils'
 import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
@@ -55,6 +55,14 @@ export const pickKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
   const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
   return notFalsy(runKinds.length && oneOf(...runKinds))
 }
+
+const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
+
+/** The kinds an RPC run covers: the comma separated TEST_KINDS when set, else one seeded kind per market type */
+export const getRpcKinds = (): LoanKind[] =>
+  process.env.TEST_KINDS
+    ? process.env.TEST_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
+    : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))
 
 /** How leverage is opened on the kind's contracts, null when they have none */
 export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
