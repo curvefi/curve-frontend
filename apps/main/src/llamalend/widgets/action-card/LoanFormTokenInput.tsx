@@ -118,7 +118,13 @@ export const LoanFormTokenInput = <
       testId={testId}
       tokenSelector={
         tokenSelector ?? (
-          <TokenLabel blockchainId={blockchainId} tooltip={token?.symbol} token={token} label={token?.symbol ?? '?'} />
+          <TokenLabel
+            blockchainId={blockchainId}
+            tooltip={token?.symbol}
+            token={token}
+            label={token?.symbol ?? '?'}
+            size="lg"
+          />
         )
       }
       balance={q({ data: value, isLoading: value == null, error: balanceError })}

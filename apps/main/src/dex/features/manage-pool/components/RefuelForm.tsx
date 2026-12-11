@@ -57,6 +57,7 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
               token={tokenA}
               label={tokenA.symbol ?? '?'}
               tooltip={tokenA.symbol}
+              size="lg"
             />
           }
         />
@@ -78,6 +79,7 @@ export const RefuelForm = ({ chainId, blockchainId, poolAddress }: RefuelFormPar
               token={tokenB}
               label={tokenB.symbol ?? '?'}
               tooltip={tokenB.symbol}
+              size="lg"
             />
           }
         />
