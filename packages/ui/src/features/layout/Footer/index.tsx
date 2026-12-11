@@ -10,10 +10,11 @@ import { Description } from './Description'
 import { type FooterSection } from './footer-sections.util'
 import { ImpersonationDialog } from './ImpersonationDialog'
 import { Section } from './Section'
+import type { ImpersonationOptions } from './useImpersonationForm'
 
-type FooterProps = { sections: FooterSection[] }
+type FooterProps = { sections: FooterSection[]; impersonation?: ImpersonationOptions }
 
-export const Footer = ({ sections }: FooterProps) => {
+export const Footer = ({ sections, impersonation }: FooterProps) => {
   const [isModalOpen, openModal, closeModal] = useSwitch()
   const isTiny = useIsTiny()
   return (
@@ -51,7 +52,7 @@ export const Footer = ({ sections }: FooterProps) => {
         >
           <Box component="img" src={LlamaImg} alt="" sx={{ height: SizesAndSpaces.IconSize.xxl }} />
         </ButtonBase>
-        {isModalOpen && <ImpersonationDialog onClose={closeModal} />}
+        {isModalOpen && <ImpersonationDialog onClose={closeModal} {...impersonation} />}
       </Grid>
     </Box>
   )

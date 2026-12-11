@@ -1,5 +1,6 @@
+import { useMemo } from 'react'
 import { test } from 'vest'
-import type { Address } from '@primitives/address.utils'
+import { type Address, EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useImpersonatedAddress } from '@ui/features/storage/useLocalStorage'
@@ -9,19 +10,26 @@ import { createValidationSuite } from '@ui/lib/validation/lib'
 
 type ImpersonationFormValues = { address: string | undefined }
 
-const validation = createValidationSuite(({ address }: ImpersonationFormValues) => {
-  test('address', () => {
-    enforce(address?.trim())
-      .message(t`Address is required`)
-      .isNotEmpty()
-      .message(t`Invalid Ethereum address`)
-      .isEvmAddress()
-  })
-})
+export type ImpersonationOptions = { placeholder?: string; isValidAddress?: (address: string) => boolean }
+const isEvmAddress = (address: string) => EVM_ADDRESS_HEX_PATTERN.test(address)
 
-export const useImpersonationForm = (onClose: () => void) => {
-  const [address, setAddress] = useImpersonatedAddress()
-  const inputs = useFormValues<ImpersonationFormValues>({ defaultValues: { address }, context: {} })
+export const useImpersonationForm = (onClose: () => void, { isValidAddress = isEvmAddress }: ImpersonationOptions) => {
+  const [storedAddress, setAddress] = useImpersonatedAddress()
+  const validation = useMemo(
+    () =>
+      createValidationSuite(({ address }: ImpersonationFormValues) => {
+        test('address', () => {
+          enforce(address?.trim())
+            .message(t`Address is required`)
+            .isNotEmpty()
+          enforce(isValidAddress(address?.trim() ?? ''))
+            .message(t`Invalid wallet address`)
+            .isTruthy()
+        })
+      }),
+    [isValidAddress],
+  )
+  const inputs = useFormValues<ImpersonationFormValues>({ defaultValues: { address: storedAddress }, context: {} })
   const form = useFormValidation({ inputs, validation, computed: {}, isSubmitting: false })
   return {
     form,

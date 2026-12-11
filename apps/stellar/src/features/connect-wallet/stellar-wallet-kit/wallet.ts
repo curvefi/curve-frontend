@@ -3,14 +3,15 @@ import { LOBSTR_ID } from '@creit.tech/stellar-wallets-kit/modules/lobstr'
 import { defaultModules } from '@creit.tech/stellar-wallets-kit/modules/utils'
 import { StellarWalletsKit } from '@creit.tech/stellar-wallets-kit/sdk'
 import { activeModule, resetWalletState, selectedModuleId } from '@creit.tech/stellar-wallets-kit/state'
-import { type ISupportedWallet, KitEventType } from '@creit.tech/stellar-wallets-kit/types'
+import { type ISupportedWallet, KitEventType, type ModuleInterface } from '@creit.tech/stellar-wallets-kit/types'
+import { notFalsy } from '@primitives/objects.utils'
 import { type contract, rpc, StrKey } from '@stellar/stellar-sdk'
 
 export type WalletConnector = ISupportedWallet
 
-export const initWallet = (onError: (error: Error) => void) => {
-  const modules = defaultModules()
-  StellarWalletsKit.init({ modules })
+export const initWallet = (onError: (error: Error) => void, testWallet?: ModuleInterface) => {
+  const modules = [...defaultModules(), ...notFalsy(testWallet)]
+  StellarWalletsKit.init({ modules, selectedWalletId: testWallet?.productId })
   if (selectedModuleId.value === 'freighter' && modules.some(wallet => wallet.productId === 'varial'))
     StellarWalletsKit.setWallet('varial') // migrate the Freighter wallet to Varial
   if (!activeModule.value) resetWalletState() // Clear saved sessions whose wallet is now unknown

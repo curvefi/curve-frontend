@@ -1,4 +1,5 @@
 import { asAddress, shortenAddress } from '@/stellar/features/connect-wallet/address'
+import { isAccountAddress } from '@/stellar/features/connect-wallet/stellar-wallet-kit/wallet'
 import { StellarConnectModal } from '@/stellar/features/connect-wallet/StellarConnectModal'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
@@ -6,6 +7,7 @@ import { recordEntries } from '@primitives/objects.utils'
 import { HeadContent, Outlet, useLocation } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { GlobalBanner } from '@ui/features/banners/GlobalBanner'
+import { ImpersonationBanner } from '@ui/features/banners/ImpersonationBanner'
 import { ErrorBoundary } from '@ui/features/errors/ErrorBoundary'
 import { Footer } from '@ui/features/layout/Footer'
 import { getFooterSections } from '@ui/features/layout/Footer/footer-sections.util'
@@ -79,7 +81,7 @@ export const StellarNetworkAwareLayout = () => {
                   backendMaintenance={backendMaintenance}
                   isConnected={isConnected}
                 >
-                  {null}
+                  <ImpersonationBanner />
                 </GlobalBanner>
               }
               currentNetwork={chain}
@@ -105,7 +107,12 @@ export const StellarNetworkAwareLayout = () => {
           }
           userAddress={userAddress}
           connectModal={<StellarConnectModal />}
-          footer={<Footer sections={getFooterSections(sectionLinks)} />}
+          footer={
+            <Footer
+              sections={getFooterSections(sectionLinks)}
+              impersonation={{ placeholder: 'G…', isValidAddress: isAccountAddress }}
+            />
+          }
         >
           <Outlet />
         </PageLayout>

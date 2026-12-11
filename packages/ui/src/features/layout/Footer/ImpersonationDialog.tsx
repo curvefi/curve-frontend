@@ -5,10 +5,14 @@ import Typography from '@mui/material/Typography'
 import { ModalDialog } from '@ui/components/ModalDialog'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { useImpersonationForm } from './useImpersonationForm'
+import { type ImpersonationOptions, useImpersonationForm } from './useImpersonationForm'
 
-export const ImpersonationDialog = ({ onClose }: { onClose: () => void }) => {
-  const { form, onSubmit } = useImpersonationForm(onClose)
+export const ImpersonationDialog = ({
+  onClose,
+  placeholder = '0x…',
+  ...options
+}: { onClose: () => void } & ImpersonationOptions) => {
+  const { form, onSubmit } = useImpersonationForm(onClose, options)
   const { errors } = form.formState
 
   return (
@@ -30,7 +34,7 @@ export const ImpersonationDialog = ({ onClose }: { onClose: () => void }) => {
           autoFocus
           fullWidth
           label={t`Wallet address`}
-          placeholder="0x…"
+          placeholder={placeholder}
           value={form.values.address}
           onChange={event => form.update({ address: event.target.value })}
           error={!!errors.address}
