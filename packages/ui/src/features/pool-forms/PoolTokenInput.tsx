@@ -56,7 +56,7 @@ export const PoolTokenInput = ({
       relatedFields={[maxField]}
       max={max && { balance: max, onMax: onMax && (() => onMax(index)) }}
       tokenSelector={
-        <TokenLabel blockchainId={blockchainId} token={{ address }} label={symbol} size="mui-md" disabled={disabled} />
+        <TokenLabel blockchainId={blockchainId} token={{ address }} label={symbol} size="md" disabled={disabled} />
       }
       onBalance={useCallback((value: Decimal | undefined) => onValueChange(index, value), [index, onValueChange])}
       disabled={disabled}
