@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import {
   canRepayFromStateCollateral,
@@ -12,6 +12,8 @@ import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
+import { usePreviousValue } from '@ui/hooks/usePreviousValue'
+import { useResettableState } from '@ui/hooks/useResettableState'
 import { useMarketContext } from '../../market-context'
 
 export type RepayTokenOption = TokenOption & { field: 'stateCollateral' | 'userBorrowed' }
@@ -72,14 +74,9 @@ export const useRepayTokens = ({
     isEquityLeverage ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
   )
   const field = isLeveraged === true ? 'stateCollateral' : isLeveraged === false ? 'userBorrowed' : undefined
-  const defaultToken = tokens.find(t => t.field === field)
-  const [token, setToken] = useState(defaultToken)
-  const [previousDefaultField, setPreviousDefaultField] = useState(defaultToken?.field)
-  if (previousDefaultField !== defaultToken?.field) {
-    setPreviousDefaultField(defaultToken?.field)
-    // override the user's choice when we get to know they have a (non)-leveraged position
-    if (defaultToken) setToken(defaultToken)
-  }
+  // kept while the events reload after a transaction, so the user's choice is only overridden when the position changes
+  const defaultField = usePreviousValue(tokens.find(t => t.field === field)?.field)
+  const [token, setToken] = useResettableState(() => tokens.find(t => t.field === defaultField), [defaultField])
   // Market or provider changes can remove a repayment source, so keep the selection within the current options.
   const selectedToken = tokens.find(({ field }) => field === token?.field) ?? tokens[0]
   return { tokens, token: selectedToken, onToken: setToken }

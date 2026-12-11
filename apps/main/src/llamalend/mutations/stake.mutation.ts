@@ -26,6 +26,7 @@ export const useStakeMutation = ({ network, network: { chainId }, marketId, user
 
   const { mutate, error, isPending } = useMarketMutation<StakeMutation>({
     network,
+    isLoanAction: false,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'stake' }] as const,
     mutationFn: async ({ stakeShares, isFull }, { market }) => {

@@ -38,6 +38,7 @@ export const useAddCollateralMutation = ({
 
   const { mutate, error, isPending } = useMarketMutation<AddCollateralMutation>({
     network,
+    isLoanAction: true,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'add-collateral' }] as const,
     mutationFn: async (variables, { market }) => {

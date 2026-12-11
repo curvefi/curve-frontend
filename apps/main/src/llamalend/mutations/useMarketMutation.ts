@@ -6,7 +6,7 @@ import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { type TransactionContext, useEvmMutation, type EvmMutationOptions } from '@evm-ui/queries/useEvmMutation'
 import type { Address } from '@primitives/address.utils'
 import { type Nullish, assert } from '@primitives/objects.utils'
-import { getControllerAddress, getMarket, getTokens, updateUserEventsApi } from '../llama.utils'
+import { getMarket, getTokens } from '../llama.utils'
 import type { MarketTemplate } from '../llamalend.types'
 
 /** Context created in onMutate, extends the base transaction context with market and api */
@@ -37,6 +37,7 @@ export function useMarketMutation<TVariables extends object>({
   marketId,
   syncWithChain,
   mutationTokenAddresses,
+  isLoanAction,
   ...options
 }: MarketMutationOptions<TVariables> & {
   /** The market id */
@@ -45,6 +46,8 @@ export function useMarketMutation<TVariables extends object>({
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   /** Token balances affected by the mutation that should be refetched after success. Defaults to market collateral + borrow tokens. */
   mutationTokenAddresses?: (variables: TVariables, context: MarketContext) => Address[] | undefined
+  /** Changes the user's loan, so the prices API imports the transaction before the loan history reloads */
+  isLoanAction: boolean
 }) {
   const { llamaApi } = useCurve()
   const { address: userAddress } = useConnection()
@@ -60,17 +63,16 @@ export function useMarketMutation<TVariables extends object>({
       userAddress: assert(userAddress, 'Missing userAddress'),
     }),
     syncWithChain: async (data, receipt, variables, context) => {
-      const { market, wallet, userAddress } = context
+      const { market, userAddress } = context
       const tokenAddresses = mutationTokenAddresses?.(variables, context) ?? getDefaultAddresses(market)
 
       await Promise.allSettled([
-        updateUserEventsApi(wallet, { blockchainId }, market, receipt.transactionHash),
         invalidateAllUserMarketDetails({
           chainId,
-          marketId: market.id,
+          market,
           userAddress,
-          contractAddress: getControllerAddress(market),
           blockchainId,
+          txHash: isLoanAction ? receipt.transactionHash : undefined,
         }),
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
       ])

@@ -2,6 +2,7 @@ import { getUserMarketCollateralEvents, type UserCollateralEvents } from '@curve
 import type { UserQuery, ContractQuery } from '@evm-ui/queries/query-types'
 import { queryFactory } from '@ui/features/queries/factory'
 import { FieldsOf } from '@ui/lib/validation/types'
+import { fetchWithPendingTxs } from './pending-txs'
 import { userCollateralEventsValidationSuite } from './validation/user-collateral-events-validation'
 
 type UserLendCollateralEventsQuery = UserQuery & ContractQuery
@@ -11,15 +12,14 @@ export const {
   useQuery: useUserLendCollateralEventsQuery,
   invalidate: invalidateUserLendCollateralEventsQuery,
   getQueryOptions: getUserLendCollateralEventsOptions,
+  reset: resetUserLendCollateralEventsQuery,
 } = queryFactory({
   queryKey: ({ blockchainId, userAddress, contractAddress }: UserLendCollateralEventsParams) =>
     ({ name: 'userLendCollateralEvents', version: 2, blockchainId, userAddress, contractAddress }) as const,
-  queryFn: ({
-    blockchainId,
-    contractAddress,
-    userAddress,
-  }: UserLendCollateralEventsQuery): Promise<UserCollateralEvents> =>
-    getUserMarketCollateralEvents(userAddress, blockchainId, contractAddress),
+  queryFn: (params: UserLendCollateralEventsQuery): Promise<UserCollateralEvents> =>
+    fetchWithPendingTxs(params, txHash =>
+      getUserMarketCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
+    ),
   category: 'llamalend.user',
   validationSuite: userCollateralEventsValidationSuite,
 })
