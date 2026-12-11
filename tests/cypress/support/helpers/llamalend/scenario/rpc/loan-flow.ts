@@ -81,12 +81,15 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       selectRepayToken(repayToken)
       writeRepayLoanForm(scenario, { amount })
     },
-    checkDetails: scenario =>
+    checkDetails: scenario => {
       checkRepayDetailsLoaded(scenario, {
         debt: { current, future, symbol },
         leverageEnabled: false,
         closesPosition: amount === 'max',
-      }),
+      })
+      // the max amount must take the full repay path, whether the debt token still needs an approval or not
+      if (amount === 'max') cy.get('[data-testid="repay-submit-button"]').should('contain.text', 'Close Position')
+    },
     submit: submitRepayForm,
     assert: scenario => (amount === 'max' ? assertPositionClosed(scenario) : assertRepaid(scenario, { debt: future })),
   })
