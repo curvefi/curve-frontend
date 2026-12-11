@@ -15,12 +15,16 @@ import { WAGMI_HTTP_OPTIONS } from '@evm-ui/features/connect-wallet/lib/wagmi/tr
 import type { Hex } from '@primitives/address.utils'
 
 export type TestWalletOptions = {
+  /** Private key for local test signing, or an existing address impersonated by a custom transport (Tenderly). */
   account: Hex
-  chain?: Chain
+  chain: Chain
   transport?: (address: Hex, chain: Chain) => CustomTransport
 }
 
-/** Test-only signing and custom RPC support; the shared connector only sees an address and transport. */
+/**
+ * Component tests and stories use disposable private keys for signing; Tenderly tests can impersonate existing addresses.
+ * Keep both inputs here so the shared connector only receives an address and never handles private keys.
+ */
 export const createTestWallet = ({ account: accountHex, chain, transport }: TestWalletOptions) => {
   const account = isAddress(accountHex, { strict: false }) ? toAccount(accountHex) : privateKeyToAccount(accountHex)
   return createImpersonationConnector({

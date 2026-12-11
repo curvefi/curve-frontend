@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { custom, fallback, getAddress, http, isAddress, type Chain } from 'viem'
+import { custom, fallback, http, type Chain } from 'viem'
 import {
   createImpersonationConnector,
   IMPERSONATION_CONNECTOR_ID,
@@ -9,7 +9,7 @@ import { assert, maybe } from '@primitives/objects.utils'
 import { useImpersonatedAddress } from '@ui/features/storage/useLocalStorage'
 import { connect, disconnect, type Config } from '@wagmi/core'
 
-const readOnlyTransport = (_address: string, chain: Chain) => {
+const readOnlyTransport = (chain: Chain) => {
   const rpc = fallback(chain.rpcUrls.default.http.map(url => http(url, WAGMI_HTTP_OPTIONS)))({ chain })
   return custom({
     request: ({ method, params }: { method: string; params?: readonly unknown[] }) => {
@@ -21,17 +21,7 @@ const readOnlyTransport = (_address: string, chain: Chain) => {
 
 /** Storage-driven impersonation, composed separately from normal wallet configuration. */
 export const useWalletImpersonation = (config: Config | undefined) => {
-  const [address, setAddress] = useImpersonatedAddress()
-  useEffect(() => {
-    window.setImpersonatedUser = (value?: string) => {
-      assert(value == null || isAddress(value), 'Invalid impersonation address')
-      setAddress(maybe(value, getAddress))
-    }
-    return () => {
-      delete window.setImpersonatedUser
-    }
-  }, [setAddress])
-
+  const [address] = useImpersonatedAddress()
   useEffect(() => {
     if (!config) return
     const sync = async () => {
@@ -41,7 +31,15 @@ export const useWalletImpersonation = (config: Config | undefined) => {
       }
       if (!connection)
         return connect(config, {
-          connector: createImpersonationConnector({ account: address, transport: readOnlyTransport }),
+          connector: createImpersonationConnector({
+            account: address,
+            chain: assert(
+              config.chains.find(chain => chain.id === config.state.chainId),
+              'Chain is not configured',
+            ),
+            // Read-only RPC is chain-specific; signing transports also use the account argument.
+            transport: (_address, chain) => readOnlyTransport(chain),
+          }),
           chainId: config.state.chainId,
         })
 
@@ -52,11 +50,12 @@ export const useWalletImpersonation = (config: Config | undefined) => {
     const syncWallet = () => {
       void sync().catch(error => console.error('Unable to impersonate user', error))
     }
-    if (config.state.status === 'connecting' || config.state.status === 'reconnecting') {
+    // Wait for wallet restoration to finish before changing the active connection.
+    if (['connecting', 'reconnecting'].includes(config.state.status)) {
       const unsubscribe = config.subscribe(
         state => state.status,
         status => {
-          if (status === 'connecting' || status === 'reconnecting') return
+          if (['connecting', 'reconnecting'].includes(status)) return
           unsubscribe()
           syncWallet()
         },
@@ -65,11 +64,4 @@ export const useWalletImpersonation = (config: Config | undefined) => {
     }
     syncWallet()
   }, [config, address])
-}
-
-declare global {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- Extend the browser Window interface.
-  interface Window {
-    setImpersonatedUser?: (address?: string) => void
-  }
 }
