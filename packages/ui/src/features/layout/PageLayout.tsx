@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { ErrorBoundary } from '@ui/features/errors/ErrorBoundary'
-import { SanctionedAddressGuard } from '@ui/features/errors/SanctionedAddressGuard'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
@@ -28,7 +27,7 @@ export const PageLayout = ({
       sx={{ margin: `0 auto`, maxWidth: MaxWidth.page, minHeight: MinHeight.pageContent, width: '100%' }}
     >
       <ErrorBoundary title={t`Page error`} userAddress={userAddress}>
-        <SanctionedAddressGuard userAddress={userAddress}>{children}</SanctionedAddressGuard>
+        {children}
       </ErrorBoundary>
     </Box>
     {connectModal}
