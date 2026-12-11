@@ -4,11 +4,6 @@ import { type MountOptions, type MountReturn } from 'cypress/react'
 import { type ReactNode } from 'react'
 
 declare global {
-  interface Window {
-    CypressNoTestConnector?: string
-    CypressTestConnectorChain?: number
-  }
-
   namespace Cypress {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars,@typescript-eslint/no-explicit-any
     interface Chainable<Subject = any> {
