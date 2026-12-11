@@ -33,10 +33,14 @@ export function selectRepayToken({
 
 export function writeRepayLoanForm(
   scenario: FormScenario,
-  { amount, waitForRoutes }: { amount: Decimal; waitForRoutes?: boolean },
+  { amount, waitForRoutes }: { amount: Decimal | 'max'; waitForRoutes?: boolean },
 ) {
   getRepayInput().clear()
-  getRepayInput().type(amount)
+  if (amount === 'max') {
+    cy.get('[data-testid="repay-set-to-max"]', TIMEOUTS[getScenarioTimeout(scenario, 'balances')]).click()
+  } else {
+    getRepayInput().type(amount)
+  }
   getRepayInput().blur() // make sure field is touched to open the action info list
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'repay-submit-button')
 }
