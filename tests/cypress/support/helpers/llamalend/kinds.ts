@@ -58,8 +58,8 @@ export const pickKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
 
 const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 
-/** The kinds an RPC run covers: the comma separated TEST_KINDS when set, else one seeded kind per market type */
-export const getRpcKinds = (): LoanKind[] =>
+/** The kinds a run on real markets covers: the comma separated TEST_KINDS when set, else one seeded kind per market type */
+export const getRunKinds = (): LoanKind[] =>
   process.env.TEST_KINDS
     ? process.env.TEST_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
     : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))

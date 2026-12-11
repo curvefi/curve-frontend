@@ -6,7 +6,6 @@ import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import { fundErc20, fundEth } from '@cy/support/helpers/tenderly/vnet-fund'
 import { assert } from '@primitives/objects.utils'
 import { setupLlv2BorrowingLiquidity } from '../fork/borrow-cap.helpers'
-import { setupTenderlyLoan } from '../fork/loan-setup.helpers'
 import { blockUnmockedApis, mockNewTxCollateralEvents } from '../market-list-mocks'
 import type { TestMarket } from '../markets.constants'
 import type { LoanTestMarket } from '../markets.utils'
@@ -22,24 +21,19 @@ type RpcScenarioOptions = {
   hasApi?: boolean
 } & (
   | {
+      /** The market can lend, and the wallet holds enough eth and collateral to create a loan and borrowed tokens to repay it */
       market: LoanTestMarket
-      /**
-       * `new`: the wallet holds enough eth and collateral to create a loan.
-       * `existing`: a loan with the market's loan amounts is opened on the fork.
-       */
-      loan?: 'new' | 'existing'
     }
   | {
       /** For a market picked on the fork, read once the `before` hooks ran */
       market: () => TestMarket
       chainId: LlamaChainId
-      loan?: never
     }
 )
 
 /**
- * Forks the chain for a describe block and creates a wallet. With `loan`, the market can borrow and the wallet is
- * funded or already has a loan. Must be called in the describe block, it registers the hooks.
+ * Forks the chain for a describe block and creates a wallet. With a loan test market, the market can lend and the wallet
+ * is funded for a new loan. Must be called in the describe block, it registers the hooks.
  */
 export const setupRpcScenario = ({
   name,
@@ -75,9 +69,8 @@ export const setupRpcScenario = ({
     },
   }
 
-  if (!('chainId' in options) && options.loan) {
-    const { market, loan } = options
-    const { controller, collateral, borrowed, loanAmounts } = market
+  if (!('chainId' in options)) {
+    const { controller, collateral, borrowed } = options.market
     before(() => {
       const { adminRpcUrl, publicRpcUrl } = getRpcUrls(scenario.vnet)
       setupLlv2BorrowingLiquidity({
@@ -88,32 +81,21 @@ export const setupRpcScenario = ({
         borrowedAddress: borrowed.address,
         borrowedDecimals: borrowed.decimals,
       })
-      if (loan === 'existing')
-        setupTenderlyLoan({
-          vnet: scenario.vnet,
-          userAddress,
-          collateralAddress: collateral.address,
-          controllerAddress: controller,
-          collateral: loanAmounts.collateral,
-          collateralDecimals: collateral.decimals,
-          borrow: loanAmounts.borrow,
-          borrowedDecimals: borrowed.decimals,
-          range: 10n,
-          collateralFundingMultiplier: 2n,
-        })
     })
-    if (loan === 'new')
-      beforeEach(() => {
-        const { adminRpcUrl } = getRpcUrls(scenario.vnet)
-        fundEth({ adminRpcUrl, amountWei: LOAN_FUND_AMOUNT, recipientAddresses: [userAddress] })
+    beforeEach(() => {
+      const { adminRpcUrl } = getRpcUrls(scenario.vnet)
+      fundEth({ adminRpcUrl, amountWei: LOAN_FUND_AMOUNT, recipientAddresses: [userAddress] })
+      // the borrowed token pays the interest of a full repay
+      ;[collateral, borrowed].forEach(({ address }) => {
         fundErc20({
           adminRpcUrl,
           amountWei: LOAN_FUND_AMOUNT,
-          tokenAddress: collateral.address,
+          tokenAddress: address,
           recipientAddresses: [userAddress],
         })
-        cy.log(`Funded some eth and collateral to ${userAddress} in vnet ${scenario.vnet.slug}`)
       })
+      cy.log(`Funded some eth, collateral and borrowed tokens to ${userAddress} in vnet ${scenario.vnet.slug}`)
+    })
   }
 
   beforeEach(() => (hasApi ? mockNewTxCollateralEvents() : blockUnmockedApis()))

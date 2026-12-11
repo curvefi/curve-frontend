@@ -6,12 +6,11 @@ import {
   getLeverageToggle,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
+import { getRunKinds } from '@cy/support/helpers/llamalend/kinds'
 import { getMarketTitle, getMarketPath, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { E2E_SCENARIO } from '@cy/support/helpers/llamalend/scenario/types'
-import { MarketType } from '@evm-ui/types/market'
-import { recordValues } from '@primitives/objects.utils'
 
-const testCases = recordValues(MarketType).map(oneLoanTestMarket)
+const testCases = getRunKinds().map(oneLoanTestMarket)
 
 describe('Create loan', () => {
   beforeEach(() => mockMerklCampaigns())
