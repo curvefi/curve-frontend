@@ -4,7 +4,7 @@ import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
 import { STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
 import { useWithdrawMutation } from '@/stellar/mutations/withdraw.mutation'
-import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
+import { usePoolInfo } from '@/stellar/queries/pool/pool-info.query'
 import { usePoolSnapshot } from '@/stellar/queries/pool/pool-snapshot.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
@@ -45,11 +45,11 @@ const formOptions = {
 export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
   const { address: account, connect, isConnected, isConnecting } = useWallet()
-  const config = usePoolConfig(poolParams)
-  const snapshot = usePoolSnapshot(poolParams)
+  const info = usePoolInfo(poolParams)
+  const tokenAddresses = mapQuery(info, ({ coins }) => coins)
+  const { tokens, decimals } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
+  const snapshot = usePoolSnapshot({ ...poolParams, decimals: mapQuery(info, ({ coin_decimals }) => coin_decimals) })
   const { lp_supply: supply, active_balances: reserves } = snapshot.data ?? {}
-  const tokenAddresses = mapQuery(config, config => config.tokens)
-  const { tokens, decimals, decimalsData } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
   const lpBalance = q(useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS }))
   const form = useForm<OneCoinWithdrawFormValues>(formOptions)
   const { values, formState, reset, update, handleSubmit } = form
@@ -68,9 +68,9 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   })
 
   useFormSync(form, {
-    decimals: decimalsData,
+    decimals: info.data?.coin_decimals,
     supply,
-    seedLock: config.data?.seedLock,
+    seedLock: info.data?.min_locked_liquidity,
     maxLpAmount: lpBalance.data,
     poolReserve: reserves?.[index],
     expectedLp: expectedLp.data,
@@ -108,7 +108,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     isPending,
     inputDisabled: isPending || !tokens?.[index]?.data || !supply || !+supply,
     isDisabled: isPending || isDebouncing || !formState.isValid || shouldBlockTransaction(priceImpact),
-    isLoading: isPending || config.isLoading || priceImpact.isLoading || expectedLp.isLoading,
+    isLoading: isPending || info.isLoading || priceImpact.isLoading || expectedLp.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
     error,
