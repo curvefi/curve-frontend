@@ -7,7 +7,7 @@ import { ChartStateWrapper, type ChartEmptyState } from '@ui/features/charts/Cha
 import type { ConnectionProps } from '@ui/features/connect-wallet/ConnectWalletButton'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import { CandleChart } from './CandleChart'
+import { CandleChart, type CandleChartProps } from './CandleChart'
 import { useChartPalette } from './hooks/useChartPalette'
 import type { LiquidationRanges, LpPriceOhlcDataFormatted, OraclePriceData, TimeOption } from './types'
 
@@ -32,8 +32,7 @@ export type OhlcChartProps = AllOrNone<ConnectionProps> & {
   liqRangeNewVisible?: boolean
   selectChartList: ChartSelections[]
   latestOraclePrice?: Decimal
-  onVisiblePriceRangeChange?: (min: number, max: number) => void
-}
+} & Pick<CandleChartProps, 'priceProfile' | 'onPriceProfileHover'>
 
 export const OhlcChart = ({
   series,

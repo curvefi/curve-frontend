@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import type { ChartDataPoint } from '@/llamalend/features/bands-chart/types'
 import type { FetchedBandsBalances } from '@/llamalend/queries/bands/bands-balances.query-helpers'
-import { sortBy } from '@primitives/array.utils'
 
 type ProcessedBandsData = {
   marketBandsBalances: FetchedBandsBalances[] | undefined
@@ -21,7 +20,6 @@ export const useProcessedBandsData = ({ marketBandsBalances, userBandsBalances }
       band.n,
       {
         n: band.n,
-        pUpDownMedian: Number(band.pUpDownMedian),
         p_up: Number(band.p_up),
         p_down: Number(band.p_down),
         bandCollateralAmount: band.collateral,
@@ -36,7 +34,6 @@ export const useProcessedBandsData = ({ marketBandsBalances, userBandsBalances }
       band.n,
       {
         n: band.n,
-        pUpDownMedian: Number(band.pUpDownMedian),
         p_up: Number(band.p_up),
         p_down: Number(band.p_down),
         userBandCollateralAmount: band.collateral,
@@ -58,5 +55,5 @@ export const useProcessedBandsData = ({ marketBandsBalances, userBandsBalances }
       }
     })
 
-    return sortBy(Array.from(bandsMap.values()), d => d.pUpDownMedian, 'desc')
+    return Array.from(bandsMap.values())
   }, [marketBandsBalances, userBandsBalances])
