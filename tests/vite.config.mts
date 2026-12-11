@@ -32,5 +32,6 @@ export default defineConfig({
     'process.env.TEST_SEED': JSON.stringify(process.env.TEST_SEED),
     'process.env.TEST_ITERATION': JSON.stringify(process.env.TEST_ITERATION),
     'process.env.TEST_KINDS': JSON.stringify(process.env.TEST_KINDS),
+    'process.env.TEST_LEVERAGE': JSON.stringify(process.env.TEST_LEVERAGE),
   },
 })

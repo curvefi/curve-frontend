@@ -10,6 +10,12 @@ on:
         description: Optional comma separated LlamaLend loan kinds for the loan spec (like MintZap,LendV2), defaults to one random kind per market type
         required: false
         type: string
+      leverage:
+        description: Whether the loan spec opens leverage where the market allows it
+        required: false
+        type: choice
+        options: ['on', 'off']
+        default: 'on'
 env:
   DO_NOT_TRACK: 1
   IBM_TELEMETRY_DISABLED: true
@@ -49,6 +55,7 @@ jobs:
           NODE_ENV: test
           SPEC: ${{ inputs.spec }} # the last --spec wins, so this overrides the script's glob
           TEST_KINDS: ${{ inputs.kinds }}
+          TEST_LEVERAGE: ${{ inputs.leverage }}
           TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-1
           CYPRESS_TENDERLY_ACCOUNT_SLUG: ${{ vars.TENDERLY_ACCOUNT_SLUG }}
           CYPRESS_TENDERLY_PROJECT_SLUG: ${{ vars.TENDERLY_PROJECT_SLUG }}

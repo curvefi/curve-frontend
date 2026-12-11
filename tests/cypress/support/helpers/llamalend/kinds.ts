@@ -66,6 +66,9 @@ export const getRunKinds = (): LoanKind[] =>
         .map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
     : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))
 
+/** Whether a run on real markets opens leverage where the market allows it: TEST_LEVERAGE is `on` (default) or `off` */
+export const isRunLeveraged = () => process.env.TEST_LEVERAGE !== 'off'
+
 /** How leverage is opened on the kind's contracts, null when they have none */
 export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
 
