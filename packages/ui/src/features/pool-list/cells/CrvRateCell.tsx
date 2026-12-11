@@ -33,7 +33,7 @@ export const CrvRateCell = ({ pool, crvToken }: { pool: PoolRow; crvToken: PoolT
           {range ? (
             <TokenInfo
               {...(crvToken
-                ? { token: crvToken, blockchainId: crvToken.blockchainId, iconSize: 'mui-sm' }
+                ? { token: crvToken, blockchainId: crvToken.blockchainId, iconSize: 'sm' }
                 : { icon: null })}
               iconPosition="right"
               iconAlignment="start"

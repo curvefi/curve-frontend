@@ -19,7 +19,7 @@ export const ExtraRewardTooltipItems = ({ blockchainId, rewards }: { blockchainI
       key={`${reward.address}-${reward.symbol}-${index}`}
       variant="subItem"
       title={reward.symbol || reward.name || t`Extra reward`}
-      titleIcon={reward.address ? { blockchainId, address: reward.address, size: 'mui-sm' } : undefined}
+      titleIcon={reward.address ? { blockchainId, address: reward.address, size: 'sm' } : undefined}
     >
       {formatNumber(reward.apr, 'percent.rate')}
     </TooltipItem>

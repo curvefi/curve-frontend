@@ -21,7 +21,7 @@ export const TokenDeltaAmountCell = ({
             blockchainId={blockchainId}
             token={token}
             tooltip={token?.symbol}
-            size="mui-md"
+            size="md"
           />
         ))}
       </IconStack>
@@ -31,7 +31,7 @@ export const TokenDeltaAmountCell = ({
         return (
           <TokenInfo
             key={getActivityDeltaKey(label, token?.address, index)}
-            icon={token && <TokenIcon token={token} blockchainId={blockchainId} size="mui-md" />}
+            icon={token && <TokenIcon token={token} blockchainId={blockchainId} size="md" />}
             iconPosition="right"
             primary={token?.symbol ? `${formattedAmount} ${token.symbol}` : formattedAmount}
           />

@@ -10,7 +10,7 @@ const meta: Meta<typeof TokenLabel> = {
     token: { control: 'object', description: 'Token whose icon is shown, with the coins of an LP token' },
     label: { control: 'text', description: 'Optional label to the right of the icon, usually the token symbol' },
     disabled: { control: 'boolean', description: 'Whether the icon and label belong to a disabled element or not' },
-    size: { control: 'select', options: ['sm', 'mui-sm', 'mui-md', 'lg', 'xl'], description: 'Size of the icon' },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'], description: 'Size of the icon' },
   },
   args: {
     blockchainId: 'ethereum',
@@ -18,7 +18,7 @@ const meta: Meta<typeof TokenLabel> = {
     token: { address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2' },
     label: 'ETH',
     disabled: false,
-    size: 'sm',
+    size: 'lg',
   },
 }
 
@@ -29,7 +29,7 @@ export const Default: Story = {
     docs: {
       description: {
         component: 'TokenLabel displays a token logo with label, often the token symbol',
-        story: 'Default view with small size',
+        story: 'Default view with large size',
       },
     },
   },
