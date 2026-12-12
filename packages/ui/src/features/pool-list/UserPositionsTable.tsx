@@ -66,8 +66,6 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
     isFetching,
     onReload,
     alerts,
-    emptyTitle = t`No active positions`,
-    emptyDescription,
     emptyState,
     addressDisplay,
     crvToken,
@@ -118,8 +116,6 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
         <PositionState
           hasPosition={mapQuery(tableQuery, () => rowCount > 0)}
           wallet={{ address: userAddress }}
-          emptyTitle={emptyTitle}
-          emptyDescription={emptyDescription}
           emptyState={emptyState}
           onReload={onReload}
         >
@@ -145,7 +141,7 @@ export const UserPositionsTable = (props: UserPositionsTableProps) => {
           <DataTable
             category="limited"
             table={table}
-            emptyState={{ title: emptyTitle, description: emptyDescription }}
+            emptyState={{ title: t`No active positions`, ...emptyState }}
             errorState={{ title: t`Could not load your position`, onReload }}
             expandedPanel={{ Body: UserPositionsExpandedPanel, Actions }}
             shouldStickFirstColumn={Boolean(isTablet && rowCount)}

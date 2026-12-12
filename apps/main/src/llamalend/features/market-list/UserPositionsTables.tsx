@@ -48,7 +48,7 @@ export const UserPositionsTables = ({
           )}
           wallet={{ address: userAddress }}
           onReload={onReload}
-          emptyDescription={t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`}
+          emptyState={{ description: t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.` }}
         >
           <UserPositionSummary markets={queryData?.markets} selectedChains={undefined} />
           {[hasUserPositions?.[MarketRateType.Borrow], error].some(Boolean) && (

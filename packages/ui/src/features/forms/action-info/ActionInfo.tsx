@@ -155,6 +155,7 @@ export const ActionInfo = (props: ActionInfoProps) => {
           placeholder="tabLabel"
           variant={labelSize[size]}
           color={labelColor ?? 'textSecondary'}
+          component="div" // label is ReactNode, avoid div inside <p> typography
         />
       </Stack>
       <Stack direction="row" className="ActionInfo-valueGroup" sx={{ alignItems: 'center', gap: Spacing.xs }}>

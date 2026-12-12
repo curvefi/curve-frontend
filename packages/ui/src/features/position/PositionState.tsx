@@ -13,17 +13,13 @@ export type PositionWallet = { address: Address | undefined } & AllOrNone<Connec
 export const PositionState = ({
   hasPosition: { data: hasPosition, isLoading, error },
   wallet: { address, ...connection },
-  emptyTitle = t`No active positions`,
-  emptyDescription,
   emptyState,
   onReload,
   children,
 }: {
   hasPosition: QueryProp<boolean>
   wallet: PositionWallet
-  emptyTitle?: string
-  emptyDescription: string
-  emptyState?: EmptyStateCardProps | false
+  emptyState: EmptyStateCardProps
   onReload?: () => Promise<unknown> | void
   children: ReactNode
 }) =>
@@ -43,8 +39,7 @@ export const PositionState = ({
           />
         ) : (
           <EmptyStateCard
-            title={hasPosition === false ? emptyTitle : t`Position unavailable`}
-            description={hasPosition === false ? emptyDescription : undefined}
+            title={hasPosition === false ? t`No active positions` : t`Position unavailable`}
             size="sm"
             direction="horizontal"
             isLoading={isLoading}

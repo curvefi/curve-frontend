@@ -78,13 +78,16 @@ export const useResidualClaimsTable = (
     claimablesTotalUsd: mapQuery({ ...tableQuery, error: null }, rows =>
       decimalSum(...rows.map(row => row.userPosition?.claimablesUsd.data)),
     ),
-    emptyTitle: t`No residual rewards`,
-    emptyDescription: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
-    emptyState: tableQuery.isLoading && {
-      isLoading: false, // Keep the scanning message visible - no skeleton, show the PongLoader instead.
-      title: t`Searching for your residual rewards`,
-      description: t`Scanning ${scanPoolCount || 'all'} ${capitalize(blockchainId)} pools. This may take a while.`,
-      icon: <PongLoader sx={{ '--ldr-size': IconSize.lg, marginInlineEnd: Spacing.md }} />,
-    },
+    emptyState: tableQuery.isLoading
+      ? {
+          isLoading: false, // Keep the scanning message visible - no skeleton, show the PongLoader instead.
+          title: t`Searching for your residual rewards`,
+          description: t`Scanning ${scanPoolCount || 'all'} ${capitalize(blockchainId)} pools. This may take a while.`,
+          icon: <PongLoader sx={{ '--ldr-size': IconSize.lg, marginInlineEnd: Spacing.md }} />,
+        }
+      : {
+          title: t`No residual rewards`,
+          description: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
+        },
   }
 }

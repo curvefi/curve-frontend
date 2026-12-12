@@ -108,6 +108,6 @@ export const useUserPositionsTable = (
     alerts: getPoolListAlerts(tableQuery.data, blockchainId),
     claimablesTotalUsd: combineSubQueries(tableQuery, row => row.userPosition?.claimablesUsd, decimalSum),
     totalLiquidityUsd: combineSubQueries(tableQuery, row => row.userPosition?.depositsUsd, decimalSum),
-    emptyDescription: t`Provide liquidity to a pool to see your positions here.`,
+    emptyState: { description: t`Provide liquidity to a pool to see your positions here.` },
   }
 }

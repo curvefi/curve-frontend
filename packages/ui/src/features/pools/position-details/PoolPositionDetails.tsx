@@ -24,7 +24,7 @@ export const PoolPositionDetails = ({
   <PositionState
     hasPosition={mapQuery(metrics.lpTokenTotal, () => hasPosition)}
     wallet={wallet}
-    emptyDescription={t`Provide liquidity to a pool to see your positions here.`}
+    emptyState={{ description: t`Provide liquidity to a pool to see your positions here.` }}
   >
     <Stack sx={{ gap: Spacing.md, padding: Spacing.sm, backgroundColor: t => t.design.Layer[1].Fill }}>
       <PoolPositionMetrics {...metrics} />
