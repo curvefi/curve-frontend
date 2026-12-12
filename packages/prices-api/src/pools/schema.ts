@@ -1,6 +1,6 @@
 import { z } from 'zod/v4'
 import { notFalsy } from '@primitives/objects.utils'
-import { address, camelizeKeys, chain, decimal, sortDirection, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, sortDirection, timestamp } from '../schemas'
 import { MAX_USER_POOL_PAGE_SIZE } from './constants'
 
 const rawCoin = z.object({ pool_index: z.number(), symbol: z.string(), address })
@@ -174,6 +174,45 @@ const poolLiquidityEvent = z
     tokenSupply: tokenSupply ?? 0,
     txHash: transactionHash,
   }))
+
+const activityTradeToken = rawCoin.extend({ event_index: z.int().nullish() })
+
+const tradeEventData = z.object({
+  kind: z.literal('trade'),
+  sold_id: z.int(),
+  bought_id: z.int(),
+  token_sold: activityTradeToken,
+  token_bought: activityTradeToken,
+  tokens_sold: z.number().nullable(),
+  tokens_sold_usd: z.number().nullish(),
+  tokens_bought: z.number().nullable(),
+  tokens_bought_usd: z.number().nullish(),
+  price: z.number().nullable(),
+  log_index: z.int().nullish(),
+  buyer: address,
+  fee: z.number().nullish(),
+  usd_fee: z.number().nullish(),
+})
+
+const liquidityEventData = z.object({
+  kind: z.literal('liquidity'),
+  liquidity_event_type: poolLiquidityEventType.nullable(),
+  token_amounts: z.array(z.number()).nullish(),
+  fees: z.array(z.number()).nullish(),
+  token_supply: z.number().nullish(),
+  provider: address,
+})
+
+const poolActivityEvent = z
+  .object({
+    time: timestamp,
+    block_number: z.int(),
+    transaction_hash: hex.nullable(),
+    amount_usd: z.number().nullable(),
+    event_data: z.discriminatedUnion('kind', [tradeEventData, liquidityEventData]),
+  })
+  .transform(camelizeKeys)
+  .transform(({ transactionHash, ...data }) => ({ ...data, txHash: transactionHash }))
 
 const poolSnapshot = z
   .object({
@@ -520,6 +559,10 @@ export const getPoolLiquidityEventsResponse = z
   .transform(camelizeKeys)
   .transform(({ data: events, ...data }) => ({ ...data, events }))
 
+export const getPoolActivityResponse = z
+  .object({ chain, address, data: z.array(poolActivityEvent), page: z.int(), per_page: z.int(), count: z.int() })
+  .transform(({ data: events, per_page: perPage, ...data }) => ({ ...data, perPage, events }))
+
 export const getPoolSnapshotsResponse = z
   .object({ chain: z.string(), address: z.string(), data: z.array(poolSnapshot) })
   .transform(({ data }) => data)
@@ -574,6 +617,7 @@ export type TradeToken = z.infer<typeof tradeToken>
 export type PoolTrade = ReturnType<typeof transformPoolTrade>
 export type AllPoolTrade = z.infer<typeof allPoolTrade>
 export type PoolLiquidityEvent = z.infer<typeof poolLiquidityEvent>
+export type PoolActivityEvent = z.infer<typeof poolActivityEvent>
 export type PoolSnapshot = z.infer<typeof poolSnapshot>
 export type MetadataCoin = z.infer<typeof metadataCoin>
 export type Oracle = z.infer<typeof oracle>
