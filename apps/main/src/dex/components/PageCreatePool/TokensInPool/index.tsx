@@ -791,7 +791,7 @@ export const TokensInPool = ({ curve, chainId, haveSigner }: Props) => {
 
       {swapType === STABLESWAP &&
         containsOracle([tokensInPool.tokenA, tokensInPool[TOKEN_B], tokensInPool[TOKEN_C], tokensInPool[TOKEN_D]]) && (
-          <SetOracle />
+          <SetOracle chainId={chainId} />
         )}
     </Wrapper>
   )
