@@ -118,7 +118,7 @@ export type PoolsTableData = PoolTableData & { pageCount: number; userHasPositio
 
 export type ResidualClaimsTableData = PoolTableData & {
   claimablesTotalUsd: QueryProp<Decimal>
-  cardStates: { errorTitle: string; loading: EmptyStateCardProps; empty: EmptyStateCardProps }
+  emptyState: EmptyStateCardProps
 }
 
 export type UserPositionsTableData = ResidualClaimsTableData & { totalLiquidityUsd: QueryProp<Decimal> }

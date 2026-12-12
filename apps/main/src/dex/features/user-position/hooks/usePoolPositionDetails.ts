@@ -6,39 +6,42 @@ import { useUserPoolBalancesQuery } from '@/dex/queries/user-pool-balances.query
 import { useUserPoolBoostQuery } from '@/dex/queries/user-pool-boost.query'
 import { useUserPoolLiquidityUsdQuery } from '@/dex/queries/user-pool-liquidity-usd.query'
 import { useUserPoolShareQuery } from '@/dex/queries/user-pool-share.query'
+import { useWallet } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { zip } from '@primitives/array.utils'
+import { maybe } from '@primitives/objects.utils'
 import type { PoolPositionDetailsData } from '@ui/features/pools/position-details/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q, toQuery } from '@ui/features/queries/util'
-import { decimalPercent, decimalSum } from '@ui/lib/decimal'
+import { decimalPercent } from '@ui/lib/decimal'
 
 export const usePoolPositionDetails = (): PoolPositionDetailsData => {
-  const { chainId, pool, poolAddress, tokenAddresses } = usePoolContext()
-  const { address: userAddress } = useConnection()
+  const { chainId, blockchainId, pool, poolAddress, tokenAddresses } = usePoolContext()
+  const { address: userAddress, isConnecting, isConnected } = useConnection()
+  const { connect } = useWallet()
   const tokens = useTokens({ chainId })
 
-  const { hasGauge, lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
+  const { lpTokenBalance, gaugeTokenBalance, lpTokenTotal } = usePoolTokenDepositBalances({
     chainId,
     userAddress,
     ...getPoolDepositTokenAddresses(pool.data),
   })
 
-  const hasPosition = Number(lpTokenBalance.data) > 0 || Number(gaugeTokenBalance.data) > 0
+  const hasPosition = maybe(lpTokenTotal.data, balance => Number(balance) > 0)
   const showBoost = !isLiteChain(chainId)
 
   const queryParams = { chainId, poolAddress, userAddress }
-  const userBalances = useUserPoolBalancesQuery(queryParams, hasPosition)
-  const userLiquidityUsd = useUserPoolLiquidityUsdQuery(queryParams, hasPosition)
-  const userShare = useUserPoolShareQuery(queryParams, hasPosition)
-  const userBoost = useUserPoolBoostQuery(queryParams, hasPosition && showBoost)
+  const userBalances = useUserPoolBalancesQuery(queryParams, hasPosition === true)
+  const userLiquidityUsd = useUserPoolLiquidityUsdQuery(queryParams, hasPosition === true)
+  const userShare = useUserPoolShareQuery(queryParams, hasPosition === true)
+  const userBoost = useUserPoolBoostQuery(queryParams, hasPosition === true && showBoost)
 
-  // If there's no gauge data, gaugeTokenBalance will be undefined and thus combineQueries will be undefined as well, despite user having a lpTokenBalance.
-  const lpTokenTotal = hasGauge ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
   const stakedPercent = combineQueries([gaugeTokenBalance, lpTokenTotal], decimalPercent)
   const unstakedPercent = combineQueries([lpTokenBalance, lpTokenTotal], decimalPercent)
 
   return {
+    blockchainId,
+    wallet: { address: userAddress, isConnecting, isConnected, connect },
     hasPosition,
     marketParticipation: {
       stakedBalance: gaugeTokenBalance,

@@ -4,19 +4,16 @@ import type { ParsedUserBorrowEvent } from '@/llamalend/features/user-position-h
 import type { ParsedUserSupplyEvent } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { UserPositionLiquidationNote } from '@/llamalend/features/user-position-history/UserPositionLiquidationNote'
 import { LlamaMonitorBotButton } from '@/llamalend/widgets/LlamaMonitorBotButton'
+import { useWallet } from '@evm-ui/features/connect-wallet'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
-import { EMPTY_MARKET_POSITION_CARD, UNAVAILABLE_MARKET_POSITION_CARD } from '@evm-ui/shared/ui/position-card-states'
-import { useRequireEvmWalletProps } from '@evm-ui/shared/ui/useRequireEvmWalletProps'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
-import { EmptyStateCard } from '@ui/components/EmptyStateCard'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
-import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
+import { PositionState } from '@ui/features/position/PositionState'
 import type { QueryProp } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
-import { CenteredEmptyState } from '@ui/features/tables/CenteredEmptyState'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { type TabItem, useTabs } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
@@ -72,33 +69,22 @@ const POSITION_CONFIG: {
   [MarketRateType.Supply]: { MarketPositionDetails: SupplyPositionDetails, Activity: UserSupplyEventsTable },
 }
 
-const PositionTab = ({ type, hasPosition: { data: hasPosition, isLoading, error } }: PositionDetailsCompositeProps) => {
-  const { address: userAddress } = useConnection()
+const PositionTab = ({ type, hasPosition: position }: PositionDetailsCompositeProps) => {
+  const { address: userAddress, isConnecting, isConnected } = useConnection()
+  const { connect } = useWallet()
   const { MarketPositionDetails } = POSITION_CONFIG[type]
-  const emptyCard =
-    hasPosition === undefined && !isLoading ? UNAVAILABLE_MARKET_POSITION_CARD : EMPTY_MARKET_POSITION_CARD
-  const emptyCardProps = useRequireEvmWalletProps({
-    ...emptyCard,
-    isLoading,
-    testId: `no-position-${type.toLowerCase()}`,
-  })
 
-  return hasPosition ? (
-    <MarketPositionDetails />
-  ) : (
-    <CenteredEmptyState>
-      {error && hasPosition === undefined ? (
-        <ErrorMessage
-          userAddress={userAddress}
-          title={t`Could not load your position`}
-          subtitle={error.message}
-          error={error}
-          size="sm"
-        />
-      ) : (
-        <EmptyStateCard {...emptyCardProps} />
-      )}
-    </CenteredEmptyState>
+  return (
+    <PositionState
+      hasPosition={position}
+      emptyState={{
+        testId: `no-position-${type.toLowerCase()}`,
+        description: t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`,
+      }}
+      wallet={{ address: userAddress, isConnecting, isConnected, connect }}
+    >
+      <MarketPositionDetails />
+    </PositionState>
   )
 }
 

@@ -21,8 +21,6 @@ import { useUserPoolPositions } from './useUserPoolPositions'
 
 const { Spacing, IconSize } = SizesAndSpaces
 
-const CARD_SIZE = { size: 'sm', direction: 'horizontal' } as const
-
 const getPoolUserPosition = (claimables: PoolClaimables) => ({
   lpBalance: ZERO,
   depositsUsd: constQ(ZERO),
@@ -80,19 +78,16 @@ export const useResidualClaimsTable = (
     claimablesTotalUsd: mapQuery({ ...tableQuery, error: null }, rows =>
       decimalSum(...rows.map(row => row.userPosition?.claimablesUsd.data)),
     ),
-    cardStates: {
-      errorTitle: t`Could not scan pools for unclaimed rewards`,
-      loading: {
-        title: t`Searching for your residual rewards`,
-        description: t`Scanning ${scanPoolCount ? scanPoolCount.toString() : 'all'} ${capitalize(blockchainId)} pools. This may take a while.`,
-        icon: <PongLoader sx={{ '--ldr-size': IconSize.lg, marginInlineEnd: Spacing.md }} />,
-        ...CARD_SIZE,
-      },
-      empty: {
-        title: t`No residual rewards`,
-        description: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
-        ...CARD_SIZE,
-      },
-    },
+    emptyState: tableQuery.isLoading
+      ? {
+          isLoading: false, // Keep the scanning message visible - no skeleton, show the PongLoader instead.
+          title: t`Searching for your residual rewards`,
+          description: t`Scanning ${scanPoolCount || 'all'} ${capitalize(blockchainId)} pools. This may take a while.`,
+          icon: <PongLoader sx={{ '--ldr-size': IconSize.lg, marginInlineEnd: Spacing.md }} />,
+        }
+      : {
+          title: t`No residual rewards`,
+          description: t`You have claimed all your rewards on ${capitalize(blockchainId)}`,
+        },
   }
 }
