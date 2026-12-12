@@ -13,6 +13,7 @@ export default defineConfig({
   plugins: [react(), reactCompiler(), svgr()],
   resolve: {
     alias: {
+      '@cy': resolve(rootDir, '../tests/cypress'),
       '@/stellar': resolve(rootDir, '../apps/stellar/src'),
       '@': resolve(rootDir, '../apps/main/src'),
       '@legacy-ui': resolve(rootDir, '../packages/legacy-ui/src'),

@@ -1,7 +1,8 @@
 import { fromDate } from '@curvefi/prices-api/timestamp'
+import { oneAddress, oneFloat, oneTx } from '@cy/support/generators'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import Stack from '@mui/material/Stack'
-import type { Address, Token } from '@primitives/address.utils'
+import type { Token } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { range } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -12,9 +13,6 @@ import { toActivityRow as toBorrowActivityRow } from './hooks/useMarketActivityB
 import { type MarketSwapRow, toActivityRow as toSwapActivityRow } from './hooks/useMarketActivitySwapsTable'
 
 const { Spacing } = SizesAndSpaces
-
-const generateAddress = (seed: number): Address => `0x${seed.toString(16).padStart(40, '0')}`
-const generateTxHash = (seed: number): Address => `0x${seed.toString(16).padStart(64, '0')}`
 
 // Lending Mock Tokens (WETH/crvUSD market)
 const COLLATERAL_TOKEN: Token = { symbol: 'WETH', address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' }
@@ -27,8 +25,8 @@ const generateLlammaTrades = (count: number, collateralToken: Token, borrowToken
 
   return range(count).map(i => {
     const isBuy = i % 2 === 0
-    const amountSold = Math.random() * 5 + 0.1
-    const amountBought = Math.random() * 10000 + 500
+    const amountSold = oneFloat(0.1, 5.1)
+    const amountBought = oneFloat(500, 10500)
 
     return {
       idSold: isBuy ? 1 : 0,
@@ -38,17 +36,17 @@ const generateLlammaTrades = (count: number, collateralToken: Token, borrowToken
       amountSold: isBuy ? amountBought : amountSold,
       amountBought: isBuy ? amountSold : amountBought,
       price: amountBought / amountSold,
-      buyer: generateAddress(5000 + i),
-      feeX: Math.random() * 0.001,
-      feeY: Math.random() * 10,
+      buyer: oneAddress(),
+      feeX: oneFloat(0.001),
+      feeY: oneFloat(10),
       blockNumber: 19000000 + i * 75,
       timestamp: fromDate(new Date(now - i * 1800000)), // 30 minutes apart
-      txHash: generateTxHash(5000 + i),
+      txHash: oneTx(),
     }
   })
 }
 
-const MOCK_USER = generateAddress(6000)
+const MOCK_USER = oneAddress()
 const borrow = {
   type: 'Borrow',
   collateralChange: 1.5,
@@ -75,13 +73,7 @@ const liquidationRepay = {
   isPositionClosed: true,
   collateralChange: -0.5,
   collateralChangeUsd: -1250,
-  liquidation: {
-    user: MOCK_USER,
-    liquidator: generateAddress(6001),
-    collateralReceived: 0.5,
-    stablecoinReceived: 0,
-    debt: 500,
-  },
+  liquidation: { user: MOCK_USER, liquidator: oneAddress(), collateralReceived: 0.5, stablecoinReceived: 0, debt: 500 },
 }
 
 const collateralEvents = [
@@ -110,7 +102,7 @@ const eventsQuery = constQ(
       isClosed: false,
       isPositionClosed: false,
       timestamp: fromDate(new Date(STORY_TIMESTAMP - index * 1800000)),
-      txHash: generateTxHash(6000 + index),
+      txHash: oneTx(),
       collateralToken: COLLATERAL_TOKEN,
       borrowToken: BORROW_TOKEN,
       ...event,

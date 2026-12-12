@@ -30,20 +30,16 @@ const getAction = ({
 }: MarketCollateralEvent): ActivityRow['action'] => {
   const isSelfLiquidation = liquidation && isAddressEqual(user, liquidation.liquidator)
   if (type === 'Repay' && liquidation) {
-    return {
-      label: isSelfLiquidation ? t`Close position` : t`Liquidation`,
-      ...(!isSelfLiquidation && { color: 'error' }),
-    }
+    return isSelfLiquidation ? { label: t`Close position` } : { label: t`Liquidation`, color: 'error' }
   }
 
   switch (type) {
     case 'Borrow':
-      if ((loanChange ?? 0) === 0) return { label: t`Add collateral` }
-      return { label: leverage ? t`Leverage` : t`Borrow` }
+      return { label: loanChange ? (leverage ? t`Leverage` : t`Borrow`) : t`Add collateral` }
     case 'RemoveCollateral':
       return { label: t`Remove collateral` }
     case 'Repay':
-      return isInSoftLiquidation ? { label: t`Increase buffer` } : { label: leverage ? t`Deleverage` : t`Repay` }
+      return { label: isInSoftLiquidation ? t`Increase buffer` : leverage ? t`Deleverage` : t`Repay` }
   }
 }
 

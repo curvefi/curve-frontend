@@ -5,6 +5,7 @@
     "types": ["node"],
     "paths": {
       "@/*": ["../apps/main/src/*"],
+      "@cy/*": ["../tests/cypress/*"],
       "@legacy-ui": ["../packages/legacy-ui/src/index.ts"],
       "@legacy-ui/*": ["../packages/legacy-ui/src/*"],
       "@evm-ui/*": ["../packages/evm-ui/src/*"],
