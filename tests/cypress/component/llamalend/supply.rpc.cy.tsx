@@ -35,6 +35,7 @@ import {
   writeWithdrawForm,
 } from '@cy/support/helpers/llamalend/supply/withdraw.helpers'
 import { createVirtualTestnet } from '@cy/support/helpers/tenderly'
+import { advanceVirtualNetworkClock } from '@cy/support/helpers/tenderly/vnet-time'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { MarketType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -150,6 +151,8 @@ describe('Lend Market Supply', () => {
   })
 
   it('unstakes from the gauge', () => {
+    // Advance past the gauge checkpoint so gas estimation includes the checkpoint work required
+    advanceVirtualNetworkClock({ vnet: getVirtualNetwork(), seconds: 12 }) // todo: remove after llamalend.js fixes gas estimation
     cy.mount(<SupplyTestWrapper tab="unstake" />)
     selectMaxSupplyInput({ type: 'unstake' })
     checkUnstakeDetailsLoaded({ prevSuppliedAssets: suppliedAfterDeposit(), supplyApr, hasApi })

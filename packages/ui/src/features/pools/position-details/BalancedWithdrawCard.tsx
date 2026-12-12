@@ -29,7 +29,7 @@ export const BalancedWithdrawCard = ({
           key={address}
           label={
             <Stack component="span" direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
-              <TokenIcon size="mui-md" blockchainId={blockchainId} tooltip={symbol.data} token={{ address }} />
+              <TokenIcon size="md" blockchainId={blockchainId} tooltip={symbol.data} token={{ address }} />
               <TypographySkeleton variant="bodyMRegular" query={symbol} placeholder="tokenSymbol" />
             </Stack>
           }

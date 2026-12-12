@@ -34,7 +34,7 @@ const Currency = ({
 }) => (
   <Stack direction="row" sx={{ gap: Spacing.xs, alignItems: 'center' }}>
     {formatNumber(balance, 'token.compact')}
-    <TokenIcon blockchainId={blockchainId} token={{ address, lpCoins }} tooltip={symbol} size="mui-sm" />
+    <TokenIcon blockchainId={blockchainId} token={{ address, lpCoins }} tooltip={symbol} />
   </Stack>
 )
 

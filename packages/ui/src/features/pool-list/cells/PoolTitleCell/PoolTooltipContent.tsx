@@ -41,7 +41,6 @@ export const PoolTooltipContent = ({ pool, addressDisplay }: { pool: PoolRow; ad
                   blockchainId={pool.blockchainId}
                   token={{ address }}
                   label={symbol}
-                  size="mui-sm"
                   typographyVariant="bodyXsRegular"
                 />
               }
