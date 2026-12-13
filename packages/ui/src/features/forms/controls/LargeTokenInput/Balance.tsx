@@ -9,7 +9,7 @@ import { WithWrapper } from '@ui/components/WithWrapper'
 import { BalanceAmount } from '@ui/features/forms/controls/LargeTokenInput/BalanceAmount'
 import { BalanceButton } from '@ui/features/forms/controls/LargeTokenInput/BalanceButton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
-import { type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { WalletIcon } from '@ui/icons/WalletIcon'
 import { t } from '@ui/lib/i18n'
@@ -52,14 +52,14 @@ export const Balance = <T extends Amount>({
   buttonTestId,
   inline = false,
 }: Props<T>) => {
-  const { data: balance, isLoading: loading } = toQuery(balanceProp)
+  const { data: balance, isLoading, error } = toQuery(balanceProp)
   const usdRate = toValue(usdRateProp)
   const notionalValueUsd =
     maybe(notionalValueUsdProp, toValue) ?? maybes([balance, usdRate], (usdRate, balance) => +usdRate * +balance)
   return (
     <WithWrapper
       Wrapper={BalanceButton}
-      shouldWrap={onClick && balance != null && !loading}
+      shouldWrap={onClick && balance != null}
       onClick={onClick}
       disabled={disabled}
       testId={buttonTestId}
@@ -87,7 +87,9 @@ export const Balance = <T extends Amount>({
             )
           )}{' '}
           <BalanceAmount disabled={disabled} sx={{ ...(inline && { display: 'inline' }) }}>
-            {balanceProp}
+            {/* Ignore error when balance is set, otherwise BalanceButton & ErrorIconButton are nested */}
+            {/* eslint-disable-next-line local/use-maybe-pattern -- this is an inverted maybe */}
+            {q({ data: balance, isLoading, error: balance == null ? error : null })}
           </BalanceAmount>{' '}
           <Typography
             variant="highlightXs"
@@ -96,7 +98,7 @@ export const Balance = <T extends Amount>({
           >
             {symbol}
           </Typography>{' '}
-          {!!Number(notionalValueUsd) && !loading && (
+          {!!Number(notionalValueUsd) && !isLoading && (
             <Typography
               variant="bodyXsRegular"
               sx={{ ...VERTICAL_CENTER_TEXT, color: t => t.design.Inputs.Text.MetaSubtle }}

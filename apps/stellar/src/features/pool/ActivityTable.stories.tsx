@@ -16,6 +16,7 @@ const activityMeta = {
     shortenAddress: shortenString,
     formatAddress: address => address,
     scanAddressPath: (_, address) => `${EXPLORER_URL}account/${address}`,
+    scanTokenPath: (_, address) => `${EXPLORER_URL}contract/${address}`,
     scanTxPath: (_, txHash) => `${EXPLORER_URL}tx/${txHash}`,
   },
 } satisfies ActivityTableMeta

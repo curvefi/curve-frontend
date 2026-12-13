@@ -196,7 +196,7 @@ export const CreatePoolTokenSelector = ({
               blockchainId={blockchainId}
               token={selectedToken}
               label={selectedToken.symbol}
-              size="mui-md"
+              size="md"
               noWrap
             />
           ) : (

@@ -16,6 +16,7 @@ const activityMeta = {
     shortenAddress: shortenString,
     formatAddress: address => address,
     scanAddressPath: () => undefined,
+    scanTokenPath: () => undefined,
     scanTxPath: () => undefined,
   },
 } satisfies ActivityTableMeta

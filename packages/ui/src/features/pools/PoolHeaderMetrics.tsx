@@ -18,7 +18,7 @@ export const PoolHeaderMetrics = ({
 }: {
   tvl: QueryProp<Amount>
   volume24h?: QueryProp<Amount>
-  netApr?: QueryProp<Amount>
+  netApr?: QueryProp<Amount | null>
   netAprTooltip?: ReactNode
 }) => (
   <Stack direction="row" sx={{ gap: Spacing.xxl, alignItems: 'center', flexWrap: 'wrap' }}>

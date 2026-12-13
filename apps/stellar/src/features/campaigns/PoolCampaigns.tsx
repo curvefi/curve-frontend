@@ -30,7 +30,7 @@ export const PoolCampaigns = ({ network, pool }: PoolQuery) => {
         displayAddress: stellarAddressDisplay.shortenAddress(reward.address),
         explorerUrl: stellarAddressDisplay.scanAddressPath(STELLAR_NETWORKS[network].chainId, reward.address),
         rateTooltip: { title: <CampaignTooltipContent campaign={campaign} showRate={false} />, clickable: true },
-        price: reward.price,
+        price: constQ(reward.price),
         rate: reward.value,
       },
     )
