@@ -9,9 +9,9 @@ import { type contract, rpc, StrKey } from '@stellar/stellar-sdk'
 
 export type WalletConnector = ISupportedWallet
 
-export const initWallet = (onError: (error: Error) => void, testWallet?: ModuleInterface) => {
-  const modules = [...defaultModules(), ...notFalsy(testWallet)]
-  StellarWalletsKit.init({ modules, selectedWalletId: testWallet?.productId })
+export const initWallet = (onError: (error: Error) => void, impersonatedWallet: ModuleInterface | undefined) => {
+  const modules = [...defaultModules(), ...notFalsy(impersonatedWallet)]
+  StellarWalletsKit.init({ modules, selectedWalletId: impersonatedWallet?.productId })
   if (selectedModuleId.value === 'freighter' && modules.some(wallet => wallet.productId === 'varial'))
     StellarWalletsKit.setWallet('varial') // migrate the Freighter wallet to Varial
   if (!activeModule.value) resetWalletState() // Clear saved sessions whose wallet is now unknown

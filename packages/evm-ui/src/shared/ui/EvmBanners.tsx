@@ -6,7 +6,7 @@ import { Chain } from '@primitives/network.utils'
 import { InlineLink } from '@ui/components/InlineLink'
 import { Banner } from '@ui/features/banners/Banner'
 import { GlobalBanner, type GlobalBannerProps } from '@ui/features/banners/GlobalBanner'
-import { ImpersonationBanner } from '@ui/features/banners/ImpersonationBanner'
+import { ImpersonationBanner } from '@ui/features/impersonation/ImpersonationBanner'
 import {
   useDismissAaveBanner,
   useDismissDexDashboardRetirementBanner,

@@ -10,9 +10,9 @@ import {
   type TypedDataDefinition,
 } from 'viem'
 import { privateKeyToAccount, toAccount } from 'viem/accounts'
-import { createImpersonationConnector } from '@evm-ui/features/connect-wallet/lib/wagmi/impersonation-connector'
-import { WAGMI_HTTP_OPTIONS } from '@evm-ui/features/connect-wallet/lib/wagmi/transports'
 import type { Hex } from '@primitives/address.utils'
+import { WAGMI_HTTP_OPTIONS } from '../lib/wagmi/transports'
+import { createImpersonationConnector } from './impersonation-connector'
 
 export type TestWalletOptions = {
   /** Private key for local test signing, or an existing address impersonated by a custom transport (Tenderly). */
@@ -25,7 +25,7 @@ export type TestWalletOptions = {
  * Component tests and stories use disposable private keys for signing; Tenderly tests can impersonate existing addresses.
  * Keep both inputs here so the shared connector only receives an address and never handles private keys.
  */
-export const createTestWallet = ({ account: accountHex, chain, transport }: TestWalletOptions) => {
+export const createImpersonationWallet = ({ account: accountHex, chain, transport }: TestWalletOptions) => {
   const account = isAddress(accountHex, { strict: false }) ? toAccount(accountHex) : privateKeyToAccount(accountHex)
   return createImpersonationConnector({
     account: account.address,

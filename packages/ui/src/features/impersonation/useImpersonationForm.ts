@@ -8,6 +8,8 @@ import { t } from '@ui/lib/i18n'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
+export const IMPERSONATION_CONNECTOR_ID = 'impersonation'
+
 type ImpersonationFormValues = { address: string | undefined }
 
 export type ImpersonationOptions = { placeholder?: string; isValidAddress?: (address: string) => boolean }

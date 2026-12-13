@@ -1,9 +1,9 @@
-import { type Chain, type Transport, createWalletClient, getAddress, numberToHex } from 'viem'
-import { createConnector, type Connector } from 'wagmi'
+import { type Chain, createWalletClient, getAddress, numberToHex, type Transport } from 'viem'
+import { type Connector, createConnector } from 'wagmi'
 import type { Address } from '@primitives/address.utils'
 import { assert, maybe } from '@primitives/objects.utils'
+import { IMPERSONATION_CONNECTOR_ID } from '@ui/features/impersonation/useImpersonationForm'
 
-export const IMPERSONATION_CONNECTOR_ID = 'impersonation'
 export type ImpersonationConnectorOptions = {
   account: Address
   chain: Chain

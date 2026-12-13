@@ -6,11 +6,11 @@ import { useIsTiny } from '@ui/hooks/useBreakpoints'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { LlamaImg } from '@ui/images'
 import { t } from '@ui/lib/i18n'
+import { ImpersonationDialog } from '../../impersonation/ImpersonationDialog'
+import type { ImpersonationOptions } from '../../impersonation/useImpersonationForm'
 import { Description } from './Description'
 import { type FooterSection } from './footer-sections.util'
-import { ImpersonationDialog } from './ImpersonationDialog'
 import { Section } from './Section'
-import type { ImpersonationOptions } from './useImpersonationForm'
 
 type FooterProps = { sections: FooterSection[]; impersonation?: ImpersonationOptions }
 

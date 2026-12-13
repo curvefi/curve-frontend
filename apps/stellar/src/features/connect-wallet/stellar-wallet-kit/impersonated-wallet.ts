@@ -1,11 +1,12 @@
 import { selectedNetwork } from '@creit.tech/stellar-wallets-kit/state'
 import { type ModuleInterface, ModuleType } from '@creit.tech/stellar-wallets-kit/types'
+import { IMPERSONATION_CONNECTOR_ID } from '@ui/features/impersonation/useImpersonationForm'
 
 const readOnly = () => Promise.reject(new Error('Impersonation is read-only'))
 
 /** A wallet-kit module for viewing an account without a browser wallet or signing keys. */
-export const createTestWallet = (address: string): ModuleInterface => ({
-  productId: 'impersonation',
+export const createImpersonatedWallet = (address: string): ModuleInterface => ({
+  productId: IMPERSONATION_CONNECTOR_ID,
   productName: 'Impersonation',
   productUrl: 'https://stellar.org',
   productIcon: '',

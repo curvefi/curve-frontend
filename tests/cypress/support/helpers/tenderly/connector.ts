@@ -1,6 +1,9 @@
 import { custom, type Address, type RpcTransactionRequest } from 'viem'
 import type { TenderlyConfig } from '@cy/support/helpers/tenderly/account'
-import { createTestWallet, TestWalletOptions } from '@evm-ui/test/wallet'
+import {
+  createImpersonationWallet,
+  TestWalletOptions,
+} from '@evm-ui/features/connect-wallet/impersonation/impersonation-wallet'
 import { sendVnetTransaction } from './vnet-tx'
 
 /**
@@ -30,4 +33,4 @@ export const createTenderlyConnector = ({
 }: Pick<TestWalletOptions, 'account' | 'chain'> & {
   /** Tenderly configuration for the Virtual Testnet */
   tenderly: TenderlyConfig
-}) => createTestWallet({ ...opts, transport: address => tenderlyTransport(address, tenderly) })
+}) => createImpersonationWallet({ ...opts, transport: address => tenderlyTransport(address, tenderly) })

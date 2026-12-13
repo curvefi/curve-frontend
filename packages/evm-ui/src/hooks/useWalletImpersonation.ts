@@ -1,11 +1,9 @@
 import { useEffect } from 'react'
 import { custom, fallback, http, type Chain } from 'viem'
-import {
-  createImpersonationConnector,
-  IMPERSONATION_CONNECTOR_ID,
-} from '@evm-ui/features/connect-wallet/lib/wagmi/impersonation-connector'
+import { createImpersonationConnector } from '@evm-ui/features/connect-wallet/impersonation/impersonation-connector'
 import { WAGMI_HTTP_OPTIONS } from '@evm-ui/features/connect-wallet/lib/wagmi/transports'
 import { assert, maybe } from '@primitives/objects.utils'
+import { IMPERSONATION_CONNECTOR_ID } from '@ui/features/impersonation/useImpersonationForm'
 import { useImpersonatedAddress } from '@ui/features/storage/useLocalStorage'
 import { connect, disconnect, type Config } from '@wagmi/core'
 
@@ -29,7 +27,7 @@ export const useWalletImpersonation = (config: Config | undefined) => {
       if (!address) {
         return maybe(connection, ({ connector }) => disconnect(config, { connector }))
       }
-      if (!connection)
+      if (!connection) {
         return connect(config, {
           connector: createImpersonationConnector({
             account: address,
@@ -42,14 +40,14 @@ export const useWalletImpersonation = (config: Config | undefined) => {
           }),
           chainId: config.state.chainId,
         })
+      }
 
       const { connector, accounts } = connection
       if (accounts[0] !== address) connector.onAccountsChanged([address])
       if (config.state.current !== connector.uid) return connect(config, { connector })
     }
-    const syncWallet = () => {
-      void sync().catch(error => console.error('Unable to impersonate user', error))
-    }
+
+    const syncWallet = () => void sync().catch(error => console.error('Unable to impersonate user', error))
     // Wait for wallet restoration to finish before changing the active connection.
     if (['connecting', 'reconnecting'].includes(config.state.status)) {
       const unsubscribe = config.subscribe(
