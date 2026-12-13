@@ -88,10 +88,22 @@ export type PoolTypeOption = {
   }>
 }
 
+type BasePool = { address: Address; coins: CreatePoolToken[] }
+
+export type CreatePoolTokenOption = TokenOption & {
+  balance?: Decimal
+  tokenPrice?: number
+  /** The selected asset address is the LP token; this is the base pool's contract and underlying coins. */
+  basePool?: BasePool
+}
+
 export type CreatePoolTokenSearchProps = {
   tokenSearch: string
   onTokenSearch: (search: string) => void
-  tokenOptions: QueryProp<(TokenOption & { balance?: Decimal; tokenPrice?: number })[]>
+  tokenOptions: QueryProp<CreatePoolTokenOption[]>
+  /** Omit these queries to hide their tabs. Empty or loading queries keep the tabs visible. */
+  lpTokenOptions?: QueryProp<CreatePoolTokenOption[]>
+  metapoolOptions?: QueryProp<(CreatePoolTokenOption & { basePool: BasePool })[]>
 }
 
 export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
