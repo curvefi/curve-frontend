@@ -6,7 +6,7 @@ import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
 import { useWithdrawPriceImpact } from '@/stellar/features/withdraw/useWithdrawPriceImpact'
 import { STELLAR_CAN_WITHDRAW_UNBALANCED, STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
 import { useWithdrawMutation } from '@/stellar/mutations/withdraw.mutation'
-import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
+import { usePoolInfo } from '@/stellar/queries/pool/pool-info.query'
 import { usePoolSnapshot } from '@/stellar/queries/pool/pool-snapshot.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
@@ -47,14 +47,15 @@ const formOptions = {
 export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
   const { address: account, connect, isConnected, isConnecting } = useWallet()
-  const config = usePoolConfig(poolParams)
-  const snapshot = usePoolSnapshot(poolParams)
-  const supply = mapQuery(snapshot, snapshot => snapshot.lp_supply)
-  const reserves = mapQuery(snapshot, snapshot => snapshot.active_balances)
-  const tokenAddresses = mapQuery(config, config => config.tokens)
+  const info = usePoolInfo(poolParams)
+  const tokenAddresses = mapQuery(info, ({ coins }) => coins)
   const tokenCount = tokenAddresses.data?.length
 
-  const { tokens, decimalsData } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
+  const { tokens } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
+  const poolDecimals = mapQuery(info, ({ coin_decimals }) => coin_decimals)
+  const snapshot = usePoolSnapshot({ ...poolParams, decimals: poolDecimals })
+  const supply = mapQuery(snapshot, snapshot => snapshot.lp_supply)
+  const reserves = mapQuery(snapshot, snapshot => snapshot.active_balances)
   const lpBalance = useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS })
   const userDefaultValues = useShallow((tokenCount: number | undefined) => ({
     ...maybe(tokenCount, getPoolDefaultValues),
@@ -73,12 +74,12 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   >(values, userDefaultValues)
   const params: WithdrawQuoteParams = { ...getAdvancedWithdrawParams(debounced), ...poolParams, account }
   const expectedLp = useWithdrawExpectedLp(params)
-  const priceImpact = useWithdrawPriceImpact(params, expectedLp)
+  const priceImpact = useWithdrawPriceImpact({ ...params, decimals: poolDecimals }, expectedLp)
 
   useFormSync(form, {
-    decimals: decimalsData,
+    decimals: info.data?.coin_decimals,
     supply: supply.data,
-    seedLock: config.data?.seedLock,
+    seedLock: info.data?.min_locked_liquidity,
     maxLpAmount: lpBalance.data,
     expectedLp: expectedLp.data,
     ...maybe(tokenCount, count =>
@@ -129,7 +130,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     onSubmit: handleSubmit(onSubmit),
     isPending,
     isDisabled: isPending || isDebouncing || !formState.isValid || shouldBlockTransaction(priceImpact),
-    isLoading: isPending || config.isLoading || priceImpact.isLoading,
+    isLoading: isPending || info.isLoading || priceImpact.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
     error,

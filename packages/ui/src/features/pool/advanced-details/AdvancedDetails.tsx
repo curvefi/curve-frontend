@@ -23,7 +23,7 @@ const GRID_SIZE = { mobile: 12, desktop: 6 } as const
 
 export const AdvancedDetails = ({
   chainId,
-  isLoading,
+  isLoading, // todo: get rid of this, use QueryProps for each data unit
   info,
   contracts,
   prices,
