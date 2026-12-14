@@ -155,7 +155,6 @@ export const FontWeight = {
 } as const
 
 export const Duration = {
-  ChartFrame: 16, // 16ms = ~60fps
   Delay: 100,
   Flicker: 1000,
   WalletBannerDelay: 1000, // Give wallets some time to change chain id before screaming at the user

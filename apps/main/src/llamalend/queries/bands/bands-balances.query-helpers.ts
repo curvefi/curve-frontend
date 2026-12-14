@@ -4,7 +4,7 @@ import { sortBy } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { recordEntries } from '@primitives/objects.utils'
 import { PromisePool } from '@supercharge/promise-pool'
-import { decimal, decimalDiv, decimalGreaterThan, decimalMultiply, decimalSqrt, decimalSum } from '@ui/lib/decimal'
+import { decimal, decimalGreaterThan, decimalMultiply, decimalSqrt, decimalSum } from '@ui/lib/decimal'
 
 type BandsBalances = Record<number, { borrowed: string; collateral: string }>
 type SortedBandBalance = { borrowed: Decimal; collateral: Decimal; band: number }
@@ -35,7 +35,6 @@ export async function fetchChartBandBalancesData(
     const p_up = decimal(pUp)!
     const p_down = decimal(pDown)!
     const sqrtPrice = decimalSqrt(decimalMultiply(p_up, p_down))
-    const pUpDownMedian = decimalDiv(decimalSum(p_up, p_down), '2')
     const collateralValue = decimalMultiply(collateral, sqrtPrice)
 
     return {
@@ -47,7 +46,6 @@ export async function fetchChartBandBalancesData(
       n,
       p_up,
       p_down,
-      pUpDownMedian,
     }
   })
 
