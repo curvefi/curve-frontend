@@ -147,7 +147,8 @@ export const defaultNumberFormatter = (
     ...options,
     ...formatterReset,
     ...(!usesSignificantDigits && {
-      minimumFractionDigits: Math.min(decimals, options.maximumFractionDigits ?? Infinity),
+      minimumFractionDigits:
+        options.minimumFractionDigits ?? Math.min(decimals, options.maximumFractionDigits ?? Infinity),
       maximumFractionDigits,
     }),
     trailingZeroDisplay,

@@ -312,17 +312,19 @@ describe('defaultNumberFormatter', () => {
       )
     })
 
-    it('keeps high precision when fraction digits are undefined', () => {
+    it('keeps high precision when fraction digits are undefined', () =>
       expect(
         defaultNumberFormatter(0.0001, {
           highPrecision: true,
           maximumFractionDigits: undefined,
           maximumSignificantDigits: undefined,
         }),
-      ).toBe('0.0001')
-    })
+      ).toBe('0.0001'))
 
-    it('keeps rounding increment in the bound threshold', () => {
+    it('preserves explicit minimumFractionDigits options', () =>
+      expect(defaultNumberFormatter(12.3, { minimumFractionDigits: 0, maximumFractionDigits: 4 })).toBe('12.3'))
+
+    it('keeps rounding increment in the bound threshold', () =>
       expect(
         defaultNumberFormatter(0.02, {
           minimumFractionDigits: 2,
@@ -330,8 +332,7 @@ describe('defaultNumberFormatter', () => {
           maximumSignificantDigits: undefined,
           roundingIncrement: 5,
         }),
-      ).toBe('<0.05')
-    })
+      ).toBe('<0.05'))
   })
 })
 
