@@ -1,4 +1,3 @@
-import type { ReadContractErrorType } from 'viem'
 import {
   CRYPTOSWAP,
   STABLESWAP,
@@ -26,7 +25,7 @@ export type CreateToken = {
 
 export type OracleType = {
   isLoading: boolean
-  error: ReadContractErrorType | null
+  error: Error | null
   isSuccess: boolean
   address: string
   functionName: string
@@ -37,7 +36,7 @@ export type OracleType = {
 export type Erc4626Type = {
   isErc4626: boolean | undefined
   isLoading: boolean
-  error: ReadContractErrorType | null
+  error: Error | null
   isSuccess: boolean
 }
 

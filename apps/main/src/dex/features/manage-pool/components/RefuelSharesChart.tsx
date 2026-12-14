@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import { formatUnits, type Address } from 'viem'
-import { useReadContract } from 'wagmi'
+import type { Address } from 'viem'
 import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
 import { ButtonFullscreen } from '@/analytics/features/charts/components/ButtonFullscreen'
 import { EChartsCard } from '@/analytics/features/charts/components/EChartsCard'
@@ -12,7 +11,6 @@ import { getTimeRange } from '@curvefi/prices-api/timestamp'
 import Grid from '@mui/material/Grid'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
-import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, DEFAULT_DECIMALS } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
@@ -24,7 +22,7 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { TIME_FRAMES } from '@ui/lib/time'
-import { refuelPoolAbi } from '../abi'
+import { useRefuelBudget } from '../queries/refuel-budget.query'
 import { useRefuelTimeseries } from '../queries/timeseries.query'
 
 const { Spacing } = SizesAndSpaces
@@ -107,26 +105,7 @@ export const RefuelSharesChart = ({
     [chartData, legendSets, palette],
   )
 
-  const refuelShares = useReadContract({
-    address: poolAddress,
-    abi: refuelPoolAbi,
-    functionName: 'donation_shares',
-    chainId,
-  })
-
-  const refuelDuration = useReadContract({
-    address: poolAddress,
-    abi: refuelPoolAbi,
-    functionName: 'donation_duration',
-    chainId,
-  })
-
-  const maxRatio = useReadContract({
-    address: poolAddress,
-    abi: refuelPoolAbi,
-    functionName: 'donation_shares_max_ratio',
-    chainId,
-  })
+  const refuelBudget = useRefuelBudget({ chainId, poolAddress })
 
   return (
     <EChartsCard
@@ -142,7 +121,7 @@ export const RefuelSharesChart = ({
             <Metric
               category={METRIC_CATEGORY}
               label={REFUEL_SHARES_LABEL}
-              value={mapQuery(refuelShares, value => formatUnits(value, 18) as Decimal)}
+              value={mapQuery(refuelBudget, ({ shares }) => shares)}
               valueOptions={{ abbreviate: true }}
               testId="refuel-shares"
             />
@@ -152,7 +131,7 @@ export const RefuelSharesChart = ({
             <Metric
               category={METRIC_CATEGORY}
               label={t`Refuel duration`}
-              value={mapQuery(refuelDuration, value => (Number(value) / TIME_FRAMES.DAY_MS) * 1000)}
+              value={mapQuery(refuelBudget, ({ duration }) => (Number(duration) / TIME_FRAMES.DAY_MS) * 1000)}
               valueOptions={{ abbreviate: false, decimals: 0 }}
               icon={
                 <Typography variant="highlightS" color="textSecondary">
@@ -167,7 +146,7 @@ export const RefuelSharesChart = ({
             <Metric
               category={METRIC_CATEGORY}
               label={t`Max ratio`}
-              value={mapQuery(maxRatio, value => Number(formatUnits(value, 18)) * 100)}
+              value={mapQuery(refuelBudget, ({ maxRatio }) => Number(maxRatio) * 100)}
               valueOptions={{ abbreviate: true, decimals: 2, unit: 'percentage' }}
               testId="refuel-max-ratio"
             />

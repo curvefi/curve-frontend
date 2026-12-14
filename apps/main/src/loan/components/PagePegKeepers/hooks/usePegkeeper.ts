@@ -1,81 +1,47 @@
-import { formatEther } from 'viem'
-import { useConnection, useReadContract, useSimulateContract, useWriteContract } from 'wagmi'
-import type { Decimal } from '@primitives/decimal.utils'
-import { fallbackQ, mapQuery } from '@ui/features/queries/util'
+import { useConnection, useSimulateContract, useWriteContract } from 'wagmi'
+import { Chain } from '@primitives/network.utils'
+import { DEFAULT_DECIMALS } from '@primitives/objects.utils'
+import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
+import { fromWei } from '@ui/lib/decimal'
 import { abi as pegkeeperAbi } from '../abi/pegkeeper'
-import { abi as pegkeeperDebtCeilingAbi } from '../abi/pegkeeperDebtCeiling'
-import { abi as priceOracleAbi, abiFallback as priceOracleFallbackAbi } from '../abi/priceOracle'
-import { PEG_KEEPER_DEBT_CEILINGS_CONTRACT_ADDRESS } from '../constants'
+import { usePegkeeperData } from '../queries/pegkeeper.query'
 import type { PegKeeper } from '../types'
-
-const formatWei = (value: bigint) => formatEther(value) as Decimal
 
 export function usePegkeeper({ address, pool: { address: poolAddress } }: PegKeeper) {
   const { isConnected } = useConnection()
+  const metrics = usePegkeeperData({ pegkeeperAddress: address, poolAddress })
 
-  const debt = useReadContract({ abi: pegkeeperAbi, address, functionName: 'debt' })
-
-  // There's an `estimate_caller_profit` view function in the abi, but it's very inaccurate (by design)
-  // However, if this function fails we fall back to it (could be when no wallet is connected)
-  const estCallerProfit = useSimulateContract({
+  // The estimate_caller_profit view is approximate by design. Simulate update() from the connected wallet.
+  const simulation = useSimulateContract({
+    chainId: Chain.Ethereum,
     abi: pegkeeperAbi,
     address,
     functionName: 'update',
-    query: { enabled: isConnected, retry: false }, // If it fails it's most likely because the profit is actually zero
+    query: {
+      enabled: isConnected,
+      retry: false, // If it fails it's most likely because the profit is actually zero
+      select: ({ result }) => fromWei(result, DEFAULT_DECIMALS),
+    },
   })
 
-  const estCallerProfitFallback = useReadContract({
-    abi: pegkeeperAbi,
-    address,
-    functionName: 'estimate_caller_profit',
-    query: { enabled: !isConnected || !!estCallerProfit.error },
-  })
-
-  const debtCeiling = useReadContract({
-    abi: pegkeeperDebtCeilingAbi,
-    address: PEG_KEEPER_DEBT_CEILINGS_CONTRACT_ADDRESS,
-    functionName: 'debt_ceiling',
-    args: [address],
-  })
-
-  const priceOracle = useReadContract({
-    abi: priceOracleAbi,
-    address: poolAddress,
-    functionName: 'price_oracle',
-    query: { retry: false }, // Don't retry with a delay, immediately use the fallback option
-  })
-
-  // Some pools might use a different price oracle function.
-  const priceOracleFallback = useReadContract({
-    abi: priceOracleFallbackAbi,
-    address: poolAddress,
-    functionName: 'price_oracle',
-    args: [0n],
-    query: { enabled: !!priceOracle.error, retry: false }, // No point in retrying, if it fails it's prob not supported
-  })
-
-  const refetch = async () => {
-    const [newPriceOracle, profit] = await Promise.all([
-      priceOracle.refetch(),
-      estCallerProfit.refetch(),
-      debt.refetch(),
-    ])
-    if (newPriceOracle.error) await priceOracleFallback.refetch()
-    if (profit.error) await estCallerProfitFallback.refetch()
-  }
+  // Contract simulation is more accurate than the estimation, but not always available.
+  const estCallerProfit = fallbackQ(
+    q(simulation),
+    mapQuery(metrics, data => data.estimatedProfit),
+  )
 
   const { mutate, isPending: isRebalancing } = useWriteContract()
 
   return {
-    rate: fallbackQ(mapQuery(priceOracle, formatWei), mapQuery(priceOracleFallback, formatWei)),
-    debt: mapQuery(debt, formatWei),
-    estCallerProfit: fallbackQ(
-      mapQuery(estCallerProfit, p => formatWei(p.result)),
-      mapQuery(estCallerProfitFallback, formatWei),
-    ),
-    debtCeiling: mapQuery(debtCeiling, formatWei),
+    rate: mapQuery(metrics, data => data.rate),
+    debt: mapQuery(metrics, data => data.debt),
+    estCallerProfit,
+    debtCeiling: mapQuery(metrics, data => data.debtCeiling),
     rebalance: () =>
-      mutate({ abi: pegkeeperAbi, address, functionName: 'update' }, { onSuccess: () => void refetch() }),
+      mutate(
+        { chainId: Chain.Ethereum, abi: pegkeeperAbi, address, functionName: 'update' },
+        { onSuccess: () => void Promise.all([metrics.refetch(), simulation.refetch()]) },
+      ),
     isRebalancing,
   }
 }
