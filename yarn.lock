@@ -805,6 +805,7 @@ __metadata:
   dependencies:
     "@chromatic-com/storybook": "npm:5.6.1"
     "@curvefi/evm-ui": "workspace:^"
+    "@curvefi/tests": "workspace:^"
     "@curvefi/ui": "workspace:^"
     "@storybook/addon-a11y": "npm:11.0.2"
     "@storybook/addon-docs": "npm:11.0.2"
@@ -820,7 +821,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@curvefi/tests@workspace:tests":
+"@curvefi/tests@workspace:^, @curvefi/tests@workspace:tests":
   version: 0.0.0-use.local
   resolution: "@curvefi/tests@workspace:tests"
   dependencies:
