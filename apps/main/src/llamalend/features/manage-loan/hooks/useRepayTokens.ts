@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { UserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
+import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import {
   canRepayFromStateCollateral,
   hasZapV2,
@@ -8,7 +8,8 @@ import {
   type MarketTokensOrEmpty,
 } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
-import { type Nullish, notFalsy } from '@primitives/objects.utils'
+import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
+import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
 import { useMarketContext } from '../../market-context'
@@ -32,18 +33,12 @@ const getRepayTokenOptions = ({
   hasLeverageProvider: boolean
 }) =>
   notFalsy<RepayTokenOption>(
-    borrowToken && {
-      address: borrowToken.address,
-      chain: blockchainId,
-      symbol: borrowToken.symbol,
-      field: 'userBorrowed',
-    },
+    borrowToken && { ...borrowToken, chain: blockchainId, field: 'userBorrowed' },
     collateralToken &&
       canRepayFromStateCollateral(market) &&
       (!hasZapV2(market) || hasLeverageProvider) && {
-        address: collateralToken.address,
+        ...collateralToken,
         chain: blockchainId,
-        symbol: collateralToken.symbol,
         field: 'stateCollateral',
       },
   )
@@ -58,7 +53,7 @@ export const useRepayTokens = ({
 }: {
   tokens: MarketTokensOrEmpty
   blockchainId: string
-  collateralEvents: QueryProp<UserCollateralEvents>
+  collateralEvents: QueryProp<UserBorrowEvents>
 }) => {
   const { market, leverageProviders } = useMarketContext()
   const tokens = useMemo(
@@ -72,13 +67,16 @@ export const useRepayTokens = ({
       }),
     [borrowToken, collateralToken, blockchainId, market, leverageProviders?.length],
   )
-  const isLeveraged = collateralEvents.data && isPositionLeveraged(collateralEvents.data?.originalLeverage)
+  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isLeveraged = maybe(collateralEvents.data, events =>
+    isEquityLeverage ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
+  )
   const field = isLeveraged === true ? 'stateCollateral' : isLeveraged === false ? 'userBorrowed' : undefined
   const defaultToken = tokens.find(t => t.field === field)
   const [token, setToken] = useState(defaultToken)
-  const [previousDefaultToken, setPreviousDefaultToken] = useState(defaultToken)
-  if (!Object.is(previousDefaultToken, defaultToken)) {
-    setPreviousDefaultToken(defaultToken)
+  const [previousDefaultField, setPreviousDefaultField] = useState(defaultToken?.field)
+  if (previousDefaultField !== defaultToken?.field) {
+    setPreviousDefaultField(defaultToken?.field)
     // override the user's choice when we get to know they have a (non)-leveraged position
     if (defaultToken) setToken(defaultToken)
   }

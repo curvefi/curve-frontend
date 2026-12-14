@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { isAddressEqual } from 'viem'
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { type MarketSnapshotsQuery, useMarketSnapshots } from '@/llamalend/queries/market/market-snapshots.query'
@@ -6,7 +7,6 @@ import { getMarketRateTypeTabConfig } from '@/llamalend/rates.utils'
 import { MarketHistoricalRatesChart } from '@/llamalend/widgets/MarketHistoricalRatesChart'
 import { usePageHeaderRates } from '@/llamalend/widgets/page-header/hooks/usePageHeader'
 import { useTokenUsdRate, useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
-import { type TimeOption, timeOptions } from '@evm-ui/queries/validation/time-option-validation'
 import { MarketRateType } from '@evm-ui/types/market'
 import { MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
 import Stack from '@mui/material/Stack'
@@ -19,6 +19,7 @@ import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
 import { useTabs } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
 import { stackedCardHeadersSx } from '@ui/lib/mui'
+import { type TimeOption, timeOptions } from '@ui/lib/validation/time-option-validation'
 import { buildBorrowRateBreakdown, buildSupplyRateBreakdown } from './market-rate-breakdown.utils'
 import { PointsCampaignsCard, RateBreakdownTable } from './MarketRateBreakdownCards'
 
@@ -69,7 +70,7 @@ const MarketSupplyHistoricalRates = ({ timeOption, snapshots }: HistoricalRatesT
         supplyRate?.data?.rebasingYield != null && borrowToken?.address,
         ...notFalsyArray(
           supplyRate?.data?.extraIncentives.map(
-            ({ address }) => address.toLowerCase() !== MAINNET_CRV_ADDRESS && address,
+            ({ address }) => !isAddressEqual(address, MAINNET_CRV_ADDRESS) && address,
           ),
         ),
       ),

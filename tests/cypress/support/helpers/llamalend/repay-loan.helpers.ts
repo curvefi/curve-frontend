@@ -1,3 +1,4 @@
+import { getAddress } from 'viem'
 import { waitForRoutesLoaded } from '@cy/support/helpers/llamalend/create-loan.helpers'
 import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -10,14 +11,14 @@ const getRepayInput = () => cy.get('[data-testid^="repay-input-"] input[type="te
 export function selectRepayToken({
   symbol,
   tokenAddress,
-  hasLeverageManagement,
+  hasRepayTokenDropdown,
 }: {
   symbol: string
   tokenAddress: string
-  hasLeverageManagement: boolean
+  hasRepayTokenDropdown: boolean
 }) {
-  const tokenIconTestId = `token-icon-${tokenAddress.toLowerCase()}`
-  if (!hasLeverageManagement) {
+  const tokenIconTestId = `token-icon-${getAddress(tokenAddress)}`
+  if (!hasRepayTokenDropdown) {
     return cy.get(`[data-testid="${tokenIconTestId}"]`, TIMEOUTS['ui.render']).should('be.visible')
   }
   cy.get('[data-testid^="repay-input-"] [aria-haspopup="listbox"]', TIMEOUTS['ui.interaction']).click()

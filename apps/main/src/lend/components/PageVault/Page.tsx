@@ -7,15 +7,17 @@ import { type MarketUrlParams } from '@/lend/types/lend.types'
 import { getCollateralListPathname, parseMarketParams } from '@/lend/utils/utilsRouter'
 import { MarketContextProvider } from '@/llamalend/features/market-context'
 import { PositionDetailsComposite } from '@/llamalend/features/market-position-details/PositionDetailsComposite'
-import { useUserVaultEvents } from '@/llamalend/features/user-position-history/hooks/useUserVaultEvents'
+import { useUserSupplyEvents } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { useLlamaMarket } from '@/llamalend/hooks/useLlamaMarket'
-import { getTokens, getVaultToken } from '@/llamalend/llama.utils'
+import { useMarketTokens } from '@/llamalend/hooks/useMarketTokens'
+import { getVaultToken } from '@/llamalend/llama.utils'
 import { useUserBalances } from '@/llamalend/queries/user/user-balances.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
 import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
+import { FormError } from '@ui/features/forms/FormError'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import { PageState } from '@ui/features/layout/PageState'
@@ -30,7 +32,7 @@ const MARKET_SECTIONS = getMarketSections({ rateType: MarketRateType.Supply })
 
 export const Page = () => {
   const params = useParams<MarketUrlParams>()
-  const { rMarket, chainId } = parseMarketParams(params)
+  const { marketId: rMarket, chainId } = parseMarketParams(params)
   const marketQuery = useLendMarket({ chainId, rMarket })
   const { data: market } = marketQuery
   const network = networks[chainId]
@@ -49,12 +51,14 @@ export const Page = () => {
     },
     marketQuery,
   )
-  const { data: balances } = useUserBalances({ marketId: mapQuery(marketQuery, m => m?.id), chainId, userAddress })
-  const hasPosition = balances && +(balances.totalShares ?? 0) > 0
-  const events = useUserVaultEvents({
+  const hasPosition = mapQuery(
+    useUserBalances({ marketId: mapQuery(marketQuery, m => m?.id), chainId, userAddress }),
+    balances => +(balances.totalShares ?? 0) > 0,
+  )
+  const events = useUserSupplyEvents({
     chainId,
     userAddress,
-    tokens: getTokens(market, apiMarket.data) ?? {},
+    tokens: useMarketTokens({ blockchainId: network.blockchainId, market, apiMarket: apiMarket.data }) ?? {},
     vaultToken: getVaultToken(market, apiMarket.data),
   })
 
@@ -73,7 +77,13 @@ export const Page = () => {
       >
         <DetailPageLayout
           formTabs={{
-            content: query.data && <VaultTabs />,
+            content: market ? (
+              <VaultTabs />
+            ) : (
+              (marketQuery.error ?? market === null) && (
+                <FormError error={marketQuery.error} label={t`Transactions are unavailable for this market.`} />
+              )
+            ),
             placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
           }}
           header={<MarketPageHeader />}

@@ -9,15 +9,10 @@ const METRIC_CATEGORY = 'dex.poolInformation'
 
 export type PoolInformationMetricsProps = {
   liquidityUtilization: QueryProp<Decimal>
-  gaugeTotalSupply: QueryProp<Decimal>
-  totalStakedPercent: QueryProp<Decimal>
+  staking?: { gaugeTotalSupply: QueryProp<Decimal>; totalStakedPercent: QueryProp<Decimal> }
 }
 
-export const Metrics = ({
-  liquidityUtilization,
-  gaugeTotalSupply,
-  totalStakedPercent,
-}: PoolInformationMetricsProps) => (
+export const Metrics = ({ liquidityUtilization, staking }: PoolInformationMetricsProps) => (
   <MetricsGrid>
     <Metric
       category={METRIC_CATEGORY}
@@ -26,12 +21,14 @@ export const Metrics = ({
       valueOptions={{ unit: 'percentage', abbreviate: false }}
     />
 
-    <Metric
-      category={METRIC_CATEGORY}
-      label={t`LP Staked`}
-      value={gaugeTotalSupply}
-      valueOptions={{ abbreviate: true }}
-      notional={mapQuery(totalStakedPercent, x => t`${formatNumber(x, 'percent.rate')} of Pool`)}
-    />
+    {staking && (
+      <Metric
+        category={METRIC_CATEGORY}
+        label={t`LP Staked`}
+        value={staking.gaugeTotalSupply}
+        valueOptions={{ abbreviate: true }}
+        notional={mapQuery(staking.totalStakedPercent, x => t`${formatNumber(x, 'percent.rate')} of Pool`)}
+      />
+    )}
   </MetricsGrid>
 )

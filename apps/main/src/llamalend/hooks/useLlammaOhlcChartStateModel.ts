@@ -1,16 +1,16 @@
 import { useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import type { Chain } from '@curvefi/prices-api'
-import { useChartLegendToggles } from '@evm-ui/features/candle-chart/hooks/useChartLegendToggles'
-import { useChartTimeSettings } from '@evm-ui/features/candle-chart/hooks/useChartTimeSettings'
-import { useLiquidationRange } from '@evm-ui/features/candle-chart/hooks/useLiquidationRange'
-import { useStableOhlcAnchorEnd } from '@evm-ui/features/candle-chart/hooks/useOhlcQueries'
-import type { OhlcChartProps } from '@evm-ui/features/candle-chart/OhlcChart'
-import type { LpPriceOhlcDataFormatted, OraclePriceData } from '@evm-ui/features/candle-chart/types'
 import { useWallet } from '@evm-ui/features/connect-wallet'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
+import { useChartLegendToggles } from '@ui/features/candle-chart/hooks/useChartLegendToggles'
+import { useChartTimeSettings } from '@ui/features/candle-chart/hooks/useChartTimeSettings'
+import { useLiquidationRange } from '@ui/features/candle-chart/hooks/useLiquidationRange'
+import { useStableOhlcAnchorEnd } from '@ui/features/candle-chart/hooks/useOhlcQueries'
+import type { OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
+import type { LpPriceOhlcDataFormatted, OraclePriceData } from '@ui/features/candle-chart/types'
 import { q, type QueryProp, type Range } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
@@ -24,7 +24,7 @@ type LlammaOhlcChartStateModelParams = {
   chainKey: string | number
   controllerAddress: Address | undefined
   endpoint: Parameters<typeof useLlammaOhlcChartData>[0]['endpoint']
-  llammaAddress: Address | undefined
+  llammaAddress: QueryProp<Address>
   marketId: string | undefined
   network: Chain | undefined
   oraclePrice: Decimal | undefined
@@ -106,10 +106,13 @@ export const useLlammaOhlcChartStateModel = ({
   const { hasAnySeries, isOracleLineOnly, liquidationFallbackData, ohlcData, oraclePriceData } =
     resolveLlammaChartSeries({ oraclePoolCandles, oraclePoolOracleLine, llammaOracleLine })
 
-  const isLoading = !enabled || oraclePoolsChartQuery.isLoading || isWaitingForFallbackChartData
+  const isLoading =
+    !isAnchorEndReady || llammaAddress.isLoading || oraclePoolsChartQuery.isLoading || isWaitingForFallbackChartData
   const chartMode = isLoading ? undefined : isOracleLineOnly ? ('oracle-price' as const) : ('oracle-pool' as const)
   const selectedChartKey = maybe(chartMode, mode => (mode === 'oracle-price' ? 'llamma' : 'oracle'))
-  const currentError = hasAnySeries ? null : (oraclePriceFallbackQuery.error ?? oraclePoolsChartQuery.error)
+  const currentError = hasAnySeries
+    ? null
+    : (oraclePriceFallbackQuery.error ?? oraclePoolsChartQuery.error ?? llammaAddress.error)
   const emptyMessage = t`No ${isLlammaFallbackEnabled ? 'LLAMMA' : 'oracle'} OHLC data found. Data may be unavailable for this market.`
 
   const oraclePoolLabel = oracleTokens

@@ -10,7 +10,7 @@ import type { NetworkQuery } from '@/stellar/queries/query-types'
 import { createPoolValidationSuite } from '@/stellar/queries/validation/create-pool.validation'
 import { assert } from '@primitives/objects.utils'
 import type { CreatePoolFormValues } from '@ui/features/create-pool/types'
-import { invalidateLitePoolList } from '@ui/features/pool-list/lite-pool-list.query'
+import { invalidateLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 import { useTransactionMutation } from '@ui/features/queries/mutations/useTransactionMutation'
 import { useCreatedPools } from '@ui/features/storage/useSessionStorage'
 import { withPendingToast } from '@ui/features/toast/Toast/notify'
@@ -55,7 +55,7 @@ export const useCreatePoolMutation = ({
       return { pool: result.pool, values }
     },
     successMessage: () => t`Pool deployment confirmed`,
-    onSuccess: ({ pool }) => {
+    syncWithChain: ({ pool }) => {
       setCreatedPools(pools => [...pools, asAddress(pool)])
       return invalidateLitePoolList({ chainId: STELLAR_NETWORKS[network].chainId })
     },

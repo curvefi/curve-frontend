@@ -1,4 +1,6 @@
-import { group, test } from 'vest'
+import { group, skipWhen, test } from 'vest'
+import type { AddRewardFormValues } from '@/dex/features/add-gauge-reward-token/types'
+import type { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/types'
 import {
   addressValidationFn,
   amountValidationFn,
@@ -28,23 +30,33 @@ export const gaugeAddRewardValidationGroup = ({ distributorId, rewardTokenId }: 
 const gaugeDepositRewardApproveValidationGroup = ({ rewardTokenId, amount, userBalance }: DepositRewardApproveParams) =>
   group('gaugeDepositRewardApproveValidationGroup', () => {
     test('rewardTokenId', () => tokenIdValidationFn(rewardTokenId))
-    test('amount', () => validateAmount({ rewardTokenId, amount, userBalance }))
+    validateAmount({ rewardTokenId, amount, userBalance })
   })
 
 export const gaugeDepositRewardValidationGroup = ({ rewardTokenId, amount, epoch, userBalance }: DepositRewardParams) =>
   group('gaugeDepositRewardValidationGroup', () => {
     test('rewardTokenId', () => tokenIdValidationFn(rewardTokenId))
-    test('amount', () => validateAmount({ rewardTokenId, amount, userBalance }))
-    test('epoch', () => {
-      enforce(epoch)
-        .message(t`Epoch is required`)
-        .isNotEmpty()
-        .message(t`Epoch should be a positive number`)
-        .isPositiveNumber()
-        .message(t`Epoch must be a multiple of a week`)
-        .condition((epoch: unknown) => typeof epoch === 'number' && epoch % TIME_FRAMES.WEEK === 0)
-    })
+    validateAmount({ rewardTokenId, amount, userBalance })
+    test('epoch', () => validateEpoch(epoch))
   })
+
+export const gaugeAddRewardFormValidationSuite = createValidationSuite((data: AddRewardFormValues) =>
+  gaugeAddRewardValidationGroup(data),
+)
+
+export const gaugeDepositRewardFormValidationSuite = createValidationSuite(
+  ({ rewardTokenId, amount, epoch, userBalance }: DepositRewardForm) => {
+    test('rewardTokenId', () => tokenIdValidationFn(rewardTokenId))
+    test('amount', () => {
+      amountValidationFn(amount)
+      enforce(amount)
+        .message(t`Amount must be greater than 0`)
+        .gt(0)
+    })
+    validateBalance({ amount, userBalance }, 'userBalance')
+    test('epoch', () => validateEpoch(epoch))
+  },
+)
 
 export const gaugeAddRewardValidationSuite = createValidationSuite((data: AddRewardParams) => {
   poolValidationGroup(data)
@@ -65,17 +77,35 @@ export const gaugeDistributorsValidationSuite = createValidationSuite(
   },
 )
 
-function validateAmount({ rewardTokenId, amount, userBalance }: DepositRewardApproveParams) {
-  amountValidationFn(amount)
-  if (!rewardTokenId || !amount) return
+const validateEpoch = (epoch: unknown) => {
+  enforce(epoch)
+    .message(t`Epoch is required`)
+    .isNotEmpty()
+    .message(t`Epoch should be a positive number`)
+    .isPositiveNumber()
+    .message(t`Epoch must be a multiple of a week`)
+    .condition((epoch: unknown) => typeof epoch === 'number' && epoch % TIME_FRAMES.WEEK === 0)
+}
 
-  enforce(userBalance)
-    .message(t`Wallet balance is zero for the selected reward token`)
-    .condition(userBalance => userBalance != null && +userBalance > 0)
+const validateAmount = ({ rewardTokenId, amount, userBalance }: DepositRewardApproveParams) => {
+  test('amount', () => amountValidationFn(amount))
+  skipWhen(!rewardTokenId || !amount, () => validateBalance({ amount, userBalance }, 'amount'))
+}
 
-  enforce(amount)
-    .message(
-      t`Amount ${formatNumber(toAmount(amount), 'token.balance')} > wallet balance ${formatNumber(toAmount(userBalance), 'token.balance')}`,
-    )
-    .condition(amount => +amount <= +userBalance!)
+const validateBalance = ({ amount, userBalance }: DepositRewardApproveParams, field: 'amount' | 'userBalance') => {
+  test(field, () => {
+    enforce(userBalance)
+      .message(t`Wallet balance is zero for the selected reward token`)
+      .condition(userBalance => userBalance != null && +userBalance > 0)
+  })
+
+  skipWhen(!amount || userBalance == null, () => {
+    test(field, () => {
+      enforce(amount)
+        .message(
+          t`Amount ${formatNumber(toAmount(amount), 'token.balance')} > wallet balance ${formatNumber(toAmount(userBalance), 'token.balance')}`,
+        )
+        .condition(amount => +amount <= +userBalance!)
+    })
+  })
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { isAddressEqual } from 'viem'
-import { OhlcAndActivityComp } from '@/dex/components/OhlcAndActivityComp'
+import { useConnection } from 'wagmi'
 import { PoolCampaignRewardsBanner } from '@/dex/components/PagePool/components/PoolCampaignRewardsBanner'
 import { TabGuard } from '@/dex/components/PagePool/components/TabGuard'
 import { FormDepositStake } from '@/dex/components/PagePool/Deposit/components/FormDepositStake'
@@ -19,42 +19,53 @@ import { FormClaim } from '@/dex/components/PagePool/Withdraw/components/FormCla
 import { FormUnstake } from '@/dex/components/PagePool/Withdraw/components/FormUnstake'
 import { FormWithdraw } from '@/dex/components/PagePool/Withdraw/components/FormWithdraw'
 import { useGaugeManager, useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
 import { AdvancedDepositTab, OneCoinDepositTab } from '@/dex/features/deposit/components/DepositTab'
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { PoolInformation } from '@/dex/features/pool-information'
-import { PointsCampaigns } from '@/dex/features/pool-information/components/points-campaigns'
+import { PoolComposition } from '@/dex/features/pool-information/components/PoolComposition'
+import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
+import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
-import { PoolHistoricalBaseRateChart } from '@/dex/features/PoolHistoricalBaseRateChart'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
-import { UserPosition } from '@/dex/features/user-position'
+import { usePoolPositionDetails } from '@/dex/features/user-position/hooks/usePoolPositionDetails'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
+import { usePoolIsSeed } from '@/dex/hooks/usePoolIsSeed'
+import { useTokenAlert } from '@/dex/hooks/useTokenAlert'
 import { hasWrapped } from '@/dex/pool.utils'
-import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { usePoolTvl } from '@/dex/queries/pool-tvl.query'
 import { usePoolVolume } from '@/dex/queries/pool-volume.query'
+import { alertTypeToSeverity } from '@/dex/utils/alert.utils'
+import { getPricesApiBlockchainId } from '@curvefi/prices-api'
+import { useWallet } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useNewPoolForms } from '@evm-ui/hooks/useFeatureFlags'
 import { dexPages } from '@evm-ui/shared/routes'
+import { evmAddressDisplay } from '@evm-ui/utils'
 import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
-import { AlertDisableForm } from '@ui/features/forms/AlertDisableForm'
+import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
+import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
+import { Alerts } from '@ui/features/pools/Alerts'
+import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
+import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
+import { PoolInformation } from '@ui/features/pools/PoolInformation'
+import { Metrics } from '@ui/features/pools/PoolInformationMetrics'
+import { UserPosition } from '@ui/features/pools/UserPosition'
 import { YieldBreakdown } from '@ui/features/pools/yield-breakdown/YieldBreakdown'
 import { combineQueries } from '@ui/features/queries/combine'
-import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { useLocation } from '@ui/hooks/router'
-import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { amount } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { stackedCardHeadersSx } from '@ui/lib/mui'
@@ -109,13 +120,13 @@ const legacyMenu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -189,13 +200,13 @@ const menu = [
         value: 'add_reward',
         label: t`Add Reward`,
         visible: p => !!p.isGaugeManager,
-        component: () => <AddRewardToken />,
+        component: () => <AddRewardTokenForm />,
       },
       {
         value: 'deposit_reward',
         label: t`Deposit Reward`,
         visible: p => !!p.isRewardsDistributor,
-        component: () => <DepositReward />,
+        component: () => <DepositRewardForm />,
       },
     ],
   },
@@ -214,10 +225,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     pool,
     apiPool,
     api: curve,
-    isWrapped,
     setIsWrapped,
     tokens,
     tokenAddresses,
+    tokenAddressesAll: { data: tokenAddressesAll },
   } = usePoolContext()
 
   const poolAlert = usePoolAlert({
@@ -225,30 +236,30 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
     poolAddress,
     hasVyperVulnerability: pool.data?.hasVyperVulnerability(),
   })
+  const tokenAlert = useTokenAlert(tokenAddressesAll)
   const maxSlippage = useUserProfileStore(state => state.maxSlippage[getSlippageType(pool.data) ?? 'stable'])
 
   const { state } = useLocation()
   const defaultTab = (state as PoolRouteState).defaultTab
 
-  const currencyReserves = usePoolCurrencyReserves({ chainId, poolAddress, isWrapped })
+  const seed = usePoolIsSeed({ chainId, poolAddress })
   const tvl = usePoolTvl({ chainId, poolAddress })
   const volume = usePoolVolume({ chainId, poolAddress })
-  const { tooltipData: netAprTooltip, ...yieldBreakdown } = useYieldBreakdown({ chainId, poolAddress })
-
-  const currentSeed = mapQuery(
-    fallbackQ(
-      mapQuery(currencyReserves, reserves => reserves.tokens.map(({ balance }) => +balance)),
-      mapQuery(apiPool, pool => pool.balances),
-    ),
-    balances => (balances?.length ? balances.every(balance => balance === 0) : null),
-  )
-
-  // Keep the last loaded status while reserve data is temporarily unavailable, including wrapped-mode changes.
-  const seed = q({ ...currentSeed, data: usePreviousValue(currentSeed.data) })
+  const yieldBreakdown = useYieldBreakdown({ chainId, poolAddress })
+  const totalApr = mapQuery(yieldBreakdown, data => data.total)
+  const netAprTooltip = maybe(yieldBreakdown.data?.tooltipData, data => (
+    <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
+  ))
+  const metrics = useMetrics()
+  const positionDetails = usePoolPositionDetails()
+  const { address: userAddress, isConnecting, isConnected } = useConnection()
+  const { connect } = useWallet()
+  const pricesApiChain = getPricesApiBlockchainId(blockchainId)
+  const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
 
   useEffect(() => {
-    if (currentSeed.data && hasWrapped(pool.data)) setIsWrapped(true)
-  }, [currentSeed.data, pool.data, setIsWrapped])
+    if (seed.data && hasWrapped(pool.data)) setIsWrapped(true)
+  }, [seed.data, pool.data, setIsWrapped])
 
   const { signerAddress } = curve ?? {}
   const { data: gaugeManager } = useGaugeManager({ chainId, poolAddress })
@@ -291,10 +302,8 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
             blockchainId={blockchainId}
             rightItems={
               <PoolHeaderMetrics
-                netApr={yieldBreakdown.total}
-                netAprTooltip={maybe(netAprTooltip.data, data => (
-                  <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
-                ))}
+                netApr={totalApr}
+                netAprTooltip={netAprTooltip}
                 tvl={fallbackQ(
                   mapQuery(tvl, tvl => amount(tvl)),
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
@@ -310,7 +319,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         formTabs={{
           content: newPoolForms ? (
             seed.data == null ? (
-              seed.error && <AlertDisableForm>{seed.error.message}</AlertDisableForm>
+              seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
               <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
             )
@@ -320,21 +329,59 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }}
       >
         <PoolCampaignRewardsBanner />
-        <UserPosition />
+        <UserPosition {...positionDetails} />
         {!isLiteChain(chainId) && apiPool.data && (
-          <OhlcAndActivityComp chainId={chainId} pricesApiPoolData={apiPool.data} />
+          <OhlcAndActivity
+            chainId={chainId}
+            blockchainId={pricesApiChain}
+            pricesApiPoolData={apiPool.data}
+            userAddress={userAddress}
+            isConnecting={isConnecting}
+            isConnected={isConnected}
+            connect={connect}
+            addressDisplay={evmAddressDisplay}
+          />
         )}
         <Stack sx={stackedCardHeadersSx}>
-          {!isLiteChain(chainId) && <PoolHistoricalBaseRateChart />}
+          {!isLiteChain(chainId) && (
+            <PoolHistoricalBaseRateChart
+              blockchainId={pricesApiChain}
+              poolAddress={poolAddress}
+              dailyBaseRate={mapQuery(apiPool, pool => pool.baseDailyApr)}
+              weeklyBaseRate={mapQuery(apiPool, pool => pool.baseWeeklyApr)}
+              userAddress={userAddress}
+            />
+          )}
           <YieldBreakdown
-            {...yieldBreakdown}
-            totalTooltip={maybe(netAprTooltip.data, data => (
-              <NetRateTooltipContent {...data} crvToken={MAINNET_CRV} />
-            ))}
+            rows={mapQuery(yieldBreakdown, data => data.rows)}
+            total={totalApr}
+            maxBoostTotal={mapQuery(yieldBreakdown, data => data.maxBoostTotal)}
+            totalTooltip={netAprTooltip}
           />
-          <PointsCampaigns />
+          <PointsCampaigns {...pointsCampaigns} />
         </Stack>
-        <PoolInformation poolAlert={poolAlert} />
+        <PoolInformation
+          metrics={<Metrics {...metrics} />}
+          composition={<PoolComposition />}
+          alerts={
+            <Alerts
+              poolAlert={
+                !!poolAlert &&
+                !poolAlert.isDisableDeposit &&
+                !poolAlert.isInformationOnlyAndShowInForm && {
+                  severity: alertTypeToSeverity[poolAlert.alertType],
+                  message: poolAlert.message ?? poolAlert.banner?.subtitle,
+                }
+              }
+              tokenAlert={
+                !!tokenAlert?.isInformationOnly && {
+                  severity: alertTypeToSeverity[tokenAlert.alertType],
+                  message: tokenAlert.message ?? poolAlert?.banner?.subtitle,
+                }
+              }
+            />
+          }
+        />
         <PoolAdvancedDetails />
       </DetailPageLayout>
     </>

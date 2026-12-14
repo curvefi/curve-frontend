@@ -1,9 +1,10 @@
 import { useCallback } from 'react'
-import type { DepositRewardFormValues } from '@/dex/features/deposit-gauge-reward/types'
+import type { DepositRewardCalculatedValues, DepositRewardFormValues } from '@/dex/features/deposit-gauge-reward/types'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { TIME_FRAMES } from '@ui/lib/time'
@@ -14,13 +15,13 @@ export const EpochInput = ({
   form: { update: updateForm, formState, values },
   disabled,
 }: {
-  form: UseFormReturn<DepositRewardFormValues>
+  form: ValidatedForm<DepositRewardFormValues, UserPoolParams, DepositRewardCalculatedValues>
   disabled: boolean
 }) => {
   const { epoch } = values
 
   const onEpochChange = useCallback(
-    (epoch: string) => updateForm({ epoch: parseInt(epoch) * TIME_FRAMES.WEEK }),
+    (epoch: string) => updateForm({ epoch: parseInt(epoch) * TIME_FRAMES.WEEK }, { mode: 'immediate' }),
     [updateForm],
   )
 

@@ -1,9 +1,9 @@
 import { useConnection } from 'wagmi'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
-import { CRVUSD_ADDRESS } from '@/loan/constants'
 import { networks, networksIdMapper } from '@/loan/networks'
 import type { NetworkUrlParams } from '@/loan/types/loan.types'
 import { EvmFormButton } from '@evm-ui/features/forms/EvmFormButton'
+import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { Form } from '@ui/features/forms/components/Form'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { q } from '@ui/features/queries/util'
@@ -20,6 +20,7 @@ export const ScrvUsdDepositForm = ({ network }: NetworkUrlParams) => {
     approveInfinite,
     isApproved,
     isPending,
+    isLoading,
     isDisabled,
     userAddress,
     error,
@@ -57,12 +58,18 @@ export const ScrvUsdDepositForm = ({ network }: NetworkUrlParams) => {
       />
       <EvmFormButton
         pending={isPending}
+        loading={isLoading}
         disabled={isDisabled}
         connectWalletTestId="scrvusd-deposit-connect-wallet-button"
         label={[isApproved.data === false && t`Approve`, t`Deposit`]}
         testId="scrvusd-deposit-submit-button"
       />
-      <FormAlerts error={error} formErrors={formErrors} handledErrors={['depositAmount']} userAddress={userAddress} />
+      <FormAlerts
+        error={error}
+        formErrors={formErrors}
+        handledErrors={['depositAmount', 'maxDepositAmount']}
+        userAddress={userAddress}
+      />
     </Form>
   )
 }

@@ -1,5 +1,6 @@
 import type { StellarContract } from '@/stellar/features/connect-wallet/address'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
+import { invalidatePoolPrice } from '@/stellar/queries/pool/pool-price.query'
 import { invalidatePoolRates } from '@/stellar/queries/pool/pool-rates.query'
 import { invalidatePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import { invalidatePoolSnapshot } from '@/stellar/queries/pool/pool-snapshot.query'
@@ -10,7 +11,7 @@ import { invalidateWithdrawMaxAmount } from '@/stellar/queries/withdraw/withdraw
 import { invalidateWithdrawOneCoinQuote } from '@/stellar/queries/withdraw/withdraw-one-coin-quote.query'
 import { zip } from '@primitives/array.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
-import { invalidateLitePoolList } from '@ui/features/pool-list/lite-pool-list.query'
+import { invalidateLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 
 export const invalidatePoolLiquidity = async ({
   network,
@@ -27,6 +28,7 @@ export const invalidatePoolLiquidity = async ({
     invalidatePoolReserves(params),
     invalidatePoolSupply(params),
     invalidatePoolSnapshot(params),
+    invalidatePoolPrice(params, { partial: true }),
     invalidatePoolRates(params),
     invalidateWithdrawMaxAmount({ network, pool }, { partial: true }),
     invalidateWithdrawOneCoinQuote({ network, pool }, { partial: true }),

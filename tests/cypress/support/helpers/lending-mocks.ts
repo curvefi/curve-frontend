@@ -17,6 +17,7 @@ const oneApiToken = (token: ReturnType<typeof oneToken>) => ({
   decimals: DEFAULT_DECIMALS,
   rebasing_yield: null,
   rebasing_yield_apr: null,
+  lp_coins: null,
 })
 
 const oneLendingPool = (
@@ -85,6 +86,7 @@ const oneLendingPool = (
     loan_discount: oneFloat(1e18),
     liquidation_discount: oneFloat(1e18),
     leverage: oneFloat(),
+    max_equity_leverage: oneFloat(),
     min_band: minBand,
     max_band: oneInt(minBand),
     collateral_balance: collateralBalance,

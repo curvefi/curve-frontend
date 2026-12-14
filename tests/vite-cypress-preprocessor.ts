@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { build } from 'vite'
+import type { InlineConfig } from 'vite'
 
 type Compilation = { result: ReturnType<typeof Promise.withResolvers<string>>; pending: boolean; initial: boolean }
 
@@ -36,8 +36,8 @@ export const vitePreprocessor = () => {
     const filenameBase = path.basename(outputPath, path.extname(outputPath))
     const isHtml = filename.endsWith('.html')
 
-    const viteConfig = {
-      logLevel: 'error' as const,
+    const viteConfig: InlineConfig = {
+      logLevel: 'error',
       resolve: {
         alias: [
           { find: '@primitives', replacement: path.resolve(__dirname, '../packages/primitives/src') },
@@ -75,7 +75,9 @@ export const vitePreprocessor = () => {
     }
 
     try {
-      const watcher = await build(viteConfig as Record<string, unknown>)
+      // Load Vite as ESM so Rolldown and its native plugins share the same module instance.
+      const { build } = await import('vite')
+      const watcher = await build(viteConfig)
 
       if (shouldWatch && 'on' in watcher) {
         watcher.on('event', event => {

@@ -6,11 +6,12 @@ import { useTokenBalance } from '@evm-ui/hooks/useTokenBalance'
 import { useTokenDecimals } from '@evm-ui/hooks/useTokenDecimals'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { maybes } from '@primitives/objects.utils'
-import { useForm } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { useRefuelMutation } from '../mutations/refuel.mutation'
 import { useRefuelPool } from '../queries/pools.query'
-import type { RefuelFormValues, Tokens } from '../types'
+import type { RefuelCalculatedValues, RefuelFormContext, RefuelFormValues, Tokens } from '../types'
 import { refuelFormValidationSuite } from '../validation/refuel.validation'
 
 const userDefaultValues = { tokenAAmount: undefined, tokenBAmount: undefined } as const satisfies RefuelFormValues
@@ -28,18 +29,22 @@ export const useRefuelForm = ({
   poolAddress: Address
 }) => {
   const { address: userAddress } = useConnection()
+  const inputs = useFormValues<RefuelFormValues, RefuelFormContext>({
+    defaultValues: userDefaultValues,
+    context: { chainId, blockchainId, poolAddress, userAddress },
+  })
 
-  const pool = useRefuelPool({ blockchainId, poolAddress })
+  const pool = useRefuelPool(inputs.params)
   const [coinA, coinB] = useMemo(
     () => pool.data?.coins.toSorted((x, y) => x.poolIndex - y.poolIndex) ?? [],
     [pool.data?.coins],
   )
 
-  const tokenADecimals = useTokenDecimals({ chainId, tokenAddress: coinA?.address })
-  const tokenBDecimals = useTokenDecimals({ chainId, tokenAddress: coinB?.address })
+  const tokenADecimals = useTokenDecimals({ ...inputs.params, tokenAddress: coinA?.address })
+  const tokenBDecimals = useTokenDecimals({ ...inputs.params, tokenAddress: coinB?.address })
 
-  const tokenABalance = useTokenBalance({ chainId, userAddress, tokenAddress: coinA?.address })
-  const tokenBBalance = useTokenBalance({ chainId, userAddress, tokenAddress: coinB?.address })
+  const tokenABalance = useTokenBalance({ ...inputs.params, tokenAddress: coinA?.address })
+  const tokenBBalance = useTokenBalance({ ...inputs.params, tokenAddress: coinB?.address })
 
   const tokenAUsdRate = useTokenUsdRate({ chainId, tokenAddress: coinA?.address })
   const tokenBUsdRate = useTokenUsdRate({ chainId, tokenAddress: coinB?.address })
@@ -53,21 +58,22 @@ export const useRefuelForm = ({
     [coinA, coinB, tokenADecimals.data, tokenBDecimals.data],
   )
 
-  const form = useForm<RefuelFormValues>({ defaultValues: userDefaultValues, validation: refuelFormValidationSuite })
-
   const {
-    onSubmit: onSubmitRefuel,
+    onSubmit,
     error: refuelError,
-    isPending: isRefueling,
-  } = useRefuelMutation({ chainId, poolAddress, tokens, userAddress, onReset: () => form.reset(userDefaultValues) })
+    isPending,
+  } = useRefuelMutation({ chainId, poolAddress, tokens, userAddress, onReset: () => inputs.reset(userDefaultValues) })
 
-  const { formState } = form
-  const formErrors = formState.visibleErrors
-  const isPending = formState.isSubmitting || isRefueling
+  const form = useFormValidation<RefuelFormValues, RefuelFormContext, RefuelCalculatedValues>({
+    inputs,
+    validation: refuelFormValidationSuite,
+    computed: { tokenADecimals, tokenBDecimals, maxTokenAAmount: tokenABalance, maxTokenBAmount: tokenBBalance },
+    isSubmitting: isPending,
+    disabled: tokens == null,
+  })
 
   return {
     form,
-    values: form.values,
     tokenA: {
       address: coinA?.address,
       symbol: coinA?.symbol,
@@ -83,11 +89,12 @@ export const useRefuelForm = ({
       usdRate: q(tokenBUsdRate),
     },
     poolTvl: mapQuery(pool, p => p.tvlUsd),
+    maxTokenAAmount: { ...q(tokenABalance), fieldName: 'maxTokenAAmount' as const },
+    maxTokenBAmount: { ...q(tokenBBalance), fieldName: 'maxTokenBAmount' as const },
     isPending,
-    isDisabled: tokens == null || !formState.isValid || isPending,
+    isLoading: form.isLoading,
     userAddress,
-    refuelError,
-    formErrors,
-    onSubmit: form.handleSubmit(onSubmitRefuel),
+    error: refuelError ?? form.error,
+    onSubmit: form.handleSubmit(onSubmit),
   }
 }

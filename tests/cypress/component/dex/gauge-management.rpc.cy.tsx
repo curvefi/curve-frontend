@@ -1,8 +1,8 @@
 import { getAddress, parseUnits, type Address } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { useNetworksQuery } from '@/dex/entities/networks'
-import { AddRewardToken } from '@/dex/features/add-gauge-reward-token/ui/AddRewardToken'
-import { DepositReward } from '@/dex/features/deposit-gauge-reward/ui/DepositReward'
+import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
+import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { PoolContextProvider } from '@/dex/features/pool-context'
 import { defaultNetworks } from '@/dex/lib/networks'
 import { usePool } from '@/dex/queries/pool.query'
@@ -44,7 +44,7 @@ const DEPOSIT_REWARD_AMOUNT = '1'
 const DEPOSIT_REWARD_AMOUNT_WEI = parseUnits(DEPOSIT_REWARD_AMOUNT, 6)
 const CHAIN_ID = Chain.Ethereum
 
-const gaugeManagementForms = { addReward: AddRewardToken, depositReward: DepositReward }
+const gaugeManagementForms = { addReward: AddRewardTokenForm, depositReward: DepositRewardForm }
 type GaugeManagementForm = keyof typeof gaugeManagementForms
 
 function GaugeManagementFormTest({ form }: { form: GaugeManagementForm }) {

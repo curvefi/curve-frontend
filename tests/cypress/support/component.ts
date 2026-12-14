@@ -2,10 +2,13 @@ import '@/global-extensions'
 import { mount } from 'cypress/react'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { persister, queryClient } from '@ui/features/queries/query-client'
+import { serializeConsole } from './console'
 
-beforeEach(async () => {
+serializeConsole(console)
+
+beforeEach(() => {
   queryClient.clear()
-  await persister.removeClient()
+  cy.then(() => persister.removeClient())
 })
 
 /** Global Cypress exception handler to ignore specific known errors. */

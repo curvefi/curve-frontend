@@ -9,7 +9,6 @@ import {
 import { paginate } from '@curvefi/prices-api/paginate'
 import type { ChainNameQuery, UserParams, UserQuery } from '@evm-ui/queries/query-types'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import { pricesApiChainNameValidationGroup } from '@evm-ui/queries/validation/prices-chain-validation'
 import {
   type UserContractParams,
   type UserContractQuery,
@@ -19,6 +18,7 @@ import type { Address } from '@primitives/address.utils'
 import { type Nullish, fromEntries } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { pricesApiChainNameValidationGroup } from '@ui/lib/validation/prices-chain-validation'
 import { type FieldsOf } from '@ui/lib/validation/types'
 
 type UserChainNameQuery = UserQuery & ChainNameQuery
@@ -53,7 +53,7 @@ const {
   reset: resetUserLendingVaultStats,
 } = queryFactory({
   queryKey: ({ userAddress, contractAddress, blockchainId }: UserContractParams) =>
-    ({ name: 'getUserMarketStats', version: 1, blockchainId, contractAddress, userAddress }) as const,
+    ({ name: 'getUserMarketStats', version: 2, blockchainId, contractAddress, userAddress }) as const,
   queryFn: async ({ userAddress, contractAddress, blockchainId }: UserContractQuery): Promise<UserMarketStats> =>
     getUserMarketStats(userAddress, blockchainId, contractAddress),
   category: 'llamalend.user',

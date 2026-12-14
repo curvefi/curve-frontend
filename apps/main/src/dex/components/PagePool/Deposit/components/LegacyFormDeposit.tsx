@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Legacy code will be deleted. */
 
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { AlertSlippage } from '@/dex/components/AlertSlippage'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
@@ -22,7 +22,6 @@ import {
   getSlippageType,
   tokensDescription,
 } from '@/dex/components/PagePool/utils'
-import { useNetworks } from '@/dex/entities/networks'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi } from '@/dex/types/main.types'
@@ -41,13 +40,13 @@ import { t } from '@ui/lib/i18n'
 export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProps) => {
   const {
     chainId,
-    userAddress: signerAddress,
     poolAddress,
     pool: poolQuery,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const isSubscribedRef = useRef(false)
 
   const activeKey = useStore(state => state.poolDeposit.activeKey)
@@ -62,14 +61,10 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
   const fetchStepDeposit = useStore(state => state.poolDeposit.fetchStepDeposit)
   const setFormValues = useStore(state => state.poolDeposit.setFormValues)
   const resetState = useStore(state => state.poolDeposit.resetState)
-  const { data: networks } = useNetworks()
-  const network = networks[chainId] || null
 
   const [slippageConfirmed, setSlippageConfirmed] = useState(false)
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
-
-  const haveSigner = !!signerAddress
 
   const config = useConfig()
 
@@ -80,9 +75,7 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
       updatedMaxSlippage: string | null,
     ) => {
       if (!pool) return
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setTxInfoBar(null)
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setSlippageConfirmed(false)
       void setFormValues(
         'DEPOSIT',
@@ -169,11 +162,7 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
                     />
                   ),
                   isDismissable: false,
-                  cancelBtnProps: {
-                    label: t`Cancel`,
-                    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
-                    onClick: () => setSlippageConfirmed(false),
-                  },
+                  cancelBtnProps: { label: t`Cancel`, onClick: () => setSlippageConfirmed(false) },
                   primaryBtnProps: {
                     onClick: () => void handleDepositClick(activeKey, curve, pool, formValues, maxSlippage),
                     disabled: !slippageConfirmed,
@@ -217,10 +206,11 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
   // curve state change
   useEffect(() => {
     if (chainId && poolAddress) {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refresh form state when the pool context changes.
       updateFormValues({}, null, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // max Slippage
   useEffect(() => {
@@ -251,7 +241,7 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
   }, [
     curve?.chainId,
     pool,
-    signerAddress,
+    userAddress,
     formValues,
     formStatus,
     slippage.isHighSlippage,
@@ -259,7 +249,7 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
     maxSlippage,
   ])
 
-  const activeStep = haveSigner ? getActiveStep(steps) : null
+  const activeStep = userAddress ? getActiveStep(steps) : null
   const disableForm = seed.data == null || formStatus.formProcessing
 
   const estLpTokenReceivedUsdAmount = useMemo(() => {
@@ -273,11 +263,9 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
   return (
     <FormContent>
       <FieldsDeposit
-        chainId={chainId}
         formProcessing={disableForm}
         formValues={formValues}
-        haveSigner={haveSigner}
-        blockchainId={network?.blockchainId ?? ''}
+        haveSigner={!!userAddress}
         isSeed={seed.data}
         updateFormValues={updateFormValues}
       />
@@ -287,7 +275,7 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
 
         <DetailInfoSlippage {...slippage} />
 
-        {haveSigner && (
+        {userAddress && (
           <DetailInfoEstGas
             isDivider
             chainId={chainId}
@@ -295,11 +283,7 @@ export const LegacyFormDeposit = ({ maxSlippage, poolAlert, seed }: TransferProp
             stepProgress={activeStep && steps.length > 1 ? { active: activeStep, total: steps.length } : null}
           />
         )}
-        <SlippageToleranceActionInfo
-          maxSlippage={maxSlippage}
-          type={getSlippageType(pool)}
-          userAddress={signerAddress}
-        />
+        <SlippageToleranceActionInfo maxSlippage={maxSlippage} type={getSlippageType(pool)} userAddress={userAddress} />
       </div>
 
       {poolAlert && poolAlert?.isInformationOnlyAndShowInForm && (

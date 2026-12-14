@@ -47,7 +47,7 @@ export const useIncreaseLockForm = ({ chainId }: { chainId: number }) => {
     chainId,
     userAddress,
     onReset: () => form.reset(defaultValues),
-    onIncreased: useCallback(
+    syncWithChain: useCallback(
       async () => await invalidateVeCrvQueries({ chainId, userAddress }),
       [chainId, userAddress],
     ),

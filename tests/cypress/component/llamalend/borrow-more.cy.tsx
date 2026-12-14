@@ -113,7 +113,7 @@ describe('BorrowMoreForm (mocked)', () => {
         writeBorrowMoreForm({
           debt: borrow,
           userCollateral,
-          hasLeverageManagement: leverage,
+          hasBorrowMoreLeverage: leverage,
           leverageEnabled: leverage,
           waitForRoutes: leverage,
           isMocked: true,

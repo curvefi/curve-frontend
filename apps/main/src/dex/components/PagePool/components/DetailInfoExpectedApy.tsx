@@ -8,7 +8,7 @@ import { Box } from '@legacy-ui/Box'
 import { DetailInfo } from '@legacy-ui/DetailInfo'
 import { TooltipIcon } from '@legacy-ui/Tooltip/TooltipIcon'
 import { formatNumber } from '@primitives/number.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import { ArrowRightIcon } from '@ui/icons/ArrowRightIcon'
 import { t } from '@ui/lib/i18n'
@@ -18,7 +18,7 @@ export const DetailInfoExpectedApy = ({
   lpTokenAmount,
   pool: { data: pool },
 }: {
-  crvApr: number | undefined
+  crvApr: number | Nullish
   lpTokenAmount: string
   pool: QueryProp<PoolTemplate>
 }) => {
@@ -44,7 +44,6 @@ export const DetailInfoExpectedApy = ({
         <DetailInfo
           isBold
           loading={false}
-          loadingSkeleton={[140, 23]}
           label={t`Expected CRV tAPR:`}
           tooltip={
             <TooltipIcon minWidth="200px">{t`As the number of staked LP Tokens increases, the CRV tAPR will decrease.`}</TooltipIcon>

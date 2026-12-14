@@ -1,31 +1,26 @@
+import { useConnection } from 'wagmi'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useUnstakeMutation } from '@/llamalend/mutations/unstake.mutation'
 import {
   type AssetsToSharesParams,
   type AssetsToSharesQuery,
   requireVault,
-  type UnstakeForm,
-  type UnstakeFormParams,
+  type UnstakeCalculatedValues,
+  type UnstakeFormValues,
   unstakeFormValidationSuite,
   userSupplyVaultAssetsValidationSuite,
 } from '@/llamalend/queries/validation/supply.validation'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
-import { useFormSync, useForm } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { queryFactory } from '@ui/features/queries/factory'
 import { mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { useMarketContext } from '../../market-context'
 import { useVaultUserBalances } from './useVaultUserBalances'
 
 const userDefaultValues = { unstakeAssets: undefined }
-
-const emptyUnstakeForm = (): UnstakeForm => ({
-  ...userDefaultValues,
-  unstakeShares: undefined,
-  isFull: false,
-  maxUnstakeAssets: undefined,
-})
 
 const { useQuery: useUnstakeAssetsToShares } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress, assets }: AssetsToSharesParams) =>
@@ -37,61 +32,47 @@ const { useQuery: useUnstakeAssetsToShares } = queryFactory({
 })
 
 export const useUnstakeForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, tokens, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, tokens } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
 
   const { borrowToken, collateralToken } = tokens
 
-  const userBalances = useVaultUserBalances({ chainId, marketId, userAddress })
+  const inputs = useFormValues<UnstakeFormValues, UserMarketParams<ChainId>>({
+    defaultValues: { ...userDefaultValues, isFull: false },
+    context: { chainId, marketId, userAddress },
+  })
+  const userBalances = useVaultUserBalances(inputs.params)
   const maxUnstakeAssets = {
     ...mapQuery(userBalances, d => d.stakedSharesAmount),
     fieldName: 'maxUnstakeAssets' as const,
   }
   const maxUnstakeShares = mapQuery(userBalances, d => d.stakedShares)
 
-  const form = useForm<UnstakeForm>({ validation: unstakeFormValidationSuite, defaultValues: emptyUnstakeForm() })
-
-  const { values, formState } = form
-  const convertedUnstakeShares = useUnstakeAssetsToShares({
-    chainId,
-    marketId,
-    userAddress,
-    assets: values.unstakeAssets,
-  })
-  const unstakeShares = values.isFull ? maxUnstakeShares.data : convertedUnstakeShares.data
-  useFormSync(form, { maxUnstakeAssets: maxUnstakeAssets.data, unstakeShares })
-
-  const [params, isDebouncing] = useFormDebounce(
-    {
-      chainId,
-      marketId,
-      userAddress,
-      unstakeAssets: values.unstakeAssets,
-      unstakeShares,
-      isFull: values.isFull,
-    } satisfies UnstakeFormParams<ChainId>,
-    userDefaultValues,
-  )
+  const convertedUnstakeShares = useUnstakeAssetsToShares({ ...inputs.params, assets: inputs.params.unstakeAssets })
 
   const {
     onSubmit,
-    isPending: isUnstaking,
+    isPending,
     error: unstakeError,
-  } = useUnstakeMutation({ marketId, network, onReset: () => form.reset(userDefaultValues), userAddress })
+  } = useUnstakeMutation({ marketId, network, onReset: () => inputs.reset(userDefaultValues), userAddress })
 
-  const isPending = formState.isSubmitting || isUnstaking
+  const form = useFormValidation<UnstakeFormValues, UserMarketParams<ChainId>, UnstakeCalculatedValues>({
+    inputs,
+    validation: unstakeFormValidationSuite,
+    computed: { maxUnstakeAssets, unstakeShares: inputs.params.isFull ? maxUnstakeShares : convertedUnstakeShares },
+    isSubmitting: isPending,
+  })
+
   return {
     form,
-    values,
-    params,
     isPending,
+    isLoading: marketQuery.isLoading || form.isLoading,
     onSubmit: form.handleSubmit(onSubmit),
-    isDisabled: !formState.isValid || isPending || isDebouncing,
     userAddress,
     borrowToken,
     collateralToken,
-    unstakeError,
+    unstakeError: unstakeError ?? form.error,
     max: maxUnstakeAssets,
-    formErrors: formState.visibleErrors,
   }
 }

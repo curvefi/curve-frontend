@@ -2,12 +2,12 @@ import { useMemo } from 'react'
 import type { Chain } from '@curvefi/prices-api'
 import { type CrvUsdSnapshot, useCrvUsdSnapshots } from '@evm-ui/queries/crvusd-snapshots.query'
 import { type LendingSnapshot, useLendingSnapshots } from '@evm-ui/queries/lending-snapshots.query'
-import type { SnapshotRange } from '@evm-ui/queries/validation/time-option-validation'
 import { MarketType } from '@evm-ui/types/market'
 import type { Address } from '@primitives/address.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { q, type QueryProp } from '@ui/features/queries/util'
+import type { SnapshotRange } from '@ui/lib/validation/time-option-validation'
 
 type SnapshotByMarketType = { [MarketType.Lend]: LendingSnapshot; [MarketType.Mint]: CrvUsdSnapshot }
 

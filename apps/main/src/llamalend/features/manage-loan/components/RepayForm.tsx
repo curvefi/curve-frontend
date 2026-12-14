@@ -3,8 +3,8 @@ import { RepayLoanInfoList } from '@/llamalend/features/borrow/components/RepayL
 import { AlertRepayDebtToIncreaseHealth } from '@/llamalend/features/manage-liquidation/ui/alerts/AlertRepayDebtToIncreaseHealth'
 import { RepayTokenList, type RepayTokenListProps } from '@/llamalend/features/manage-loan/components/RepayTokenList'
 import { RepayTokenOption, useRepayTokens } from '@/llamalend/features/manage-loan/hooks/useRepayTokens'
-import type { UserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
-import { getAddressOrPair, hasLeverageValue } from '@/llamalend/llama.utils'
+import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
+import { hasLeverageValue } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import { isRepayLeveraged } from '@/llamalend/queries/repay/repay-query.helpers'
 import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
@@ -38,11 +38,9 @@ function RepayTokenSelector<ChainId extends IChainId>({
   const [isOpen, onOpen, onClose] = useSwitch(false)
   if (props.tokens.length === 1) {
     const {
-      tokens: [{ address, chain, symbol }],
+      tokens: [singleToken],
     } = props
-    return (
-      <TokenLabel blockchainId={chain} address={getAddressOrPair(props.network.blockchainId, address)} label={symbol} />
-    )
+    return <TokenLabel blockchainId={singleToken.chain} token={singleToken} label={singleToken.symbol} size="lg" />
   }
   return (
     <TokenSelector
@@ -67,7 +65,7 @@ export const RepayForm = <ChainId extends IChainId>({
 }: {
   networks: NetworkDict<ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
-  collateralEvents: QueryProp<UserCollateralEvents>
+  collateralEvents: QueryProp<UserBorrowEvents>
   isInSoftLiquidation?: boolean
 }) => {
   const { chainId, controllerAddress, market, tokens: marketTokens, marketType } = useMarketContext<ChainId>()
@@ -210,7 +208,7 @@ export const RepayForm = <ChainId extends IChainId>({
       <FormAlerts
         error={repayError}
         formErrors={formErrors}
-        handledErrors={notFalsy(selectedField, max[selectedField]?.fieldName)}
+        handledErrors={notFalsy('userBorrowed', 'stateCollateral', max[selectedField]?.fieldName)}
         userAddress={userAddress}
       />
       <LeverageDelegationModal {...delegationModal} />

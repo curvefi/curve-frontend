@@ -13,7 +13,7 @@ export const {
   getQueryOptions: getUserLendCollateralEventsOptions,
 } = queryFactory({
   queryKey: ({ blockchainId, userAddress, contractAddress }: UserLendCollateralEventsParams) =>
-    ({ name: 'userLendCollateralEvents', version: 1, blockchainId, userAddress, contractAddress }) as const,
+    ({ name: 'userLendCollateralEvents', version: 2, blockchainId, userAddress, contractAddress }) as const,
   queryFn: ({
     blockchainId,
     contractAddress,

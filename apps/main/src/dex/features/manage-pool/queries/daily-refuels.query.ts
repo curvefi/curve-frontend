@@ -1,8 +1,8 @@
 import { getRefuelDailyDonations } from '@curvefi/prices-api/refuel'
 import type { ChainNameQuery } from '@evm-ui/queries/query-types'
-import { contractValidationGroup } from '@evm-ui/queries/validation/contract-validation'
 import type { Address } from '@primitives/address.utils'
 import { queryFactory } from '@ui/features/queries/factory'
+import { contractValidationGroup } from '@ui/lib/validation/contract-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
 

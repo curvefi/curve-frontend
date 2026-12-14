@@ -10,16 +10,16 @@ import {
 } from '@/llamalend/queries/validation/supply.validation'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
-import type { OnTransactionSuccess } from '@evm-ui/queries/useEvmMutation'
+import type { SyncWithChain } from '@evm-ui/queries/useEvmMutation'
 import { waitForApproval } from '@evm-ui/utils'
 import { type Address, type Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
-import { formatTokenAmounts } from '../llama.utils'
+import { formatTokenAmounts, getTokens } from '../llama.utils'
 
 type DepositOptions = {
   marketId: string | undefined
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
-  onSuccess?: OnTransactionSuccess<DepositMutation>
+  syncWithChain?: SyncWithChain<DepositMutation>
   onReset: () => void
   userAddress: Address | undefined
 }
@@ -34,7 +34,7 @@ export const useDepositMutation = ({
   network,
   network: { chainId },
   marketId,
-  onSuccess,
+  syncWithChain,
   userAddress,
   ...props
 }: DepositOptions) => {
@@ -61,9 +61,11 @@ export const useDepositMutation = ({
       t`Depositing... ${formatTokenAmounts(market, { userBorrowed: mutation.depositAmount })}`,
     successMessage: (mutation, { market }) =>
       t`Deposit successful! ${formatTokenAmounts(market, { userBorrowed: mutation.depositAmount })}`,
-    mutationTokenAddresses: (_mutation, { market }) =>
-      [requireVault(market).borrowed_token.address, requireVault(market).addresses.vault] as Address[],
-    onSuccess,
+    mutationTokenAddresses: (_mutation, { market }) => [
+      getTokens(market).borrowToken.address,
+      requireVault(market).addresses.vault as Address,
+    ],
+    syncWithChain,
     ...props,
   })
 

@@ -1,11 +1,6 @@
 import { LoanPreset } from '@/llamalend/constants'
-import { oneOf, oneValueOf } from '@cy/support/generators'
 import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
-import { MarketType } from '@evm-ui/types/market'
-import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { Chain } from '@primitives/network.utils'
-import { DEFAULT_DECIMALS } from '@primitives/units.util'
 import {
   checkEstimatedTxCost,
   DECIMAL_RANGE_REGEX,
@@ -15,120 +10,7 @@ import {
 } from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
 
-const chainId = Chain.Ethereum
-
 export const CREATE_LOAN_FUND_AMOUNT = '0x3635c9adc5dea00000' // 1000 ETH=1e21 wei
-const BORROWED_SYMBOL = 'crvUSD'
-const BORROWED_DECIMALS = DEFAULT_DECIMALS
-const COLLATERAL_DECIMALS = DEFAULT_DECIMALS
-
-export const LOAN_TEST_MARKETS = {
-  [MarketType.Mint]: [
-    // todo: fix buggy market that cannot borrow max: { id: 'wsteth', label: 'wstETH-crvUSD Old Mint Market', collateralAddress: '0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0', collateral: '0.1', borrow: '10', borrowMore: '2', repay: '1', chainId, path: '/crvusd/ethereum/markets/wsteth', hasLeverage: false },
-    {
-      id: 'sfrxeth2',
-      label: '2nd sfrxETH-crvUSD Old Mint Market',
-      collateralAddress: '0xac3e018457b222d93114458476f3e3416abbe38f', // sfrxETH
-      controllerAddress: '0xec0820efafc41d8943ee8de495fc9ba8495b15cf',
-      collateral: '0.1',
-      borrow: '10',
-      borrowMore: '2',
-      repay: '1',
-      chainId,
-      path: '/crvusd/ethereum/markets/sfrxeth2',
-      hasLeverage: true,
-      hasLeverageManagement: false,
-      collateralDecimals: COLLATERAL_DECIMALS,
-      borrowedAddress: CRVUSD_ADDRESS,
-      borrowedDecimals: BORROWED_DECIMALS,
-      borrowedSymbol: BORROWED_SYMBOL,
-    },
-    {
-      id: 'wbtc',
-      label: 'WBTC-crvUSD New Mint Market',
-      collateralAddress: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599', // wbtc
-      controllerAddress: '0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67',
-      collateral: '1',
-      borrow: '100',
-      borrowMore: '10',
-      repay: '30',
-      chainId,
-      path: '/crvusd/ethereum/markets/wbtc',
-      hasLeverage: true,
-      hasLeverageManagement: false,
-      collateralDecimals: 8,
-      borrowedAddress: CRVUSD_ADDRESS,
-      borrowedDecimals: BORROWED_DECIMALS,
-      borrowedSymbol: BORROWED_SYMBOL,
-    },
-    {
-      id: 'cbbtc',
-      label: 'cbBTC-crvUSD ZapV2 Mint Market',
-      collateralAddress: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', // cbBTC
-      controllerAddress: '0xf8c786b1064889ffd3c8a08b48d5e0c159f4cbe3',
-      collateral: '1',
-      borrow: '100',
-      borrowMore: '10',
-      repay: '30',
-      chainId,
-      path: '/crvusd/ethereum/markets/cbbtc',
-      hasLeverage: true,
-      hasLeverageManagement: true,
-      collateralDecimals: 8,
-      borrowedAddress: CRVUSD_ADDRESS,
-      borrowedDecimals: BORROWED_DECIMALS,
-      borrowedSymbol: BORROWED_SYMBOL,
-    },
-  ],
-  [MarketType.Lend]: [
-    {
-      id: 'one-way-market-41',
-      label: 'sreUSD-crvUSD v1 Lend Market',
-      collateralAddress: '0x557ab1e003951a73c12d16f0fea8490e39c33c35', // sreUSD
-      controllerAddress: '0x4f79fe450a2baf833e8f50340bd230f5a3ecafe9',
-      collateral: '1',
-      borrow: '0.8',
-      borrowMore: '0.02',
-      repay: '0.7',
-      chainId,
-      path: '/lend/ethereum/markets/0x4F79Fe450a2BAF833E8f50340BD230f5A3eCaFe9',
-      hasLeverage: true,
-      hasLeverageManagement: true,
-      collateralDecimals: COLLATERAL_DECIMALS,
-      borrowedAddress: CRVUSD_ADDRESS,
-      borrowedDecimals: BORROWED_DECIMALS,
-      borrowedSymbol: BORROWED_SYMBOL,
-    },
-    {
-      id: 'one-way-market-v2-0',
-      label: 'sDOLA-crvUSD LLv2 Lend Market',
-      collateralAddress: '0xb45ad160634c528Cc3D2926d9807104FA3157305', // sDOLA
-      controllerAddress: '0xC77d97cF01737EB7aCE46cAb7cd9F60eC51a40c0',
-      collateral: '1',
-      borrow: '0.8',
-      borrowMore: '0.02',
-      repay: '0.7',
-      chainId,
-      path: '/lend/ethereum/markets/0xC77d97cF01737EB7aCE46cAb7cd9F60eC51a40c0',
-      hasLeverage: true,
-      hasLeverageManagement: true,
-      collateralDecimals: COLLATERAL_DECIMALS,
-      borrowedAddress: CRVUSD_ADDRESS,
-      borrowedDecimals: BORROWED_DECIMALS,
-      borrowedSymbol: BORROWED_SYMBOL,
-    },
-  ],
-} as const
-
-type TestMarket = (typeof LOAN_TEST_MARKETS)[MarketType][number]
-
-export const oneLoanTestMarket = (
-  marketType: MarketType = oneValueOf(MarketType),
-  filter?: (market: TestMarket) => boolean,
-) => ({
-  marketType,
-  ...oneOf(...(filter ? LOAN_TEST_MARKETS[marketType].filter(filter) : LOAN_TEST_MARKETS[marketType])),
-})
 
 /**
  * Check all loan detail values are loaded and valid.

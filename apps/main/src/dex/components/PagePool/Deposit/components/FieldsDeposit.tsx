@@ -62,8 +62,6 @@ export const FieldsDeposit = ({
   isSeed,
   updateFormValues,
 }: {
-  chainId: number | undefined
-  blockchainId: string
   formProcessing: boolean
   formValues: FormValues
   haveSigner: boolean

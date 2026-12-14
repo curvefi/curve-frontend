@@ -1,7 +1,6 @@
-import { SCRVUSD_VAULT_ADDRESS } from '@/loan/constants'
 import type { NetworkUrlParams } from '@/loan/types/loan.types'
 import { dexPages } from '@evm-ui/shared/routes'
-import { CRVUSD_ADDRESS } from '@evm-ui/utils'
+import { SCRVUSD_VAULT_ADDRESS, CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { t } from '@ui/lib/i18n'
 import { ScrvUsdDepositForm } from '../ScrvUsdDepositForm'

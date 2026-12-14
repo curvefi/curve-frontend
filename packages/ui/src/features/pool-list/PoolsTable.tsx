@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
 import type { ExpandedState } from '@tanstack/react-table'
-import type { ConnectionProps } from '@ui/features/connect-wallet/ConnectWalletButton'
 import { PoolsChips } from '@ui/features/pool-list/chips/PoolsChips'
 import { PoolExpandedPanel } from '@ui/features/pool-list/components/PoolExpandedPanel'
 import { PoolsFilters } from '@ui/features/pool-list/filters/PoolsFilters'
@@ -12,7 +11,7 @@ import { usePoolsGlobalFilterFn } from '@ui/features/pool-list/hooks/usePoolsGlo
 import type { usePoolsPagination } from '@ui/features/pool-list/hooks/usePoolsPagination'
 import type { usePoolsSorting } from '@ui/features/pool-list/hooks/usePoolsSorting'
 import { usePoolsVisibility } from '@ui/features/pool-list/hooks/usePoolsVisibility'
-import { getPoolTableMeta, createPoolTableMeta } from '@ui/features/pool-list/table-meta'
+import { getPoolTableMeta } from '@ui/features/pool-list/table-meta'
 import type { PoolRow, PoolsTableData, PoolTableMeta } from '@ui/features/pool-list/types'
 import { useCurveTable } from '@ui/features/tables/data-table.utils'
 import { DataTable } from '@ui/features/tables/DataTable'
@@ -34,7 +33,6 @@ const LOCAL_STORAGE_KEY = 'dex-pool-list'
 const EMPTY_POOL_ROWS: readonly PoolRow[] = []
 
 export type PoolsTableProps = PoolsTableData &
-  ConnectionProps &
   Pick<PoolTableMeta, 'addressDisplay' | 'crvToken'> & {
     userAddress: Address | undefined
     isLite: boolean
@@ -50,9 +48,6 @@ const PoolsExpandedPanel: ExpandedPanelComponent<PoolRow> = ({ row, table }) => 
 
 export const PoolsTable = ({
   userAddress,
-  isConnecting,
-  isConnected,
-  connect,
   isLite,
   filters: { activePoolsFilter, globalFilter, columnFilters, filterProps, onSearch, resetFilters, searchText },
   pagination: { onPaginationChange, pagination },
@@ -84,10 +79,11 @@ export const PoolsTable = ({
     globalFilter,
   )
 
+  const meta = { getRowHref: ({ url }) => url, variant, alerts, addressDisplay, crvToken } satisfies PoolTableMeta
   const table = useCurveTable({
     columns: POOL_COLUMNS,
     query: tableQuery,
-    meta: createPoolTableMeta({ getRowHref: ({ url }) => url, variant, alerts, addressDisplay, crvToken }),
+    meta,
     state: { expanded, sorting, columnVisibility, globalFilter, ...(!isLite && { pagination, columnFilters }) },
     getRowId: row => row.address,
     onExpandedChange: setExpanded,
@@ -112,9 +108,6 @@ export const PoolsTable = ({
       />
       <DataTable
         userAddress={userAddress}
-        isConnecting={isConnecting}
-        isConnected={isConnected}
-        connect={connect}
         table={table}
         anchorRef={anchorRef}
         emptyState={{

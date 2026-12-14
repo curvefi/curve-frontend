@@ -1,7 +1,8 @@
-import { AddressCell } from '@evm-ui/shared/ui/DataTable/inline-cells/AddressCell'
-import { TimestampCell } from '@evm-ui/shared/ui/DataTable/inline-cells/TimestampCell'
+import { getAddress } from 'viem'
 import type { Address } from '@primitives/address.utils'
+import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
+import { TimestampCell } from '@ui/features/tables/TimestampCell'
 import { t } from '@ui/lib/i18n'
 import { AmountCell } from '../cells/AmountCell'
 import { getTokenAmountColumnId, RecentRefuelsColumnId } from './columns.enum'
@@ -41,7 +42,9 @@ export const createRecentRefuelsColumns = (tokens: RecentRefuelsToken[]) =>
     columnHelper.accessor('donor', {
       id: RecentRefuelsColumnId.Refueler,
       header: headers[RecentRefuelsColumnId.Refueler],
-      cell: ({ getValue, row }) => <AddressCell address={getValue() ?? ''} explorerUrl={row.original.donorUrl} />,
+      cell: ({ getValue, row }) => (
+        <AddressCell formatAddress={getAddress} address={getValue() ?? ''} explorerUrl={row.original.donorUrl} />
+      ),
       enableSorting: false,
     }),
     columnHelper.accessor('lpSharesMinted', {

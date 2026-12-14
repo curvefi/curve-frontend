@@ -38,6 +38,8 @@ export const createRepayScenario = ({
   seedMarketBalances(chainId, DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.05, 2, 3)
+  // more than the repaid collateral, so the position keeps some and its LTV stays defined
+  const positionCollateral = decimalSum(collateral, oneDecimal(0.05, 2, 3))
   const currentDebt = decimalSum(borrow, oneDecimal(0.5, 50, 2))
   const expectedBorrowed = {
     ...expectedBorrowedMetrics(),
@@ -116,7 +118,6 @@ export const createRepayScenario = ({
     estimateGas: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
     submit: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
     expectedBorrowed: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
-    futureLeverage: { stateCollateral: collateral, userCollateral: DEFAULT_USER_BORROWED, ...expectedRoute },
   } as const
   const normalExpected = {
     health: [borrow, false] as const,
@@ -146,7 +147,7 @@ export const createRepayScenario = ({
         leverage: { maxLeverage: createStub(oneDecimal(1.5, 10, 2)) },
         leverageZapV2,
         stats: { parameters: normalStubs.parameters },
-        userState: createStub({ collateral, stablecoin: '0', debt: currentDebt }),
+        userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
         userHealth: createStub(oneDecimal(20, 80, 2)),
         loanExists: normalStubs.loanExists,
         userPrices: normalStubs.userPrices,
@@ -156,7 +157,7 @@ export const createRepayScenario = ({
         collateral: DEFAULT_COLLATERAL_ADDRESS,
         stats: { parameters: normalStubs.parameters },
         estimateGas: loan.estimateGas,
-        userState: createStub({ collateral, stablecoin: '0', debt: currentDebt }),
+        userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
         userHealth: createStub(oneDecimal(20, 80, 2)),
         loanExists: normalStubs.loanExists,
         userPrices: normalStubs.userPrices,
@@ -183,7 +184,7 @@ export const createRepayScenario = ({
           expect(leverageStubs.repayIsApproved).to.not.have.been.called
           expect(leverageStubs.estimateGasRepayApprove).to.not.have.been.called
           expect(leverageStubs.repayExpectedBorrowed).to.have.been.calledWithMatch(leverageExpected.expectedBorrowed)
-          expect(leverageStubs.repayFutureLeverage).to.have.been.calledWithMatch(leverageExpected.futureLeverage)
+          expect(leverageStubs.repayFutureLeverage).to.not.have.been.called
           if (controllerApproved) {
             expect(leverageStubs.estimateGasRepay).to.have.been.calledWithMatch(leverageExpected.estimateGas)
           } else {

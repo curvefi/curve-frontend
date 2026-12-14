@@ -1,8 +1,9 @@
-import Typography from '@mui/material/Typography'
 import type { Amount } from '@primitives/decimal.utils'
-import { formatNumber, PLACEHOLDER } from '@primitives/number.utils'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { formatNumber } from '@primitives/number.utils'
+import { maybe } from '@primitives/objects.utils'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
+import { mapQuery, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import type { SxProps } from '@ui/lib/mui'
 
 /**
@@ -11,30 +12,29 @@ import type { SxProps } from '@ui/lib/mui'
  */
 export const BalanceAmount = <T extends Amount>({
   children,
-  loading = false,
   disabled,
   testId = 'balance-value',
+  component,
   sx,
 }: {
   disabled?: boolean
-  children: T | undefined
-  loading?: boolean
+  children: QueryOrValue<T> | undefined
   testId?: string
+  component?: 'span'
   sx?: SxProps
 }) => (
-  <WithSkeleton loading={loading} sx={sx}>
-    <Typography
-      className="balance"
-      variant="highlightXs"
-      {...(children != null && { 'data-testid': testId })}
-      data-value={children ?? ''}
-      sx={{
-        ...VERTICAL_CENTER_TEXT,
-        color: t => t.design.Inputs.Text[disabled ? 'Disabled' : children == null ? 'MetaSubtle' : 'Value'],
-        ...sx,
-      }}
-    >
-      {formatNumber(loading ? PLACEHOLDER : children, 'token.compact')}
-    </Typography>
-  </WithSkeleton>
+  <TypographySkeleton
+    query={mapQuery(toQuery(children), value => formatNumber(value, 'token.compact'))}
+    placeholder="amount"
+    className="balance"
+    variant="highlightXs"
+    component={component}
+    {...maybe(toValue(children), data => ({ 'data-testid': testId, 'data-value': data }))}
+    skeletonSx={sx}
+    sx={{
+      ...VERTICAL_CENTER_TEXT,
+      color: t => t.design.Inputs.Text[disabled ? 'Disabled' : toValue(children) == null ? 'MetaSubtle' : 'Value'],
+      ...sx,
+    }}
+  />
 )

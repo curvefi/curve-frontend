@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import { LEVERAGE } from '@/llamalend/constants'
 import { useMaxBorrowMoreValues } from '@/llamalend/features/manage-loan/hooks/useMaxBorrowMoreValues'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
-import type { UserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserCollateralEvents'
+import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { useBorrowMoreEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
 import {
@@ -76,20 +77,21 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
 }: {
   networks: NetworkDict<ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
-  collateralEvents: QueryProp<UserCollateralEvents>
+  collateralEvents: QueryProp<UserBorrowEvents>
 }) => {
   const {
     chainId,
     market,
+    marketQuery,
     marketId,
     ammAddress,
     zapAddress,
     controllerAddress,
     tokens,
     marketType,
-    userAddress,
     leverageProviders,
   } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })
   const disabledAlert = (marketAlert?.isBorrowDisabled ? marketAlert : undefined) ?? lowSolvency.disabledAlert
@@ -175,14 +177,14 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
 
   const isLeverageEnabled = isLeverageBorrowMore(market, values.leverageEnabled)
   const expectedCollateral = useBorrowMoreExpectedCollateral(params, values.leverageEnabled)
-  const collateralLeverage = useBorrowMoreLeverage(params)
+  const collateralLeverage = useBorrowMoreLeverage(params, !isEquityLeverage)
   const equityLeverage = useBorrowMoreEquityLeverage(params)
   return {
     form,
     values,
     params,
     isPending,
-    isLoading: !market || form.isLoading || formActions.isLoading,
+    isLoading: marketQuery.isLoading || form.isLoading || formActions.isLoading,
     onSubmit,
     userAddress,
     borrowToken,
@@ -218,7 +220,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     // todo: delete this if users do not complain about it, for now dev-only feature
     showUserBorrowed: isLeverageEnabled && !!canLeverageUserBorrowed(market) && IS_DEVELOPMENT,
     isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
-    isZapLeveragedPosition: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
+    isZapLeveraged: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)

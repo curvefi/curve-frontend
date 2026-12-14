@@ -4,8 +4,8 @@ import { t } from '@ui/lib/i18n'
 export const EquityTooltipContent = () => (
   <TooltipWrapper>
     <TooltipDescription
-      text={t`What this position returns if you close it now: collateral at the oracle price plus converted borrowed tokens, minus debt. Borrowed tokens already in your wallet are not included.`}
+      text={t`Collateral at the oracle price the protocol uses, plus converted borrowed tokens, minus debt. Borrowed tokens already in your wallet are not included.`}
     />
-    <TooltipFooter>{t`Excludes price impact you would pay to close.`}</TooltipFooter>
+    <TooltipFooter>{t`Closing returns about this value at the market price, minus price impact.`}</TooltipFooter>
   </TooltipWrapper>
 )

@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { Badge, type BadgeProps } from '@ui/components/Badge'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
-import type { QueryProp } from '@ui/features/queries/util'
+import { q, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { GaugeStatus } from '@ui/lib/gauge-status'
 import { t } from '@ui/lib/i18n'
@@ -18,7 +18,7 @@ const GAUGE_STATUS_BADGE = {
 /** Gauge label with an `Active` or `Inactive` badge, no badge for gauges the DAO never approved, or an error icon. */
 export const GaugeStatusLabel = ({
   label,
-  status: { data: status, isLoading, error },
+  status: { data, error, isLoading },
   testId,
 }: {
   label: string
@@ -29,11 +29,10 @@ export const GaugeStatusLabel = ({
     <Typography variant="bodyMRegular" color="textSecondary">
       {label}
     </Typography>
-    {error ? (
-      <ErrorIconButton error={error} size="extraSmall" />
-    ) : (
-      <WithSkeleton loading={isLoading} width="4rem">
-        {status != null && <Badge size="extraSmall" {...GAUGE_STATUS_BADGE[status]} data-testid={testId} />}
+    {error && <ErrorIconButton error={error} size="extraSmall" />}
+    {(data ?? isLoading) && (
+      <WithSkeleton query={q({ data, error, isLoading })}>
+        <Badge size="extraSmall" {...GAUGE_STATUS_BADGE[data ?? 'inactive']} data-testid={testId} />
       </WithSkeleton>
     )}
   </Stack>

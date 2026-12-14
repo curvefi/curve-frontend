@@ -49,6 +49,11 @@ export class NoRetryError extends Error {
   }
 }
 
+export const shouldRetryQuery = (failureCount: number, error: Error) =>
+  !(error instanceof NoRetryError) && // Don't retry queries specifically marked as such
+  !(error instanceof FetchError && error.status === 404) && // Or 404 FetchErrors (from @curvefi/primitives)
+  failureCount < 3
+
 async function runQuery<TData, TQuery>(
   queryKey: InternalQueryKey,
   queryFn: (params: TQuery) => Promise<TData>,
@@ -111,10 +116,7 @@ export function queryFactory<
     queryFn,
     enabled: enabled && isEmpty(validate<TParams, typeof validationSuite>(validationSuite, params)),
     dependencies: maybe(dependencies, deps => () => deps(params)),
-    retry: (failureCount, error) =>
-      !(error instanceof NoRetryError) && // Don't retry queries specifically marked as such
-      !(error instanceof FetchError && error.status === 404) && // Or 404 FetchErrors (from @curvefi/primitives)
-      failureCount < 3,
+    retry: shouldRetryQuery,
     ...(keepPreviousData && {
       placeholderData:
         typeof keepPreviousData === 'function'

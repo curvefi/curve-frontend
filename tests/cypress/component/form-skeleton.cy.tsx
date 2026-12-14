@@ -1,6 +1,6 @@
 import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
 import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createDepositScenario } from '@cy/support/helpers/llamalend/supply/supply-test-scenarios.helpers'
+import { createDepositScenario } from '@cy/support/helpers/llamalend/mocks/supply-deposit.mocks'
 import {
   llamaNetworks,
   resetLlamaTestContext,

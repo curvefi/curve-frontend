@@ -4,7 +4,6 @@ import { getLib, useWallet } from '@evm-ui/features/connect-wallet'
 import { AnyCurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import type { ChainQuery } from '@evm-ui/queries/query-types'
-import { chainValidationGroup } from '@evm-ui/queries/validation/chain-validation'
 import { gweiToWai, weiToGwei } from '@evm-ui/utils'
 import type { Provider } from '@evm-ui/utils/ethers'
 import type { Amount, Decimal } from '@primitives/decimal.utils'
@@ -18,6 +17,7 @@ import { queryFactory } from '@ui/features/queries/factory'
 import { constQ, type Query as QueryResult, type QueryOrValue, toValue } from '@ui/features/queries/util'
 import { fromWei } from '@ui/lib/decimal'
 import { formatToken } from '@ui/lib/tokens'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
@@ -106,7 +106,6 @@ const {
   queryKey: ({ chainId, gasPricesUrl, gasPricesUrlL2 }: GasInfoParams) =>
     ({ name: 'gasInfo', chainId, gasPricesUrl, gasPricesUrlL2 }) as const,
   queryFn: async ({ chainId: chain, gasPricesUrl, gasPricesUrlL2 }: GasInfoQuery): Promise<GasInfo> => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     const chainId = chain as Chain
     const curve = getAnyCurve(chainId)!
     const provider = getProvider()

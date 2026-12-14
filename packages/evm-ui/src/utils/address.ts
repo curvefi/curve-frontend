@@ -1,5 +1,5 @@
 import { getAddress, isAddress, isAddressEqual, zeroAddress } from 'viem'
-import { scanAddressPath } from '@legacy-ui/utils'
+import { scanAddressPath, scanTokenPath, scanTxPath } from '@legacy-ui/utils'
 import { type Address } from '@primitives/address.utils'
 
 type ShortenAddressOptions = {
@@ -45,6 +45,7 @@ export const isValidAddress = (address: string) => isAddress(address) && !isAddr
 export const THREECRV_ADDRESS = '0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490' as const
 export const CRVUSD_ADDRESS = '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e' as const
 export const MAINNET_CRV_ADDRESS = '0xd533a949740bb3306d119cc777fa900ba034cd52' as const
+export const SCRVUSD_VAULT_ADDRESS = '0x0655977FEb2f289A4aB78af67BAB0d17aAb84367' as const // same address as token
 export const REUSD_ADDRESS = '0x57aB1E0003F623289CD798B1824Be09a793e4Bec' as const
 export const SREUSD_ADDRESS = '0x557AB1e003951A73c12D16F0fEA8490E39C33C35' as const
 
@@ -70,4 +71,10 @@ export const MAINNET_CRV = {
   blockchainId: 'ethereum',
 } as const
 
-export const evmAddressDisplay = { shortenAddress, scanAddressPath }
+export const evmAddressDisplay = {
+  shortenAddress,
+  scanAddressPath,
+  scanTokenPath,
+  formatAddress: getAddress,
+  scanTxPath,
+}

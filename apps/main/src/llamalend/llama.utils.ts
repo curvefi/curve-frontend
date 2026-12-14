@@ -10,12 +10,11 @@ import { Chain } from '@curvefi/prices-api'
 import { getUserMarketCollateralEvents as getMintUserMarketCollateralEvents } from '@curvefi/prices-api/crvusd'
 import { getUserMarketCollateralEvents as getLendUserMarketCollateralEvents } from '@curvefi/prices-api/lending'
 import type { BadDebt } from '@curvefi/prices-api/liquidations'
-import type { ActivityToken } from '@evm-ui/features/activity-table/types'
 import { getLib, requireLib } from '@evm-ui/features/connect-wallet'
 import type { Wallet } from '@evm-ui/features/connect-wallet/lib/types'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD, requireBlockchainId } from '@evm-ui/utils'
-import { type Address, Hex, type Token } from '@primitives/address.utils'
+import { type Address, Hex } from '@primitives/address.utils'
 import type { Amount, Decimal } from '@primitives/decimal.utils'
 import { MarketAssetsType } from '@primitives/llamalend/markets.constants'
 import {
@@ -29,7 +28,7 @@ import {
 } from '@primitives/objects.utils'
 import { RouteProviders } from '@primitives/router.utils'
 import { type MetricProps } from '@ui/components/Metric'
-import type { TokenOrPair } from '@ui/components/TokenIcons'
+import type { IconToken } from '@ui/components/TokenIcon'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { fallbackQ, QueryProp, toQuery } from '@ui/features/queries/util'
@@ -41,7 +40,6 @@ import { formatToken } from '@ui/lib/tokens'
 import { getMarketAssetsType } from './market-assets-type.utils'
 import {
   DELEGATION_ZAP_ALIASES,
-  LP_TOKEN_PAIRS,
   MARKETS_LEVERAGE_CONFIG,
   SOLVENCY_THRESHOLDS,
   // eslint-disable-next-line no-restricted-imports -- the only reader of ZAP_V0_MINT_MARKETS, through isZapV0MintMarket
@@ -123,7 +121,7 @@ export const hasLegacyMintLeverage = (market: MarketTemplate) =>
 
 export const isZapV0MintMarket = (blockchainId: Chain | Nullish, controllerAddress: Address | Nullish) =>
   maybes([blockchainId, controllerAddress], (blockchainId, controllerAddress) =>
-    ZAP_V0_MINT_MARKETS[blockchainId]?.includes(controllerAddress.toLowerCase() as Address),
+    ZAP_V0_MINT_MARKETS[blockchainId]?.some(address => isAddressEqual(address, controllerAddress)),
   )
 
 /** Leverage can be opened on allowlisted markets, and on the legacy mint markets through their V0 zap */
@@ -152,7 +150,7 @@ export const hasResetPosition = (market: MarketTemplate | Nullish): market is Le
  * (prev)Leverage is >0 and <1 when the position has been leveraged in the past or went through soft liquidation.
  * (prev)Leverage is 1 when the position is not leveraged at all (simple borrowing, no leverage).
  * (prev)Leverage is > 1 when the position is leveraged.
- * @deprecated Checks a collateral leverage ratio. Use `isZapLeveraged` from `useUserCollateralEvents` to know if the
+ * @deprecated Checks a collateral leverage ratio. Use `isZapLeveraged` from `useUserBorrowEvents` to know if the
  * position borrowed through the zap, and `useEquityLeverage` for the value.
  **/
 export const isPositionLeveraged = (leverage: Amount | Nullish) =>
@@ -211,7 +209,7 @@ export const formatTokenAmounts = (
     userCollateral && +userCollateral && formatToken(userCollateral, getCollateralSymbol(market), 'amount'),
   ).join(', ')
 
-export type MarketToken = Pick<AssetDetails, 'symbol' | 'address' | 'decimals'>
+export type MarketToken = Pick<AssetDetails, 'symbol' | 'address' | 'decimals'> & Pick<IconToken, 'lpCoins'>
 
 export type MarketTokens = { collateralToken: MarketToken; borrowToken: MarketToken }
 
@@ -254,20 +252,20 @@ export const getTokens = <T extends MarketTemplate | Nullish>(
         ? {
             collateralToken: {
               symbol: market.collateralSymbol,
-              address: market.collateral as Address,
+              address: getAddress(market.collateral),
               decimals: market.collateralDecimals,
             },
-            borrowToken: CRVUSD,
+            borrowToken: { ...CRVUSD, address: getAddress(CRVUSD.address) },
           }
         : {
             collateralToken: {
               symbol: market.collateral_token.symbol,
-              address: market.collateral_token.address as Address,
+              address: getAddress(market.collateral_token.address),
               decimals: market.collateral_token.decimals,
             },
             borrowToken: {
               symbol: market.borrowed_token.symbol,
-              address: market.borrowed_token.address as Address,
+              address: getAddress(market.borrowed_token.address),
               decimals: market.borrowed_token.decimals,
             },
           },
@@ -278,27 +276,6 @@ export const getTokensQuery = (market: QueryProp<MarketTemplate | null>, apiMark
   ...fallbackQ(market, apiMarket),
   data: getTokens(market.data, apiMarket.data),
 })
-
-/** Returns the token pair of a known LP token */
-const findLpTokenPair = (blockchainId: Chain, address: string) => LP_TOKEN_PAIRS[blockchainId]?.[getAddress(address)]
-
-/** Returns the token pair of a known LP token, or the token itself */
-export const getTokenOrPair = (blockchainId: Chain, token: Token): TokenOrPair =>
-  findLpTokenPair(blockchainId, token.address) ?? token
-
-/** Returns the addresses of the token pair of a known LP token, or the address itself */
-export const getAddressOrPair = <T extends string | Nullish>(
-  blockchainId: Chain | Nullish,
-  address: T,
-): T | Address[] =>
-  maybe(maybes([blockchainId, address], findLpTokenPair), ([first, second]): Address[] => [
-    first.address,
-    second.address,
-  ]) ?? address
-
-/** Returns the token of an activity row, with the addresses of its token pair when it is a known LP token */
-export const getActivityToken = (blockchainId: Chain, token: Token | Nullish): ActivityToken | undefined =>
-  maybe(token, ({ symbol, address }) => ({ symbol, address: getAddressOrPair(blockchainId, address) }))
 
 export const getAmmAddress = <T extends MarketTemplate | Nullish>(
   market: T,
@@ -318,7 +295,7 @@ export const getControllerAddress = <T extends MarketTemplate | Nullish>(
   getMarketOrApiValue(
     market,
     apiMarket,
-    market => (isLendMarket(market) ? market.addresses.controller : market.controller) as Address,
+    market => getAddress(isLendMarket(market) ? market.addresses.controller : market.controller),
     m => m.controllerAddress,
   )
 
@@ -349,11 +326,7 @@ export const getVaultToken = <T extends MarketTemplate | Nullish>(
   market: T,
   apiMarket?: LlamaMarket | null,
 ): MarketOrApiValue<T, MarketToken | undefined> =>
-  maybe(getVaultAddress(market, apiMarket), address => ({
-    address,
-    symbol: t`Vault shares`,
-    decimals: DEFAULT_DECIMALS,
-  }))
+  maybe(getVaultAddress(market, apiMarket), address => ({ address, symbol: t`Shares`, decimals: DEFAULT_DECIMALS }))
 
 export type BandRange = { minBands: number; maxBands: number }
 export type BandRangeOrEmpty = AllOrNone<BandRange>
@@ -513,6 +486,15 @@ export const formatEstimatedNetBorrowRate = (rate: number | Nullish) => t`Est. n
 
 export const formatNetSupplyRate = (rate: number | Nullish) => t`Total ${formatCappedRatePercent(rate)}`
 
+/** Whether the market shows the scrvUSD yield as its supply rate */
+export const hasScrvUsd = (marketType: MarketType) => marketType === MarketType.Mint
+
+/** Mint markets take no supply, so they show the scrvUSD yield their revenue funds instead. */
+export const getSupplyRate = ({ lendApy, scrvUsdApy }: LlamaMarket['rates']) => lendApy ?? scrvUsdApy
+
+export const formatSupplySubRate = ({ lendTotalApyMinBoosted, scrvUsdApy }: LlamaMarket['rates']) =>
+  scrvUsdApy == null ? formatNetSupplyRate(lendTotalApyMinBoosted) : t`via scrvUSD`
+
 export const isIncentivizedBorrow = (netBorrowApr: number | Nullish) => netBorrowApr != null && netBorrowApr < 0
 
 /** Shows an incentivized net borrow APR in the success color */
@@ -579,8 +561,7 @@ export function calculateReturnToWallet({
 }
 
 export const createGetBadDebtMarket = (badDebtMarkets: BadDebt | undefined) => {
-  const toKey = (blockchainId: Chain, controllerAddress: Address) =>
-    `${blockchainId}:${controllerAddress.toLowerCase()}`
+  const toKey = (blockchainId: Chain, controllerAddress: Address) => `${blockchainId}:${controllerAddress}`
   const badDebtByMarket = new Map(
     (badDebtMarkets ?? []).map(market => [toKey(market.chain, market.controllerAddress), market]),
   )

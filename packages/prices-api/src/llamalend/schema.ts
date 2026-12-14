@@ -1,17 +1,20 @@
 import { z } from 'zod/v4'
 import { fromEntries, maybe, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, hex, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, leverage, lpCoins, timestamp } from '../schemas'
 
-const token = z
-  .object({
-    symbol: z.string(),
-    address,
-    decimals: z.number(),
-    rebasing_yield: z.number().nullable(),
-    rebasing_yield_apr: z.number().nullable(),
-  })
-  .transform(camelizeKeys)
+const tokenFields = z.object({
+  symbol: z.string(),
+  address,
+  decimals: z.number(),
+  rebasing_yield: z.number().nullable(),
+  rebasing_yield_apr: z.number().nullable(),
+})
+
+const token = tokenFields.transform(camelizeKeys)
+
+/** Only the market lists return the coins of LP tokens, not the snapshots */
+const marketToken = tokenFields.extend({ lp_coins: lpCoins }).transform(camelizeKeys)
 
 const extraRewardApr = z
   .object({ address, symbol: z.string(), apr: z.number() })
@@ -65,9 +68,10 @@ const market = z
     borrowed_balance: z.number(),
     collateral_balance_usd: z.number(),
     borrowed_balance_usd: z.number(),
-    collateral_token: token,
-    borrowed_token: token,
+    collateral_token: marketToken,
+    borrowed_token: marketToken,
     leverage: z.number().nullable(),
+    max_equity_leverage: z.number().nullable(),
     extra_reward_apr: z.array(extraRewardApr),
     created_at: timestamp,
     max_ltv: z.number().nullable(),
@@ -186,25 +190,34 @@ const userLendingPosition = z
     }),
   )
 
-const userMarketStats = z
-  .object({
-    health: z.number(),
-    health_full: z.number(),
-    n1: z.number(),
-    n2: z.number(),
-    n: z.number(),
-    active_band: z.number().nullable(),
-    debt: z.number(),
-    collateral: z.number(),
-    borrowed: z.number(),
-    soft_liquidation: z.boolean(),
-    total_deposited: z.number(),
-    loss: z.number(),
-    loss_pct: z.number(),
-    collateral_up: z.number(),
-    oracle_price: z.number(),
-    block_number: z.number(),
-    timestamp,
+const userMarketSnapshotFields = z.object({
+  health: z.number(),
+  health_full: z.number(),
+  n1: z.number(),
+  n2: z.number(),
+  n: z.number(),
+  active_band: z.number().nullable(),
+  debt: z.number(),
+  collateral: z.number(),
+  borrowed: z.number(),
+  soft_liquidation: z.boolean(),
+  total_deposited: z.number(),
+  loss: z.number(),
+  loss_pct: z.number(),
+  collateral_up: z.number(),
+  oracle_price: z.number(),
+  block_number: z.number(),
+  timestamp,
+})
+
+const userMarketSnapshot = userMarketSnapshotFields.transform(camelizeKeys)
+
+const userMarketStats = userMarketSnapshotFields
+  .extend({
+    price_low: z.number().nullable(),
+    price_high: z.number().nullable(),
+    liquidation_discount: z.number(),
+    extra_health: z.number(),
   })
   .transform(camelizeKeys)
 
@@ -297,7 +310,12 @@ const marketBorrower = z
     debt_usd: z.number(),
     collateral: z.number(),
     collateral_usd: z.number(),
+    borrowed: z.number(),
+    borrowed_usd: z.number(),
     health: z.number(),
+    health_full: z.number(),
+    price_low: z.number(),
+    price_high: z.number(),
     soft_liquidation: z.boolean(),
     percent_of_total_debt: z.number().nullish(),
   })
@@ -361,22 +379,7 @@ const collateralEvent = z
       })
       .transform(camelizeKeys)
       .nullable(),
-    leverage: z
-      .object({
-        event_type: z.string(),
-        user: address,
-        user_borrowed: z.number(),
-        user_collateral: z.number(),
-        user_collateral_from_borrowed: z.number().nullable(),
-        user_collateral_used: z.number().nullable(),
-        debt: z.number().nullable(),
-        leverage_collateral: z.number().nullable(),
-        state_collateral_used: z.number().nullable(),
-        borrowed_from_state_collateral: z.number().nullable(),
-        borrowed_from_user_collateral: z.number().nullable(),
-      })
-      .transform(camelizeKeys)
-      .nullable(),
+    leverage: leverage.nullable(),
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),
@@ -481,7 +484,13 @@ export const getVaultEventsResponse = z
   .transform(({ data: events, ...response }) => ({ ...response, events }))
 
 export const getUserMarketSnapshotsResponse = z
-  .object({ user: address, data: z.array(userMarketStats), page: z.number(), per_page: z.number(), count: z.number() })
+  .object({
+    user: address,
+    data: z.array(userMarketSnapshot),
+    page: z.number(),
+    per_page: z.number(),
+    count: z.number(),
+  })
   .transform(({ data }) => data)
 
 export const getMarketUsersResponse = z

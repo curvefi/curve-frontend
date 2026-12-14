@@ -1,6 +1,7 @@
 import { skipWhen, test } from 'vest'
 import { getMarket, hasGauge, hasVault, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
+import { validateIsFull } from '@/llamalend/queries/validation/borrow-fields.validation'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import type { MarketParams, UserMarketParams, UserMarketQuery } from '@evm-ui/queries/query-types'
 import { marketIdValidationSuite } from '@evm-ui/queries/validation/market-id-validation'
@@ -14,26 +15,32 @@ import { type FieldsOf } from '@ui/lib/validation/types'
 
 export type DepositMutation = { depositAmount: Decimal }
 
-type CalculatedDepositValues = { maxDepositAmount: Decimal | undefined }
-export type DepositForm = AllowUndefined<DepositMutation, 'depositAmount'> & CalculatedDepositValues
+export type DepositFormValues = AllowUndefined<DepositMutation, 'depositAmount'>
+export type DepositCalculatedValues = { maxDepositAmount: Decimal }
+export type DepositForm = DepositFormValues & AllowUndefined<DepositCalculatedValues>
 
 export type DepositQuery<ChainId = number> = UserMarketQuery<ChainId> & DepositMutation
 export type DepositParams<ChainId = number> = FieldsOf<DepositQuery<ChainId>>
 
 export type WithdrawMutation = { withdrawAmount: Decimal; isFull: boolean; userVaultShares: Decimal }
 
-type CalculatedWithdrawValues = { maxWithdrawAmount: Decimal | undefined }
-export type WithdrawForm = AllowUndefined<WithdrawMutation, 'withdrawAmount' | 'userVaultShares'> &
-  CalculatedWithdrawValues
+export type WithdrawFormValues = { withdrawAmount: Decimal | undefined }
+export type WithdrawCalculatedValues = {
+  maxWithdrawAmount: Decimal
+  userVaultShares: Decimal
+  expectedWithdrawShares: Decimal
+  isFull: boolean
+}
+export type WithdrawForm = WithdrawFormValues & AllowUndefined<WithdrawCalculatedValues>
 
 export type WithdrawQuery<ChainId = number> = UserMarketQuery<ChainId> & WithdrawMutation
 export type WithdrawParams<ChainId = number> = FieldsOf<WithdrawQuery<ChainId>>
 
 export type StakeMutation = { stakeShares: Decimal; isFull: boolean }
 
-type CalculatedStakeValues = { maxStakeAssets: Decimal | undefined }
-export type StakeForm = AllowUndefined<StakeMutation, 'stakeShares'> &
-  CalculatedStakeValues & { stakeAssets: Decimal | undefined }
+export type StakeFormValues = { stakeAssets: Decimal | undefined; isFull: boolean }
+export type StakeCalculatedValues = { maxStakeAssets: Decimal; stakeShares: Decimal }
+export type StakeForm = StakeFormValues & AllowUndefined<StakeCalculatedValues>
 
 export type StakeQuery<ChainId = number> = UserMarketQuery<ChainId> & StakeMutation
 export type StakeParams<ChainId = number> = FieldsOf<StakeQuery<ChainId>>
@@ -42,9 +49,9 @@ export type StakeFormParams<ChainId = number> = FieldsOf<StakeFormQuery<ChainId>
 
 export type UnstakeMutation = { unstakeShares: Decimal; isFull: boolean }
 
-type CalculatedUnstakeValues = { maxUnstakeAssets: Decimal | undefined }
-export type UnstakeForm = AllowUndefined<UnstakeMutation, 'unstakeShares'> &
-  CalculatedUnstakeValues & { unstakeAssets: Decimal | undefined }
+export type UnstakeFormValues = { unstakeAssets: Decimal | undefined; isFull: boolean }
+export type UnstakeCalculatedValues = { maxUnstakeAssets: Decimal; unstakeShares: Decimal }
+export type UnstakeForm = UnstakeFormValues & AllowUndefined<UnstakeCalculatedValues>
 
 export type UnstakeQuery<ChainId = number> = UserMarketQuery<ChainId> & UnstakeMutation
 export type UnstakeParams<ChainId = number> = FieldsOf<UnstakeQuery<ChainId>>
@@ -106,8 +113,11 @@ const validateDepositAmount = (
 }
 
 const validateDepositMaxAmount = (amount: Decimal | Nullish, maxAmount: Decimal | Nullish) => {
+  test('maxDepositAmount', 'Maximum deposit amount must be calculated', () => {
+    enforce(maxAmount).isDecimal()
+  })
   skipWhen(amount == null || maxAmount == null, () => {
-    test('depositAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
+    test('maxDepositAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
       enforce(amount).lte(maxAmount!)
     })
   })
@@ -182,34 +192,38 @@ const validateWithdrawAmount = (
 }
 
 const validateWithdrawMaxAmount = (amount: Decimal | Nullish, maxAmount: Decimal | Nullish) => {
+  test('maxWithdrawAmount', 'Maximum withdraw amount must be calculated', () => {
+    enforce(maxAmount).isDecimal()
+  })
   skipWhen(amount == null || maxAmount == null, () => {
-    test('withdrawAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
+    test('maxWithdrawAmount', `Amount exceeds maximum of ${maxAmount}`, () => {
       enforce(amount).lte(maxAmount!)
     })
   })
 }
 
-const validateUserVaultShares = (
-  shares: Decimal | Nullish,
-  { sharesRequired = false }: { sharesRequired?: boolean } = {},
-) => {
-  skipWhen(!sharesRequired, () => {
-    test('userVaultShares', 'Vault shares are required', () => {
-      enforce(shares).isNotEmpty()
-    })
+const validateUserVaultShares = (shares: Decimal | Nullish) =>
+  test('userVaultShares', 'Vault shares must be a positive number', () => {
+    enforce(shares).isDecimal().gt(0)
   })
-  skipWhen(shares == null, () => {
-    test('userVaultShares', 'Vault shares must be a positive number', () => {
-      enforce(shares).isDecimal().gt(0)
-    })
-  })
-}
 
 // Form validation suite (for real-time form validation)
 export const withdrawFormValidationSuite = createValidationSuite(
-  ({ withdrawAmount = '0', maxWithdrawAmount }: WithdrawForm) => {
+  ({ withdrawAmount = '0', maxWithdrawAmount, userVaultShares, expectedWithdrawShares, isFull }: WithdrawForm) => {
     validateWithdrawAmount(withdrawAmount)
     validateWithdrawMaxAmount(withdrawAmount, maxWithdrawAmount)
+    test('userVaultShares', 'Vault share balance must be a non-negative number', () => {
+      enforce(userVaultShares).isDecimal().gte(0)
+    })
+    validateIsFull(isFull)
+    test('expectedWithdrawShares', 'Withdrawal share amount must be calculated', () => {
+      enforce(expectedWithdrawShares).isDecimal().gt(0)
+    })
+    skipWhen(isFull !== false || expectedWithdrawShares == null || userVaultShares == null, () => {
+      test('expectedWithdrawShares', 'Withdrawal exceeds available vault shares', () => {
+        enforce(expectedWithdrawShares).lte(userVaultShares!)
+      })
+    })
   },
 )
 
@@ -224,7 +238,8 @@ const withdrawValidationGroup = <IChainId extends number>({
 export const withdrawValidationSuite = createValidationSuite((params: WithdrawParams) => {
   userMarketValidationSuite.run(params)
   withdrawValidationGroup(params)
-  validateUserVaultShares(params.userVaultShares, { sharesRequired: !!params.isFull })
+  validateIsFull(params.isFull)
+  validateUserVaultShares(params.userVaultShares)
 })
 
 const validateStakeAssets = (
@@ -255,8 +270,11 @@ const validateStakeShares = (shares: Decimal | Nullish) => {
 }
 
 const validateStakeMaxAssets = (assets: Decimal | Nullish, maxAssets: Decimal | Nullish) => {
+  test('maxStakeAssets', 'Maximum stake amount must be calculated', () => {
+    enforce(maxAssets).isDecimal()
+  })
   skipWhen(assets == null || maxAssets == null, () => {
-    test('stakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
+    test('maxStakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
       enforce(assets).lte(maxAssets!)
     })
   })
@@ -304,8 +322,11 @@ const validateUnstakeShares = (shares: Decimal | Nullish) => {
 }
 
 const validateUnstakeMaxAssets = (assets: Decimal | Nullish, maxAssets: Decimal | Nullish) => {
+  test('maxUnstakeAssets', 'Maximum unstake amount must be calculated', () => {
+    enforce(maxAssets).isDecimal()
+  })
   skipWhen(assets == null || maxAssets == null, () => {
-    test('unstakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
+    test('maxUnstakeAssets', `Amount exceeds maximum of ${maxAssets}`, () => {
       enforce(assets).lte(maxAssets!)
     })
   })

@@ -7,11 +7,12 @@ import { useTokens } from '@/dex/queries/tokens.query'
 import { ChainId } from '@/dex/types/main.types'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { TokenList } from '@evm-ui/features/select-token/ui/modal/TokenList'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Address } from '@primitives/address.utils'
 import { maybe, notFalsy, objectKeys, recordEntries } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { useMappedQuery } from '@ui/features/queries/util'
 import { TokenOption } from '@ui/features/select-token/types'
 import { TokenSelector as TokenSelectorUIKit } from '@ui/features/select-token/ui/TokenSelector'
@@ -31,7 +32,7 @@ export const TokenSelector = ({
   disabled,
   userAddress,
 }: {
-  form: UseFormReturn<AddRewardFormValues>
+  form: ValidatedForm<AddRewardFormValues, UserPoolParams>
   chainId: ChainId
   poolAddress: Address
   disabled: boolean
@@ -76,7 +77,7 @@ export const TokenSelector = ({
         isAddressEqual(gaugeRewardToken, rewardTokenId),
       )
     if (filteredTokens.length > 0 && (!rewardTokenId || isRewardTokenInGaugeRewardsDistributors)) {
-      updateForm({ rewardTokenId: filteredTokens[0].address }, { automated: true })
+      updateForm({ rewardTokenId: filteredTokens[0].address }, { mode: 'automatic' })
     }
   }, [gaugeRewardsDistributors, rewardTokenId, filteredTokens, updateForm])
 
@@ -91,7 +92,10 @@ export const TokenSelector = ({
         onClose={closeModal}
         testId="add-reward-token-selector"
       >
-        <TokenList tokens={filteredTokens} onToken={token => updateForm({ rewardTokenId: token.address })} />
+        <TokenList
+          tokens={filteredTokens}
+          onToken={token => updateForm({ rewardTokenId: token.address }, { mode: 'immediate' })}
+        />
       </TokenSelectorUIKit>
     </Stack>
   )

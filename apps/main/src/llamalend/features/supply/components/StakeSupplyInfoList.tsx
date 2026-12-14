@@ -1,12 +1,17 @@
 import { useStakeIsApproved } from '@/llamalend/queries/supply/supply-stake-approved.query'
 import { useStakeEstimateGas } from '@/llamalend/queries/supply/supply-stake-estimate-gas.query'
-import type { StakeForm, StakeFormParams } from '@/llamalend/queries/validation/supply.validation'
+import type {
+  StakeCalculatedValues,
+  StakeFormParams,
+  StakeFormValues,
+} from '@/llamalend/queries/validation/supply.validation'
 import { useSupplyRates } from '@/llamalend/widgets/action-card/hooks/useSupplyRates'
 import { SupplyActionInfoList } from '@/llamalend/widgets/action-card/SupplyActionInfoList'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { type Address, type Token } from '@primitives/address.utils'
 import { maybes } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
@@ -15,7 +20,7 @@ import { useVaultUserBalances } from '../hooks/useVaultUserBalances'
 type StakeSupplyInfoListProps<ChainId extends IChainId> = {
   params: StakeFormParams<ChainId>
   tokens: { borrowToken: Token | undefined }
-  form: UseFormReturn<StakeForm>
+  form: ValidatedForm<StakeFormValues, UserMarketParams<ChainId>, StakeCalculatedValues>
   controllerAddress: Address | undefined
 }
 

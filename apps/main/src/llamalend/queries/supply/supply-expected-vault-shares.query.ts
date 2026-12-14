@@ -23,13 +23,13 @@ export const { useQuery: useDepositExpectedVaultShares } = queryFactory({
 })
 
 /**
- * Queries the removable vault shares when withdrawing a specific amount.
+ * Queries the expected vault shares burned when withdrawing a specific amount.
  */
-export const { useQuery: useWithdrawRemovableVaultShares } = queryFactory({
-  queryKey: ({ chainId, marketId, userAddress, withdrawAmount }: WithdrawParams) =>
-    ({ name: 'previewWithdraw', chainId, marketId, userAddress, withdrawAmount }) as const,
-  queryFn: async ({ marketId, withdrawAmount }: WithdrawQuery) =>
-    (await requireVault(marketId).vault.previewWithdraw(withdrawAmount)) as Decimal,
+export const { useQuery: useWithdrawExpectedVaultShares } = queryFactory({
+  queryKey: ({ chainId, marketId, userAddress, withdrawAmount, isFull, userVaultShares }: WithdrawParams) =>
+    ({ name: 'previewWithdraw', chainId, marketId, userAddress, withdrawAmount, isFull, userVaultShares }) as const,
+  queryFn: async ({ marketId, withdrawAmount, isFull, userVaultShares }: WithdrawQuery) =>
+    isFull ? userVaultShares : ((await requireVault(marketId).vault.previewWithdraw(withdrawAmount)) as Decimal),
   category: 'llamalend.supply',
   validationSuite: withdrawValidationSuite,
 })

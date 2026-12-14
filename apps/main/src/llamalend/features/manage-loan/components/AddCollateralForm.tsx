@@ -19,16 +19,16 @@ export const AddCollateralForm = <ChainId extends IChainId>({
   networks: NetworkDict<ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
 }) => {
-  const { chainId, marketId, controllerAddress, marketType } = useMarketContext<ChainId>()
+  const { chainId, controllerAddress, marketType } = useMarketContext<ChainId>()
   const network = networks[chainId]
 
   const {
     form,
     params,
     isPending,
-    isDisabled,
+    isLoading,
     onSubmit,
-    action,
+    error,
     values,
     isApproved,
     userAddress,
@@ -67,16 +67,16 @@ export const AddCollateralForm = <ChainId extends IChainId>({
       </Stack>
 
       <FormAlerts
-        error={action.error}
+        error={error}
         formErrors={formErrors}
-        handledErrors={['userCollateral']}
+        handledErrors={['userCollateral', 'maxCollateral']}
         userAddress={userAddress}
       />
 
       <EvmFormButton
         pending={isPending}
-        loading={!marketId}
-        disabled={isDisabled}
+        loading={isLoading}
+        disabled={form.isDisabled}
         label={[isApproved.data === false && t`Approve`, t`Add collateral`]}
         testId="add-collateral-submit-button"
       />

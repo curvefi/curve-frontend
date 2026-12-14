@@ -82,10 +82,11 @@ allViewports().forEach(([width, height, breakpoint]) => {
       cy.get('[data-testid="route-provider-usd"]').should('have.text', '~$69.42')
     })
 
-    it('renders placeholders while route data is loading', () => {
+    it('masks placeholders while route data is loading', () => {
       mountRouteProviderCard({ route: null, isLoading: true })
-      cy.get('[data-testid="route-provider-amount"]').should('have.text', '0.00001')
-      cy.get('[data-testid="route-provider-usd"]').should('have.text', '0.001')
+      cy.get('[data-testid="route-provider-amount"]').should('have.text', '0.00001').and('not.be.visible')
+      cy.get('[data-testid="route-provider-usd"]').should('have.text', '0.001').and('not.be.visible')
+      cy.get('.MuiSkeleton-root').should('have.length', 2).and('be.visible')
     })
 
     it('renders empty amount and no-route USD state without a route', () => {
@@ -94,10 +95,11 @@ allViewports().forEach(([width, height, breakpoint]) => {
       cy.get('[data-testid="route-provider-usd"]').should('have.text', 'No route available')
     })
 
-    it('renders USD placeholder while token USD rate is loading', () => {
+    it('masks the USD placeholder while token USD rate is loading', () => {
       mountRouteProviderCard({ usdRate: q<number>({ data: undefined, error: null, isLoading: true }) })
-      cy.get('[data-testid="route-provider-amount"]').should('have.text', '69.42')
-      cy.get('[data-testid="route-provider-usd"]').should('have.text', '0.001')
+      cy.get('[data-testid="route-provider-amount"]').should('have.text', '69.42').and('be.visible')
+      cy.get('[data-testid="route-provider-usd"]').should('have.text', '0.001').and('not.be.visible')
+      cy.get('.MuiSkeleton-root').should('have.length', 1).and('be.visible')
     })
 
     it('renders with the expected card height', () => {

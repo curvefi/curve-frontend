@@ -22,7 +22,6 @@ export const MockPoolTestWrapper = ({
         value={createPoolContextValue({
           chainId: curve.chainId,
           blockchainId: 'ethereum',
-          userAddress: curve.signerAddress,
           pool: constQ(pool),
           apiPool: constQ(undefined),
           poolAddress: pool.address as Address,

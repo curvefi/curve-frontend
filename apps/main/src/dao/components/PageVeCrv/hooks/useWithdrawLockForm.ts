@@ -33,7 +33,7 @@ export const useWithdrawLockForm = ({ chainId }: { chainId: number }) => {
     unlockTime: lock?.unlockTime,
     currentDate,
     onReset: () => form.reset(defaultValues),
-    onWithdrawn: useCallback(() => invalidateVeCrvQueries({ chainId, userAddress }), [chainId, userAddress]),
+    syncWithChain: useCallback(() => invalidateVeCrvQueries({ chainId, userAddress }), [chainId, userAddress]),
   })
 
   return {

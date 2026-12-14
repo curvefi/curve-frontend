@@ -3,7 +3,7 @@ import { type ReactNode, type Ref, useCallback, useId, useImperativeHandle } fro
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Decimal } from '@primitives/decimal.utils'
-import { formatNumber, PLACEHOLDER_USD } from '@primitives/number.utils'
+import { formatNumber } from '@primitives/number.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { SelectableChip } from '@ui/components/SelectableChip'
@@ -17,6 +17,7 @@ import { useResettableState } from '@ui/hooks/useResettableState'
 import { useUnique } from '@ui/hooks/useUnique'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
+import { PLACEHOLDERS } from '@ui/lib/skeleton'
 import { Balance, type Props as BalanceProps } from './Balance'
 import { BalanceTextField } from './BalanceTextField'
 import { HelperMessage } from './HelperMessage'
@@ -353,7 +354,7 @@ export const LargeTokenInput = ({
                 {inputBalanceUsdError && <ErrorIconButton error={inputBalanceUsdError} size="extraExtraSmall" />}
                 <WithSkeleton loading={inputBalanceUsdLoading}>
                   <Typography variant="bodyXsRegular" sx={{ color: t => t.design.Inputs.Text.MetaSubtle }}>
-                    ≈ {formatNumber(inputBalanceUsdLoading ? PLACEHOLDER_USD : inputBalanceUsd, 'usd.amount')}
+                    ≈ {formatNumber(inputBalanceUsdLoading ? PLACEHOLDERS.usd : inputBalanceUsd, 'usd.amount')}
                   </Typography>
                 </WithSkeleton>
               </Stack>
@@ -365,7 +366,7 @@ export const LargeTokenInput = ({
 
         {/** Fourth row showing optional slider for max balance. */}
         {showSlider && (
-          <WithSkeleton loading={maxBalanceLoading} variant="rectangular" width="100%">
+          <WithSkeleton loading={maxBalanceLoading} category="content.fullWidth">
             <Stack sx={{ zIndex: 1 /* let slider background and border show up */ }}>
               <SliderInput
                 name={name}

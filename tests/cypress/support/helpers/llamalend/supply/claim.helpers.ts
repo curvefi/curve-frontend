@@ -7,7 +7,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { loadTenderlyAccount } from '../../tenderly/account'
 import { sendVnetTransaction } from '../../tenderly/vnet-tx'
-import { checkEstimatedTxCost as checkEstimatedTxCostValue, getActionInfo } from '../action-info.helpers'
+import { checkEstimatedTxCost as checkEstimatedTxCostValue } from '../action-info.helpers'
 import { REWARD_ACCRUAL_SECONDS, submitSupplyForm, SupplyActionType } from './supply.helpers'
 
 const CLAIMABLE_AMOUNT_REGEX = /(\d[\d,]*(?:\.\d+)?)/
@@ -25,7 +25,7 @@ const GAUGE_ABI = parseAbi([
 ])
 
 const submitClaimForm = (type: SupplyActionType, isMocked = false) =>
-  submitSupplyForm(type, { message: 'Claimed rewards!' }, isMocked)
+  submitSupplyForm({ form: type, message: 'Claimed rewards!', isMocked })
 
 const getClaimSubmitButton = (type: ClaimRewardType, isMocked = false) =>
   cy.get(
@@ -78,7 +78,9 @@ export const prepareClaimRewards = ({
   // Time travel to accrue rewards for the staked position.
   advanceVirtualNetworkClock({ vnet, seconds: rewardAccrualSeconds })
   // Trigger gauge accounting refresh
-  return checkpointTenderlySupplyRewards({ vnet, userAddress, gaugeAddress })
+  checkpointTenderlySupplyRewards({ vnet, userAddress, gaugeAddress })
+  // Advance past the gauge checkpoint so gas estimation includes the checkpoint work required
+  advanceVirtualNetworkClock({ vnet, seconds: 12 }) // todo: remove after llamalend.js fixes gas estimation
 }
 
 /**
@@ -145,35 +147,17 @@ export function checkClaimDetailsLoaded({
   cy.get('[data-testid="claim-action-info-list"]').should('be.visible')
 
   if (checkEstimatedTxCost) {
-    if (hasCrvRewards) {
-      checkEstimatedTxCostValue({
-        hasValue: hasApi,
-        name: 'claim-crv-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-    } else {
-      checkEstimatedTxCostValue({
-        hasValue: false,
-        name: 'claim-crv-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-      getActionInfo('claim-crv-rewards-estimated-tx-cost', 'ui.render').should('have.text', '-')
-    }
+    checkEstimatedTxCostValue({
+      hasValue: hasCrvRewards && hasApi,
+      name: 'claim-crv-rewards-estimated-tx-cost',
+      category: getTimeoutCategory('tenderly', 'simulation', isMocked),
+    })
 
-    if (hasOtherRewards) {
-      checkEstimatedTxCostValue({
-        hasValue: hasApi,
-        name: 'claim-other-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-    } else {
-      checkEstimatedTxCostValue({
-        hasValue: false,
-        name: 'claim-other-rewards-estimated-tx-cost',
-        category: getTimeoutCategory('tenderly', 'simulation', isMocked),
-      })
-      getActionInfo('claim-other-rewards-estimated-tx-cost', 'ui.render').should('have.text', '-')
-    }
+    checkEstimatedTxCostValue({
+      hasValue: hasOtherRewards && hasApi,
+      name: 'claim-other-rewards-estimated-tx-cost',
+      category: getTimeoutCategory('tenderly', 'simulation', isMocked),
+    })
   }
 
   cy.get('[data-testid="data-table-cell-token"]').each($row => {

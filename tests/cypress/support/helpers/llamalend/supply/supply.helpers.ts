@@ -3,6 +3,7 @@ import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
 import { closeTo } from '@cy/support/ui'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import { decimalSum } from '@ui/lib/decimal'
 import { REFRESH_INTERVAL, TIME_FRAMES } from '@ui/lib/time'
 import {
   checkEstimatedTxCost as checkEstimatedTxCostValue,
@@ -11,27 +12,49 @@ import {
 } from '../action-info.helpers'
 
 type SupplyFormType = 'deposit' | 'withdraw' | 'stake' | 'unstake'
+type SupplyInputOptions = { type: SupplyFormType; isMocked?: boolean }
+export type SupplySubmitOptions = { isMocked?: boolean; confirmLowSolvency?: boolean; assertBlocked?: () => void }
 export type SupplyActionType = SupplyFormType | 'claim-crv-rewards' | 'claim-other-rewards'
 export const REWARD_ACCRUAL_SECONDS = TIME_FRAMES.WEEK
 
 const getSupplyInput = (type: SupplyFormType) =>
   cy.get(`[data-testid="supply-${type}-input"] input[type="text"]`, TIMEOUTS['ui.render'])
 
-const getSupplyInputBalanceValue = (type: SupplyFormType, isMocked = false) =>
+export const checkSupplyInputValidation = ({ type, max }: { type: SupplyFormType; max: Decimal }) => {
+  getSupplyInput(type).should('have.value', '')
+  cy.get(`[data-testid="supply-${type}-submit-button"]`).should('be.disabled')
+  writeSupplyInput({ type, amount: '0' })
+  cy.get(`[data-testid="supply-${type}-input"] [data-testid="helper-message-error"]`).should(
+    'contain.text',
+    'amount must be a positive number',
+  )
+  cy.get(`[data-testid="supply-${type}-submit-button"]`).should('be.disabled')
+  writeSupplyInput({ type, amount: decimalSum(max, '1') })
+  cy.get(`[data-testid="supply-${type}-input"] [data-testid="helper-message-error"]`)
+    .should('contain.text', 'Amount exceeds maximum of')
+    .find('[data-testid="helper-message-number-0"]')
+    .should('have.attr', 'data-value', max)
+  cy.get(`[data-testid="supply-${type}-submit-button"]`).should('be.disabled')
+}
+
+export const checkSupplyFormReset = ({ type }: { type: SupplyFormType }) =>
+  getSupplyInput(type).should('have.value', '')
+
+const getSupplyInputBalanceValue = ({ type, isMocked = false }: SupplyInputOptions) =>
   cy.get(
     `[data-testid="supply-${type}-input"] [data-testid="balance-value"]`,
     TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)],
   )
 
-export const getSupplyInputBalanceValueAttr = (type: SupplyFormType, isMocked = false) =>
-  getSupplyInputBalanceValue(type, isMocked).invoke(
+export const getSupplyInputBalanceValueAttr = ({ type, isMocked = false }: SupplyInputOptions) =>
+  getSupplyInputBalanceValue({ type, isMocked }).invoke(
     TIMEOUTS[getTimeoutCategory('tenderly', 'balances', isMocked)],
     'attr',
     'data-value',
   )
 
-export const selectMaxSupplyInput = (type: SupplyFormType, isMocked = false) => {
-  getSupplyInputBalanceValue(type, isMocked)
+export const selectMaxSupplyInput = ({ type, isMocked = false }: SupplyInputOptions) => {
+  getSupplyInputBalanceValue({ type, isMocked })
     .should(value => expect(Number(value.attr('data-value'))).gt(0))
     .click()
   cy.get(`[data-testid="supply-${type}-input"] input[type="text"]`, TIMEOUTS['ui.render'])
@@ -58,14 +81,32 @@ export const touchSupplyInput = (type: SupplyFormType) => {
   blurSupplyInput(type)
 }
 
-export const submitSupplyForm = (type: SupplyActionType, options: ToastOptions, isMocked = false) =>
+export const submitSupplyForm = ({
+  form,
+  isMocked = false,
+  confirmLowSolvency = false,
+  assertBlocked,
+  ...toastOptions
+}: SupplySubmitOptions & ToastOptions & { form: SupplyActionType }) =>
   submitAndExpectToast(
-    () => cy.get(`[data-testid="supply-${type}-submit-button"]`).click(TIMEOUTS['ui.interaction']),
-    options,
+    () => {
+      cy.get(`[data-testid="supply-${form}-submit-button"]`).click(TIMEOUTS['ui.interaction'])
+      if (confirmLowSolvency) {
+        cy.get('[data-testid="low-solvency-action-submit-button"]').should('be.disabled')
+        if (assertBlocked) cy.then(assertBlocked)
+        cy.get('[data-testid="low-solvency-action-checkbox"]').click()
+        cy.get('[data-testid="low-solvency-action-submit-button"]').click()
+      }
+    },
+    toastOptions,
     getTimeoutCategory('tenderly', 'submit', isMocked),
   )
 
-export const checkSupplySubmitButtonText = (type: SupplyFormType, buttonText: string, isMocked = false) =>
+export const checkSupplySubmitButtonText = ({
+  type,
+  buttonText,
+  isMocked = false,
+}: SupplyInputOptions & { buttonText: string }) =>
   cy
     .get(
       `[data-testid="supply-${type}-submit-button"]`,

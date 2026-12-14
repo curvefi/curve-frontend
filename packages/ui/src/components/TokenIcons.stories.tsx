@@ -3,7 +3,8 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Token } from '@primitives/address.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { TokenIcons, type TokenOrPair } from '@ui/components/TokenIcons'
+import type { IconToken } from '@ui/components/TokenIcon'
+import { TokenIcons } from '@ui/components/TokenIcons'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 
 const { Spacing } = SizesAndSpaces
@@ -26,10 +27,14 @@ const TOKENS = [
   { symbol: 'MKR', address: '0x9f8F72aA9304c8B593d555F12ef6589cC3A579A2' },
 ] satisfies Token[]
 
-const TOKEN_PAIR = [
-  { symbol: 'reUSD', address: '0x57aB1E0003F623289CD798B1824Be09a793e4Bec' },
-  { symbol: 'sfrxUSD', address: '0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6' },
-] satisfies TokenOrPair
+const LP_TOKEN = {
+  symbol: 'reusdsfrx',
+  address: '0xed785Af60bEd688baa8990cD5c4166221599A441',
+  lpCoins: [
+    { symbol: 'reUSD', address: '0x57aB1E0003F623289CD798B1824Be09a793e4Bec' },
+    { symbol: 'sfrxUSD', address: '0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6' },
+  ],
+} satisfies IconToken
 
 const TOKEN_COUNT_CASES = [0, 1, 2, 3, 4, 5, 9, 13] as const
 
@@ -45,19 +50,13 @@ const meta = {
       description: 'Responsive size of the complete icon group',
     },
     showChainIcon: { control: 'boolean', description: 'Whether to show the blockchain badge' },
-    overflowMode: {
+    variant: {
       control: 'select',
-      options: ['counter', 'stack'],
+      options: ['grid', 'stack'],
       description: 'How to display token groups with five or more tokens',
     },
   },
-  args: {
-    blockchainId: 'ethereum',
-    tokens: TOKENS.slice(0, 2),
-    size: 'xl',
-    showChainIcon: false,
-    overflowMode: 'counter',
-  },
+  args: { blockchainId: 'ethereum', tokens: TOKENS.slice(0, 2), size: 'xl', showChainIcon: false, variant: 'grid' },
   parameters: {
     docs: {
       description: {
@@ -119,7 +118,7 @@ export const WithChainIcon: Story = {
       <TokenIcons {...args} tokens={TOKENS.slice(0, 2)} />
       <TokenIcons {...args} tokens={TOKENS.slice(0, 3)} />
       <TokenIcons {...args} tokens={TOKENS.slice(0, 4)} />
-      <TokenIcons {...args} tokens={TOKENS.slice(0, 9)} overflowMode="stack" />
+      <TokenIcons {...args} tokens={TOKENS.slice(0, 9)} variant="stack" />
     </Stack>
   ),
   parameters: {
@@ -129,7 +128,7 @@ export const WithChainIcon: Story = {
 }
 
 export const WithStackOverflow: Story = {
-  args: { tokens: TOKENS.slice(0, 9), overflowMode: 'stack' },
+  args: { tokens: TOKENS.slice(0, 9), variant: 'stack' },
   parameters: {
     docs: {
       description: { story: 'Nine tokens using the stacked overflow treatment instead of the overflow counter.' },
@@ -137,12 +136,12 @@ export const WithStackOverflow: Story = {
   },
 }
 
-export const WithTokenPair: Story = {
-  args: { tokens: [TOKEN_PAIR, { symbol: 'crvUSD', address: CRVUSD_ADDRESS }] },
+export const WithLpToken: Story = {
+  args: { tokens: [LP_TOKEN, { symbol: 'crvUSD', address: CRVUSD_ADDRESS }] },
   parameters: {
     docs: {
       description: {
-        story: 'A token pair takes one slot as a split icon, e.g. a market with an LP token as collateral.',
+        story: 'An LP token takes one slot, split between its coins, e.g. a market with an LP token as collateral.',
       },
     },
   },

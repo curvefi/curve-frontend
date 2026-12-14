@@ -45,8 +45,8 @@ export const {
       case 'zapV2':
         return (await impl.repayExpectedBorrowed(...args)) as RepayExpectedBorrowedResult
       case 'deleverage': {
-        const { stablecoins, routeIdx } = await impl.repayStablecoins(...args)
-        return { totalBorrowed: stablecoins[routeIdx] as Decimal }
+        const { stablecoins } = await impl.repayStablecoins(...args)
+        return { totalBorrowed: stablecoins as Decimal }
       }
       case 'unleveragedMint':
       case 'unleveragedLend':

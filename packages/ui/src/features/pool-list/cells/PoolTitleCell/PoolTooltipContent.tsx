@@ -2,7 +2,8 @@ import Stack from '@mui/material/Stack'
 import { maybe, notFalsy } from '@primitives/objects.utils'
 import { TokenLabel } from '@ui/components/TokenLabel'
 import { TooltipDescription, TooltipItem, TooltipItems, TooltipWrapper } from '@ui/components/TooltipComponents'
-import { AddressActionInfo, type AddressDisplay } from '@ui/features/forms/action-info/AddressActionInfo'
+import { AddressActionInfo } from '@ui/features/forms/action-info/AddressActionInfo'
+import type { AddressDisplay } from '@ui/lib/address'
 import { t } from '@ui/lib/i18n'
 import type { PoolRow } from '../../types'
 import { poolTypeClassifications, type PoolClassification } from './classifications'
@@ -38,9 +39,8 @@ export const PoolTooltipContent = ({ pool, addressDisplay }: { pool: PoolRow; ad
               title={
                 <TokenLabel
                   blockchainId={pool.blockchainId}
-                  address={address}
+                  token={{ address }}
                   label={symbol}
-                  size="mui-sm"
                   typographyVariant="bodyXsRegular"
                 />
               }

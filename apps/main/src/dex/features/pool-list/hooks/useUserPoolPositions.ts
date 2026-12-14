@@ -1,8 +1,8 @@
 import { pick } from 'lodash'
-import { useUserFullPoolPositions } from '@/dex/queries/user-full-pool-positions.query'
 import { useUserLitePoolPositions } from '@/dex/queries/user-lite-pool-positions.query'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import type { UserChainParams } from '@evm-ui/queries/query-types'
+import { useUserFullPoolPositions } from '@ui/features/pool-list/queries/user-full-pool-positions.query'
 import type { QueryData } from '@ui/features/queries/util'
 
 export function useUserPoolPositions(params: UserChainParams, enabled?: boolean) {

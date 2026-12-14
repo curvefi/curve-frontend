@@ -11,7 +11,7 @@ export const {
   invalidate: invalidateDepositSimulation,
   fetchQuery: fetchDepositSimulation,
 } = queryFactory({
-  queryKey: ({ network, pool, amounts, decimals, account, expectedLp, slippage, supply, maxAmounts }: DepositParams) =>
+  queryKey: ({ network, pool, amounts, decimals, account, expectedLp, slippage, isSeed, maxAmounts }: DepositParams) =>
     ({
       name: 'add_liquidity',
       network,
@@ -21,7 +21,7 @@ export const {
       account,
       expectedLp,
       slippage,
-      supply,
+      isSeed,
       maxAmounts,
     }) as const,
   queryFn: ({ network, pool, account, amounts, decimals, expectedLp, slippage }: DepositQuery) =>

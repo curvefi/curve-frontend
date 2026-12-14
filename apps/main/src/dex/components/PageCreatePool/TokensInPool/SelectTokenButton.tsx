@@ -168,7 +168,8 @@ export const SelectTokenButton = ({
             <ButtonTokenIcon
               blockchainId={blockchainId}
               tooltip={selectedToken.symbol}
-              address={selectedToken.address}
+              token={{ address: selectedToken.address as Address }}
+              size="lg"
             />
             <LabelTextWrapper>
               <SelectedLabelText>

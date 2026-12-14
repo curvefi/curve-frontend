@@ -2,17 +2,20 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { isAddressEqual, zeroAddress } from 'viem'
 import { useConnection } from 'wagmi'
 import { useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
-import { type DepositRewardFormValues } from '@/dex/features/deposit-gauge-reward/types'
+import type { DepositRewardCalculatedValues, DepositRewardFormValues } from '@/dex/features/deposit-gauge-reward/types'
 import { getToken, useTokens } from '@/dex/queries/tokens.query'
 import { ChainId, type NetworkEnum } from '@/dex/types/main.types'
 import { TokenList } from '@evm-ui/features/select-token/ui/modal/TokenList'
 import { useTokenBalances } from '@evm-ui/hooks/useTokenBalance'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
 import { shortenAddress } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
+import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, maybes, recordEntries } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
+import type { QueryProp } from '@ui/features/queries/util'
 import { type TokenOption } from '@ui/features/select-token/types'
 import { TokenSelector } from '@ui/features/select-token/ui/TokenSelector'
 import { useSwitch } from '@ui/hooks/useSwitch'
@@ -20,18 +23,21 @@ import { decimal, decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
 export const AmountTokenInput = ({
-  form: { update: updateForm, formState, values },
+  form,
   chainId,
   poolAddress,
   blockchainId,
+  max,
   disabled,
 }: {
-  form: UseFormReturn<DepositRewardFormValues>
+  form: ValidatedForm<DepositRewardFormValues, UserPoolParams, DepositRewardCalculatedValues>
   chainId: ChainId
   poolAddress: Address
   blockchainId: NetworkEnum
+  max: QueryProp<Decimal> & { fieldName: keyof DepositRewardCalculatedValues }
   disabled: boolean
 }) => {
+  const { update: updateForm, values } = form
   const { rewardTokenId, amount } = values
 
   const [isOpen, openModal, closeModal] = useSwitch()
@@ -64,7 +70,7 @@ export const AmountTokenInput = ({
       filteredTokens.length &&
       (!rewardTokenId || !filteredTokens.some(token => isAddressEqual(token.address, rewardTokenId)))
     ) {
-      updateForm({ rewardTokenId: filteredTokens[0].address }, { automated: true })
+      updateForm({ rewardTokenId: filteredTokens[0].address }, { mode: 'automatic' })
     }
   }, [filteredTokens, rewardTokenId, updateForm])
 
@@ -74,34 +80,27 @@ export const AmountTokenInput = ({
   const tokenPrices = useTokenUsdRates({ chainId, tokenAddresses })
   const tokenBalances = useTokenBalances({ chainId, userAddress, tokenAddresses })
 
-  const rewardTokenBalance = maybe(rewardTokenId, id => tokenBalances[id])
   const tokenUsdRate = maybe(rewardTokenId, id => tokenPrices[id])
 
   const onChangeToken = useCallback(
     (value: TokenOption) => {
       if (rewardTokenId && isAddressEqual(value.address, rewardTokenId)) return
-      updateForm({ rewardTokenId: value.address })
+      updateForm({ rewardTokenId: value.address }, { mode: 'immediate' })
     },
     [rewardTokenId, updateForm],
   )
 
   return (
     <FormTokenInput
-      form={{ values, formState }}
+      form={form}
       name="amount"
-      relatedFields={['rewardTokenId']}
+      relatedFields={['rewardTokenId', max.fieldName]}
       label={t`Amount to deposit`}
       onBalance={useCallback(amount => updateForm({ amount }), [updateForm])}
       walletBalance={
-        userAddress && {
-          symbol: token?.symbol,
-          balance: rewardTokenBalance,
-          usdRate: tokenUsdRate,
-          disabled,
-          buttonTestId: 'max',
-        }
+        userAddress && { symbol: token?.symbol, balance: max, usdRate: tokenUsdRate, disabled, buttonTestId: 'max' }
       }
-      max={rewardTokenBalance && { balance: rewardTokenBalance }}
+      max={{ balance: max }}
       inputBalanceUsd={maybes([amount, decimal(tokenUsdRate?.data)], decimalMultiply)}
       disabled={disabled}
       testId="deposit-amount"

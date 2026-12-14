@@ -1,9 +1,9 @@
 import { styled } from 'styled-components'
+import { GaugeTokenIcons } from '@/dao/components/GaugeTokenIcons'
 import { SmallLabel } from '@/dao/components/SmallLabel'
 import { GaugeFormattedData } from '@/dao/types/dao.types'
 import { Box } from '@legacy-ui/Box'
 import { Loader } from '@legacy-ui/Loader'
-import { TokenIcons } from '@ui/components/TokenIcons'
 import { t } from '@ui/lib/i18n'
 
 type GaugeHeaderProps = { gaugeData: GaugeFormattedData | undefined; dataLoading: boolean }
@@ -11,12 +11,7 @@ type GaugeHeaderProps = { gaugeData: GaugeFormattedData | undefined; dataLoading
 export const GaugeHeader = ({ gaugeData, dataLoading }: GaugeHeaderProps) => (
   <Wrapper variant="secondary">
     <BoxedDataComp>
-      {gaugeData?.tokens && (
-        <TokenIcons
-          blockchainId={gaugeData?.pool?.chain ?? gaugeData?.market?.chain ?? ''}
-          tokens={gaugeData?.tokens}
-        />
-      )}
+      {gaugeData && <GaugeTokenIcons gaugeData={gaugeData} />}
       {dataLoading ? (
         <>
           <Loader isLightBg skeleton={[65, 28]} />

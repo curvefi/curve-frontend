@@ -1,6 +1,5 @@
 import { getAddress } from 'viem'
 import { tryGetPool } from '@/dex/pool.utils'
-import { fetchPoolPricesApi } from '@/dex/queries/pool-prices-api.query'
 import type { IExternalPoolData, IFactoryPoolType } from '@curvefi/api/lib/interfaces'
 import type { PoolType, V2PoolDetails } from '@curvefi/prices-api/pools'
 import { requireLib } from '@evm-ui/features/connect-wallet'
@@ -10,6 +9,7 @@ import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
 import { curvePoolValidationSuite } from '@evm-ui/queries/validation/pool-validation'
 import { FetchError } from '@primitives/fetch.utils'
+import { fetchPoolPricesApi } from '@ui/features/pools/queries/pool-prices-api.query'
 import { queryClient } from '@ui/features/queries/query-client'
 
 const NAME = 'pool'
@@ -77,6 +77,7 @@ async function loadPool({ chainId, poolAddress }: PoolQuery, curveApi: CurveApi,
   return curveApi.getPoolByData(data)
 }
 
+/** Loads the pool for PoolContextProvider. Within the provider, read pool data from usePoolContext. */
 export const { useQuery: usePool } = hydratedQueryFactory({
   queryKey: ({ chainId, poolAddress }: PoolParams) => ({ name: NAME, chainId, poolAddress }) as const,
   queryFn: async (params: PoolQuery) => {

@@ -1,17 +1,14 @@
-import { useEffect } from 'react'
 import {
   useVaultMaxRedeemShares,
   useVaultMaxWithdrawAmount,
 } from '@/llamalend/queries/supply/supply-withdraw-limits.query'
-import type { WithdrawForm, WithdrawParams } from '@/llamalend/queries/validation/supply.validation'
+import type { WithdrawParams } from '@/llamalend/queries/validation/supply.validation'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { Decimal } from '@primitives/decimal.utils'
-import { maybe, maybes } from '@primitives/objects.utils'
-import { useFormSync } from '@ui/features/forms'
-import type { UseFormReturn } from '@ui/features/forms'
+import { maybes } from '@primitives/objects.utils'
 import { useCombinedQueries } from '@ui/features/queries/combine'
-import { mapQuery, q } from '@ui/features/queries/util'
-import { decimalEqual } from '@ui/lib/decimal'
+import { mapQuery } from '@ui/features/queries/util'
+import { decimalEqual, decimalMin } from '@ui/lib/decimal'
 import { useVaultUserBalances } from './useVaultUserBalances'
 
 type VaultUserBalances = NonNullable<ReturnType<typeof useVaultUserBalances>['data']>
@@ -38,14 +35,14 @@ const getIsWithdrawFull = ({
 
 export function useMaxWithdrawTokenValues<ChainId extends LlamaChainId>({
   params,
-  form,
 }: {
   params: WithdrawParams<ChainId>
-  form: UseFormReturn<WithdrawForm>
 }) {
-  const { update: updateForm } = form
   const userBalances = useVaultUserBalances(params)
-  const maxWithdrawAmount = useVaultMaxWithdrawAmount(params)
+  const maxWithdrawAmount = useCombinedQueries(
+    [useVaultMaxWithdrawAmount(params), mapQuery(userBalances, balances => balances.depositedSharesAmount)],
+    decimalMin,
+  )
   const maxRedeemShares = useVaultMaxRedeemShares(params)
 
   const isFull = useCombinedQueries(
@@ -59,14 +56,9 @@ export function useMaxWithdrawTokenValues<ChainId extends LlamaChainId>({
       }),
   )
 
-  useFormSync(form, { maxWithdrawAmount: maxWithdrawAmount.data, userVaultShares: userBalances.data?.depositedShares })
-  useEffect(
-    () => maybe(isFull.data, data => updateForm({ isFull: data }, { automated: true })),
-    [isFull.data, updateForm],
-  )
-
   return {
-    maxWithdrawAmount: { ...q(maxWithdrawAmount), fieldName: 'maxWithdrawAmount' as const },
+    maxWithdrawAmount: { ...maxWithdrawAmount, fieldName: 'maxWithdrawAmount' as const },
+    userVaultShares: mapQuery(userBalances, d => d.depositedShares),
     maxStakedShares: mapQuery(userBalances, d => d.stakedShares),
     isFull,
   }

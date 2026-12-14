@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import type { ChainId } from '@/loan/types/loan.types'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type OnTransactionSuccess, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Address, Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
@@ -14,10 +14,15 @@ type ScrvUsdWithdrawOptions = {
   chainId: ChainId
   userAddress: Address | undefined
   onReset: () => void
-  onSuccess?: OnTransactionSuccess<ScrvUsdWithdrawMutation>
+  syncWithChain?: SyncWithChain<ScrvUsdWithdrawMutation>
 }
 
-export const useScrvUsdWithdrawMutation = ({ chainId, userAddress, onSuccess, ...props }: ScrvUsdWithdrawOptions) => {
+export const useScrvUsdWithdrawMutation = ({
+  chainId,
+  userAddress,
+  syncWithChain,
+  ...props
+}: ScrvUsdWithdrawOptions) => {
   const config = useConfig()
   const { mutate, error, isPending } = useEvmMutation<ScrvUsdWithdrawMutation>({
     mutationKey: [{ chainId, userAddress, name: 'st_crvUSD.withdraw' }] as const,
@@ -30,9 +35,9 @@ export const useScrvUsdWithdrawMutation = ({ chainId, userAddress, onSuccess, ..
     validationParams: { chainId, userAddress },
     pendingMessage: ({ withdrawAmount }) => t`Withdrawing... ${formatToken(withdrawAmount, 'scrvUSD', 'amount')}`,
     successMessage: ({ withdrawAmount }) => t`Withdraw successful! ${formatToken(withdrawAmount, 'scrvUSD', 'amount')}`,
-    onSuccess: async (data, receipt, variables, context) => {
+    syncWithChain: async (data, receipt, variables, context) => {
       await invalidateScrvUsdMutationQueries({ chainId, config, userAddress })
-      await onSuccess?.(data, receipt, variables, context)
+      await syncWithChain?.(data, receipt, variables, context)
     },
     ...props,
   })

@@ -3,7 +3,7 @@ import type { CB } from 'vest-utils'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { queryFactory, type QueryKeyObject } from '@ui/features/queries/factory'
-import { type DeepPartial, DISABLED_Q } from '@ui/features/queries/util'
+import { type DeepPartial } from '@ui/features/queries/util'
 import type { FieldName, FieldsOf } from '@ui/lib/validation/types'
 
 /** Some queries require a hydrated instance of curve-js, which we'll gate through the `enabled` property with `isHydrated`. */
@@ -20,7 +20,13 @@ const useHydratedQuery = <TParams, TData>(
       isHydrated
         ? { data, error, isLoading, isPending, isFetching }
         : // Cached results can belong to the previous Curve instance while hydration is in progress.
-          { ...DISABLED_Q, error: initializationError ?? null, isPending: !initializationError, isFetching: false },
+          {
+            data: undefined,
+            error: initializationError ?? null,
+            isPending: !initializationError,
+            isLoading: !initializationError,
+            isFetching,
+          },
     [data, error, isLoading, isPending, isFetching, isHydrated, initializationError],
   )
 }

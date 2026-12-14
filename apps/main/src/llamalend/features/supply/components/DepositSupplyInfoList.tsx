@@ -1,13 +1,18 @@
 import { useDepositIsApproved } from '@/llamalend/queries/supply/supply-deposit-approved.query'
 import { useDepositEstimateGas } from '@/llamalend/queries/supply/supply-deposit-estimate-gas.query'
 import { useDepositExpectedVaultShares } from '@/llamalend/queries/supply/supply-expected-vault-shares.query'
-import type { DepositForm, DepositParams } from '@/llamalend/queries/validation/supply.validation'
+import type {
+  DepositCalculatedValues,
+  DepositFormValues,
+  DepositParams,
+} from '@/llamalend/queries/validation/supply.validation'
 import { useSupplyRates } from '@/llamalend/widgets/action-card/hooks/useSupplyRates'
 import { SupplyActionInfoList } from '@/llamalend/widgets/action-card/SupplyActionInfoList'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { type Address, type Token } from '@primitives/address.utils'
 import { maybes } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
@@ -16,7 +21,7 @@ import { useVaultUserBalances } from '../hooks/useVaultUserBalances'
 type DepositSupplyInfoListProps<ChainId extends IChainId> = {
   params: DepositParams<ChainId>
   tokens: { borrowToken: Token | undefined }
-  form: UseFormReturn<DepositForm>
+  form: ValidatedForm<DepositFormValues, UserMarketParams<ChainId>, DepositCalculatedValues>
   controllerAddress: Address | undefined
 }
 

@@ -1,7 +1,7 @@
-import type { UseFormReturn } from '@ui/features/forms'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { t } from '@ui/lib/i18n'
-import type { PoolDepositForm } from '../pool-form.utils'
+import type { PoolDepositValues } from '../pool-form.utils'
 
 export const WrappedDepositCheckbox = ({
   form: {
@@ -10,7 +10,7 @@ export const WrappedDepositCheckbox = ({
   },
   disabled,
 }: {
-  form: Pick<UseFormReturn<PoolDepositForm>, 'values' | 'update'>
+  form: Pick<ValidatedForm<PoolDepositValues>, 'values' | 'update'>
   disabled: boolean
 }) => (
   <CheckboxField
@@ -18,6 +18,6 @@ export const WrappedDepositCheckbox = ({
     checked={isWrapped}
     disabled={disabled}
     testIdPrefix="pool-deposit-wrapped"
-    onChange={({ target: { checked } }) => update({ isWrapped: checked, isBalanced: false })}
+    onChange={({ target: { checked } }) => update({ isWrapped: checked, isBalanced: false }, { mode: 'immediate' })}
   />
 )

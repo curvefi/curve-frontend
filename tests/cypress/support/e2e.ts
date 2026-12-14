@@ -1,6 +1,10 @@
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { skipTestsAfterFailure } from '@cy/support/ui'
+import { serializeConsole } from './console'
 import type { AppRoute } from './routes'
+
+serializeConsole(console)
+Cypress.on('window:before:load', win => serializeConsole(win.console))
 
 beforeEach(() =>
   cy.once('window:before:load', win => {

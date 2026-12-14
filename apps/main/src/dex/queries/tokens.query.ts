@@ -1,11 +1,11 @@
 import { useCallback } from 'react'
 import { getAddress, isAddress, type Address } from 'viem'
 import type { ChainParams, ChainQuery } from '@evm-ui/queries/query-types'
-import { chainValidationSuite } from '@evm-ui/queries/validation/chain-validation'
 import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { maybe } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { useMappedQuery } from '@ui/features/queries/util'
+import { chainValidationSuite } from '@ui/lib/validation/chain-validation'
 
 type TokenMetadata = { decimals: number; symbol: string; lp?: true; volume?: number }
 

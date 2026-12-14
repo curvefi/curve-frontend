@@ -63,7 +63,7 @@ export function useFormValidation<TValues extends object, TContext extends objec
     handleSubmit: (onSubmit => async (event?: BaseSyntheticEvent) => {
       event?.preventDefault()
       if (!isDisabled) await onSubmit(data) // Modals call this directly, button state doesn't cover every submission
-    }) satisfies UseFormHandleSubmit<TValues & Partial<TComputed>>,
+    }) satisfies UseFormHandleSubmit<TValues & AllowUndefined<TComputed>>,
     formState: {
       errors,
       touchedFields,

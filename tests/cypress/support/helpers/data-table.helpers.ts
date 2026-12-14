@@ -61,7 +61,7 @@ export function withFilters<T>(breakpoint: Breakpoint, callback: () => Cypress.C
     if (breakpoint === 'mobile') {
       closeDrawer(breakpoint)
     } else {
-      cy.get('[data-testid="btn-close-filters"]').click({ waitForAnimations: true })
+      cy.get('[data-testid="btn-close-filters"]').click('left', { waitForAnimations: true }) // Avoid Firefox's overlay scrollbar.
       assertModalClosed('table-filters-popover-root')
     }
     return cy.wrap(result)

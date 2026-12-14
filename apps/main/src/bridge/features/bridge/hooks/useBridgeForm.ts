@@ -81,7 +81,7 @@ export const useBridgeForm = ({ chainId, networks }: { chainId: number; networks
     error: approveError,
   } = useBridgeApproveMutation({
     chainId,
-    onApproved: async () => await invalidateBridgeIsApproved(params),
+    syncWithChain: async () => await invalidateBridgeIsApproved(params),
     onReset: noop, // don't reset on approval, keep the values
   })
 
@@ -115,7 +115,7 @@ export const useBridgeForm = ({ chainId, networks }: { chainId: number; networks
     form,
     values,
     isDebouncing,
-    loading: crvUsdBalanceLoading || capacityLoading, // Primarily to make sure validation setup is done
+    isLoading: !supportedNetworks.length || crvUsdBalanceLoading || capacityLoading,
     walletBalance,
     supportedNetworks,
     userAddress,

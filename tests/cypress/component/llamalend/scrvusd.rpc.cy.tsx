@@ -88,7 +88,7 @@ describe('scrvUSD', () => {
     checkScrvUsdPositionDetails('zero')
     writeInvalidThenValidScrvUsdDeposit({ invalidAmount: invalidDepositValue, validAmount: depositValue })
     checkScrvUsdDepositDetailsLoaded()
-    setScrvUsdInfiniteAllowance(approveInfinite)
+    setScrvUsdInfiniteAllowance({ approveInfinite })
     submitScrvUsdDepositForm()
     checkScrvUsdDepositAllowance({
       approveInfinite,
@@ -109,7 +109,7 @@ describe('scrvUSD', () => {
 
       writeInvalidThenValidScrvUsdWithdraw({ invalidAmount: invalidWithdrawValue, validAmount: withdrawValue })
       checkScrvUsdWithdrawDetailsLoaded()
-      submitScrvUsdWithdrawForm('Withdraw')
+      submitScrvUsdWithdrawForm({ buttonText: 'Withdraw' })
       checkScrvUsdWithdrawBalanceDecreasedBy(balance, withdrawValue)
       checkScrvUsdWithdrawBalanceGreaterThan('0')
       checkScrvUsdWithdrawBalanceLessThan(balance)
@@ -122,7 +122,7 @@ describe('scrvUSD', () => {
     checkScrvUsdPositionDetails('positive')
     selectMaxScrvUsdWithdraw()
     checkScrvUsdWithdrawDetailsLoaded()
-    submitScrvUsdWithdrawForm('Redeem')
+    submitScrvUsdWithdrawForm({ buttonText: 'Redeem' })
     checkScrvUsdWithdrawBalanceZero()
   })
 })

@@ -2,12 +2,11 @@ import type { ReactNode } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import Stack, { type StackProps } from '@mui/material/Stack'
 import Typography, { type TypographyProps } from '@mui/material/Typography'
-import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { mapQuery, q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import { IconButtonIconSize } from '@ui/features/themes/components/button/mui-icon-button'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
@@ -51,8 +50,6 @@ export type ActionInfoProps = {
   futureValue?: QueryOrValue<ReactNode>
   /** Custom color for the current value text. */
   currentValueColor?: TypographyProps['color']
-  /** Skeleton dimensions or a representative value used to infer its dimensions */
-  skeleton?: [number, number] | string
 }
 
 const DEFAULT_SIZE: ActionInfoSize = 'medium'
@@ -81,24 +78,24 @@ type ValueDecoratorProps = Pick<ActionInfoProps, 'size' | 'value' | 'valueColor'
 const ValueTypography = ({
   size = DEFAULT_SIZE,
   valueColor,
-  children,
   testId,
   value,
+  copyValue,
   onClick,
-}: ValueDecoratorProps & { children: ReactNode; onClick?: () => void }) => {
-  const { error, data } = toQuery(value)
+}: ValueDecoratorProps & { copyValue?: string; onClick?: () => void }) => {
+  const query = toQuery(value)
   return (
-    <Typography
+    <TypographySkeleton
+      query={query}
+      placeholder="amount"
       variant={valueSize[size]}
-      color={error ? 'error' : (valueColor ?? 'textPrimary')}
+      color={query.error ? 'error' : (valueColor ?? 'textPrimary')}
       component="div"
       data-testid={testId}
-      data-value={data}
+      data-value={copyValue ?? query.data}
       onClick={onClick}
       sx={onClick && { cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-    >
-      {children}
-    </Typography>
+    />
   )
 }
 
@@ -126,7 +123,6 @@ export const ActionInfo = (props: ActionInfoProps) => {
     format,
     testId = 'action-info',
     sx,
-    skeleton,
   } = props
   const { data: givenCurrentValue, isLoading: valueLoading, error: valueError } = toQuery(propValue)
   const givenFutureValue = toQuery(propFutureValue)
@@ -137,14 +133,8 @@ export const ActionInfo = (props: ActionInfoProps) => {
 
   const error = givenFutureValue?.error ?? valueError
   const isLoading = valueLoading || givenFutureValue?.isLoading
-  const futureValue = givenFutureValue?.data ?? givenCurrentValue
+  const futureValue = givenFutureValue?.data ?? (givenFutureValue.isLoading ? undefined : givenCurrentValue)
   const value = futureValue === givenCurrentValue ? null : givenCurrentValue
-  const skeletonDimensions = Array.isArray(skeleton)
-    ? { width: skeleton[0], height: skeleton[1] }
-    : typeof skeleton === 'string'
-      ? {}
-      : { width: '2ch', height: '1rem' }
-  const displayedValue = isLoading && typeof skeleton === 'string' ? skeleton : error ? '' : (futureValue ?? '-')
 
   const copyToClipboard = useCopyToClipboard({ copyText: copyValue, format })
 
@@ -154,15 +144,20 @@ export const ActionInfo = (props: ActionInfoProps) => {
       data-testid={testId}
       sx={applySxProps({ alignItems: 'center', columnGap: Spacing.sm, minHeight: rowHeight[size] }, sx)}
     >
-      <Typography
-        variant={labelSize[size]}
-        color={labelColor ?? 'textSecondary'}
-        component="div"
-        sx={{ flexGrow: 1, textAlign: 'start', whiteSpace: 'nowrap' }}
-      >
-        {toValue(label)}
-        <LabelTooltipIcon tooltip={labelTooltip} />
-      </Typography>
+      <Stack sx={{ flexGrow: 1, textAlign: 'start', whiteSpace: 'nowrap' }}>
+        <TypographySkeleton
+          query={mapQuery(toQuery(label), label => (
+            <>
+              {label}
+              <LabelTooltipIcon tooltip={labelTooltip} />
+            </>
+          ))}
+          placeholder="tabLabel"
+          variant={labelSize[size]}
+          color={labelColor ?? 'textSecondary'}
+          component="div" // label is ReactNode, avoid div inside <p> typography
+        />
+      </Stack>
       <Stack direction="row" className="ActionInfo-valueGroup" sx={{ alignItems: 'center', gap: Spacing.xs }}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap', justifyContent: 'end' }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
@@ -196,24 +191,19 @@ export const ActionInfo = (props: ActionInfoProps) => {
               >
                 <ValueDecorator value={valueLeft} size={size} valueColor={valueColor} testId={`${testId}-left`} />
 
-                <WithSkeleton component="div" loading={isLoading} {...skeletonDimensions}>
-                  <ValueTypography
-                    size={size}
-                    valueColor={valueColor}
-                    testId={`${testId}-value`}
-                    value={copyValue ?? futureValue}
-                    onClick={copyValue && !isLoading && !error ? copyToClipboard : undefined}
-                  >
-                    {displayedValue}
-                  </ValueTypography>
-                </WithSkeleton>
+                <ValueTypography
+                  size={size}
+                  valueColor={valueColor}
+                  testId={`${testId}-value`}
+                  value={q({ data: error ? undefined : futureValue, isLoading, error })}
+                  copyValue={copyValue}
+                  onClick={copyValue && !isLoading && !error ? copyToClipboard : undefined}
+                />
               </Stack>
             </Tooltip>
           </Stack>
           <ValueDecorator value={valueRight} size={size} valueColor={valueColor} testId={`${testId}-right`} />
         </Stack>
-
-        {error && <ErrorIconButton error={error} size={buttonSize} />}
       </Stack>
     </Stack>
   )

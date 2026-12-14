@@ -5,7 +5,6 @@ import { getUnitOptions, type Unit } from './units.util'
 // Sometimes API returns overflowed USD values. Don't show them!
 const MAX_USD_VALUE = 100_000_000_000_000 // $ 100T 🤑
 
-export const [PLACEHOLDER, PLACEHOLDER_USD] = [0.00001, 0.001]
 export const UNAVAILABLE_NOTATION = '-'
 
 /** Locale used for consistent number formatting across the application */
@@ -28,6 +27,8 @@ const DEFAULT_DECIMALS = 2
  * log10Exp(-1000000) // Returns 2 (uses absolute value)
  */
 export const log10Exp = (value: number): number => Math.floor(Math.log10(Math.abs(value)) / 3)
+
+export const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
 
 /**
  * Returns the appropriate unit suffix for a given number value.

@@ -12,12 +12,27 @@ export const poolDepositInput = (tokenAddress: Address) =>
 
 export const poolDepositSubmit = () => cy.get('[data-testid="pool-deposit-submit"]', TIMEOUTS['ui.render'])
 
-export const writePoolDepositForm = (amounts: readonly Decimal[], { coins }: TestPool) =>
+export const writePoolDepositForm = (amounts: readonly Decimal[], { coins }: Pick<TestPool, 'coins'>) =>
   coins.map(({ address }, index) => {
     poolDepositInput(address).clear()
     if (Number(amounts[index])) poolDepositInput(address).type(amounts[index])
     poolDepositInput(address).blur()
   })
+
+export const submitPoolDepositForm = () =>
+  submitAndExpectToast(
+    () => poolDepositSubmit().click(),
+    { message: 'Deposit successful!', approvalMessage: 'Approved deposit' },
+    'mock.submit',
+  )
+
+export const checkPoolDepositFormReset = (addresses: Address[]) => {
+  addresses.forEach(address => {
+    poolDepositInput(address).should('have.value', '')
+  })
+  poolDepositSubmit().should('be.disabled')
+  cy.get('[data-testid="helper-message-error"]').should('not.exist')
+}
 
 export const checkPoolDepositDetailsLoaded = () => {
   getActionValue('pool-deposit-expected-lp', 'tenderly.simulation').should(value =>

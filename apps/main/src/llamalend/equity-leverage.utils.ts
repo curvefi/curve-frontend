@@ -12,24 +12,24 @@ import {
   ZERO,
 } from '@ui/lib/decimal'
 
-/** The collateral at the oracle price plus the tokens converted in soft liquidation, in the borrowed token */
+/** The collateral at the price plus the tokens converted in soft liquidation, in the borrowed token */
 export const getCollateralValue = (
   { collateral, convertedBorrowed }: Pick<UserState, 'collateral' | 'convertedBorrowed'>,
-  oraclePrice: Decimal,
-) => decimalSum(decimalMultiply(collateral, oraclePrice), convertedBorrowed)
+  price: Decimal,
+) => decimalSum(decimalMultiply(collateral, price), convertedBorrowed)
 
 /** Debt over the collateral value in percent, or null without collateral value */
 export const getLoanToValue = (debt: Decimal, collateralValue: Decimal) =>
   +collateralValue ? decimalPercent(debt, collateralValue) : null
 
-/** What the position returns if closed now at the oracle price, in the borrowed token */
-export const getEquity = (position: UserState, oraclePrice: Decimal) =>
-  decimalMinus(getCollateralValue(position, oraclePrice), position.debt)
+/** What the position returns if closed now at the price, in the borrowed token */
+export const getEquity = (position: UserState, price: Decimal) =>
+  decimalMinus(getCollateralValue(position, price), position.debt)
 
 /** Collateral value divided by the equity, or null when the equity is zero. The borrowed tokens in the AMM only count in the equity. */
-export const getEquityLeverage = (position: UserState, oraclePrice: Decimal) => {
-  const equity = getEquity(position, oraclePrice)
-  return decimalEqual(equity, ZERO) ? null : decimalDiv(decimalMultiply(position.collateral, oraclePrice), equity)
+export const getEquityLeverage = (position: UserState, price: Decimal) => {
+  const equity = getEquity(position, price)
+  return decimalEqual(equity, ZERO) ? null : decimalDiv(decimalMultiply(position.collateral, price), equity)
 }
 
 /** What the collateral and the borrowed tokens earn, and the borrow rewards, as APR in percent. */
@@ -41,15 +41,15 @@ export type MarketYields = { collateralYieldApr: Decimal; borrowedYieldApr: Deci
  */
 export const getCarryApr = (
   position: UserState,
-  oraclePrice: Decimal,
+  price: Decimal,
   borrowApr: Decimal | undefined,
   { collateralYieldApr, borrowedYieldApr, borrowRewardsApr }: MarketYields,
 ) => {
   const { collateral, convertedBorrowed, debt } = position
-  const equity = getEquity(position, oraclePrice)
+  const equity = getEquity(position, price)
   if (borrowApr == null || decimalEqual(equity, ZERO)) return null
   const earned = decimalSum(
-    decimalMultiply(collateral, oraclePrice, collateralYieldApr),
+    decimalMultiply(collateral, price, collateralYieldApr),
     decimalMultiply(convertedBorrowed, borrowedYieldApr),
   )
   const borrowCost = decimalMultiply(debt, decimalMinus(borrowApr, borrowRewardsApr))

@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type OnTransactionSuccess, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Address, Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { t } from '@ui/lib/i18n'
@@ -14,7 +14,7 @@ export const useWithdrawLockMutation = ({
   unlockTime,
   currentDate,
   onReset,
-  onWithdrawn,
+  syncWithChain,
 }: {
   chainId: number
   userAddress: Address | undefined
@@ -22,7 +22,7 @@ export const useWithdrawLockMutation = ({
   unlockTime: number | undefined
   currentDate: Date
   onReset: () => void
-  onWithdrawn: OnTransactionSuccess<WithdrawLockMutation>
+  syncWithChain: SyncWithChain<WithdrawLockMutation>
 }) => {
   const { mutate, error, isPending } = useEvmMutation<WithdrawLockMutation>({
     mutationKey: [{ chainId, userAddress, name: 'lockCrv.withdraw' }] as const,
@@ -31,7 +31,7 @@ export const useWithdrawLockMutation = ({
     validationParams: { chainId, lockedAmount, unlockTime, currentDate },
     pendingMessage: () => t`Withdrawing locked CRV...`,
     successMessage: () => t`CRV withdrawal successful.`,
-    onSuccess: onWithdrawn,
+    syncWithChain,
     onReset,
   })
   return { onSubmit: useCallback(() => mutate({}), [mutate]), error, isPending }

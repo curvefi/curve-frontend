@@ -6,7 +6,7 @@ export const tokenIdValidationFn = (value: unknown) => {
     .message('Token address is required')
     .isNotEmpty()
     .message('Invalid token address')
-    .isAddress()
+    .isEvmAddress()
     .message('Token address cannot be zero address')
     .isNotZeroAddress()
 }
@@ -24,7 +24,7 @@ export const addressValidationFn = (value: unknown) => {
     .message('Address is required')
     .isNotEmpty()
     .message('Invalid address')
-    .isAddress()
+    .isEvmAddress()
     .message('Address cannot be zero address')
     .isNotZeroAddress()
 }

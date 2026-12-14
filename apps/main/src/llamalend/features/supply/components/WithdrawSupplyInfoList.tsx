@@ -1,12 +1,17 @@
-import { useWithdrawRemovableVaultShares } from '@/llamalend/queries/supply/supply-expected-vault-shares.query'
+import { useWithdrawExpectedVaultShares } from '@/llamalend/queries/supply/supply-expected-vault-shares.query'
 import { useWithdrawEstimateGas } from '@/llamalend/queries/supply/supply-withdraw-estimate-gas.query'
-import type { WithdrawForm, WithdrawParams } from '@/llamalend/queries/validation/supply.validation'
+import type {
+  WithdrawCalculatedValues,
+  WithdrawFormValues,
+  WithdrawParams,
+} from '@/llamalend/queries/validation/supply.validation'
 import { useSupplyRates } from '@/llamalend/widgets/action-card/hooks/useSupplyRates'
 import { SupplyActionInfoList } from '@/llamalend/widgets/action-card/SupplyActionInfoList'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { type Address, type Token } from '@primitives/address.utils'
 import { maybes } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalMinus, decimalNegate } from '@ui/lib/decimal'
@@ -15,7 +20,7 @@ import { useVaultUserBalances } from '../hooks/useVaultUserBalances'
 type WithdrawSupplyInfoListProps<ChainId extends IChainId> = {
   params: WithdrawParams<ChainId>
   tokens: { borrowToken: Token | undefined }
-  form: UseFormReturn<WithdrawForm>
+  form: ValidatedForm<WithdrawFormValues, UserMarketParams<ChainId>, WithdrawCalculatedValues>
   controllerAddress: Address | undefined
 }
 
@@ -25,7 +30,7 @@ export function WithdrawSupplyInfoList<ChainId extends IChainId>({
   form,
   controllerAddress,
 }: WithdrawSupplyInfoListProps<ChainId>) {
-  const { chainId, marketId, userAddress, withdrawAmount, isFull } = params
+  const { chainId, marketId, userAddress, withdrawAmount } = params
   const isOpen = form.isTouched('withdrawAmount')
 
   const { prevRates, rates, prevNetSupplyApy, netSupplyApy } = useSupplyRates(
@@ -34,17 +39,15 @@ export function WithdrawSupplyInfoList<ChainId extends IChainId>({
   )
 
   const userBalances = useVaultUserBalances({ chainId, marketId, userAddress }, isOpen)
-  const removableVaultShares = useWithdrawRemovableVaultShares(params, isOpen)
+  const expectedWithdrawShares = useWithdrawExpectedVaultShares(params, isOpen)
 
   return (
     <SupplyActionInfoList
       isOpen={isOpen}
       suppliedSymbol={tokens.borrowToken?.symbol}
       prevVaultShares={mapQuery(userBalances, d => d.totalShares)}
-      vaultShares={combineQueries(
-        [userBalances, removableVaultShares],
-        ({ depositedShares, totalShares }, removableVaultShares) =>
-          maybes([totalShares, isFull ? depositedShares : removableVaultShares], decimalMinus),
+      vaultShares={combineQueries([userBalances, expectedWithdrawShares], ({ totalShares }, shares) =>
+        maybes([totalShares, shares], decimalMinus),
       )}
       prevSuppliedAssets={mapQuery(userBalances, d => d.totalSharesAmount)}
       suppliedAssets={mapQuery(userBalances, d => maybes([d.totalSharesAmount, withdrawAmount], decimalMinus))}

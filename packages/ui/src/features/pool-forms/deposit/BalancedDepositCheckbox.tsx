@@ -1,12 +1,12 @@
-import { completeArray } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { fromEntries, maybes } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
+import { fromEntries } from '@primitives/objects.utils'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
+import { combineQueries } from '@ui/features/queries/combine'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { getBalancedAmounts, getBalancedWalletAmounts } from '../balanced-amounts.utils'
-import { poolAmountField, type PoolForm, poolMaxAmountField } from '../pool-form.utils'
+import { poolAmountField, type PoolDepositValues, type PoolDepositComputed } from '../pool-form.utils'
 
 function getDisconnectedBalancedAmounts(reserves: Decimal[], decimals: number[], amounts: Decimal[]) {
   const index = amounts.findIndex(amount => +amount) // note: purposefully -1 when all amounts are zero
@@ -24,33 +24,37 @@ const getBalancedUpdates = (reserves: Decimal[], decimals: number[], amounts: De
 
 export const BalancedDepositCheckbox = ({
   form: { values, update },
-  reserves: { data: reserves },
+  decimals,
+  maxAmounts,
+  reserves,
   isConnected,
   disabled,
 }: {
-  form: Pick<UseFormReturn<PoolForm>, 'values' | 'update'>
+  form: Pick<ValidatedForm<PoolDepositValues, object, PoolDepositComputed>, 'values' | 'update'>
+  decimals: QueryProp<number[]>
+  maxAmounts: QueryProp<Decimal>[] | undefined
   reserves: QueryProp<Decimal[]>
   isConnected: boolean
   disabled: boolean
 }) => {
-  const decimals = completeArray(values.decimals)
-  const amounts = decimals?.map(
-    (_, index) => values[(isConnected ? poolMaxAmountField : poolAmountField)(index)] ?? '0',
+  const updates = combineQueries(
+    [reserves, decimals, ...(isConnected ? (maxAmounts ?? []) : [])],
+    (reserves, decimals, ...balances) =>
+      getBalancedUpdates(
+        reserves,
+        decimals,
+        decimals.map((_, index) => (isConnected ? balances[index] : values[poolAmountField(index)]) ?? '0'),
+        isConnected,
+      ),
   )
   return (
     <CheckboxField
       label={t`Add all coins in a balanced proportion`}
       checked={values.isBalanced}
-      disabled={disabled || reserves == null || decimals == null || amounts == null}
+      disabled={disabled || updates.data == null}
       testIdPrefix="pool-deposit-balanced"
       onChange={({ target: { checked } }) =>
-        update({
-          isBalanced: checked,
-          ...(checked &&
-            maybes([reserves, decimals, amounts], (reserves, decimals, amounts) =>
-              getBalancedUpdates(reserves, decimals, amounts, isConnected),
-            )),
-        })
+        update({ isBalanced: checked, ...(checked && updates.data) }, { mode: 'immediate' })
       }
     />
   )

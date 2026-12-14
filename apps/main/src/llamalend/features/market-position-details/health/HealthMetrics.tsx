@@ -1,8 +1,8 @@
 import {
   getHealthTextColor,
   getLiquidationBufferTextColor,
-  type PositionHealthThresholds,
   type PositionHealth,
+  type PositionHealthThresholds,
 } from '@/llamalend/health.utils'
 import { formatAmount } from '@/llamalend/widgets/action-card/info-actions.helpers'
 import Stack from '@mui/material/Stack'
@@ -46,11 +46,15 @@ export const HealthMetric = ({ position, thresholds }: HealthMetricProps) => {
           formatter: value => formatNumber(value, 'health'),
         }}
       />
-      <WithSkeleton loading={isLoading} variant="rounded" width="5rem" height={SizesAndSpaces.Badge.Size.extraSmall}>
-        {data && (
-          <Badge data-testid="health-details-status-badge" size="extraSmall" {...POSITION_STATUS_BADGE[data.status]} />
-        )}
-      </WithSkeleton>
+      {(data ?? isLoading) && (
+        <WithSkeleton query={position}>
+          <Badge
+            data-testid="health-details-status-badge"
+            size="extraSmall"
+            {...POSITION_STATUS_BADGE[data?.status ?? 'aboveRange']}
+          />
+        </WithSkeleton>
+      )}
     </Stack>
   )
 }

@@ -38,9 +38,9 @@ export const FormClaimFees = ({ chainId }: { chainId: ChainId }) => {
             >
               <TokenLabel
                 blockchainId="ethereum"
-                address={CLAIM_TOKEN_ADDRESSES[token]}
+                token={{ address: CLAIM_TOKEN_ADDRESSES[token] }}
                 label={token}
-                size="sm"
+                size="lg"
                 typographyVariant="bodyMRegular"
               />
               <WithSkeleton loading={isLoading}>

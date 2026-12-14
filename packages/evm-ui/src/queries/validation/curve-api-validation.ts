@@ -1,9 +1,9 @@
 import { group, test } from 'vest'
 import { getLib } from '@evm-ui/features/connect-wallet'
 import type { ChainParams } from '@evm-ui/queries/query-types'
+import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
-import { chainValidationGroup } from './chain-validation'
 
 type CurveApiOptions = { requireRpc?: boolean }
 

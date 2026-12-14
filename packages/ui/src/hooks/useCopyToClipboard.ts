@@ -1,11 +1,11 @@
 import { useCallback } from 'react'
-import { ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
+import { EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 import { showToast } from '@ui/features/toast/Toast/toast.util'
 import { copyToClipboard } from '@ui/lib/clipboard'
 import { t } from '@ui/lib/i18n'
 
 const getTitle = (copyText: string, title: string | undefined) =>
-  title ?? t`${ADDRESS_HEX_PATTERN.test(copyText) ? `Address` : `Value`} has been copied to clipboard`
+  title ?? t`${EVM_ADDRESS_HEX_PATTERN.test(copyText) ? `Address` : `Value`} has been copied to clipboard`
 
 type CopyToClipboardWithToastOptions<T extends string = string> = {
   copyText: T | undefined

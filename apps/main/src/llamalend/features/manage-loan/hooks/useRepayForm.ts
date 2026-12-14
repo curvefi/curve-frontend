@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import { useMaxRepayTokenValues } from '@/llamalend/features/manage-loan/hooks/useMaxRepayTokenValues'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
 import { getMarketLeverageSlippage, isRouterRequired } from '@/llamalend/llama.utils'
@@ -51,14 +52,15 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
   const {
     chainId,
     market,
+    marketQuery: { isLoading },
     marketId,
     ammAddress,
     zapAddress,
     controllerAddress,
     tokens: { borrowToken, collateralToken },
-    userAddress,
     leverageProviders,
   } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
   const inputs = useFormValues<RepayFormValues, UserMarketParams<ChainId>>({
     defaultValues: { ...userDefaultValues, slippage: defaultSlippage },
@@ -107,7 +109,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     values,
     params,
     isPending,
-    isLoading: !market || form.isLoading || formActions.isLoading,
+    isLoading: isLoading || form.isLoading || formActions.isLoading,
     userAddress,
     onSubmit,
     borrowToken,

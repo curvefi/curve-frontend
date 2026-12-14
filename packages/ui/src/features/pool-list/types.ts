@@ -1,12 +1,13 @@
 import { type ReactNode } from 'react'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
+import type { Nullish } from '@primitives/objects.utils'
 import type { TableMeta } from '@tanstack/react-table'
 import type { EmptyStateCardProps } from '@ui/components/EmptyStateCard'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
-import type { AddressDisplay } from '@ui/features/forms/action-info/AddressActionInfo'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { CurveTableFeatures } from '@ui/features/tables/data-table.utils'
+import type { AddressDisplay } from '@ui/lib/address'
 import type { POOLS_COLUMN_OPTIONS } from './columns/column.options'
 
 type PoolRowGauge = { address: Address; isKilled: boolean }
@@ -16,7 +17,7 @@ type PoolRowToken = { address: Address; symbol: string }
 type PoolRowExtraReward = {
   address: Address | undefined
   apr: number
-  name: string | undefined
+  name: string | Nullish
   symbol: string | undefined
 }
 
@@ -51,7 +52,7 @@ export type PoolRowData = {
   tvlUsd: number | undefined
 }
 
-export type PoolClaimables = { token: string; symbol: string; price: number; amount: Decimal; amountUsd: Decimal }[]
+export type PoolClaimables = { token: Address; symbol: string; price: number; amount: Decimal; amountUsd: Decimal }[]
 
 type PoolUserPosition = {
   /** Both staked and unstaked */
@@ -115,11 +116,9 @@ export type PoolTableData = {
 
 export type PoolsTableData = PoolTableData & { pageCount: number; userHasPositions: boolean | undefined }
 
-type EmptyStateDescription = Pick<EmptyStateCardProps, 'title' | 'description' | 'icon'>
-
 export type ResidualClaimsTableData = PoolTableData & {
   claimablesTotalUsd: QueryProp<Decimal>
-  labels: { errorTitle: string; loading: EmptyStateDescription; empty: EmptyStateDescription }
+  emptyState: EmptyStateCardProps
 }
 
 export type UserPositionsTableData = ResidualClaimsTableData & { totalLiquidityUsd: QueryProp<Decimal> }

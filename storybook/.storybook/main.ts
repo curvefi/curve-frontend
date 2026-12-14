@@ -1,5 +1,10 @@
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { mergeConfig } from 'vite'
 import type { StorybookConfig } from '@storybook/react-vite'
+
+/** This function is used to resolve the absolute path of a package. It is needed in projects that are set up within a monorepo. */
+const getAbsolutePath = (value: string) => dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)))
 
 const config: StorybookConfig = {
   stories: [
@@ -11,9 +16,14 @@ const config: StorybookConfig = {
     '../../packages/**/*.stories.@(js|jsx|mjs|mts|ts|tsx)',
   ],
   staticDirs: ['../public', '../../packages/evm-ui/public', '../../packages/ui/public'],
-  addons: ['@chromatic-com/storybook', '@storybook/addon-themes', '@storybook/addon-a11y', '@storybook/addon-docs'],
+  addons: [
+    getAbsolutePath('@chromatic-com/storybook'),
+    getAbsolutePath('@storybook/addon-themes'),
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@storybook/addon-docs'),
+  ],
 
-  framework: { name: '@storybook/react-vite', options: {} },
+  framework: { name: getAbsolutePath('@storybook/react-vite'), options: {} },
 
   core: { disableTelemetry: true },
 

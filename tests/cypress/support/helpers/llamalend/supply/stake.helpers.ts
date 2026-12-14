@@ -1,22 +1,16 @@
-import { BigNumber } from 'bignumber.js'
 import type { Decimal } from '@primitives/decimal.utils'
 import {
-  getSupplyInputBalanceValueAttr,
   checkSupplyActionInfoValues,
   checkSupplySubmitButtonText,
   submitSupplyForm,
   touchSupplyInput,
   writeSupplyInput,
   checkSupplyAlert,
+  type SupplySubmitOptions,
 } from './supply.helpers'
 
-export const submitStakeForm = (isMocked = false) =>
-  submitSupplyForm('stake', { message: 'Stake successful!', approvalMessage: 'Approved stake' }, isMocked)
-
-export const readStakeAvailableAssets = (isMocked = false) =>
-  getSupplyInputBalanceValueAttr('stake', isMocked)
-    .should(balanceValue => expect(new BigNumber(balanceValue || '0').gt(0)).to.equal(true))
-    .then(balanceValue => balanceValue as Decimal)
+export const submitStakeForm = (options: SupplySubmitOptions = {}) =>
+  submitSupplyForm({ form: 'stake', message: 'Stake successful!', approvalMessage: 'Approved stake', ...options })
 
 /**
  * Fill in the stake form with the specified underlying asset value.
@@ -47,7 +41,7 @@ export function checkStakeSubmit({
     return
   }
 
-  checkSupplySubmitButtonText('stake', buttonText, isMocked)
+  checkSupplySubmitButtonText({ type: 'stake', buttonText, isMocked })
 }
 
 /**
@@ -82,7 +76,7 @@ export function checkStakeDetailsLoaded({
     hasApi,
     isMocked,
   })
-  checkSupplySubmitButtonText('stake', expectedButtonText, isMocked)
+  checkSupplySubmitButtonText({ type: 'stake', buttonText: expectedButtonText, isMocked })
 }
 
 /**

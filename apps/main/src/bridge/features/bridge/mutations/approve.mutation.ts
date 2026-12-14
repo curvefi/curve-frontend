@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type OnTransactionSuccess, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { t } from '@ui/lib/i18n'
@@ -12,11 +12,11 @@ type BridgeApproveMutation = { amount: Decimal }
 
 type BridgeApproveOptions = {
   chainId: number
-  onApproved: OnTransactionSuccess<BridgeApproveMutation>
+  syncWithChain: SyncWithChain<BridgeApproveMutation>
   onReset: () => void
 }
 
-export const useBridgeApproveMutation = ({ chainId, onApproved, ...props }: BridgeApproveOptions) => {
+export const useBridgeApproveMutation = ({ chainId, syncWithChain, ...props }: BridgeApproveOptions) => {
   const { mutate, error, isPending } = useEvmMutation<BridgeApproveMutation>({
     mutationKey: [{ chainId, name: 'bridge-approve' }] as const,
     mutationFn: async ({ amount }) =>
@@ -27,7 +27,7 @@ export const useBridgeApproveMutation = ({ chainId, onApproved, ...props }: Brid
     validationParams: { chainId },
     pendingMessage: mutation => t`Approving... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Approved! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
-    onSuccess: onApproved,
+    syncWithChain,
     ...props,
   })
 

@@ -6,7 +6,6 @@ import { useLlamalendAppStats } from '@/llamalend/hooks/useLlamalendAppStats'
 import { useLlamalendRoutes } from '@/llamalend/hooks/useLlamalendRoutes'
 import { useWallet } from '@evm-ui/features/connect-wallet'
 import { WagmiConnectModal } from '@evm-ui/features/connect-wallet/ui/WagmiConnectModal'
-import { type TvlSource, useNetworksTVL } from '@evm-ui/queries/prices-networks.query'
 import {
   APP_LINK,
   Pages,
@@ -30,6 +29,7 @@ import { getHeaderSections } from '@ui/features/layout/Header/header-sections.ut
 import { PageLayout } from '@ui/features/layout/PageLayout'
 import { getNetworkSwitchHref } from '@ui/features/layout/switch-chain/switch-policies'
 import type { Maintenance } from '@ui/features/maintenance/hooks/useMaintenance'
+import { type TvlSource, useNetworksTVL } from '@ui/features/queries/prices-networks.query'
 
 const useAppStats = (currentApp: AppName, network: NetworkDef) =>
   [
@@ -64,7 +64,7 @@ const TVL_SOURCES: Record<AppMenuOption, TvlSource> = {
 }
 
 // Sometimes a network has been defined and needs to be accessed for legacy purposes, but we want to hide it from the list for whatever reason.
-const HIDE_CHAINS: number[] = [Chain.ZkSync, Chain.Mantle]
+const HIDE_CHAINS: number[] = [Chain.ZkSync, Chain.Mantle, Chain.Fantom]
 
 /** Resolves the given links based on current network and pathname */
 const resolveLinks = ({ blockchainId, pathname }: { blockchainId: string; pathname: string }) =>
