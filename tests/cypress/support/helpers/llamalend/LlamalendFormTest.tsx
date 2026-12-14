@@ -30,9 +30,11 @@ import { CurveContext } from '@evm-ui/features/connect-wallet/lib/CurveContext'
 import { CurveProvider } from '@evm-ui/features/connect-wallet/lib/CurveProvider'
 import { ConnectState } from '@evm-ui/features/connect-wallet/lib/types'
 import { useWallet } from '@evm-ui/features/connect-wallet/lib/useWallet'
+import { CHAIN_BLOCKCHAIN_IDS } from '@evm-ui/features/connect-wallet/lib/wagmi/constants'
 import { MarketType } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import type { Decimal } from '@primitives/decimal.utils'
+import { Chain } from '@primitives/network.utils'
 import { Loading } from '@ui/components/Loading'
 import { FormPlacementProvider } from '@ui/features/form-context/FormPlacementProvider'
 import { constQ, type Range } from '@ui/features/queries/util'
@@ -62,8 +64,8 @@ const FORMS: Record<LlamalendForm, (props: FormProps) => ReactNode> = {
   stake: () => <StakeForm networks={llamaNetworks} />,
   unstake: () => <UnstakeForm networks={llamaNetworks} />,
   'supply-claim': () => <SupplyClaimTab networks={llamaNetworks} />,
-  'scrvusd-deposit': () => <ScrvUsdDepositForm network="ethereum" />,
-  'scrvusd-withdraw': () => <ScrvUsdWithdrawForm network="ethereum" />,
+  'scrvusd-deposit': () => <ScrvUsdDepositForm network={CHAIN_BLOCKCHAIN_IDS[Chain.Ethereum]} />,
+  'scrvusd-withdraw': () => <ScrvUsdWithdrawForm network={CHAIN_BLOCKCHAIN_IDS[Chain.Ethereum]} />,
 }
 
 const MarketForm = ({

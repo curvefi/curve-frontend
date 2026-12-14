@@ -29,6 +29,7 @@ import { createVirtualTestnet, createTenderlyWagmiConfigFromVNet } from '@cy/sup
 import { type TenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly/vnet'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { CurveProvider } from '@evm-ui/features/connect-wallet/lib/CurveProvider'
+import { CHAIN_BLOCKCHAIN_IDS } from '@evm-ui/features/connect-wallet/lib/wagmi/constants'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
@@ -37,7 +38,6 @@ import { decimalGreaterThan, decimalMinus, decimalMultiply, decimalSum } from '@
 
 type ScrvUsdForm = 'deposit' | 'withdraw'
 
-const SCRVUSD_NETWORK = 'ethereum'
 const ETH_FUND_AMOUNT = '1' as Decimal
 const ScrvUsdFormComponents = { deposit: ScrvUsdDepositForm, withdraw: ScrvUsdWithdrawForm } satisfies Record<
   ScrvUsdForm,
@@ -71,7 +71,7 @@ describe('scrvUSD', () => {
           <FormPlacementProvider placement="inline">
             <Stack sx={{ maxWidth: 520, gap: 2 }}>
               <UserPosition chainId={Chain.Ethereum} />
-              <FormComponent network={SCRVUSD_NETWORK} />
+              <FormComponent network={CHAIN_BLOCKCHAIN_IDS[Chain.Ethereum]} />
             </Stack>
           </FormPlacementProvider>
         </CurveProvider>
