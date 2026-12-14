@@ -2,11 +2,11 @@ import Stack from '@mui/material/Stack'
 import { formatNumber } from '@primitives/number.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
-import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { getCreatePoolTokens } from './create-pool.utils'
+import { getCreatePoolTokens, createPoolTokenDecimalsField } from './create-pool.utils'
 import { CreatePoolField } from './CreatePoolField'
 import type { CreatePoolLiquidityProps } from './types'
 
@@ -34,6 +34,7 @@ export const CreatePoolLiquidity = ({
               <CreatePoolField
                 form={form}
                 name={poolAmountField(index)}
+                relatedFields={[poolMaxAmountField(index), createPoolTokenDecimalsField(index)]}
                 label={token?.symbol ?? `${t`Token`} ${index + 1}`}
                 unit={token?.symbol}
                 placeholder={formatNumber(0, 'token.amount')}

@@ -1,11 +1,14 @@
 import type { StellarContract } from '@/stellar/features/connect-wallet/address'
-import type { NetworkQuery, UserQuery } from '@/stellar/queries/query-types'
+import type { NetworkQuery, UserParams, UserQuery } from '@/stellar/queries/query-types'
 import type { CreatePoolFormValues, PoolParameters } from '@ui/features/create-pool/types'
 import type { DeepPartial } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
+export type CreatePoolFormContext = NetworkQuery & UserParams
+
 type CreatePoolValues = PoolParameters &
   Pick<CreatePoolFormValues, 'poolName' | 'symbol'> & { coins: StellarContract[] }
+
 export type CreatePoolQuery = CreatePoolValues &
   NetworkQuery &
   UserQuery & { factory: StellarContract; implementationIndex: number; wasmHash: number[] }

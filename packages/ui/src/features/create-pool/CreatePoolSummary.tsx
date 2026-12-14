@@ -23,7 +23,7 @@ import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
-import { getCreatePoolTokens } from './create-pool.utils'
+import { getCreatePoolLiquidityFields, getCreatePoolTokens } from './create-pool.utils'
 import type { CreatePoolSummaryProps } from './types'
 
 const { Spacing } = SizesAndSpaces
@@ -53,7 +53,7 @@ const SummarySection = ({ title, children }: { title: string; children: ReactNod
 )
 
 const SummaryCard = ({
-  form: { values },
+  form: { values, isDisabled },
   formId,
   creationFee,
   poolType,
@@ -66,7 +66,6 @@ const SummaryCard = ({
   wallet,
   isPending,
   isLoading,
-  isDisabled,
   created,
   isFunded,
   transactions,
@@ -222,9 +221,17 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
         <SummaryCard {...props} />
         <FormAlerts
           error={props.error}
-          formErrors={props.formErrors}
+          formErrors={props.form.formState.visibleErrors}
           userAddress={props.userAddress}
-          handledErrors={['amplification', 'fee', 'feeMultiplier', 'priceOracleAveragingWindow', 'poolName', 'symbol']}
+          handledErrors={[
+            'amplification',
+            'fee',
+            'feeMultiplier',
+            'priceOracleAveragingWindow',
+            'poolName',
+            'symbol',
+            ...getCreatePoolLiquidityFields(props.form.values.tokenCount),
+          ]}
         />
       </Stack>
     </WithWrapper>

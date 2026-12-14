@@ -5,11 +5,10 @@ import FormLabel from '@mui/material/FormLabel'
 import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import { fromEntries } from '@primitives/objects.utils'
-import type { FormUpdates, UseFormReturn } from '@ui/features/forms'
 import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
 import type { PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { decimal } from '@ui/lib/decimal'
-import type { CreatePoolFormValues, PoolParameters } from './types'
+import type { CreatePoolValidatedForm, CreatePoolValues, CreatePoolComputed, PoolParameters } from './types'
 
 /**
  * Binds compact text and numeric inputs to the form, including conversion, labels and field errors.
@@ -18,6 +17,7 @@ import type { CreatePoolFormValues, PoolParameters } from './types'
 export const CreatePoolField = ({
   form: {
     values,
+    params,
     update,
     isTouched,
     formState: { errors },
@@ -30,20 +30,25 @@ export const CreatePoolField = ({
   disabled,
   placeholder,
   additionalUpdates,
+  relatedFields = [],
 }: {
-  form: UseFormReturn<CreatePoolFormValues>
+  form: CreatePoolValidatedForm
   label: string
   helperText?: ReactNode
   unit?: string
   disabled: boolean
   placeholder?: string
-  additionalUpdates?: FormUpdates<CreatePoolFormValues>
+  relatedFields?: (keyof CreatePoolComputed)[]
+  additionalUpdates?: Partial<CreatePoolValues>
 } & (
   | { inputType: 'text'; name: 'poolName' | 'symbol' }
   | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField }
 )) => {
   const id = useId()
-  const error = isTouched(name) && errors[name]?.message
+  const error =
+    isTouched(name) &&
+    (errors[name]?.message ??
+      relatedFields.map(field => params[field] !== undefined && errors[field]).find(error => !!error)?.message)
   const inputProps = { id, size: 'small', variant: 'outlined', error: !!error, disabled, placeholder } as const
   return (
     <FormControl error={!!error} fullWidth>

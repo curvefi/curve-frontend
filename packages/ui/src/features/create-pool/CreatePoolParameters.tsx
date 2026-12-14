@@ -5,12 +5,11 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { Accordion } from '@ui/components/Accordion'
-import type { UseFormReturn } from '@ui/features/forms'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
 import { CreatePoolField } from './CreatePoolField'
-import type { CreatePoolFormValues, PoolParameter, PoolParameterRanges, PoolPreset, PoolTypeOption } from './types'
+import type { CreatePoolValidatedForm, PoolParameter, PoolParameterRanges, PoolPreset, PoolTypeOption } from './types'
 
 const { Spacing } = SizesAndSpaces
 const CREATE_POOL_GRID_SIZE = { mobile: 12, tablet: 6 } as const
@@ -22,7 +21,7 @@ const ParameterField = ({
   unit,
   helperText,
   disabled,
-}: PoolParameter & { form: UseFormReturn<CreatePoolFormValues>; disabled: boolean; helperText: string }) => (
+}: PoolParameter & { form: CreatePoolValidatedForm; disabled: boolean; helperText: string }) => (
   <Grid size={CREATE_POOL_GRID_SIZE}>
     <CreatePoolField
       form={form}
@@ -44,7 +43,7 @@ export const CreatePoolParameters = ({
   ranges,
   tokenSymbol,
 }: {
-  form: UseFormReturn<CreatePoolFormValues>
+  form: CreatePoolValidatedForm
   disabled: boolean
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
