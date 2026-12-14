@@ -65,8 +65,10 @@ export const checkLeverageCheckbox = (leverage: LeverageToggle) => {
 
 export const waitForRoutesLoaded = (scenario: FormScenario, submitButtonTestId: string) => {
   cy.get('[data-testid="loan-action-settings"] [data-testid="route-provider-accordion"]').click()
-  cy.wait('@routerRoutes', TIMEOUTS[ROUTES_TIMEOUTS[scenario.mode]])
-  cy.get('[data-testid="refresh-button"]').should('be.enabled')
+  const routesTimeout = TIMEOUTS[ROUTES_TIMEOUTS[scenario.mode]]
+  cy.wait('@routerRoutes', routesTimeout)
+  // enabled once every provider answered, a failing one is retried first
+  cy.get('[data-testid="refresh-button"]', routesTimeout).should('be.enabled')
   cy.get(`[data-testid="${submitButtonTestId}"]`, TIMEOUTS[getScenarioTimeout(scenario, 'simulation')]).should(
     'be.enabled',
   )
