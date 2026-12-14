@@ -110,7 +110,8 @@ describe('Error Boundary', () => {
         const lines = envelope.split('\n').filter(Boolean)
         const event = JSON.parse(lines[2]) as SentryPayload // event payload is the third line
 
-        const body = event.extra.body
+        const body = event.extra?.body
+        expect(body, `Sentry envelope: ${envelope}`).to.be.an('object')
         expect(Object.keys(body)).to.have.members(['formData', 'url', 'context'])
         expect(body.formData).to.deep.equal({ address, contactMethod: 'email', contact, description })
         expect(body.url).to.equal(url)
@@ -177,8 +178,8 @@ describe('Error Boundary', () => {
   it('should open error report without wallet address when app crashes before WagmiProvider', () => {
     cy.visit('/dex/ethereum/pools', {
       onBeforeLoad: win => {
-        // Force useWagmiConfig to throw before it can render WagmiProvider.
-        win.CypressTestConnectorChain = -1
+        // Invalid persisted JSON throws in the storage hook before WagmiProvider renders.
+        win.localStorage.setItem('impersonated-address', 'invalid-json')
       },
     })
 

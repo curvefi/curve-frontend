@@ -1,5 +1,3 @@
-import { useReadContract } from 'wagmi'
-import { refuelPoolAbi } from '@/dex/features/manage-pool/abi'
 import { BorrowInformationContainer } from '@/dex/features/manage-pool/components/BorrowInformationContainer'
 import { DailyRefuelsChart } from '@/dex/features/manage-pool/components/DailyRefuelsChart'
 import { RecentRefuels } from '@/dex/features/manage-pool/components/recent-refuels'
@@ -7,6 +5,7 @@ import { RefuelPricesChart } from '@/dex/features/manage-pool/components/RefuelP
 import { RefuelSharesChart } from '@/dex/features/manage-pool/components/RefuelSharesChart'
 import { ReservesCompositionChart } from '@/dex/features/manage-pool/components/ReservesCompositionChart'
 import { useRefuelPool } from '@/dex/features/manage-pool/queries/pools.query'
+import { useRefuelBudget } from '@/dex/features/manage-pool/queries/refuel-budget.query'
 import { RefuelFormTabs } from '@/dex/features/manage-pool/RefuelFormTabs'
 import { useChainId } from '@/dex/hooks/useChainId'
 import { usePoolTvl } from '@/dex/queries/pool-tvl.query'
@@ -16,7 +15,6 @@ import type { Chain } from '@curvefi/prices-api'
 import { dexPages } from '@evm-ui/shared/routes'
 import Grid from '@mui/material/Grid'
 import { formatNumber } from '@primitives/number.utils'
-import { DEFAULT_DECIMALS } from '@primitives/objects.utils'
 import { Banner } from '@ui/features/banners/Banner'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
@@ -43,18 +41,13 @@ export const ManagePool = () => {
   const pool = useRefuelPool({ blockchainId, poolAddress })
   const tvl = usePoolTvl({ chainId, poolAddress })
   const volume = usePoolVolume({ chainId, poolAddress })
-  const refuelShares = useReadContract({
-    address: poolAddress,
-    abi: refuelPoolAbi,
-    functionName: 'donation_shares',
-    chainId,
-  })
+  const { data: refuelBudget } = useRefuelBudget({ chainId, poolAddress })
 
   // After consultation with Michael K, it was determined that the reserve ratio should be the ratio of available refuel shares to the total supply of LP tokens (as they're both represented in the same units)
   const reserveRatio =
-    refuelShares.data == null || pool.data == null || pool.data.lpTokenSupply === 0
+    refuelBudget == null || pool.data == null || pool.data.lpTokenSupply === 0
       ? undefined
-      : Number(refuelShares.data) / 10 ** DEFAULT_DECIMALS / pool.data.lpTokenSupply
+      : Number(refuelBudget.shares) / pool.data.lpTokenSupply
 
   return (
     poolAddress && (

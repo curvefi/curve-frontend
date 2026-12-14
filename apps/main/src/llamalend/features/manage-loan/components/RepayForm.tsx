@@ -40,7 +40,7 @@ function RepayTokenSelector<ChainId extends IChainId>({
     const {
       tokens: [singleToken],
     } = props
-    return <TokenLabel blockchainId={singleToken.chain} token={singleToken} label={singleToken.symbol} />
+    return <TokenLabel blockchainId={singleToken.chain} token={singleToken} label={singleToken.symbol} size="lg" />
   }
   return (
     <TokenSelector

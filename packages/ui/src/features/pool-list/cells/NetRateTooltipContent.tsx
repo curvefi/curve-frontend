@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack'
 import { formatNumber } from '@primitives/number.utils'
+import { joinButtonText } from '@primitives/string.utils'
 import { TooltipDescription, TooltipItem, TooltipItems, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 import type { PoolTableMeta } from '../types'
@@ -18,7 +19,7 @@ const NetRateIncentivesTooltipItems = ({
   <TooltipItems secondary>
     <TooltipItem title={t`Liquidity incentives`}>{formatNumber(incentivesRate, 'percent.rate')}</TooltipItem>
     {!!unboostedCrvRate && (
-      <TooltipItem variant="subItem" title="CRV" titleIcon={crvToken && { ...crvToken, size: 'mui-sm' }}>
+      <TooltipItem variant="subItem" title="CRV" titleIcon={crvToken && { ...crvToken, size: 'sm' }}>
         {formatNumber(unboostedCrvRate, 'percent.rate')}
       </TooltipItem>
     )}
@@ -39,7 +40,11 @@ export const NetRateTooltipContent = ({
 }: ReturnType<typeof getNetRateTooltipData> & { crvToken: PoolTableMeta['crvToken'] }) => (
   <TooltipWrapper>
     <TooltipDescription
-      text={t`Estimated net yield from base APR, unboosted CRV gauge APR, and various reward APRs.`}
+      text={t`Estimated net yield from ${joinButtonText(
+        t`base APR`,
+        (crvRateRange ?? incentiveItems?.unboostedCrvRate) && t`unboosted CRV gauge APR`,
+        t`various reward APRs`,
+      )}.`}
     />
     <Stack>
       <TooltipItems secondary>
@@ -58,7 +63,7 @@ export const NetRateTooltipContent = ({
           <TooltipItems secondary extraMargin>
             <TooltipItem
               title={t`Max veCRV Boost (2.5x)`}
-              titleIcon={crvToken && { ...crvToken, size: 'mui-sm' }}
+              titleIcon={crvToken && { ...crvToken, size: 'sm' }}
               variant="independent"
             >
               {formatNumber(crvRateRange.boostedRate, 'percent.rate')}

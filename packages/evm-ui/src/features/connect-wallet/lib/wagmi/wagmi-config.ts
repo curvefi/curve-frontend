@@ -1,6 +1,7 @@
 import memoize from 'memoizee'
 import type { Chain } from 'viem'
-import { createConfig, type Transport, type CreateConnectorFn, type Config } from '@wagmi/core'
+import { assert } from '@primitives/objects.utils'
+import { type Config, createConfig, type CreateConnectorFn, type Transport } from '@wagmi/core'
 import { connectors as defaultConnectors } from './connectors'
 
 declare module 'wagmi' {
@@ -15,24 +16,10 @@ declare module 'wagmi' {
 let _config: Config | undefined
 
 /**
- * Returns the current wagmi config instance for use outside React context, like in `queryFn`.
- *
- * **Why this exists:**
- * TanStack Query's `queryFn` runs outside the React component tree, so it cannot
- * use hooks like `useConfig()` from wagmi. This singleton provides imperative access
- * to the wagmi config for on-chain reads (e.g., `readContract`) within query functions.
- *
- * **Example use case:**
- * Fetching the sreusd -> reusd exchange rate via `readContract` as part of the
- * token USD rate query's fallback logic.
- *
- * Alternatives considered:
- * - Splitting queries: doesn't scale well with our combined usage of `getQueryData`,
- *   `useQuery`, `fetchQuery`, and `getQueryOptions` via `queryFactory`
- * - Passing config through query params: you can't pass complex non-serializable objects from classes
- * - Importing or creating a config inside `queryFn` is not possible due its dependencies and complex factory function
+ * Return the current wagmi config instance for use outside React context, like in `queryFn`.
+ * `queryFn` runs outside the React component tree, so it cannot use hooks like `useConfig()` from wagmi.
  */
-export const getWagmiConfig = () => _config
+export const requireWagmiConfig = () => assert(_config, 'Wagmi config is unavailable')
 
 type CreateWagmiConfigOptions<TChains extends readonly [Chain, ...Chain[]]> = {
   /** An array of Chain objects to configure */

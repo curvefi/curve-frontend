@@ -8,14 +8,19 @@ import {
   refreshSupportedWallets,
   type WalletConnector,
 } from '@/stellar/features/connect-wallet/stellar-wallet-kit/wallet'
+import { maybe } from '@primitives/objects.utils'
+import { useImpersonatedAddress } from '@ui/features/storage/useLocalStorage'
 import { useSwitch } from '@ui/hooks/useSwitch'
+import { createImpersonatedWallet } from './stellar-wallet-kit/impersonated-wallet'
 import { WalletContext } from './useWallet'
 
 const useConnect = ({
+  setAddress,
   setError,
   openModal,
   closeModal,
 }: {
+  setAddress: (address: StellarAddress) => void
   setError: (error: Error | undefined) => void
   openModal: () => void
   closeModal: () => void
@@ -39,10 +44,11 @@ const useConnect = ({
 
       setConnectingToId(connector.id)
       return connectWallet(connector)
+        .then(setAddress)
         .then(closeModal, setError)
         .finally(() => setConnectingToId(null))
     },
-    [closeModal, openModal, setError, startLoadingConnectors, stopLoadingConnectors],
+    [closeModal, openModal, setAddress, setError, startLoadingConnectors, stopLoadingConnectors],
   )
 
   return { connect, connectors, connectingToId, isConnecting: isLoadingConnectors || connectingToId !== null }
@@ -76,10 +82,16 @@ export const StellarWalletProvider = ({ children }: { children: ReactNode }) => 
   const [address, setAddress] = useState<StellarAddress>()
   const [showModal, openModal, closeModal] = useSwitch(false)
   const [error, setError] = useState<Error>()
-  const { connect, connectors, connectingToId, isConnecting } = useConnect({ setError, openModal, closeModal })
+  const { connect, connectors, connectingToId, isConnecting } = useConnect({
+    setAddress,
+    setError,
+    openModal,
+    closeModal,
+  })
   const disconnect = useDisconnect({ setError, openModal, closeModal })
 
-  useEffect(() => initWallet(setError), [])
+  const [impersonatedAddress, setImpersonatedAddress] = useImpersonatedAddress()
+  useEffect(() => initWallet(setError, maybe(impersonatedAddress, createImpersonatedWallet)), [impersonatedAddress])
   useEffect(() => onWalletAddressChanged(setAddress), [])
 
   return (
@@ -88,7 +100,10 @@ export const StellarWalletProvider = ({ children }: { children: ReactNode }) => 
         address,
         connectors,
         connect,
-        disconnect,
+        disconnect: async () => {
+          setImpersonatedAddress(undefined)
+          await disconnect()
+        },
         isConnected: Boolean(address),
         isConnecting,
         connectingToId,

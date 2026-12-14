@@ -36,8 +36,6 @@ export const AppLibs = {
   lend: 'llamaApi',
   llamalend: 'llamaApi',
   bridge: 'curveApi',
-  // Technically this app doesn't need a lib, but making this optional opens a can of worms. Refactor later.
-  analytics: 'curveApi',
 } satisfies Record<AppName, LibKey | undefined>
 type AppLibMap = typeof AppLibs
 
