@@ -147,6 +147,7 @@ export const useAdvancedDetailsData = ({
         })),
       ),
     ),
+    borrowCap: mapQuery(capAndAvailable, ({ borrowCap }) => borrowCap),
     totalBorrowers: mapQuery(marketOverview, ({ totalBorrowers }) => totalBorrowers),
     borrowedUsdRate: q(borrowedUsdRate),
     deployedDays: mapQuery(marketOverview, ({ deployedDays }) => deployedDays),
