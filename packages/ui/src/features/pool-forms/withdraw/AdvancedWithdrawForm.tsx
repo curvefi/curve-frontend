@@ -4,12 +4,13 @@ import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { FormButton } from '@ui/features/forms/FormButton'
+import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
 import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolTokenInputs } from '@ui/features/pool-forms/PoolTokenInputs'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import type { AdvancedWithdrawFormValues } from './withdraw-form.utils'
+import type { AdvancedWithdrawFormValues, AdvancedWithdrawValues } from './withdraw-form.utils'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
 export const AdvancedWithdrawForm = ({
@@ -33,7 +34,8 @@ export const AdvancedWithdrawForm = ({
   canWithdrawWrapped,
   canWithdrawUnbalanced,
   hasStaked,
-}: PoolFormProps<AdvancedWithdrawFormValues> & {
+}: Omit<PoolFormProps<AdvancedWithdrawFormValues>, 'form'> & {
+  form: FormControl<AdvancedWithdrawValues>
   hasStaked: boolean
   canWithdrawWrapped: boolean | undefined
   canWithdrawUnbalanced: boolean
@@ -49,7 +51,7 @@ export const AdvancedWithdrawForm = ({
       <FormTokenInput
         form={form}
         name="lpAmount"
-        relatedFields={['maxLpAmount']}
+        relatedFields={['maxLpAmount', 'supply', 'seedLock', 'expectedLp']}
         max={{ balance: lpBalance }}
         label={t`LP amount`}
         inputBalanceUsd={lpAmountUsd}
@@ -96,7 +98,9 @@ export const AdvancedWithdrawForm = ({
       error={error}
       formErrors={formErrors}
       handledErrors={[
-        ...(form.values.isBalanced ? ['lpAmount' as const, 'maxLpAmount' as const] : []),
+        ...(form.values.isBalanced
+          ? ['lpAmount' as const, 'maxLpAmount' as const, 'supply' as const, 'seedLock' as const, 'expectedLp' as const]
+          : []),
         ...(allTokenFields(tokens?.length) ?? []),
       ]}
       userAddress={userAddress}
