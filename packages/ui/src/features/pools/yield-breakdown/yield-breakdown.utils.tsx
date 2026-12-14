@@ -2,6 +2,7 @@ import { partition, sum } from 'lodash'
 import type { Address } from '@primitives/address.utils'
 import { maybe, maybes, notFalsy, notFalsyArray, type Nullish } from '@primitives/objects.utils'
 import { RewardIcon } from '@ui/components/RewardIcon'
+import { CampaignTooltipContent } from '@ui/features/campaigns/CampaignTooltipContent'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import type { getNetRateTooltipData } from '@ui/features/pool-list/cells/utils'
 import { BaseRateTooltipContent } from '@ui/features/pools/BaseRateTooltipContent'
@@ -121,8 +122,9 @@ const getCampaignRows = ({
   addressDisplay: AddressDisplay
   campaigns: CampaignRewards[]
 }) =>
-  campaigns.flatMap(({ reward, symbol, platform, platformImageId }) =>
-    notFalsy<YieldBreakdownRow>(
+  campaigns.flatMap(campaign => {
+    const { reward, symbol, platform, platformImageId } = campaign
+    return notFalsy<YieldBreakdownRow>(
       reward?.type === 'apr' && {
         source: {
           icon: <RewardIcon src={platformImageId} alt={platform} size="lg" />,
@@ -134,9 +136,10 @@ const getCampaignRows = ({
         explorerUrl: addressDisplay.scanAddressPath(chainId, reward.address),
         price: constQ(reward.price),
         rate: reward.value,
+        rateTooltip: { title: <CampaignTooltipContent campaign={campaign} showRate={false} />, clickable: true },
       },
-    ),
-  )
+    )
+  })
 
 const getBaseRow = ({
   dailyRate,

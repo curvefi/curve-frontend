@@ -1,54 +1,37 @@
-import { stellarAddressDisplay } from '@/stellar/features/connect-wallet/address'
-import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
-import type { PoolQuery } from '@/stellar/queries/query-types'
+import type { ReactNode } from 'react'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
-import { notFalsy } from '@primitives/objects.utils'
-import { RewardIcon } from '@ui/components/RewardIcon'
-import { CampaignTooltipContent } from '@ui/features/campaigns/CampaignTooltipContent'
+import type { CampaignRewards } from '@ui/features/campaigns/types'
 import { getPointsCampaignRows } from '@ui/features/points-campaigns/points-campaigns.utils'
 import { PointsCampaignsTable } from '@ui/features/points-campaigns/PointsCampaignsTable'
-import type { YieldBreakdownRow } from '@ui/features/pools/yield-breakdown/types'
+import type { YieldBreakdownData } from '@ui/features/pools/yield-breakdown/yield-breakdown.utils'
 import { YieldBreakdown } from '@ui/features/pools/yield-breakdown/YieldBreakdown'
-import { constQ } from '@ui/features/queries/util'
+import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import { usePoolCampaigns } from './usePoolCampaigns'
 
-export const PoolCampaigns = ({ network, pool }: PoolQuery) => {
-  const campaigns = usePoolCampaigns({ network }).data[pool] ?? []
-  const points = getPointsCampaignRows(campaigns)
-  const rows = campaigns.flatMap<YieldBreakdownRow>(campaign => {
-    const { reward, symbol, platform, platformImageId } = campaign
-    return notFalsy(
-      reward?.type === 'apr' && {
-        source: {
-          icon: <RewardIcon src={platformImageId} alt={platform} size="lg" />,
-          iconPosition: 'left',
-          primary: symbol,
-        },
-        address: reward.address,
-        displayAddress: stellarAddressDisplay.shortenAddress(reward.address),
-        explorerUrl: stellarAddressDisplay.scanAddressPath(STELLAR_NETWORKS[network].chainId, reward.address),
-        rateTooltip: { title: <CampaignTooltipContent campaign={campaign} showRate={false} />, clickable: true },
-        price: constQ(reward.price),
-        rate: reward.value,
-      },
-    )
-  })
+export const PoolCampaigns = ({
+  campaigns,
+  yieldBreakdown,
+  totalTooltip,
+}: {
+  campaigns: QueryProp<CampaignRewards[]>
+  yieldBreakdown: QueryProp<YieldBreakdownData>
+  totalTooltip: ReactNode
+}) => {
+  const points = mapQuery(campaigns, getPointsCampaignRows)
 
   return (
     <>
-      {!!rows.length && (
-        <YieldBreakdown
-          rows={constQ(rows)}
-          total={constQ(rows.reduce((total, row) => total + (row.rate ?? 0), 0))}
-          maxBoostTotal={constQ(0)}
-        />
-      )}
-      {points.length > 0 && (
+      <YieldBreakdown
+        rows={mapQuery(yieldBreakdown, data => data.rows)}
+        total={mapQuery(yieldBreakdown, data => data.total)}
+        maxBoostTotal={mapQuery(yieldBreakdown, data => data.maxBoostTotal)}
+        totalTooltip={totalTooltip}
+      />
+      {!!points.data?.length && (
         <Card size="small">
           <CardHeader title={t`Points Campaigns`} />
-          <PointsCampaignsTable rows={points} />
+          <PointsCampaignsTable rows={points.data} />
         </Card>
       )}
     </>

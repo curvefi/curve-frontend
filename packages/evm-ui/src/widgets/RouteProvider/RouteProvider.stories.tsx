@@ -1,7 +1,7 @@
 import { type ComponentProps, useCallback, useEffect, useMemo, useRef } from 'react'
 import { ethAddress } from 'viem'
 import { WagmiProvider } from 'wagmi'
-import { createTestWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test-config'
+import { createImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/impersonation-config.ts'
 import { mockRoutes } from '@evm-ui/widgets/RouteProvider/route.mock'
 import Box from '@mui/material/Box'
 import { fromEntries, mapRecord } from '@primitives/objects.utils'
@@ -14,7 +14,7 @@ import { useResettableState } from '@ui/hooks/useResettableState'
 import { type RouteProviderProps, RouteProvidersAccordion } from './RouteProvidersAccordion'
 
 const { MaxWidth } = SizesAndSpaces
-const mockedWagmiConfig = createTestWagmiConfig()
+const mockedWagmiConfig = createImpersonationConfig()
 
 const RouteProviderStory = ({
   isExpanded: givenExpanded,
