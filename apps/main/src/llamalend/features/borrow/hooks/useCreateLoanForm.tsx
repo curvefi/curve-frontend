@@ -25,7 +25,7 @@ import { useCallbackSync, useFormSync, useOnChangeCallback } from '@ui/features/
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { combineQueryState } from '@ui/features/queries/combine'
-import { futureOrCurrentQ, mapQuery, q, type Range } from '@ui/features/queries/util'
+import { mapQuery, q, type Range } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 import { LEVERAGE, LoanPreset, PRESET_RANGES } from '../../../constants'
 import { useCreateLoanMutation } from '../../../mutations/create-loan.mutation'
@@ -146,12 +146,14 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     error: formActions.error ?? creationError ?? form.error,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
-        ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
+        ? { current: equityLeverage.current, future: equityLeverage.future }
         : null
       : {
-          data: expectedCollateral.data?.leverage,
-          // expectedCollateral is gated by maxDebt validation, so include maxDebt state for loading in the UI.
-          ...combineQueryState(maxTokenValues.debt, expectedCollateral),
+          future: q({
+            data: expectedCollateral.data?.leverage,
+            // expectedCollateral is gated by maxDebt validation, so include maxDebt state for loading in the UI.
+            ...combineQueryState(maxTokenValues.debt, expectedCollateral),
+          }),
         },
     exchangeRate: mapQuery(expectedCollateral, data => data.avgPrice ?? null),
     isApproved: q(useCreateLoanIsApproved(params)),

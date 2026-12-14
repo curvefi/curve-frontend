@@ -20,7 +20,7 @@ import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
 import { combineQueries } from '@ui/features/queries/combine'
-import { DISABLED_Q, futureOrCurrentQ, q, type QueryProp } from '@ui/features/queries/util'
+import { DISABLED_Q, q, type QueryProp } from '@ui/features/queries/util'
 
 /** Carry APR of the open position (current) and of the position after the action (future) */
 export type CarryApr = {
@@ -55,10 +55,7 @@ export function useCarryApr(
   const oraclePrice = q(useMarketOraclePrice(params, isEnabled))
   const marketYields = useMarketYields(isEnabled)
   const currentRates = q(useMarketRates(params, isEnabled))
-  const futureRates = futureOrCurrentQ(
-    q(useMarketFutureRates({ ...params, chainId, debtDelta }, isEnabled)),
-    currentRates,
-  )
+  const futureRates = q(useMarketFutureRates({ ...params, chainId, debtDelta }, isEnabled))
   const current = combineQueries(
     [q(useUserState(params, isEnabled)), oraclePrice, currentRates, marketYields],
     getPositionCarryApr,

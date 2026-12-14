@@ -6,7 +6,7 @@ import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { ActionInfoGasEstimate } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
 import { Form } from '@ui/features/forms/components/Form'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
-import { q } from '@ui/features/queries/util'
+import { constQ, q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
@@ -40,7 +40,7 @@ export const DepositRewardForm = () => {
         <Stack sx={{ gap: Spacing.xs }}>
           <ActionInfo
             label={t`Reward value`}
-            value={formatNumber(maybes([amount, tokenUsdRate], decimalMultiply), 'usd.amount')}
+            value={constQ(formatNumber(maybes([amount, tokenUsdRate], decimalMultiply), 'usd.amount'))}
             valueTooltip={tokenUsdRate && `${t`Token price`}: ${formatNumber(tokenUsdRate, 'usd.amount')}`}
             size="small"
           />

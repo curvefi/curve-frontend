@@ -2,8 +2,14 @@ import { getAddress } from 'viem'
 import { waitForRoutesLoaded } from '@cy/support/helpers/llamalend/create-loan.helpers'
 import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { notFalsy } from '@primitives/objects.utils'
-import { checkDebt, checkEstimatedTxCost, type DebtCheck, getActionValue, touchInput } from './action-info.helpers'
+import {
+  checkDebt,
+  checkEstimatedTxCost,
+  type DebtCheck,
+  getActionInfo,
+  getActionValue,
+  touchInput,
+} from './action-info.helpers'
 import { submitLoanForm } from './loan-form.helpers'
 
 const getRepayInput = () => cy.get('[data-testid^="repay-input-"] input[type="text"]', TIMEOUTS['ui.render']).first()
@@ -68,11 +74,15 @@ export function checkRepayDetailsLoaded({
   cy.get('[data-testid="loan-action-settings"]', TIMEOUTS['ui.render']).should(
     leverageEnabled ? 'be.visible' : 'not.be.visible',
   )
-  getActionValue(
-    'borrow-price-range',
-    getTimeoutCategory('tenderly', 'simulation', isMocked),
-    ...notFalsy(!isPriceChanged && 'previous'),
-  ).should('match', /(\d(\.\d+)?) - (\d(\.\d+)?)/)
+  getActionValue('borrow-price-range', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
+    'match',
+    /(\d(\.\d+)?) - (\d(\.\d+)?)/,
+  )
+  if (!isPriceChanged) {
+    getActionInfo('borrow-price-range', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
+      'not.exist',
+    )
+  }
   getActionValue('borrow-apr', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('include', '%')
   checkEstimatedTxCost({
     hasValue: hasApi && controllerApproved,

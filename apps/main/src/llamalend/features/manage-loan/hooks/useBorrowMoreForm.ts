@@ -31,8 +31,8 @@ import {
 } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import { invalidateBorrowMoreRouteQueries } from '@/llamalend/queries/borrow-more/borrow-more-route-invalidation'
 import {
-  type BorrowMoreFormValues,
   borrowMoreFormValidationSuite,
+  type BorrowMoreFormValues,
 } from '@/llamalend/queries/validation/borrow-more.validation'
 import { useControllerDelegationAction } from '@/llamalend/widgets/action-card/hooks/useControllerDelegationAction'
 import { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useLowSolvencyAction'
@@ -42,12 +42,12 @@ import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import type { RouteResponse } from '@evm-ui/queries/router-api/types'
 import type { Decimal } from '@primitives/decimal.utils'
-import { type Nullish, maybe, pick } from '@primitives/objects.utils'
+import { maybe, type Nullish, pick } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
 import { useCallbackSync, useFormSync, useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
-import { futureOrCurrentQ, mapQuery, q, type QueryProp, type Range } from '@ui/features/queries/util'
+import { mapQuery, q, type QueryProp, type Range } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 import { IS_DEVELOPMENT } from '@ui/lib/env'
 import { useMarketContext } from '../../market-context'
@@ -223,7 +223,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     isZapLeveraged: isEquityLeverage && !!collateralEvents.data?.isZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
-        ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
+        ? { current: equityLeverage.current, future: equityLeverage.future }
         : null
       : collateralLeverage,
     exchangeRate: mapQuery(expectedCollateral, data => data.avgPrice ?? null),

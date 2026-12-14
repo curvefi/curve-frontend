@@ -29,7 +29,7 @@ export const ActivityExpandedPanel: ExpandedPanelComponent<ActivityRow> = ({
 
   return (
     <Stack>
-      <ActionInfo label={ACTIVITY_TITLES[ActivityColumnId.Time]} value={formatDate(timestamp, 'long')} />
+      <ActionInfo label={ACTIVITY_TITLES[ActivityColumnId.Time]} value={constQ(formatDate(timestamp, 'long'))} />
       <AddressActionInfo
         chainId={chainId}
         title={ACTIVITY_TITLES[ActivityColumnId.Address]}
@@ -44,10 +44,12 @@ export const ActivityExpandedPanel: ExpandedPanelComponent<ActivityRow> = ({
           showValue && (
             <ActionInfo
               label={t`Value`}
-              value={formatActivityUsdValue(
-                { amount: deltas.find(({ amount }) => amount !== 0)?.amount, amountUsd: valueUsd, timestamp },
-                currentDate,
-                'usd.amount',
+              value={constQ(
+                formatActivityUsdValue(
+                  { amount: deltas.find(({ amount }) => amount !== 0)?.amount, amountUsd: valueUsd, timestamp },
+                  currentDate,
+                  'usd.amount',
+                ),
               )}
             />
           )
@@ -75,7 +77,7 @@ export const ActivityExpandedPanel: ExpandedPanelComponent<ActivityRow> = ({
           ))}
         </MetricsGrid>
       ) : (
-        <ActionInfo label={t`Amount`} value={UNAVAILABLE_NOTATION} />
+        <ActionInfo label={t`Amount`} value={constQ(UNAVAILABLE_NOTATION)} />
       )}
       {txUrl && <ExpandedPanelActions actions={getTransactionActions(txUrl)} />}
     </Stack>

@@ -9,6 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { SliderInput } from '@ui/features/forms/controls/SliderInput'
+import { constQ } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
@@ -88,7 +89,9 @@ type Story = StoryObj<typeof CheckboxFieldStory>
 export const Basic: Story = { parameters: { docs: { description: { story: 'Simple checkbox with label.' } } } }
 
 export const WithEndContent: Story = {
-  args: { endContent: <ActionInfo label={t`Leverage`} value={formatNumber(2.42, 'multiplier')} size="medium" /> },
+  args: {
+    endContent: <ActionInfo label={t`Leverage`} value={constQ(formatNumber(2.42, 'multiplier'))} size="medium" />,
+  },
   parameters: { docs: { description: { story: 'Checkbox with supplementary end content.' } } },
 }
 

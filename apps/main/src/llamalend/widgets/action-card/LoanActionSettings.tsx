@@ -10,7 +10,7 @@ import { maybe } from '@primitives/objects.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { PriceImpactActionInfo } from '@ui/features/forms/action-info/PriceImpactActionInfo'
 import { SlippageToleranceActionInfo } from '@ui/features/forms/slippage/SlippageToleranceActionInfo'
-import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { constQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { decimal } from '@ui/lib/decimal'
@@ -85,7 +85,7 @@ export const LoanActionSettings = ({
             labelTooltip={{
               title: t`The total percentage of the routed amount charged as routing fees, excluding network gas costs.`,
             }}
-            value={formatNumber(routes.selectedRoute.routerFeePercentage, 'percent.rate')}
+            value={constQ(formatNumber(routes.selectedRoute.routerFeePercentage, 'percent.rate'))}
             size="small"
             testId="borrow-router-fee"
           />

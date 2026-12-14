@@ -10,7 +10,7 @@ export const getActionInfo = (name: string, category: TimeoutCategory, field: Ac
 export const DECIMAL_REGEX = new RegExp(FULL_DECIMAL_REGEX.source.slice(1, -1)) // remove the start and end anchors
 export const DECIMAL_RANGE_REGEX = new RegExp([DECIMAL_REGEX.source, DECIMAL_REGEX.source].join(' - '))
 
-/** Reads the value once it has loaded: while loading, the future value shows the current one under a skeleton */
+/** Reads the value once its loading skeleton is gone. */
 export const getActionValue = (name: string, category: TimeoutCategory, field?: ActionInfoField) =>
   getActionInfo(name, category, field)
     .not('.MuiSkeleton-root *', TIMEOUTS[category])
@@ -77,24 +77,17 @@ export const checkDebt = (
   )
   if (checkLoanToValue) {
     getActionValue('borrow-ltv', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('include', '%')
-    getActionValue('borrow-ltv', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'include',
-      '%',
-    )
   }
 }
 
 /**
- * Checks that the current debt is as expected, and future value is displayed.
+ * Checks that the current debt is displayed without a comparison after the form resets.
  */
 export const checkCurrentDebt = (expectedCurrentDebt: Decimal, isMocked = false) => {
   getActionInfo('borrow-debt', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('be.visible')
   const expected = formatNumber(expectedCurrentDebt, 'token.amount')
   getActionValue('borrow-debt', getTimeoutCategory('tenderly', 'simulation', isMocked)).should('equal', expected)
-  getActionValue('borrow-debt', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-    'equal',
-    expected,
-  )
+  getActionInfo('borrow-debt', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should('not.exist')
 }
 
 export function touchInput(getInputFn: () => Cypress.Chainable) {

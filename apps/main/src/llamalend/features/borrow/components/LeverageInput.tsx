@@ -17,7 +17,7 @@ export const LeverageInput = ({
   /** A query shows its loading and error states on the checkbox */
   checked: QueryOrValue<boolean | undefined>
   /** A `null` query hides the leverage, a `null` value shows it as unavailable */
-  leverage: QueryProp<Decimal | null> | null
+  leverage: { current?: QueryProp<Decimal | null>; future: QueryProp<Decimal | null> } | null
   onToggle: (event: ChangeEvent<HTMLInputElement>) => void
 }) => (
   <CheckboxField
@@ -29,10 +29,12 @@ export const LeverageInput = ({
       leverage && (
         <ActionInfo
           label={t`Leverage`}
-          value={mapQuery(leverage, formatLeverage)}
-          valueColor={getLeverageValueColor(leverage.data)}
+          value={mapQuery(leverage.current, formatLeverage)}
+          futureValue={mapQuery(leverage.future, formatLeverage)}
+          currentValueColor={getLeverageValueColor(leverage.current?.data)}
+          valueColor={getLeverageValueColor(leverage.future.data)}
           size="medium"
-          data-testid={`${TEST_ID_PREFIX}-value`}
+          testId={TEST_ID_PREFIX}
         />
       )
     }

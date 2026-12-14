@@ -6,7 +6,7 @@ import { maybe, type Nullish } from '@primitives/objects.utils'
 import { SectionContentCard } from '@ui/components/SectionContentCard'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { AddressActionInfo } from '@ui/features/forms/action-info/AddressActionInfo'
-import type { QueryOrValue } from '@ui/features/queries/util'
+import { toQuery, constQ, type QueryOrValue } from '@ui/features/queries/util'
 import type { AddressDisplay } from '@ui/lib/address'
 import { t } from '@ui/lib/i18n'
 
@@ -30,14 +30,14 @@ export const Info = ({
   <Card size="extraSmall" variant="inline">
     <CardHeader title={t`Info`} />
     <CardContent component={SectionContentCard}>
-      <ActionInfo label={t`Pool type`} value={poolType} />
+      <ActionInfo label={t`Pool type`} value={toQuery(poolType)} />
 
       {maybe(basePoolAddress, address => (
         <AddressActionInfo chainId={chainId} title={t`Basepool`} address={address} display={addressDisplay} />
       ))}
 
       {maybe(vyperVersion, x => (
-        <ActionInfo label={t`Vyper version`} value={x} />
+        <ActionInfo label={t`Vyper version`} value={constQ(x)} />
       ))}
 
       {maybe(registryAddress, address => (
