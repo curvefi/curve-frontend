@@ -6,7 +6,7 @@ import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
-import { q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { mapQuery, q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
 import { IconButtonIconSize } from '@ui/features/themes/components/button/mui-icon-button'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import type { TypographyVariantKey } from '@ui/features/themes/typography'
@@ -144,15 +144,20 @@ export const ActionInfo = (props: ActionInfoProps) => {
       data-testid={testId}
       sx={applySxProps({ alignItems: 'center', columnGap: Spacing.sm, minHeight: rowHeight[size] }, sx)}
     >
-      <Typography
-        variant={labelSize[size]}
-        color={labelColor ?? 'textSecondary'}
-        component="div"
-        sx={{ flexGrow: 1, textAlign: 'start', whiteSpace: 'nowrap' }}
-      >
-        {toValue(label)}
-        <LabelTooltipIcon tooltip={labelTooltip} />
-      </Typography>
+      <Stack sx={{ flexGrow: 1, textAlign: 'start', whiteSpace: 'nowrap' }}>
+        <TypographySkeleton
+          query={mapQuery(toQuery(label), label => (
+            <>
+              {label}
+              <LabelTooltipIcon tooltip={labelTooltip} />
+            </>
+          ))}
+          placeholder="tabLabel"
+          variant={labelSize[size]}
+          color={labelColor ?? 'textSecondary'}
+          component="div" // label is ReactNode, avoid div inside <p> typography
+        />
+      </Stack>
       <Stack direction="row" className="ActionInfo-valueGroup" sx={{ alignItems: 'center', gap: Spacing.xs }}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap', justifyContent: 'end' }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
