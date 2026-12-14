@@ -3,6 +3,7 @@ import { setupLlv2BorrowingLiquidity } from '@cy/support/helpers/llamalend/fork/
 import { setupTenderlySoftLiquidation } from '@cy/support/helpers/llamalend/fork/soft-liq-setup.helpers'
 import { submitRepayForm, writeRepayLoanForm } from '@cy/support/helpers/llamalend/forms/repay.helpers'
 import {
+  checkPositionClosed,
   submitClosePositionForm,
   submitResetPositionForm,
   writeResetPositionWalletAmount,
@@ -10,7 +11,6 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import type { TestMarket } from '@cy/support/helpers/llamalend/markets.constants'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
-import { assertPositionClosed } from '@cy/support/helpers/llamalend/scenario/rpc/assert/close'
 import { resetLlamaTestContext } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import { createVirtualNetworkSnapshot, type VnetSnapshot } from '@cy/support/helpers/tenderly/vnet-snapshot'
@@ -116,6 +116,6 @@ describe.skip('Manage liquidation', () => {
     cy.get('[data-testid="loan-form-errors"]').should('not.exist')
     cy.get('[data-testid="close-position-submit-button"]', TIMEOUTS['tenderly.simulation']).should('not.be.disabled')
     submitClosePositionForm(scenario)
-    assertPositionClosed(scenario)
+    checkPositionClosed(scenario)
   })
 })
