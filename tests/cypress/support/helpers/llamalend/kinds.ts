@@ -7,7 +7,7 @@ import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
   borrowMore: boolean
-  /** Whether leverage swaps through the router API */
+  /** Whether the swap takes a route from the router API. Otherwise the zap contract has its own built-in routes */
   routed: boolean
   repayFromCollateral: 'deleverage' | 'zapV2'
   calldataLimit: boolean
