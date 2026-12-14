@@ -17,7 +17,11 @@ import { submitLoanForm } from './loan-form.helpers'
  */
 export function checkLoanDetailsLoaded(
   scenario: FormScenario,
-  { leverage, expectError }: { leverage: LeverageToggle; expectError?: string },
+  {
+    leverage,
+    expectError,
+    hasPriceImpact = true,
+  }: { leverage: LeverageToggle; expectError?: string; hasPriceImpact?: boolean },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
@@ -29,7 +33,7 @@ export function checkLoanDetailsLoaded(
 
   if (leverage === 'on') {
     cy.get('[data-testid="loan-action-settings"]').within(() => {
-      getActionValue('borrow-price-impact', category).should('include', '%')
+      if (hasPriceImpact) getActionValue('borrow-price-impact', category).should('include', '%')
       cy.get('[data-testid="borrow-slippage"]').should('be.visible')
       getActionValue('borrow-slippage', 'ui.render').should('include', '%')
     })

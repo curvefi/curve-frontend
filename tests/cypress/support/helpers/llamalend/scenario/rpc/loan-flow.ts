@@ -131,7 +131,8 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
           { ...scenario, controllerApproved: createControllerApproved },
-          { leverage: createLeverage },
+          // the price impact of a route is calculated from the API token prices
+          { leverage: createLeverage, hasPriceImpact: scenario.hasApi || !leverage?.routed },
         ),
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
