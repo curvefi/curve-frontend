@@ -14,8 +14,7 @@ import { Box } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, notFalsy } from '@primitives/objects.utils'
-import { CHART_LINE_WIDTHS } from '@ui/features/charts/chart.utils'
-import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { CHART_FONT_SIZE, CHART_LINE_WIDTHS } from '@ui/features/charts/chart.utils'
 import { useLatestValueRef } from '@ui/hooks/useLatestValueRef'
 import { PRICE_SCALE_MARGINS } from './constants'
 import { createLiquidationRangeSeries } from './custom-series/liquidationRangeSeries'
@@ -229,24 +228,20 @@ export const CandleChart = ({
     },
   } = useTheme()
 
-  useEffect(() => {
-    chartRef.current?.applyOptions({
-      layout: {
-        fontFamily: fontFamily as string,
-        fontSize: Number.parseFloat(SizesAndSpaces.FontSize.xs.desktop) * htmlFontSize,
-      },
-    })
-  }, [fontFamily, htmlFontSize])
-
-  // Update chart colors when they change
+  // Update chart layout (font and colors) when the theme changes
   useEffect(() => {
     if (!chartRef.current) return
 
     chartRef.current.applyOptions({
-      layout: { background: { type: ColorType.Solid, color: colors.backgroundColor }, textColor: colors.textColor },
+      layout: {
+        background: { type: ColorType.Solid, color: colors.backgroundColor },
+        textColor: colors.textColor,
+        fontFamily: fontFamily as string,
+        fontSize: Number.parseFloat(CHART_FONT_SIZE) * htmlFontSize,
+      },
       grid: { vertLines: { color: colors.gridLine }, horzLines: { color: colors.gridLine } },
     })
-  }, [colors.backgroundColor, colors.textColor, colors.gridLine])
+  }, [colors.backgroundColor, colors.textColor, colors.gridLine, fontFamily, htmlFontSize])
 
   // Update timeScale visibility when timeOption changes
   useEffect(() => {

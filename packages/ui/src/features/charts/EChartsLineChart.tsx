@@ -3,13 +3,10 @@ import { useMemo, useRef, type ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import { useTheme } from '@mui/material/styles'
 import { maybe } from '@primitives/objects.utils'
-import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useLatestValueRef } from '@ui/hooks/useLatestValueRef'
 import { useResizeObserver } from '@ui/hooks/useResizeObserver'
-import type { ChartLineDashPattern } from './chart.utils'
+import { CHART_FONT_SIZE, type ChartLineDashPattern } from './chart.utils'
 import { useEChartsTooltip } from './useEChartsTooltip'
-
-const { FontSize } = SizesAndSpaces
 
 export type LineSeriesConfig<TSeriesKey extends string> = {
   key: TSeriesKey
@@ -104,7 +101,7 @@ export const EChartsLineChart = <
   const option: EChartsOption = useMemo(
     () => ({
       animation: false,
-      textStyle: { fontFamily: typography.bodyMRegular.fontFamily as string },
+      textStyle: { fontFamily: typography.bodyXsRegular.fontFamily as string },
       grid: { left: 0, top: 0, right: 0, bottom: markLines?.some(ml => ml.label) ? 24 : 0 },
       xAxis: {
         type: xAxisType ?? 'time',
@@ -113,7 +110,7 @@ export const EChartsLineChart = <
         splitLine: { show: true, lineStyle: { color: gridLineColor, width: 0.5, type: 'solid' } },
         axisLabel: {
           color: gridTextColor,
-          fontSize: FontSize.xs.desktop,
+          fontSize: CHART_FONT_SIZE,
           hideOverlap: true,
           showMinLabel: true,
           showMaxLabel: false,
@@ -134,7 +131,7 @@ export const EChartsLineChart = <
         splitLine: { show: true, lineStyle: { color: gridLineColor, width: 0.5, type: 'solid' } },
         axisLabel: {
           color: gridTextColor,
-          fontSize: FontSize.xs.desktop,
+          fontSize: CHART_FONT_SIZE,
           showMinLabel: false,
           showMaxLabel: false,
           formatter: (value: number) => (yTickFormatterRef.current ? yTickFormatterRef.current(value) : `${value}`),
@@ -174,7 +171,7 @@ export const EChartsLineChart = <
                       formatter: markLine.label,
                       position: 'start' as const,
                       color: '#fff',
-                      fontSize: FontSize.xs.desktop,
+                      fontSize: CHART_FONT_SIZE,
                       backgroundColor: markLine.color,
                       padding: [2, 4],
                       offset: [0, 0],
@@ -198,7 +195,7 @@ export const EChartsLineChart = <
       gridTextColor,
       markLines,
       tooltipFormatter,
-      typography.bodyMRegular.fontFamily,
+      typography.bodyXsRegular.fontFamily,
       xAxisType,
       xKey,
       xTickFormatterRef,
