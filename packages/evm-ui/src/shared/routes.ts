@@ -14,9 +14,9 @@ import { EXTERNAL_LINKS } from '@ui/lib/resource.constants'
 
 export { replaceNetworkInPath } from '@ui/features/layout/routes'
 
-export const AppNames = ['dex', 'lend', 'crvusd', 'dao', 'llamalend', 'bridge', 'analytics'] as const
+export const AppNames = ['dex', 'lend', 'crvusd', 'dao', 'llamalend', 'bridge'] as const
 export type AppName = (typeof AppNames)[number]
-export type AppMenuOption = 'dex' | 'llamalend' | 'dao' | 'bridge' | 'analytics'
+export type AppMenuOption = 'dex' | 'llamalend' | 'dao' | 'bridge'
 
 type ChainParams = { blockchainId: string }
 
@@ -79,13 +79,6 @@ export const daoPages = {
   integrations: () => [daoPages.root(), 'integrations'].join('/'),
 } as const
 
-const analyticsPages = {
-  root: ({ blockchainId }: ChainParams) => appRoot({ app: 'analytics', blockchainId }),
-  legal: (network: ChainParams) => [analyticsPages.root(network), 'legal'].join('/'),
-  integrations: (network: ChainParams) => [analyticsPages.root(network), 'integrations'].join('/'),
-  home: (network: ChainParams) => [analyticsPages.root(network), 'home'].join('/'),
-}
-
 export const bridgePages = {
   root: ({ blockchainId }: ChainParams) => appRoot({ app: 'bridge', blockchainId }),
   legal: (network: ChainParams) => [bridgePages.root(network), 'legal'].join('/'),
@@ -98,7 +91,6 @@ export const Pages = {
   crvusd: crvUsdPages,
   llamalend: llamalendRoutes,
   dao: daoPages,
-  analytics: analyticsPages,
   bridge: bridgePages,
 } as const
 
@@ -142,7 +134,6 @@ export const APP_LINK: Record<AppMenuOption, AppNavigation> = {
     ],
   },
   bridge: { label: t`Bridge`, routes: [{ app: 'bridge', route: bridgePages.root, label: () => t`Bridge` }] },
-  analytics: { label: 'Analytics', routes: [{ app: 'analytics', route: analyticsPages.home, label: () => t`Home` }] },
 }
 
 const removeTrailingSlash = (pathname: string) => pathname.replace(/\/$/, '')

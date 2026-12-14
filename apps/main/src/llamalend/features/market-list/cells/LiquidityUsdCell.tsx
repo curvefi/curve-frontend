@@ -21,7 +21,7 @@ export const LiquidityUsdCell = ({ getValue, row }: CellContext<CurveTableFeatur
         <TokenInfo
           token={assets.borrowed}
           blockchainId={assets.borrowed.blockchainId}
-          iconSize="mui-sm"
+          iconSize="sm"
           iconPosition="right"
           iconAlignment="start"
           primary={formatNumber(liquidity, 'token.compact')}

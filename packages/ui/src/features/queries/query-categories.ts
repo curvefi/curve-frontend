@@ -12,6 +12,7 @@ export const QUERY_CATEGORIES = {
   // Global / shared queries
   'global.gasInfo': marketDetail,
   'global.tokenRate': marketDetail,
+  'global.tokenDecimals': staticData,
   'global.tokenBalance': urgent, // keep selected-token form balances in sync with wallet changes
   'global.tokenBalances': { ...marketDetail, refetchInterval: undefined }, // disable refetch for performance in large lists
   'global.campaigns': table,
@@ -19,6 +20,7 @@ export const QUERY_CATEGORIES = {
   'global.routerApi': urgent,
   'global.snapshots': table,
   'global.networks': table, // not static, includes tvl
+  'global.sanctionedAddresses': table,
   'global.no-persist': { meta: { persist: false } }, // for queries that cannot be serialized
 
   // Bridge
