@@ -1,3 +1,4 @@
+import { range } from 'lodash'
 import { type Address, createPublicClient, encodeFunctionData, http, parseAbi } from 'viem'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import type { CreateVirtualTestnetResponse } from '@cy/support/helpers/tenderly/vnet-create'
@@ -65,7 +66,7 @@ export const hasClaimableOtherRewards = ({
     const client = createPublicClient({ transport: http(getRpcUrls(vnet).publicRpcUrl) })
     const count = await client.readContract({ address: gaugeAddress, abi: GAUGE_ABI, functionName: 'reward_count' })
     const amounts = await Promise.all(
-      Cypress._.range(Number(count)).map(async index =>
+      range(Number(count)).map(async index =>
         client.readContract({
           address: gaugeAddress,
           abi: GAUGE_ABI,
