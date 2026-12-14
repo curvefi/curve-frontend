@@ -49,7 +49,6 @@ export const PageHeader = ({
             <TypographySkeleton
               query={title}
               placeholder="pageTitle"
-              fallback={false}
               variant="headingSBold"
               {...(title.data && { 'data-testid': 'page-header-title' })}
               sx={{ overflowWrap: 'anywhere', ...(disableUpperCase && { textTransform: 'none' }) }}

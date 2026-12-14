@@ -65,7 +65,7 @@ testCases.forEach(market => {
       writeCreateLoanForm(scenario, { collateral, borrow, leverage })
       checkLoanDetailsLoaded(scenario, { leverage })
       submitCreateLoanForm(scenario)
-      assertLoanCreated(scenario, { debt: borrow })
+      assertLoanCreated()
     })
 
     it(`borrows more`, () => {

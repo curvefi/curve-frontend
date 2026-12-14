@@ -26,5 +26,4 @@ export const createSyncStub = <TResult, TArgs extends readonly TestStubArg[] = r
 
 /** Creates an isApproved stub that returns false until approveStub has been called, then returns true. */
 export const createIsApprovedStub = (approveStub: TestStub<readonly [string], unknown>) =>
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  cy.stub().callsFake(async () => approveStub.callCount > 0) as TestStub<readonly [string], Promise<boolean>>
+  cy.stub().callsFake(() => Promise.resolve(approveStub.callCount > 0)) as TestStub<readonly [string], Promise<boolean>>

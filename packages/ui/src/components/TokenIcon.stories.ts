@@ -11,7 +11,7 @@ const meta: Meta<typeof TokenIcon> = {
     token: { control: 'object', description: 'Token whose icon is shown, with the coins of an LP token' },
     badgeAddress: { control: 'text', description: 'Secondary token contract address shown as a bottom-right badge' },
     disabled: { control: 'boolean', description: 'Whether the icon belongs to a disabled element or not' },
-    size: { control: 'select', options: ['sm', 'mui-sm', 'mui-md', 'lg', 'xl'], description: 'Size of the icon' },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'], description: 'Size of the icon' },
     showChainIcon: { control: 'boolean', description: 'Whether to show the blockchain chain badge icon' },
   },
   args: {
@@ -19,7 +19,7 @@ const meta: Meta<typeof TokenIcon> = {
     tooltip: 'ETH',
     token: { address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2' },
     disabled: false,
-    size: 'sm',
+    size: 'lg',
   },
 }
 
@@ -30,15 +30,14 @@ export const Default: Story = {
     docs: {
       description: {
         component: 'TokenIcon displays a token logo with fallback to default image',
-        story: 'Default view with small size',
+        story: 'Default view with large size',
       },
     },
   },
 }
 
-export const MuiSmall: Story = { args: { size: 'mui-sm' } }
-
-export const MuiMedium: Story = { args: { size: 'mui-md' } }
+export const MuiSmall: Story = { args: { size: 'sm' } }
+export const MuiMedium: Story = { args: { size: 'md' } }
 
 export const WithFallback: Story = { args: { token: { address: '0x0' } } }
 

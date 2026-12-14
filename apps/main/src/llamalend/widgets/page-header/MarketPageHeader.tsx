@@ -72,7 +72,12 @@ export const MarketPageHeader = () => {
         icon={
           <WithSkeleton loading={tokens.isLoading} category="header.tokenIcon">
             {maybe(tokens.data, ({ collateralToken, borrowToken }) => (
-              <MarketIcon blockchainId={blockchainId} collateralToken={collateralToken} borrowToken={borrowToken} />
+              <MarketIcon
+                blockchainId={blockchainId}
+                collateralToken={collateralToken}
+                borrowToken={borrowToken}
+                size="xxl"
+              />
             ))}
           </WithSkeleton>
         }

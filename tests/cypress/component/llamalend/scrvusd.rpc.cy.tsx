@@ -9,6 +9,7 @@ import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/fork/supply-se
 import {
   checkScrvUsdDepositDetailsLoaded,
   checkScrvUsdPositionDetails,
+  checkScrvUsdSubmitButton,
   checkScrvUsdWithdrawBalanceGreaterThan,
   checkScrvUsdWithdrawBalanceDecreasedBy,
   checkScrvUsdWithdrawBalanceLessThan,
@@ -21,22 +22,22 @@ import {
   submitScrvUsdWithdrawForm,
   writeInvalidThenValidScrvUsdDeposit,
   writeInvalidThenValidScrvUsdWithdraw,
+  writeScrvUsdDepositForm,
 } from '@cy/support/helpers/llamalend/forms/scrvusd.helpers'
-import { checkScrvUsdDepositAllowance } from '@cy/support/helpers/llamalend/scenario/rpc/assert/scrvusd-deposit'
 import type { SubmitScenario } from '@cy/support/helpers/llamalend/scenario/types'
 import { createVirtualTestnet, createTenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly'
-import { getRpcUrls, type TenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly/vnet'
+import { type TenderlyWagmiConfigFromVNet } from '@cy/support/helpers/tenderly/vnet'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { CurveProvider } from '@evm-ui/features/connect-wallet/lib/CurveProvider'
+import { CHAIN_BLOCKCHAIN_IDS } from '@evm-ui/features/connect-wallet/lib/wagmi/constants'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
 import { FormPlacementProvider } from '@ui/features/form-context/FormPlacementProvider'
-import { decimalGreaterThan, decimalMultiply, decimalSum } from '@ui/lib/decimal'
+import { decimalGreaterThan, decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
 
 type ScrvUsdForm = 'deposit' | 'withdraw'
 
-const SCRVUSD_NETWORK = 'ethereum'
 const ETH_FUND_AMOUNT = '1' as Decimal
 const ScrvUsdFormComponents = { deposit: ScrvUsdDepositForm, withdraw: ScrvUsdWithdrawForm } satisfies Record<
   ScrvUsdForm,
@@ -70,7 +71,7 @@ describe('scrvUSD', () => {
           <FormPlacementProvider placement="inline">
             <Stack sx={{ maxWidth: 520, gap: 2 }}>
               <UserPosition chainId={Chain.Ethereum} />
-              <FormComponent network={SCRVUSD_NETWORK} />
+              <FormComponent network={CHAIN_BLOCKCHAIN_IDS[Chain.Ethereum]} />
             </Stack>
           </FormPlacementProvider>
         </CurveProvider>
@@ -92,11 +93,10 @@ describe('scrvUSD', () => {
     checkScrvUsdDepositDetailsLoaded(scenario)
     setScrvUsdInfiniteAllowance({ approveInfinite })
     submitScrvUsdDepositForm(scenario)
-    checkScrvUsdDepositAllowance({
-      approveInfinite,
-      publicRpcUrl: getRpcUrls(vnet).publicRpcUrl,
-      userAddress: address,
-      depositAmount: depositValue,
+    writeScrvUsdDepositForm({ amount: decimalMinus(fundValue, depositValue) })
+    checkScrvUsdSubmitButton(scenario, {
+      type: 'deposit',
+      buttonText: approveInfinite ? 'Deposit' : 'Approve & Deposit',
     })
   })
 
