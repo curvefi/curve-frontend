@@ -96,6 +96,8 @@ export const setupRpcScenario = ({
       })
       cy.log(`Funded some eth, collateral and borrowed tokens to ${userAddress} in vnet ${scenario.vnet.slug}`)
       cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
+      // 0x finds no route, remove this once its API key authenticates again
+      cy.intercept({ method: 'GET', pathname: '/api/router/v1/routes', query: { router: '0x' } }, { body: [] })
     })
   }
 
