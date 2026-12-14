@@ -30,6 +30,7 @@ export const useBorrowClaimCrvMutation = ({
 }: BorrowClaimOptions) => {
   const { mutate, error, isPending } = useMarketMutation<BorrowClaimMutation>({
     network,
+    isLoanAction: false,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'collateralRewards.claimCrv' }] as const,
     mutationFn: async (_, { market }) => ({
