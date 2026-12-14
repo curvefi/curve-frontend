@@ -1,7 +1,8 @@
 import { getMarket, isMintMarket } from '@/llamalend/llama.utils'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
+import { notFalsy } from '@primitives/objects.utils'
+import { decimalDiv, decimalMinus, decimalMultiply, decimalRound, decimalSum } from '@ui/lib/decimal'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
@@ -16,6 +17,7 @@ import {
 import {
   checkLoanDetailsLoaded,
   getLeverageToggle,
+  type LeverageToggle,
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '../../forms/create-loan.helpers'
@@ -43,6 +45,9 @@ type LoanFlowStep = {
   assert: (scenario: RpcScenario) => unknown
 }
 
+/** Where the repaid debt comes from: the wallet, or the position collateral sold by the leverage zap */
+type RepayFrom = 'wallet' | 'collateral'
+
 type CollateralForm = 'add-collateral' | 'remove-collateral'
 
 const COLLATERAL_STEPS: Record<
@@ -53,34 +58,66 @@ const COLLATERAL_STEPS: Record<
   'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm, apply: decimalMinus },
 }
 
-const readPositionCollateral = ({ market, userAddress }: RpcScenario) =>
+const readPosition = ({ market, userAddress }: RpcScenario) =>
   cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
     const llamaMarket = getMarket(market.id)
-    const { collateral } = isMintMarket(llamaMarket)
+    const { collateral, debt } = isMintMarket(llamaMarket)
       ? await llamaMarket.userState(userAddress)
       : await llamaMarket.userPosition.userState(userAddress)
-    return collateral as Decimal
+    return { collateral, debt } as { collateral: Decimal; debt: Decimal }
   })
 
 /**
  * The loan's life on one fork, each step starting from the state the previous one left.
- * Amounts come from the market's loan amounts. Only the collateral a leveraged loan buys is unknown beforehand, so the
- * flow reads the position's collateral from the fork once the loan is created.
+ * Amounts come from the market's loan amounts. What a swap buys or repays is unknown beforehand, so the flow reads the
+ * position from the fork after each step that swaps.
  */
 export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const { collateral, borrow, borrowMore, repay } = market.loanAmounts
-  const { address: borrowedAddress, symbol } = market.borrowed
+  const { symbol } = market.borrowed
+  const repayTokens: Record<RepayFrom, LoanTestMarket['borrowed']> = {
+    wallet: market.borrowed,
+    collateral: market.collateral,
+  }
   const leverage = getMarketLeverage(market)
   const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
+  const isLeveraged = createLeverage === 'on'
   // delegated zaps act for the user, so their first leveraged loan asks to approve the zap on the controller
-  const createControllerApproved = !(createLeverage === 'on' && needsControllerApproval(market.kind))
-  const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore)
-  const repayToken = { symbol, tokenAddress: borrowedAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral }
+  const createControllerApproved = !(isLeveraged && needsControllerApproval(market.kind))
+  // the price impact of a route is calculated from the API token prices
+  const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed
 
   const addedCollateral = decimalMultiply(collateral, '0.1')
-  let positionCollateral: Decimal
-  const debtAfterBorrowMore = decimalSum(borrow, borrowMore)
-  const debtAfterRepay = decimalMinus(debtAfterBorrowMore, repay)
+  let position: { collateral: Decimal; debt: Decimal }
+  /** Collateral worth about the borrow more amount, at the price the leveraged loan bought it */
+  let collateralToRepay: Decimal
+
+  const borrowMoreStep = (title: string, toggle: LeverageToggle): LoanFlowStep => ({
+    title,
+    form: 'borrow-more',
+    write: scenario =>
+      writeBorrowMoreForm(scenario, {
+        debt: borrowMore,
+        leverage: toggle,
+        waitForRoutes: toggle === 'on' && !!leverage?.routed,
+      }),
+    checkDetails: scenario =>
+      checkBorrowMoreDetailsLoaded(scenario, {
+        expectedCurrentDebt: position.debt,
+        expectedFutureDebt: decimalSum(position.debt, borrowMore),
+        leverage: toggle,
+        borrowedSymbol: symbol,
+        hasPriceImpact: hasPriceImpact(scenario),
+      }),
+    submit: submitBorrowMoreForm,
+    assert: scenario => {
+      const debt = decimalSum(position.debt, borrowMore)
+      assertBorrowedMore(scenario, { debt, leverage: toggle })
+      readPosition(scenario).then(({ collateral }) => {
+        position = { collateral, debt }
+      })
+    },
+  })
 
   const collateralStep = (form: CollateralForm, amount: Decimal): LoanFlowStep => {
     const { apply, ...step } = COLLATERAL_STEPS[form]
@@ -90,34 +127,55 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       write: () => getCollateralInput(`${form}-input`).type(amount),
       checkDetails: scenario =>
         checkCollateralDetailsLoaded(scenario, {
-          current: positionCollateral,
-          future: apply(positionCollateral, amount),
+          current: position.collateral,
+          future: apply(position.collateral, amount),
         }),
       assert: scenario => {
-        positionCollateral = apply(positionCollateral, amount)
-        assertCollateralChanged(scenario, { input: `${form}-input`, collateral: positionCollateral })
+        position = { ...position, collateral: apply(position.collateral, amount) }
+        assertCollateralChanged(scenario, { input: `${form}-input`, collateral: position.collateral })
       },
     }
   }
 
-  const repayStep = (title: string, amount: Decimal | 'max', [current, future]: [Decimal, Decimal]): LoanFlowStep => ({
-    title,
-    form: 'repay',
-    write: scenario => {
-      selectRepayToken(repayToken)
-      writeRepayLoanForm(scenario, { amount })
-    },
-    checkDetails: scenario =>
-      checkRepayDetailsLoaded(scenario, {
-        debt: { current, future, symbol },
-        leverageEnabled: false,
-        closesPosition: amount === 'max',
-      }),
-    submit: submitRepayForm,
-    assert: scenario => (amount === 'max' ? assertRepaidInFull(scenario) : assertRepaid(scenario, { debt: future })),
-  })
+  const repayStep = (
+    title: string,
+    {
+      from,
+      getAmount,
+      getFutureDebt,
+      tolerance,
+    }: { from: RepayFrom; getAmount: () => Decimal | 'max'; getFutureDebt: () => Decimal; tolerance?: Decimal },
+  ): LoanFlowStep => {
+    const { symbol: repaySymbol, address: tokenAddress } = repayTokens[from]
+    const routed = from === 'collateral' && !!leverage?.routed
+    return {
+      title,
+      form: 'repay',
+      write: scenario => {
+        selectRepayToken({ symbol: repaySymbol, tokenAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral })
+        writeRepayLoanForm(scenario, { amount: getAmount(), waitForRoutes: routed })
+      },
+      checkDetails: scenario =>
+        checkRepayDetailsLoaded(scenario, {
+          debt: { current: position.debt, future: getFutureDebt(), symbol, tolerance },
+          leverageEnabled: routed, // the legacy mint deleverage shows no leverage details
+          closesPosition: getAmount() === 'max',
+          hasPriceImpact: hasPriceImpact(scenario),
+        }),
+      submit: submitRepayForm,
+      assert: scenario => {
+        if (getAmount() === 'max') return assertRepaidInFull(scenario)
+        readPosition(scenario).then(current => {
+          // without a swap, only the interest since the last step is unknown
+          expect(Number(current.debt)).to.be.closeTo(Number(getFutureDebt()), Number(tolerance ?? '0.01'))
+          position = current
+          assertRepaid(scenario, { debt: current.debt })
+        })
+      },
+    }
+  }
 
-  return [
+  return notFalsy(
     {
       title: 'creates the loan',
       form: 'create-loan',
@@ -126,39 +184,45 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           collateral,
           borrow,
           leverage: createLeverage,
-          waitForRoutes: createLeverage === 'on' && !!leverage?.routed,
+          waitForRoutes: isLeveraged && !!leverage?.routed,
         }),
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
           { ...scenario, controllerApproved: createControllerApproved },
-          // the price impact of a route is calculated from the API token prices
-          { leverage: createLeverage, hasPriceImpact: scenario.hasApi || !leverage?.routed },
+          { leverage: createLeverage, hasPriceImpact: hasPriceImpact(scenario) },
         ),
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
         assertLoanCreated()
-        readPositionCollateral(scenario).then(created => {
-          positionCollateral = created
+        readPosition(scenario).then(created => {
+          position = { ...created, debt: borrow }
+          collateralToRepay = decimalRound(
+            decimalDiv(decimalMultiply(decimalMinus(created.collateral, collateral), borrowMore), borrow),
+            market.collateral.decimals,
+          )
         })
       },
     },
-    {
-      title: 'borrows more, unleveraged by default',
-      form: 'borrow-more',
-      write: scenario => writeBorrowMoreForm(scenario, { debt: borrowMore, leverage: borrowMoreLeverage }),
-      checkDetails: scenario =>
-        checkBorrowMoreDetailsLoaded(scenario, {
-          expectedCurrentDebt: borrow,
-          expectedFutureDebt: debtAfterBorrowMore,
-          leverage: borrowMoreLeverage,
-          borrowedSymbol: symbol,
-        }),
-      submit: submitBorrowMoreForm,
-      assert: scenario => assertBorrowedMore(scenario, { debt: debtAfterBorrowMore, leverage: borrowMoreLeverage }),
-    },
+    borrowMoreStep('borrows more, unleveraged by default', getLeverageToggle(!!leverage?.borrowMore)),
+    isLeveraged && leverage?.borrowMore && borrowMoreStep('borrows more with leverage', 'on'),
     collateralStep('add-collateral', addedCollateral),
     collateralStep('remove-collateral', decimalMultiply(addedCollateral, '0.5')),
-    repayStep('repays part of the debt', repay, [debtAfterBorrowMore, debtAfterRepay]),
-    repayStep('repays in full and closes the loan', 'max', [debtAfterRepay, '0']),
-  ]
+    repayStep('repays part of the debt', {
+      from: 'wallet',
+      getAmount: () => repay,
+      getFutureDebt: () => decimalMinus(position.debt, repay),
+    }),
+    isLeveraged &&
+      repayStep('repays part of the debt from the collateral', {
+        from: 'collateral',
+        getAmount: () => collateralToRepay,
+        getFutureDebt: () => decimalMinus(position.debt, borrowMore),
+        tolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
+      }),
+    repayStep('repays in full and closes the loan', {
+      from: isLeveraged ? 'collateral' : 'wallet',
+      getAmount: () => 'max',
+      getFutureDebt: () => '0',
+    }),
+  )
 }

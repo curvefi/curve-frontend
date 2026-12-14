@@ -56,17 +56,28 @@ export const checkEstimatedTxCost = ({
     ? getActionValue(name, category).should('include', '$')
     : getActionValue(name, category).should('be.undefined')
 
-export type DebtCheck = { current: Decimal; future: Decimal; symbol: string }
+export type DebtCheck = {
+  current: Decimal
+  future: Decimal
+  symbol: string
+  /** How far the future debt can be from the expected one, when it depends on the price of a swap */
+  tolerance?: Decimal
+}
+
 /**
  * Checks the current and future debt values, and that the symbol is displayed correctly.
  */
 export const checkDebt = (
   scenario: FormScenario,
-  { current, future, symbol }: DebtCheck,
+  { current, future, symbol, tolerance }: DebtCheck,
   { checkLoanToValue = scenario.hasApi }: { checkLoanToValue?: boolean } = {},
 ) => {
   const category = getScenarioTimeout(scenario, 'simulation')
-  getActionValue('borrow-debt', category).should('equal', formatNumber(future, 'token.amount'))
+  getActionValue('borrow-debt', category).should(value =>
+    tolerance
+      ? expect(Number(value?.replaceAll(',', ''))).to.be.closeTo(Number(future), Number(tolerance))
+      : expect(value).to.equal(formatNumber(future, 'token.amount')),
+  )
   getActionValue('borrow-debt', category, 'right').should('contain', symbol)
   getActionValue('borrow-debt', category, 'previous').should('equal', formatNumber(current, 'token.amount'))
   if (checkLoanToValue) {
