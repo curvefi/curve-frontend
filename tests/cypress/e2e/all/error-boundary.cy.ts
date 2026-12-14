@@ -178,8 +178,8 @@ describe('Error Boundary', () => {
   it('should open error report without wallet address when app crashes before WagmiProvider', () => {
     cy.visit('/dex/ethereum/pools', {
       onBeforeLoad: win => {
-        // Force useWagmiConfig to throw before it can render WagmiProvider.
-        win.CypressTestConnectorChain = -1
+        // Invalid persisted JSON throws in the storage hook before WagmiProvider renders.
+        win.localStorage.setItem('impersonated-address', 'invalid-json')
       },
     })
 

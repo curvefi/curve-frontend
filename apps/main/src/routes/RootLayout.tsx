@@ -9,6 +9,7 @@ import { CurveProvider } from '@evm-ui/features/connect-wallet'
 import { useWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/useWagmiConfig'
 import { useNetworkFromUrl } from '@evm-ui/hooks/useNetworkFromUrl'
 import { useOnChainUnavailable } from '@evm-ui/hooks/useOnChainUnavailable'
+import { useWalletImpersonation } from '@evm-ui/hooks/useWalletImpersonation'
 import { getCurrentApp } from '@evm-ui/shared/routes'
 import MuiLink from '@mui/material/Link'
 import { maybe, recordValues } from '@primitives/objects.utils'
@@ -52,6 +53,7 @@ const WagmiConfigProvider = ({ children }: { children: ReactNode }) => {
     [networks],
   )
   const config = useWagmiConfig(chainIds)
+  useWalletImpersonation(config)
   return config ? <WagmiProvider config={config}>{children}</WagmiProvider> : <Loading />
 }
 

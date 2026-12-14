@@ -1,9 +1,9 @@
 import { custom, type RpcTransactionReceipt, zeroAddress } from 'viem'
 import { TEST_PRIVATE_KEY, TEST_TX_HASH } from '@cy/support/helpers/test-account'
+import { createImpersonationWallet } from '@evm-ui/features/connect-wallet/impersonation/impersonation-wallet'
 import { createChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { defaultGetRpcUrls } from '@evm-ui/features/connect-wallet/lib/wagmi/transports'
 import { createWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
-import { createTestConnector } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test'
 import { Chain } from '@primitives/network.utils'
 
 const testTransactionReceipt: RpcTransactionReceipt = {
@@ -42,6 +42,6 @@ const mainnet = createChain(Chain.Ethereum, defaultGetRpcUrls)
 
 export const mockedWagmiConfig = createWagmiConfig({
   chains: [mainnet],
-  connectors: [createTestConnector({ account: TEST_PRIVATE_KEY, chain: mainnet })],
+  connectors: [createImpersonationWallet({ account: TEST_PRIVATE_KEY, chain: mainnet })],
   transports: { [mainnet.id]: mockedReceiptTransport },
 })
