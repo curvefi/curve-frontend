@@ -12,7 +12,7 @@ import { getLoanExistsKey } from '@/llamalend/queries/user/user-loan-exists.quer
 import { getUserPricesKey } from '@/llamalend/queries/user/user-prices.query'
 import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
-import { createTestWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test-config'
+import { createImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/impersonation-config.ts'
 import { getTokenUsdRateKey } from '@evm-ui/queries/token-usd-rate.query'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
@@ -36,7 +36,7 @@ const baseProps = {
   oraclePrice: 1,
 }
 
-const wagmiConfig = createTestWagmiConfig()
+const wagmiConfig = createImpersonationConfig()
 const userBands = [69, 118] as Range<number>
 const COLLATERAL_SYMBOL = 'sUSDe'
 const COLLATERAL_ADDRESS = '0x9d39a5de30e57443bff2a8307a4256c8797a3497' as Address
