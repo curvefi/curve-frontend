@@ -24,9 +24,6 @@ export const useNewLlamalendHealth = useBetaChannel
 /** New llamaLend market detail page layout preview */
 export const useNewLlamaMarketDetailPage = useStableChannel
 
-/** Mobile LlamaLend market forms open from a fixed action bar into a drawer */
-export const useMarketMobileFormDrawer = useStableChannel
-
 export const useNewPoolForms = useBetaChannel
 
 export const useLiquidityDensityChart = useStableChannel

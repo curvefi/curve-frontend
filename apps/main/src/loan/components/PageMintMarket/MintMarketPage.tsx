@@ -17,7 +17,7 @@ import { ManageLoanTabs } from '@/loan/components/PageMintMarket/ManageLoanTabs'
 import { networks } from '@/loan/networks'
 import { type CollateralUrlParams } from '@/loan/types/loan.types'
 import { getChainId, getCollateralListPathname } from '@/loan/utils/utilsRouter'
-import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
+import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { FormError } from '@ui/features/forms/FormError'
@@ -39,7 +39,6 @@ export const MintMarketPage = () => {
   const chainId = getChainId(params)
   const { address } = useConnection()
   const [previewPrices, setPreviewPrices] = useState<Range<Decimal> | undefined>(undefined)
-  const isMobileFormDrawer = useMarketMobileFormDrawer()
   const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
 
   const marketQuery = useMintMarket({ chainId, rMarket: rCollateralId })
@@ -85,7 +84,7 @@ export const MintMarketPage = () => {
       >
         <DetailPageLayout
           formTabs={{
-            placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
+            placement: 'mobile-drawer',
             content: market
               ? !loanExists.isLoading &&
                 !(loanExists.data && isLiquidationLoading) &&
