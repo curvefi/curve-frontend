@@ -1,7 +1,8 @@
+import { getLendMarketVersion, isLendMarket, tokenMetric } from '@/llamalend/llama.utils'
 import type { MaxReturnOnEquity } from '@/llamalend/widgets/tooltips/MaxReturnOnEquityTooltipContent'
 import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
 import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
-import { MarketType } from '@evm-ui/types/market'
+import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -59,14 +60,10 @@ const MarketInfoSections = ({
 }
 
 const NewMarketInfoContent = () => {
-  const { chainId, marketId, marketQuery, marketType, apiMarket } = useMarketContext()
-  const { solvency, deployedDays, maxLeverage, maxReturnOnEquity } = useAdvancedDetailsData({
-    chainId,
-    marketQuery,
-    marketId,
-    marketType,
-    apiMarket,
-  })
+  const { chainId, market, marketId, marketQuery, marketType, apiMarket, tokens } = useMarketContext()
+  const { borrowCap, borrowedUsdRate, solvency, deployedDays, maxLeverage, maxReturnOnEquity } = useAdvancedDetailsData(
+    { chainId, marketQuery, marketId, marketType, apiMarket },
+  )
 
   return (
     <>
@@ -79,6 +76,15 @@ const NewMarketInfoContent = () => {
             value={mapQuery(solvency, ({ value }) => value)}
             valueOptions={{ unit: 'percentage' }}
             valueTooltip={{ title: t`Solvency`, body: <SolvencyTooltip type={MarketType.Lend} /> }}
+          />
+        )}
+        {isLendMarket(market) && getLendMarketVersion(market) === MarketVersion.v2 && (
+          <Metric
+            category={METRIC_CATEGORY}
+            testId="market-borrow-cap"
+            label={t`Borrow cap`}
+            labelTooltip={{ title: t`The maximum total amount that can be borrowed from this market.` }}
+            {...tokenMetric({ value: borrowCap, symbol: tokens.borrowToken?.symbol, usdRate: borrowedUsdRate })}
           />
         )}
         <Metric
