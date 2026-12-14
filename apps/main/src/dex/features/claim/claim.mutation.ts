@@ -13,7 +13,8 @@ const usePoolClaimMutation = ({
   poolAddress,
   action,
   tokenAddresses,
-}: PoolClaimOptions & { action: 'claimCrv' | 'claimRewards' }) => {
+  pendingMessage,
+}: PoolClaimOptions & { action: 'claimCrv' | 'claimRewards'; pendingMessage: () => string }) => {
   const config = useConfig()
   const { address: userAddress } = useConnection()
   return usePoolMutation<Record<string, never>>({
@@ -22,7 +23,7 @@ const usePoolClaimMutation = ({
     mutationKey: [{ name: action, chainId, poolAddress, userAddress }] as const,
     mutationFn: async (_, { pool }) => ({ hash: (await pool[action]()) as Hex }),
     validationSuite: poolClaimValidationSuite,
-    pendingMessage: () => (action === 'claimCrv' ? t`Claiming CRV rewards...` : t`Claiming other rewards...`),
+    pendingMessage,
     successMessage: () => t`Claimed rewards!`,
     syncWithChain: (_, __, ___, { userAddress }) =>
       invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
@@ -30,7 +31,7 @@ const usePoolClaimMutation = ({
 }
 
 export const usePoolClaimCrvMutation = (params: PoolClaimOptions) =>
-  usePoolClaimMutation({ ...params, action: 'claimCrv' })
+  usePoolClaimMutation({ ...params, action: 'claimCrv', pendingMessage: () => t`Claiming CRV rewards...` })
 
 export const usePoolClaimRewardsMutation = (params: PoolClaimOptions) =>
-  usePoolClaimMutation({ ...params, action: 'claimRewards' })
+  usePoolClaimMutation({ ...params, action: 'claimRewards', pendingMessage: () => t`Claiming other rewards...` })
