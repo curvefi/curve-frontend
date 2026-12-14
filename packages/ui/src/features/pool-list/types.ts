@@ -107,7 +107,7 @@ export type PoolTableVariant = keyof typeof POOLS_COLUMN_OPTIONS
 export type UserPositionsTableVariant = Extract<PoolTableVariant, 'userPositions' | 'residualClaims'>
 
 /** Query results supplied by the host without importing its data hooks into UI. */
-export type PoolTableData = {
+type PoolTableData = {
   tableQuery: QueryProp<PoolRow[]>
   isFetching: boolean
   onReload: () => Promise<unknown>

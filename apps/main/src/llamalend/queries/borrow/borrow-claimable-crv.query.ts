@@ -3,7 +3,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { borrowClaimValidationSuite, requireCollateralRewards } from '../validation/borrow-claim.validation'
 
-export const { useQuery: useBorrowClaimableCrv, fetchQuery: fetchBorrowClaimableCrv } = queryFactory({
+export const { useQuery: useBorrowClaimableCrv } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams) =>
     ({ name: 'collateralRewards.claimableCrv', chainId, marketId, userAddress }) as const,
   queryFn: async ({ marketId, userAddress }: UserMarketQuery) =>

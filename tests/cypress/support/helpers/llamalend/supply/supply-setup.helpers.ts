@@ -7,7 +7,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 
 export const CRVUSD_DECIMALS = 18
 
-export const fundUserForSupplySetup = ({
+const fundUserForSupplySetup = ({
   vnet,
   userAddress,
   borrowedTokenAddress,

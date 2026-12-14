@@ -39,5 +39,3 @@ export const {
   }),
   category: 'dex.user',
 })
-
-export type UserLitePoolPositions = QueryData<typeof useUserLitePoolPositions>

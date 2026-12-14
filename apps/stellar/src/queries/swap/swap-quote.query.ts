@@ -23,11 +23,7 @@ function getAmountAndDecimals({
   return { amount: { inputAmount, outputAmount }[amountField], amountDecimals, calculatedDecimals }
 }
 
-export const {
-  useQuery: useSwapQuote,
-  fetchQuery: fetchSwapQuote,
-  getQueryOptions: getSwapQuoteQueryOptions,
-} = queryFactory({
+export const { useQuery: useSwapQuote } = queryFactory({
   queryKey: ({
     network,
     pool,

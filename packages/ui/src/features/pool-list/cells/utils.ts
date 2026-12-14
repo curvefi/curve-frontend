@@ -35,7 +35,7 @@ export const formatCrvAprRange = (range: ReturnType<typeof getCrvAprRange>) =>
   ) ?? formatNumber(null, 'percent.rate')
 
 const isPointsCampaign = ({ reward, tags }: CampaignRewards) => reward?.type !== 'apr' || tags.includes('points')
-export const getPointsCampaigns = ({ campaigns }: PoolRow) => campaigns?.filter(isPointsCampaign)
+const getPointsCampaigns = ({ campaigns }: PoolRow) => campaigns?.filter(isPointsCampaign)
 export const getCompactPointsCampaigns = (pool: PoolRow) => getPointsCampaigns(pool)?.slice(0, MAX_POINTS_CAMPAIGNS)
 export const getAprCampaigns = ({ campaigns }: Pick<PoolRow, 'campaigns'>) =>
   campaigns?.filter(campaign => !isPointsCampaign(campaign))

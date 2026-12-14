@@ -40,7 +40,7 @@ export type OneCoinWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'sli
   tokenIndex: number
 }
 
-export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
+type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
   quotedAmount: Decimal | undefined
   poolReserve: Decimal | undefined
 }

@@ -18,7 +18,7 @@ export type ScrvUsdDepositMutation = { depositAmount: Decimal; approveInfinite: 
 
 export type ScrvUsdDepositFormValues = { depositAmount: Decimal | undefined; approveInfinite: boolean }
 
-export type ScrvUsdDepositCalculatedValues = { maxDepositAmount: Decimal }
+type ScrvUsdDepositCalculatedValues = { maxDepositAmount: Decimal }
 
 export type ScrvUsdDepositForm = ScrvUsdDepositFormValues & AllowUndefined<ScrvUsdDepositCalculatedValues>
 
@@ -36,7 +36,7 @@ export type ScrvUsdWithdrawMutation = {
 
 export type ScrvUsdWithdrawFormValues = { withdrawAmount: Decimal | undefined }
 
-export type ScrvUsdWithdrawCalculatedValues = { maxWithdrawAmount: Decimal; isFull: boolean }
+type ScrvUsdWithdrawCalculatedValues = { maxWithdrawAmount: Decimal; isFull: boolean }
 
 export type ScrvUsdWithdrawForm = ScrvUsdWithdrawFormValues & AllowUndefined<ScrvUsdWithdrawCalculatedValues>
 
