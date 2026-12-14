@@ -47,7 +47,7 @@ export const useScrvUsdDepositForm = ({ chainId }: { chainId: ChainId }) => {
     approveInfinite,
     isApproved,
     isPending,
-    isLoading: form.isLoading,
+    isLoading: form.isLoading || isApproved.isLoading,
     isDisabled: form.isDisabled,
     userAddress,
     error: error ?? form.error,
