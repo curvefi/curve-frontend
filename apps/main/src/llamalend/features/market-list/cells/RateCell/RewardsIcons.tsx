@@ -36,10 +36,10 @@ export const RateRewardsIcons = ({
       '& svg, & img': { '&:not(:last-child)': { marginInline: '-8px' } },
     }}
   >
-    {showCollateralCrv && <TokenIcon blockchainId="ethereum" token={{ address: MAINNET_CRV_ADDRESS }} size="mui-sm" />}
-    {showScrvUsd && <TokenIcon blockchainId="ethereum" token={{ address: SCRVUSD_VAULT_ADDRESS }} size="mui-sm" />}
+    {showCollateralCrv && <TokenIcon blockchainId="ethereum" token={{ address: MAINNET_CRV_ADDRESS }} />}
+    {showScrvUsd && <TokenIcon blockchainId="ethereum" token={{ address: SCRVUSD_VAULT_ADDRESS }} />}
     {extraIncentives.map(({ title, address, blockchainId }) => (
-      <TokenIcon key={title} blockchainId={blockchainId} token={{ address }} size="mui-sm" />
+      <TokenIcon key={title} blockchainId={blockchainId} token={{ address }} />
     ))}
     {lodash.uniqBy(rewards, 'platformImageId').map(({ platformImageId, platform }) => (
       <RewardIcon size="sm" key={platformImageId} src={platformImageId} alt={platform} />

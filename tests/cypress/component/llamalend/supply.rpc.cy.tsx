@@ -23,6 +23,7 @@ import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTe
 import type { SupplyTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
 import { assertStaked, assertSupplied } from '@cy/support/helpers/llamalend/scenario/rpc/assert/supply'
+import { advanceVirtualNetworkClock } from '@cy/support/helpers/tenderly/vnet-time'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import type { Decimal } from '@primitives/decimal.utils'
 
@@ -104,6 +105,8 @@ describe('Lend Market Supply', () => {
   })
 
   it('unstakes from the gauge', () => {
+    // Advance past the gauge checkpoint so gas estimation includes the checkpoint work required
+    advanceVirtualNetworkClock({ vnet: scenario.vnet, seconds: 12 }) // todo: remove after llamalend.js fixes gas estimation
     cy.mount(<LlamalendFormTest scenario={scenario} form="unstake" />)
     selectMaxSupplyInput(scenario, { type: 'unstake' })
     checkUnstakeDetailsLoaded(scenario, { prevSuppliedAssets: suppliedAfterDeposit(), supplyApr })

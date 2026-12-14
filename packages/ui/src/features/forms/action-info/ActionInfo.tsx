@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import Stack, { type StackProps } from '@mui/material/Stack'
 import Typography, { type TypographyProps } from '@mui/material/Typography'
-import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { LabelTooltipIcon } from '@ui/components/LabelTooltipIcon'
 import { Tooltip, type TooltipProps } from '@ui/components/Tooltip'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
@@ -200,8 +199,6 @@ export const ActionInfo = (props: ActionInfoProps) => {
           </Stack>
           <ValueDecorator value={valueRight} size={size} valueColor={valueColor} testId={`${testId}-right`} />
         </Stack>
-
-        {error && <ErrorIconButton error={error} size={buttonSize} />}
       </Stack>
     </Stack>
   )

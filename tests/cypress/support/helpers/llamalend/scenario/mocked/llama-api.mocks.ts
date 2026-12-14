@@ -20,13 +20,11 @@ export const createMockLlamaApi = (mockMarket: unknown) => ({
   ___mock: true,
   chainId: MOCK_CHAIN_ID,
   signerAddress: TEST_ADDRESS,
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  getUsdRate: async () => 1,
+  getUsdRate: () => Promise.resolve(1),
   getMintMarket: () => mockMarket,
   getLendMarket: () => mockMarket,
   setCustomFeeData: () => Promise.resolve(undefined),
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  userState: async () => ({ collateral: '0', borrowed: '0', debt: '0', N: '0' }),
+  userState: () => Promise.resolve({ collateral: '0', borrowed: '0', debt: '0', N: '0' }),
 })
 
 export const fakeCollateralEvents: UserBorrowEvents = {
@@ -138,10 +136,8 @@ export const createMockLendVault = (): MockLendVault => ({
   maxDeposit: cy.stub().resolves('0'),
   maxWithdraw: cy.stub().resolves('0'),
   maxRedeem: cy.stub().resolves('0'),
-  // eslint-disable-next-line @typescript-eslint/require-await
-  convertToAssets: cy.stub().callsFake(async (shares: string) => shares),
-  // eslint-disable-next-line @typescript-eslint/require-await
-  convertToShares: cy.stub().callsFake(async (assets: string) => assets),
+  convertToAssets: cy.stub().callsFake((shares: string) => Promise.resolve(shares)),
+  convertToShares: cy.stub().callsFake((assets: string) => Promise.resolve(assets)),
   previewDeposit: cy.stub().resolves('0'),
   previewWithdraw: cy.stub().resolves('0'),
   depositIsApproved: cy.stub().resolves(true),

@@ -35,6 +35,12 @@ export function checkClosePositionDetailsLoaded(scenario: FormScenario, { debt }
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
+export const checkPositionClosed = (scenario: FormScenario) => {
+  cy.get('[data-testid="outstanding-debt"]', TIMEOUTS[getScenarioTimeout(scenario, 'contractRead')]).should('not.exist')
+  cy.contains('Outstanding debt').should('be.visible') // the table is still loaded
+  cy.get('[data-testid="loan-form-errors"]').should('not.exist')
+}
+
 export const submitClosePositionForm = (scenario: SubmitScenario) =>
   submitLoanForm(scenario, {
     form: 'close-position',

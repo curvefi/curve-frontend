@@ -81,7 +81,7 @@ const AssetRow = ({
           tooltip={token?.symbol}
           token={token}
           label={token?.symbol ?? ''}
-          size="mui-md"
+          size="md"
         />
       }
       copyValue={address}

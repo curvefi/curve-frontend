@@ -14,7 +14,6 @@ import {
   createControllerApprovalStubs,
   createMockLoanMarket,
   DEFAULT_USER_BORROWED,
-  type FormOutcome,
   expectedBorrowedMetrics,
   mockRouterRoutes,
   oneRatePair,
@@ -41,7 +40,7 @@ export const createRepayScenario = ({
   approved = true,
   routeCalldata,
   controllerApproved = true,
-  outcome = 'submits',
+  isBlocked = false,
 }: {
   kind: LoanKind
   repayFrom?: RepayFrom
@@ -50,7 +49,7 @@ export const createRepayScenario = ({
   approved?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
-  outcome?: FormOutcome
+  isBlocked?: boolean
 }) => {
   const implementation = getImplementation(kind, repayFrom)
   const routed = implementation === 'zapV2'
@@ -169,7 +168,7 @@ export const createRepayScenario = ({
       hasRepayTokenDropdown: !!getRepayFromCollateral(kind),
     },
     // the amount is in the repay token
-    inputs: { amount: fromCollateral ? collateral : borrow, waitForRoutes: routed && outcome === 'submits' },
+    inputs: { amount: fromCollateral ? collateral : borrow, waitForRoutes: routed && !isBlocked },
     details: {
       debt: {
         current: currentDebt,

@@ -1,3 +1,5 @@
+import { maybe } from '@primitives/objects.utils'
+
 /** Produces replayable Cypress randomness by combining the logged run seed with the current spec path. */
 
 const hashSeed = (seed: string) => {
@@ -27,7 +29,4 @@ export const getTestSeed = () => {
 }
 
 /** The CI matrix iteration of this run, undefined outside CI */
-export const getTestIteration = () => {
-  const iteration = process.env.TEST_ITERATION
-  return iteration ? Number(iteration) : undefined
-}
+export const getTestIteration = () => maybe(process.env.TEST_ITERATION, Number)

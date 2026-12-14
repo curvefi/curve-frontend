@@ -9,7 +9,7 @@ import {
   hasCalldataLimit,
   LOAN_KIND_NAMES,
   needsControllerApproval,
-  pickKinds,
+  pickLoanKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -21,7 +21,7 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 
 const leverageKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
-type TestCase = MockedTestCase<'create-loan'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
+type TestCase = MockedTestCase<'create-loan'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
 const VARIANTS = [
   { approved: true, title: 'fills and submits', buttonText: 'Borrow' },
@@ -29,9 +29,9 @@ const VARIANTS = [
 ]
 
 const testCases: TestCase[] = [
-  ...VARIANTS.flatMap(variant => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
+  ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
   ...VARIANTS.flatMap(variant =>
-    pickKinds(leverageKinds).map(kind => ({
+    pickLoanKinds(leverageKinds).map(kind => ({
       ...variant,
       kind,
       withLeverage: true,
@@ -39,7 +39,7 @@ const testCases: TestCase[] = [
     })),
   ),
   // the delegation zaps have no legacy calldata limit
-  ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     withLeverage: true,
     approved: false,
@@ -48,7 +48,7 @@ const testCases: TestCase[] = [
     title: 'approves delegation and creates a leveraged loan with oversized calldata',
     buttonText: 'Approve & Borrow',
   })),
-  ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       withLeverage: true,
@@ -60,7 +60,7 @@ const testCases: TestCase[] = [
       kind,
       withLeverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-      outcome: 'blocked' as const,
+      isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',
     },
   ]),
@@ -75,7 +75,7 @@ describe('CreateLoanForm (mocked)', () => {
       cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
       writeCreateLoanForm(scenario, scenario.inputs)
-      if (testCase.outcome === 'blocked') return checkRouteBlocked('create-loan')
+      if (testCase.isBlocked) return checkRouteBlocked('create-loan')
       checkLoanSubmitButton('create-loan', testCase.buttonText)
       checkLoanDetailsLoaded(scenario, scenario.details)
 

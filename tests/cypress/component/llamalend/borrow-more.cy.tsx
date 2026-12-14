@@ -9,7 +9,7 @@ import {
   hasLeveragedBorrowMore,
   LOAN_KIND_NAMES,
   needsControllerApproval,
-  pickKinds,
+  pickLoanKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -19,7 +19,7 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-type TestCase = MockedTestCase<'borrow-more'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
+type TestCase = MockedTestCase<'borrow-more'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
 const VARIANTS = [
   { approved: true, title: 'fills and submits (already approved)', withCollateral: false, buttonText: 'Borrow More' },
@@ -39,9 +39,9 @@ const VARIANTS = [
 ]
 
 const testCases: TestCase[] = [
-  ...VARIANTS.flatMap(variant => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
+  ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
   ...VARIANTS.flatMap(variant =>
-    pickKinds(LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore)).map(kind => ({
+    pickLoanKinds(LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore)).map(kind => ({
       ...variant,
       kind,
       withLeverage: true,
@@ -49,7 +49,7 @@ const testCases: TestCase[] = [
     })),
   ),
   // the delegation zaps have no legacy calldata limit
-  ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     title: 'approves delegation and borrows more with oversized calldata',
     buttonText: 'Approve & Borrow More',
@@ -57,7 +57,7 @@ const testCases: TestCase[] = [
     controllerApproved: false,
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
   })),
-  ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       title: 'submits calldata at the size limit',
@@ -70,7 +70,7 @@ const testCases: TestCase[] = [
       title: 'warns and blocks calldata above the size limit',
       withLeverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-      outcome: 'blocked' as const,
+      isBlocked: true as const,
     },
   ]),
 ]
@@ -84,7 +84,7 @@ describe('BorrowMoreForm (mocked)', () => {
       cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
 
       writeBorrowMoreForm(scenario, scenario.inputs)
-      if (testCase.outcome === 'blocked') return checkRouteBlocked('borrow-more')
+      if (testCase.isBlocked) return checkRouteBlocked('borrow-more')
       checkLoanSubmitButton('borrow-more', testCase.buttonText)
       checkBorrowMoreDetailsLoaded(scenario, scenario.details)
 

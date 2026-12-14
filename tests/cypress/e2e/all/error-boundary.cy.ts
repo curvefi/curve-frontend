@@ -110,7 +110,8 @@ describe('Error Boundary', () => {
         const lines = envelope.split('\n').filter(Boolean)
         const event = JSON.parse(lines[2]) as SentryPayload // event payload is the third line
 
-        const body = event.extra.body
+        const body = event.extra?.body
+        expect(body, `Sentry envelope: ${envelope}`).to.be.an('object')
         expect(Object.keys(body)).to.have.members(['formData', 'url', 'context'])
         expect(body.formData).to.deep.equal({ address, contactMethod: 'email', contact, description })
         expect(body.url).to.equal(url)
