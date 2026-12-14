@@ -4,19 +4,23 @@ import type { Address } from '@primitives/address.utils'
 import { assert, maybe } from '@primitives/objects.utils'
 import { IMPERSONATION_CONNECTOR_ID } from '@ui/features/impersonation/useImpersonationForm'
 
-export type ImpersonationConnectorOptions = {
+/** Shared wallet for dev impersonation and Cypress, with no browser extension required. */
+export const createImpersonationConnector = ({
+  account,
+  chain,
+  transport,
+  disconnect = () => Promise.resolve(),
+}: {
   account: Address
   chain: Chain
   transport: (address: Address, chain: Chain) => Transport
-}
-
-/** Shared wallet for dev impersonation and Cypress, with no browser extension required. */
-export const createImpersonationConnector = (options: ImpersonationConnectorOptions) =>
+  disconnect?: () => Promise<void>
+}) =>
   createConnector(config => {
     const createClient = (address: Address, chain: Chain) =>
-      createWalletClient({ account: address, chain, transport: options.transport(address, chain) })
+      createWalletClient({ account: address, chain, transport: transport(address, chain) })
 
-    let client = createClient(getAddress(options.account), options.chain) // Wagmi clients are chain-specific
+    let client = createClient(getAddress(account), chain) // Wagmi clients are chain-specific
     const provider = {
       request: ({ method, params }: { method: string; params?: readonly unknown[] }): Promise<unknown> => {
         if (method === 'eth_accounts' || method === 'eth_requestAccounts')
@@ -50,7 +54,7 @@ export const createImpersonationConnector = (options: ImpersonationConnectorOpti
       name: 'Impersonation',
       type: 'impersonation',
       connect,
-      disconnect: () => Promise.resolve(),
+      disconnect,
       getAccounts: () => Promise.resolve([client.account.address]),
       getChainId: () => Promise.resolve(client.chain.id),
       getProvider: () => Promise.resolve(provider),

@@ -19,7 +19,7 @@ const readOnlyTransport = (chain: Chain) => {
 
 /** Storage-driven impersonation, composed separately from normal wallet configuration. */
 export const useWalletImpersonation = (config: Config | undefined) => {
-  const [address] = useImpersonatedAddress()
+  const [address, setAddress] = useImpersonatedAddress()
   useEffect(() => {
     if (!config) return
     const sync = async () => {
@@ -31,6 +31,8 @@ export const useWalletImpersonation = (config: Config | undefined) => {
         return connect(config, {
           connector: createImpersonationConnector({
             account: address,
+            // eslint-disable-next-line @typescript-eslint/require-await -- connector expects a promise
+            disconnect: async () => setAddress(undefined),
             chain: assert(
               config.chains.find(chain => chain.id === config.state.chainId),
               'Chain is not configured',
