@@ -7,8 +7,8 @@ import { reactCompiler } from '../react-compiler.config.mts'
 export default defineConfig({
   cacheDir: resolve(import.meta.dirname, '../.cache/vite/tests'),
   plugins: [react(), reactCompiler(), svgr()],
-  // rpc tests quote real routes; the router API only answers requests coming from a browser page
-  server: { proxy: { '/api/router': { target: 'https://www.curve.finance', changeOrigin: true } } },
+  // rpc tests quote real routes, start the router API with `yarn dev-router-api`
+  server: { proxy: { '/api/router': 'http://localhost:3010' } },
   resolve: {
     alias: [
       { find: '@cy', replacement: resolve(import.meta.dirname, './cypress') },
