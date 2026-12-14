@@ -79,7 +79,7 @@ export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
 const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 
 /** The kinds a run on real markets covers: the comma separated TEST_KINDS when set, else one seeded kind per market type */
-export const getRunKinds = (): LoanKind[] =>
+export const getRunLoanKinds = (): LoanKind[] =>
   process.env.TEST_KINDS
     ? process.env.TEST_KINDS.split(',')
         .map(name => name.trim())
