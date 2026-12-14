@@ -9,6 +9,7 @@ import { defaultReleaseChannel, ReleaseChannel } from '@ui/lib/env'
 const isBetaChannel = (releaseChannel: ReleaseChannel) => releaseChannel === ReleaseChannel.Beta
 const useBetaChannel = () => isBetaChannel(useReleaseChannel()[0])
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const useStableChannel = () => useReleaseChannel()[0] !== ReleaseChannel.Legacy
 
 /**
@@ -20,9 +21,6 @@ const useAlphaChannel = () => useBetaChannel() && defaultReleaseChannel === Rele
 
 /** Split the LlamaLend (soon to be legacy) health into: Liquidation Buffer and Health */
 export const useNewLlamalendHealth = useBetaChannel
-
-/** New llamaLend market detail page layout preview */
-export const useNewLlamaMarketDetailPage = useStableChannel
 
 export const useNewPoolForms = useBetaChannel
 

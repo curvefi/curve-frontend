@@ -17,7 +17,6 @@ import { ManageLoanTabs } from '@/loan/components/PageMintMarket/ManageLoanTabs'
 import { networks } from '@/loan/networks'
 import { type CollateralUrlParams } from '@/loan/types/loan.types'
 import { getChainId, getCollateralListPathname } from '@/loan/utils/utilsRouter'
-import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { FormError } from '@ui/features/forms/FormError'
@@ -39,7 +38,6 @@ export const MintMarketPage = () => {
   const chainId = getChainId(params)
   const { address } = useConnection()
   const [previewPrices, setPreviewPrices] = useState<Range<Decimal> | undefined>(undefined)
-  const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
 
   const marketQuery = useMintMarket({ chainId, rMarket: rCollateralId })
   const { data: market } = marketQuery
@@ -102,7 +100,7 @@ export const MintMarketPage = () => {
                 ),
           }}
           header={<MarketPageHeader />}
-          {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}
+          sections={MARKET_SECTIONS}
         >
           <MarketBanners chainId={chainId} market={market} />
           <MarketSection id="position-details">

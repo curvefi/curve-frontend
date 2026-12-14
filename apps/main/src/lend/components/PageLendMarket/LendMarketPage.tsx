@@ -19,7 +19,6 @@ import { useLoanExists } from '@/llamalend/queries/user/user-loan-exists.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
-import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { FormError } from '@ui/features/forms/FormError'
@@ -43,7 +42,6 @@ export const LendMarketPage = () => {
   const { data: market } = marketQuery
   const { address: userAddress } = useConnection()
   useLendPageTitle(market?.collateral_token?.symbol ?? rMarket, t`Lend`)
-  const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
 
   const network = networks[chainId]
   const queryParams = { chainId, marketId: mapQuery(marketQuery, m => m?.id), userAddress }
@@ -108,7 +106,7 @@ export const LendMarketPage = () => {
                 ),
           }}
           header={<MarketPageHeader />}
-          {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}
+          sections={MARKET_SECTIONS}
         >
           <MarketBanners
             chainId={chainId}

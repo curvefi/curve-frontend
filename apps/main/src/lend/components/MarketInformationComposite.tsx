@@ -1,10 +1,8 @@
 import { ChartAndActivityComp, MarketActivityComp } from '@/lend/components/ChartAndActivityComp'
-import { MarketAdvancedDetails } from '@/llamalend/features/market-advanced-information/MarketAdvancedDetails'
 import { MarketInfoLayout } from '@/llamalend/features/market-advanced-information/MarketInfoLayout'
 import { MarketFaqCard } from '@/llamalend/features/market-faq/MarketFaqCard'
 import { MarketHistoricalRatesTabs } from '@/llamalend/features/rate-breakdown/MarketRateBreakdowns'
 import { MarketRateCurveChart } from '@/llamalend/widgets/MarketRateCurveChart'
-import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -18,41 +16,31 @@ import { t } from '@ui/lib/i18n'
 
 type MarketInformationCompProps = { rateType: MarketRateType; previewPrices?: Range<Decimal> | undefined }
 
-/**
- * Reusable component for OHLC charts, Bands (if applicable), and market parameters, used in market and vault pages.
- */
-export const MarketInformationComposite = ({ rateType, previewPrices }: MarketInformationCompProps) => {
-  const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
-  const isBorrow = rateType === MarketRateType.Borrow
-
-  return (
-    <Stack sx={{ gap: PAGE_SPACING }}>
-      {isBorrow && (
-        <MarketSection id="price-chart">
-          <ChartAndActivityComp previewPrices={previewPrices} />
-        </MarketSection>
-      )}
-      <MarketSection id="historical-rates" component={Stack} sx={{ gap: PAGE_SPACING }}>
-        <MarketHistoricalRatesTabs rateType={rateType} />
-        <MarketRateCurveChart />
+/** Reusable component for OHLC charts, Bands (if applicable), and market parameters, used in market and vault pages. */
+export const MarketInformationComposite = ({ rateType, previewPrices }: MarketInformationCompProps) => (
+  <Stack sx={{ gap: PAGE_SPACING }}>
+    {rateType === MarketRateType.Borrow && (
+      <MarketSection id="price-chart">
+        <ChartAndActivityComp previewPrices={previewPrices} />
       </MarketSection>
-      {isNewLlamaMarketDetailPage && (
-        <MarketSection id="market-activity">
-          <MarketActivityComp rateType={rateType} />
-        </MarketSection>
-      )}
-      <MarketSection id="market-parameters">
-        <Card size="small" data-testid="market-parameters-card">
-          <CardHeader title={t`Advanced Details`} />
-          <CardContent component={Stack}>
-            {!isNewLlamaMarketDetailPage && <MarketAdvancedDetails />}
-            <MarketInfoLayout />
-          </CardContent>
-        </Card>
-      </MarketSection>
-      <MarketSection id="faqs">
-        <MarketFaqCard />
-      </MarketSection>
-    </Stack>
-  )
-}
+    )}
+    <MarketSection id="historical-rates" component={Stack} sx={{ gap: PAGE_SPACING }}>
+      <MarketHistoricalRatesTabs rateType={rateType} />
+      <MarketRateCurveChart />
+    </MarketSection>
+    <MarketSection id="market-activity">
+      <MarketActivityComp rateType={rateType} />
+    </MarketSection>
+    <MarketSection id="market-parameters">
+      <Card size="small" data-testid="market-parameters-card">
+        <CardHeader title={t`Advanced Details`} />
+        <CardContent component={Stack}>
+          <MarketInfoLayout />
+        </CardContent>
+      </Card>
+    </MarketSection>
+    <MarketSection id="faqs">
+      <MarketFaqCard />
+    </MarketSection>
+  </Stack>
+)
