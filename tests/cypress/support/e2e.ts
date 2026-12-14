@@ -1,10 +1,14 @@
+import { oneAddress } from '@cy/support/generators'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { serializeConsole } from './console'
 import type { AppRoute } from './routes'
 
 serializeConsole(console)
-Cypress.on('window:before:load', win => serializeConsole(win.console))
+Cypress.on('window:before:load', win => {
+  serializeConsole(win.console)
+  win.localStorage.setItem('impersonated-address', JSON.stringify(oneAddress()))
+})
 
 beforeEach(() =>
   cy.once('window:before:load', win => {
@@ -25,14 +29,15 @@ Cypress.on(
 )
 
 /**
- * For most of our e2e tests we have a wagmi test connect that auto-connects, so there's a wallet available.
+ * E2E uses the same read-only impersonation as developers, with an unfunded address.
  * However, in some cases we want to test functionality without a wallet connected.
  */
 Cypress.Commands.add('visitWithoutTestConnector', (route: AppRoute, options?: Partial<Cypress.VisitOptions>) =>
   cy.visit(route, {
     ...options,
     onBeforeLoad(win) {
-      win.CypressNoTestConnector = 'true'
+      // window:before:load above sets an address, remove it before loading the page.
+      win.localStorage.removeItem('impersonated-address')
       options?.onBeforeLoad?.(win)
     },
   }),
