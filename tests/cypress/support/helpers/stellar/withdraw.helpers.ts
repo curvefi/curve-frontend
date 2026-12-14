@@ -4,7 +4,7 @@ import { sendStellarTransaction } from '@/stellar/features/connect-wallet/stella
 import { fetchPoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import { fetchTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { oneDecimal } from '@cy/support/generators'
-import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
+import { getActionInfo, getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
 import { seedTestPool } from '@cy/support/helpers/stellar/deposit.helpers'
 import { fetchPoolState, poolInput, type PoolState, TEST_NETWORK } from '@cy/support/helpers/stellar/pool.helpers'
 import type { TestnetConfig } from '@cy/support/helpers/stellar/stellar-testnet.config'
@@ -63,7 +63,7 @@ export const checkWithdrawDetail = (detail: WithdrawDetail, amount: Decimal) =>
   getWithdrawDetail(detail).should('equal', formatNumber(amount, 'token.balance'))
 
 export const checkWithdrawBalances = ({ coins, lp }: WithdrawState) => {
-  checkWithdrawDetail('current-lp', lp.balance)
+  checkWithdrawResult(formatNumber(lp.balance, 'token.balance'))
   withdrawLpInput().find('[data-testid="balance-value"]').should('have.attr', 'data-value', lp.balance)
   coins.forEach(({ address }) => {
     poolInput(address).find('[data-testid="balance-value"]').should('not.exist')
@@ -96,7 +96,10 @@ export const submitWithdrawForm = () => {
   withdrawSubmit().should('be.disabled')
 }
 
-export const checkWithdrawResult = (projectedLp: string) => getWithdrawDetail('current-lp').should('equal', projectedLp)
+export const checkWithdrawResult = (projectedLp: string) => {
+  getActionValue('pool-withdraw-current-lp', 'stellar.read').should('equal', projectedLp)
+  getActionInfo('pool-withdraw-current-lp', 'stellar.read', 'previous').should('not.exist')
+}
 
 /** Capture the UI preview, submit, and verify the remaining LP balance. */
 export const submitWithdrawAndCheck = (state: PoolState) => {

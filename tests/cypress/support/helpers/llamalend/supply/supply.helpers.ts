@@ -3,6 +3,7 @@ import { TIMEOUTS, getTimeoutCategory } from '@cy/support/timeout-categories'
 import { closeTo } from '@cy/support/ui'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import { maybe } from '@primitives/objects.utils'
 import { decimalSum } from '@ui/lib/decimal'
 import { REFRESH_INTERVAL, TIME_FRAMES } from '@ui/lib/time'
 import {
@@ -139,6 +140,11 @@ export const checkSupplyActionInfoValues = ({
   isMocked?: boolean
 }) => {
   cy.get('[data-testid="supply-action-info-list"]').should('be.visible')
+  const category = getTimeoutCategory('tenderly', 'simulation', isMocked)
+  const checkPrevious = (name: string, previous: string, future: string | undefined) =>
+    previous === future
+      ? getActionInfo(name, category, 'previous').should('not.exist')
+      : getActionValue(name, category, 'previous').should('equal', previous)
 
   if (supplyApy != null) {
     getActionValue('supply-apy', getTimeoutCategory('tenderly', 'simulation', isMocked)).should(
@@ -147,9 +153,10 @@ export const checkSupplyActionInfoValues = ({
     )
   }
   if (prevSupplyApy != null) {
-    getActionValue('supply-apy', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'equal',
+    checkPrevious(
+      'supply-apy',
       formatNumber(prevSupplyApy as Decimal, 'percent.rate'),
+      maybe(supplyApy, value => formatNumber(value as Decimal, 'percent.rate')),
     )
   }
   if (vaultShares != null) {
@@ -159,9 +166,10 @@ export const checkSupplyActionInfoValues = ({
     )
   }
   if (prevVaultShares != null) {
-    getActionValue('supply-vault-shares', getTimeoutCategory('tenderly', 'simulation', isMocked), 'previous').should(
-      'equal',
+    checkPrevious(
+      'supply-vault-shares',
       formatNumber(prevVaultShares as Decimal, { abbreviate: true }),
+      maybe(vaultShares, value => formatNumber(value as Decimal, { abbreviate: true })),
     )
   }
   if (suppliedAssets != null) {
@@ -171,16 +179,16 @@ export const checkSupplyActionInfoValues = ({
     )
   }
   if (prevSuppliedAssets != null) {
-    const category = getTimeoutCategory('tenderly', 'simulation', isMocked)
     if (supplyApr) {
       const expectedAssets =
         +prevSuppliedAssets * (1 + (supplyApr * REWARD_ACCRUAL_SECONDS * REFRESH_INTERVAL['1s']) / TIME_FRAMES.YEAR_MS)
       // Allow one cent for display rounding and the APR estimate's compounding difference.
       getActionValue('supply-amount', category, 'previous').should(closeTo(expectedAssets, 0.01))
     } else {
-      getActionValue('supply-amount', category, 'previous').should(
-        'equal',
+      checkPrevious(
+        'supply-amount',
         formatNumber(prevSuppliedAssets as Decimal, { abbreviate: false }),
+        maybe(suppliedAssets, value => formatNumber(value as Decimal, { abbreviate: false })),
       )
     }
   }
