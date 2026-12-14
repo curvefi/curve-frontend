@@ -43,8 +43,11 @@ const validateSwapAmount = ({ inputAmount, outputAmount }: SwapInputs, field: Sw
 }
 
 const validateBalance = ({ inputAmount, maxAmount }: Pick<SwapParams, 'inputAmount' | 'maxAmount'>) => {
+  test('maxAmount', 'Wallet balance is unavailable', () => {
+    enforce(maxAmount).isDecimal().gte(0)
+  })
   skipWhen(maxAmount == null, () => {
-    test('inputAmount', 'Insufficient token balance', () => {
+    test('maxAmount', 'Insufficient token balance', () => {
       enforce(+(inputAmount || '0')).lte(maxAmount!)
     })
   })
@@ -54,7 +57,7 @@ const validateReserve = ({ outputAmount, maxOutput }: Pick<SwapQuoteParams, 'out
   test('maxOutput', 'Pool reserve is unavailable', () => {
     enforce(maxOutput).isDecimal().gte(0)
   })
-  test('outputAmount', 'Amount must be less than the available pool reserve', () => {
+  test('maxOutput', 'Amount must be less than the available pool reserve', () => {
     enforce(+(outputAmount || '0')).lt(maybe(maxOutput, value => +value) ?? NaN)
   })
 }
@@ -77,10 +80,10 @@ const validateQuote = ({ expectedOutput, slippage, decimals, toIndex }: SwapPara
     [expectedOutput, slippage, maybe(toIndex, index => decimals?.[index])],
     calculateMinimumReceived,
   )
-  test('root', 'Swap quote is unavailable', () => {
+  test('expectedOutput', 'Swap quote is unavailable', () => {
     enforce(expectedOutput).isDecimal().gt(0)
   })
-  test('root', 'Minimum received must be positive', () => {
+  test('expectedOutput', 'Minimum received must be positive', () => {
     enforce(minimum).isDecimal().gt(0)
   })
 }
@@ -103,9 +106,6 @@ const validateSwap = ({ network, pool, account, maxAmount, ...values }: SwapPara
   validateSwapAmount(values, 'inputAmount')
   validateAccount(account)
   validateBalance({ inputAmount: values.inputAmount, maxAmount })
-  test('maxAmount', 'Wallet balance is unavailable', () => {
-    enforce(maxAmount).isDecimal().gte(0)
-  })
   validateQuote(values)
 }
 

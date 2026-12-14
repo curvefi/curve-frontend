@@ -89,5 +89,5 @@ export type ValidatedForm<
  * Form fields consumed by controls; update only needs the values argument.
  * @deprecated This is only needed in components used by both useForm and this newer useFormValidation hook.
  **/
-export type FormControl<TValues extends object = FieldValues> = Pick<ValidatedForm<TValues>, 'values'> &
+export type FormControl<TValues extends object = FieldValues> = Pick<ValidatedForm<TValues>, 'values' | 'isTouched'> &
   Pick<ValidatedForm<FieldValues> | UseFormReturn, 'formState'> & { update: (values: Partial<TValues>) => void }

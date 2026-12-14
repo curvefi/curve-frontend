@@ -25,6 +25,9 @@ export type SwapFormValues = AllowUndefined<
   outputAmount: Decimal | undefined
 }
 
+export type SwapComputed = Pick<SwapFormValues, 'decimals' | 'maxAmount' | 'maxOutput' | 'expectedOutput'>
+export type SwapValues = Omit<SwapFormValues, keyof SwapComputed>
+
 export type SwapAmountField = 'inputAmount' | 'outputAmount'
 
 export const SWAP_FIELDS = {
