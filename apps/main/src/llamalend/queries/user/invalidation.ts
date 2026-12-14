@@ -1,7 +1,6 @@
 import { invalidateUserCollateralEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { invalidateUserVaultEventsQuery } from '@/llamalend/features/user-position-history/queries/user-vault-events'
 import { getControllerAddress, getMarket, getMarketType, getVaultAddress, isLendMarket } from '@/llamalend/llama.utils'
-import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import type { UserContractQuery, UserMarketQuery } from '@evm-ui/queries/query-types'
@@ -15,21 +14,16 @@ import { invalidateAllUserMintMarkets } from '../market-list/mint-markets'
  * Match the chain and market to cover all their queries, since a user action can change the whole market.
  */
 export const invalidateAllUserMarketDetails = ({
-  market: marketOrId,
+  marketId,
   blockchainId,
   userAddress,
   chainId,
   txHash,
-}: Omit<UserMarketQuery<IChainId>, 'marketId'> &
-  Pick<UserContractQuery, 'blockchainId'> & {
-    /** The market or its id. After a transaction, pass the market itself: the user may have switched chain, so looking up the id would fail */
-    market: MarketTemplate | string
-    txHash?: Hex
-  }) => {
-  const market = getMarket(marketOrId)
+}: UserMarketQuery<IChainId> & Pick<UserContractQuery, 'blockchainId'> & { txHash?: Hex }) => {
+  const market = getMarket(marketId)
   ;(market as LendMarketTemplate)?.userPosition?.clearCache?.()
   return Promise.all([
-    queryClient.invalidateQueries({ queryKey: [{ chainId, marketId: market.id }] }),
+    queryClient.invalidateQueries({ queryKey: [{ chainId, marketId }] }),
     invalidateUserCollateralEvents({
       marketType: getMarketType(market),
       userAddress,

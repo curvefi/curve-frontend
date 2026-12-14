@@ -69,7 +69,7 @@ export function useMarketMutation<TVariables extends object>({
       await Promise.allSettled([
         invalidateAllUserMarketDetails({
           chainId,
-          market,
+          marketId: market.id,
           userAddress,
           blockchainId,
           txHash: isLoanAction ? receipt.transactionHash : undefined,
