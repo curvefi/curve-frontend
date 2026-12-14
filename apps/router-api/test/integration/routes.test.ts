@@ -255,7 +255,8 @@ describe('GET routes integration', () => {
 
   Object.entries(successCasesByProvider).forEach(([router, cases]) => {
     Object.entries(cases).forEach(([label, { query, expectedRoutes = 1, retry }]) => {
-      it(`returns a valid route for ${router} - ${label}`, { retry }, async () => {
+      // Re-enable live 0x quotes once the CI API key authenticates again.
+      it.skipIf(router === '0x')(`returns a valid route for ${router} - ${label}`, { retry }, async () => {
         const { json, body, statusCode } = await server.inject({
           url: '/api/router/v1/routes',
           headers: { 'sec-fetch-site': 'same-origin' },
