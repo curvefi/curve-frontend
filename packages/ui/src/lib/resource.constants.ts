@@ -45,6 +45,7 @@ export const EXTERNAL_LINKS = {
     gov: 'https://gov.curve.finance/',
     news: 'https://news.curve.finance/',
     docs: 'https://docs.curve.finance/',
+    labs: 'https://labs.curve.finance/',
     chinese: { wiki: 'https://www.curve.wiki/' },
   },
   docs: {
