@@ -138,7 +138,9 @@ export const defaultNumberFormatter = (
   if (value === 0) return '0'
 
   const usesSignificantDigits = options.minimumSignificantDigits != null || options.maximumSignificantDigits != null
-  const maximumFractionDigits = options.maximumFractionDigits ?? (highPrecision ? Math.max(4, decimals) : decimals)
+  const maximumFractionDigits =
+    options.maximumFractionDigits ??
+    Math.max(options.minimumFractionDigits ?? 0, highPrecision ? Math.max(4, decimals) : decimals)
   if (!usesSignificantDigits && Math.abs(value) < 0.00001) {
     return formatBound({ value, threshold: 0.00001, ...options, maximumFractionDigits })
   }

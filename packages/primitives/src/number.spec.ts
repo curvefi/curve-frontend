@@ -324,6 +324,11 @@ describe('defaultNumberFormatter', () => {
     it('preserves explicit minimumFractionDigits options', () =>
       expect(defaultNumberFormatter(12.3, { minimumFractionDigits: 0, maximumFractionDigits: 4 })).toBe('12.3'))
 
+    it('accommodates an explicit minimum when maximumFractionDigits is undefined', () =>
+      expect(defaultNumberFormatter(0.02, { minimumFractionDigits: 5, maximumFractionDigits: undefined })).toBe(
+        '0.02000',
+      ))
+
     it('keeps rounding increment in the bound threshold', () =>
       expect(
         defaultNumberFormatter(0.02, {
