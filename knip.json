@@ -1,10 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "exclude": ["dependencies", "unlisted"],
+  "ignoreFiles": ["packages/ui/src/hooks/useTraceProps.ts"],
   "ignoreWorkspaces": ["packages/prices-api", "packages/external-rewards"],
+  "vitest": true,
   "workspaces": {
-    "tests": {
-      "entry": ["cypress/component/**/*.cy.{ts,tsx}"]
-    }
+    ".": { "entry": [".github/scripts/*.cjs"] },
+    "apps/main": { "entry": ["_api/*.ts!"] },
+    "apps/stellar": { "entry": ["_api/*.ts!"] },
+    "apps/*-api": { "ignoreUnresolved": ["vitest/globals"] },
+    "tests": { "entry": ["cypress/component/**/*.cy.{ts,tsx}", "scripts/*.ts"] }
   }
 }
