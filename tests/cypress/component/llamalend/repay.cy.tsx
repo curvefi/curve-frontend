@@ -11,7 +11,7 @@ import {
   LOAN_KIND_NAMES,
   type LoanKind,
   needsControllerApproval,
-  pickKinds,
+  pickLoanKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
@@ -36,7 +36,7 @@ const testCases: TestCase[] = [
       title: 'approves, repays in full and closes',
       buttonText: 'Approve, Repay & Close Position',
     },
-  ].flatMap(row => pickKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
+  ].flatMap(row => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
   // repaying from the position collateral needs no token approval, and a full repay sells it through the zap too
   ...[
     { title: 'repays from the position collateral', buttonText: 'Repay from Position' },
@@ -46,14 +46,14 @@ const testCases: TestCase[] = [
       buttonText: 'Repay & Close Position',
     },
   ].flatMap(row =>
-    pickKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
+    pickLoanKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
       ...row,
       kind,
       repayFrom: 'collateral' as const,
     })),
   ),
   // the delegation zaps have no legacy calldata limit
-  ...pickKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     repayFrom: 'collateral' as const,
     controllerApproved: false,
@@ -61,7 +61,7 @@ const testCases: TestCase[] = [
     title: 'approves delegation and repays from the position with oversized calldata',
     buttonText: 'Approve & Repay from Position',
   })),
-  ...pickKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       repayFrom: 'collateral' as const,

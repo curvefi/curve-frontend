@@ -51,7 +51,7 @@ const getRunMarketType = () => {
 }
 
 /** The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`, if any */
-export const pickKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
+export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
   const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
   return notFalsy(runKinds.length && oneOf(...runKinds))
 }
@@ -59,16 +59,16 @@ export const pickKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
 /** How leverage is opened on the kind's contracts, null when they have none */
 export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
 
-const getKindLeverage = (kind: LoanKind) => {
+const getLoanKindLeverage = (kind: LoanKind) => {
   const leverageType = getLeverageType(kind)
   return leverageType && LEVERAGE_TYPES[leverageType]
 }
 
-export const hasLeveragedBorrowMore = (kind: LoanKind) => !!getKindLeverage(kind)?.borrowMore
+export const hasLeveragedBorrowMore = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.borrowMore
 /** How the kind repays from the position collateral, null when it can only repay from the wallet */
-export const getRepayFromCollateral = (kind: LoanKind) => getKindLeverage(kind)?.repayFromCollateral ?? null
-export const hasCalldataLimit = (kind: LoanKind) => !!getKindLeverage(kind)?.calldataLimit
-export const needsControllerApproval = (kind: LoanKind) => !!getKindLeverage(kind)?.controllerApproval
+export const getRepayFromCollateral = (kind: LoanKind) => getLoanKindLeverage(kind)?.repayFromCollateral ?? null
+export const hasCalldataLimit = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.calldataLimit
+export const needsControllerApproval = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.controllerApproval
 
 /** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
 export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => {
