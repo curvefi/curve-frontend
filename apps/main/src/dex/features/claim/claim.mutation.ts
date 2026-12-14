@@ -1,0 +1,36 @@
+import { useConfig, useConnection } from 'wagmi'
+import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
+import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
+import type { PoolQuery } from '@evm-ui/queries/query-types'
+import type { Address, Hex } from '@primitives/address.utils'
+import { t } from '@ui/lib/i18n'
+import { poolClaimValidationSuite } from './claim.validation'
+
+type PoolClaimOptions = PoolQuery & { tokenAddresses: Address[] }
+
+const usePoolClaimMutation = ({
+  chainId,
+  poolAddress,
+  action,
+  tokenAddresses,
+}: PoolClaimOptions & { action: 'claimCrv' | 'claimRewards' }) => {
+  const config = useConfig()
+  const { address: userAddress } = useConnection()
+  return usePoolMutation<Record<string, never>>({
+    chainId,
+    poolAddress,
+    mutationKey: [{ name: action, chainId, poolAddress, userAddress }] as const,
+    mutationFn: async (_, { pool }) => ({ hash: (await pool[action]()) as Hex }),
+    validationSuite: poolClaimValidationSuite,
+    pendingMessage: () => (action === 'claimCrv' ? t`Claiming CRV rewards...` : t`Claiming other rewards...`),
+    successMessage: () => t`Claimed rewards!`,
+    syncWithChain: (_, __, ___, { userAddress }) =>
+      invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses }),
+  })
+}
+
+export const usePoolClaimCrvMutation = (params: PoolClaimOptions) =>
+  usePoolClaimMutation({ ...params, action: 'claimCrv' })
+
+export const usePoolClaimRewardsMutation = (params: PoolClaimOptions) =>
+  usePoolClaimMutation({ ...params, action: 'claimRewards' })

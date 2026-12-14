@@ -13,6 +13,7 @@ import {
   invalidateUserFullPoolPositions,
 } from '@ui/features/pool-list/queries/user-full-pool-positions.query'
 import { queryClient } from '@ui/features/queries/query-client'
+import { invalidatePoolClaimableCrv, invalidatePoolClaimableRewards } from './claim/pool-claimable.query'
 import { invalidateDepositBonus } from './deposit/deposit-bonus.query'
 import { invalidateDepositExpectedLp } from './deposit/deposit-expected.query'
 import { resetPoolAddresses } from './pool-addresses.query'
@@ -42,6 +43,8 @@ export const invalidateUserPoolInfo = async (params: UserPoolParams) => {
     invalidateUserPoolLiquidityUsdQuery(params),
     invalidateUserPoolShareQuery(params),
     invalidateUserPoolBoostQuery(params),
+    invalidatePoolClaimableCrv(params),
+    invalidatePoolClaimableRewards(params),
     invalidateUserFullPoolPositions(params),
     invalidateUserLitePoolPositions(params),
     queryClient.invalidateQueries({ queryKey: [getUserPoolClaimablesQueryKey(params)] }),
