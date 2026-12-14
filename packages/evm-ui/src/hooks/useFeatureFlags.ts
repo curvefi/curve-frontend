@@ -18,9 +18,6 @@ const useStableChannel = () => useReleaseChannel()[0] !== ReleaseChannel.Legacy
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const useAlphaChannel = () => useBetaChannel() && defaultReleaseChannel === ReleaseChannel.Beta
 
-/** Reset position form for LlamaLend soft liquidation */
-export const useMarketResetPosition = useStableChannel
-
 /** Split the LlamaLend (soon to be legacy) health into: Liquidation Buffer and Health */
 export const useNewLlamalendHealth = useBetaChannel
 

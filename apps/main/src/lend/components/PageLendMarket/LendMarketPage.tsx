@@ -19,11 +19,7 @@ import { useLoanExists } from '@/llamalend/queries/user/user-loan-exists.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
-import {
-  useMarketResetPosition,
-  useMarketMobileFormDrawer,
-  useNewLlamaMarketDetailPage,
-} from '@evm-ui/hooks/useFeatureFlags'
+import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { FormError } from '@ui/features/forms/FormError'
@@ -75,7 +71,7 @@ export const LendMarketPage = () => {
     userAddress,
     tokens,
   })
-  const showReset = useMarketResetPosition() && hasResetPosition(market)
+  const showReset = hasResetPosition(market)
   const { data: isLiquidation, isLoading: isLiquidationLoading } = useIsInLiquidation(queryParams, !!loanExists.data)
 
   return (
