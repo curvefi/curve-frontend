@@ -13,7 +13,6 @@ import {
   createControllerApprovalStubs,
   createMockLoanMarket,
   DEFAULT_USER_BORROWED,
-  type FormOutcome,
   leverageMetrics,
   mockRouterRoutes,
   oneAprPair,
@@ -38,7 +37,7 @@ export const createCreateLoanScenario = ({
   approved = true,
   routeCalldata,
   controllerApproved = true,
-  outcome = 'submits',
+  isBlocked = false,
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, the kind decides how the leverage works */
@@ -47,7 +46,7 @@ export const createCreateLoanScenario = ({
   approved?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
-  outcome?: FormOutcome
+  isBlocked?: boolean
 }) => {
   const implementation = getImplementation(kind, withLeverage)
   const routed = implementation === 'zapV2'
@@ -155,7 +154,7 @@ export const createCreateLoanScenario = ({
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
   const leverage = getLeverageToggle(!!getLeverageType(kind), withLeverage)
   return {
-    inputs: { collateral, borrow, leverage, waitForRoutes: routed && outcome === 'submits' },
+    inputs: { collateral, borrow, leverage, waitForRoutes: routed && !isBlocked },
     details: { leverage },
     market,
     llamaApi: createMockLlamaApi(market),

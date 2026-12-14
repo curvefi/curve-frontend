@@ -19,7 +19,7 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-type TestCase = MockedTestCase<'borrow-more'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
+type TestCase = MockedTestCase<'borrow-more'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
 const VARIANTS = [
   { approved: true, title: 'fills and submits (already approved)', withCollateral: false, buttonText: 'Borrow More' },
@@ -70,7 +70,7 @@ const testCases: TestCase[] = [
       title: 'warns and blocks calldata above the size limit',
       withLeverage: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-      outcome: 'blocked' as const,
+      isBlocked: true as const,
     },
   ]),
 ]
@@ -84,7 +84,7 @@ describe('BorrowMoreForm (mocked)', () => {
       cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
 
       writeBorrowMoreForm(scenario, scenario.inputs)
-      if (testCase.outcome === 'blocked') return checkRouteBlocked('borrow-more')
+      if (testCase.isBlocked) return checkRouteBlocked('borrow-more')
       checkLoanSubmitButton('borrow-more', testCase.buttonText)
       checkBorrowMoreDetailsLoaded(scenario, scenario.details)
 

@@ -23,7 +23,7 @@ import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend
 
 const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
-type TestCase = MockedTestCase<'repay'> & ({ outcome?: 'submits'; buttonText: string } | { outcome: 'blocked' })
+type TestCase = MockedTestCase<'repay'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
 const testCases: TestCase[] = [
   ...[
@@ -73,7 +73,7 @@ const testCases: TestCase[] = [
       kind,
       repayFrom: 'collateral' as const,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-      outcome: 'blocked' as const,
+      isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',
     },
   ]),
@@ -89,7 +89,7 @@ describe('RepayForm (mocked)', () => {
 
       selectRepayToken(scenario.repayToken)
       writeRepayLoanForm(scenario, scenario.inputs)
-      if (testCase.outcome === 'blocked') return checkRouteBlocked('repay')
+      if (testCase.isBlocked) return checkRouteBlocked('repay')
       checkLoanSubmitButton('repay', testCase.buttonText)
       checkRepayDetailsLoaded(scenario, scenario.details)
 

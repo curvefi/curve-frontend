@@ -13,7 +13,6 @@ import {
   createControllerApprovalStubs,
   createMockLoanMarket,
   DEFAULT_USER_BORROWED,
-  type FormOutcome,
   leverageMetrics,
   mockRouterRoutes,
   oneRatePair,
@@ -28,7 +27,7 @@ export const createBorrowMoreScenario = ({
   withCollateral = false,
   routeCalldata,
   controllerApproved = true,
-  outcome = 'submits',
+  isBlocked = false,
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, only kinds with leveraged borrow more support it */
@@ -38,7 +37,7 @@ export const createBorrowMoreScenario = ({
   withCollateral?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
-  outcome?: FormOutcome
+  isBlocked?: boolean
 }) => {
   const borrow = oneDecimal(1, 45, 2)
   const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
@@ -180,7 +179,7 @@ export const createBorrowMoreScenario = ({
 
   const leverage = getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage)
   return {
-    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && outcome === 'submits' },
+    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && !isBlocked },
     details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },
     market,
     llamaApi: createMockLlamaApi(market),
