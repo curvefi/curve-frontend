@@ -77,6 +77,7 @@ export const Parameters = ({
         />
 
         <ActionInfo
+          testId="pool-virtual-price"
           label={t`Virtual price`}
           value={mapQuery(virtualPrice, value =>
             formatNumber(value, { maximumFractionDigits: 8, abbreviate: false, fallback: '-' }),
@@ -88,6 +89,7 @@ export const Parameters = ({
       <SectionContentCard>
         {(A != null || a != null) && (
           <ActionInfo
+            testId="pool-amplification"
             label={t`Amplification factor`}
             value={formatADisplay(A ?? a ?? undefined)}
             valueTooltip={

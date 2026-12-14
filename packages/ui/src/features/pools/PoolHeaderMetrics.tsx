@@ -24,6 +24,7 @@ export const PoolHeaderMetrics = ({
   <Stack direction="row" sx={{ gap: Spacing.xxl, alignItems: 'center', flexWrap: 'wrap' }}>
     {maybe(netApr, netApr => (
       <Metric
+        testId="pool-net-apr"
         label={t`Net APR`}
         value={netApr}
         valueOptions={{ unit: 'percentage', formatter: formatCappedRateValue }}
@@ -32,9 +33,17 @@ export const PoolHeaderMetrics = ({
         alignment="end"
       />
     ))}
-    <Metric label={t`TVL`} value={tvl} valueOptions={{ unit: 'dollar' }} category="dex.poolHeader" alignment="end" />
+    <Metric
+      testId="pool-tvl"
+      label={t`TVL`}
+      value={tvl}
+      valueOptions={{ unit: 'dollar' }}
+      category="dex.poolHeader"
+      alignment="end"
+    />
     {maybe(volume24h, volume24h => (
       <Metric
+        testId="pool-volume"
         label={t`24h volume`}
         value={volume24h}
         valueOptions={{ unit: 'dollar' }}
