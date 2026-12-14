@@ -26,8 +26,6 @@ export const useNewLlamaMarketDetailPage = useStableChannel
 
 export const useNewPoolForms = useBetaChannel
 
-export const useLiquidityDensityChart = useStableChannel
-
 /** LlamaLend leverage as collateral value ÷ equity */
 export const useLlamalendEquityLeverage = useBetaChannel
 
