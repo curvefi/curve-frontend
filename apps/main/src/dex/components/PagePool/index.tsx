@@ -319,14 +319,14 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }
         formTabs={{
           content: newPoolForms ? (
-            <Stack sx={{ gap: PAGE_SPACING }}>
-              {seed.data == null ? (
-                seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
-              ) : (
+            seed.data == null ? (
+              seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
+            ) : (
+              <Stack sx={{ gap: PAGE_SPACING }}>
                 <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
-              )}
-              <PoolRewards />
-            </Stack>
+                <PoolRewards />
+              </Stack>
+            )
           ) : (
             <FormTabs menu={legacyMenu} params={tabParams} defaultValue={defaultTab} />
           ),
