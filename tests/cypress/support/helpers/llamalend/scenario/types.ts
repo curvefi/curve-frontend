@@ -20,6 +20,9 @@ type SupplyForm = 'deposit' | 'withdraw' | 'stake' | 'unstake' | 'supply-claim'
 type ScrvUsdForm = 'scrvusd-deposit' | 'scrvusd-withdraw'
 export type LlamalendForm = LoanForm | SupplyForm | ScrvUsdForm
 
+/** Where the repaid debt comes from: the wallet, or the position collateral sold through the kind's zap */
+export type RepayFrom = 'wallet' | 'collateral'
+
 export type ScenarioAssert = { beforeSubmit: () => void; afterSubmit: () => void }
 
 /** Stubbed llamalend.js market, checks the exact calls each form makes */
@@ -47,7 +50,7 @@ type E2eScenario = { mode: 'e2e'; hasApi: true }
 
 export type LlamalendScenario = MockedScenario | RpcScenario
 
-/** Only mocked loan scenarios set it; rpc and e2e tests don't use leverage, so it defaults to approved */
+/** Whether the leverage zap can act for the user, defaults to approved */
 type ControllerApproval = { controllerApproved?: boolean }
 
 /** What the form helpers read from the scenario */

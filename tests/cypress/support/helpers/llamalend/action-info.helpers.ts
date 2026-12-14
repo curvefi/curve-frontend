@@ -1,4 +1,5 @@
 import { TIMEOUTS, type TimeoutCategory } from '@cy/support/timeout-categories'
+import { closeTo } from '@cy/support/ui'
 import { type Decimal, DECIMAL_REGEX as FULL_DECIMAL_REGEX } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
@@ -73,10 +74,10 @@ export const checkDebt = (
   { checkLoanToValue = scenario.hasApi }: { checkLoanToValue?: boolean } = {},
 ) => {
   const category = getScenarioTimeout(scenario, 'simulation')
-  getActionValue('borrow-debt', category).should(value =>
+  getActionValue('borrow-debt', category).should(
     tolerance
-      ? expect(Number(value?.replaceAll(',', ''))).to.be.closeTo(Number(future), Number(tolerance))
-      : expect(value).to.equal(formatNumber(future, 'token.amount')),
+      ? closeTo(Number(future), Number(tolerance))
+      : value => expect(value).to.equal(formatNumber(future, 'token.amount')),
   )
   getActionValue('borrow-debt', category, 'right').should('contain', symbol)
   getActionValue('borrow-debt', category, 'previous').should('equal', formatNumber(current, 'token.amount'))

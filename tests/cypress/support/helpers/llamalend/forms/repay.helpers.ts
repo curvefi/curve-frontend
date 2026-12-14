@@ -29,7 +29,7 @@ export function selectRepayToken({
     .click()
   cy.get(`[data-testid="${tokenIconTestId}"]`, TIMEOUTS['ui.render']).should('be.visible')
   cy.get('[data-testid^="repay-input-"]', TIMEOUTS['ui.render'])
-    .contains(symbol, { matchCase: false }) // llamalend.js lowercases the mint symbols it reads from the API
+    .contains(symbol, { matchCase: false }) // llamalend.js lowercases the mint symbols
     .should('be.visible')
 }
 
@@ -59,12 +59,14 @@ export function checkRepayDetailsLoaded(
     debt,
     isPriceChanged = true,
     closesPosition = false,
+    hasLoanToValue = true,
     hasPriceImpact = true,
   }: {
     debt: DebtCheck
     leverageEnabled?: boolean
     isPriceChanged?: boolean
     closesPosition?: boolean
+    hasLoanToValue?: boolean
     hasPriceImpact?: boolean
   },
 ) {
@@ -84,8 +86,7 @@ export function checkRepayDetailsLoaded(
   }
   getActionValue('borrow-apr', category).should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
-  // without collateral left, a closed position has no loan-to-value either
-  checkDebt(scenario, debt, { checkLoanToValue: scenario.hasApi && !closesPosition })
+  checkDebt(scenario, debt, { checkLoanToValue: scenario.hasApi && hasLoanToValue })
   if (leverageEnabled) checkSwapDetails(scenario, { hasPriceImpact })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }

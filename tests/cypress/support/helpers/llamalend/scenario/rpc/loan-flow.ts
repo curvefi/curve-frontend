@@ -29,7 +29,7 @@ import {
 } from '../../forms/repay.helpers'
 import { getMarketLeverage, isRunLeveraged, needsControllerApproval } from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
-import type { LoanForm, RpcScenario } from '../types'
+import type { LoanForm, RepayFrom, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
 import { assertCollateralChanged } from './assert/collateral'
 import { assertLoanCreated } from './assert/create-loan'
@@ -44,9 +44,6 @@ type LoanFlowStep = {
   submit: (scenario: RpcScenario) => unknown
   assert: (scenario: RpcScenario) => unknown
 }
-
-/** Where the repaid debt comes from: the wallet, or the position collateral sold by the leverage zap */
-type RepayFrom = 'wallet' | 'collateral'
 
 type CollateralForm = 'add-collateral' | 'remove-collateral'
 
@@ -114,6 +111,8 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       const debt = decimalSum(position.debt, borrowMore)
       assertBorrowedMore(scenario, { debt, leverage: toggle })
       readPosition(scenario).then(({ collateral }) => {
+        // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
+        expect(Number(collateral) > Number(position.collateral), 'collateral increased').to.equal(toggle === 'on')
         position = { collateral, debt }
       })
     },
@@ -160,6 +159,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           debt: { current: position.debt, future: getFutureDebt(), symbol, tolerance },
           leverageEnabled: routed, // the legacy mint deleverage shows no leverage details
           closesPosition: getAmount() === 'max',
+          hasLoanToValue: !(from === 'collateral' && getAmount() === 'max'), // no collateral left
           hasPriceImpact: hasPriceImpact(scenario),
         }),
       submit: submitRepayForm,
@@ -168,6 +168,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         readPosition(scenario).then(current => {
           // without a swap, only the interest since the last step is unknown
           expect(Number(current.debt)).to.be.closeTo(Number(getFutureDebt()), Number(tolerance ?? '0.01'))
+          if (from === 'collateral') expect(Number(current.collateral)).to.be.lessThan(Number(position.collateral))
           position = current
           assertRepaid(scenario, { debt: current.debt })
         })
