@@ -11,6 +11,15 @@ import {
 import { type FormScenario, getScenarioTimeout, ROUTES_TIMEOUTS, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
 
+/** The price impact and slippage of the leverage swap */
+export const checkSwapDetails = (scenario: FormScenario, { hasPriceImpact }: { hasPriceImpact: boolean }) =>
+  cy.get('[data-testid="loan-action-settings"]').within(() => {
+    if (hasPriceImpact)
+      getActionValue('borrow-price-impact', getScenarioTimeout(scenario, 'simulation')).should('include', '%')
+    cy.get('[data-testid="borrow-slippage"]').should('be.visible')
+    getActionValue('borrow-slippage', 'ui.render').should('include', '%')
+  })
+
 /**
  * Check all loan detail values are loaded and valid.
  * The action info list is expected to be opened before calling this function.
@@ -31,13 +40,7 @@ export function checkLoanDetailsLoaded(
   getActionValue('borrow-ltv', category, 'previous').should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && scenario.controllerApproved !== false, category })
 
-  if (leverage === 'on') {
-    cy.get('[data-testid="loan-action-settings"]').within(() => {
-      if (hasPriceImpact) getActionValue('borrow-price-impact', category).should('include', '%')
-      cy.get('[data-testid="borrow-slippage"]').should('be.visible')
-      getActionValue('borrow-slippage', 'ui.render').should('include', '%')
-    })
-  }
+  if (leverage === 'on') checkSwapDetails(scenario, { hasPriceImpact })
 
   if (expectError) {
     cy.get('[data-testid="helper-message-error"]').contains(expectError)
