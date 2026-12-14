@@ -1,12 +1,8 @@
-import type { ReactNode } from 'react'
-import type { IconButtonProps } from '@mui/material/IconButton'
+import type { ComponentProps, ReactNode } from 'react'
 import Stack from '@mui/material/Stack'
-import type { TypographyProps } from '@mui/material/Typography'
-import { q, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import { type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { applySxProps, SxProps } from '@ui/lib/mui'
-import { ErrorIconButton } from './ErrorIconButton'
-import { Spinner } from './Spinner'
 import { TokenIcon, type Size, type TokenIconProps } from './TokenIcon'
 import { TypographySkeleton } from './TypographySkeleton'
 
@@ -41,15 +37,10 @@ type TokenInfoCustomIconProps = TokenInfoBaseProps & {
 export type TokenInfoProps = TokenInfoTokenIconProps | TokenInfoCustomIconProps
 
 const TokenInfoItem = ({
-  value: { data, error, isLoading },
-  iconSize,
+  value,
   ...typographyProps
-}: { value: QueryProp<ReactNode>; iconSize: IconButtonProps['size'] } & Pick<TypographyProps, 'variant' | 'color'>) => (
-  <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xxs }}>
-    {error && <ErrorIconButton error={error} size={iconSize} />}
-    {isLoading && data != null && <Spinner size={16} sx={{ margin: 0 }} />}
-    <TypographySkeleton query={q({ data, error, isLoading })} placeholder="amount" {...typographyProps} noWrap />
-  </Stack>
+}: { value: QueryProp<ReactNode> } & Pick<ComponentProps<typeof TypographySkeleton>, 'variant' | 'color'>) => (
+  <TypographySkeleton query={value} placeholder="amount" {...typographyProps} noWrap />
 )
 
 export const TokenInfo = (props: TokenInfoProps) => {
@@ -71,20 +62,9 @@ export const TokenInfo = (props: TokenInfoProps) => {
       {iconPosition === 'left' && tokenIcon}
 
       <Stack sx={{ gap: Spacing.xxs, alignItems: iconPosition === 'right' ? 'end' : 'start' }}>
-        <TokenInfoItem
-          value={toQuery(primary)}
-          variant={boldPrimary ? 'tableCellValueStrong' : 'tableCellValue'}
-          iconSize="extraSmall"
-        />
+        <TokenInfoItem value={toQuery(primary)} variant={boldPrimary ? 'tableCellValueStrong' : 'tableCellValue'} />
 
-        {secondary && (
-          <TokenInfoItem
-            value={toQuery(secondary)}
-            variant="tableCellSupport"
-            color="textSecondary"
-            iconSize="extraExtraSmall"
-          />
-        )}
+        {secondary && <TokenInfoItem value={toQuery(secondary)} variant="tableCellSupport" color="textSecondary" />}
       </Stack>
 
       {iconPosition === 'right' && tokenIcon}

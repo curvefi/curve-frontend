@@ -240,9 +240,9 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
           <TypographySkeleton
             query={tokenPair}
             placeholder="tokenPair"
-            fallback={false}
             component="span"
-            variant="inherit"
+            variant="headingXsBold"
+            sx={{ textTransform: 'none' }}
           />
         }
         action={

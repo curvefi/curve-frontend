@@ -93,9 +93,12 @@ export const ChartHeader = <TChartKey extends string, TTimeOption extends string
         {/* Show the active selection title or Select dropdown menu based on the chartOptionVariant */}
         {chartOptionVariant === 'buttons-group' || hasSingleOption || isLoading ? (
           <TypographySkeleton
-            query={q({ data: foundChartOption?.activeTitle, isLoading, error: null })}
+            query={q({
+              data: foundChartOption?.activeTitle,
+              isLoading,
+              error: null, // form data, no error available
+            })}
             placeholder="chartTitle"
-            fallback={false}
             variant="bodySBold"
           />
         ) : (

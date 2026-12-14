@@ -1,10 +1,9 @@
 import { test } from 'vest'
-import { getWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
+import { requireWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
 import type { ChainQuery } from '@evm-ui/queries/query-types'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { assert } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
@@ -25,7 +24,7 @@ export const {
     ({ name: 'oracleRate', chainId, oracleAddress, oracleMethod }) as const,
   queryFn: async ({ chainId, oracleAddress, oracleMethod }: OracleRateQuery) => {
     const functionName = oracleMethod.replace(/\(\)$/, '')
-    const rate = await readContract(assert(getWagmiConfig(), 'Wagmi config is unavailable'), {
+    const rate = await readContract(requireWagmiConfig(), {
       chainId,
       address: oracleAddress,
       abi: [
