@@ -52,7 +52,7 @@ export const TokenHeader = ({
 }) => (
   <Stack direction="row" sx={{ gap: Spacing.xs, alignItems: 'center' }}>
     {label}
-    <TokenIcon blockchainId={blockchainId} token={token} size="mui-md" />
+    <TokenIcon blockchainId={blockchainId} token={token} size="md" />
   </Stack>
 )
 

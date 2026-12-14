@@ -16,7 +16,7 @@ export const ScrvUsdYieldMetric = ({ category }: { category: MetricCategory }) =
     label={SCRVUSD_YIELD_TITLE}
     value={mapQuery(useScrvUsdStatistics({}), ({ apyProjected }) => apyProjected)}
     valueOptions={{ unit: 'percentage', abbreviate: false, formatter: formatCappedRateValue }}
-    icon={<TokenIcon blockchainId="ethereum" token={{ address: SCRVUSD_VAULT_ADDRESS }} size="mui-sm" />}
+    icon={<TokenIcon blockchainId="ethereum" token={{ address: SCRVUSD_VAULT_ADDRESS }} />}
     valueTooltip={{ title: SCRVUSD_YIELD_TITLE, body: <ScrvUsdYieldTooltipContent />, ...HeaderTooltipOptions }}
   />
 )
