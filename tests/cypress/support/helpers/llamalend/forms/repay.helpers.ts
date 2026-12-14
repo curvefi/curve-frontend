@@ -45,7 +45,6 @@ export function writeRepayLoanForm(
   } else {
     getRepayInput().type(amount)
   }
-  getRepayInput().blur() // make sure field is touched to open the action info list
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'repay-submit-button')
 }
 
