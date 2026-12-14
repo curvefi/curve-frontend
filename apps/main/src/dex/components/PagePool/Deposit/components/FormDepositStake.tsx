@@ -4,7 +4,7 @@
 
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useConfig } from 'wagmi'
+import { useConfig, useConnection } from 'wagmi'
 import { AlertFormError } from '@/dex/components/AlertFormError'
 import { AlertSlippage } from '@/dex/components/AlertSlippage'
 import { DetailInfoEstGas } from '@/dex/components/DetailInfoEstGas'
@@ -46,14 +46,13 @@ import { t } from '@ui/lib/i18n'
 export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps) => {
   const {
     chainId,
-    blockchainId,
-    userAddress: signerAddress,
     poolAddress,
     pool: poolQuery,
     pool: { data: pool },
     api: curve,
     isWrapped,
   } = usePoolContext()
+  const { address: userAddress } = useConnection()
   const { data: gaugeStatus } = usePoolGaugeStatus({ chainId, poolAddress })
   const isSubscribedRef = useRef(false)
 
@@ -64,7 +63,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   )
   const formStatus = useStore(state => state.poolDeposit.formStatus)
   const formValues = useStore(state => state.poolDeposit.formValues)
-  const { data: rewardsApy } = usePoolRewardsApy({ chainId, poolAddress })
+  const { data: crvApy } = usePoolRewardsApy({ chainId, poolAddress }).crv
   const slippage = useStore(state => state.poolDeposit.slippage[activeKey] ?? DEFAULT_SLIPPAGE)
   const fetchStepApprove = useStore(state => state.poolDeposit.fetchStepApprove)
   const fetchStepDepositStake = useStore(state => state.poolDeposit.fetchStepDepositStake)
@@ -75,8 +74,6 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   const [steps, setSteps] = useState<Step[]>([])
   const [txInfoBar, setTxInfoBar] = useState<ReactNode>(null)
 
-  const haveSigner = !!signerAddress
-
   const config = useConfig()
 
   const updateFormValues = useCallback(
@@ -86,9 +83,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
       updatedMaxSlippage: string | null,
     ) => {
       if (!pool) return
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setTxInfoBar(null)
-      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setSlippageConfirmed(false)
       void setFormValues(
         'DEPOSIT_STAKE',
@@ -175,11 +170,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
                     />
                   ),
                   isDismissable: false,
-                  cancelBtnProps: {
-                    label: t`Cancel`,
-                    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
-                    onClick: () => setSlippageConfirmed(false),
-                  },
+                  cancelBtnProps: { label: t`Cancel`, onClick: () => setSlippageConfirmed(false) },
                   primaryBtnProps: {
                     onClick: () => void handleDepositStakeClick(activeKey, curve, pool, formValues, maxSlippage),
                     disabled: !slippageConfirmed,
@@ -223,10 +214,11 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   // curve state change
   useEffect(() => {
     if (chainId && poolAddress) {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refresh form state when the pool context changes.
       updateFormValues({}, null, null)
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [chainId, poolAddress, signerAddress, seed.data])
+  }, [chainId, poolAddress, userAddress, seed.data])
 
   // max Slippage
   useEffect(() => {
@@ -257,7 +249,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
   }, [
     chainId,
     poolAddress,
-    signerAddress,
+    userAddress,
     formValues,
     formStatus,
     slippage.isHighSlippage,
@@ -265,7 +257,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
     maxSlippage,
   ])
 
-  const activeStep = haveSigner ? getActiveStep(steps) : null
+  const activeStep = userAddress ? getActiveStep(steps) : null
   const disableForm = seed.data == null || formStatus.formProcessing
 
   const estLpTokenReceivedUsdAmount = useMemo(() => {
@@ -280,11 +272,9 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
     <FormContent>
       {gaugeStatus === 'inactive' && <AlertGaugeKilled />}
       <FieldsDeposit
-        chainId={chainId}
         formProcessing={disableForm}
         formValues={formValues}
-        haveSigner={haveSigner}
-        blockchainId={blockchainId}
+        haveSigner={!!userAddress}
         isSeed={seed.data}
         updateFormValues={updateFormValues}
       />
@@ -292,15 +282,11 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
       <div>
         <DetailInfoEstLpTokens formLpTokenExpected={formLpTokenExpected} maxSlippage={maxSlippage} pool={poolQuery} />
 
-        <DetailInfoExpectedApy
-          lpTokenAmount={formLpTokenExpected.expected}
-          pool={poolQuery}
-          crvApr={rewardsApy?.crv?.[0]}
-        />
+        <DetailInfoExpectedApy lpTokenAmount={formLpTokenExpected.expected} pool={poolQuery} crvApr={crvApy?.[0]} />
 
         <DetailInfoSlippage {...slippage} />
 
-        {haveSigner && (
+        {userAddress && (
           <DetailInfoEstGas
             isDivider
             chainId={chainId}
@@ -308,11 +294,7 @@ export const FormDepositStake = ({ poolAlert, maxSlippage, seed }: TransferProps
             stepProgress={activeStep && steps.length > 1 ? { active: activeStep, total: steps.length } : null}
           />
         )}
-        <SlippageToleranceActionInfo
-          maxSlippage={maxSlippage}
-          type={getSlippageType(pool)}
-          userAddress={signerAddress}
-        />
+        <SlippageToleranceActionInfo maxSlippage={maxSlippage} type={getSlippageType(pool)} userAddress={userAddress} />
       </div>
 
       {poolAlert && poolAlert?.isInformationOnlyAndShowInForm && (

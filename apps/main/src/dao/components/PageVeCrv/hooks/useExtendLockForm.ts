@@ -69,7 +69,7 @@ export const useExtendLockForm = ({ chainId }: { chainId: number }) => {
   } = useExtendLockMutation({
     chainId,
     onReset: () => form.reset(defaultValues),
-    onExtended: useCallback(() => invalidateVeCrvQueries({ chainId, userAddress }), [chainId, userAddress]),
+    syncWithChain: useCallback(() => invalidateVeCrvQueries({ chainId, userAddress }), [chainId, userAddress]),
   })
 
   return {

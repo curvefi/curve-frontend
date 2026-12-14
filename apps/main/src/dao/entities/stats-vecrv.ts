@@ -1,6 +1,6 @@
 import { ABI_VECRV } from '@/dao/abis/vecrv'
 import { CONTRACT_VECRV } from '@/dao/constants'
-import { getWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
+import { requireWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
 import { fromWei, MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
@@ -14,10 +14,7 @@ export type VeCrvStats = { totalVeCrv: Decimal; totalLockedCrv: Decimal; totalCr
 export const { useQuery: useStatsVecrvQuery } = queryFactory({
   queryKey: () => ({ name: 'stats-vecrv' }) as const,
   queryFn: async (): Promise<VeCrvStats> => {
-    const config = getWagmiConfig()
-    if (!config) throw new Error('Wagmi config is not initialized')
-
-    const [totalLockedCrv, totalCrv, totalVeCrv] = await multicall(config, {
+    const [totalLockedCrv, totalCrv, totalVeCrv] = await multicall(requireWagmiConfig(), {
       allowFailure: false,
       chainId: Chain.Ethereum,
       contracts: [

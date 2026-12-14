@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo } from 'react'
-import { useConnection } from 'wagmi'
 import { useMarketTokens } from '@/llamalend/hooks/useMarketTokens'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useCurve } from '@evm-ui/features/connect-wallet'
@@ -24,7 +23,6 @@ export const MarketContextProvider = <ChainId extends LlamaChainId>({
   apiMarket: QueryProp<LlamaMarket | null>
   marketType: MarketType
 }) => {
-  const { address: userAddress } = useConnection()
   const { llamaApi: api = null } = useCurve()
   const [releaseChannel] = useReleaseChannel()
   const tokens = useMarketTokens({ blockchainId: network.blockchainId, market, apiMarket: apiMarketData })
@@ -38,7 +36,6 @@ export const MarketContextProvider = <ChainId extends LlamaChainId>({
             marketQuery: q({ data: market, isLoading: isMarketLoading, error: marketError }),
             apiMarket: q({ data: apiMarketData, isLoading: isApiMarketLoading, error: apiMarketError }),
             marketType,
-            userAddress,
             api,
             releaseChannel,
             tokens,
@@ -56,7 +53,6 @@ export const MarketContextProvider = <ChainId extends LlamaChainId>({
           network.blockchainId,
           releaseChannel,
           tokens,
-          userAddress,
         ],
       )}
     >

@@ -2,22 +2,20 @@ import { styled } from 'styled-components'
 import { getAddress } from 'viem'
 import { CopyIconButton } from '@/dao/components/CopyIconButton'
 import { ExternalLinkIconButton } from '@/dao/components/ExternalLinkIconButton'
+import { GaugeTokenIcons } from '@/dao/components/GaugeTokenIcons'
 import { SmallLabel } from '@/dao/components/SmallLabel'
 import { GaugeFormattedData } from '@/dao/types/dao.types'
 import { getChainIdFromGaugeData } from '@/dao/utils'
 import { shortenAddress } from '@evm-ui/utils'
 import { Box } from '@legacy-ui/Box'
 import { scanAddressPath } from '@legacy-ui/utils'
-import { TokenIcons } from '@ui/components/TokenIcons'
 import { t } from '@ui/lib/i18n'
 
 type TitleCompProps = { gaugeData: GaugeFormattedData; gaugeAddress?: string }
 
 export const TitleComp = ({ gaugeData, gaugeAddress }: TitleCompProps) => (
   <Wrapper>
-    {gaugeData.tokens && (
-      <TokenIcons blockchainId={gaugeData?.pool?.chain ?? gaugeData?.market?.chain ?? ''} tokens={gaugeData.tokens} />
-    )}
+    <GaugeTokenIcons gaugeData={gaugeData} />
     <Box flex flexColumn flexGap="var(--spacing-1)">
       <BoxedDataComp>
         {gaugeData.killed && <SmallLabel description={t`Killed`} isKilled />}

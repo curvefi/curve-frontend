@@ -13,10 +13,12 @@ export const useMetrics = (): PoolInformationMetricsProps => {
   const staked = usePoolTotalStaked({ chainId, poolAddress })
 
   return {
-    gaugeTotalSupply: mapQuery(staked, data =>
-      maybe(decimal(data.gaugeTotalSupply), supply => fromWei(supply, DEFAULT_DECIMALS)),
-    ),
-    totalStakedPercent: mapQuery(staked, data => decimal(data.totalStakedPercent)),
+    staking: {
+      gaugeTotalSupply: mapQuery(staked, data =>
+        maybe(decimal(data.gaugeTotalSupply), supply => fromWei(supply, DEFAULT_DECIMALS)),
+      ),
+      totalStakedPercent: mapQuery(staked, data => decimal(data.totalStakedPercent)),
+    },
     liquidityUtilization: fallbackQ(
       combineQueries([usePoolVolume({ chainId, poolAddress }), usePoolTvl({ chainId, poolAddress })], decimalPercent),
       mapQuery(apiPool, pool => maybes([pool.tradingVolume24h, pool.tvlUsd].map(decimal), decimalPercent)),

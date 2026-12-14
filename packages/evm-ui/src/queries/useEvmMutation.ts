@@ -49,23 +49,28 @@ export type EvmMutationOptions<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
   TData extends TransactionResult = TransactionResult,
-> = Omit<TransactionMutationOptions<TVariables, TContext, TData>, 'buildContext' | 'onSuccess' | 'userAddress'> & {
+> = Omit<TransactionMutationOptions<TVariables, TContext, TData>, 'buildContext' | 'syncWithChain' | 'userAddress'> & {
   /** Extend the wallet context. Called twice, so avoid side effects. */
   buildContext?: (variables: TVariables, baseContext: TransactionContext) => TContext
   /** Message to display while waiting for transaction submission. */
   pendingMessage: (variables: TVariables, context: TContext) => string
   /** Message to display while waiting for transaction confirmation. */
   confirmingMessage?: (variables: TVariables, context: TContext) => string
-  /** Callback executed on successful mutation, after receipt is available. */
-  onSuccess?: (data: TData, receipt: FormattedTransactionReceipt, variables: TVariables, context: TContext) => unknown
+  /** Sync queries and local state after confirmation, with the receipt available. */
+  syncWithChain?: (
+    data: TData,
+    receipt: FormattedTransactionReceipt,
+    variables: TVariables,
+    context: TContext,
+  ) => unknown
 }
 
-/** Callback type for successful EVM transaction mutations. */
-export type OnTransactionSuccess<
+/** Callback type for syncing state with a confirmed EVM transaction. */
+export type SyncWithChain<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
   TData extends TransactionResult = TransactionResult,
-> = NonNullable<EvmMutationOptions<TVariables, TContext, TData>['onSuccess']>
+> = NonNullable<EvmMutationOptions<TVariables, TContext, TData>['syncWithChain']>
 
 /** EVM transaction mutations with wallet validation, submission toasts, and receipt waiting. */
 export function useEvmMutation<
@@ -77,7 +82,7 @@ export function useEvmMutation<
   mutationFn,
   pendingMessage,
   confirmingMessage,
-  onSuccess,
+  syncWithChain,
   ...options
 }: EvmMutationOptions<TVariables, TContext, TData>) {
   const { wallet } = useCurve()
@@ -101,6 +106,6 @@ export function useEvmMutation<
       )
       return { data, receipt }
     },
-    onSuccess: ({ data, receipt }, variables, context) => onSuccess?.(data, receipt, variables, context),
+    syncWithChain: ({ data, receipt }, variables, context) => syncWithChain?.(data, receipt, variables, context),
   })
 }

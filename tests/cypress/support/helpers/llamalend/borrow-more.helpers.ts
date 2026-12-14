@@ -20,14 +20,14 @@ export function writeBorrowMoreForm({
   debt,
   userCollateral,
   leverageEnabled,
-  hasLeverageManagement,
+  hasBorrowMoreLeverage,
   waitForRoutes,
   isMocked = false,
 }: {
   debt: Decimal
   userCollateral?: Decimal
   leverageEnabled: boolean
-  hasLeverageManagement: boolean
+  hasBorrowMoreLeverage: boolean
   waitForRoutes?: boolean
   isMocked?: boolean
 }) {
@@ -39,7 +39,7 @@ export function writeBorrowMoreForm({
   getDebtInput().type(debt)
   getDebtInput().blur() // make sure field is touched to open the action info list
   if (leverageEnabled) toggleLeverage()
-  checkLeverageCheckbox({ leverageEnabled, hasLeverage: hasLeverageManagement })
+  checkLeverageCheckbox({ leverageEnabled, hasLeverage: hasBorrowMoreLeverage })
   if (waitForRoutes) waitForRoutesLoaded({ submitButtonTestId: 'borrow-more-submit-button', isMocked })
 }
 

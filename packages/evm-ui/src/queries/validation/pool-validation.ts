@@ -27,3 +27,8 @@ export const curvePoolValidationGroup = (params: PoolParams) => {
 }
 
 export const curvePoolValidationSuite = createValidationSuite(curvePoolValidationGroup)
+
+export const curvePoolWithRpcValidationSuite = createValidationSuite((params: PoolParams) => {
+  poolValidationGroup(params)
+  curveApiValidationGroup(params, { requireRpc: true })
+})

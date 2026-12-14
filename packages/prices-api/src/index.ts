@@ -31,6 +31,7 @@ export const chains = [
   'hyperliquid',
   'bsc',
   'taiko',
+  'stellar',
 ] as const
 
 export type Chain = (typeof chains)[number]

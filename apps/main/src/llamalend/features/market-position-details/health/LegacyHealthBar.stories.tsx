@@ -46,7 +46,6 @@ const meta: Meta<typeof HealthBarStory> = {
       description:
         'When true, label becomes "Liquidation protection" and color thresholds shift: <2.5 red, <40 orange, >=40 yellow (never green). ' +
         'When false, standard thresholds apply: <2.5 red, <15 orange, <50 yellow, >=50 green.',
-      defaultValue: false,
     },
   },
 }

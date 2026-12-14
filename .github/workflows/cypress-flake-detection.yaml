@@ -26,7 +26,7 @@ on:
           - all
           - chrome
           - firefox
-          - electron
+          - chromium
       repetitions:
         description: Number of independent jobs per browser (1-30)
         required: true
@@ -38,7 +38,7 @@ on:
         default: 1
         type: number
       seed_prefix:
-        description: Optional seed prefix; defaults to this workflow run ID
+        description: Optional seed prefix; defaults to this workflow run ID and attempt
         required: false
         type: string
 
@@ -78,7 +78,7 @@ jobs:
           fi
 
           if [[ "$BROWSER" == "all" ]]; then
-            browsers='["chrome","firefox","electron"]'
+            browsers='["chrome","firefox","chromium"]'
           else
             browsers="[\"$BROWSER\"]"
           fi
@@ -146,12 +146,11 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           CYPRESS_VIDEO: ${{ matrix.browser == 'firefox' && 'false' || 'true' }} # Firefox doesn't support recording
-          ELECTRON_ENABLE_LOGGING: true
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
           SPEC_OVERRIDE: ${{ inputs.specs }}
           SUITE: ${{ inputs.suite }}
-          TEST_SEED: ${{ inputs.seed_prefix || github.run_id }}-${{ matrix.iteration }}
+          TEST_SEED: ${{ inputs.seed_prefix || format('{0}-{1}', github.run_id, github.run_attempt) }}-${{ matrix.iteration }}
         run: |
           cypress_config=()
           case "$SUITE" in

@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { useMarketContext } from '@/llamalend/features/market-context'
+import { getHealth } from '@/llamalend/health.utils'
+import { useMarketOraclePrice } from '@/llamalend/queries/market/market-oracle-price.query'
 import { useMarketBorrowers, useMarketSuppliers } from '@/llamalend/queries/market/market-participants.query'
 import { useMarketTotalCollateral } from '@/llamalend/queries/market/market-total-collateral.query'
 import { useMarketTotalDebt } from '@/llamalend/queries/market/market-total-debt.query'
@@ -11,6 +13,7 @@ import {
   TotalLiquidityMetric,
 } from '@/llamalend/widgets/MarketMetrics'
 import { useAvailableLiquidity } from '@/llamalend/widgets/page-header/hooks/usePageHeader'
+import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { EvmDataTable } from '@evm-ui/shared/ui/DataTable/EvmDataTable'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
@@ -34,6 +37,7 @@ import { decimal, decimalMultiply, decimalSum } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import {
   getBorrowerColumns,
+  getLegacyBorrowerColumns,
   getSupplierColumns,
   mobileBorrowerVisibility,
   mobileSupplierVisibility,
@@ -114,20 +118,45 @@ const BorrowersCard = () => {
       ),
   )
   const isMobile = useIsMobile()
+  const isNewHealth = useNewLlamalendHealth()
+  const oraclePrice = useMarketOraclePrice({ chainId, marketId }, isNewHealth).data
   const query = mapQuery(borrowersQuery, ({ borrowers }) =>
     borrowers.map(borrower => ({
       ...borrower,
+      totalCollateral: borrower.borrowed
+        ? maybes([collateralUsdRate.data, borrowedUsdRate.data], (collateralUsdRate, borrowUsdRate) =>
+            calculateCombinedCollateral({
+              collateral: decimal(borrower.collateral),
+              borrowed: decimal(borrower.borrowed),
+              collateralUsdRate,
+              borrowUsdRate,
+            }),
+          )
+        : decimal(borrower.collateral),
+      totalCollateralUsd: borrower.collateralUsd + borrower.borrowedUsd,
+      collateralUsdRate: collateralUsdRate.data,
+      borrowedUsdRate: borrowedUsdRate.data,
       borrowToken: tokens.borrowToken,
       collateralToken: tokens.collateralToken,
       explorerUrl: scanAddressPath(chainId, borrower.address),
       blockchainId,
+      liquidationBuffer: borrower.health,
+      legacyHealth: borrower.health,
+      health: maybes([oraclePrice, decimal(borrower.priceLow), decimal(borrower.priceHigh)], (oraclePrice, low, high) =>
+        getHealth(oraclePrice, [low, high]),
+      ),
     })),
   )
   const table = useCurveTable({
     query,
     columns: useMemo(
-      () => getBorrowerColumns(blockchainId, tokens.collateralToken, tokens.borrowToken),
-      [blockchainId, tokens.borrowToken, tokens.collateralToken],
+      () =>
+        (isNewHealth ? getBorrowerColumns : getLegacyBorrowerColumns)(
+          blockchainId,
+          tokens.collateralToken,
+          tokens.borrowToken,
+        ),
+      [blockchainId, tokens.borrowToken, tokens.collateralToken, isNewHealth],
     ),
     state: { columnVisibility: isMobile ? mobileBorrowerVisibility : undefined, pagination },
     getRowId: row => row.address,

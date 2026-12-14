@@ -28,6 +28,8 @@ export type PoolDepositComputed = PoolTokenComputed & {
   isSeed: boolean | undefined
 }
 
+export type PoolDepositForm = PoolDepositValues & PoolDepositComputed
+
 export const poolAmountField = (index: number): PoolAmountField => `amount_${index}`
 
 export const poolMaxAmountField = (index: number): PoolMaxAmountField => `maxAmount_${index}`

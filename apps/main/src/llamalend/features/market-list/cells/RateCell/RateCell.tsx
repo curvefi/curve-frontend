@@ -1,8 +1,8 @@
 import type { FunctionComponent } from 'react'
-import { formatEstimatedNetBorrowRate, formatNetSupplyRate } from '@/llamalend/llama.utils'
+import { formatEstimatedNetBorrowRate, formatSupplySubRate } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
 import { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { MarketType, MarketRateType } from '@evm-ui/types/market'
+import { MarketRateType, MarketType } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -34,7 +34,7 @@ const RATE_COLUMNS: PartialRecord<
   [MarketColumnId.NetBorrowRate]: { rateType: MarketRateType.Borrow },
   [MarketColumnId.SupplyRate]: {
     rateType: MarketRateType.Supply,
-    getSubRate: ({ rates }) => formatNetSupplyRate(rates.lendTotalApyMinBoosted),
+    getSubRate: ({ rates }) => formatSupplySubRate(rates),
   },
   [MarketColumnId.NetSupplyRate]: { rateType: MarketRateType.Supply },
 }
@@ -43,6 +43,12 @@ const TooltipComponents: Record<MarketRateType, Record<MarketType, FunctionCompo
   [MarketRateType.Supply]: { [MarketType.Lend]: SupplyRateLendTooltip, [MarketType.Mint]: SupplyRateMintTooltip },
   [MarketRateType.Borrow]: { [MarketType.Lend]: BorrowRateTooltip, [MarketType.Mint]: BorrowRateTooltip },
 } as const
+
+/** The rate tooltip for the market's type */
+export const MarketRateTooltip = ({ rateType, market, children }: RateTooltipProps & { rateType: MarketRateType }) => {
+  const Tooltip = TooltipComponents[rateType][market.type]
+  return <Tooltip market={market}>{children}</Tooltip>
+}
 
 export const RateCell = <TValue extends number | null>({
   row: { original: market },

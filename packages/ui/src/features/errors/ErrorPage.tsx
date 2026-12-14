@@ -14,6 +14,9 @@ import { getBoundaryErrorSubtitle } from './errors.util'
 
 const { Spacing } = SizesAndSpaces
 
+const removeClient = async () =>
+  await Promise.resolve(persister?.removeClient?.()).catch(e => console.warn('Unable to clear saved query data:', e))
+
 export const ErrorPage = ({
   title,
   subtitle,
@@ -34,14 +37,14 @@ export const ErrorPage = ({
   const [resetClicked, setResetClicked] = useState(false)
   const [isReportOpen, openReportModal, closeReportModal] = useSwitch(false)
   const onRetry = useCallback(async () => {
-    queryClient.clear()
-    await Promise.resolve(persister?.removeClient?.()).catch(e => console.warn('Unable to clear saved query data:', e))
     if (resetError && !resetClicked) {
+      queryClient.clear() // clear in-memory query cache
+      await removeClient() // remove persisted data
       setResetClicked(true)
       resetError()
     } else {
-      // if the refresh doesn't work, reload the whole page
-      window.location.reload()
+      await removeClient() // remove persisted data
+      window.location.reload() // when the refresh doesn't work, page gets fully reloaded
     }
   }, [resetError, resetClicked])
 

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useClaimCrvMutation, useClaimRewardsMutation } from '@/llamalend/mutations/claim.mutation'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -10,7 +11,8 @@ import { CLAIM_TAB_COLUMNS } from '../components/columns/column.definitions'
 import { useClaimableTokens } from './useClaimableTokens'
 
 export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, marketQuery, crvTokenAddress, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, crvTokenAddress } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
 
   const params = useMemo(

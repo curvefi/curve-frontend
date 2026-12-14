@@ -4,12 +4,12 @@ import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
 import { decimal } from '@ui/lib/decimal'
 import { poolLiquidityValidationSuite } from './pool-liquidity.validation'
 
-export const { useQuery: usePoolInvariant } = hydratedQueryFactory({
+export const { useQuery: usePoolInvariant, invalidate: invalidatePoolInvariant } = hydratedQueryFactory({
   queryKey: ({ chainId, poolAddress }: PoolParams) => ({ name: 'pool.invariant', chainId, poolAddress }) as const,
   queryFn: async ({ poolAddress }: PoolQuery) => {
     const { address, curve, isCrypto } = requireLib('curveApi').getPool(poolAddress)
-    const { contract } = curve.contracts[address] // we call the internal curvejs contract because the lib doesn't support A_precise
-    const d = isCrypto ? ((await contract.D?.()) as bigint) : null // crypto pools without D() use the computed invariant.
+    const { contract } = curve.contracts[address] // CurveJS does not expose D through its public API.
+    const d = isCrypto ? ((await contract.D?.(curve.constantOptions)) as bigint) : null // Pools without D() use the computed invariant.
     return decimal(d) ?? null
   },
   validationSuite: poolLiquidityValidationSuite,

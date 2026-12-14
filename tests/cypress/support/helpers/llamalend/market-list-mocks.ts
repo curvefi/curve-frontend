@@ -8,7 +8,7 @@ import {
 } from '@cy/support/helpers/lending-mocks'
 import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
 import { UnexpectedApiRequest } from '@cy/support/ui'
-import { mockMintMarkets, mockMintSnapshots } from '../minting-mocks'
+import { mockMintMarkets, mockMintSnapshots, mockScrvUsdStatistics } from '../minting-mocks'
 import { mockTokenPrices } from '../tokens'
 
 /**
@@ -103,6 +103,7 @@ export function setupLlamalendListMocks(vaultData = createLendingVaultChainsResp
   mockLendingSnapshots().as('lend-snapshots')
   mockMintMarkets()
   mockMintSnapshots()
+  mockScrvUsdStatistics()
   mockMerklCampaigns()
   return { vaultData, lendingVaults }
 }

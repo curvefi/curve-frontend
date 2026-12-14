@@ -198,6 +198,12 @@ const config = [
               importNames: ['ZAP_V0_MINT_MARKETS'],
               message: 'Use isZapV0MintMarket from llama.utils instead of reading the V0 zap mint markets directly.',
             },
+            {
+              regex: '(^|/)markets\\.constants(?:\\.ts)?$',
+              importNames: ['TEST_MARKETS'],
+              message:
+                'Use the getters in tests/cypress/support/helpers/llamalend/markets.utils instead of filtering TEST_MARKETS.',
+            },
           ],
         },
       ],

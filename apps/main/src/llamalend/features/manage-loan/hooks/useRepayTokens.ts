@@ -8,7 +8,8 @@ import {
   type MarketTokensOrEmpty,
 } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
-import { type Nullish, notFalsy } from '@primitives/objects.utils'
+import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
+import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
 import { useMarketContext } from '../../market-context'
@@ -66,7 +67,10 @@ export const useRepayTokens = ({
       }),
     [borrowToken, collateralToken, blockchainId, market, leverageProviders?.length],
   )
-  const isLeveraged = collateralEvents.data && isPositionLeveraged(collateralEvents.data?.originalLeverage)
+  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isLeveraged = maybe(collateralEvents.data, events =>
+    isEquityLeverage ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
+  )
   const field = isLeveraged === true ? 'stateCollateral' : isLeveraged === false ? 'userBorrowed' : undefined
   const defaultToken = tokens.find(t => t.field === field)
   const [token, setToken] = useState(defaultToken)

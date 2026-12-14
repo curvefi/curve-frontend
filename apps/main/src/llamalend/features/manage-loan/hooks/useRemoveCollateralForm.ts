@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { useRemoveCollateralMutation } from '@/llamalend/mutations/remove-collateral.mutation'
 import {
   invalidateMaxRemovableCollateral,
@@ -30,7 +31,8 @@ export const useRemoveCollateralForm = <
   network: NetworkDef<NetworkName, ChainId>
   onPricesUpdated: (prices: Range<Decimal> | undefined) => void
 }) => {
-  const { market, marketId, marketQuery, tokens, userAddress } = useMarketContext<ChainId>()
+  const { market, marketId, marketQuery, tokens } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
 
   const collateralToken = tokens?.collateralToken

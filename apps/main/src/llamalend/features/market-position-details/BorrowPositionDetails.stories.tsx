@@ -1,4 +1,4 @@
-import { zeroAddress } from 'viem'
+import { WagmiProvider, useConnection } from 'wagmi'
 import { MarketContext, createMarketContextValue } from '@/llamalend/features/market-context'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { getMarketOraclePriceBandKey } from '@/llamalend/queries/market/market-oracle-price-band.query'
@@ -12,6 +12,7 @@ import { getLoanExistsKey } from '@/llamalend/queries/user/user-loan-exists.quer
 import { getUserPricesKey } from '@/llamalend/queries/user/user-prices.query'
 import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import { createTestWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test-config'
 import { getTokenUsdRateKey } from '@evm-ui/queries/token-usd-rate.query'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
@@ -35,7 +36,7 @@ const baseProps = {
   oraclePrice: 1,
 }
 
-const params = { chainId: 1, marketId: 'one-way-market-7', userAddress: zeroAddress }
+const wagmiConfig = createTestWagmiConfig()
 const userBands = [69, 118] as Range<number>
 const COLLATERAL_SYMBOL = 'sUSDe'
 const COLLATERAL_ADDRESS = '0x9d39a5de30e57443bff2a8307a4256c8797a3497' as Address
@@ -66,6 +67,10 @@ const BorrowPositionDetailsStory = ({
   oraclePrice,
   userPrices,
 }: typeof baseProps) => {
+  const { address } = useConnection()
+  if (!address) return null
+
+  const params = { chainId: 1, marketId: 'one-way-market-7', userAddress: address }
   const { healthFull, healthNotFull } = getHealthValues({
     aboveBandsCollateralValue,
     liquidationDiscount,
@@ -85,7 +90,6 @@ const BorrowPositionDetailsStory = ({
           marketQuery: constQ<MarketTemplate | undefined>(undefined),
           apiMarket: constQ<LlamaMarket | undefined>(undefined),
           marketType: MarketType.Mint,
-          userAddress: params.userAddress,
           api: null,
           releaseChannel: ReleaseChannel.Beta,
           tokens: undefined,
@@ -127,6 +131,13 @@ const BorrowPositionDetailsStory = ({
 const meta: Meta<typeof BorrowPositionDetailsStory> = {
   title: 'Llamalend/Features/BorrowPositionDetails',
   component: BorrowPositionDetailsStory,
+  decorators: [
+    Story => (
+      <WagmiProvider config={wagmiConfig}>
+        <Story />
+      </WagmiProvider>
+    ),
+  ],
   parameters: {
     layout: 'padded',
     docs: {

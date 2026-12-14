@@ -1,5 +1,5 @@
 import { isAddressEqual } from 'viem'
-import { useMarketContext } from '@/llamalend/features/market-context'
+import { useConnection } from 'wagmi'
 import { useLlammaTrades } from '@/llamalend/queries/llamma-trades.query'
 import type { LlammaTrade } from '@curvefi/prices-api/llamma'
 import { evmAddressDisplay } from '@evm-ui/utils'
@@ -45,7 +45,7 @@ export const useMarketActivitySwapsTable = ({
   ammAddress,
   endpoint,
 }: MarketBorrowActivityProps) => {
-  const { userAddress } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const columnVisibility = useActivityVisibility({ hasValue: false })
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
 

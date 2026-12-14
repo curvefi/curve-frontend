@@ -1,6 +1,8 @@
 import { MarketTypeSuffix, NET_SUPPLY_RATE_TITLE } from '@/llamalend/constants'
-import { tokenMetric } from '@/llamalend/llama.utils'
+import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
+import { hasScrvUsd, tokenMetric } from '@/llamalend/llama.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
+import { ScrvUsdYieldMetric } from '@/llamalend/widgets/ScrvUsdYieldMetric'
 import { MarketType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import Stack from '@mui/material/Stack'
@@ -49,6 +51,7 @@ export const LegacyMetricsRow = ({
       }}
     >
       <BorrowAprMetric borrowRate={borrowRate} collateralSymbol={collateral?.symbol} />
+      {hasScrvUsd(marketType) && <ScrvUsdYieldMetric category={METRIC_CATEGORY} />}
       {supplyRate && (
         <Metric
           category={METRIC_CATEGORY}
@@ -62,6 +65,12 @@ export const LegacyMetricsRow = ({
               unit: { symbol: `% ${supplyRatePeriod} Avg`, position: 'suffix' as const },
             })),
           )}
+          icon={
+            <RateRewardsIcons
+              extraIncentives={supplyRate.data?.extraIncentives}
+              rewards={supplyRate.data?.extraRewards}
+            />
+          }
           valueTooltip={{
             title: NET_SUPPLY_RATE_TITLE,
             body: (

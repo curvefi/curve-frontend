@@ -1,6 +1,5 @@
-import { SCRVUSD_VAULT_ADDRESS } from '@/loan/constants'
 import type { ChainId } from '@/loan/types/loan.types'
-import { evmAddressDisplay } from '@evm-ui/utils'
+import { SCRVUSD_VAULT_ADDRESS, evmAddressDisplay } from '@evm-ui/utils'
 import { Card, CardContent, CardHeader } from '@mui/material'
 import { AddressActionInfo } from '@ui/features/forms/action-info/AddressActionInfo'
 import { t } from '@ui/lib/i18n'

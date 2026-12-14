@@ -64,7 +64,7 @@ const PoolTokens = ({ pool, addressDisplay }: { pool: PoolRow; addressDisplay: A
               blockchainId={pool.blockchainId}
               token={{ address }}
               label={symbol}
-              size="mui-md"
+              size="md"
               typographyVariant="bodyMRegular"
             />
           }

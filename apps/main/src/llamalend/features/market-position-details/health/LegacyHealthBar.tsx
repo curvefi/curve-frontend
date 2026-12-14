@@ -1,5 +1,5 @@
-import { clamp } from 'lodash'
 import { Stack, type SxProps, Typography, useTheme } from '@mui/material'
+import { clampPercent } from '@primitives/number.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { LinearProgress } from '@ui/components/LinearProgress'
 import { TRANSITION_FUNCTION } from '@ui/features/themes/design/0_primitives'
@@ -38,7 +38,7 @@ export const LegacyHealthBar = ({ health, softLiquidation, small, sx }: HealthBa
   return small ? (
     health != null && (
       <LinearProgress
-        percent={clamp(health, 0, 100)}
+        percent={clampPercent(health)}
         size="medium"
         barColor={getLegacyHealthTrackColor({ health, softLiquidation, theme })}
       />
@@ -58,7 +58,7 @@ export const LegacyHealthBar = ({ health, softLiquidation, small, sx }: HealthBa
           sx={{
             width:
               health != null
-                ? `${health <= LEGACY_HEALTH_THRESHOLDS.HARD_LIQUIDATION ? 100 : clamp(health, 0, 100)}%`
+                ? `${health <= LEGACY_HEALTH_THRESHOLDS.HARD_LIQUIDATION ? 100 : clampPercent(health)}%`
                 : '0%',
             height: '100%',
             backgroundColor:
@@ -102,7 +102,7 @@ export const LegacyHealthBar = ({ health, softLiquidation, small, sx }: HealthBa
                 position: 'absolute',
                 bottom: LABEL_INSET,
                 left: LABEL_INSET,
-                width: `calc(${clamp(health, 0, 100)}% - ${LABEL_INSET})`,
+                width: `calc(${clampPercent(health)}% - ${LABEL_INSET})`,
                 overflow: 'hidden',
               }}
             >

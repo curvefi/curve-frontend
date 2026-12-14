@@ -25,7 +25,7 @@ export const PoolDetailsHeader = ({
     subtitle={mapQuery(tokens, tokens => tokens.map(t => t.symbol).join(' / '))}
     icon={
       <WithSkeleton category="header.tokenIcon" loading={tokens.isLoading}>
-        <TokenIcons blockchainId={blockchainId} tokens={tokens.data} overflowMode="stack" />
+        <TokenIcons blockchainId={blockchainId} tokens={tokens.data} variant="stack" />
       </WithSkeleton>
     }
     rightItems={rightItems}

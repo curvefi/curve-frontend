@@ -5,7 +5,6 @@ import { assert, type PartialRecord } from '@primitives/objects.utils'
 import { type RouteProvider, type RouterRouteResponse } from '@primitives/router.utils'
 import { toWei } from '../../src/router.utils'
 import { type RoutesQuery } from '../../src/routes/routes.schemas'
-import { createRouterApiServer } from '../../src/server'
 
 process.loadEnvFile(new URL('../../.env', import.meta.url))
 
@@ -247,12 +246,17 @@ const failureCases: Record<string, FailureCase> = {
 
 describe('GET routes integration', () => {
   let server: FastifyInstance
-  beforeAll(() => (server = createRouterApiServer()))
+  beforeAll(async () => {
+    // Load the server after the environment file because providers read their keys at import time.
+    const { createRouterApiServer } = await import('../../src/server')
+    server = createRouterApiServer()
+  })
   afterAll(() => server.close())
 
   Object.entries(successCasesByProvider).forEach(([router, cases]) => {
     Object.entries(cases).forEach(([label, { query, expectedRoutes = 1, retry }]) => {
-      it(`returns a valid route for ${router} - ${label}`, { retry }, async () => {
+      // Re-enable live 0x quotes once the CI API key authenticates again.
+      it.skipIf(router === '0x')(`returns a valid route for ${router} - ${label}`, { retry }, async () => {
         const { json, body, statusCode } = await server.inject({
           url: '/api/router/v1/routes',
           headers: { 'sec-fetch-site': 'same-origin' },

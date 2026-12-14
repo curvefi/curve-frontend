@@ -19,7 +19,7 @@ type PoolMutationOptions<TVariables extends object> = Omit<
 export function usePoolMutation<TVariables extends object>({
   chainId,
   poolAddress,
-  onSuccess,
+  syncWithChain,
   ...options
 }: PoolMutationOptions<TVariables>) {
   const { address: userAddress } = useConnection()
@@ -33,7 +33,7 @@ export function usePoolMutation<TVariables extends object>({
       pool: getPool(poolAddress),
       userAddress: assert(userAddress, 'Missing userAddress'),
     }),
-    onSuccess: async (data, receipt, variables, context) => {
+    syncWithChain: async (data, receipt, variables, context) => {
       const { userAddress, pool } = context
       await Promise.allSettled([
         invalidatePoolInfo({ chainId, poolAddress }),
@@ -44,7 +44,7 @@ export function usePoolMutation<TVariables extends object>({
           tokenAddresses: [pool.lpToken, ...pool.underlyingCoinAddresses, ...pool.wrappedCoinAddresses] as Address[],
         }),
       ])
-      await onSuccess?.(data, receipt, variables, context)
+      await syncWithChain?.(data, receipt, variables, context)
     },
   })
 }

@@ -10,10 +10,12 @@ import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
-export type QuoteQuery = PoolQuery & { amounts: (Decimal | undefined)[]; decimals: number[]; supply: Decimal }
+export type QuoteQuery = PoolQuery & { amounts: (Decimal | undefined)[]; decimals: number[] }
 export type QuoteParams = FieldsOf<DeepPartial<QuoteQuery>>
 export type ExpectedLpQuery = QuoteQuery & {
   isDeposit: boolean
+  isSeed?: boolean
+  supply?: Decimal
   isBalanced?: boolean
   maxAmounts?: (Decimal | undefined)[]
   lpAmount?: Decimal
@@ -41,11 +43,18 @@ export const validateLiquidityInputs = ({
   amounts,
   decimals,
   supply,
+  isSeed,
   isDeposit,
-}: Pick<QuoteParams, 'amounts' | 'decimals' | 'supply'> & Pick<ExpectedLpParams, 'isDeposit'>) => {
-  test('supply', 'Pool supply is unavailable', () => {
-    enforce(supply).isDecimal().gte(0)
-    if (!isDeposit) enforce(supply).gt(0)
+}: Pick<ExpectedLpParams, 'amounts' | 'decimals' | 'supply' | 'isSeed' | 'isDeposit'>) => {
+  skipWhen(!isDeposit, () => {
+    test('isSeed', 'Pool seed status is unavailable', () => {
+      enforce(isSeed).isBoolean()
+    })
+  })
+  skipWhen(!!isDeposit, () => {
+    test('supply', 'Pool supply is unavailable', () => {
+      enforce(supply).isDecimal().gt(0)
+    })
   })
   test('root', 'Pool data is unavailable', () => {
     enforce(decimals?.length).isNumber().gte(limits.tokens.min).lte(limits.tokens.max).equals(amounts?.length)
@@ -55,7 +64,7 @@ export const validateLiquidityInputs = ({
   test('root', isDeposit ? 'Enter an amount to deposit' : 'Enter an amount to withdraw', () => {
     enforce(maybe(amounts, amounts => notFalsy(...amounts).filter(amount => +amount > 0).length)).gt(0)
   })
-  skipWhen(!isDeposit || maybe(supply, supply => +supply) !== 0, () => {
+  skipWhen(!isDeposit || isSeed !== true, () => {
     test('root', 'Seed deposits require a positive amount of every coin', () => {
       decimals?.forEach((_, index) => {
         enforce(maybe(amounts?.[index], amount => +amount)).gt(0)
@@ -76,9 +85,20 @@ export const validateMaxAmounts = ({ amounts, maxAmounts }: Pick<ExpectedLpParam
 }
 
 export const quoteValidationSuite = createValidationSuite(
-  ({ pool, network, isDeposit, isBalanced, amounts, decimals, supply, maxAmounts, lpAmount }: ExpectedLpQuery) => {
+  ({
+    pool,
+    network,
+    isDeposit,
+    isBalanced,
+    amounts,
+    decimals,
+    supply,
+    isSeed,
+    maxAmounts,
+    lpAmount,
+  }: ExpectedLpQuery) => {
     validatePool({ pool, network })
-    validateLiquidityInputs({ amounts, decimals, supply, isDeposit })
+    validateLiquidityInputs({ amounts, decimals, supply, isSeed, isDeposit })
     skipWhen(isDeposit || !!isBalanced, () => validateMaxAmounts({ amounts, maxAmounts }))
     skipWhen(isDeposit || !isBalanced, () => validateLpAmount(lpAmount))
   },

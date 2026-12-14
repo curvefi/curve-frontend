@@ -1,4 +1,5 @@
 import { zeroAddress } from 'viem'
+import { useConnection } from 'wagmi'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useStakeMutation } from '@/llamalend/mutations/stake.mutation'
@@ -38,7 +39,8 @@ const { useQuery: useStakeAssetsToShares } = queryFactory({
 })
 
 export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, marketQuery, controllerAddress, tokens, gaugeAddress, userAddress } = useMarketContext<ChainId>()
+  const { marketId, marketQuery, controllerAddress, tokens, gaugeAddress } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId } = network
   const gaugeStatus = useMarketSupplyGaugeStatus({ chainId, marketId })
   const gauge = gaugeAddress && gaugeAddress !== zeroAddress ? { status: gaugeStatus.data } : undefined

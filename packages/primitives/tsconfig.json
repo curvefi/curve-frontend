@@ -3,6 +3,8 @@
   "compilerOptions": {
     "outDir": "dist",
     "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
     "rootDir": "./src"
   },
   "include": ["src"]

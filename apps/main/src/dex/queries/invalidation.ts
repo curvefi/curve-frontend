@@ -1,3 +1,4 @@
+import { invalidatePoolInvariant } from '@/dex/features/liquidity-density/queries/pool-invariant.query'
 import type { PoolParams, UserChainParams, UserPoolParams } from '@evm-ui/queries/query-types'
 import { resetCampaignsExternal } from '@ui/features/campaigns/campaigns-external.query'
 import { resetCampaignsPoolsMerkl } from '@ui/features/campaigns/campaigns-pools-merkl.query'
@@ -16,6 +17,7 @@ import { invalidateDepositBonus } from './deposit/deposit-bonus.query'
 import { invalidateDepositExpectedLp } from './deposit/deposit-expected.query'
 import { resetPoolAddresses } from './pool-addresses.query'
 import { invalidatePoolCurrencyReserves } from './pool-currency-reserves.query'
+import { invalidatePoolFutureAGammaTime } from './pool-future-a-gamma-time.query'
 import { invalidatePoolGaugeStatus } from './pool-gauge-status.query'
 import { invalidatePoolParameters } from './pool-parameters.query'
 import { invalidatePoolRewardsApy } from './pool-rewards-apy.query'
@@ -57,6 +59,8 @@ export const invalidatePoolInfo = async (params: PoolParams) =>
     invalidateSwapPriceImpact(params, { partial: true }),
     invalidateWithdrawOneCoinQuote(params, { partial: true }),
     invalidatePoolParameters(params),
+    invalidatePoolInvariant(params),
+    invalidatePoolFutureAGammaTime(params),
     invalidatePoolCurrencyReserves(params),
     invalidatePoolGaugeStatus(params),
     invalidatePoolRewardsApy(params),

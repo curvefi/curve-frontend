@@ -1,5 +1,6 @@
 import { noop, sumBy } from 'lodash'
 import { useMemo } from 'react'
+import { useConnection } from 'wagmi'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import { useBorrowClaimCrvMutation } from '@/llamalend/mutations/borrow-claim.mutation'
 import { useBorrowClaimableCrv } from '@/llamalend/queries/borrow/borrow-claimable-crv.query'
@@ -62,7 +63,8 @@ const useClaimableTokens = <ChainId extends IChainId>({
 }
 
 export const useBorrowClaimForm = <ChainId extends IChainId>({ network }: { network: LlamaNetwork<ChainId> }) => {
-  const { marketId, crvTokenAddress, userAddress } = useMarketContext<ChainId>()
+  const { marketId, crvTokenAddress } = useMarketContext<ChainId>()
+  const { address: userAddress } = useConnection()
   const { chainId, blockchainId } = network
   const inputs = useFormValues({ defaultValues: {}, context: { chainId, marketId, userAddress } })
   const {

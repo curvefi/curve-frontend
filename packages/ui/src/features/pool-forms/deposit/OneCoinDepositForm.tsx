@@ -2,11 +2,11 @@ import { fromEntries, maybe, maybes } from '@primitives/objects.utils'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import { getPoolDefaultValues, poolAmountField, poolMaxAmountField, type PoolDepositComputed } from '../pool-form.utils'
+import { getPoolDefaultValues, poolAmountField, poolMaxAmountField } from '../pool-form.utils'
 import { PoolTokenSelector } from '../PoolTokenSelector'
 import { DepositForm, type DepositFormProps } from './DepositForm'
 
-export const OneCoinDepositForm = <TComputed extends PoolDepositComputed>(props: DepositFormProps<TComputed>) => {
+export const OneCoinDepositForm = (props: DepositFormProps) => {
   const { form, tokens, maxAmounts, inputsDisabled, isPending } = props
   const index = form.values.tokenIndex
   const token = tokens?.[index]

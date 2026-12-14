@@ -4,10 +4,10 @@ import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchDepositIsApproved } from '@/dex/queries/deposit/deposit-approved.query'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Address, Hex } from '@primitives/address.utils'
-import { depositMethod, getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
+import { depositMethod, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { t } from '@ui/lib/i18n'
 import { userDepositParamsValidationSuite } from './deposit.validation'
-import type { DepositForm, DepositMutation } from './types'
+import type { DepositMutation } from './types'
 
 export const useDepositMutation = ({
   chainId,
@@ -46,7 +46,7 @@ export const useDepositMutation = ({
   })
 
   const onSubmit = useCallback(
-    (values: DepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) } as DepositMutation),
+    (values: PoolDepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) } as DepositMutation),
     [mutate, tokenCount],
   )
 

@@ -217,7 +217,6 @@ export const defaultNetworks = Object.entries({
   },
 }).reduce(
   (prev, [key, config]) => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     const chainId = Number(key) as keyof typeof CHAIN_BLOCKCHAIN_IDS
     prev[chainId] = {
       ...DEFAULT_NETWORK_CONFIG,

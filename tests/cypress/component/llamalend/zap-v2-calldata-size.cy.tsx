@@ -104,7 +104,7 @@ describe('ZapV2 router calldata size', () => {
       </MockLoanTestWrapper>,
     )
 
-    writeBorrowMoreForm({ debt: borrow, hasLeverageManagement: true, leverageEnabled: true, isMocked: true })
+    writeBorrowMoreForm({ debt: borrow, hasBorrowMoreLeverage: true, leverageEnabled: true, isMocked: true })
     checkOversizedCalldataBlocked('borrow-more-submit-button')
   })
 
@@ -132,7 +132,7 @@ describe('ZapV2 router calldata size', () => {
     selectRepayToken({
       symbol: collateralToken.symbol,
       tokenAddress: collateralToken.address,
-      hasLeverageManagement: true,
+      hasRepayTokenDropdown: true,
     })
     writeRepayLoanForm({ amount: collateral, isMocked: true })
     checkOversizedCalldataBlocked('repay-submit-button')

@@ -36,16 +36,15 @@ jobs:
       - name: Run RPC tests
         run: |
           set -o pipefail # fail tee if the main command fails
-          yarn run cy:run:rpc --browser electron ${SPEC:+--spec "cypress/component/**/$SPEC.rpc.cy.*"} 2>&1 | \
+          yarn run cy:run:rpc --browser chromium ${SPEC:+--spec "cypress/component/**/$SPEC.rpc.cy.*"} 2>&1 | \
             tee ../rpc-cypress.log >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null # rpc tests are expensive, stick to one browser
         working-directory: tests
         timeout-minutes: 15 # lower timeout than the whole job, so we can get screenshots on timeout
         env:
-          ELECTRON_ENABLE_LOGGING: true # Electron writes console to stdout
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
           SPEC: ${{ inputs.spec }} # the last --spec wins, so this overrides the script's glob
-          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-rpc
+          TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-1
           CYPRESS_TENDERLY_ACCOUNT_SLUG: ${{ vars.TENDERLY_ACCOUNT_SLUG }}
           CYPRESS_TENDERLY_PROJECT_SLUG: ${{ vars.TENDERLY_PROJECT_SLUG }}
           CYPRESS_TENDERLY_ACCESS_KEY: ${{ secrets.TENDERLY_ACCESS_KEY }}

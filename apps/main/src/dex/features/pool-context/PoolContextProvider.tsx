@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo, useState } from 'react'
-import { useConnection } from 'wagmi'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
@@ -21,7 +20,6 @@ export const PoolContextProvider = ({
   /** Should come from the URL, so is not an async query depending on pool data */
   poolAddress: Address
 }) => {
-  const { address: userAddress } = useConnection()
   const { curveApi: api = null } = useCurve()
   const {
     data: apiPoolData,
@@ -40,7 +38,6 @@ export const PoolContextProvider = ({
           createPoolContextValue({
             chainId,
             blockchainId,
-            userAddress,
             pool,
             apiPool: q({ data: apiPoolData, isLoading: isApiPoolLoading, error: apiPoolError }),
             poolAddress,
@@ -56,7 +53,6 @@ export const PoolContextProvider = ({
           isApiPoolLoading,
           apiPoolError,
           poolAddress,
-          userAddress,
           api,
           isWrapped,
           setIsWrapped,

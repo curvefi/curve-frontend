@@ -22,8 +22,7 @@ import { RouteProviders } from '@primitives/router.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
 import { ReleaseChannel } from '@ui/lib/env'
 
-// Ethereum Lend market: sfrxUSD/crvUSD v2.
-const PROVIDER_TEST_CONTROLLER = '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe'
+const PROVIDER_TEST_CONTROLLER = '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe' // sfrxUSD - crvUSD
 
 function MarketAlertHookTest({
   chainId,

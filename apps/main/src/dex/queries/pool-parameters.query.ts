@@ -3,7 +3,6 @@ import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { PoolParams, PoolQuery } from '@evm-ui/queries/query-types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
-import type { QueryData } from '@ui/features/queries/util'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
 export const { useQuery: usePoolParameters, invalidate: invalidatePoolParameters } = hydratedQueryFactory({
@@ -16,5 +15,3 @@ export const { useQuery: usePoolParameters, invalidate: invalidatePoolParameters
   }),
   category: 'dex.pool',
 })
-
-export type PoolParameters = QueryData<typeof usePoolParameters>

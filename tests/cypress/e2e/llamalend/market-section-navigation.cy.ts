@@ -2,23 +2,24 @@ import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMar
 import { MarketSectionId } from '@/llamalend/widgets/market-section-nav/types'
 import { oneOf } from '@cy/support/generators'
 import { mockLendingSnapshots, mockMerklCampaigns } from '@cy/support/helpers/lending-mocks'
-import { LOAN_TEST_MARKETS } from '@cy/support/helpers/llamalend/create-loan.helpers'
+import { getMarketPath, getTestMarket, getVaultPath } from '@cy/support/helpers/llamalend/markets.utils'
 import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
 import { clickTab } from '@cy/support/helpers/tabs'
 import type { AppRoute } from '@cy/support/routes'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport, SUBPIXEL_TOLERANCE } from '@cy/support/ui'
-import { MarketRateType, MarketType } from '@evm-ui/types/market'
+import { MarketRateType } from '@evm-ui/types/market'
 
 const NAV_ID = 'detail-page-section-nav'
 const NAV = `[data-testid="${NAV_ID}"]`
-const LEND_PATH = LOAN_TEST_MARKETS[MarketType.Lend][0].path
+const LEND_MARKET = getTestMarket('0x4F79Fe450a2BAF833E8f50340BD230f5A3eCaFe9') // sreUSD - crvUSD
+const MINT_MARKET = getTestMarket('0x4e59541306910aD6dC1daC0AC9dFB29bD9F15c67') // WBTC - crvUSD
 const [WIDTH, HEIGHT, BREAKPOINT] = oneViewport()
 const PAGE = oneOf(
   ...([
-    { label: 'Mint', path: LOAN_TEST_MARKETS[MarketType.Mint][1].path, rateType: MarketRateType.Borrow },
-    { label: 'Lending borrow', path: LEND_PATH, rateType: MarketRateType.Borrow },
-    { label: 'Supply', path: `${LEND_PATH}/vault`, rateType: MarketRateType.Supply },
+    { label: 'Mint', path: getMarketPath(MINT_MARKET), rateType: MarketRateType.Borrow },
+    { label: 'Lending borrow', path: getMarketPath(LEND_MARKET), rateType: MarketRateType.Borrow },
+    { label: 'Supply', path: getVaultPath(LEND_MARKET), rateType: MarketRateType.Supply },
   ] satisfies { label: string; path: AppRoute; rateType: MarketRateType }[]),
 )
 

@@ -1,14 +1,15 @@
 import { useCallback, useRef } from 'react'
+import { useConnection } from 'wagmi'
 import { useProposalsQuery } from '@/dao/queries/proposals.query'
 import { createProposalKey } from '@/dao/utils/proposal'
 import { proposalStatusSchema } from '@curvefi/prices-api/proposal'
 import { daoPages } from '@evm-ui/shared/routes'
-import { EvmErrorMessage } from '@evm-ui/shared/ui/EvmErrorMessage'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import type { SortingState } from '@tanstack/react-table'
 import { EmptyStateCard } from '@ui/components/EmptyStateCard'
 import { Spinner } from '@ui/components/Spinner'
+import { ErrorMessage } from '@ui/features/errors/ErrorMessage'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { useLayoutStore } from '@ui/features/layout/store'
 import { mapQuery } from '@ui/features/queries/util'
@@ -43,6 +44,7 @@ const SORT_COLUMNS = PROPOSAL_SORT_OPTIONS.map(({ id }) => ({ id, accessorKey: '
 const NO_COLUMNS = [] as const
 
 export const Proposals = () => {
+  const { address: userAddress } = useConnection()
   const {
     globalFilter: search,
     setGlobalFilter: setSearch,
@@ -108,11 +110,12 @@ export const Proposals = () => {
 
         <Stack sx={{ gap: Spacing.md, paddingInline: Spacing.md, paddingBlockEnd: Spacing.xxl }}>
           {proposals.error ? (
-            <EvmErrorMessage
+            <ErrorMessage
               title={t`Error fetching proposals`}
               error={proposals.error}
               refreshData={proposals.refetch}
               sx={{ paddingBlock: Spacing.xxl }}
+              userAddress={userAddress}
             />
           ) : proposals.isLoading ? (
             <Box sx={{ paddingBlockStart: Spacing.xl }}>

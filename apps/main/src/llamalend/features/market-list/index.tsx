@@ -11,7 +11,7 @@ export const MarketsList = () => {
   const { tableQuery, onReload } = useMarketsTable(userAddress)
   return (
     <ListPageLayout footer={<MarketsTableFooter />}>
-      {userAddress && <UserPositionsTables onReload={onReload} tableQuery={tableQuery} />}
+      {userAddress && <UserPositionsTables userAddress={userAddress} onReload={onReload} tableQuery={tableQuery} />}
       <MarketsTable onReload={onReload} tableQuery={tableQuery} />
     </ListPageLayout>
   )

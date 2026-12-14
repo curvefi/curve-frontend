@@ -54,10 +54,10 @@ const getIncentivesItems = (pool: PoolRow) => {
 
 export const getNetRateTooltipData = (pool: PoolRow) => ({
   blockchainId: pool.blockchainId,
-  baseRate: getBaseApr(pool, 'daily'),
+  baseRate: getBaseApr(pool, 'daily') ?? null,
   netRate: pool.netApr,
   crvRateRange: pool.gauge?.isKilled ? null : getCrvAprRange(pool),
-  maxNetRate: pool.netAprBoosted,
+  maxNetRate: pool.netAprBoosted ?? null,
   incentiveItems: getIncentivesItems(pool),
   pointsCampaigns: getPointsCampaigns(pool),
 })

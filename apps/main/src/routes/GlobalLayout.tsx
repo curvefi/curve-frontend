@@ -64,7 +64,7 @@ const TVL_SOURCES: Record<AppMenuOption, TvlSource> = {
 }
 
 // Sometimes a network has been defined and needs to be accessed for legacy purposes, but we want to hide it from the list for whatever reason.
-const HIDE_CHAINS: number[] = [Chain.ZkSync, Chain.Mantle]
+const HIDE_CHAINS: number[] = [Chain.ZkSync, Chain.Mantle, Chain.Fantom]
 
 /** Resolves the given links based on current network and pathname */
 const resolveLinks = ({ blockchainId, pathname }: { blockchainId: string; pathname: string }) =>

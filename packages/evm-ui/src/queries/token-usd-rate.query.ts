@@ -4,7 +4,7 @@ import { isPricesApiChain } from '@curvefi/prices-api'
 import { getUsdPrice } from '@curvefi/prices-api/usd-price'
 import { getLib } from '@evm-ui/features/connect-wallet'
 import type { LibKey } from '@evm-ui/features/connect-wallet/lib/types'
-import { getWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
+import { requireWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-config'
 import type { ChainParams, TokenParams, TokenQuery } from '@evm-ui/queries/query-types'
 import { tokenValidationGroup } from '@evm-ui/queries/validation/token-validation'
 import { BlockchainIds, REUSD_ADDRESS, SREUSD_ADDRESS } from '@evm-ui/utils'
@@ -70,10 +70,7 @@ const fetchFallbackSreUsd = async (chainId: number, tokenAddress: string): Promi
   const reusdPrice = await fetchTokenUsdRate({ chainId, tokenAddress: REUSD_ADDRESS })
 
   // Calculate sreusd price based on reusd and exchange rate
-  const config = getWagmiConfig()
-  if (!config) return null
-
-  const exchangeRate = await readContract(config, {
+  const exchangeRate = await readContract(requireWagmiConfig(), {
     address: SREUSD_ADDRESS,
     abi: sreusdAbi,
     functionName: 'pricePerShare',

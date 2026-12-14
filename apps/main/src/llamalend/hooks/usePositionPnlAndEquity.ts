@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { getEquity } from '@/llamalend/equity-leverage.utils'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { usePositionCapital } from '@/llamalend/features/user-position-history/queries/position-events-summary'
@@ -14,7 +15,8 @@ export type PositionPnlAndEquityQueries = { equity: QueryProp<Decimal>; pnl: Que
 
 /** Equity and PNL of the open borrow position */
 export function usePositionPnlAndEquity(params: UserMarketParams, enabled = true): PositionPnlAndEquityQueries {
-  const { marketType, controllerAddress, blockchainId, userAddress } = useMarketContext()
+  const { marketType, controllerAddress, blockchainId } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const position = useUserState(params, enabled)
   const oraclePrice = useMarketOraclePrice(params, enabled)
   // The prices API reports V0 zap leverage as plain borrows and repays, so their events can't give the position's capital

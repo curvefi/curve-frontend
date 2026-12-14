@@ -1,5 +1,6 @@
 import type { StellarContract } from '@/stellar/features/connect-wallet/address'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
+import { invalidatePoolPrice } from '@/stellar/queries/pool/pool-price.query'
 import { invalidatePoolRates } from '@/stellar/queries/pool/pool-rates.query'
 import { invalidatePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import { invalidatePoolSnapshot } from '@/stellar/queries/pool/pool-snapshot.query'
@@ -27,6 +28,7 @@ export const invalidatePoolLiquidity = async ({
     invalidatePoolReserves(params),
     invalidatePoolSupply(params),
     invalidatePoolSnapshot(params),
+    invalidatePoolPrice(params, { partial: true }),
     invalidatePoolRates(params),
     invalidateWithdrawMaxAmount({ network, pool }, { partial: true }),
     invalidateWithdrawOneCoinQuote({ network, pool }, { partial: true }),

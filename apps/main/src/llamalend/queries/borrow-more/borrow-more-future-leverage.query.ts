@@ -69,8 +69,8 @@ export const { useQuery: useBorrowMoreFutureLeverage, invalidate: invalidateBorr
  * Returns the future leverage for borrowing more, when `params` are valid. Otherwise, returns the current leverage
  * @deprecated Collateral leverage: collateral ÷ collateral deposited by the user, wrong after soft liquidation. Use `useEquityLeverage`.
  */
-export function useBorrowMoreLeverage(params: BorrowMoreParams) {
-  const current = useUserCurrentLeverage(params)
-  const future = useBorrowMoreFutureLeverage(params)
+export function useBorrowMoreLeverage(params: BorrowMoreParams, enabled?: boolean) {
+  const current = useUserCurrentLeverage(params, enabled)
+  const future = useBorrowMoreFutureLeverage(params, enabled)
   return q(future.isEnabled ? future : current)
 }

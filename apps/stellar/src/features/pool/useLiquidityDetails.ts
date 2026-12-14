@@ -11,7 +11,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
 import { scaleReserves } from '@ui/features/pool-forms/balanced-amounts.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
-import type { LiquidityDetailsData } from '@ui/features/pools/liquidity-details/types'
+import type { PoolPositionDetailsData } from '@ui/features/pools/position-details/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { decimalDiv, decimalGreaterThan, decimalMultiply, decimalPercent } from '@ui/lib/decimal'
@@ -21,8 +21,8 @@ export const useLiquidityDetails = (
   { network, pool }: PoolQuery,
   litePool: QueryProp<LitePool | null>,
   totalUsd: QueryProp<Decimal>,
-): LiquidityDetailsData => {
-  const { address: account } = useWallet()
+): PoolPositionDetailsData => {
+  const { address: account, isConnecting, isConnected, connect } = useWallet()
   const params = { network, pool }
   const config = usePoolConfig(params)
   const tokenAddresses = mapQuery(config, config => config.tokens)
@@ -44,7 +44,9 @@ export const useLiquidityDetails = (
   )
 
   return {
-    hasPosition: !!account && !!balance.data && decimalGreaterThan(balance.data, '0'),
+    blockchainId: network,
+    wallet: { address: asAddress(account), isConnecting, isConnected, connect },
+    hasPosition: maybe(balance.data, balance => decimalGreaterThan(balance, '0')),
     metrics: { lpTokenTotal: q(balance), positionValue: fallbackQ(lpValue, underlyingValue) },
     marketParticipation: { userLpShare: combineQueries([balance, supply], decimalPercent) },
     rows: mapQuery(tokenAddresses, addresses =>

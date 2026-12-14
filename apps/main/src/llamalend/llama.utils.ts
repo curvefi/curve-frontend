@@ -295,7 +295,7 @@ export const getControllerAddress = <T extends MarketTemplate | Nullish>(
   getMarketOrApiValue(
     market,
     apiMarket,
-    market => (isLendMarket(market) ? market.addresses.controller : market.controller) as Address,
+    market => getAddress(isLendMarket(market) ? market.addresses.controller : market.controller),
     m => m.controllerAddress,
   )
 
@@ -485,6 +485,15 @@ export const formatCollateralNotional = (
 export const formatEstimatedNetBorrowRate = (rate: number | Nullish) => t`Est. net ${formatCappedRatePercent(rate)}`
 
 export const formatNetSupplyRate = (rate: number | Nullish) => t`Total ${formatCappedRatePercent(rate)}`
+
+/** Whether the market shows the scrvUSD yield as its supply rate */
+export const hasScrvUsd = (marketType: MarketType) => marketType === MarketType.Mint
+
+/** Mint markets take no supply, so they show the scrvUSD yield their revenue funds instead. */
+export const getSupplyRate = ({ lendApy, scrvUsdApy }: LlamaMarket['rates']) => lendApy ?? scrvUsdApy
+
+export const formatSupplySubRate = ({ lendTotalApyMinBoosted, scrvUsdApy }: LlamaMarket['rates']) =>
+  scrvUsdApy == null ? formatNetSupplyRate(lendTotalApyMinBoosted) : t`via scrvUSD`
 
 export const isIncentivizedBorrow = (netBorrowApr: number | Nullish) => netBorrowApr != null && netBorrowApr < 0
 

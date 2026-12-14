@@ -1,16 +1,17 @@
 import type { ComponentType } from 'react'
+import { useConnection } from 'wagmi'
 import type { ParsedUserBorrowEvent } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import type { ParsedUserSupplyEvent } from '@/llamalend/features/user-position-history/hooks/useUserSupplyEvents'
 import { UserPositionLiquidationNote } from '@/llamalend/features/user-position-history/UserPositionLiquidationNote'
 import { LlamaMonitorBotButton } from '@/llamalend/widgets/LlamaMonitorBotButton'
+import { useWallet } from '@evm-ui/features/connect-wallet'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
-import { EvmErrorMessage } from '@evm-ui/shared/ui/EvmErrorMessage'
 import { MarketRateType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { PositionState } from '@ui/features/position/PositionState'
 import type { QueryProp } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -19,7 +20,6 @@ import { t } from '@ui/lib/i18n'
 import { useUserBorrowActivityTable } from '../user-position-history/hooks/useUserBorrowActivityTable'
 import { useUserSupplyActivityTable } from '../user-position-history/hooks/useUserSupplyActivityTable'
 import { BorrowPositionDetails } from './BorrowPositionDetails'
-import { MarketEmptyPosition } from './MarketEmptyPosition'
 import { PositionDetailsToggle } from './PositionDetailsToggle'
 import { SupplyPositionDetails } from './SupplyPositionDetails'
 
@@ -61,30 +61,30 @@ const BorrowActivity = ({ eventsQuery }: { eventsQuery: QueryProp<ParsedUserBorr
 
 const POSITION_CONFIG: {
   [T in MarketRateType]: {
-    Details: ComponentType
+    MarketPositionDetails: ComponentType
     Activity: ComponentType<{ eventsQuery: QueryProp<PositionEvents[T]> }>
   }
 } = {
-  [MarketRateType.Borrow]: { Details: BorrowPositionDetails, Activity: BorrowActivity },
-  [MarketRateType.Supply]: { Details: SupplyPositionDetails, Activity: UserSupplyEventsTable },
+  [MarketRateType.Borrow]: { MarketPositionDetails: BorrowPositionDetails, Activity: BorrowActivity },
+  [MarketRateType.Supply]: { MarketPositionDetails: SupplyPositionDetails, Activity: UserSupplyEventsTable },
 }
 
-const PositionTab = ({ type, hasPosition: { data, isLoading, error } }: PositionDetailsCompositeProps) => {
-  const { Details } = POSITION_CONFIG[type]
+const PositionTab = ({ type, hasPosition: position }: PositionDetailsCompositeProps) => {
+  const { address: userAddress, isConnecting, isConnected } = useConnection()
+  const { connect } = useWallet()
+  const { MarketPositionDetails } = POSITION_CONFIG[type]
+
   return (
-    <Card size="small">
-      <CardContent>
-        {data ? (
-          <Details />
-        ) : error && data === undefined ? (
-          <EvmErrorMessage title={t`Could not load your position`} subtitle={error.message} error={error} size="sm" />
-        ) : (
-          <WithSkeleton loading={isLoading} category="content.fullWidth">
-            <MarketEmptyPosition type={type} />
-          </WithSkeleton>
-        )}
-      </CardContent>
-    </Card>
+    <PositionState
+      hasPosition={position}
+      emptyState={{
+        testId: `no-position-${type.toLowerCase()}`,
+        description: t`Borrow with LLAMMA to stay exposed and lend assets to earn yield.`,
+      }}
+      wallet={{ address: userAddress, isConnecting, isConnected, connect }}
+    >
+      <MarketPositionDetails />
+    </PositionState>
   )
 }
 

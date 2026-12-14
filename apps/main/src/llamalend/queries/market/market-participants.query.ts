@@ -12,7 +12,7 @@ type MarketBorrowersQuery = MarketParticipantsQuery & { marketType: MarketType }
 
 export const { useQuery: useMarketBorrowers } = queryFactory({
   queryKey: ({ blockchainId, contractAddress, page, perPage, marketType }: FieldsOf<MarketBorrowersQuery>) =>
-    ({ name: 'getMarketBorrowers', blockchainId, contractAddress, page, perPage, marketType }) as const,
+    ({ name: 'getMarketBorrowers', blockchainId, contractAddress, page, perPage, marketType, version: 2 }) as const,
   queryFn: ({ blockchainId, contractAddress, marketType, page, perPage }: MarketBorrowersQuery) =>
     getMarketBorrowers(blockchainId, contractAddress, { endpoint: getMarketEndpoint(marketType), page, perPage }),
 

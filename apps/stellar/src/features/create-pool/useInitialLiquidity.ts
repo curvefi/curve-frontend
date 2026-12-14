@@ -3,7 +3,7 @@ import { asStellarContract } from '@/stellar/features/connect-wallet/address'
 import type { DepositMutation } from '@/stellar/features/deposit/types'
 import { useDepositMutation } from '@/stellar/mutations/deposit.mutation'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
-import { usePoolSupply } from '@/stellar/queries/pool/pool-supply.query'
+import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import type { PoolParams, UserParams } from '@/stellar/queries/query-types'
 import { getCreatePoolDecimals, getCreatePoolTokens } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolFormValues, CreatePoolTokenFields } from '@ui/features/create-pool/types'
@@ -26,12 +26,12 @@ export const useInitialLiquidity = ({
   UserParams &
   FieldsOf<InitialLiquidityForm> & { autoDeposit: InitialLiquidityForm | false | undefined }) => {
   const depositStartedRef = useRef(false) // Mutation flags update on the next render; this synchronous guard also prevents StrictMode effect replay.
-  const supply = q(usePoolSupply({ network, pool }))
+  const isSeed = usePoolIsSeed({ network, pool })
   const expectedLp = useExpectedLp({
     network,
     pool,
     maxAmounts: params.maxAmounts,
-    supply,
+    isSeed,
     decimals: getCreatePoolDecimals(params, params.tokenCount),
     amounts: getPoolAmounts(params, params.tokenCount),
     isDeposit: true,
@@ -49,16 +49,16 @@ export const useInitialLiquidity = ({
       mutate({
         maxAmounts: values.maxAmounts,
         slippage: '0', // Initial liquidity must receive the full quoted LP amount.
-        isSeed: true,
-        supply: supply.data,
+        isSeed: isSeed.data,
+        seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false
         decimals: getCreatePoolDecimals(values, values.tokenCount),
         amounts: getPoolAmounts(values, values.tokenCount),
       } as DepositMutation)
     },
-    [mutate, supply.data],
+    [mutate, isSeed.data],
   )
 
-  const preparationError = supply.error ?? expectedLp.error
+  const preparationError = isSeed.error ?? expectedLp.error
   useEffect(() => {
     // Deployment locks the form, then supplies the pool address. Resume its requested deposit once the quote loads.
     if (
@@ -79,7 +79,7 @@ export const useInitialLiquidity = ({
     isSuccess,
     status,
     isPending: isPending || isPreparing,
-    isLoading: isPending || isPreparing || supply.isLoading || expectedLp.isLoading,
+    isLoading: isPending || isPreparing || isSeed.isLoading || expectedLp.isLoading,
     error: error ?? preparationError,
   }
 }

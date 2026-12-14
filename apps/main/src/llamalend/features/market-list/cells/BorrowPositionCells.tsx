@@ -137,7 +137,12 @@ export const DistanceToRangeCell = ({ row: { original: row }, getValue }: Borrow
 export const LeverageCell = ({ row, getValue }: BorrowPositionCellProps) => (
   <Tooltip
     title={t`Opened at`}
-    body={<OpeningLeverageTooltipContent openingLeverage={row.original.positionQueries.openingLeverage} />}
+    body={
+      <OpeningLeverageTooltipContent
+        openingLeverage={row.original.positionQueries.openingLeverage}
+        isZapLeveraged={row.original.positionQueries.isZapLeveraged.data}
+      />
+    }
     placement="top"
   >
     <Stack>

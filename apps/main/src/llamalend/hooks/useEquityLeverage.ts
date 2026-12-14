@@ -1,3 +1,4 @@
+import { useConnection } from 'wagmi'
 import { getEquityLeverage } from '@/llamalend/equity-leverage.utils'
 import type { CreateLoanFormQueryParams } from '@/llamalend/features/borrow/types'
 import { useMarketContext } from '@/llamalend/features/market-context'
@@ -42,7 +43,8 @@ export function useEquityLeverage(
   }: { params: UserMarketParams; futurePosition?: QueryProp<UserState | null>; isZapBorrow?: boolean },
   enabled?: boolean,
 ): EquityLeverage {
-  const { marketType, controllerAddress, chainId, userAddress, tokens } = useMarketContext()
+  const { marketType, controllerAddress, chainId, tokens } = useMarketContext()
+  const { address: userAddress } = useConnection()
   const collateralEvents = useUserBorrowEvents({ app: marketType, controllerAddress, chainId, userAddress, tokens })
   const oraclePrice = q(useMarketOraclePrice(params, enabled))
   const isZapLeveraged = isZapBorrow ? constQ(true) : mapQuery(collateralEvents, events => events.isZapLeveraged)

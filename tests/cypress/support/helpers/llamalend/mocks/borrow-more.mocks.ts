@@ -185,13 +185,6 @@ export const createBorrowMoreScenario = ({
       debt: borrow,
       ...expectedRoute,
     },
-    futureLeverage: {
-      userCollateral: collateral,
-      userBorrowed: DEFAULT_USER_BORROWED,
-      dDebt: borrow,
-      debt: borrow,
-      ...expectedRoute,
-    },
   } as const
   const normalExpected = {
     health: [collateral, borrow] as const,
@@ -246,7 +239,7 @@ export const createBorrowMoreScenario = ({
         expect(zapV2Stubs.borrowMoreMaxRecv).to.have.been.calledWithMatch(zapV2Expected.maxRecv)
         expect(zapV2Stubs.borrowMoreIsApproved).to.have.been.calledWithMatch(zapV2Expected.isApproved)
         expect(zapV2Stubs.borrowMoreExpectedCollateral).to.have.been.calledWithMatch(zapV2Expected.expectedCollateral)
-        expect(zapV2Stubs.borrowMoreFutureLeverage).to.have.been.calledWithMatch(zapV2Expected.futureLeverage)
+        expect(zapV2Stubs.borrowMoreFutureLeverage).to.not.have.been.called
         if (!controllerApproved) {
           expect(zapV2Stubs.estimateGasBorrowMore).to.not.have.been.called
           expect(zapV2Stubs.estimateGasBorrowMoreApprove).to.not.have.been.called

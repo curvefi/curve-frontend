@@ -3,7 +3,7 @@ import { useConnection } from 'wagmi'
 import { useShallow } from 'zustand/react/shallow'
 import { usePoolTokens } from '@/dex/features/pool/usePoolTokens'
 import { usePoolContext } from '@/dex/features/pool-context'
-import { usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
+import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
 import { hasWrapped } from '@/dex/pool.utils'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
@@ -62,7 +62,11 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
   const isWrapped = values.isWrapped! // isWrapped is optional but always passed in this app.
   const poolParams = { chainId, poolAddress, isWrapped, userAddress }
   const { tokens, tokenCount, decimals } = usePoolTokens({ chainId, blockchainId, pool, userAddress, isWrapped })
-  const { lpTokenBalance: lpBalance, gaugeTokenBalance } = usePoolTokenDepositBalances(poolParams)
+  const { lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
+    chainId,
+    userAddress,
+    ...getPoolDepositTokenAddresses(pool),
+  })
   const reserves = mapQuery(usePoolCurrencyReserves(poolParams), data => data.tokens.map(token => token.balance))
   const supply = mapQuery(usePoolParameters(poolParams), data => data.lpTokenSupply as Decimal)
 
@@ -73,7 +77,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
 
   useFormSync(form, {
     decimals,
-    maxLpAmount: lpBalance.data,
+    maxLpAmount: lpTokenBalance.data,
     expectedLp: expectedLp.data,
     supply: supply.data,
     ...fromEntries(range(tokenCount).map(index => [poolMaxAmountField(index), reserves.data?.[index]])),
@@ -107,7 +111,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     form,
     params,
     tokens,
-    lpBalance,
+    lpBalance: lpTokenBalance,
     expectedLp,
     priceImpact,
     hasStaked: Number(gaugeTokenBalance.data) > 0,

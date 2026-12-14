@@ -3,7 +3,7 @@ import { getUserPoolPositions, MAX_USER_POOL_PAGE_SIZE } from '@curvefi/prices-a
 import { queryFactory } from '@ui/features/queries/factory'
 import type { QueryData } from '@ui/features/queries/util'
 import { decimalDiv, decimalSum } from '@ui/lib/decimal'
-import { userPoolApiValidationSuite } from '@ui/lib/validation/contract-validation'
+import { userPoolApiValidationSuite } from '@ui/lib/validation/prices-api-validation'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
 type UserChainQuery = Pick<Parameters<typeof getUserPoolPositions>[0], 'chainId' | 'userAddress'>

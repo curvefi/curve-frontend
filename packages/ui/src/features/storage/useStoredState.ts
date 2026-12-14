@@ -87,7 +87,8 @@ export function useStoredState<T>({
   useEffect(() => {
     const listener = () => setState(get(fullKey, initialValue))
     if (version) runMigration({ key, initialValue, get, set, version, migrate, oldKey })
-    listener() // update state if migration ran or if fullKey changes
+    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Refresh state after migration or a storage key change.
+    listener()
 
     // Update state when other components update the local storage
     storageEvent.addEventListener(fullKey, listener)

@@ -1,5 +1,5 @@
+import { useScrvUsdStatistics } from '@/llamalend/queries/scrvusd-statistics.query'
 import { useScrvUsdRevenue } from '@/loan/entities/scrvusd-revenue.query'
-import { useScrvUsdStatistics } from '@/loan/entities/scrvusd-statistics.query'
 import { useScrvUsdSupplies } from '@/loan/entities/scrvusd-supplies.query'
 import type { ChainId } from '@/loan/types/loan.types'
 import { weiToEther } from '@evm-ui/utils'

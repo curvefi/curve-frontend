@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type OnTransactionSuccess, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Address, Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
@@ -14,12 +14,12 @@ export const useIncreaseLockMutation = ({
   chainId,
   userAddress,
   onReset,
-  onIncreased,
+  syncWithChain,
 }: {
   chainId: number
   userAddress: Address | undefined
   onReset: () => void
-  onIncreased: OnTransactionSuccess<IncreaseLockMutation>
+  syncWithChain: SyncWithChain<IncreaseLockMutation>
 }) => {
   const config = useConfig()
   const { mutate, error, isPending } = useEvmMutation<IncreaseLockMutation>({
@@ -39,7 +39,7 @@ export const useIncreaseLockMutation = ({
     validationParams: { chainId },
     pendingMessage: ({ lockedAmount }) => t`Increasing lock amount by ${formatToken(lockedAmount, 'CRV', 'amount')}...`,
     successMessage: () => t`Lock amount updated`,
-    onSuccess: onIncreased,
+    syncWithChain,
     onReset,
   })
   const onSubmit = useCallback((values: IncreaseLockFormValues) => mutate(values as IncreaseLockMutation), [mutate])

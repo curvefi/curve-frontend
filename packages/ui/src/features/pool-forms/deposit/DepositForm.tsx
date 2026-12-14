@@ -12,11 +12,8 @@ import { allTokenFields, type PoolDepositComputed, type PoolDepositValues } from
 import type { PoolTokenDisabled } from '../PoolTokenInputs'
 import { WrappedDepositCheckbox } from './WrappedDepositCheckbox'
 
-export type DepositFormProps<TComputed extends PoolDepositComputed> = Omit<
-  PoolFormProps<PoolDepositValues>,
-  'form' | 'formErrors' | 'isDisabled'
-> & {
-  form: ValidatedForm<PoolDepositValues, object, TComputed & PoolDepositComputed>
+export type DepositFormProps = Omit<PoolFormProps<PoolDepositValues>, 'form' | 'formErrors' | 'isDisabled'> & {
+  form: ValidatedForm<PoolDepositValues, object, PoolDepositComputed>
   decimals: QueryProp<number[]>
   isSeed: QueryProp<boolean>
   reserves: QueryProp<Decimal[]>
@@ -25,7 +22,7 @@ export type DepositFormProps<TComputed extends PoolDepositComputed> = Omit<
   maxAmounts: QueryProp<Decimal>[] | undefined
 }
 
-export const DepositForm = <TComputed extends PoolDepositComputed>({
+export const DepositForm = ({
   form,
   tokens,
   onSubmit,
@@ -38,7 +35,7 @@ export const DepositForm = <TComputed extends PoolDepositComputed>({
   canDepositWrapped,
   inputsDisabled,
   children,
-}: DepositFormProps<TComputed> & { children: ReactNode }) => (
+}: DepositFormProps & { children: ReactNode }) => (
   <Form onSubmit={onSubmit} footer={footer}>
     {children}
     {canDepositWrapped && <WrappedDepositCheckbox form={form} disabled={isPending || inputsDisabled !== false} />}

@@ -1,4 +1,5 @@
 import { BORROW_RATE_TITLE } from '@/llamalend/constants'
+import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
 import { MarketBorrowAprTooltipContent } from '@/llamalend/widgets/tooltips/MarketBorrowAprTooltipContent'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import type { Nullish } from '@primitives/objects.utils'
@@ -29,6 +30,12 @@ export const BorrowAprMetric = ({ borrowRate, collateralSymbol, alignment }: Bor
       {...(showNetBorrowApr && {
         notional: mapQuery(borrowRate, ({ totalBorrowRate }) => formatEstimatedNetBorrowRate(totalBorrowRate)),
       })}
+      icon={
+        <RateRewardsIcons
+          showCollateralCrv={borrowRate.data?.collateralYields.crvApr != null}
+          rewards={borrowRate.data?.extraRewards}
+        />
+      }
       valueTooltip={{
         title: BORROW_RATE_TITLE,
         body: (
