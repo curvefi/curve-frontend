@@ -33,7 +33,6 @@ export function writeBorrowMoreForm(
   }
   getDebtInput().clear()
   getDebtInput().type(debt)
-  getDebtInput().blur() // make sure field is touched to open the action info list
   if (leverage === 'on') toggleLeverage()
   checkLeverageCheckbox(leverage)
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'borrow-more-submit-button')
