@@ -15,9 +15,6 @@ export const addPendingTx = (params: UserContractQuery, txHash: Hex) =>
 const IMPORT_RETRIES = 5
 const IMPORT_RETRY_DELAY_MS = 2000
 
-/** Polled in `fetchWithPendingTxs`, so the query doesn't retry it once the polling gives up */
-class TxNotImportedError extends NoRetryError {}
-
 /**
  * Every fetch sends the pending transactions through `new_tx`, so no fetch shows the history without them.
  * The prices API may not see a transaction yet right after it, so we poll until it is imported.
@@ -29,18 +26,13 @@ export async function fetchWithPendingTxs<T extends { newTxImported: boolean }>(
   const pending = pendingTxs.get(getPendingKey(params)) ?? new Set<Hex>()
   let events: T | undefined
   for (const txHash of pending) {
-    events = await retry(
-      async () => {
-        const result = await fetch(txHash)
-        if (!result.newTxImported) throw new TxNotImportedError(`The prices API has not imported transaction ${txHash}`)
-        return result
-      },
-      {
-        retries: IMPORT_RETRIES,
-        delay: () => IMPORT_RETRY_DELAY_MS,
-        shouldRetry: error => error instanceof TxNotImportedError,
-      },
-    )
+    events = await retry(() => fetch(txHash), {
+      retries: IMPORT_RETRIES,
+      delay: () => IMPORT_RETRY_DELAY_MS,
+      until: ({ newTxImported }) => newTxImported,
+      shouldRetry: () => false, // failed requests are retried by the query
+    })
+    if (!events.newTxImported) throw new NoRetryError(`The prices API has not imported transaction ${txHash}`)
     pending.delete(txHash)
   }
   return events ?? (await fetch())
