@@ -10,7 +10,7 @@ import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { toArray } from '@primitives/array.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
 import { byMarketType, getLeverageType, getMarketVersion, type LoanKind } from '../../kinds'
-import { oneMarketOfKind } from '../../markets.utils'
+import { oneMarketOfLoanKind } from '../../markets.utils'
 import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
 import { createStub, createTransactionStub, type TestStub, type TestStubArg } from '../../test-stub.utils'
 import { createMockLendMarket, createMockLendStats, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
@@ -145,7 +145,7 @@ export const createMockLoanMarket = ({
   userPrices?: MockStub
   loanExists?: MockStub
 }) => {
-  const { id, controller, collateral } = oneMarketOfKind(kind)
+  const { id, controller, collateral } = oneMarketOfLoanKind(kind)
   const leverageType = getLeverageType(kind)
   const zapV2 = { ...leverageZapV2, hasLeverage: () => leverageType === 'zapV2' || leverageType === 'zapV2Delegated' }
   const llamalend = { constants: { ALIASES: ALIASES_ETHEREUM } }

@@ -72,16 +72,16 @@ const getRunMarketType = () => {
 
 /** The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`, if any */
 export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
-  const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
-  return notFalsy(runKinds.length && oneOf(...runKinds))
+  const runLoanKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
+  return notFalsy(runLoanKinds.length && oneOf(...runLoanKinds))
 }
 
 const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 
-/** The kinds a run on real markets covers: the comma separated TEST_KINDS when set, else one seeded kind per market type */
+/** The kinds a run on real markets covers: the comma separated TEST_LOAN_KINDS when set, else one seeded kind per market type */
 export const getRunLoanKinds = (): LoanKind[] =>
-  process.env.TEST_KINDS
-    ? process.env.TEST_KINDS.split(',')
+  process.env.TEST_LOAN_KINDS
+    ? process.env.TEST_LOAN_KINDS.split(',')
         .map(name => name.trim())
         .map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
     : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))

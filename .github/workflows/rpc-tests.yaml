@@ -54,7 +54,7 @@ jobs:
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
           SPEC: ${{ inputs.spec }} # the last --spec wins, so this overrides the script's glob
-          TEST_KINDS: ${{ inputs.kinds }}
+          TEST_LOAN_KINDS: ${{ inputs.kinds }}
           TEST_LEVERAGE: ${{ inputs.leverage }}
           TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-1
           CYPRESS_TENDERLY_ACCOUNT_SLUG: ${{ vars.TENDERLY_ACCOUNT_SLUG }}
