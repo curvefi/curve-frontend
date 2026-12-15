@@ -1,9 +1,8 @@
-import { ChartAndActivityComp, MarketActivityComp } from '@/lend/components/ChartAndActivityComp'
 import { MarketInfoLayout } from '@/llamalend/features/market-advanced-information/MarketInfoLayout'
 import { MarketFaqCard } from '@/llamalend/features/market-faq/MarketFaqCard'
+import { MarketParticipantsTabs } from '@/llamalend/features/market-participants/MarketParticipantsCards'
 import { MarketHistoricalRatesTabs } from '@/llamalend/features/rate-breakdown/MarketRateBreakdowns'
-import { MarketRateCurveChart } from '@/llamalend/widgets/MarketRateCurveChart'
-import { MarketRateType } from '@evm-ui/types/market'
+import { MarketRateType, MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
@@ -13,23 +12,35 @@ import { PAGE_SPACING } from '@ui/features/layout/DetailPageLayout/constants'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import type { Range } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
+import { MarketActivityCard, MarketPriceChartLayout } from './ChartAndActivityLayout'
+import { CrvUsdPriceChart } from './CrvUsdPriceChart'
+import { MarketRateCurveChart } from './MarketRateCurveChart'
 
-type MarketInformationCompProps = { rateType: MarketRateType; previewPrices?: Range<Decimal> | undefined }
+type MarketInformationCompositeProps = {
+  marketType: MarketType
+  rateType: MarketRateType
+  previewPrices?: Range<Decimal>
+}
 
-/** Reusable component for OHLC charts, Bands (if applicable), and market parameters, used in market and vault pages. */
-export const MarketInformationComposite = ({ rateType, previewPrices }: MarketInformationCompProps) => (
+export const MarketInformationComposite = ({
+  marketType,
+  rateType,
+  previewPrices,
+}: MarketInformationCompositeProps) => (
   <Stack sx={{ gap: PAGE_SPACING }}>
     {rateType === MarketRateType.Borrow && (
-      <MarketSection id="price-chart">
-        <ChartAndActivityComp previewPrices={previewPrices} />
+      <MarketSection id="price-chart" component={Stack} sx={{ gap: PAGE_SPACING }}>
+        <MarketPriceChartLayout marketType={marketType} previewPrices={previewPrices} />
+        {marketType === MarketType.Mint && <CrvUsdPriceChart />}
       </MarketSection>
     )}
     <MarketSection id="historical-rates" component={Stack} sx={{ gap: PAGE_SPACING }}>
       <MarketHistoricalRatesTabs rateType={rateType} />
-      <MarketRateCurveChart />
+      {marketType === MarketType.Lend && <MarketRateCurveChart />}
     </MarketSection>
-    <MarketSection id="market-activity">
-      <MarketActivityComp rateType={rateType} />
+    <MarketSection id="market-activity" component={Stack} sx={{ gap: PAGE_SPACING }}>
+      <MarketParticipantsTabs rateType={rateType} />
+      <MarketActivityCard />
     </MarketSection>
     <MarketSection id="market-parameters">
       <Card size="small" data-testid="market-parameters-card">

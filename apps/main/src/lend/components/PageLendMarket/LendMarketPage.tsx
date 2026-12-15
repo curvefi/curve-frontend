@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useConnection } from 'wagmi'
-import { MarketInformationComposite } from '@/lend/components/MarketInformationComposite'
 import { CreateLoanTabs } from '@/lend/components/PageLendMarket/CreateLoanTabs'
 import { ManageLoanTabs } from '@/lend/components/PageLendMarket/ManageLoanTabs'
 import { useLendPageTitle } from '@/lend/hooks/useLendPageTitle'
@@ -18,6 +17,7 @@ import { useMarketCollateralRewardsEnabled } from '@/llamalend/queries/market/ma
 import { useLoanExists } from '@/llamalend/queries/user/user-loan-exists.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
+import { MarketInformationComposite } from '@/llamalend/widgets/MarketInformationComposite'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
 import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -120,7 +120,11 @@ export const LendMarketPage = () => {
               events={mapQuery(collateralEvents, data => data.events)}
             />
           </MarketSection>
-          <MarketInformationComposite rateType={MarketRateType.Borrow} previewPrices={previewPrices} />
+          <MarketInformationComposite
+            marketType={MarketType.Lend}
+            rateType={MarketRateType.Borrow}
+            previewPrices={previewPrices}
+          />
         </DetailPageLayout>
       </MarketContextProvider>
     </PageState>

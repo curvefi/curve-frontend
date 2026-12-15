@@ -96,15 +96,15 @@ const shouldLoadParticipantCard = (rateType: MarketRateType) => {
   })
 }
 
+const shouldLoadMarketActivity = () => {
+  cy.get('[data-testid="market-activity"]', TIMEOUTS['prices.activity']).within(() => {
+    cy.get('[data-testid="data-table"]', TIMEOUTS['prices.activity']).should('be.visible')
+    cy.get('[role="tablist"]').should('not.exist')
+  })
+}
+
 const shouldLoadLendMarketActivity = (rateType: MarketRateType) => {
-  const [visible, hidden] = {
-    [MarketRateType.Borrow]: ['market-activity', 'market-supply-activity'],
-    [MarketRateType.Supply]: ['market-supply-activity', 'market-activity'],
-  }[rateType]
-  cy.get(`[data-testid="${visible}"] [data-testid="data-table"]`, TIMEOUTS['prices.activity']).should('be.visible')
-  cy.get(`[data-testid="${hidden}"]`).should('not.exist')
-  cy.get(`[data-testid="${visible}"] [data-testid="tab-events"]`).should('be.visible')
-  cy.get('[data-testid="tab-trades"]').should(rateType === MarketRateType.Borrow ? 'be.visible' : 'not.exist')
+  shouldLoadMarketActivity()
   shouldLoadParticipantCard(rateType)
   recordValues(MarketRateType)
     .filter(type => type !== rateType)
@@ -162,7 +162,7 @@ export const shouldLoadMintBorrowDetails = ({ breakpoint, hasWallet, hasApi = tr
   cy.get('[data-testid="supply-rate-breakdown"]').should('not.exist')
   if (hasApi) {
     shouldShowCanvas('crvusd-price-chart', 'prices.charts')
-    cy.get('[data-testid="market-activity"]', TIMEOUTS['prices.activity']).should('be.visible')
+    shouldLoadMarketActivity()
     shouldLoadParticipantCard(MarketRateType.Borrow)
     cy.get(`[data-testid="market-participants-tab-${MarketRateType.Supply}"]`).should('not.exist')
     // TODO: add back market total collateral metric
