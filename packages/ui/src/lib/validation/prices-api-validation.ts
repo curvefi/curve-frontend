@@ -8,7 +8,7 @@ import { createValidationSuite } from '@ui/lib/validation/lib'
 import { pricesApiChainNameValidationGroup } from '@ui/lib/validation/prices-chain-validation'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
-export const pricesApiChainIdValidationGroup = ({ chainId }: FieldsOf<{ chainId: number }>) =>
+const pricesApiChainIdValidationGroup = ({ chainId }: FieldsOf<{ chainId: number }>) =>
   group('chainValidation', () => {
     test('chainId', () => {
       enforce(chainId).message('Chain ID is required').isNotEmpty().message('Invalid chain ID').isNumber()

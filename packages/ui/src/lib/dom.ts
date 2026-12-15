@@ -1,5 +1,3 @@
-import { type Nullish, notFalsy } from '@primitives/objects.utils'
-
 /**
  * Check if the target has a parent with the given class name.
  * Optionally, you can specify a tag name to stop the search at.
@@ -17,5 +15,3 @@ export function hasParentWithClass(target: EventTarget, className: string, { unt
   }
   return false
 }
-
-export const classNames = (...items: (string | false | Nullish)[]): string => notFalsy(...items).join(' ')

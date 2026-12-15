@@ -10,13 +10,13 @@ import { HttpError } from './router.utils'
 import type { RoutesQuery } from './routes/routes.schemas'
 
 /** note: no fractions allowed by enso */
-export const ROUTER_FEE_BPS: Record<MarketAssetsType, Decimal> = {
+const ROUTER_FEE_BPS: Record<MarketAssetsType, Decimal> = {
   [MarketAssetsType.Correlated]: '2',
   [MarketAssetsType.BlueChip]: '6',
   [MarketAssetsType.LongTail]: '10',
 }
 
-export const ROUTER_FEE_RECEIVER_BY_CHAIN_ID: Record<ExternalRouteProvider, Record<number, Address>> = {
+const ROUTER_FEE_RECEIVER_BY_CHAIN_ID: Record<ExternalRouteProvider, Record<number, Address>> = {
   /** Enso-owned receivers: all router fees go to Enso. */
   enso: {
     [Chain.Ethereum]: '0xAb27dB9E0105AF3d9717b0CcEf11e2CC65515609',

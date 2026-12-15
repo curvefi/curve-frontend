@@ -66,8 +66,8 @@ export const formatReturnOnEquity = (
     returnOnEquity => formatNumber(returnOnEquity, 'percent.rate'),
   )
 
-export const getSnapshotBorrowApr = ({ borrowApr }: LendingSnapshot | CrvUsdSnapshot) => borrowApr
-export const getSnapshotBorrowedRebasingYieldApr = (snapshot: LendingSnapshot | CrvUsdSnapshot) =>
+const getSnapshotBorrowApr = ({ borrowApr }: LendingSnapshot | CrvUsdSnapshot) => borrowApr
+const getSnapshotBorrowedRebasingYieldApr = (snapshot: LendingSnapshot | CrvUsdSnapshot) =>
   ('borrowedToken' in snapshot ? snapshot.borrowedToken : snapshot.stablecoinToken).rebasingYieldApr
 
 export const getLatestSnapshotValue = <TSnapshot extends WithTimestamp, TValue>(

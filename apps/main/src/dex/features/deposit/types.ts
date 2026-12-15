@@ -6,7 +6,7 @@ export type DepositMutation = { amounts: Decimal[]; decimals: number[]; isWrappe
 
 export type DepositQuery = PoolQuery & DepositMutation
 
-export type UserDepositQuery = DepositQuery & UserQuery
+type UserDepositQuery = DepositQuery & UserQuery
 
 export type DepositParams = FieldsOf<DepositQuery>
 export type UserDepositParams = FieldsOf<UserDepositQuery>
