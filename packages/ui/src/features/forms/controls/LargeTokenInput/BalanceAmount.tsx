@@ -14,11 +14,13 @@ export const BalanceAmount = <T extends Amount>({
   children,
   disabled,
   testId = 'balance-value',
+  component,
   sx,
 }: {
   disabled?: boolean
   children: QueryOrValue<T> | undefined
   testId?: string
+  component?: 'span'
   sx?: SxProps
 }) => (
   <TypographySkeleton
@@ -26,6 +28,7 @@ export const BalanceAmount = <T extends Amount>({
     placeholder="amount"
     className="balance"
     variant="highlightXs"
+    component={component}
     {...maybe(toValue(children), data => ({ 'data-testid': testId, 'data-value': data }))}
     skeletonSx={sx}
     sx={{
