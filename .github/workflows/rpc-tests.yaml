@@ -11,11 +11,11 @@ on:
         required: false
         type: string
       leverage:
-        description: Whether the loan spec opens leverage where the market allows it
+        description: Whether the loan spec opens leverage where the market allows it, random picks it from the seed
         required: false
         type: choice
-        options: ['on', 'off']
-        default: 'on'
+        options: ['random', 'on', 'off']
+        default: 'random'
 env:
   DO_NOT_TRACK: 1
   IBM_TELEMETRY_DISABLED: true

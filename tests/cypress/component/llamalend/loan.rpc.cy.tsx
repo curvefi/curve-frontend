@@ -1,5 +1,5 @@
 import { oneBool } from '@cy/support/generators'
-import { getRunLoanKinds } from '@cy/support/helpers/llamalend/kinds'
+import { getRunLoanKinds, isRunLeveraged } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
@@ -14,7 +14,7 @@ const HAS_API = oneBool()
 
 getRunLoanKinds().forEach(kind => {
   const market = oneLoanTestMarket(kind)
-  describe(`${kind}: ${getMarketTitle(market)}`, () => {
+  describe(`${kind}, leverage ${isRunLeveraged() ? 'on' : 'off'}: ${getMarketTitle(market)}`, () => {
     skipTestsAfterFailure() // each step starts from the loan the previous one left
 
     const scenario = setupRpcScenario({ name: 'loan-flow', market, hasApi: HAS_API })

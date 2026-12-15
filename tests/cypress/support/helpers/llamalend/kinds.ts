@@ -1,5 +1,5 @@
 import { isLeverageAllowed } from '@/llamalend/llama.utils'
-import { oneOf } from '@cy/support/generators'
+import { oneBool, oneOf } from '@cy/support/generators'
 import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import { assert, notFalsy, objectKeys } from '@primitives/objects.utils'
@@ -86,8 +86,16 @@ export const getRunLoanKinds = (): LoanKind[] =>
         .map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
     : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))
 
-/** Whether a run on real markets opens leverage where the market allows it: TEST_LEVERAGE is `on` (default) or `off` */
-export const isRunLeveraged = () => process.env.TEST_LEVERAGE !== 'off'
+const RUN_LEVERAGE = { on: () => true, off: () => false, random: oneBool }
+const isRunLeverage = (leverage: string): leverage is keyof typeof RUN_LEVERAGE => leverage in RUN_LEVERAGE
+let runLeveraged: boolean | undefined
+
+/** Whether a run on real markets opens leverage where the market allows it: TEST_LEVERAGE `on`, `off` or `random` (default, picked once from the seed) */
+export const isRunLeveraged = () => {
+  const leverage = process.env.TEST_LEVERAGE || 'random'
+  return (runLeveraged ??=
+    RUN_LEVERAGE[assert(isRunLeverage(leverage) && leverage, `Unknown TEST_LEVERAGE ${leverage}`)]())
+}
 
 /** How leverage is opened on the kind's contracts, null when they have none */
 export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
