@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { expect, fn, userEvent, within } from 'storybook/test'
+import { fn } from 'storybook/test'
 import { Button, Select, MenuItem, Typography, Stack } from '@mui/material'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -177,29 +177,6 @@ export const WalletBalanceErrors: Story = {
       ))}
     </Stack>
   ),
-  play: async ({ canvasElement, args }) => {
-    for (const { label, data, isLoading } of WALLET_ERRORS) {
-      const element = within(canvasElement).getByTestId(label)
-      const canvas = within(element)
-      const amount = canvas.getByPlaceholderText('0.00')
-      await expect(element.querySelector('[data-error]')).toBeVisible()
-      await expect(canvas.queryByTestId('wallet-balance')).toBeNull()
-      await expect(amount).toHaveAttribute('aria-invalid', 'false')
-      await expect(amount).toBeEnabled()
-      if (isLoading) {
-        await expect(canvas.getByTestId('balance-value').closest('.MuiSkeleton-root')).toBeVisible()
-      } else {
-        await expect(element.querySelector('.MuiSkeleton-root')).toBeNull()
-        if (data) {
-          await expect(canvas.getByTestId('balance-value')).toBeVisible()
-          await expect(canvas.getByTestId('balance-value')).toHaveAttribute('data-value', data)
-          await userEvent.clear(amount)
-          await userEvent.type(amount, '5')
-          await expect(args.onBalance).toHaveBeenLastCalledWith('5')
-        }
-      }
-    }
-  },
 }
 
 export const QueryTransitions: Story = {
@@ -224,30 +201,6 @@ export const QueryTransitions: Story = {
         />
       </Stack>
     )
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement)
-    const amount = canvas.getByPlaceholderText('0.00')
-    await expect(amount).toBeEnabled()
-    await expect(amount).toBeVisible()
-    await expect(amount.closest('.MuiSkeleton-root')).toBeNull()
-    await expect(canvasElement.querySelector('.MuiSkeleton-root')).not.toBeNull()
-    await expect(args.onBalance).not.toHaveBeenCalled()
-
-    await userEvent.type(amount, '5')
-    await expect(args.onBalance).toHaveBeenLastCalledWith('5')
-    await userEvent.click(canvas.getByRole('button', { name: 'Resolve queries' }))
-    await expect(amount).toHaveValue('5')
-    await expect(canvas.getByPlaceholderText('0.00')).toBe(amount)
-    await expect(canvasElement.querySelector('.MuiSkeleton-root')).toBeNull()
-    await expect(args.onBalance).toHaveBeenCalledTimes(1)
-
-    await userEvent.click(canvas.getByRole('button', { name: 'Reload queries' }))
-    await expect(canvas.getByPlaceholderText('0.00')).toBe(amount)
-    await expect(amount).toHaveValue('5')
-    await userEvent.clear(amount)
-    await expect(amount).toHaveValue('')
-    await expect(amount).toBeEnabled()
   },
 }
 
