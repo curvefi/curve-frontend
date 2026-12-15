@@ -26,6 +26,7 @@ export const useRemoveCollateralMutation = ({
 }: RemoveCollateralOptions) => {
   const { mutate, error, isPending } = useMarketMutation<RemoveCollateralMutation>({
     network,
+    isLoanAction: true,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'remove-collateral' }] as const,
     mutationFn: async ({ userCollateral }, { market }) => ({

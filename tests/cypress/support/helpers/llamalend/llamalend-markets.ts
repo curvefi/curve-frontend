@@ -1,7 +1,7 @@
 import { MarketColumnId } from '@/llamalend/features/market-list/columns/columns.enum'
 import { calculateLendMarketTvlUsd } from '@/llamalend/llama.utils'
 import type { GetMarketsResponse } from '@curvefi/prices-api/llamalend'
-import { oneBool, oneOf, type TokenType } from '@cy/support/generators'
+import { oneBool, oneOf } from '@cy/support/generators'
 import { getTableCellAssets, withFilters, withMultiSelectFilter } from '@cy/support/helpers/data-table.helpers'
 import { type Chain } from '@cy/support/helpers/lending-mocks'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
@@ -10,6 +10,8 @@ import { MarketType, MarketRateType } from '@evm-ui/types/market'
 import { median } from '@primitives/array.utils'
 import { fromEntries, notFalsy, recordEntries, recordValues } from '@primitives/objects.utils'
 import { serializeListFilter } from '@ui/features/tables/filters'
+
+type TokenType = 'collateral' | 'borrowed'
 
 export function visitAndWait(
   [width, height]: [number, number],

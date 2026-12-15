@@ -154,6 +154,7 @@ const userCollateralEvent = z
 
 export const getUserCollateralEventsResponse = z
   .object({
+    new_tx_imported: z.boolean(),
     chain: z.string(),
     controller: address,
     user: address,

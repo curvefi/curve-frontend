@@ -12,6 +12,7 @@ export const QUERY_CATEGORIES = {
   // Global / shared queries
   'global.gasInfo': marketDetail,
   'global.tokenRate': marketDetail,
+  'global.tokenDecimals': staticData,
   'global.tokenBalance': urgent, // keep selected-token form balances in sync with wallet changes
   'global.tokenBalances': { ...marketDetail, refetchInterval: undefined }, // disable refetch for performance in large lists
   'global.campaigns': table,
