@@ -18,9 +18,9 @@ export const getCollateralValue = (
   price: Decimal,
 ) => decimalSum(decimalMultiply(collateral, price), convertedBorrowed)
 
-/** Debt over the collateral value in percent, or null without collateral value */
+/** Debt over the collateral value in percent, or null without a loan: no debt or no collateral value */
 export const getLoanToValue = (debt: Decimal, collateralValue: Decimal) =>
-  +collateralValue ? decimalPercent(debt, collateralValue) : null
+  +debt && +collateralValue ? decimalPercent(debt, collateralValue) : null
 
 /** What the position returns if closed now at the price, in the borrowed token */
 export const getEquity = (position: UserState, price: Decimal) =>
