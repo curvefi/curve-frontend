@@ -21,9 +21,7 @@ getRunLoanKinds().forEach(kind => {
 
     getLoanFlowSteps(market).forEach(step => {
       it(step.title, () => {
-        cy.mount(
-          <LlamalendFormTest scenario={scenario} form={step.form} onPricesUpdated={cy.stub().as('onPricesUpdated')} />,
-        )
+        cy.mount(<LlamalendFormTest scenario={scenario} form={step.form} />)
         step.write(scenario)
         step.checkDetails(scenario)
         step.submit(scenario)

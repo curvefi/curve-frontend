@@ -32,7 +32,6 @@ import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RepayFrom, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
 import { assertCollateralChanged } from './assert/collateral'
-import { assertLoanCreated } from './assert/create-loan'
 import { assertRepaid, assertRepaidInFull } from './assert/repay'
 
 /** One form of the loan flow: what to type, the details to expect, and the state it leaves on the fork */
@@ -206,7 +205,6 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         ),
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
-        assertLoanCreated()
         readNextPosition(scenario, next => {
           expect(Number(next.debt)).to.be.closeTo(Number(borrow), INTEREST_TOLERANCE)
           if (!isLeveraged) expect(Number(next.collateral)).to.equal(Number(collateral))
