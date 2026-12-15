@@ -3,12 +3,14 @@ import { useCallback, useMemo } from 'react'
 import { type Address, erc20Abi, ethAddress, formatUnits, isAddressEqual } from 'viem'
 import { useBalance, useConfig, useReadContracts } from 'wagmi'
 import type { ChainQuery, UserChainParams, UserQuery } from '@evm-ui/queries/query-types'
-import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import { tokenValidationGroup } from '@evm-ui/queries/validation/token-validation'
+import {
+  isValidTokenBalance,
+  isValidTokenBalances,
+  type TokenBalanceQuery,
+} from '@evm-ui/queries/validation/token-balance-validation'
 import { uniqAddresses } from '@evm-ui/utils'
 import { zip } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { isEmpty } from '@primitives/objects.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
 import type { QueriesOptions } from '@tanstack/react-query'
 import { combineQueriesToObject } from '@ui/features/queries/combine'
@@ -16,28 +18,12 @@ import { QUERY_CATEGORIES } from '@ui/features/queries/query-categories'
 import { queryClient } from '@ui/features/queries/query-client'
 import { useQueries } from '@ui/features/queries/query-hooks'
 import type { Query } from '@ui/features/queries/util'
-import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
-import { createValidationSuite, validate } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
 import type { Config, GetBalanceReturnType, ReadContractsReturnType } from '@wagmi/core'
 import { multicall } from '@wagmi/core'
 import { getBalanceQueryOptions, readContractsQueryOptions } from '@wagmi/core/query'
 
 type TokenQuery = { tokenAddress: Address }
-type TokenBalanceQuery = ChainQuery & UserQuery & TokenQuery
-
-const tokenBalanceValidationSuite = createValidationSuite((params: FieldsOf<TokenBalanceQuery>) => {
-  tokenValidationGroup(params)
-  userAddressValidationGroup(params)
-})
-
-const tokenBalancesValidationSuite = createValidationSuite((params: UserChainParams) => {
-  chainValidationGroup(params)
-  userAddressValidationGroup(params)
-})
-
-const isValidTokenBalance = (params: FieldsOf<TokenBalanceQuery>): params is TokenBalanceQuery =>
-  isEmpty(validate(tokenBalanceValidationSuite, params))
 
 /** Convert user collateral from GetBalanceReturnType to number */
 const convertBalance = ({ value, decimals }: Partial<GetBalanceReturnType>) =>
@@ -170,12 +156,12 @@ const getTokenBalanceQueryOptions = (config: Config, query: TokenBalanceQuery) =
  *   to prevent performance issues with large token lists (e.g., token selector modal)
  */
 export function useTokenBalances(
-  { chainId, userAddress, tokenAddresses = [] }: FieldsOf<ChainQuery & UserQuery> & { tokenAddresses?: Address[] },
+  { chainId, userAddress, tokenAddresses = [] }: UserChainParams & { tokenAddresses?: Address[] },
   enabled?: boolean,
 ) {
   const config = useConfig()
 
-  const isEnabled = isEmpty(validate(tokenBalancesValidationSuite, { chainId, userAddress })) && enabled
+  const isEnabled = isValidTokenBalances({ chainId, userAddress }) && enabled
   const uniqueAddresses = useMemo(() => uniqAddresses(tokenAddresses), [tokenAddresses])
 
   return useQueries({
