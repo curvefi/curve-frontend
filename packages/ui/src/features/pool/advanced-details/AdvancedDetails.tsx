@@ -45,7 +45,7 @@ export const AdvancedDetails = ({
   const [isOpen, , , toggleOpen] = useSwitch(false)
 
   return (
-    <Stack>
+    <Stack data-testid="pool-advanced-details">
       <Card size="small">
         <CardHeader title={t`Advanced Details`} action={managePoolLink} />
         <CardContent>

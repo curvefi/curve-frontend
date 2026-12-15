@@ -63,5 +63,5 @@ export const useWalletImpersonation = (config: Config | undefined) => {
       return unsubscribe
     }
     syncWallet()
-  }, [config, address])
+  }, [config, address, setAddress])
 }

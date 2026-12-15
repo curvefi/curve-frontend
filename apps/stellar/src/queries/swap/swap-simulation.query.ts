@@ -8,7 +8,6 @@ import { toWei } from '@ui/lib/decimal'
 export const {
   useQuery: useSwapSimulation,
   fetchQuery: fetchSwapSimulation,
-  getQueryOptions: getSwapSimulationQueryOptions,
   invalidate: invalidateSwapSimulation,
 } = queryFactory({
   queryKey: ({

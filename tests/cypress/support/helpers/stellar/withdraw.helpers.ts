@@ -52,7 +52,7 @@ export const writeWithdrawLp = (amount: Decimal) => {
 
 type WithdrawDetail = 'current-lp' | 'projected-lp'
 
-export const getWithdrawDetail = (detail: WithdrawDetail) =>
+const getWithdrawDetail = (detail: WithdrawDetail) =>
   getActionValue(
     'pool-withdraw-current-lp',
     detail === 'current-lp' ? 'stellar.read' : 'stellar.simulation',
@@ -86,7 +86,7 @@ export const checkPartialWithdrawQuote = ({ lp }: PoolState, lpBudget: Decimal) 
   })
 }
 
-export const submitWithdrawForm = () => {
+const submitWithdrawForm = () => {
   withdrawSubmit().click()
   cy.get('[data-testid^="pool-token-input-"] input:visible', TIMEOUTS['stellar.confirmation']).should(inputs => {
     inputs.each((_, input) => {
@@ -96,7 +96,7 @@ export const submitWithdrawForm = () => {
   withdrawSubmit().should('be.disabled')
 }
 
-export const checkWithdrawResult = (projectedLp: string) => getWithdrawDetail('current-lp').should('equal', projectedLp)
+const checkWithdrawResult = (projectedLp: string) => getWithdrawDetail('current-lp').should('equal', projectedLp)
 
 /** Capture the UI preview, submit, and verify the remaining LP balance. */
 export const submitWithdrawAndCheck = (state: PoolState) => {

@@ -2,14 +2,16 @@ import type { SvgIcon } from '@mui/material'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { Amount } from '@primitives/decimal.utils'
-import { formatNumber } from '@primitives/number.utils'
-import { maybe, maybes } from '@primitives/objects.utils'
+import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
+import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { Tooltip } from '@ui/components/Tooltip'
+import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { WithWrapper } from '@ui/components/WithWrapper'
 import { BalanceAmount } from '@ui/features/forms/controls/LargeTokenInput/BalanceAmount'
 import { BalanceButton } from '@ui/features/forms/controls/LargeTokenInput/BalanceButton'
 import { VERTICAL_CENTER_TEXT } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
-import { q, type QueryOrValue, toQuery, toValue } from '@ui/features/queries/util'
+import { combineQueries } from '@ui/features/queries/combine'
+import { q, type QueryOrValue, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { WalletIcon } from '@ui/icons/WalletIcon'
 import { t } from '@ui/lib/i18n'
@@ -53,62 +55,88 @@ export const Balance = <T extends Amount>({
   inline = false,
 }: Props<T>) => {
   const { data: balance, isLoading, error } = toQuery(balanceProp)
-  const usdRate = toValue(usdRateProp)
-  const notionalValueUsd =
-    maybe(notionalValueUsdProp, toValue) ?? maybes([balance, usdRate], (usdRate, balance) => +usdRate * +balance)
+  const {
+    data: notionalValueUsd,
+    isLoading: notionalLoading,
+    error: notionalError,
+  } = toQuery(
+    notionalValueUsdProp ??
+      combineQueries([toQuery(balanceProp), toQuery(usdRateProp)], (balance, rate) => +balance * rate),
+  )
   return (
-    <WithWrapper
-      Wrapper={BalanceButton}
-      shouldWrap={onClick && balance != null}
-      onClick={onClick}
-      disabled={disabled}
-      testId={buttonTestId}
+    <Box
+      component={inline ? 'span' : 'div'}
+      {...(!inline && { sx: { display: 'flex', alignItems: 'center', gap: Spacing.xs } })}
     >
-      <Tooltip title={tooltip ?? t`Wallet balance`} body={[balance?.toString() ?? '-', symbol].join(' ')} clickable>
-        <Box {...(!inline && { sx: { display: 'flex', alignItems: 'center', gap: Spacing.xs } })}>
-          {typeof Prefix === 'string' ? (
-            <Typography
-              variant="bodyXsRegular"
-              sx={{ color: t => t.design.Inputs.Text.MetaSubtle }}
-              {...(inline && { component: 'span' })}
-            >
-              {Prefix}
-            </Typography>
-          ) : (
-            Prefix && (
-              <Prefix
-                sx={{
-                  width: LargeTokenInput.BalanceIconSize,
-                  height: LargeTokenInput.BalanceIconSize,
-                  color: t => t.design.Inputs.Text.Meta,
-                  ...(disabled && { color: t => t.design.Inputs.Text.Disabled }),
-                }}
-              />
-            )
-          )}{' '}
-          <BalanceAmount disabled={disabled} sx={{ ...(inline && { display: 'inline' }) }}>
-            {/* Ignore error when balance is set, otherwise BalanceButton & ErrorIconButton are nested */}
-            {/* eslint-disable-next-line local/use-maybe-pattern -- this is an inverted maybe */}
-            {q({ data: balance, isLoading, error: balance == null ? error : null })}
-          </BalanceAmount>{' '}
-          <Typography
-            variant="highlightXs"
-            sx={{ ...VERTICAL_CENTER_TEXT, color: t => t.design.Inputs.Text[disabled ? 'Disabled' : 'Unit'] }}
-            {...(inline && { component: 'span' })}
+      <WithWrapper
+        Wrapper={BalanceButton}
+        shouldWrap={onClick && balance != null && !isLoading && !error}
+        onClick={onClick}
+        disabled={disabled}
+        testId={buttonTestId}
+      >
+        <WithWrapper
+          Wrapper={Tooltip}
+          shouldWrap={!error}
+          title={tooltip ?? t`Wallet balance`}
+          body={[balance ?? UNAVAILABLE_NOTATION, symbol].join(' ')}
+          clickable
+        >
+          <Box
+            component={inline ? 'span' : 'div'}
+            {...(!inline && { sx: { display: 'flex', alignItems: 'center', gap: Spacing.xs } })}
           >
-            {symbol}
-          </Typography>{' '}
-          {!!Number(notionalValueUsd) && !isLoading && (
+            {typeof Prefix === 'string' ? (
+              <Typography
+                variant="bodyXsRegular"
+                sx={{ color: t => t.design.Inputs.Text.MetaSubtle }}
+                {...(inline && { component: 'span' })}
+              >
+                {Prefix}
+              </Typography>
+            ) : (
+              Prefix && (
+                <Prefix
+                  sx={{
+                    width: LargeTokenInput.BalanceIconSize,
+                    height: LargeTokenInput.BalanceIconSize,
+                    color: t => t.design.Inputs.Text.Meta,
+                    ...(disabled && { color: t => t.design.Inputs.Text.Disabled }),
+                  }}
+                />
+              )
+            )}{' '}
+            <BalanceAmount
+              disabled={disabled}
+              component={inline ? 'span' : undefined}
+              sx={{ ...(inline && { display: 'inline' }) }}
+            >
+              {/* Ignore error when balance is set; otherwise the balance button and error button would be nested. */}
+              {/* eslint-disable-next-line local/use-maybe-pattern -- this is an inverted maybe */}
+              {q({ data: balance, isLoading, error: balance == null ? error : null })}
+            </BalanceAmount>{' '}
             <Typography
-              variant="bodyXsRegular"
-              sx={{ ...VERTICAL_CENTER_TEXT, color: t => t.design.Inputs.Text.MetaSubtle }}
+              variant="highlightXs"
+              sx={{ ...VERTICAL_CENTER_TEXT, color: t => t.design.Inputs.Text[disabled ? 'Disabled' : 'Unit'] }}
               {...(inline && { component: 'span' })}
             >
-              {formatNumber(notionalValueUsd, 'usd.notional')}
-            </Typography>
-          )}{' '}
-        </Box>
-      </Tooltip>
-    </WithWrapper>
+              {symbol}
+            </Typography>{' '}
+            {!isLoading && (notionalLoading || !!Number(notionalValueUsd)) && (
+              <WithSkeleton loading={notionalLoading} component={inline ? 'span' : 'div'}>
+                <Typography
+                  variant="bodyXsRegular"
+                  sx={{ ...VERTICAL_CENTER_TEXT, color: t => t.design.Inputs.Text.MetaSubtle }}
+                  {...(inline && { component: 'span' })}
+                >
+                  {formatNumber(notionalValueUsd, 'usd.notional')}
+                </Typography>
+              </WithSkeleton>
+            )}{' '}
+          </Box>
+        </WithWrapper>
+      </WithWrapper>
+      {notionalError && notionalError !== error && <ErrorIconButton error={notionalError} size="extraExtraSmall" />}
+    </Box>
   )
 }

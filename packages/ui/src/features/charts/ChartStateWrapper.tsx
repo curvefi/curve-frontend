@@ -22,10 +22,7 @@ export type ChartEmptyState<T> = { testId?: string } & Pick<
     isEmpty?: (data: T) => boolean
   }
 
-export type ChartErrorState = { onReload?: () => Promise<unknown> | void } & Pick<
-  EmptyStateCardProps,
-  'title' | 'description'
->
+type ChartErrorState = { onReload?: () => Promise<unknown> | void } & Pick<EmptyStateCardProps, 'title' | 'description'>
 
 export type ChartStateWrapperProps<T> = AllOrNone<ConnectionProps> & {
   query: QueryProp<T>

@@ -13,7 +13,7 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 
 const { Spacing } = SizesAndSpaces
 
-export const MIN_HEIGHT = 300 // (default) min height of charts when not in fullscreen
+const MIN_HEIGHT = 300 // (default) min height of charts when not in fullscreen
 
 type ChartCardProps = {
   /** Card title */

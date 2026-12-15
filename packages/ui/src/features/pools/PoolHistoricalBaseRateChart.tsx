@@ -86,7 +86,7 @@ export const PoolHistoricalBaseRateChart = <TTimeOption extends string>({
   )
 
   return (
-    <Card size="small">
+    <Card size="small" data-testid="pool-historical-base-rate-chart">
       <CardHeader
         title={t`Historical Base Rate`}
         action={<ChartSelect {...timeOption} isLoading={ratePoints.isLoading} />}
@@ -95,12 +95,14 @@ export const PoolHistoricalBaseRateChart = <TTimeOption extends string>({
         <MetricsGrid>
           <Metric
             category={METRIC_CATEGORY}
+            testId="pool-daily-base-apr"
             label={t`Current daily base APR`}
             value={dailyBaseRate}
             valueOptions={{ unit: 'percentage' }}
           />
           <Metric
             category={METRIC_CATEGORY}
+            testId="pool-weekly-base-apr"
             label={t`Current weekly base APR`}
             value={weeklyBaseRate}
             valueOptions={{ unit: 'percentage' }}

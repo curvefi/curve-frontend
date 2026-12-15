@@ -20,5 +20,5 @@ export type CampaignPool = {
   lock: string
 }
 
-export type RewardsTags = 'points' | 'tokens'
+type RewardsTags = 'points' | 'tokens'
 export type RewardsAction = 'supply' | 'borrow' | 'lp'

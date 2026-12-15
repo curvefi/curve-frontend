@@ -8,7 +8,7 @@ import { Asset, Horizon, NotFoundError } from '@stellar/stellar-sdk'
 import { queryFactory } from '@ui/features/queries/factory'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
-export const getAccountBalances = async (network: StellarNetwork, account: StellarAddress) => {
+const getAccountBalances = async (network: StellarNetwork, account: StellarAddress) => {
   const { horizonUrl, allowHttp, networkPassphrase } = STELLAR_NETWORKS[network]
   const { balances } = await new Horizon.Server(horizonUrl, { allowHttp }).loadAccount(account).catch(error => {
     if (error instanceof NotFoundError) return { balances: [] } // account is not created yet in horizon
