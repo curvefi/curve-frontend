@@ -55,6 +55,12 @@ const COLLATERAL_STEPS: Record<
   'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm, apply: decimalMinus },
 }
 
+const BORROW_MORE_TITLES: Record<LeverageToggle, string> = {
+  on: 'borrows more with leverage',
+  off: 'borrows more without leverage',
+  unavailable: 'borrows more',
+}
+
 const readPosition = ({ market, userAddress }: RpcScenario) =>
   cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
     const { collateral, debt } = await getUserPositionImplementation(market.id).userState(userAddress)
@@ -76,6 +82,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const leverage = getMarketLeverage(market)
   const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
   const isLeveraged = createLeverage === 'on'
+  const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore, isLeveraged && !!leverage?.borrowMore)
   // delegated zaps act for the user, so their first leveraged loan asks to approve the zap on the controller
   const createControllerApproved = !(isLeveraged && needsControllerApproval(market.kind))
   // the price impact of a route is calculated from the API token prices
@@ -85,35 +92,6 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   let position: { collateral: Decimal; debt: Decimal }
   /** Collateral worth about the borrow more amount, at the price the leveraged loan bought it */
   let collateralToRepay: Decimal
-
-  const borrowMoreStep = (title: string, toggle: LeverageToggle): LoanFlowStep => ({
-    title,
-    form: 'borrow-more',
-    write: scenario =>
-      writeBorrowMoreForm(scenario, {
-        debt: borrowMore,
-        leverage: toggle,
-        waitForRoutes: toggle === 'on' && !!leverage?.routed,
-      }),
-    checkDetails: scenario =>
-      checkBorrowMoreDetailsLoaded(scenario, {
-        expectedCurrentDebt: position.debt,
-        expectedFutureDebt: decimalSum(position.debt, borrowMore),
-        leverage: toggle,
-        borrowedSymbol: symbol,
-        hasPriceImpact: hasPriceImpact(scenario),
-      }),
-    submit: submitBorrowMoreForm,
-    assert: scenario => {
-      const debt = decimalSum(position.debt, borrowMore)
-      assertBorrowedMore(scenario, { debt, leverage: toggle })
-      readPosition(scenario).then(({ collateral }) => {
-        // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
-        expect(Number(collateral) > Number(position.collateral), 'collateral increased').to.equal(toggle === 'on')
-        position = { collateral, debt }
-      })
-    },
-  })
 
   const collateralStep = (form: CollateralForm, amount: Decimal): LoanFlowStep => {
     const { apply, ...step } = COLLATERAL_STEPS[form]
@@ -205,8 +183,36 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         })
       },
     },
-    borrowMoreStep('borrows more, unleveraged by default', getLeverageToggle(!!leverage?.borrowMore)),
-    isLeveraged && leverage?.borrowMore && borrowMoreStep('borrows more with leverage', 'on'),
+    {
+      title: BORROW_MORE_TITLES[borrowMoreLeverage],
+      form: 'borrow-more',
+      write: scenario =>
+        writeBorrowMoreForm(scenario, {
+          debt: borrowMore,
+          leverage: borrowMoreLeverage,
+          waitForRoutes: borrowMoreLeverage === 'on' && !!leverage?.routed,
+        }),
+      checkDetails: scenario =>
+        checkBorrowMoreDetailsLoaded(scenario, {
+          expectedCurrentDebt: position.debt,
+          expectedFutureDebt: decimalSum(position.debt, borrowMore),
+          leverage: borrowMoreLeverage,
+          borrowedSymbol: symbol,
+          hasPriceImpact: hasPriceImpact(scenario),
+        }),
+      submit: submitBorrowMoreForm,
+      assert: scenario => {
+        const debt = decimalSum(position.debt, borrowMore)
+        assertBorrowedMore(scenario, { debt, leverage: borrowMoreLeverage })
+        readPosition(scenario).then(({ collateral }) => {
+          // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
+          expect(Number(collateral) > Number(position.collateral), 'collateral increased').to.equal(
+            borrowMoreLeverage === 'on',
+          )
+          position = { collateral, debt }
+        })
+      },
+    },
     collateralStep('add-collateral', addedCollateral),
     collateralStep('remove-collateral', decimalMultiply(addedCollateral, '0.5')),
     repayStep('repays part of the debt', {
