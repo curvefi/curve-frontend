@@ -168,17 +168,20 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
     inputsDisabled: isPending || !!created,
     completed: checkStepsCompleted(form),
     setTokens: tokens =>
-      update({
-        tokenCount: tokens.length,
-        ...getCreatePoolTokenDefaults(values.tokenCount),
-        ...fromEntries(
-          tokens.flatMap((token, index) => [
-            [createPoolTokenField(index), token?.address],
-            [createPoolTokenSymbolField(index), token?.symbol],
-          ]),
-        ),
-        ...getPoolDefaultValues(values.tokenCount),
-      }),
+      update(
+        {
+          tokenCount: tokens.length,
+          ...getCreatePoolTokenDefaults(values.tokenCount),
+          ...fromEntries(
+            tokens.flatMap((token, index) => [
+              [createPoolTokenField(index), token?.address],
+              [createPoolTokenSymbolField(index), token?.symbol],
+            ]),
+          ),
+          ...getPoolDefaultValues(values.tokenCount),
+        },
+        { mode: 'immediate' },
+      ),
     error: deployment.error ?? liquidity.error ?? simulation.error ?? form.error,
     onSubmit: form.handleSubmit(values => (created ? liquidity.onSubmit(values) : deployment.onSubmit(values))),
   }

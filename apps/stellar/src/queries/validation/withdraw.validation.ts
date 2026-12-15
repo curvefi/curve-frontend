@@ -50,12 +50,12 @@ const validateBudget = ({
   WithdrawSimulationParams,
   'lpAmount' | 'maxLpAmount' | 'supply' | 'seedLock'
 >) => {
-  if (amountField === 'lpAmount') validateLpAmount(lpAmount)
-  else {
-    test(amountField, 'Withdrawal quote is unavailable', () => {
+  skipWhen(amountField !== 'lpAmount', () => validateLpAmount(lpAmount))
+  skipWhen(amountField !== 'expectedLp', () => {
+    test('expectedLp', 'Withdrawal quote is unavailable', () => {
       enforce(lpAmount).isDecimal().gt(0)
     })
-  }
+  })
   test('maxLpAmount', 'LP balance is unavailable', () => {
     enforce(maxLpAmount).isDecimal().gte(0)
   })

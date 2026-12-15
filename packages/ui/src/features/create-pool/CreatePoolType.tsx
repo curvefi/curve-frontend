@@ -25,7 +25,10 @@ export const CreatePoolType = ({
       isSelected={poolType === id}
       disabled={disabled || unavailable}
       onClick={() =>
-        update({ poolType: id, preset: defaultPreset, ...presets.find(preset => preset.id === defaultPreset)?.values })
+        update(
+          { poolType: id, preset: defaultPreset, ...presets.find(preset => preset.id === defaultPreset)?.values },
+          { mode: 'immediate' },
+        )
       }
       sx={{ padding: Spacing.sm, justifyContent: 'flex-start', textAlign: 'start' }}
     >

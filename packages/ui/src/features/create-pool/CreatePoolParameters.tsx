@@ -89,14 +89,24 @@ export const CreatePoolParameters = ({
             key={id}
             value={id}
             control={
-              <Radio size="small" disabled={disabled} onChange={() => update({ preset: id, ...presetValues })} />
+              <Radio
+                size="small"
+                disabled={disabled}
+                onChange={() => update({ preset: id, ...presetValues }, { mode: 'immediate' })}
+              />
             }
             label={label}
           />
         ))}
         <FormControlLabel
           value="custom"
-          control={<Radio size="small" disabled={disabled} onChange={() => update({ preset: 'custom' })} />}
+          control={
+            <Radio
+              size="small"
+              disabled={disabled}
+              onChange={() => update({ preset: 'custom' }, { mode: 'immediate' })}
+            />
+          }
           label={t`Custom`}
         />
       </RadioGroup>

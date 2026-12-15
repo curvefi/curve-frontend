@@ -24,7 +24,7 @@ export const CreatePoolLiquidity = ({
       checked={form.values.addLiquidity}
       disabled={inputsDisabled}
       label={t`Seed pool after deployment`}
-      onChange={event => form.update({ addLiquidity: event.target.checked })}
+      onChange={event => form.update({ addLiquidity: event.target.checked }, { mode: 'immediate' })}
     />
     {form.values.addLiquidity && (
       <>
