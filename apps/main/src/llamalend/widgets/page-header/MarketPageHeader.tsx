@@ -1,7 +1,6 @@
 import { useConnection } from 'wagmi'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { invalidateAllUserMarketDetails } from '@/llamalend/queries/user/invalidation'
-import { useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { llamalendRoutes } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import IconButton from '@mui/material/IconButton'
@@ -11,7 +10,6 @@ import { Badge } from '@ui/components/Badge'
 import { MarketIcon } from '@ui/components/MarketIcon'
 import { PageHeader } from '@ui/components/PageHeader'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
-import { WithWrapper } from '@ui/components/WithWrapper'
 import { fallbackQ, mapQuery, q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { ChainIcon } from '@ui/icons/ChainIcon'
@@ -19,7 +17,6 @@ import { ReloadIcon } from '@ui/icons/ReloadIcon'
 import { IS_DEVELOPMENT } from '@ui/lib/env'
 import { t } from '@ui/lib/i18n'
 import { usePageHeader } from './hooks/usePageHeader'
-import { LegacyMetricsRow } from './LegacyMetricsRow'
 import { MetricsRow } from './MetricsRow'
 
 const { Spacing } = SizesAndSpaces
@@ -36,26 +33,13 @@ export const MarketPageHeader = () => {
     tokens: marketTokens,
   } = useMarketContext()
   const { borrowRate, supplyRate, availableLiquidity } = usePageHeader()
-  const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
   const tokens = q({
     ...fallbackQ(marketQuery, apiMarket),
     data: marketTokens.collateralToken ? marketTokens : undefined,
   })
 
-  const MetricComponent = isNewLlamaMarketDetailPage ? MetricsRow : LegacyMetricsRow
-  const metrics = (
-    <MetricComponent
-      borrowRate={borrowRate}
-      supplyRate={supplyRate}
-      availableLiquidity={availableLiquidity}
-      marketType={marketType}
-      collateral={tokens.data?.collateralToken}
-      borrowToken={tokens.data?.borrowToken}
-    />
-  )
-
   return (
-    <WithWrapper shouldWrap={isNewLlamaMarketDetailPage} Wrapper={Stack}>
+    <Stack>
       <PageHeader
         backHref={llamalendRoutes.markets({ blockchainId })}
         title={mapQuery(
@@ -99,9 +83,16 @@ export const MarketPageHeader = () => {
             )}
           </>
         }
-        {...(!isNewLlamaMarketDetailPage && { rightItems: metrics })}
       />
-      {isNewLlamaMarketDetailPage && metrics}
-    </WithWrapper>
+
+      <MetricsRow
+        borrowRate={borrowRate}
+        supplyRate={supplyRate}
+        availableLiquidity={availableLiquidity}
+        marketType={marketType}
+        collateral={tokens.data?.collateralToken}
+        borrowToken={tokens.data?.borrowToken}
+      />
+    </Stack>
   )
 }

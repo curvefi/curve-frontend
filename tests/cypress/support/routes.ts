@@ -9,7 +9,7 @@ const DEFAULT_NETWORK = 'ethereum'
 
 export const CRVUSD_PAGE_MARKETS_ROUTE = `${crvUsdPages.markets({ blockchainId: DEFAULT_NETWORK })}/`
 
-export const APP_ROUTES = {
+const APP_ROUTES = {
   dex: () =>
     oneOf(
       dexPages.swap,
@@ -62,15 +62,7 @@ type AppName = Exclude<AppPath, ''>
 export type AppRoute = `/${AppName}/${string}`
 
 /** Gets the app name from a given route */
-export const getRouteApp = (route: AppRoute) => route.split('/')[1] as AppName
-
-export const DEFAULT_PAGES = {
-  dex: ['dex', dexPages.swap],
-  dao: ['dao', daoPages.proposals],
-  crvusd: ['llamalend', llamalendRoutes.markets],
-  lend: ['llamalend', llamalendRoutes.markets],
-  llamalend: ['llamalend', llamalendRoutes.markets],
-} as const
+const getRouteApp = (route: AppRoute) => route.split('/')[1] as AppName
 
 const COMMON_ROUTE_TEST_IDS = { '/legal': 'legal-page', '/integrations': 'integrations-page' }
 

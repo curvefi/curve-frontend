@@ -32,7 +32,7 @@ import { getIsZapLeveraged } from '../zap-leverage.utils'
  * Borrow more = "Borrow" type when debt increases but collateral doesn't.
  * Repay and Close = "Repay" when debt goes to 0.
  */
-export type UserBorrowEventType =
+type UserBorrowEventType =
   | 'Open Position'
   | 'Borrow'
   | 'Liquidate'

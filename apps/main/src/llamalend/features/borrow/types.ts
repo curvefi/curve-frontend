@@ -19,7 +19,7 @@ type CompleteCreateLoanForm = {
 export type CreateLoanFormValues = AllowUndefined<CompleteCreateLoanForm, 'debt' | 'userCollateral'>
 
 /** Computed limits merged for validation/submission, not stored in editable form state. */
-export type CreateLoanCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal }
+type CreateLoanCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal }
 
 /** Inputs and computed limits passed to validation/submission. */
 export type CreateLoanForm = CreateLoanFormValues & AllowUndefined<CreateLoanCalculatedValues>

@@ -8,7 +8,7 @@ import type { DiagnosticEvent } from '@stellar/stellar-sdk/xdr'
 import { NoRetryError } from '@ui/features/queries/factory'
 import { simulateStellarTransaction } from './transaction'
 
-export const MAX_INCLUSION_FEE = 100_000n // ≈ $0.0018 at the time of writing; resource fees are separate.
+const MAX_INCLUSION_FEE = 100_000n // ≈ $0.0018 at the time of writing; resource fees are separate.
 
 export const StellarFetchRetry = {
   retries: 2,

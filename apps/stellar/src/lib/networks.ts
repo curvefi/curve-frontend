@@ -5,7 +5,7 @@ import type { PoolType } from '@ui/features/create-pool/types'
 
 const STANDALONE = process.env.STELLAR_STANDALONE === 'true'
 
-export type StellarFactory = { address: StellarContract; implementationIndex: number }
+type StellarFactory = { address: StellarContract; implementationIndex: number }
 export type StellarFactories = Partial<Record<PoolType, readonly StellarFactory[]>>
 
 // Each factory pins a registered pool implementation; index 0 is the initial plain-pool implementation.

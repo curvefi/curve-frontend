@@ -14,7 +14,7 @@ import { EXTERNAL_LINKS } from '@ui/lib/resource.constants'
 
 export { replaceNetworkInPath } from '@ui/features/layout/routes'
 
-export const AppNames = ['dex', 'lend', 'crvusd', 'dao', 'llamalend', 'bridge'] as const
+const AppNames = ['dex', 'lend', 'crvusd', 'dao', 'llamalend', 'bridge'] as const
 export type AppName = (typeof AppNames)[number]
 export type AppMenuOption = 'dex' | 'llamalend' | 'dao' | 'bridge'
 

@@ -12,7 +12,10 @@ export const ChartTab = ({
 }: {
   chart: ReturnType<typeof useOhlcChart>
 }) => (
-  <Stack sx={{ gap: Spacing.md, padding: Spacing.sm, backgroundColor: t => t.design.Layer[1].Fill }}>
+  <Stack
+    data-testid="pool-price-chart"
+    sx={{ gap: Spacing.md, padding: Spacing.sm, backgroundColor: t => t.design.Layer[1].Fill }}
+  >
     <ChartHeader
       flipChart={flipChart}
       chartOptionVariant="select"
