@@ -51,7 +51,7 @@ export const OhlcAndActivity = ({
   const swapsTable = usePoolActivitySwapsTable(params)
 
   return (
-    <Stack>
+    <Stack data-testid="pool-ohlc-and-activity">
       <Tabs menu={menu} params={{ chart, liquidityTable, swapsTable }} variant="contained" />
     </Stack>
   )
