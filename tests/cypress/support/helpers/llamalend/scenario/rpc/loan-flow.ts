@@ -55,6 +55,11 @@ const COLLATERAL_STEPS: Record<
   'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm, apply: decimalMinus },
 }
 
+type Position = { collateral: Decimal; debt: Decimal }
+
+/** Interest the debt can gain between two reads of the fork */
+const INTEREST_TOLERANCE = 0.01
+
 const BORROW_MORE_TITLES: Record<LeverageToggle, string> = {
   on: 'borrows more with leverage',
   off: 'borrows more without leverage',
@@ -64,13 +69,12 @@ const BORROW_MORE_TITLES: Record<LeverageToggle, string> = {
 const readPosition = ({ market, userAddress }: RpcScenario) =>
   cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
     const { collateral, debt } = await getUserPositionImplementation(market.id).userState(userAddress)
-    return { collateral, debt } as { collateral: Decimal; debt: Decimal }
+    return { collateral, debt } as Position
   })
 
 /**
- * The loan's life on one fork, each step starting from the state the previous one left.
- * Amounts come from the market's loan amounts. What a swap buys or repays is unknown beforehand, so the flow reads the
- * position from the fork after each step that swaps.
+ * The loan's life on one fork, each step starting from the position the previous one left on the fork.
+ * Amounts come from the market's loan amounts.
  */
 export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const { collateral, borrow, borrowMore, repay } = market.loanAmounts
@@ -89,7 +93,14 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed
 
   const addedCollateral = decimalMultiply(collateral, '0.1')
-  let position: { collateral: Decimal; debt: Decimal }
+  let position: Position
+
+  /** Reads the position the step left on the fork, checks it, and starts the next step from it */
+  const readNextPosition = (scenario: RpcScenario, check: (next: Position, previous: Position) => void) =>
+    readPosition(scenario).then(next => {
+      check(next, position)
+      position = next
+    })
   /** Collateral worth about the borrow more amount, at the price the leveraged loan bought it */
   let collateralToRepay: Decimal
 
@@ -105,8 +116,11 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           future: apply(position.collateral, amount),
         }),
       assert: scenario => {
-        position = { ...position, collateral: apply(position.collateral, amount) }
-        assertCollateralChanged(scenario, { input: `${form}-input`, collateral: position.collateral })
+        readNextPosition(scenario, (next, previous) => {
+          expect(Number(next.collateral)).to.equal(Number(apply(previous.collateral, amount)))
+          expect(Number(next.debt)).to.be.closeTo(Number(previous.debt), INTEREST_TOLERANCE)
+        })
+        cy.then(() => assertCollateralChanged(scenario, { input: `${form}-input`, collateral: position.collateral }))
       },
     }
   }
@@ -144,13 +158,13 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           )
           return assertRepaidInFull(scenario)
         }
-        readPosition(scenario).then(current => {
-          // without a swap, only the interest since the last step is unknown
-          expect(Number(current.debt)).to.be.closeTo(Number(getFutureDebt()), Number(tolerance ?? '0.01'))
-          if (from === 'collateral') expect(Number(current.collateral)).to.be.lessThan(Number(position.collateral))
-          position = current
-          assertRepaid(scenario, { debt: current.debt })
+        const futureDebt = getFutureDebt()
+        readNextPosition(scenario, (next, previous) => {
+          expect(Number(next.debt)).to.be.closeTo(Number(futureDebt), Number(tolerance ?? INTEREST_TOLERANCE))
+          if (from === 'collateral') expect(Number(next.collateral)).to.be.lessThan(Number(previous.collateral))
+          else expect(next.collateral).to.equal(previous.collateral)
         })
+        cy.then(() => assertRepaid(scenario, { debt: position.debt }))
       },
     }
   }
@@ -174,10 +188,11 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
         assertLoanCreated()
-        readPosition(scenario).then(created => {
-          position = { ...created, debt: borrow }
+        readNextPosition(scenario, next => {
+          expect(Number(next.debt)).to.be.closeTo(Number(borrow), INTEREST_TOLERANCE)
+          if (!isLeveraged) expect(Number(next.collateral)).to.equal(Number(collateral))
           collateralToRepay = decimalRound(
-            decimalDiv(decimalMultiply(decimalMinus(created.collateral, collateral), borrowMore), borrow),
+            decimalDiv(decimalMultiply(decimalMinus(next.collateral, collateral), borrowMore), borrow),
             market.collateral.decimals,
           )
         })
@@ -202,15 +217,14 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         }),
       submit: submitBorrowMoreForm,
       assert: scenario => {
-        const debt = decimalSum(position.debt, borrowMore)
-        assertBorrowedMore(scenario, { debt, leverage: borrowMoreLeverage })
-        readPosition(scenario).then(({ collateral }) => {
+        readNextPosition(scenario, (next, previous) => {
+          expect(Number(next.debt)).to.be.closeTo(Number(decimalSum(previous.debt, borrowMore)), INTEREST_TOLERANCE)
           // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
-          expect(Number(collateral) > Number(position.collateral), 'collateral increased').to.equal(
+          expect(Number(next.collateral) > Number(previous.collateral), 'collateral increased').to.equal(
             borrowMoreLeverage === 'on',
           )
-          position = { collateral, debt }
         })
+        cy.then(() => assertBorrowedMore(scenario, { debt: position.debt, leverage: borrowMoreLeverage }))
       },
     },
     collateralStep('add-collateral', addedCollateral),
