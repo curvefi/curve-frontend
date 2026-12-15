@@ -3,9 +3,8 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import { formatNumber } from '@primitives/number.utils'
-import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { TokenIcon } from '@ui/components/TokenIcon'
-import { WithSkeleton } from '@ui/components/WithSkeleton'
+import { TypographySkeleton } from '@ui/components/TypographySkeleton'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -30,10 +29,8 @@ export const BalancedWithdrawCard = ({
           key={address}
           label={
             <Stack component="span" direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
-              <TokenIcon size="mui-md" blockchainId={blockchainId} tooltip={symbol.data} token={{ address }} />
-              <WithSkeleton loading={symbol.isLoading}>
-                {symbol.error ? <ErrorIconButton error={symbol.error} size="small" /> : symbol.data}
-              </WithSkeleton>
+              <TokenIcon size="md" blockchainId={blockchainId} tooltip={symbol.data} token={{ address }} />
+              <TypographySkeleton variant="bodyMRegular" query={symbol} placeholder="tokenSymbol" />
             </Stack>
           }
           value={mapQuery(tokenAmount, value => formatNumber(amount(value), 'token.balance'))}

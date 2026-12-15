@@ -69,6 +69,7 @@ export const useCreateLoanMutation = ({
 
   const { mutate, error, isPending } = useMarketMutation<CreateLoanMutation>({
     network,
+    isLoanAction: true,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'createLoan' }] as const,
     mutationFn: async (variables, { market, userAddress: walletAddress }) => {

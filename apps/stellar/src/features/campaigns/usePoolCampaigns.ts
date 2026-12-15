@@ -8,7 +8,7 @@ import { groupCampaignsByAddress } from '@ui/features/campaigns/campaigns.utils'
 import { combineQueryState } from '@ui/features/queries/combine'
 import { useQuery } from '@ui/features/queries/query-hooks'
 
-const formatCampaignAddress = (address: string) => asAddress(formatAddress(address as Address))
+export const formatCampaignAddress = (address: string) => asAddress(formatAddress(address as Address))
 
 export const usePoolCampaigns = ({ network }: NetworkQuery) => {
   const external = useQuery(getCampaignsExternalOptions(formatCampaignAddress))

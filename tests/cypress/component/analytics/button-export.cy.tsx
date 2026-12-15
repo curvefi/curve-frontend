@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { ButtonExport } from '@/analytics/features/charts/components/ButtonExport'
+import { ButtonExport } from '@ui/features/analytics/charts/components/ButtonExport'
 
 const downloadCsv = (data: ComponentProps<typeof ButtonExport>['data']) => {
   const createObjectURL = cy.stub(URL, 'createObjectURL').returns('blob:csv')

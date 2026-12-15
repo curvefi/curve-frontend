@@ -169,7 +169,7 @@ jobs:
               ;;
             e2e-other)
               testing_type=e2e
-              specs='cypress/e2e/all/**/*,cypress/e2e/analytics/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
+              specs='cypress/e2e/all/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
               ;;
           esac
 

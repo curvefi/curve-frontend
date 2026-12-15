@@ -311,6 +311,33 @@ describe('defaultNumberFormatter', () => {
         '123,456',
       )
     })
+
+    it('keeps high precision when fraction digits are undefined', () =>
+      expect(
+        defaultNumberFormatter(0.0001, {
+          highPrecision: true,
+          maximumFractionDigits: undefined,
+          maximumSignificantDigits: undefined,
+        }),
+      ).toBe('0.0001'))
+
+    it('preserves explicit minimumFractionDigits options', () =>
+      expect(defaultNumberFormatter(12.3, { minimumFractionDigits: 0, maximumFractionDigits: 4 })).toBe('12.3'))
+
+    it('accommodates an explicit minimum when maximumFractionDigits is undefined', () =>
+      expect(defaultNumberFormatter(0.02, { minimumFractionDigits: 5, maximumFractionDigits: undefined })).toBe(
+        '0.02000',
+      ))
+
+    it('keeps rounding increment in the bound threshold', () =>
+      expect(
+        defaultNumberFormatter(0.02, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+          maximumSignificantDigits: undefined,
+          roundingIncrement: 5,
+        }),
+      ).toBe('<0.05'))
   })
 })
 
@@ -527,6 +554,10 @@ describe('formatNumber', () => {
       expect(formatNumber(1200.345, 'percent.rate')).toBe('1.20k%')
       expect(formatNumber(12.3, 'percent.rate')).toBe('12.30%')
       expect(formatNumber(0.1234, 'percent.rate')).toBe('0.12%')
+    })
+
+    it('shows a bound for rates below the displayed precision', () => {
+      expect(formatNumber(0.0001, 'percent.rate')).toBe('<0.01%')
     })
 
     it('uses category fallbacks for missing-like and NaN values', () => {

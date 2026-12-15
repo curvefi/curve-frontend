@@ -28,6 +28,7 @@ export const useResetMutation = ({ network, network: { chainId }, marketId, user
   const config = useConfig()
   const { mutate, error, isPending } = useMarketMutation<ResetMutation>({
     network,
+    isLoanAction: true,
     marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'reset' }] as const,
     mutationFn: async (variables, { market, userAddress }) => {

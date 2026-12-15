@@ -40,7 +40,7 @@ export const RewardsTooltipItems = ({
       <TooltipItem title={title}>{totalExtraPercentage}</TooltipItem>
       {extraIncentives.map(({ percentage, title, address, blockchainId }, i) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- Existing violation before enabling this rule.
-        <TooltipItem key={i} variant="subItem" title={title} titleIcon={{ blockchainId, address, size: 'mui-sm' }}>
+        <TooltipItem key={i} variant="subItem" title={title} titleIcon={{ blockchainId, address, size: 'sm' }}>
           {formatNumber(percentage, 'percent.rate')}
         </TooltipItem>
       ))}

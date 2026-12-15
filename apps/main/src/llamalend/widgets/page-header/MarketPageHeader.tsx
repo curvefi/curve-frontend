@@ -30,7 +30,6 @@ export const MarketPageHeader = () => {
     chainId,
     blockchainId,
     marketId,
-    controllerAddress,
     marketType,
     marketQuery,
     apiMarket,
@@ -72,7 +71,12 @@ export const MarketPageHeader = () => {
         icon={
           <WithSkeleton loading={tokens.isLoading} category="header.tokenIcon">
             {maybe(tokens.data, ({ collateralToken, borrowToken }) => (
-              <MarketIcon blockchainId={blockchainId} collateralToken={collateralToken} borrowToken={borrowToken} />
+              <MarketIcon
+                blockchainId={blockchainId}
+                collateralToken={collateralToken}
+                borrowToken={borrowToken}
+                size="xxl"
+              />
             ))}
           </WithSkeleton>
         }
@@ -85,18 +89,10 @@ export const MarketPageHeader = () => {
               </Stack>
             </WithSkeleton>
 
-            {IS_DEVELOPMENT && marketId && controllerAddress && userAddress && (
+            {IS_DEVELOPMENT && marketId && userAddress && (
               <IconButton
                 size="extraSmall"
-                onClick={() =>
-                  void invalidateAllUserMarketDetails({
-                    chainId,
-                    marketId,
-                    userAddress,
-                    blockchainId,
-                    contractAddress: controllerAddress,
-                  })
-                }
+                onClick={() => void invalidateAllUserMarketDetails({ chainId, marketId, userAddress, blockchainId })}
               >
                 <ReloadIcon />
               </IconButton>

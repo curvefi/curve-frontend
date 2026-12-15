@@ -48,10 +48,11 @@ export const waitFor = async (
   await handleTimeout<void>(waitUntil(), timeout, message)
 }
 
-export type RetryOptions = {
+export type RetryOptions<T = unknown> = {
   retries: number
   delay: (attempt: number) => number
   shouldRetry: (error: unknown) => boolean
+  until?: (result: T) => boolean
   signal?: AbortSignal
   timeout?: number
   timeoutMessage?: string
@@ -59,16 +60,17 @@ export type RetryOptions = {
 
 export async function retry<T>(
   fn: () => Promise<T>,
-  { retries, delay, shouldRetry, signal, timeout, timeoutMessage }: RetryOptions,
+  { retries, delay, shouldRetry, until, signal, timeout, timeoutMessage }: RetryOptions<T>,
 ) {
   for (let attempt = 0; ; attempt++) {
     try {
       const promise = fn()
-      return await (timeout == null ? promise : handleTimeout(promise, timeout, timeoutMessage))
+      const result = await (timeout == null ? promise : handleTimeout(promise, timeout, timeoutMessage))
+      if (attempt >= retries || !until || until(result)) return result
     } catch (error) {
       if (signal?.aborted) throw getAbortError(signal)
       if (attempt >= retries || !shouldRetry(error)) throw error
-      await sleep(delay(attempt), signal)
     }
+    await sleep(delay(attempt), signal)
   }
 }
