@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
+import { maybe } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { Tooltip } from '@ui/components/Tooltip'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
@@ -111,9 +112,11 @@ export const Balance = <T extends Amount>({
               component={inline ? 'span' : undefined}
               sx={{ ...(inline && { display: 'inline' }) }}
             >
-              {/* Ignore error when balance is set; otherwise the balance button and error button would be nested. */}
-              {/* eslint-disable-next-line local/use-maybe-pattern -- this is an inverted maybe */}
-              {q({ data: balance, isLoading, error: balance == null ? error : null })}
+              {q({
+                data: balance,
+                isLoading,
+                error: null, // rendered outside BalanceButton to avoid nested buttons
+              })}
             </BalanceAmount>{' '}
             <Typography
               variant="highlightXs"
@@ -136,7 +139,9 @@ export const Balance = <T extends Amount>({
           </Box>
         </WithWrapper>
       </WithWrapper>
-      {notionalError && notionalError !== error && <ErrorIconButton error={notionalError} size="extraExtraSmall" />}
+      {maybe(error ?? notionalError, error => (
+        <ErrorIconButton error={error} size="extraExtraSmall" />
+      ))}
     </Box>
   )
 }
