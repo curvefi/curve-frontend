@@ -15,9 +15,16 @@ export type CreatePoolInitialPriceField = `initialPrice_${number}`
 export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undefined> &
   Record<`symbol_${number}`, string | undefined> &
   Record<`decimals_${number}`, number | undefined> &
+  Record<`basePool_${number}`, BasePool | undefined> &
   Record<CreatePoolInitialPriceField, Decimal | undefined>
 
-export type CreatePoolToken = { address: Address; symbol?: string; decimals?: number }
+type PoolCoin = { address: Address; symbol?: string; decimals?: number }
+type BasePool = { address: Address; coins: PoolCoin[] }
+
+export type CreatePoolToken = PoolCoin & {
+  /** The selected address is the LP token. The base pool has its own contract and underlying coins. */
+  basePool?: BasePool
+}
 export type PoolType = 'stableswap' | 'cryptoswap' | 'fxswap'
 
 export type StablePoolParameters = {
@@ -86,14 +93,7 @@ export type PoolTypeOption = {
   }>
 }
 
-type BasePool = { address: Address; coins: CreatePoolToken[] }
-
-export type CreatePoolTokenOption = TokenOption & {
-  balance?: Decimal
-  tokenPrice?: number
-  /** The selected asset address is the LP token; this is the base pool's contract and underlying coins. */
-  basePool?: BasePool
-}
+export type CreatePoolTokenOption = TokenOption & CreatePoolToken & { balance?: Decimal; tokenPrice?: number }
 
 export type CreatePoolTokenSearchProps = {
   tokenSearch: string
@@ -119,6 +119,7 @@ export type CreatePoolLiquidityProps = {
   maxAmounts: QueryProp<Decimal>[] | undefined
   totalDepositValueUsd: QueryProp<Decimal>
   inputsDisabled: boolean
+  firstLiquidityInputOnly?: boolean
 }
 
 export type CreatePoolSummaryProps = Pick<

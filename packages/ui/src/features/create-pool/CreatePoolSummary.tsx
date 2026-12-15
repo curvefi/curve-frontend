@@ -9,7 +9,7 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, notFalsyArray } from '@primitives/objects.utils'
 import type { MutationStatus } from '@tanstack/react-query'
 import { RouterLink } from '@ui/components/RouterLink'
 import { TokenIcon } from '@ui/components/TokenIcon'
@@ -27,10 +27,10 @@ import { EMPTY_POOL_PARAMETERS } from './constants'
 import {
   createPoolInitialPriceField,
   createPoolTokenSymbolField,
-  getCreatePoolTokens,
   getCreatePoolInitialPriceIndices,
+  getCreatePoolTokens,
 } from './create-pool.utils'
-import type { CreatePoolSummaryProps } from './types'
+import type { CreatePoolSummaryProps, CreatePoolToken } from './types'
 
 const { Spacing } = SizesAndSpaces
 
@@ -61,6 +61,7 @@ const SummarySection = ({ title, children }: { title: string; children: ReactNod
 const SummaryCard = ({
   form: { values },
   formId,
+  tokens,
   creationFee,
   poolType,
   preset,
@@ -76,18 +77,22 @@ const SummaryCard = ({
   created,
   isFunded,
   transactions,
-}: CreatePoolSummaryProps & { formId: string }) => (
+}: CreatePoolSummaryProps & { formId: string; tokens: (CreatePoolToken | undefined)[] }) => (
   <Card size="small">
     <CardHeader title={t`Pool summary`} />
     <CardContent>
       <Stack sx={{ gap: Spacing.sm }}>
         <SummarySection title={t`Pool`}>
-          <ActionInfo size="small" label={t`Type`} value={poolType?.label} />
+          <ActionInfo
+            size="small"
+            label={t`Type`}
+            value={tokens.some(token => token?.basePool) ? t`Metapool` : poolType?.label}
+          />
           <ActionInfo size="small" label={t`Name`} value={values.poolName || undefined} />
           <ActionInfo size="small" label={t`LP token symbol`} value={values.symbol || undefined} />
         </SummarySection>
         <SummarySection title={t`Tokens`}>
-          {getCreatePoolTokens(values, values.tokenCount).map((token, index) => (
+          {tokens.map((token, index) => (
             <ActionInfo
               size="small"
               key={poolAmountField(index)}
@@ -97,7 +102,7 @@ const SummaryCard = ({
                   {token?.symbol ?? `${t`Token`} ${index + 1}`}
                 </Stack>
               }
-              value={maybe(token, () => t`Standard` /* only assetType: 0 is used for now */)}
+              value={maybe(token, coin => (coin.basePool ? t`Base pool` : t`Standard`))}
             />
           ))}
         </SummarySection>
@@ -128,7 +133,7 @@ const SummaryCard = ({
           {values.poolType ? (
             values.addLiquidity ? (
               <>
-                {getCreatePoolTokens(values, values.tokenCount).map((token, index) => (
+                {tokens.map((token, index) => (
                   <ActionInfo
                     size="small"
                     key={poolAmountField(index)}
@@ -224,21 +229,28 @@ const SummaryCard = ({
 
 export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: string }) => {
   const isMobileDrawer = useIsMobileFormDrawer()
+  const { poolType, userAddress, isFunded, form, formErrors, error, created } = props
+  const { values } = form
   return (
     <WithWrapper
       shouldWrap={isMobileDrawer}
       Wrapper={MobileFormTabsDrawer}
       tabs={[{ value: 'summary', label: t`Preview Pool` }]}
       onSelectTab={noop}
-      omitFormButton={props.isFunded || (!!props.created && !props.form.values.addLiquidity)}
+      omitFormButton={isFunded || (!!created && !values.addLiquidity)}
     >
       <Stack sx={{ gap: Spacing.md, minWidth: 0 }}>
-        <SummaryCard {...props} />
+        <SummaryCard {...props} tokens={getCreatePoolTokens(values, values.tokenCount)} />
         <FormAlerts
-          error={props.error}
-          formErrors={props.formErrors}
-          userAddress={props.userAddress}
-          handledErrors={['amplification', 'fee', 'feeMultiplier', 'priceOracleAveragingWindow', 'poolName', 'symbol']}
+          error={error}
+          formErrors={formErrors}
+          userAddress={userAddress}
+          handledErrors={notFalsyArray(
+            ['poolName', 'symbol'],
+            (poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(p => p.name),
+            poolType?.requiresInitialPrices &&
+              getCreatePoolInitialPriceIndices(values.tokenCount).map(createPoolInitialPriceField),
+          )}
         />
       </Stack>
     </WithWrapper>
