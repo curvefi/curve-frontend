@@ -60,22 +60,6 @@ type Position = { collateral: Decimal; debt: Decimal }
 /** Interest the debt can gain between two reads of the fork */
 const INTEREST_TOLERANCE = 0.01
 
-const PARTIAL_REPAY_TITLES: Record<RepayFrom, string> = {
-  wallet: 'repays part of the debt from the wallet',
-  collateral: 'repays part of the debt from the collateral',
-}
-
-const CLOSE_TITLES: Record<RepayFrom, string> = {
-  wallet: 'closes the loan from the wallet',
-  collateral: 'closes the loan by selling the collateral',
-}
-
-const BORROW_MORE_TITLES: Record<LeverageToggle, string> = {
-  on: 'borrows more with leverage',
-  off: 'borrows more without leverage',
-  unavailable: 'borrows more',
-}
-
 const readPosition = ({ market, userAddress }: RpcScenario) =>
   cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
     const { collateral, debt } = await getUserPositionImplementation(market.id).userState(userAddress)
@@ -115,16 +99,22 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     readPosition(scenario).then(next => {
       check(next, position)
       position = next
+      return next
     })
   /** Collateral worth about the borrow more amount, at the price the leveraged loan bought it */
   let collateralToRepay: Decimal
 
   const partialRepays: Record<
     RepayFrom,
-    { getAmount: () => Decimal; getFutureDebt: () => Decimal; tolerance?: Decimal }
+    { title: string; getAmount: () => Decimal; getFutureDebt: () => Decimal; tolerance?: Decimal }
   > = {
-    wallet: { getAmount: () => repay, getFutureDebt: () => decimalMinus(position.debt, repay) },
+    wallet: {
+      title: 'repays part of the debt from the wallet',
+      getAmount: () => repay,
+      getFutureDebt: () => decimalMinus(position.debt, repay),
+    },
     collateral: {
+      title: 'repays part of the debt from the collateral',
       getAmount: () => collateralToRepay,
       getFutureDebt: () => decimalMinus(position.debt, borrowMore),
       tolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
@@ -146,21 +136,24 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         readNextPosition(scenario, (next, previous) => {
           expect(Number(next.collateral)).to.equal(Number(apply(previous.collateral, amount)))
           expect(Number(next.debt)).to.be.closeTo(Number(previous.debt), INTEREST_TOLERANCE)
-        })
-        cy.then(() => assertCollateralChanged(scenario, { input: `${form}-input`, collateral: position.collateral }))
+        }).then(next => assertCollateralChanged(scenario, { input: `${form}-input`, collateral: next.collateral }))
       },
     }
   }
 
-  const repayStep = (
-    title: string,
-    {
-      from,
-      getAmount,
-      getFutureDebt,
-      tolerance,
-    }: { from: RepayFrom; getAmount: () => Decimal | 'max'; getFutureDebt: () => Decimal; tolerance?: Decimal },
-  ): LoanFlowStep => {
+  const repayStep = ({
+    title,
+    from,
+    getAmount,
+    getFutureDebt,
+    tolerance,
+  }: {
+    title: string
+    from: RepayFrom
+    getAmount: () => Decimal | 'max'
+    getFutureDebt: () => Decimal
+    tolerance?: Decimal
+  }): LoanFlowStep => {
     const { symbol: repaySymbol, address: tokenAddress } = repayTokens[from]
     const routed = from === 'collateral' && !!leverage?.routed
     return {
@@ -190,8 +183,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           expect(Number(next.debt)).to.be.closeTo(Number(futureDebt), Number(tolerance ?? INTEREST_TOLERANCE))
           if (from === 'collateral') expect(Number(next.collateral)).to.be.lessThan(Number(previous.collateral))
           else expect(next.collateral).to.equal(previous.collateral)
-        })
-        cy.then(() => assertRepaid(scenario, { debt: position.debt }))
+        }).then(next => assertRepaid(scenario, { debt: next.debt }))
       },
     }
   }
@@ -226,7 +218,13 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       },
     },
     {
-      title: BORROW_MORE_TITLES[borrowMoreLeverage],
+      title: (
+        {
+          on: 'borrows more with leverage',
+          off: 'borrows more without leverage',
+          unavailable: 'borrows more',
+        } satisfies Record<LeverageToggle, string>
+      )[borrowMoreLeverage],
       form: 'borrow-more',
       write: scenario =>
         writeBorrowMoreForm(scenario, {
@@ -250,13 +248,22 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           expect(Number(next.collateral) > Number(previous.collateral), 'collateral increased').to.equal(
             borrowMoreLeverage === 'on',
           )
-        })
-        cy.then(() => assertBorrowedMore(scenario, { debt: position.debt, leverage: borrowMoreLeverage }))
+        }).then(next => assertBorrowedMore(scenario, { debt: next.debt, leverage: borrowMoreLeverage }))
       },
     },
     collateralStep('add-collateral', addedCollateral),
     collateralStep('remove-collateral', decimalMultiply(addedCollateral, '0.5')),
-    repayStep(PARTIAL_REPAY_TITLES[partialRepayFrom], { from: partialRepayFrom, ...partialRepays[partialRepayFrom] }),
-    repayStep(CLOSE_TITLES[closeFrom], { from: closeFrom, getAmount: () => 'max', getFutureDebt: () => '0' }),
+    repayStep({ from: partialRepayFrom, ...partialRepays[partialRepayFrom] }),
+    repayStep({
+      title: (
+        {
+          wallet: 'closes the loan from the wallet',
+          collateral: 'closes the loan by selling the collateral',
+        } satisfies Record<RepayFrom, string>
+      )[closeFrom],
+      from: closeFrom,
+      getAmount: () => 'max',
+      getFutureDebt: () => '0',
+    }),
   ]
 }
