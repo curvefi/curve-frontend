@@ -159,7 +159,6 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           debt: { current: position.debt, future: getFutureDebt(), symbol, tolerance },
           leverageEnabled: routed, // the legacy mint deleverage shows no leverage details
           closesPosition: getAmount() === 'max',
-          hasLoanToValue: !(from === 'collateral' && getAmount() === 'max'), // no collateral left
           hasPriceImpact: hasPriceImpact(scenario),
         }),
       submit: submitRepayForm,

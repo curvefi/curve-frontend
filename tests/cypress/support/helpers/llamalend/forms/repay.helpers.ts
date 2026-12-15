@@ -59,14 +59,12 @@ export function checkRepayDetailsLoaded(
     debt,
     isPriceChanged = true,
     closesPosition = false,
-    hasLoanToValue = true,
     hasPriceImpact = true,
   }: {
     debt: DebtCheck
     leverageEnabled?: boolean
     isPriceChanged?: boolean
     closesPosition?: boolean
-    hasLoanToValue?: boolean
     hasPriceImpact?: boolean
   },
 ) {
@@ -86,7 +84,7 @@ export function checkRepayDetailsLoaded(
   }
   getActionValue('borrow-apr', category).should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
-  checkDebt(scenario, debt, { checkLoanToValue: scenario.hasApi && hasLoanToValue })
+  checkDebt(scenario, debt)
   if (leverageEnabled) checkSwapDetails(scenario, { hasPriceImpact })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }

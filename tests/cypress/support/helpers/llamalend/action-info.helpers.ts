@@ -1,8 +1,9 @@
 import { TIMEOUTS, type TimeoutCategory } from '@cy/support/timeout-categories'
 import { closeTo } from '@cy/support/ui'
 import { type Decimal, DECIMAL_REGEX as FULL_DECIMAL_REGEX } from '@primitives/decimal.utils'
-import { formatNumber } from '@primitives/number.utils'
+import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
+import { decimalEqual, ZERO } from '@ui/lib/decimal'
 import { type FormScenario, getScenarioTimeout } from './scenario/types'
 
 type ActionInfoField = 'previous' | 'left' | 'right' | 'value'
@@ -68,11 +69,7 @@ export type DebtCheck = {
 /**
  * Checks the current and future debt values, and that the symbol is displayed correctly.
  */
-export const checkDebt = (
-  scenario: FormScenario,
-  { current, future, symbol, tolerance }: DebtCheck,
-  { checkLoanToValue = scenario.hasApi }: { checkLoanToValue?: boolean } = {},
-) => {
+export const checkDebt = (scenario: FormScenario, { current, future, symbol, tolerance }: DebtCheck) => {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-debt', category).should(
     tolerance
@@ -81,8 +78,9 @@ export const checkDebt = (
   )
   getActionValue('borrow-debt', category, 'right').should('contain', symbol)
   getActionValue('borrow-debt', category, 'previous').should('equal', formatNumber(current, 'token.amount'))
-  if (checkLoanToValue) {
-    getActionValue('borrow-ltv', category).should('include', '%')
+  if (scenario.hasApi) {
+    if (decimalEqual(future, ZERO)) getActionValue('borrow-ltv', category).should('equal', UNAVAILABLE_NOTATION)
+    else getActionValue('borrow-ltv', category).should('include', '%')
     getActionValue('borrow-ltv', category, 'previous').should('include', '%')
   }
 }
