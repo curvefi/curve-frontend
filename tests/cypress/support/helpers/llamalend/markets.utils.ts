@@ -7,7 +7,7 @@ import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
-import { getMarketType } from './kinds'
+import { getLeverageType, getMarketLeverage, getMarketType, type LoanKind } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
 import { TEST_MARKETS, type TestMarket } from './markets.constants'
 
@@ -62,3 +62,12 @@ export const getSupplyTestMarkets = () =>
     (market): market is SupplyTestMarket =>
       !!market.supply && isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) && isActiveMarket(market),
   )
+
+/** One random active market of the kind, with its leverage allowed when the kind has leverage. Mocked markets reuse it */
+export const oneMarketOfKind = (kind: LoanKind) => {
+  const markets = TEST_MARKETS.filter(
+    m => m.kind === kind && isActiveMarket(m) && (!getLeverageType(kind) || !!getMarketLeverage(m)),
+  )
+  assert(markets.length, `No active ${kind} market in TEST_MARKETS`)
+  return oneOf(...markets)
+}

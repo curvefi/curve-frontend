@@ -4,7 +4,7 @@ import type { CreatePoolFormValues, StablePoolParameters } from '@ui/features/cr
 import type { DeepPartial } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
-export type CreatePoolValues = StablePoolParameters &
+type CreatePoolValues = StablePoolParameters &
   Pick<CreatePoolFormValues, 'poolName' | 'symbol'> & { coins: StellarContract[] }
 export type CreatePoolQuery = CreatePoolValues &
   NetworkQuery &

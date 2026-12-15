@@ -21,7 +21,7 @@ import {
   type GaugeDistributorsParams,
 } from '../types'
 
-export const gaugeAddRewardValidationGroup = ({ distributorId, rewardTokenId }: AddRewardParams) =>
+const gaugeAddRewardValidationGroup = ({ distributorId, rewardTokenId }: AddRewardParams) =>
   group('gaugeAddRewardValidationGroup', () => {
     test('distributorId', () => addressValidationFn(distributorId))
     test('rewardTokenId', () => tokenIdValidationFn(rewardTokenId))
@@ -33,7 +33,7 @@ const gaugeDepositRewardApproveValidationGroup = ({ rewardTokenId, amount, userB
     validateAmount({ rewardTokenId, amount, userBalance })
   })
 
-export const gaugeDepositRewardValidationGroup = ({ rewardTokenId, amount, epoch, userBalance }: DepositRewardParams) =>
+const gaugeDepositRewardValidationGroup = ({ rewardTokenId, amount, epoch, userBalance }: DepositRewardParams) =>
   group('gaugeDepositRewardValidationGroup', () => {
     test('rewardTokenId', () => tokenIdValidationFn(rewardTokenId))
     validateAmount({ rewardTokenId, amount, userBalance })

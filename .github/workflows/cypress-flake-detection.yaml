@@ -151,6 +151,7 @@ jobs:
           SPEC_OVERRIDE: ${{ inputs.specs }}
           SUITE: ${{ inputs.suite }}
           TEST_SEED: ${{ inputs.seed_prefix || format('{0}-{1}', github.run_id, github.run_attempt) }}-${{ matrix.iteration }}
+          TEST_ITERATION: ${{ matrix.iteration }}
         run: |
           cypress_config=()
           case "$SUITE" in
@@ -169,7 +170,7 @@ jobs:
               ;;
             e2e-other)
               testing_type=e2e
-              specs='cypress/e2e/all/**/*,cypress/e2e/analytics/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
+              specs='cypress/e2e/all/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
               ;;
           esac
 

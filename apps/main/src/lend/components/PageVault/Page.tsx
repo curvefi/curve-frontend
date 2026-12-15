@@ -15,7 +15,6 @@ import { useUserBalances } from '@/llamalend/queries/user/user-balances.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
-import { useMarketMobileFormDrawer, useNewLlamaMarketDetailPage } from '@evm-ui/hooks/useFeatureFlags'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
 import { FormError } from '@ui/features/forms/FormError'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
@@ -37,8 +36,6 @@ export const Page = () => {
   const { data: market } = marketQuery
   const network = networks[chainId]
   const { address: userAddress } = useConnection()
-  const isMobileFormDrawer = useMarketMobileFormDrawer()
-  const isNewLlamaMarketDetailPage = useNewLlamaMarketDetailPage()
 
   useLendPageTitle(market?.collateral_token?.symbol, t`Supply`)
 
@@ -84,10 +81,10 @@ export const Page = () => {
                 <FormError error={marketQuery.error} label={t`Transactions are unavailable for this market.`} />
               )
             ),
-            placement: isMobileFormDrawer ? 'mobile-drawer' : 'inline',
+            placement: 'mobile-drawer',
           }}
           header={<MarketPageHeader />}
-          {...(isNewLlamaMarketDetailPage && { sections: MARKET_SECTIONS })}
+          sections={MARKET_SECTIONS}
         >
           <MarketBanners
             chainId={chainId}

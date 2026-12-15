@@ -35,6 +35,7 @@ export const useClosePositionMutation = ({
   const config = useConfig()
   const { mutate, error, isPending } = useMarketMutation<CloseLoanMutation>({
     network,
+    isLoanAction: true,
     mutationKey: [{ chainId, marketId, userAddress, name: 'close-position' }] as const,
     marketId,
     mutationFn: async ({ slippage }, { market }) => {

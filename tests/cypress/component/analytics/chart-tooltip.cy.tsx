@@ -1,6 +1,6 @@
 import { getInstanceByDom } from 'echarts'
 import ReactECharts from 'echarts-for-react'
-import { createTooltip } from '@/analytics/features/charts/options'
+import { createTooltip } from '@ui/features/analytics/charts/options'
 
 const TITLE = '<svg onload="alert(1)">'
 const NAME = '<img src="data:," onerror="alert(2)">'

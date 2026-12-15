@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { WagmiProvider } from 'wagmi'
 import type { IFastBridgeNetwork } from '@curvefi/api/lib/bridge'
 import { chains } from '@curvefi/prices-api'
-import { createTestWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/wagmi-test-config'
+import { createImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/impersonation-config.ts'
 import type { Decimal } from '@primitives/decimal.utils'
 import { Chain } from '@primitives/network.utils'
 import { fromEntries } from '@primitives/objects.utils'
@@ -146,7 +146,7 @@ export const Default: Story = {
 
 export const NotConnected: Story = {
   render: args => (
-    <WagmiProvider config={createTestWagmiConfig()}>
+    <WagmiProvider config={createImpersonationConfig()}>
       <TestQueryProvider data={[]}>
         <BridgeForm {...args} />
       </TestQueryProvider>

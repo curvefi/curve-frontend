@@ -1,3 +1,6 @@
+import { maybe } from '@primitives/objects.utils'
+declare const Cypress: { spec: { relative: string } } | undefined
+
 /** Produces replayable Cypress randomness by combining the logged run seed with the current spec path. */
 
 const hashSeed = (seed: string) => {
@@ -11,7 +14,7 @@ const hashSeed = (seed: string) => {
   return hash >>> 0
 }
 
-export const createSeededRandom = (seed: string) => {
+const createSeededRandom = (seed: string) => {
   let state = hashSeed(seed)
 
   return () => {
@@ -20,8 +23,13 @@ export const createSeededRandom = (seed: string) => {
   }
 }
 
-export const getTestSeed = () => {
+export const createTestRandom = () => {
+  if (typeof Cypress === 'undefined') return Math.random
+
   const seed = process.env.TEST_SEED
   if (typeof seed !== 'string' || seed.length === 0) throw new Error('Missing Cypress TEST_SEED')
-  return `${seed}:${Cypress.spec.relative.replaceAll('\\', '/')}`
+  return createSeededRandom(`${seed}:${Cypress.spec.relative.replaceAll('\\', '/')}`)
 }
+
+/** The CI matrix iteration of this run, undefined outside CI */
+export const getTestIteration = () => maybe(process.env.TEST_ITERATION, Number)

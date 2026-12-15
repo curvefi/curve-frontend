@@ -20,6 +20,7 @@ import { FormUnstake } from '@/dex/components/PagePool/Withdraw/components/FormU
 import { FormWithdraw } from '@/dex/components/PagePool/Withdraw/components/FormWithdraw'
 import { useGaugeManager, useGaugeRewardsDistributors } from '@/dex/entities/gauge/model/gauge.query'
 import { AddRewardTokenForm } from '@/dex/features/add-gauge-reward-token/ui/AddRewardTokenForm'
+import { PoolRewards } from '@/dex/features/claim/PoolRewards'
 import { AdvancedDepositTab, OneCoinDepositTab } from '@/dex/features/deposit/components/DepositTab'
 import { DepositRewardForm } from '@/dex/features/deposit-gauge-reward/ui/DepositRewardForm'
 import { usePoolContext } from '@/dex/features/pool-context'
@@ -29,7 +30,6 @@ import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePoi
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
 import { usePoolPositionDetails } from '@/dex/features/user-position/hooks/usePoolPositionDetails'
-import { PoolPositionEmptyState } from '@/dex/features/user-position/PoolPositionEmptyState'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
 import { usePoolAlert } from '@/dex/hooks/usePoolAlert'
@@ -51,6 +51,7 @@ import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
 import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
+import { PAGE_SPACING } from '@ui/features/layout/DetailPageLayout/constants'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
@@ -183,7 +184,6 @@ const menu = [
         component: props => <TabGuard alert={getWithdrawTabAlert} otherwise={OneCoinWithdrawTab} {...props} />,
       },
       { value: 'UNSTAKE', label: t`Unstake`, component: FormUnstake },
-      { value: 'CLAIM', label: t`Claim Rewards`, component: FormClaim },
     ],
   },
   {
@@ -322,7 +322,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
             seed.data == null ? (
               seed.error && <FormError error={seed.error} label={t`Transactions are unavailable for this pool.`} />
             ) : (
-              <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
+              <Stack sx={{ gap: PAGE_SPACING }}>
+                <FormTabs menu={menu} params={tabParams} defaultValue={defaultTab} />
+                <PoolRewards />
+              </Stack>
             )
           ) : (
             <FormTabs menu={legacyMenu} params={tabParams} defaultValue={defaultTab} />
@@ -330,12 +333,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         }}
       >
         <PoolCampaignRewardsBanner />
-        <UserPosition
-          blockchainId={blockchainId}
-          {...positionDetails}
-          tabLabel={t`Your position`}
-          emptyState={<PoolPositionEmptyState balance={positionDetails.metrics.lpTokenTotal} />}
-        />
+        <UserPosition {...positionDetails} />
         {!isLiteChain(chainId) && apiPool.data && (
           <OhlcAndActivity
             chainId={chainId}

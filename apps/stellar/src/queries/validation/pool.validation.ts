@@ -48,7 +48,7 @@ export const poolRegistrationValidationSuite = createValidationSuite((params: Po
     enforce(params.factory).isNotEmpty().condition(isContractAddress)
   })
 })
-export const validatePoolDecimals = ({ network, pool, decimals }: PoolDecimalsQuery) => {
+const validatePoolDecimals = ({ network, pool, decimals }: PoolDecimalsQuery) => {
   validatePool({ network, pool })
   test('decimals', 'Pool token decimals are unavailable', () => {
     enforce(decimals).isArray().isNotEmpty()

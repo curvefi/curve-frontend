@@ -14,7 +14,7 @@ import {
 import { convertStellarError } from './contract'
 import { createRpc } from './wallet'
 
-export type StellarHex = string & { readonly __stellarHex: unique symbol } // Stellar hashes are hex strings without an 0x prefix.
+type StellarHex = string & { readonly __stellarHex: unique symbol } // Stellar hashes are hex strings without an 0x prefix.
 export type StellarTransaction<T = unknown> = contract.AssembledTransaction<T>
 export type StellarTransactionResponse = Omit<rpc.Api.SendTransactionResponse, 'hash'> & { hash: StellarHex }
 

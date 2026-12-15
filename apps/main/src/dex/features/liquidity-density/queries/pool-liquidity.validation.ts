@@ -8,7 +8,7 @@ import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import type { PoolLiquidityQuoteParams } from './pool-liquidity-quote.query'
 
-export const poolLiquidityValidationGroup = ({ chainId, poolAddress }: PoolParams) => {
+const poolLiquidityValidationGroup = ({ chainId, poolAddress }: PoolParams) => {
   poolValidationGroup({ chainId, poolAddress })
   curveApiValidationGroup({ chainId }, { requireRpc: true })
 }

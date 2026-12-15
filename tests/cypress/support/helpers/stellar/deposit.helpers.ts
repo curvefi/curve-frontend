@@ -76,7 +76,7 @@ export const checkDepositBalances = ({ coins, lp }: PoolState) => {
   )
 }
 
-export const submitDepositForm = ({ coins }: Pick<PoolState, 'coins'>) => {
+const submitDepositForm = ({ coins }: Pick<PoolState, 'coins'>) => {
   getActionValue('pool-deposit-expected-lp', 'stellar.simulation')
     .should(value => expect(Number(value)).to.be.greaterThan(0))
     .then(expected =>

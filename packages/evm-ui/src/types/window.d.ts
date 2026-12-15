@@ -8,7 +8,5 @@ declare global {
     exodus?: EIP1193Provider
     enkrypt?: { providers: { ethereum: EIP1193Provider } }
     localStorage: Storage | null // storage can be null on iOS private mode
-    CypressNoTestConnector?: string
-    CypressTestConnectorChain?: number
   }
 }

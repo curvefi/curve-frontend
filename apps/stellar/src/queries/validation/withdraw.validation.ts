@@ -166,8 +166,6 @@ const validateWithdrawQuote = (params: WithdrawSimulationParams) => {
   })
 }
 
-export const withdrawQuoteValidationSuite = createValidationSuite(validateWithdrawQuote)
-
 const validateWithdraw = (params: WithdrawSimulationQuery) => {
   validatePool(params)
   validateAccount(params.account)

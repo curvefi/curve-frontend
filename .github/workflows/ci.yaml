@@ -122,6 +122,7 @@ jobs:
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
           TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.iteration }}
+          TEST_ITERATION: ${{ matrix.iteration }} # the mocked llamalend tests alternate mint and lend kinds
 
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -259,7 +260,7 @@ jobs:
           - group: dex
             specs: 'cypress/e2e/dex/**/*'
           - group: other
-            specs: 'cypress/e2e/all/**/*,cypress/e2e/analytics/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
+            specs: 'cypress/e2e/all/**/*,cypress/e2e/bridge/**/*,cypress/e2e/dao/**/*'
     name: Cypress e2e ${{ matrix.group }} ${{ matrix.browser }} ${{ matrix.iteration }}
     timeout-minutes: 20
     runs-on: ubuntu-26.04

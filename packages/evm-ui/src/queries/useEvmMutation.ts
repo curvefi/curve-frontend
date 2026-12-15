@@ -104,6 +104,7 @@ export function useEvmMutation<
         waitForTransactionReceipt(config, data),
         confirmingMessage?.(variables, context) || t`Waiting for transaction confirmation...`,
       )
+      assert(receipt.status === 'success', t`Transaction reverted`)
       return { data, receipt }
     },
     syncWithChain: ({ data, receipt }, variables, context) => syncWithChain?.(data, receipt, variables, context),

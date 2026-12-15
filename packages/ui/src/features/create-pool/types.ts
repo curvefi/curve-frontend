@@ -54,7 +54,7 @@ export type CreatePoolFormValues = PoolTokenFields &
 
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
-export type CreatePoolNetwork = { name: string; nativeCurrency: { symbol: string } }
+type CreatePoolNetwork = { name: string; nativeCurrency: { symbol: string } }
 
 export type PoolParameter = {
   name: keyof PoolParameters

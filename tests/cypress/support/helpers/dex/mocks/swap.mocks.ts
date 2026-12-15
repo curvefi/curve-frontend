@@ -3,7 +3,6 @@ import { ethAddress, parseUnits, zeroAddress } from 'viem'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import { oneAddress } from '@cy/support/generators'
 import { TEST_SLIPPAGE } from '@cy/support/helpers/dex/curve.helpers'
-import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/llamalend/mock-loan-test-data'
 import { seedErc20BalanceForAddresses } from '@cy/support/helpers/llamalend/query-cache.helpers'
 import { setGasInfo } from '@cy/support/helpers/llamalend/test-context.helpers'
 import {
@@ -14,6 +13,7 @@ import {
   type TestStub,
 } from '@cy/support/helpers/llamalend/test-stub.utils'
 import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'
+import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { globalLibs } from '@evm-ui/features/connect-wallet/lib/utils'
 import { setTokenUsdRateQueryData } from '@evm-ui/queries/token-usd-rate.query'
