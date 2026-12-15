@@ -52,6 +52,7 @@ const create = async (
         ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
       })) as Address
     case 'V0':
+      return (await impl.createLoan(userCollateral, debt, range, +slippage)) as Address
     case 'unleveraged':
       return (await impl.createLoan(userCollateral, debt, range)) as Address
   }

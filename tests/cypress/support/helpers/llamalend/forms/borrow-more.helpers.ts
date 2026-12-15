@@ -1,5 +1,6 @@
 import {
   checkLeverageCheckbox,
+  type LeverageToggle,
   toggleLeverage,
   waitForRoutesLoaded,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
@@ -22,16 +23,9 @@ export function writeBorrowMoreForm(
   {
     debt,
     userCollateral,
-    leverageEnabled,
-    hasBorrowMoreLeverage,
+    leverage,
     waitForRoutes,
-  }: {
-    debt: Decimal
-    userCollateral?: Decimal
-    leverageEnabled: boolean
-    hasBorrowMoreLeverage: boolean
-    waitForRoutes?: boolean
-  },
+  }: { debt: Decimal; userCollateral?: Decimal; leverage: LeverageToggle; waitForRoutes?: boolean },
 ) {
   if (userCollateral) {
     getCollateralInput().clear()
@@ -40,8 +34,8 @@ export function writeBorrowMoreForm(
   getDebtInput().clear()
   getDebtInput().type(debt)
   getDebtInput().blur() // make sure field is touched to open the action info list
-  if (leverageEnabled) toggleLeverage()
-  checkLeverageCheckbox({ leverageEnabled, hasLeverage: hasBorrowMoreLeverage })
+  if (leverage === 'on') toggleLeverage()
+  checkLeverageCheckbox(leverage)
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'borrow-more-submit-button')
 }
 
@@ -50,11 +44,11 @@ export const touchBorrowMoreForm = () => touchInput(getDebtInput)
 export function checkBorrowMoreDetailsLoaded(
   scenario: FormScenario,
   {
-    leverageEnabled,
+    leverage,
     expectedFutureDebt,
     expectedCurrentDebt,
     borrowedSymbol,
-  }: { expectedFutureDebt: Decimal; expectedCurrentDebt: Decimal; leverageEnabled: boolean; borrowedSymbol: string },
+  }: { expectedFutureDebt: Decimal; expectedCurrentDebt: Decimal; leverage: LeverageToggle; borrowedSymbol: string },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-apr', category).should('include', '%')
@@ -64,7 +58,7 @@ export function checkBorrowMoreDetailsLoaded(
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, { current: expectedCurrentDebt, future: expectedFutureDebt, symbol: borrowedSymbol })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
-  if (leverageEnabled) {
+  if (leverage === 'on') {
     cy.get('[data-testid="loan-action-settings"]').within(() => {
       getActionValue('borrow-price-impact', category).should('include', '%')
       cy.get('[data-testid="borrow-slippage"]').should('be.visible')

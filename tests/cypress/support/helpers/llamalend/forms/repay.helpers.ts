@@ -49,7 +49,8 @@ export function checkRepayDetailsLoaded(
     leverageEnabled,
     debt,
     isPriceChanged = true,
-  }: { debt: DebtCheck; leverageEnabled?: boolean; isPriceChanged?: boolean },
+    closesPosition = false,
+  }: { debt: DebtCheck; leverageEnabled?: boolean; isPriceChanged?: boolean; closesPosition?: boolean },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="borrow-leverage-info-list"]', TIMEOUTS['ui.render']).should(
@@ -58,10 +59,13 @@ export function checkRepayDetailsLoaded(
   cy.get('[data-testid="loan-action-settings"]', TIMEOUTS['ui.render']).should(
     leverageEnabled ? 'be.visible' : 'not.be.visible',
   )
-  getActionValue('borrow-price-range', category, ...notFalsy(!isPriceChanged && 'previous')).should(
-    'match',
-    /(\d(\.\d+)?) - (\d(\.\d+)?)/,
-  )
+  // a closed position has no price range left
+  if (!closesPosition) {
+    getActionValue('borrow-price-range', category, ...notFalsy(!isPriceChanged && 'previous')).should(
+      'match',
+      /(\d(\.\d+)?) - (\d(\.\d+)?)/,
+    )
+  }
   getActionValue('borrow-apr', category).should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, debt)

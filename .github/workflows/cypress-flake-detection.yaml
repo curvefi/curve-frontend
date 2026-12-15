@@ -151,6 +151,7 @@ jobs:
           SPEC_OVERRIDE: ${{ inputs.specs }}
           SUITE: ${{ inputs.suite }}
           TEST_SEED: ${{ inputs.seed_prefix || format('{0}-{1}', github.run_id, github.run_attempt) }}-${{ matrix.iteration }}
+          TEST_ITERATION: ${{ matrix.iteration }}
         run: |
           cypress_config=()
           case "$SUITE" in
