@@ -11,7 +11,7 @@ import { CandleChart } from './CandleChart'
 import { useChartPalette } from './hooks/useChartPalette'
 import type { LiquidationRanges, LpPriceOhlcDataFormatted, OraclePriceData, TimeOption } from './types'
 
-export type OhlcSeries = { ohlcData: LpPriceOhlcDataFormatted[] | undefined; oraclePriceData?: OraclePriceData[] }
+type OhlcSeries = { ohlcData: LpPriceOhlcDataFormatted[] | undefined; oraclePriceData?: OraclePriceData[] }
 
 export type OhlcChartProps = AllOrNone<ConnectionProps> & {
   userAddress?: Address

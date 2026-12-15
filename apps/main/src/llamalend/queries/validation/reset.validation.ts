@@ -21,7 +21,7 @@ type ResetInputs = {
   userBorrowed: Decimal
 }
 
-export type ResetCalculatedValues = {
+type ResetCalculatedValues = {
   /** The amount of borrow tokens already converted from collateral in the user's band */
   convertedBorrowed: Decimal
   /** User's wallet balance of the borrow token; caps `userBorrowed` */

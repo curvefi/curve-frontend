@@ -3,7 +3,7 @@ import type { TokenQuery, TokenParams } from '@/stellar/queries/query-types'
 import { tokenValidationSuite } from '@/stellar/queries/validation/pool.validation'
 import { queryFactory } from '@ui/features/queries/factory'
 
-export const { useQuery: useTokenName, getQueryOptions: getTokenNameQueryOptions } = queryFactory({
+export const { useQuery: useTokenName } = queryFactory({
   queryKey: ({ network, token }: TokenParams) => ({ name: 'name', network, token }) as const,
   queryFn: ({ network, token }: TokenQuery) => readContract<string>(network, token, 'name'),
   category: 'dex.poolParams',
