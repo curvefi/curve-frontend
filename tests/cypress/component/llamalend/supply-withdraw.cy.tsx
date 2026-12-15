@@ -8,12 +8,12 @@ import {
 } from '@cy/support/helpers/llamalend/forms/supply/supply.helpers'
 import { submitWithdrawForm, writeWithdrawForm } from '@cy/support/helpers/llamalend/forms/supply/withdraw.helpers'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { queryClient } from '@ui/features/queries/query-client'
 
-const testCases: (MockedOptions<'withdraw'> & { title: string; validate?: boolean })[] = [
+const testCases: (MockedTestCase<'withdraw'> & { validate?: boolean })[] = [
   { title: 'validates amounts and withdraws partial assets', validate: true },
   { title: 'redeems the exact share balance with Max', useMax: true },
   { title: 'withdraws assets at the liquidity-limited Max', useMax: true, liquidityLimited: true, validate: true },

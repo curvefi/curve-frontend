@@ -8,7 +8,7 @@ type ControllerApproval = ReturnType<typeof createControllerApprovalStubs>
 
 /** Checks the llamalend.js calls of the borrow-more form */
 export const borrowMoreAssert = ({
-  leverage,
+  withLeverage,
   approved,
   controllerApproved,
   controllerApproval,
@@ -17,7 +17,7 @@ export const borrowMoreAssert = ({
   normalExpected,
   zapV2Expected,
 }: {
-  leverage: boolean
+  withLeverage: boolean
   approved: boolean
   controllerApproved: boolean
   controllerApproval: ControllerApproval
@@ -27,7 +27,7 @@ export const borrowMoreAssert = ({
   zapV2Expected: Record<string, object>
 }): ScenarioAssert => ({
   beforeSubmit: () => {
-    if (leverage) {
+    if (withLeverage) {
       expect(controllerApproval.isControllerApproved).to.have.been.calledWithExactly(TEST_ADDRESS)
       expect(controllerApproval.setControllerApproval).to.not.have.been.called
       expect(zapV2Stubs.borrowMore).to.not.have.been.called
@@ -47,7 +47,7 @@ export const borrowMoreAssert = ({
         expect(zapV2Stubs.estimateGasBorrowMoreApprove).to.have.been.calledWithMatch(zapV2Expected.estimateGasApprove)
       }
     } else {
-      expect(normalStubs.parameters).to.have.been.calledWithExactly()
+      expect(normalStubs.rates).to.have.been.called
       expect(normalStubs.borrowMoreHealth).to.have.been.calledWithExactly(...normalExpected.health, false)
       expect(normalStubs.borrowMoreMaxRecv).to.have.been.calledWithExactly(...normalExpected.maxRecv)
       expect(normalStubs.borrowMoreIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
@@ -62,7 +62,7 @@ export const borrowMoreAssert = ({
     }
   },
   afterSubmit: () => {
-    if (leverage) {
+    if (withLeverage) {
       expect(controllerApproval.setControllerApproval.callCount).to.equal(controllerApproved ? 0 : 1)
       expect(zapV2Stubs.borrowMore).to.have.been.calledOnce
       expect(zapV2Stubs.borrowMore).to.have.been.calledWithMatch(zapV2Expected.submit)

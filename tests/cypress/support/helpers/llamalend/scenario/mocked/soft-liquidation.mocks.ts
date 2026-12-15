@@ -9,16 +9,9 @@ import { closeAssert } from './assert/close'
 import { improveHealthAssert } from './assert/improve-health'
 import { resetAssert } from './assert/reset'
 import { createMockLlamaApi, createMockLendMarket, createMockMintMarket } from './llama-api.mocks'
-import {
-  DEFAULT_COLLATERAL_ADDRESS,
-  DEFAULT_LEVERAGE_SLIPPAGE,
-  generateMarketRates,
-  oneRatePair,
-  seedMarketBalances,
-} from './shared.mocks'
+import { DEFAULT_LEVERAGE_SLIPPAGE, generateMarketRates, oneRatePair, seedMarketBalances } from './shared.mocks'
 
 export const createSoftLiquidationScenario = ({ approved = true }: { approved?: boolean } = {}) => {
-  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const borrow = oneDecimal(0.5, 20, 2)
   const collateral = oneDecimal(0.02, 0.6, 3)
   const stateBorrowed = oneDecimal(0.2, 8, 2)
@@ -76,6 +69,7 @@ export const createSoftLiquidationScenario = ({ approved = true }: { approved?: 
     selfLiquidateApprove: stubs.selfLiquidateApprove,
     selfLiquidate: stubs.selfLiquidate,
   })
+  seedMarketBalances(market.collateral)
 
   return {
     borrow,
@@ -117,7 +111,6 @@ export const createResetPositionScenario = ({
   minBorrowed?: Decimal
   isResetAvailable?: boolean
 }) => {
-  seedMarketBalances(DEFAULT_COLLATERAL_ADDRESS)
   const convertedBorrowed = '4500' as const
   const userBorrowed = '1000' as const
   const moreUserBorrowed = '2000' as const
@@ -188,6 +181,7 @@ export const createResetPositionScenario = ({
       userLoanExists: stubs.loanExists,
     },
   })
+  seedMarketBalances(market.collateral_token.address)
 
   const expected = getExpected(userBorrowed)
 

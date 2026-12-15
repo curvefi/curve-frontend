@@ -10,7 +10,9 @@ import { Chain } from '@primitives/network.utils'
 import { recordEntries } from '@primitives/objects.utils'
 import { TEST_ADDRESS } from '../../../test-account'
 
-export const ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA = `0x${'00'.repeat(9_401)}` as const
+/** The largest router calldata the non-delegation ZapV2 accepts in the app */
+export const ZAP_V2_LEGACY_LIMIT_CALLDATA = `0x${'00'.repeat(9_400)}` as const
+export const ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA = `${ZAP_V2_LEGACY_LIMIT_CALLDATA}00` as const
 
 export const MOCK_CHAIN_ID: LlamaChainId = Chain.Ethereum
 
