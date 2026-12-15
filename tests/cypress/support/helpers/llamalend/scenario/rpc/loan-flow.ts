@@ -1,4 +1,4 @@
-import { getMarket, isMintMarket } from '@/llamalend/llama.utils'
+import { getUserPositionImplementation } from '@/llamalend/queries/market/market.query-helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
@@ -57,10 +57,7 @@ const COLLATERAL_STEPS: Record<
 
 const readPosition = ({ market, userAddress }: RpcScenario) =>
   cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
-    const llamaMarket = getMarket(market.id)
-    const { collateral, debt } = isMintMarket(llamaMarket)
-      ? await llamaMarket.userState(userAddress)
-      : await llamaMarket.userPosition.userState(userAddress)
+    const { collateral, debt } = await getUserPositionImplementation(market.id).userState(userAddress)
     return { collateral, debt } as { collateral: Decimal; debt: Decimal }
   })
 
