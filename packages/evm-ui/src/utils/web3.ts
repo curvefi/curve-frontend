@@ -3,8 +3,6 @@ import { Duration } from '@ui/features/themes/design/0_primitives'
 import { waitForTransaction } from '@ui/lib/waitForTransaction'
 import { type Config, waitForTransactionReceipt } from '@wagmi/core'
 
-export const gweiToEther = (gwei: number) => gwei / 1e9
-
 export const gweiToWai = (gwei: number) => Math.trunc(gwei * 1e9)
 
 export const weiToEther = (wei: number) => wei / 1e18

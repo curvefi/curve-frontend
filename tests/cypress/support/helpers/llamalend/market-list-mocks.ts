@@ -6,7 +6,7 @@ import {
   mockLendingVaults,
   mockMerklCampaigns,
 } from '@cy/support/helpers/lending-mocks'
-import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
+import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/scenario/mocked/llamalend-chart.mocks'
 import { UnexpectedApiRequest } from '@cy/support/ui'
 import { mockMintMarkets, mockMintSnapshots, mockScrvUsdStatistics } from '../minting-mocks'
 import { mockTokenPrices } from '../tokens'
@@ -66,6 +66,7 @@ export const mockCollateralEvents = (newTxOnly = false) => {
     req => {
       const [, , endpoint, , chain, controller, user] = new URL(req.url).pathname.split('/')
       const body = {
+        new_tx_imported: true,
         chain,
         controller,
         user,
@@ -90,7 +91,7 @@ export const mockCollateralEvents = (newTxOnly = false) => {
   )
 }
 
-/** Fork transactions do not exist in the backend, so skip waiting for their events. */
+/** Fork transactions do not exist in the backend, so report them as imported. */
 export const mockNewTxCollateralEvents = () => mockCollateralEvents(true)
 
 export function setupLlamalendListMocks(vaultData = createLendingVaultChainsResponse()) {

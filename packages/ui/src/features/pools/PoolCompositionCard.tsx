@@ -33,7 +33,7 @@ export const PoolCompositionCard = ({
   })
 
   return (
-    <Card size="small">
+    <Card size="small" data-testid="pool-composition">
       <CardHeader title={t`Composition`} />
       <DataTable
         category="detail"

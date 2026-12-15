@@ -37,7 +37,7 @@ export const OhlcAndActivity = ({
   })
 
   return (
-    <Stack>
+    <Stack data-testid="pool-ohlc-and-activity">
       <Tabs menu={menu} params={{ chart, activityTable }} variant="contained" />
     </Stack>
   )

@@ -12,13 +12,7 @@ import { invalidateLitePoolList, useLitePoolList } from '@ui/features/pool-list/
 import { invalidatePoolPricesApi, usePoolPricesApi } from '@ui/features/pools/queries/pool-prices-api.query'
 import { fallbackQ, mapQuery, q, type Range } from '@ui/features/queries/util'
 
-export type RewardOther = {
-  apy: number
-  name: string | null
-  symbol: string
-  tokenAddress: string
-  tokenPrice: number | null
-}
+type RewardOther = { apy: number; name: string | null; symbol: string; tokenAddress: string; tokenPrice: number | null }
 
 const poolPricesApiRewardsApy = (pool: V2PoolDetails) => ({
   base:

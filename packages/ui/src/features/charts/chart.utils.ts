@@ -3,6 +3,7 @@ import type { Theme } from '@mui/material/styles'
 import { movingAverage } from '@primitives/array.utils'
 import { formatNumber, type NumberFormatOptions } from '@primitives/number.utils'
 import { range } from '@primitives/objects.utils'
+import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { TIME_FRAMES } from '@ui/lib/time'
 
 export type ChartLineDashPattern = number[]
@@ -22,6 +23,9 @@ export const CHART_LINE_DASH_PATTERNS = {
   regular: [4, 4],
   wide: [8, 8],
 } satisfies Record<string, ChartLineDashPattern>
+
+/** Canvas charts can't follow CSS breakpoints, so they take one fixed size for axis and label text. */
+export const CHART_FONT_SIZE = SizesAndSpaces.FontSize.xs.desktop
 
 export const CHART_LINE_WIDTHS = { defaultPriceLine: 1, referenceLine: 2 } as const
 

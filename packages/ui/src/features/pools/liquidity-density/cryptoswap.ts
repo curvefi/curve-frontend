@@ -65,11 +65,7 @@ export const cryptoNewtonY = ({
   ) // CryptoSwap output balance did not converge if undefined
 
 /** Fallback for pools without D(). Prefer the stored value whenever the pool exposes it. */
-export const cryptoInvariant = (
-  balances: readonly number[],
-  amplification: number,
-  gamma: number,
-): number | undefined => {
+const cryptoInvariant = (balances: readonly number[], amplification: number, gamma: number): number | undefined => {
   // flet-curve-demo/src/curve/liquidity.py: crypto_invariant. Coordinates are already order-one.
   const { length: n } = balances
   const total = sum(balances)

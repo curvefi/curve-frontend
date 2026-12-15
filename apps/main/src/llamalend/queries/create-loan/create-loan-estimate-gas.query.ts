@@ -93,7 +93,7 @@ const {
           ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
         })
       case 'V0':
-        return await impl.estimateGas.createLoan(userCollateral, debt, range)
+        return await impl.estimateGas.createLoan(userCollateral, debt, range, +slippage)
       case 'unleveraged':
         return await impl.estimateGas.createLoan(userCollateral, debt, range)
     }

@@ -100,7 +100,7 @@ export const getHealth = (oraclePrice: Decimal, [, topOfRange]: Range<Decimal>):
   decimalMax(decimalDiv(oraclePrice, topOfRange), '1')!
 
 /** Resolves the position status. */
-export const getPositionStatus = ({
+const getPositionStatus = ({
   health,
   isLiquidatable,
   oraclePrice,

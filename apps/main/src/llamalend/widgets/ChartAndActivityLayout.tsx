@@ -23,7 +23,7 @@ import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcCh
 import type { TimeOption } from '@ui/features/candle-chart/types'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
-import { ChartHeader, type ChartSelections } from '@ui/features/charts/ChartHeader'
+import type { ChartSelections } from '@ui/features/charts/ChartHeader'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { type LegendItem } from '@ui/features/charts/LegendSet'
 import { ToggleBandsChartButton } from '@ui/features/charts/ToggleBandsChartButton'
@@ -111,22 +111,6 @@ const MARKET_ACTIVITY_MENU: {
   ],
   [MarketRateType.Supply]: [{ value: 'events', label: t`Activity`, component: SupplyEventsTab }],
 }
-
-const LEGACY_CHART_AND_ACTIVITY_MENU = [
-  {
-    value: 'chart',
-    label: t`Chart`,
-    component: ({ chart, bands }: ChartAndActivityLayoutProps) => (
-      <LegacyMarketPriceChartLayout chart={chart} bands={bands} />
-    ),
-  },
-  { value: 'trades', label: t`Swaps`, component: SwapsTab },
-  { value: 'events', label: t`Activity`, component: BorrowEventsTab },
-]
-
-const ActivityTabsContent = ({ children }: { children: ReactNode }) => (
-  <Stack sx={{ backgroundColor: t => t.design.Layer[1].Fill }}>{children}</Stack>
-)
 
 const ActivityTabsCard = ({ children }: { children: ReactNode }) => <Card size="small">{children}</Card>
 
@@ -295,114 +279,5 @@ export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLa
         />
       </CardContent>
     </Card>
-  )
-}
-
-export const LegacyChartAndActivityLayout = ({ chart, bands, activity }: ChartAndActivityLayoutProps) => (
-  <Stack data-testid="market-chart-and-activity">
-    <Tabs
-      menu={LEGACY_CHART_AND_ACTIVITY_MENU}
-      params={useMemo(() => ({ chart, bands, activity }), [chart, bands, activity])}
-      variant="contained"
-      ContentWrapper={ActivityTabsContent}
-    />
-  </Stack>
-)
-
-const LegacyMarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLayoutProps, 'chart' | 'bands'>) => {
-  const { data: tokenPair, isLoading: isTokenPairLoading } = useMarketTokenPair()
-  const {
-    tokens: { collateralToken, borrowToken },
-  } = useMarketContext()
-  const [isBandsVisible, setIsBandsVisible] = useBandsChartVisible()
-  const toggleBandsVisible = useCallback(() => setIsBandsVisible(prev => !prev), [setIsBandsVisible])
-  const bandsPalette = useBandsChartPalette()
-  const [candlePriceRange, setCandlePriceRange] = useState<{ min: number; max: number } | undefined>()
-
-  const handleVisiblePriceRangeChange = useCallback((min: number, max: number) => {
-    setCandlePriceRange(previous =>
-      previous && !hasVisiblePriceRangeChanged(previous, { min, max }) ? previous : { min, max },
-    )
-  }, [])
-
-  const showBands = isBandsVisible
-  const hasUserBands = !!bands.data?.some(isUserBand)
-  const collateralSymbol = collateralToken?.symbol
-  const borrowSymbol = borrowToken?.symbol
-  const chartFooterLegendSets = useMemo(
-    () =>
-      showBands && hasUserBands
-        ? notFalsy<LegendItem>(
-            ...chart.legendSets,
-            collateralSymbol && { label: collateralSymbol, box: { fill: bandsPalette.userCollateralShareColor } },
-            borrowSymbol && { label: borrowSymbol, box: { fill: bandsPalette.userBorrowedShareColor } },
-          )
-        : chart.legendSets,
-    [
-      showBands,
-      hasUserBands,
-      chart.legendSets,
-      collateralSymbol,
-      borrowSymbol,
-      bandsPalette.userCollateralShareColor,
-      bandsPalette.userBorrowedShareColor,
-    ],
-  )
-
-  return (
-    <Stack
-      data-testid="market-price-chart"
-      sx={{ gap: Spacing.sm, padding: Spacing.sm, backgroundColor: t => t.design.Layer[1].Fill }}
-    >
-      <ChartHeader
-        chartOptionVariant="select"
-        chartSelections={{
-          selections: chart.ohlcChartProps.selectChartList.map(selection => ({ ...selection, activeTitle: tokenPair })),
-          activeSelection: chart.selectedChartKey,
-        }}
-        timeOption={{
-          options: TIME_OPTIONS,
-          activeOption: chart.ohlcChartProps.timeOption,
-          setActiveOption: chart.setTimeOption,
-        }}
-        isLoading={chart.isLoading || isTokenPairLoading}
-        customButton={
-          <ToggleBandsChartButton
-            label={t`Bands`}
-            tooltip={t`The price ranges your position can move through during soft liquidation.`}
-            isVisible={isBandsVisible}
-            toggle={toggleBandsVisible}
-          />
-        }
-      />
-      <Stack
-        sx={{
-          display: showBands ? 'grid' : undefined,
-          gridTemplateColumns: showBands ? { mobile: '5fr 1fr', tablet: '7fr 1fr' } : undefined,
-        }}
-      >
-        <OhlcChart
-          {...chart.ohlcChartProps}
-          onVisiblePriceRangeChange={showBands ? handleVisiblePriceRangeChange : undefined}
-        />
-        {showBands && (
-          <BandsChart
-            bands={bands}
-            oraclePrice={chart.ohlcChartProps.latestOraclePrice}
-            collateralToken={collateralToken}
-            borrowToken={borrowToken}
-            newLiquidationRange={chart.ohlcChartProps.liquidationRange?.new}
-            liqRangeCurrentVisible={chart.ohlcChartProps.liqRangeCurrentVisible}
-            liqRangeNewVisible={chart.ohlcChartProps.liqRangeNewVisible}
-            priceRange={candlePriceRange}
-            height={chart.ohlcChartProps.chartHeight}
-          />
-        )}
-      </Stack>
-      <ChartFooter
-        legendSets={chartFooterLegendSets}
-        description={useNewLlamalendHealth() ? SOFT_LIQUIDATION_DESCRIPTION : LEGACY_SOFT_LIQUIDATION_DESCRIPTION}
-      />
-    </Stack>
   )
 }
