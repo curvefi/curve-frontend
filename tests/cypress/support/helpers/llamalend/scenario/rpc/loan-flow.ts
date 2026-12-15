@@ -160,7 +160,12 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         }),
       submit: submitRepayForm,
       assert: scenario => {
-        if (getAmount() === 'max') return assertRepaidInFull(scenario)
+        if (getAmount() === 'max') {
+          readPosition(scenario).then(({ collateral, debt }) =>
+            expect([+collateral, +debt], 'collateral and debt left').to.deep.equal([0, 0]),
+          )
+          return assertRepaidInFull(scenario)
+        }
         readPosition(scenario).then(current => {
           // without a swap, only the interest since the last step is unknown
           expect(Number(current.debt)).to.be.closeTo(Number(getFutureDebt()), Number(tolerance ?? '0.01'))
