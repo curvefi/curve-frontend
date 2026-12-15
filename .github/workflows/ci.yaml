@@ -160,6 +160,10 @@ jobs:
         env:
           ENSO_API_KEY: ${{ secrets.ENSO_API_KEY }}
 
+      - name: Wait for router API
+        run: yarn wait-on tcp:3010 --timeout 2m
+        working-directory: tests
+
       - name: Run RPC tests
         run: |
           set -o pipefail # fail tee if the main command fails
