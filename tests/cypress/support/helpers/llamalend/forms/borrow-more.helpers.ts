@@ -7,7 +7,14 @@ import {
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { checkDebt, checkEstimatedTxCost, DECIMAL_REGEX, getActionValue, touchInput } from '../action-info.helpers'
+import {
+  checkDebt,
+  checkEstimatedTxCost,
+  DECIMAL_RANGE_REGEX,
+  DECIMAL_REGEX,
+  getActionValue,
+  touchInput,
+} from '../action-info.helpers'
 import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
 
@@ -59,6 +66,7 @@ export function checkBorrowMoreDetailsLoaded(
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-apr', category).should('include', '%')
+  getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
   getActionValue('borrow-health', category).should('match', DECIMAL_REGEX)
   getActionValue('borrow-health', category, 'previous').should('match', DECIMAL_REGEX)
   getActionValue('borrow-liquidation-buffer', category).should('include', '%')
