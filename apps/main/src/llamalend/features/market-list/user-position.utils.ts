@@ -60,9 +60,10 @@ export const getUserPositionLtv = (row: LlamaMarketRow) =>
 /** Share of the collateral value still in the collateral token, in percent, the rest was converted in soft liquidation */
 export const getUserCollateralShare = (row: LlamaMarketRow) =>
   maybe(
-    mapPosition(row, (position, price) =>
-      decimalPercent(decimalMultiply(position.collateral, price), getCollateralValue(position, price)),
-    ),
+    mapPosition(row, (position, price) => {
+      const collateralValue = getCollateralValue(position, price)
+      return +collateralValue ? decimalPercent(decimalMultiply(position.collateral, price), collateralValue) : null
+    }),
     Number,
   )
 
