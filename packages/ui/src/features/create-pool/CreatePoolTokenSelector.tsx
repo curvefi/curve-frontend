@@ -4,6 +4,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import MenuList from '@mui/material/MenuList'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { maybe, notFalsy } from '@primitives/objects.utils'
 import { SearchField } from '@ui/components/SearchField'
 import { Select } from '@ui/components/Select'
 import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
@@ -12,7 +13,7 @@ import { getErrorMessage } from '@ui/features/errors/errors.util'
 import { TokenOption as TokenRow } from '@ui/features/select-token/ui/modal/TokenOption'
 import { TokenSelectorModal } from '@ui/features/select-token/ui/modal/TokenSelectorModal'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { useFuzzySearch } from '@ui/hooks/useFuzzySearch'
+import { cleanValue, useFuzzySearch } from '@ui/hooks/useFuzzySearch'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { type TabItem, useTabs } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
@@ -28,12 +29,9 @@ const TOKEN_SEARCH_KEYS = [
   'basePool.address',
   {
     name: 'underlyingSymbols',
-    getFn: (option: CreatePoolTokenOption) => option.basePool?.coins.map(coin => coin.symbol ?? '') ?? [],
+    getFn: (p: CreatePoolTokenOption) => maybe(p.basePool, b => cleanValue(notFalsy(...b.coins.map(c => c.symbol)))),
   },
-  {
-    name: 'underlyingAddresses',
-    getFn: (option: CreatePoolTokenOption) => option.basePool?.coins.map(coin => coin.address) ?? [],
-  },
+  { name: 'underlyingAddresses', getFn: (p: CreatePoolTokenOption) => p.basePool?.coins.map(coin => coin.address) },
 ]
 
 const TAB_CONTENT = {
@@ -78,7 +76,11 @@ const TokenOptionsList = ({
   const { data: options, error, isLoading } = query ?? tokenOptions
   const { filterLocally, emptyMessage } = TAB_CONTENT[category]
   // Regular tokens are searched by the caller, including contract lookups.
-  const filteredOptions = useFuzzySearch(options ?? EMPTY_OPTIONS, filterLocally ? tokenSearch : '', TOKEN_SEARCH_KEYS)
+  const filteredOptions = useFuzzySearch(
+    options ?? EMPTY_OPTIONS,
+    filterLocally ? cleanValue(tokenSearch) : '',
+    TOKEN_SEARCH_KEYS,
+  )
 
   return (
     <>

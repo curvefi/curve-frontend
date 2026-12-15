@@ -9,7 +9,7 @@ import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
-import { maybe, maybes } from '@primitives/objects.utils'
+import { maybe } from '@primitives/objects.utils'
 import type { MutationStatus } from '@tanstack/react-query'
 import { RouterLink } from '@ui/components/RouterLink'
 import { TokenIcon } from '@ui/components/TokenIcon'
@@ -22,7 +22,6 @@ import { MobileFormTabsDrawer } from '@ui/features/forms/tabs/MobileFormTabsDraw
 import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import { decimalDiv } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
 import {
@@ -104,18 +103,14 @@ const SummaryCard = ({
         </SummarySection>
         <SummarySection title={t`Parameters`}>
           <ActionInfo size="small" label={t`Preset`} value={preset?.label ?? maybe(poolType, () => t`Custom`)} />
-          {(poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(
-            ({ name, label, summaryLabel, format, displayScale }) => (
-              <ActionInfo
-                key={name}
-                size="small"
-                label={summaryLabel ?? label}
-                value={maybes([values.poolType, values[name]], (_, value) =>
-                  formatNumber(decimalDiv(value, displayScale ?? '1'), format),
-                )}
-              />
-            ),
-          )}
+          {(poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(({ name, label, summaryLabel, format }) => (
+            <ActionInfo
+              key={name}
+              size="small"
+              label={summaryLabel ?? label}
+              value={maybe(values[name], value => formatNumber(value, format))}
+            />
+          ))}
           {poolType?.requiresInitialPrices &&
             getCreatePoolInitialPriceIndices(values.tokenCount).map(index => (
               <ActionInfo

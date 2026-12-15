@@ -8,12 +8,11 @@ export const CryptoswapPreview = ({
   initialPrices,
   tokenCount,
 }: ComponentProps<NonNullable<PoolTypeOption['CurvePreview']>>) =>
-  tokenCount === 2 ||
-  (tokenCount === 3 && (
+  (tokenCount === 2 || tokenCount === 3) && (
     <CryptoswapLiquidityDepthPreview
       amplification={amplification}
       gamma={gamma}
       initialPrice={initialPrices?.[0]}
       tokenCount={tokenCount}
     />
-  ))
+  )

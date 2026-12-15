@@ -64,12 +64,6 @@ export const CRYPTOSWAP_PARAMETERS: PoolParameter[] = [
 
 export const FXSWAP_PARAMETERS: PoolParameter[] = CRYPTOSWAP_PARAMETERS.map(parameter => {
   switch (parameter.name) {
-    case 'amplification':
-      return {
-        ...parameter,
-        displayScale: '10000',
-        helperText: (_, ranges) => t`Range ${ranges.amplification.min / 10000} to ${ranges.amplification.max / 10000}`,
-      }
     case 'allowedExtraProfit':
       return {
         ...parameter,

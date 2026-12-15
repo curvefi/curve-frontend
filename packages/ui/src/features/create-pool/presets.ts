@@ -94,7 +94,7 @@ export const FXSWAP_PRESETS: PoolPreset[] = [
     id: 'fxswap-v3',
     label: t`FXSwap V3`,
     values: {
-      amplification: '250000',
+      amplification: '25',
       gamma: '0.0001',
       midFee: '0.01',
       outFee: '0.30',
@@ -108,7 +108,7 @@ export const FXSWAP_PRESETS: PoolPreset[] = [
     id: 'fxswap-v1-v2',
     label: t`FXSwap V1 & V2`,
     values: {
-      amplification: '100000',
+      amplification: '10',
       gamma: '0.0001',
       midFee: '0.25',
       outFee: '0.50',
