@@ -1,7 +1,7 @@
 import { getUserPositionImplementation } from '@/llamalend/queries/market/market.query-helpers'
+import { oneOf } from '@cy/support/generators'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { notFalsy } from '@primitives/objects.utils'
 import { decimalDiv, decimalMinus, decimalMultiply, decimalRound, decimalSum } from '@ui/lib/decimal'
 import {
   checkBorrowMoreDetailsLoaded,
@@ -60,6 +60,16 @@ type Position = { collateral: Decimal; debt: Decimal }
 /** Interest the debt can gain between two reads of the fork */
 const INTEREST_TOLERANCE = 0.01
 
+const PARTIAL_REPAY_TITLES: Record<RepayFrom, string> = {
+  wallet: 'repays part of the debt from the wallet',
+  collateral: 'repays part of the debt from the collateral',
+}
+
+const CLOSE_TITLES: Record<RepayFrom, string> = {
+  wallet: 'closes the loan from the wallet',
+  collateral: 'closes the loan by selling the collateral',
+}
+
 const BORROW_MORE_TITLES: Record<LeverageToggle, string> = {
   on: 'borrows more with leverage',
   off: 'borrows more without leverage',
@@ -74,7 +84,8 @@ const readPosition = ({ market, userAddress }: RpcScenario) =>
 
 /**
  * The loan's life on one fork, each step starting from the position the previous one left on the fork.
- * Amounts come from the market's loan amounts.
+ * Amounts come from the market's loan amounts. The loan is repaid in part, then closed: from the wallet without leverage,
+ * otherwise one of the two from the collateral, picked from the seed.
  */
 export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const { collateral, borrow, borrowMore, repay } = market.loanAmounts
@@ -92,6 +103,10 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   // the price impact of a route is calculated from the API token prices
   const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed
 
+  const [partialRepayFrom, closeFrom] = isLeveraged
+    ? oneOf<[RepayFrom, RepayFrom]>(['collateral', 'wallet'], ['wallet', 'collateral'])
+    : (['wallet', 'wallet'] as const)
+
   const addedCollateral = decimalMultiply(collateral, '0.1')
   let position: Position
 
@@ -103,6 +118,18 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     })
   /** Collateral worth about the borrow more amount, at the price the leveraged loan bought it */
   let collateralToRepay: Decimal
+
+  const partialRepays: Record<
+    RepayFrom,
+    { getAmount: () => Decimal; getFutureDebt: () => Decimal; tolerance?: Decimal }
+  > = {
+    wallet: { getAmount: () => repay, getFutureDebt: () => decimalMinus(position.debt, repay) },
+    collateral: {
+      getAmount: () => collateralToRepay,
+      getFutureDebt: () => decimalMinus(position.debt, borrowMore),
+      tolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
+    },
+  }
 
   const collateralStep = (form: CollateralForm, amount: Decimal): LoanFlowStep => {
     const { apply, ...step } = COLLATERAL_STEPS[form]
@@ -169,7 +196,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     }
   }
 
-  return notFalsy(
+  return [
     {
       title: 'creates the loan',
       form: 'create-loan',
@@ -229,22 +256,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     },
     collateralStep('add-collateral', addedCollateral),
     collateralStep('remove-collateral', decimalMultiply(addedCollateral, '0.5')),
-    repayStep('repays part of the debt', {
-      from: 'wallet',
-      getAmount: () => repay,
-      getFutureDebt: () => decimalMinus(position.debt, repay),
-    }),
-    isLeveraged &&
-      repayStep('repays part of the debt from the collateral', {
-        from: 'collateral',
-        getAmount: () => collateralToRepay,
-        getFutureDebt: () => decimalMinus(position.debt, borrowMore),
-        tolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
-      }),
-    repayStep('repays in full and closes the loan', {
-      from: isLeveraged ? 'collateral' : 'wallet',
-      getAmount: () => 'max',
-      getFutureDebt: () => '0',
-    }),
-  )
+    repayStep(PARTIAL_REPAY_TITLES[partialRepayFrom], { from: partialRepayFrom, ...partialRepays[partialRepayFrom] }),
+    repayStep(CLOSE_TITLES[closeFrom], { from: closeFrom, getAmount: () => 'max', getFutureDebt: () => '0' }),
+  ]
 }
