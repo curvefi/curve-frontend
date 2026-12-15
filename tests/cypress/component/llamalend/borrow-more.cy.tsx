@@ -1,54 +1,36 @@
-import { BorrowMoreForm } from '@/llamalend/features/manage-loan/components/BorrowMoreForm'
 import { oneDecimal } from '@cy/support/generators'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
   writeBorrowMoreForm,
-} from '@cy/support/helpers/llamalend/borrow-more.helpers'
-import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  fakeCollateralEvents,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createBorrowMoreScenario } from '@cy/support/helpers/llamalend/mocks/borrow-more.mocks'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+} from '@cy/support/helpers/llamalend/forms/borrow-more.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
-import { Chain } from '@primitives/network.utils'
-import { constQ } from '@ui/features/queries/util'
 
-const chainId = Chain.Ethereum
-
-const testCases = [
+const testCases: (MockedOptions<'borrow-more'> & {
+  title: string
+  leverage: boolean
+  withCollateral: boolean
+  buttonText: string
+})[] = [
   ...[
+    { approved: true, title: 'fills and submits (already approved)', withCollateral: false, buttonText: 'Borrow More' },
     {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-      approved: true,
-      title: 'fills and submits (already approved)',
-      withCollateral: false,
-      buttonText: 'Borrow More',
-    },
-    {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
       approved: false,
       title: 'fills, approves, and submits',
       withCollateral: false,
       buttonText: 'Approve & Borrow More',
     },
     {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
       approved: true,
       title: 'fills with collateral and submits',
       withCollateral: true,
       buttonText: 'Add & Borrow More',
     },
     {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
       approved: false,
       title: 'fills with collateral, approves and submits',
       withCollateral: true,
@@ -74,62 +56,37 @@ describe('BorrowMoreForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   testCases.forEach(
-    ({
-      approved,
-      title,
-      withCollateral,
-      leverage,
-      buttonText,
-      controllerApproved = true,
-      marketVersion,
-      routeCalldata,
-    }) => {
+    ({ approved, title, withCollateral, leverage, buttonText, controllerApproved, marketVersion, routeCalldata }) => {
       it(title, () => {
         const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
-        const { borrow, expectedCurrentDebt, expectedFutureDebt, llamaApi, market, assertPreSubmit, assertSubmit } =
-          createBorrowMoreScenario({
-            chainId,
-            approved,
-            collateral: userCollateral,
-            leverage,
-            leverageImplementation: leverage ? 'zapV2' : undefined,
-            controllerApproved,
-            marketVersion,
-            routeCalldata,
-          })
+        const scenario = setupMockedScenario('borrow-more', {
+          approved,
+          collateral: userCollateral,
+          leverage,
+          controllerApproved,
+          marketVersion,
+          routeCalldata,
+        })
+        const { borrow, expectedCurrentDebt, expectedFutureDebt, assert } = scenario
 
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId })
-
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <BorrowMoreForm
-              networks={llamaNetworks}
-              onPricesUpdated={cy.spy()}
-              collateralEvents={constQ(fakeCollateralEvents)}
-            />
-          </MockLoanTestWrapper>,
-        )
-        writeBorrowMoreForm({
+        cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
+        writeBorrowMoreForm(scenario, {
           debt: borrow,
           userCollateral,
           hasBorrowMoreLeverage: leverage,
           leverageEnabled: leverage,
           waitForRoutes: leverage,
-          isMocked: true,
         })
         // enabled once the debounced inputs apply, so the details below are for the typed values
         cy.get('[data-testid="borrow-more-submit-button"]').should('be.enabled').and('have.text', buttonText)
-        checkBorrowMoreDetailsLoaded({
+        checkBorrowMoreDetailsLoaded(scenario, {
           expectedCurrentDebt,
           expectedFutureDebt,
           leverageEnabled: leverage,
           borrowedSymbol: 'crvUSD',
-          controllerApproved,
-          isMocked: true,
         })
-        cy.then(assertPreSubmit)
-        submitBorrowMoreForm({ controllerApproved, isMocked: true }).then(assertSubmit)
+        cy.then(assert.beforeSubmit)
+        submitBorrowMoreForm(scenario).then(assert.afterSubmit)
       })
     },
   )

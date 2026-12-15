@@ -1,31 +1,24 @@
 import { zeroAddress } from 'viem'
-import { CreateLoanForm } from '@/llamalend/features/borrow/components/CreateLoanForm'
 import type { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import {
   checkLoanDetailsLoaded,
   submitCreateLoanForm,
   writeCreateLoanForm,
-} from '@cy/support/helpers/llamalend/create-loan.helpers'
-import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createCreateLoanScenario } from '@cy/support/helpers/llamalend/mocks/create-loan.mocks'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
+} from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { type MockedOptions, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { MarketVersion } from '@evm-ui/types/market'
 
-const CHAIN_ID = 1
-
-const testCases = [
+const testCases: (Omit<MockedOptions<'create-loan'>, 'leverage'> & {
+  title: string
+  hasLeverage: boolean
+  leverageEnabled: boolean
+})[] = [
   ...[
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: false, title: 'fills, approves, and submits' },
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: true, title: 'fills and submits' },
+    { approved: false, title: 'fills, approves, and submits' },
+    { approved: true, title: 'fills and submits' },
   ].flatMap(testCase => [
     { ...testCase, hasLeverage: false, leverageEnabled: false },
     { ...testCase, title: `${testCase.title} with leverage`, hasLeverage: true, leverageEnabled: true },
@@ -45,10 +38,9 @@ describe('CreateLoanForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
   testCases.forEach(
-    ({ approved, hasLeverage, leverageEnabled, title, controllerApproved = true, marketVersion, routeCalldata }) => {
+    ({ approved, hasLeverage, leverageEnabled, title, controllerApproved, marketVersion, routeCalldata }) => {
       it(title, () => {
-        const { llamaApi, market, borrow, collateral, assertPreSubmit, assertSubmit } = createCreateLoanScenario({
-          chainId: CHAIN_ID,
+        const scenario = setupMockedScenario('create-loan', {
           presetRange: 50,
           approved,
           leverage: hasLeverage,
@@ -56,50 +48,31 @@ describe('CreateLoanForm (mocked)', () => {
           marketVersion,
           routeCalldata,
         })
-        const onPricesUpdated = cy.spy().as('onPricesUpdated')
+        const { borrow, collateral, assert } = scenario
 
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId: CHAIN_ID })
+        cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <CreateLoanForm networks={llamaNetworks} onPricesUpdated={onPricesUpdated} />
-          </MockLoanTestWrapper>,
-        )
-
-        writeCreateLoanForm({
+        writeCreateLoanForm(scenario, {
           collateral,
           borrow,
           leverageEnabled,
           hasLeverage,
           waitForRoutes: leverageEnabled,
-          isMocked: true,
         })
-        checkLoanDetailsLoaded({ leverageEnabled, controllerApproved, isMocked: true })
+        checkLoanDetailsLoaded(scenario, { leverageEnabled })
 
-        cy.then(assertPreSubmit)
-        submitCreateLoanForm({ controllerApproved, isMocked: true }).then(assertSubmit)
+        cy.then(assert.beforeSubmit)
+        submitCreateLoanForm(scenario).then(assert.afterSubmit)
       })
     },
   )
 
   it('hides leverage for an unlisted ZapV2 market', () => {
-    const { llamaApi, market } = createCreateLoanScenario({
-      chainId: CHAIN_ID,
-      presetRange: 50,
-      approved: true,
-      leverage: true,
-    })
-    Object.assign((market as LendMarketTemplate).addresses, { controller: zeroAddress })
-    setLlamaApi(llamaApi)
-    setGasInfo({ chainId: CHAIN_ID })
+    const scenario = setupMockedScenario('create-loan', { presetRange: 50, approved: true, leverage: true })
+    Object.assign((scenario.market as LendMarketTemplate).addresses, { controller: zeroAddress })
     cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
 
-    cy.mount(
-      <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-        <CreateLoanForm networks={llamaNetworks} onPricesUpdated={cy.spy()} />
-      </MockLoanTestWrapper>,
-    )
+    cy.mount(<LlamalendFormTest scenario={scenario} form="create-loan" />)
 
     cy.get('[data-testid="leverage-checkbox"]').should('not.exist')
     cy.get('@routerRoutes.all').should('have.length', 0)
