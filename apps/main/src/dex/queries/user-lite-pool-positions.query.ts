@@ -5,7 +5,6 @@ import type { UserChainParams, UserChainQuery } from '@evm-ui/queries/query-type
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { PromisePool } from '@supercharge/promise-pool'
-import type { QueryData } from '@ui/features/queries/util'
 import { decimal, decimalGreaterThan, decimalSum, ZERO } from '@ui/lib/decimal'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -39,5 +38,3 @@ export const {
   }),
   category: 'dex.user',
 })
-
-export type UserLitePoolPositions = QueryData<typeof useUserLitePoolPositions>

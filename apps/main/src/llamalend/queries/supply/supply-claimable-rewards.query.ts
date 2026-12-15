@@ -6,7 +6,7 @@ import { claimableRewardsValidationSuite, requireGauge } from '../validation/sup
 
 export type ClaimableReward = { token: Address; symbol: string; amount: Decimal }
 
-export const { useQuery: useClaimableRewards, fetchQuery: fetchClaimableRewards } = queryFactory({
+export const { useQuery: useClaimableRewards } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams) =>
     ({ name: 'claimableRewards', chainId, marketId, userAddress }) as const,
   queryFn: async ({ marketId, userAddress }: UserMarketQuery) =>
@@ -15,7 +15,7 @@ export const { useQuery: useClaimableRewards, fetchQuery: fetchClaimableRewards 
   validationSuite: claimableRewardsValidationSuite,
 })
 
-export const { useQuery: useClaimableCrv, fetchQuery: fetchClaimableCrv } = queryFactory({
+export const { useQuery: useClaimableCrv } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams) =>
     ({ name: 'claimableCrv', chainId, marketId, userAddress }) as const,
   queryFn: async ({ marketId, userAddress }: UserMarketQuery) =>

@@ -28,6 +28,7 @@ export const Contracts = ({ chainId, poolAddress, lpTokenAddress, gauge, oracles
       <SectionContentCard>
         {poolAddress && (
           <AddressActionInfo
+            testId="pool-contract"
             chainId={chainId}
             address={poolAddress}
             display={addressDisplay}

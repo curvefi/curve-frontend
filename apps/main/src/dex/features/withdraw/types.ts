@@ -24,7 +24,7 @@ export type UserWithdrawParams = FieldsOf<DeepPartial<UserWithdrawQuery>>
 export type WithdrawQuoteParams = UserWithdrawParams &
   PoolQuery & { mode: WithdrawMode; slippage: Decimal; isWrapped: boolean }
 
-export type WithdrawLpQuery = PoolQuery & { isWrapped: boolean; lpAmount: Decimal }
+type WithdrawLpQuery = PoolQuery & { isWrapped: boolean; lpAmount: Decimal }
 export type WithdrawLpParams = FieldsOf<WithdrawLpQuery>
 export type WithdrawMaxQuery = WithdrawLpQuery & { index: number }
 export type WithdrawMaxParams = FieldsOf<WithdrawMaxQuery>

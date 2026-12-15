@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import { styled } from 'styled-components'
-import { useConnection, useReadContract } from 'wagmi'
-import { ABI_VECRV } from '@/dao/abis/vecrv'
+import { useConnection } from 'wagmi'
 import { ErrorMessage } from '@/dao/components/ErrorMessage'
 import { MetricsTitle } from '@/dao/components/MetricsComp'
-import { CONTRACT_VECRV } from '@/dao/constants'
 import { invalidateProposal, useProposal } from '@/dao/queries/proposal.query'
+import { useSnapshotVotingPower } from '@/dao/queries/snapshot-voting-power.query'
 import type { ProposalUrlParams } from '@/dao/types/dao.types'
 import type { ProposalType } from '@curvefi/prices-api/proposal'
 import { daoPages } from '@evm-ui/shared/routes'
@@ -14,7 +13,6 @@ import { IconButton } from '@legacy-ui/IconButton'
 import { Spinner, SpinnerWrapper } from '@legacy-ui/Spinner'
 import { TooltipButton as Tooltip } from '@legacy-ui/Tooltip/TooltipButton'
 import { breakpoints } from '@legacy-ui/utils'
-import { Chain } from '@primitives/network.utils'
 import { maybes } from '@primitives/objects.utils'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { useParams } from '@ui/hooks/router'
@@ -57,14 +55,9 @@ export const Proposal = () => {
     [proposal?.status, proposal?.timestamp, dataUpdatedAt],
   )
 
-  const enabled = !!userAddress && proposal?.block != null
-  const { data: votingPower, isLoading: snapshotVeCrvLoading } = useReadContract({
-    chainId: Chain.Ethereum,
-    abi: ABI_VECRV,
-    address: CONTRACT_VECRV,
-    functionName: 'balanceOfAt',
-    args: enabled ? ([userAddress, BigInt(proposal.block)] as const) : undefined,
-    query: { enabled, select: vecrv => Number(vecrv) / 1e18 },
+  const { data: votingPower, isLoading: snapshotVeCrvLoading } = useSnapshotVotingPower({
+    userAddress,
+    blockNumber: proposal?.block,
   })
 
   const snapshotVeCrv = useMemo(

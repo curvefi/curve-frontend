@@ -3,18 +3,14 @@ import { getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
 import type { MarketTemplate, UserPositionStatus } from '@/llamalend/llamalend.types'
 import type { AssetDetails, LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import type { INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import { Chain } from '@curvefi/prices-api'
-import { getUserMarketCollateralEvents as getMintUserMarketCollateralEvents } from '@curvefi/prices-api/crvusd'
-import { getUserMarketCollateralEvents as getLendUserMarketCollateralEvents } from '@curvefi/prices-api/lending'
 import type { BadDebt } from '@curvefi/prices-api/liquidations'
 import { getLib, requireLib } from '@evm-ui/features/connect-wallet'
-import type { Wallet } from '@evm-ui/features/connect-wallet/lib/types'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import { CRVUSD, requireBlockchainId } from '@evm-ui/utils'
-import { type Address, Hex } from '@primitives/address.utils'
+import type { Address } from '@primitives/address.utils'
 import type { Amount, Decimal } from '@primitives/decimal.utils'
 import { MarketAssetsType } from '@primitives/llamalend/markets.constants'
 import {
@@ -370,23 +366,6 @@ export const calculateLendMarketTvlUsd = ({
 
 export const calculateMintMarketTvlUsd = ({ collateralAmountUsd }: { collateralAmountUsd: number }) =>
   collateralAmountUsd
-
-/**
- * Sends a new transaction hash to the backend to update user events.
- * Note that the backend data will not be directly updated, but this will trigger a background refresh.
- * Therefore, we don't invalidate the `userLendCollateralEvents` query immediately after calling this function.
- */
-export const updateUserEventsApi = async (
-  wallet: Wallet,
-  { blockchainId }: { blockchainId: LlamaNetworkId },
-  market: MarketTemplate,
-  txHash: string,
-) => {
-  const [address, updateEvents] = isLendMarket(market)
-    ? [market.addresses.controller, getLendUserMarketCollateralEvents]
-    : [market.controller, getMintUserMarketCollateralEvents]
-  return await updateEvents(wallet.address, blockchainId, address as Address, txHash as Hex)
-}
 
 /**
  * Returns the minimum converted crvUSD balance in a user’s AMM bands that must be

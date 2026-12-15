@@ -26,7 +26,7 @@ describe('Create loan', () => {
     const expectError = 'maximum collateral amount'
 
     it(getMarketTitle(market), () => {
-      cy.visit(getMarketPath(market), { onBeforeLoad: win => (win.CypressTestConnectorChain = chainId) })
+      cy.visit(getMarketPath(market))
       writeCreateLoanForm(E2E_SCENARIO, { collateral, borrow, leverage })
       checkLoanDetailsLoaded(E2E_SCENARIO, { leverage, expectError })
       checkLoanRangeSlider(E2E_SCENARIO)

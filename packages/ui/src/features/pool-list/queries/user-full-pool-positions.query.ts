@@ -31,5 +31,5 @@ export const {
   category: 'dex.user',
 })
 
-export type UserFullPoolPositions = QueryData<typeof useUserFullPoolPositions>
+type UserFullPoolPositions = QueryData<typeof useUserFullPoolPositions>
 export type UserFullPoolPosition = UserFullPoolPositions[number]

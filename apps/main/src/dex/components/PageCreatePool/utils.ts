@@ -1,6 +1,7 @@
 import { isAddress } from 'viem'
 import { STABLESWAP, CRYPTOSWAP, FXSWAP, NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import type { SwapType, TokenState } from '@/dex/components/PageCreatePool/types'
+import { ORACLE_METHOD_PATTERN } from '@/dex/queries/create-pool/create-pool.validation'
 
 export const checkSwapType = (swapType: SwapType) => swapType !== ''
 
@@ -77,7 +78,7 @@ export const checkParameters = (
 export const checkPoolInfo = (stableswapNg: boolean, swapType: SwapType, poolSymbol: string, poolName: string) =>
   poolSymbol !== '' && poolName !== '' && (swapType == STABLESWAP || stableswapNg)
 
-export const validateOracleFunction = (functionName: string) => functionName.endsWith('()')
+export const validateOracleFunction = (functionName: string) => ORACLE_METHOD_PATTERN.test(functionName)
 
 export const oraclesReady = (tokens: TokenState[]) => {
   const oracleTokens = tokens.filter(token => token.ngAssetType === NG_ASSET_TYPE.ORACLE)

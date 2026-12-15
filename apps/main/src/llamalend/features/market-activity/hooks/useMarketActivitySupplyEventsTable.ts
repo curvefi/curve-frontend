@@ -11,9 +11,9 @@ import { DEFAULT_PAGE_SIZE, getPageCount } from '@ui/features/tables/data-table.
 import { t } from '@ui/lib/i18n'
 import type { MarketSupplyActivityProps } from '../types'
 
-export type MarketSupplyEventRow = VaultEvent & Pick<MarketSupplyActivityProps, 'borrowToken' | 'vaultToken'>
+type MarketSupplyEventRow = VaultEvent & Pick<MarketSupplyActivityProps, 'borrowToken' | 'vaultToken'>
 
-export const toActivityRow = ({
+const toActivityRow = ({
   txHash,
   timestamp,
   provider: address,

@@ -278,6 +278,7 @@ const config = [
               importNames: ['useQuery', 'useQueries', 'UseQueryOptions'],
               message: 'Import useQuery, useQueries and QueryOptions from @ui/features/queries/query-hooks instead.',
             },
+            { name: 'wagmi', importNames: ['useReadContract'], message: 'Define a query with queryFactory instead.' },
           ],
         },
       ],
