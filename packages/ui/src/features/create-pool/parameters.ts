@@ -62,21 +62,18 @@ export const CRYPTOSWAP_PARAMETERS: PoolParameter[] = [
   },
 ]
 
-export const FXSWAP_PARAMETERS: PoolParameter[] = CRYPTOSWAP_PARAMETERS.map(parameter => {
-  switch (parameter.name) {
-    case 'allowedExtraProfit':
-      return {
-        ...parameter,
-        label: t`Allowed extra profit / min adjustment step`,
-        helperText: () => t`Profit retained before rebalancing; minimum adjustment step for FXSwap V3`,
-      }
-    case 'adjustmentStep':
-      return {
-        ...parameter,
-        label: t`Adjustment step / max adjustment step`,
-        helperText: () => t`Price scale adjustment size; maximum adjustment step for FXSwap V3`,
-      }
-    default:
-      return parameter
-  }
-})
+const FXSWAP_OVERRIDES: Partial<Record<PoolParameter['name'], Pick<PoolParameter, 'label' | 'helperText'>>> = {
+  allowedExtraProfit: {
+    label: t`Allowed extra profit / min adjustment step`,
+    helperText: () => t`Profit retained before rebalancing; minimum adjustment step for FXSwap V3`,
+  },
+  adjustmentStep: {
+    label: t`Adjustment step / max adjustment step`,
+    helperText: () => t`Price scale adjustment size; maximum adjustment step for FXSwap V3`,
+  },
+}
+
+export const FXSWAP_PARAMETERS: PoolParameter[] = CRYPTOSWAP_PARAMETERS.map(parameter => ({
+  ...parameter,
+  ...FXSWAP_OVERRIDES[parameter.name],
+}))

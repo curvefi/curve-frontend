@@ -247,7 +247,7 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
-            (poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(p => p.name),
+            poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
             poolType?.requiresInitialPrices &&
               getCreatePoolInitialPriceIndices(values.tokenCount).map(createPoolInitialPriceField),
           )}
