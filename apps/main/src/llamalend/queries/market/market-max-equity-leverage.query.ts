@@ -4,7 +4,7 @@ import { MarketTemplate } from '@/llamalend/llamalend.types'
 import { useMarketMaxLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { validateRange } from '@/llamalend/queries/validation/borrow-fields.validation'
-import { marketLeverageValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
+import { leverageAllowedValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
 import type { IChainId } from '@curvefi/api/lib/interfaces'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { MarketParams, MarketQuery } from '@evm-ui/queries/query-types'
@@ -27,7 +27,7 @@ const { useQuery: useMarketMaxEquityLeverage } = queryFactory({
   },
   category: 'llamalend.market',
   validationSuite: createValidationSuite(({ chainId, marketId, range }: MaxEquityLeverageParams) => {
-    marketLeverageValidationSuite.run({ chainId, marketId })
+    leverageAllowedValidationSuite.run({ chainId, marketId })
     group('rangeValidationGroup', () => validateRange(range))
   }),
 })

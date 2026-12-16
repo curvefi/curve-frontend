@@ -107,7 +107,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
   useOnChangeCallback(market, () => resetCreateLoanExpectedCollateral(params))
   // use the default market slippage, unless the user changed it in this form
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
-  // Clear leverage state if the loaded market is not supported by the current provider
+  // Clear leverage state if leverage is not allowed on the loaded market
   useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageAvailable === false)
 
   const isControllerApproved = useCreateLoanControllerApproval({

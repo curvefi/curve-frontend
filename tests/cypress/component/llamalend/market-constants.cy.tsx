@@ -6,7 +6,7 @@ import {
   DELEGATION_ZAP_ALIASES,
   DEPRECATED_LLAMAS,
   MARKETS_ALERTS,
-  MARKETS_LEVERAGE_CONFIG,
+  LEVERAGE_ALLOWLIST,
 } from '@/llamalend/markets.constants'
 import { ALIASES_ETHEREUM } from '@curvefi/llamalend-api/lib/constants/aliases'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -83,7 +83,7 @@ describe('llama market constants', () => {
   })
 
   it('keeps every ZapV2 market address checksummed', () => {
-    for (const chainMarkets of recordValues(MARKETS_LEVERAGE_CONFIG)) {
+    for (const chainMarkets of recordValues(LEVERAGE_ALLOWLIST)) {
       for (const [controllerAddress, { providers }] of Object.entries(chainMarkets)) {
         expect(controllerAddress, `expected address to be checksummed`).to.eq(getAddress(controllerAddress))
         expect(providers.length, `${controllerAddress} must enable at least one provider`).to.be.greaterThan(0)

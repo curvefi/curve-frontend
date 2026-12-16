@@ -1,7 +1,7 @@
 import { group } from 'vest'
 import { getMarket, hasZapV0, hasZapV2 } from '@/llamalend/llama.utils'
 import { validateRange } from '@/llamalend/queries/validation/borrow-fields.validation'
-import { marketLeverageValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
+import { leverageAllowedValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
 import type { IChainId } from '@curvefi/api/lib/interfaces'
 import type { MarketQuery } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -23,7 +23,7 @@ export const { useQuery: useMarketMaxLeverage } = queryFactory({
   },
   category: 'llamalend.market',
   validationSuite: createValidationSuite(({ chainId, marketId, range }: MaxLeverageParams) => {
-    marketLeverageValidationSuite.run({ chainId, marketId })
+    leverageAllowedValidationSuite.run({ chainId, marketId })
     group('rangeValidationGroup', () => validateRange(range))
   }),
 })

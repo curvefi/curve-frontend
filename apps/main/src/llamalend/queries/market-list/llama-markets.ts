@@ -8,7 +8,7 @@ import {
   calculateMarketSolvency,
   calculateMintMarketTvlUsd,
   createGetBadDebtMarket,
-  getMarketLeverageConfig,
+  getLeverageAllowlistEntry,
   isLeverageAllowed,
   lowSolvencyDeprecatedMessage,
 } from '@/llamalend/llama.utils'
@@ -134,7 +134,7 @@ const getAllowedLeverage = (
   const chainId = requireChainId(blockchainId)
   return {
     maxLegacyLeverage: isLeverageAllowed(chainId, controllerAddress) ? leverage : null,
-    maxEquityLeverage: getMarketLeverageConfig(chainId, controllerAddress) ? maxEquityLeverage : null,
+    maxEquityLeverage: getLeverageAllowlistEntry(chainId, controllerAddress) ? maxEquityLeverage : null,
   }
 }
 

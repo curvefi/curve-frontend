@@ -36,7 +36,7 @@ import { formatToken } from '@ui/lib/tokens'
 import { getMarketAssetsType } from './market-assets-type.utils'
 import {
   DELEGATION_ZAP_ALIASES,
-  MARKETS_LEVERAGE_CONFIG,
+  LEVERAGE_ALLOWLIST,
   SOLVENCY_THRESHOLDS,
   // eslint-disable-next-line no-restricted-imports -- the only reader of ZAP_V0_MINT_MARKETS, through isZapV0MintMarket
   ZAP_V0_MINT_MARKETS,
@@ -71,8 +71,8 @@ export const getMarketLeverageSlippage = (chainId: number, controllerAddress: Ad
     maybe(getMarketAssetsType(chainId, controllerAddress), type => SLIPPAGE_KEY_BY_ASSETS_TYPE[type]) ?? 'leverage'
   ].default
 
-export const getMarketLeverageConfig = (chainId: number, controllerAddress: Address) =>
-  MARKETS_LEVERAGE_CONFIG[chainId]?.[getAddress(controllerAddress)]
+export const getLeverageAllowlistEntry = (chainId: number, controllerAddress: Address) =>
+  LEVERAGE_ALLOWLIST[chainId]?.[getAddress(controllerAddress)]
 
 /**
  * Resolves leverage providers from the market whitelist: approved markets get every provider on Beta and only their
@@ -83,7 +83,7 @@ export const getMarketLeverageProviders = (
   controllerAddress: Address | undefined,
   releaseChannel: ReleaseChannel,
 ) => {
-  const config = controllerAddress && getMarketLeverageConfig(chainId, controllerAddress)
+  const config = controllerAddress && getLeverageAllowlistEntry(chainId, controllerAddress)
   return maybe(config, config => (releaseChannel === ReleaseChannel.Beta ? RouteProviders : config.providers))
 }
 
@@ -114,7 +114,7 @@ export const isLeverageAllowed = (chainId: number | Nullish, controllerAddress: 
   maybes(
     [chainId, controllerAddress],
     (chainId, controllerAddress) =>
-      !!getMarketLeverageConfig(chainId, controllerAddress) ||
+      !!getLeverageAllowlistEntry(chainId, controllerAddress) ||
       !!isZapV0MintMarket(requireBlockchainId(chainId), controllerAddress),
   )
 

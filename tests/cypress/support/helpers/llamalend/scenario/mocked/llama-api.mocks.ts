@@ -1,6 +1,6 @@
 import { zeroAddress } from 'viem'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
-import { DEPRECATED_LLAMAS, MARKETS_ALERTS, MARKETS_LEVERAGE_CONFIG } from '@/llamalend/markets.constants'
+import { DEPRECATED_LLAMAS, MARKETS_ALERTS, LEVERAGE_ALLOWLIST } from '@/llamalend/markets.constants'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
@@ -56,10 +56,10 @@ export const createMockMintMarket = (overrides: object) =>
 
 const createMockLendRates = () => ({ borrowApr: '0.1', borrowApy: '0.1', lendApr: '0.04', lendApy: '0.04' })
 
-// ZapV2 tests need an active controller recognized by the market config, arbitrary addresses disable leverage providers
-const oneConfiguredZapV2Controller = () =>
+// ZapV2 tests need an active controller on the leverage allowlist, arbitrary addresses disable leverage providers
+const oneAllowedLeverageController = () =>
   oneOf(
-    ...recordEntries(MARKETS_LEVERAGE_CONFIG[Chain.Ethereum] ?? {})
+    ...recordEntries(LEVERAGE_ALLOWLIST[Chain.Ethereum] ?? {})
       .filter(
         ([controller]) =>
           !DEPRECATED_LLAMAS.Lend.ethereum?.[controller] &&
@@ -166,7 +166,7 @@ export const createMockLendMarket = (overrides?: object) =>
     borrowed_token: { symbol: 'crvUSD', address: CRVUSD_ADDRESS, decimals: 18 },
     addresses: {
       amm: oneAddress(),
-      controller: oneConfiguredZapV2Controller(),
+      controller: oneAllowedLeverageController(),
       vault: oneAddress(),
       gauge: oneAddress(),
     },
