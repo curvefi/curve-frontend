@@ -12,7 +12,7 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 const { Spacing } = SizesAndSpaces
 
 const CreateEvmPoolForm = ({ network }: { network: NetworkConfig }) => (
-  <CreatePoolForm {...useCreatePoolForm(network)} />
+  <CreatePoolForm key={network.chainId} {...useCreatePoolForm(network)} />
 )
 
 export const PageCreatePool = () => {

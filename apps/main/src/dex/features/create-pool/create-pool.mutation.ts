@@ -13,7 +13,7 @@ import { invalidateLitePoolList } from '@ui/features/pool-list/queries/lite-pool
 import { useCreatedPools } from '@ui/features/storage/useSessionStorage'
 import { t } from '@ui/lib/i18n'
 import { getDeploymentParams } from './create-pool.utils'
-import type { CreatedPool, CreatePoolMutation } from './types'
+import type { DeploymentParams } from './types'
 
 const deployPool = (curve: CurveApi, params: CreatePoolQuery) => {
   const [type, impl, args] = getCreatePoolImplementation(curve, params)
@@ -45,10 +45,10 @@ const getDeployedPoolAddress = (curve: CurveApi, params: CreatePoolQuery, transa
 export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number; networkId: string }) => {
   const { address: userAddress } = useConnection()
   const [, setCreatedPools] = useCreatedPools(networkId)
-  const [data, setData] = useState<CreatedPool>()
+  const [poolAddress, setPoolAddress] = useState<Address>()
   const { mutate, error, isPending, isSuccess, status } = useEvmMutation({
     mutationKey: [{ name: 'createPool', chainId, userAddress }] as const,
-    buildContext: ({ values, ...params }: CreatePoolMutation, context) => ({
+    buildContext: (params: DeploymentParams, context) => ({
       ...context,
       curve: requireLib('curveApi'),
       // The validation suite runs before this context is built.
@@ -63,10 +63,10 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
     pendingMessage: () => t`Deploying pool`,
     confirmingMessage: () => t`Waiting for pool deployment confirmation`,
     successMessage: () => t`Pool deployment confirmed`,
-    syncWithChain: async ({ transaction }, _receipt, { values }, { curve, query }) => {
+    syncWithChain: async ({ transaction }, _receipt, _variables, { curve, query }) => {
       const [, impl] = getCreatePoolImplementation(curve, query)
       const pool = (await getDeployedPoolAddress(curve, query, transaction)) as Address
-      setData({ pool, values, userAddress: query.userAddress })
+      setPoolAddress(pool)
       setCreatedPools(pools => [...new Set([...pools, pool])])
       await impl.fetchRecentlyDeployedPool(pool)
       await invalidateLitePoolList({ chainId })
@@ -74,11 +74,11 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
   })
 
   return {
-    data,
+    poolAddress,
     error,
     isPending,
     isSuccess,
     status,
-    onSubmit: (values: CreatePoolInputs) => mutate({ ...getDeploymentParams(values), values }),
+    onSubmit: (values: CreatePoolInputs) => mutate(getDeploymentParams(values)),
   }
 }

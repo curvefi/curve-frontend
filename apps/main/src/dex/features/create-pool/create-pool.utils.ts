@@ -15,9 +15,14 @@ import {
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
 import { TWOCRYPTO_PRESETS, TRICRYPTO_PRESETS } from '@ui/features/create-pool/presets'
-import type { CreatePoolInputs, CreatePoolToken, PoolTypeOption } from '@ui/features/create-pool/types'
+import type {
+  CreatePoolComputed,
+  CreatePoolInputs,
+  CreatePoolToken,
+  PoolTypeOption,
+} from '@ui/features/create-pool/types'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
-import { allTokenFields, getPoolDefaultValues, type PoolTokenComputed } from '@ui/features/pool-forms/pool-form.utils'
+import { allTokenFields, getPoolDefaultValues } from '@ui/features/pool-forms/pool-form.utils'
 import type { CreatePoolContext, DeploymentParams } from './types'
 
 function getCryptoType(count: number) {
@@ -87,11 +92,11 @@ export function getDeploymentParams(values: CreatePoolInputs): DeploymentParams 
 }
 
 export function checkStepsCompleted(
-  { values, params, formState }: ValidatedForm<CreatePoolInputs, CreatePoolContext, PoolTokenComputed>,
+  { values, params, formState }: ValidatedForm<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>,
   supported: boolean,
 ) {
   const { poolType, tokenCount, addLiquidity } = values
-  const data: CreatePoolInputs & PoolTokenComputed = { ...params, ...values }
+  const data: CreatePoolInputs & CreatePoolComputed = { ...params, ...values }
   const type = poolType && POOL_TYPES[poolType]
   const steps = recordEntries({
     tokens: range(tokenCount).map(createPoolTokenField),

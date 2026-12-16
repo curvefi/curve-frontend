@@ -8,12 +8,12 @@ import {
   getCreatePoolInitialPriceIndices,
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
-import type { CreatePoolInputs } from '@ui/features/create-pool/types'
-import { poolAmountField, type PoolTokenComputed } from '@ui/features/pool-forms/pool-form.utils'
+import type { CreatePoolComputed, CreatePoolInputs } from '@ui/features/create-pool/types'
+import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
-export const createPoolFormValidationSuite = createValidationSuite((values: CreatePoolInputs & PoolTokenComputed) => {
+export const createPoolFormValidationSuite = createValidationSuite((values: CreatePoolInputs & CreatePoolComputed) => {
   const { tokenCount, poolType, addLiquidity } = values
   const tokens = getCreatePoolTokens(values, tokenCount)
   each(tokens, (token, index) => {
@@ -28,6 +28,14 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
           .gt(0)
       })
       validateDepositBalance(values, values[field], index)
+    })
+  })
+  skipWhen(!('isSeed' in values), () => {
+    test('isSeed', 'The pool already has liquidity', () => {
+      enforce(values.isSeed).equals(true)
+    })
+    test('expectedLp', 'Deposit quote must be positive', () => {
+      enforce(values.expectedLp).isDecimal().gt(0)
     })
   })
   test('poolType', 'Select a pool type', () => {

@@ -1,4 +1,3 @@
-import { useEffect, useEffectEvent } from 'react'
 import { useConnection } from 'wagmi'
 import { ROUTE } from '@/dex/constants'
 import { useCreatePoolAvailability } from '@/dex/queries/create-pool/create-pool-availability.query'
@@ -15,12 +14,12 @@ import { useWallet } from '@evm-ui/features/connect-wallet'
 import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { scanAddressPath } from '@legacy-ui/utils'
 import { fromEntries, maybe, notFalsy } from '@primitives/objects.utils'
-import type { CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
+import type { CreatePoolComputed, CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
+import { useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
-import { getPoolAmounts, poolMaxAmountField, type PoolTokenComputed } from '@ui/features/pool-forms/pool-form.utils'
+import { poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery, q } from '@ui/features/queries/util'
-import { decimalEqual } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { useCreatePoolMutation } from './create-pool.mutation'
 import { checkStepsCompleted, getCreatePoolTypes, getDeploymentParams, getTokenDefaults } from './create-pool.utils'
@@ -61,35 +60,29 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const poolTypes = getCreatePoolTypes(network, tokenCount, !!basePool_1)
   const supported = poolTypes.some(type => type.id === poolType && !type.disabled)
   const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
-  const created = deployment.data
-  const poolAddress = created?.pool
-  const liquidity = useInitialLiquidity({ inputs, poolAddress, enabled: deployment.isSuccess && addLiquidity })
+  const { poolAddress } = deployment
+  const liquidity = useInitialLiquidity({ inputs, deployment })
+  const { isSeed, expectedLp } = liquidity
   const isPending = deployment.isPending || liquidity.isPending
-  const inputsDisabled = isPending || !!created || deployment.isSuccess
+  const inputsDisabled = isPending || !!poolAddress || deployment.isSuccess
   const tokens = useCreatePoolTokens({ network, inputs, inputsDisabled })
   const fee = useCreatePoolEstimateGas(
     { ...getDeploymentParams(params), chainId, userAddress },
     !!poolType && supported && !inputsDisabled && !isDebouncing && !!userAddress,
   )
-  const form = useFormValidation<CreatePoolInputs, CreatePoolContext, PoolTokenComputed>({
+  const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
     inputs,
     validation: createPoolFormValidationSuite,
-    computed: addLiquidity
-      ? fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))
-      : {},
+    computed: {
+      ...(addLiquidity && fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))),
+      ...(poolAddress && addLiquidity && !liquidity.isSuccess && { isSeed, expectedLp }),
+    },
     isSubmitting: isPending,
-    disabled: created ? !liquidity.ready : !supported || deployment.isSuccess,
+    disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
   })
-  const onSubmit = form.handleSubmit(created ? liquidity.onSubmit : deployment.onSubmit)
+  const onSubmit = form.handleSubmit(poolAddress ? liquidity.onSubmit : deployment.onSubmit)
 
-  const autoSubmit = useEffectEvent((reviewed: CreatePoolInputs) => {
-    const submitted = getPoolAmounts(reviewed, reviewed.tokenCount)
-    if (!liquidity.amounts.every((amount, index) => decimalEqual(amount, submitted[index]))) return
-    void onSubmit()
-  })
-  useEffect(() => {
-    if (!form.isDisabled && created?.values.addLiquidity && liquidity.status === 'idle') autoSubmit(created.values)
-  }, [form.isDisabled, created, liquidity.status])
+  useOnChangeCallback(poolAddress && !form.isDisabled && liquidity.status === 'idle', onSubmit)
 
   return {
     ...tokens,
@@ -109,7 +102,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     availability: mapQuery(availability, data => data.tokenCounts),
     firstLiquidityInputOnly: true,
     creationFee: mapQuery(fee, data => data.estGasCost),
-    expectedLp: q(liquidity.expectedLp),
+    expectedLp: q(expectedLp),
     created: maybe(poolAddress, poolAddress => ({
       explorerUrl: scanAddressPath(chainId, poolAddress)!,
       depositUrl: ROUTE.pool({ blockchainId, poolAddress }),
@@ -124,7 +117,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     isFunded: liquidity.isSuccess,
     isLoading: form.isLoading || liquidity.isLoading,
     completed: checkStepsCompleted(form, supported),
-    error: deployment.error ?? liquidity.error ?? (created ? null : fee.error) ?? form.error,
+    error: deployment.error ?? liquidity.error ?? (poolAddress ? null : fee.error) ?? form.error,
     onSubmit,
   }
 }

@@ -5,7 +5,7 @@ import type { NumberFormatCategory } from '@primitives/number.utils'
 import type { MutationStatus } from '@tanstack/react-query'
 import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
-import type { PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
+import type { PoolDepositComputed, PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
 import type { CreatePoolSection } from './constants'
@@ -58,8 +58,11 @@ export type CreatePoolInputs = PoolTokenValues &
     addLiquidity: boolean
   }
 
+// TODO: Replace Partial with AllowUndefined once Stellar migrates to the new form hooks.
+export type CreatePoolComputed = PoolTokenComputed & Partial<Pick<PoolDepositComputed, 'isSeed' | 'expectedLp'>>
+
 export type CreatePoolFormValues = CreatePoolInputs &
-  PoolTokenComputed & { maxAmounts: (Decimal | undefined)[] | undefined }
+  CreatePoolComputed & { maxAmounts: (Decimal | undefined)[] | undefined }
 
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
