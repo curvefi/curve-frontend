@@ -2,7 +2,12 @@ import { chunk } from 'lodash'
 import { useCallback, useMemo } from 'react'
 import { type Address, erc20Abi, ethAddress, formatUnits, isAddressEqual } from 'viem'
 import { useBalance, useConfig, useReadContracts } from 'wagmi'
-import type { ChainQuery, UserQuery } from '@evm-ui/queries/query-types'
+import type { ChainQuery, UserChainParams, UserQuery } from '@evm-ui/queries/query-types'
+import {
+  isValidTokenBalance,
+  isValidTokenBalances,
+  type TokenBalanceQuery,
+} from '@evm-ui/queries/validation/token-balance-validation'
 import { uniqAddresses } from '@evm-ui/utils'
 import { zip } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -19,7 +24,6 @@ import { multicall } from '@wagmi/core'
 import { getBalanceQueryOptions, readContractsQueryOptions } from '@wagmi/core/query'
 
 type TokenQuery = { tokenAddress: Address }
-type TokenBalanceQuery = ChainQuery & UserQuery & TokenQuery
 
 /** Convert user collateral from GetBalanceReturnType to number */
 const convertBalance = ({ value, decimals }: Partial<GetBalanceReturnType>) =>
@@ -94,24 +98,21 @@ export const invalidateTokenBalances = async (
  * Unlike `useTokenBalances`, this hook cannot use `parseERC20Results` because throwing outside of a `select`
  * function would crash the component. Instead, errors are manually extracted from the multicall result.
  */
-export function useTokenBalance(
-  { chainId, userAddress, tokenAddress }: FieldsOf<TokenBalanceQuery>,
-  // TODO: refactor into a validation suite, same for usePoolTokenBalances and usePoolTokenDepositBalances
-  enabled = true,
-) {
-  const isEnabled = enabled && chainId != null && userAddress != null && tokenAddress != null
+export function useTokenBalance(params: FieldsOf<TokenBalanceQuery>, enabled?: boolean) {
+  const { tokenAddress } = params
+  const isValid = isValidTokenBalance(params)
   const isNativeToken = tokenAddress != null && isNative({ tokenAddress })
 
   const nativeBalance = useBalance({
-    ...(isEnabled ? { chainId, address: userAddress } : {}),
-    query: { enabled: isEnabled && isNativeToken, ...QUERY_CATEGORIES['global.tokenBalance'] },
+    ...(isValid ? { chainId: params.chainId, address: params.userAddress } : {}),
+    query: { enabled: isValid && isNativeToken && enabled, ...QUERY_CATEGORIES['global.tokenBalance'] },
   })
 
   // Spreading with ...readContractsQueryOptions() breaks Typescript's type inference, so we have to settle with the
   // least common denominator that does *not* cause type  inference issues, which is getERC20QueryContracts.
   const erc20Balance = useReadContracts({
-    contracts: isEnabled ? getERC20QueryContracts({ chainId, userAddress, tokenAddress }) : undefined,
-    query: { enabled: isEnabled && !isNativeToken, ...QUERY_CATEGORIES['global.tokenBalance'] },
+    contracts: isValid ? getERC20QueryContracts(params) : undefined,
+    query: { enabled: isValid && !isNativeToken && enabled, ...QUERY_CATEGORIES['global.tokenBalance'] },
   })
 
   if (isNativeToken) {
@@ -155,12 +156,12 @@ const getTokenBalanceQueryOptions = (config: Config, query: TokenBalanceQuery) =
  *   to prevent performance issues with large token lists (e.g., token selector modal)
  */
 export function useTokenBalances(
-  { chainId, userAddress, tokenAddresses = [] }: FieldsOf<ChainQuery & UserQuery> & { tokenAddresses?: Address[] },
+  { chainId, userAddress, tokenAddresses = [] }: UserChainParams & { tokenAddresses?: Address[] },
   enabled?: boolean,
 ) {
   const config = useConfig()
 
-  const isEnabled = chainId != null && userAddress != null && enabled
+  const isEnabled = isValidTokenBalances({ chainId, userAddress }) && enabled
   const uniqueAddresses = useMemo(() => uniqAddresses(tokenAddresses), [tokenAddresses])
 
   return useQueries({

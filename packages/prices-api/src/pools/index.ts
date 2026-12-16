@@ -233,6 +233,21 @@ export async function getPoolLiquidityEvents(
   return Schema.getPoolLiquidityEventsResponse.parse(response)
 }
 
+export type GetPoolActivityParams = { blockchainId: Chain; poolAddress: Address; page?: number; perPage?: number }
+
+export async function getPoolActivity(
+  { blockchainId, poolAddress, page, perPage }: GetPoolActivityParams,
+  options?: Options,
+) {
+  const host = getHost(options)
+  const query = addQueryString({ page, per_page: perPage })
+  const response = await fetch(`${host}/v1/activity/${blockchainId}/${poolAddress}${query}`, {
+    signal: options?.signal,
+  })
+
+  return Schema.getPoolActivityResponse.parse(response)
+}
+
 export type GetPoolMetadataParams = { blockchainId: Chain; poolAddress: Address }
 
 export async function getPoolMetadata({ blockchainId, poolAddress }: GetPoolMetadataParams, options?: Options) {

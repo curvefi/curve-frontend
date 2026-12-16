@@ -20,6 +20,7 @@ runEndpointCases('pools', [
   endpointCase('getPoolLiquidityEvents', () =>
     pools.getPoolLiquidityEvents({ ...poolSeed(), perPage: 10 }, requestOptions),
   ),
+  endpointCase('getPoolActivity', () => pools.getPoolActivity({ ...poolSeed(), perPage: 10 }, requestOptions)),
   endpointCase('getPoolMetadata', () => pools.getPoolMetadata(poolSeed(), requestOptions)),
   endpointCase('getPoolSnapshots', () => pools.getPoolSnapshots({ ...poolSeed(), ...nowRange() }, requestOptions)),
 ])
