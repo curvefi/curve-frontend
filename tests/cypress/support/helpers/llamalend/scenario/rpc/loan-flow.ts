@@ -82,6 +82,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   // the price impact of a route is calculated from the API token prices
   const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed
 
+  // with leverage, the seed repays part from one source and closes from the other, so runs cover both orders
   const [partialRepayFrom, closeFrom] = isLeveraged
     ? oneOf<[RepayFrom, RepayFrom]>(['collateral', 'wallet'], ['wallet', 'collateral'])
     : (['wallet', 'wallet'] as const)
