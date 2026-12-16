@@ -98,7 +98,7 @@ const shouldLoadParticipantCard = (rateType: MarketRateType) => {
 
 const shouldLoadMarketActivity = () => {
   cy.get('[data-testid="market-activity"]', TIMEOUTS['prices.activity']).within(() => {
-    cy.get('[data-testid="data-table"]', TIMEOUTS['prices.activity']).should('be.visible')
+    cy.get('[data-testid^="data-table-row-"]', TIMEOUTS['prices.activity']).first().should('be.visible')
     cy.get('[role="tablist"]').should('not.exist')
   })
 }
