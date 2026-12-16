@@ -71,8 +71,8 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
   const borrowToWallet = mapQuery(leverageEnabled, enabled => enabled === false)
   const maxDebt = mapQuery(max.debt, ({ maxDebt }) => maxDebt)
   const onMax = useCallback(() => {
-    const { maxDebt: debt, router } = assert(max.debt.data, 'expected max debt data')
-    if (router) routes?.onChange(router)
+    const { maxDebt: debt, routeProvider } = assert(max.debt.data, 'expected max debt data')
+    if (routeProvider) routes?.onChange(routeProvider)
     updateForm({ debt: getMaxBorrowAmount(debt, values.leverageEnabled) })
   }, [max.debt.data, routes, updateForm, values.leverageEnabled])
 

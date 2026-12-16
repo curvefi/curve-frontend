@@ -1,5 +1,5 @@
 import { group, skipWhen, test } from 'vest'
-import { isRouterRequired, tryGetMarket } from '@/llamalend/llama.utils'
+import { isRouteProviderRequired, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import {
   validateDebt,
@@ -72,17 +72,21 @@ function validateCreateLoanFieldsForMarket(
   params: FieldsOf<CreateLoanForm & { marketId: string }>,
   {
     requireDebt,
-    leverageProviders,
+    allowedRouteProviders,
     requireRouteProvider,
-  }: { requireDebt: boolean; leverageProviders: readonly RouteProvider[] | undefined; requireRouteProvider: boolean },
+  }: {
+    requireDebt: boolean
+    allowedRouteProviders: readonly RouteProvider[] | undefined
+    requireRouteProvider: boolean
+  },
 ) {
   const { marketId, leverageEnabled, routeId, userBorrowed } = params
   const market = tryGetMarket(marketId)
   skipWhen(!market, () => {
     const [type] = market ? getCreateLoanImplementation(market, !!leverageEnabled) : []
     // if we don't need debt we cannot need a route, as we need a route to calculate max debt
-    validateRoute(routeId, !!(type && requireDebt && leverageEnabled && isRouterRequired(type)))
-    if (requireRouteProvider) validateRouteProvider(routeId, leverageProviders, type === 'zapV2')
+    validateRoute(routeId, !!(type && requireDebt && leverageEnabled && isRouteProviderRequired(type)))
+    if (requireRouteProvider) validateRouteProvider(routeId, allowedRouteProviders, type === 'zapV2')
     skipWhen(type == null, () => {
       test('userBorrowed', `Borrow amount is not supported for creating loan ${type}`, () => {
         enforce(+(userBorrowed ?? '0')).equals(0)
@@ -104,7 +108,7 @@ export const createLoanFormValidationSuite = (marketId: string | undefined) =>
     })
     validateCreateLoanFieldsForMarket(
       { ...params, marketId },
-      { requireDebt: true, leverageProviders: undefined, requireRouteProvider: false },
+      { requireDebt: true, allowedRouteProviders: undefined, requireRouteProvider: false },
     )
   })
 
@@ -114,7 +118,7 @@ export const createLoanQueryValidationSuite = (options: {
   requireCollateral?: boolean
   requireMaxDebt?: boolean
   requireLeverageEnabled?: boolean
-  leverageProviders?: readonly RouteProvider[]
+  allowedRouteProviders?: readonly RouteProvider[]
   requireControllerApproval?: boolean
 }) => {
   const {
@@ -123,7 +127,7 @@ export const createLoanQueryValidationSuite = (options: {
     requireCollateral = false,
     ignoreMaxCollateral = !requireCollateral,
     requireLeverageEnabled = false,
-    leverageProviders,
+    allowedRouteProviders,
     requireControllerApproval = false,
   } = options
   return createValidationSuite((params: CreateLoanDebtParams & { isControllerApproved?: boolean }) => {
@@ -139,8 +143,8 @@ export const createLoanQueryValidationSuite = (options: {
     })
     validateCreateLoanFieldsForMarket(params, {
       requireDebt,
-      leverageProviders,
-      requireRouteProvider: 'leverageProviders' in options, // If omitted skips provider validation for queries
+      allowedRouteProviders,
+      requireRouteProvider: 'allowedRouteProviders' in options, // If omitted skips provider validation for queries
     })
   })
 }

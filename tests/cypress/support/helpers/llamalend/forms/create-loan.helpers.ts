@@ -15,7 +15,7 @@ import { submitLoanForm } from './loan-form.helpers'
 export const checkSwapDetails = (scenario: FormScenario, { hasPriceImpact }: { hasPriceImpact: boolean }) =>
   cy.get('[data-testid="loan-action-settings"]').within(() => {
     if (hasPriceImpact)
-      getActionValue('borrow-price-impact', getScenarioTimeout(scenario, 'simulation')).should('include', '%')
+      getActionValue('loan-price-impact', getScenarioTimeout(scenario, 'simulation')).should('include', '%')
     cy.get('[data-testid="borrow-slippage"]').should('be.visible')
     getActionValue('borrow-slippage', 'ui.render').should('include', '%')
   })

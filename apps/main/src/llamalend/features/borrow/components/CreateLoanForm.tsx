@@ -81,8 +81,8 @@ export const CreateLoanForm = <ChainId extends IChainId>({
   )
   const maxDebtBalance = mapQuery(maxDebt, ({ maxDebt }) => maxDebt)
   const onMax = useCallback(() => {
-    const { maxDebt: maxDebtAmount, router } = assert(maxDebt.data, 'expected max debt data')
-    if (router) routes?.onChange(router)
+    const { maxDebt: maxDebtAmount, routeProvider } = assert(maxDebt.data, 'expected max debt data')
+    if (routeProvider) routes?.onChange(routeProvider)
     updateForm({ debt: getMaxBorrowAmount(maxDebtAmount, values.leverageEnabled) })
   }, [maxDebt.data, routes, updateForm, values.leverageEnabled])
 

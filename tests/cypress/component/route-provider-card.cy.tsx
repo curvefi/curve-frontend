@@ -46,14 +46,14 @@ const mountRouteProviderCard = ({
   },
   isLoading = false,
   usdRate = constQ(1),
-  router = 'curve',
+  routeProvider = 'curve',
 }: {
   isSelected?: boolean
   enabled?: boolean
   route?: RouteResponse | null
   isLoading?: boolean
   usdRate?: QueryProp<number>
-  router?: RouteProvider
+  routeProvider?: RouteProvider
 } = {}) => {
   cy.mount(
     <ComponentTestWrapper config={mockedWagmiConfig}>
@@ -63,7 +63,7 @@ const mountRouteProviderCard = ({
         tokenOut={{ symbol: 'crvUSD', decimals: 18, usdRate }}
         isSelected={isSelected}
         bestOutputAmount="69.4241"
-        router={router}
+        routeProvider={routeProvider}
         onSelect={() => undefined}
       />
     </ComponentTestWrapper>,

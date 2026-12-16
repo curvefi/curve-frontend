@@ -6,7 +6,12 @@ import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarket
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { useBorrowMoreEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, hasZapV2, isPositionLeveraged, isRouterRequired } from '@/llamalend/llama.utils'
+import {
+  getMarketLeverageSlippage,
+  hasZapV2,
+  isPositionLeveraged,
+  isRouteProviderRequired,
+} from '@/llamalend/llama.utils'
 import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useBorrowMoreMutation } from '@/llamalend/mutations/borrow-more.mutation'
 import { useBorrowMoreControllerApproval } from '@/llamalend/queries/borrow-more/borrow-more-controller-approval.query'
@@ -53,13 +58,13 @@ const userDefaultValues = {
 /** Checks if we need a route for borrowing more */
 const isRouteRequired = (market: MarketTemplate | Nullish, leverageEnabled: boolean | undefined) => {
   const [implementation] = market ? getBorrowMoreImplementation(market, leverageEnabled) : []
-  return !!implementation && isRouterRequired(implementation)
+  return !!implementation && isRouteProviderRequired(implementation)
 }
 
 const isLeveragedBorrowMoreAvailable = (
   market: MarketTemplate | Nullish,
-  leverageProviders: readonly RouteProvider[] | undefined,
-) => maybe(leverageProviders, providers => hasZapV2(market) && providers.length > 0)
+  allowedRouteProviders: readonly RouteProvider[] | undefined,
+) => maybe(allowedRouteProviders, providers => hasZapV2(market) && providers.length > 0)
 
 export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   networks,
@@ -80,7 +85,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     controllerAddress,
     tokens,
     marketType,
-    leverageProviders,
+    allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
@@ -93,12 +98,12 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   const inputs = useFormValues<
     BorrowMoreFormValues,
     UserMarketParams<ChainId> & {
-      leverageProviders: readonly RouteProvider[] | undefined
+      allowedRouteProviders: readonly RouteProvider[] | undefined
       slippageType: typeof LEVERAGE
     }
   >({
     defaultValues: { ...userDefaultValues, leverageEnabled: undefined, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress, leverageProviders, slippageType: LEVERAGE },
+    context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
   })
   const max = useMaxBorrowMoreValues({
     params: inputs.params,
@@ -115,7 +120,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     marketId,
     onReset: () => inputs.reset(userDefaultValues),
     userAddress,
-    leverageProviders,
+    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -141,7 +146,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   // kept while the events reload after a transaction, so the default is only applied again when it changes
   const defaultLeverageEnabled = usePreviousValue(
     maybe(
-      leverageProviders,
+      allowedRouteProviders,
       providers =>
         providers.length > 0 &&
         maybe(collateralEvents.data, ({ isZapLeveraged, originalLeverage }) =>
@@ -215,10 +220,10 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
         getBorrowMoreGasEstimateQueryOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
       networks,
       zapAddress,
-      providers: leverageProviders,
+      routeProviders: allowedRouteProviders,
     }),
     max,
-    isLeverageAvailable: isLeveragedBorrowMoreAvailable(market, leverageProviders),
+    isLeverageAvailable: isLeveragedBorrowMoreAvailable(market, allowedRouteProviders),
     showBorrowToWallet: isEquityLeverageFlag && !!isPositionZapLeveraged,
     leverage: isEquityLeverageFlag
       ? equityLeverage.isZapLeveraged.data

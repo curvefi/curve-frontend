@@ -1,5 +1,5 @@
 import { skipWhen, test } from 'vest'
-import { isRouterRequired, tryGetMarket } from '@/llamalend/llama.utils'
+import { isRouteProviderRequired, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { getBorrowMoreImplementation } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import {
@@ -65,7 +65,7 @@ const validateBorrowMoreFieldsForMarket = ({
   const market = tryGetMarket(marketId)
   skipWhen(!market, () => {
     const [type] = market ? getBorrowMoreImplementation(market, leverageEnabled) : []
-    validateRoute(routeId, !!(debt && leverageEnabled && type && isRouterRequired(type)))
+    validateRoute(routeId, !!(debt && leverageEnabled && type && isRouteProviderRequired(type)))
     skipWhen(type == null, () => {
       test('userBorrowed', `Borrow amount is not supported for borrow more ${type}`, () => {
         enforce(+(userBorrowed ?? '0')).equals(0)
@@ -167,13 +167,13 @@ export const borrowMoreValidationSuite = ({
     }),
   )
 
-export const borrowMoreMutationValidationSuite = (leverageProviders: readonly RouteProvider[] | undefined) =>
+export const borrowMoreMutationValidationSuite = (allowedRouteProviders: readonly RouteProvider[] | undefined) =>
   createValidationSuite((params: BorrowMoreParams) => {
     borrowMoreValidationGroup(params, { requireDebt: true, requireMaxDebt: true })
     validateDebt(params.debt)
     const market = tryGetMarket(params.marketId)
     const [type] = market ? getBorrowMoreImplementation(market, params.leverageEnabled) : []
-    validateRouteProvider(params.routeId, leverageProviders, type === 'zapV2')
+    validateRouteProvider(params.routeId, allowedRouteProviders, type === 'zapV2')
   })
 
 export const leveragedBorrowMoreValidationSuite = createValidationSuite((params: BorrowMoreParams) =>

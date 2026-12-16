@@ -24,7 +24,7 @@ const getHeight = (testId: string, subelement?: string) =>
     .then($element => $element[0].getBoundingClientRect().height)
 
 const routes: MarketRoutes = {
-  providers: RouteProviders,
+  routeProviders: RouteProviders,
   queries: fromEntries(
     RouteProviders.map(router => [
       router,
@@ -38,7 +38,7 @@ const routes: MarketRoutes = {
   networks: { 1: {} as NetworkDef },
   chainId: 1,
   selectedRoute: mockRoutes[0],
-  selectedRouter: mockRoutes[0].router,
+  selectedRouteProvider: mockRoutes[0].router,
   enabled: true,
   onChange: () => undefined,
   onRefresh: () => Promise.resolve(),
@@ -95,7 +95,7 @@ allViewports().forEach(([width, height, viewport]) => {
         getHeight('borrow-liquidation-buffer').should('equal', expectedHeight)
         getHeight('borrow-apr').should('equal', expectedHeight)
         getHeight('borrow-exchange-rate').should('equal', expectedHeight)
-        getHeight('borrow-router-fee').should('equal', expectedHeight)
+        getHeight('loan-route-fee').should('equal', expectedHeight)
         getHeight('borrow-slippage').should('equal', expectedHeight)
         getHeight('estimated-tx-cost').should('equal', expectedHeight)
         getHeight('route-provider-accordion').should('equal', expectedHeight)
@@ -166,7 +166,7 @@ describe('route provider allowlist', () => {
       <ComponentTestWrapper config={mockedWagmiConfig}>
         <LoanActionSettings
           onSlippageChange={noop}
-          routes={{ ...routes, providers: ['enso'], selectedRoute: undefined, selectedRouter: undefined }}
+          routes={{ ...routes, routeProviders: ['enso'], selectedRoute: undefined, selectedRouteProvider: undefined }}
           userAddress={zeroAddress}
         />
       </ComponentTestWrapper>,

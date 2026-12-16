@@ -24,7 +24,7 @@ export type CreateLoanOptions = {
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   onReset: () => void
   userAddress: Address | undefined
-  leverageProviders: readonly RouteProvider[] | undefined
+  allowedRouteProviders: readonly RouteProvider[] | undefined
 }
 
 const approve = async (market: MarketTemplate, { userCollateral, leverageEnabled }: CreateLoanMutation) => {
@@ -63,7 +63,7 @@ export const useCreateLoanMutation = ({
   network: { chainId },
   marketId,
   userAddress,
-  leverageProviders,
+  allowedRouteProviders,
   ...props
 }: CreateLoanOptions) => {
   const config = useConfig()
@@ -90,7 +90,7 @@ export const useCreateLoanMutation = ({
       })
       return { hash: await create(market, variables) }
     },
-    validationSuite: createLoanQueryValidationSuite({ requireDebt: true, leverageProviders }),
+    validationSuite: createLoanQueryValidationSuite({ requireDebt: true, allowedRouteProviders }),
     pendingMessage: (mutation, { market }) => t`Creating loan... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Loan created! ${formatTokenAmounts(market, mutation)}`,
     ...props,

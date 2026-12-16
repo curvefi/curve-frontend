@@ -20,34 +20,34 @@ import { RouteProviderIcons, RouteProviderLabels } from './RouteProviders'
 
 const { Spacing } = SizesAndSpaces
 
-export type RouteProviderProps = {
+export type RouteProvidersAccordionProps = {
   queries: RouteQueries
   enabled: boolean
   selectedRoute: RouteResponse | undefined
-  selectedRouter: RouteProvider | undefined
-  onChange: (router: RouteProvider) => void
+  selectedRouteProvider: RouteProvider | undefined
+  onChange: (routeProvider: RouteProvider) => void
   tokenOut: RouteProviderCardProps['tokenOut']
   isExpanded: boolean
   onToggle: () => void
   onRefresh: () => void
   chainId: number
-  providers: readonly RouteProvider[]
+  routeProviders: readonly RouteProvider[]
 }
 
 export const RouteProvidersAccordion = ({
   queries,
   enabled,
   selectedRoute,
-  selectedRouter,
+  selectedRouteProvider,
   onChange,
   tokenOut,
   isExpanded,
   onToggle,
   onRefresh,
   chainId,
-  providers,
-}: RouteProviderProps) => {
-  const queryList = useMemo(() => providers.map(provider => queries[provider]), [providers, queries])
+  routeProviders,
+}: RouteProvidersAccordionProps) => {
+  const queryList = useMemo(() => routeProviders.map(provider => queries[provider]), [routeProviders, queries])
   const maxAmountOut = useMemo(
     () => queries && decimalMax(...notFalsy(...queryList.flatMap(route => route.data?.amountOut))),
     [queryList, queries],
@@ -72,14 +72,14 @@ export const RouteProvidersAccordion = ({
             />
           ) : (
             !isExpanded &&
-            (selectedRouter || allLoading ? (
+            (selectedRouteProvider || allLoading ? (
               <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
                 {Icon && <Icon />}
                 <TypographySkeleton
                   query={q({
-                    data: selectedRouter && RouteProviderLabels[selectedRouter],
+                    data: selectedRouteProvider && RouteProviderLabels[selectedRouteProvider],
                     isLoading: allLoading,
-                    error: maybe(selectedRouter, r => queries[r].error) ?? null,
+                    error: maybe(selectedRouteProvider, r => queries[r].error) ?? null,
                   })}
                   placeholder="routeProvider"
                   variant="bodyXsRegular"
@@ -119,13 +119,13 @@ export const RouteProvidersAccordion = ({
             </Typography>
           </Stack>
           <Stack sx={{ gap: Spacing.xs }}>
-            {/* we don't need to handle providers.length === 0, this component shouldn't be displayed in that case */}
-            {providers.map(provider => (
+            {/* we don't need to handle routeProviders.length === 0, this component shouldn't be displayed in that case */}
+            {routeProviders.map(provider => (
               <RouteProviderCard
                 key={provider}
                 tokenOut={tokenOut}
-                isSelected={provider === selectedRouter}
-                router={provider}
+                isSelected={provider === selectedRouteProvider}
+                routeProvider={provider}
                 query={queries[provider]}
                 bestOutputAmount={maxAmountOut}
                 onSelect={onChange}

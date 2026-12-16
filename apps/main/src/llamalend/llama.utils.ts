@@ -75,16 +75,16 @@ export const getLeverageAllowlistEntry = (chainId: number, controllerAddress: Ad
   LEVERAGE_ALLOWLIST[chainId]?.[getAddress(controllerAddress)]
 
 /**
- * Resolves leverage providers from the market whitelist: approved markets get every provider on Beta and only their
- * explicitly tested providers on Stable/Legacy, while unlisted markets remain disabled.
+ * Resolves the allowed route providers from the leverage allowlist: allowed markets get every provider on Beta and only
+ * their explicitly tested providers on Stable/Legacy, while unlisted markets remain disabled.
  */
-export const getMarketLeverageProviders = (
+export const getAllowedRouteProviders = (
   chainId: number,
   controllerAddress: Address | undefined,
   releaseChannel: ReleaseChannel,
 ) => {
-  const config = controllerAddress && getLeverageAllowlistEntry(chainId, controllerAddress)
-  return maybe(config, config => (releaseChannel === ReleaseChannel.Beta ? RouteProviders : config.providers))
+  const entry = controllerAddress && getLeverageAllowlistEntry(chainId, controllerAddress)
+  return maybe(entry, entry => (releaseChannel === ReleaseChannel.Beta ? RouteProviders : entry.providers))
 }
 
 /**
@@ -156,7 +156,7 @@ export const usesDelegatedZap = (market: MarketTemplate | Nullish) =>
     )
   })
 
-export const isRouterRequired = (
+export const isRouteProviderRequired = (
   type: 'zapV2' | 'zapV0' | 'deleverage' | 'unleveragedMint' | 'unleveragedLend' | 'unleveraged',
 ) => type == 'zapV2'
 

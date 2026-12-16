@@ -56,7 +56,7 @@ export const createMockMintMarket = (overrides: object) =>
 
 const createMockLendRates = () => ({ borrowApr: '0.1', borrowApy: '0.1', lendApr: '0.04', lendApy: '0.04' })
 
-// ZapV2 tests need an active controller on the leverage allowlist, arbitrary addresses disable leverage providers
+// ZapV2 tests need an active controller on the leverage allowlist, arbitrary addresses disable the route providers
 const oneAllowedLeverageController = () =>
   oneOf(
     ...recordEntries(LEVERAGE_ALLOWLIST[Chain.Ethereum] ?? {})

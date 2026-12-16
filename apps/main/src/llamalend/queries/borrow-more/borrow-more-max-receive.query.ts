@@ -17,7 +17,7 @@ import { type FieldsOf } from '@ui/lib/validation/types'
 
 type BorrowMoreMaxReceiveResult = {
   maxDebt: Decimal
-  router?: RouteProvider
+  routeProvider?: RouteProvider
   maxTotalCollateral?: Decimal
   userCollateral?: Decimal
   collateralFromUserBorrowed?: Decimal
@@ -25,12 +25,13 @@ type BorrowMoreMaxReceiveResult = {
   avgPrice?: Decimal
 }
 
-type BorrowMoreMaxReceiveQuery<ChainId = number> = BorrowMoreQuery<ChainId> & { router: RouteProvider | null }
+type BorrowMoreMaxReceiveQuery<ChainId = number> = BorrowMoreQuery<ChainId> & { routeProvider: RouteProvider | null }
 type BorrowMoreMaxReceiveQueryParams<ChainId = number> = FieldsOf<BorrowMoreMaxReceiveQuery<ChainId>>
 
-export type BorrowMoreMaxReceiveParams<ChainId = number> = Omit<BorrowMoreMaxReceiveQueryParams<ChainId>, 'router'> & {
-  leverageProviders?: readonly RouteProvider[] | undefined
-}
+export type BorrowMoreMaxReceiveParams<ChainId = number> = Omit<
+  BorrowMoreMaxReceiveQueryParams<ChainId>,
+  'routeProvider'
+> & { allowedRouteProviders?: readonly RouteProvider[] | undefined }
 
 const castFieldsToDecimal = ({
   maxDebt,
@@ -65,7 +66,7 @@ const { getQueryOptions: getBorrowMoreMaxReceiveOptions, invalidate: invalidateB
       userBorrowed = '0',
       leverageEnabled,
       slippage,
-      router,
+      routeProvider,
     }: BorrowMoreMaxReceiveQueryParams) =>
       ({
         name: 'borrowMoreMaxRecv',
@@ -76,7 +77,7 @@ const { getQueryOptions: getBorrowMoreMaxReceiveOptions, invalidate: invalidateB
         userBorrowed,
         leverageEnabled,
         slippage,
-        router,
+        routeProvider,
       }) as const,
     queryFn: async ({
       marketId,
@@ -85,13 +86,13 @@ const { getQueryOptions: getBorrowMoreMaxReceiveOptions, invalidate: invalidateB
       chainId,
       userAddress,
       slippage,
-      router: routerProvider,
+      routeProvider: maybeRouteProvider,
     }: BorrowMoreMaxReceiveQuery): Promise<BorrowMoreMaxReceiveResult> => {
       const market = getMarket(marketId)
       const [type, impl] = getBorrowMoreImplementation(market, leverageEnabled)
       switch (type) {
         case 'zapV2': {
-          const router = assert(routerProvider, 'No router enabled')
+          const routeProvider = assert(maybeRouteProvider, 'No router enabled')
           const zapAddress = getZapAddress(market)
           const getExpected = getExpectedFn({
             chainId,
@@ -99,10 +100,10 @@ const { getQueryOptions: getBorrowMoreMaxReceiveOptions, invalidate: invalidateB
             zapAddress,
             controllerAddress: getControllerAddress(market),
             slippage,
-            router,
+            router: routeProvider,
           })
           const result = await impl.borrowMoreMaxRecv({ userCollateral, address: userAddress, getExpected })
-          return { router, ...castFieldsToDecimal(result) }
+          return { routeProvider, ...castFieldsToDecimal(result) }
         }
         case 'unleveraged':
           return { maxDebt: (await impl.borrowMoreMaxRecv(userCollateral)) as Decimal }
@@ -119,16 +120,19 @@ const { getQueryOptions: getBorrowMoreMaxReceiveOptions, invalidate: invalidateB
     ),
   })
 
-const getMaxReceiveProviders = ({ marketId, leverageEnabled, leverageProviders }: BorrowMoreMaxReceiveParams) => {
+const getMaxReceiveProviders = ({ marketId, leverageEnabled, allowedRouteProviders }: BorrowMoreMaxReceiveParams) => {
   if (!marketId) return []
   const [type] = getBorrowMoreImplementation(marketId, leverageEnabled)
-  return type === 'zapV2' ? (leverageProviders ?? []) : [null]
+  return type === 'zapV2' ? (allowedRouteProviders ?? []) : [null]
 }
 
 export const useBorrowMoreMaxReceiveQueries = (params: BorrowMoreMaxReceiveParams) =>
   useQueries({
     queries: useMemo(
-      () => getMaxReceiveProviders(params).map(router => getBorrowMoreMaxReceiveOptions({ ...params, router })),
+      () =>
+        getMaxReceiveProviders(params).map(routeProvider =>
+          getBorrowMoreMaxReceiveOptions({ ...params, routeProvider }),
+        ),
       [params],
     ),
     combine: results => pickQuery(results, pickMaxDebtQuery),
@@ -136,5 +140,7 @@ export const useBorrowMoreMaxReceiveQueries = (params: BorrowMoreMaxReceiveParam
 
 export const invalidateBorrowMoreMaxReceive = async (params: BorrowMoreMaxReceiveParams) =>
   await Promise.all(
-    getMaxReceiveProviders(params).map(router => invalidateBorrowMoreProviderMaxReceive({ ...params, router })),
+    getMaxReceiveProviders(params).map(routeProvider =>
+      invalidateBorrowMoreProviderMaxReceive({ ...params, routeProvider }),
+    ),
   )

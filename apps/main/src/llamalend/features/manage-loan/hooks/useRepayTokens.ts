@@ -19,8 +19,8 @@ import { useMarketContext } from '../../market-context'
 export type RepayTokenOption = TokenOption & { field: 'stateCollateral' | 'userBorrowed' }
 
 /** The market can repay from the position collateral, and a ZapV2 market has a route provider for the swap */
-const isRepayFromCollateralAvailable = (market: MarketTemplate | Nullish, hasLeverageProvider: boolean) =>
-  !!market && isRepayFromCollateralSupported(market) && (!hasZapV2(market) || hasLeverageProvider)
+const isRepayFromCollateralAvailable = (market: MarketTemplate | Nullish, hasRouteProvider: boolean) =>
+  !!market && isRepayFromCollateralSupported(market) && (!hasZapV2(market) || hasRouteProvider)
 
 /**
  * Get token options for repayment based on market and network
@@ -30,18 +30,18 @@ const getRepayTokenOptions = ({
   collateralToken,
   blockchainId,
   market,
-  hasLeverageProvider,
+  hasRouteProvider,
 }: {
   borrowToken: MarketToken | undefined
   collateralToken: MarketToken | undefined
   blockchainId: string
   market: MarketTemplate | Nullish
-  hasLeverageProvider: boolean
+  hasRouteProvider: boolean
 }) =>
   notFalsy<RepayTokenOption>(
     borrowToken && { ...borrowToken, chain: blockchainId, field: 'userBorrowed' },
     collateralToken &&
-      isRepayFromCollateralAvailable(market, hasLeverageProvider) && {
+      isRepayFromCollateralAvailable(market, hasRouteProvider) && {
         ...collateralToken,
         chain: blockchainId,
         field: 'stateCollateral',
@@ -60,7 +60,7 @@ export const useRepayTokens = ({
   blockchainId: string
   collateralEvents: QueryProp<UserBorrowEvents>
 }) => {
-  const { market, leverageProviders } = useMarketContext()
+  const { market, allowedRouteProviders } = useMarketContext()
   const tokens = useMemo(
     () =>
       getRepayTokenOptions({
@@ -68,9 +68,9 @@ export const useRepayTokens = ({
         collateralToken,
         blockchainId,
         market,
-        hasLeverageProvider: !!leverageProviders?.length,
+        hasRouteProvider: !!allowedRouteProviders?.length,
       }),
-    [borrowToken, collateralToken, blockchainId, market, leverageProviders?.length],
+    [borrowToken, collateralToken, blockchainId, market, allowedRouteProviders?.length],
   )
   const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const isLeveraged = maybe(collateralEvents.data, events =>

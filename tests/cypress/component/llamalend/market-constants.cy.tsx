@@ -1,6 +1,6 @@
 import { zeroAddress, getAddress, isAddress } from 'viem'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
-import { getMarketLeverageProviders, getMarketLeverageSlippage, usesDelegatedZap } from '@/llamalend/llama.utils'
+import { getAllowedRouteProviders, getMarketLeverageSlippage, usesDelegatedZap } from '@/llamalend/llama.utils'
 import { getMarketAddressesByAssetsType } from '@/llamalend/market-assets-type.utils'
 import {
   DELEGATED_ZAP_ALIASES,
@@ -116,15 +116,15 @@ describe('llama market constants', () => {
   }
 
   it('resolves configured market providers by release channel', () => {
-    expect(getMarketLeverageProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Beta)).to.deep.eq(
+    expect(getAllowedRouteProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Beta)).to.deep.eq(
       RouteProviders,
     )
-    expect(getMarketLeverageProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Stable)).to.deep.eq([
+    expect(getAllowedRouteProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Stable)).to.deep.eq([
       'enso',
       'curve-solver',
       'curve',
     ])
-    expect(getMarketLeverageProviders(Chain.Ethereum, zeroAddress, ReleaseChannel.Beta)).to.eq(undefined)
+    expect(getAllowedRouteProviders(Chain.Ethereum, zeroAddress, ReleaseChannel.Beta)).to.eq(undefined)
   })
 })
 

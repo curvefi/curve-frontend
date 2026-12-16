@@ -55,7 +55,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     controllerAddress,
     tokens: { borrowToken, collateralToken },
     marketType,
-    leverageProviders,
+    allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
@@ -73,7 +73,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
 
   const inputs = useFormValues<CreateLoanFormValues>({
     defaultValues: { ...userDefaultValues, leverageEnabled: false, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress, leverageProviders, slippageType: LEVERAGE },
+    context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
   })
   const isLeverageAvailable = isLeverageAllowed(chainId, controllerAddress)
 
@@ -88,7 +88,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     marketId,
     onReset: () => inputs.reset(userDefaultValues),
     userAddress,
-    leverageProviders,
+    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -185,7 +185,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
         getCreateLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
       networks,
       zapAddress,
-      providers: leverageProviders,
+      routeProviders: allowedRouteProviders,
     }),
   }
 }

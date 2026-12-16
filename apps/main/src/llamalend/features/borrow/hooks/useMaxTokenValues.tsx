@@ -63,7 +63,7 @@ export function useMaxTokenValues({
   return {
     setRange,
     collateral: tokenBalance,
-    debt: mapQuery(maxBorrow, ({ maxDebt, router }) => ({ maxDebt, router })),
+    debt: mapQuery(maxBorrow, ({ maxDebt, routeProvider }) => ({ maxDebt, routeProvider })),
     maxLeverage: combineQueries(
       [maxCollateralLeverage, maxBorrow],
       (maxTotalCollateralLeverage, { maxLeverage: maxBorrowCollateralLeverage }) =>

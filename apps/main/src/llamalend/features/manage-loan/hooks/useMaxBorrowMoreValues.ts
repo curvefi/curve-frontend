@@ -29,7 +29,10 @@ export function useMaxBorrowMoreValues<ChainId extends LlamaChainId>({
   return {
     userCollateral: { ...q(maxUserCollateral), fieldName: 'maxCollateral' as const },
     userBorrowed: { ...q(maxUserBorrowed), fieldName: 'maxBorrowed' as const },
-    debt: { ...mapQuery(maxReceive, ({ maxDebt, router }) => ({ maxDebt, router })), fieldName: 'maxDebt' as const },
+    debt: {
+      ...mapQuery(maxReceive, ({ maxDebt, routeProvider }) => ({ maxDebt, routeProvider })),
+      fieldName: 'maxDebt' as const,
+    },
     maxLeverage: maxCollateralLeverage,
   }
 }

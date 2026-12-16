@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import { useMaxRepayTokenValues } from '@/llamalend/features/manage-loan/hooks/useMaxRepayTokenValues'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, isRouterRequired } from '@/llamalend/llama.utils'
+import { getMarketLeverageSlippage, isRouteProviderRequired } from '@/llamalend/llama.utils'
 import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useRepayMutation } from '@/llamalend/mutations/repay.mutation'
 import { useRepayControllerApproval } from '@/llamalend/queries/repay/repay-controller-approval.query'
@@ -40,7 +40,7 @@ const userDefaultValues = { stateCollateral: undefined, userBorrowed: undefined,
 const isRepayRouteRequired = (
   market: MarketTemplate | Nullish,
   { stateCollateral = '0', userBorrowed = '0' }: AllowUndefined<RepayFormFields>,
-) => !!market && isRouterRequired(getRepayImplementationType(market, { stateCollateral, userBorrowed }))
+) => !!market && isRouteProviderRequired(getRepayImplementationType(market, { stateCollateral, userBorrowed }))
 
 export const useRepayForm = <ChainId extends LlamaChainId>({
   networks,
@@ -58,7 +58,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     zapAddress,
     controllerAddress,
     tokens: { borrowToken, collateralToken },
-    leverageProviders,
+    allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
@@ -77,7 +77,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     marketId,
     onReset: () => inputs.reset(userDefaultValues),
     userAddress,
-    leverageProviders,
+    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -142,7 +142,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
         getRepayLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
       networks,
       zapAddress,
-      providers: leverageProviders,
+      routeProviders: allowedRouteProviders,
     }),
     formErrors: useMemo(
       // only show the 'not available' warn when there are no other form errors

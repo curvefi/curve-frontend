@@ -42,14 +42,14 @@ export function getBorrowMoreImplementationArgs(
     return [type, impl, [userCollateral, debt]] as const
   }
   if (type === 'zapV2') {
-    const routerArgs = {
+    const routeArgs = {
       userCollateral,
       userBorrowed,
       dDebt: debt,
       debt,
       ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
     }
-    return [type, impl, [routerArgs]] as const
+    return [type, impl, [routeArgs]] as const
   }
   throw new Error('Unknown borrow more implementation')
 }
