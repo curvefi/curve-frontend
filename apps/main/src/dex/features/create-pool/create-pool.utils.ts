@@ -14,7 +14,7 @@ import {
   getCreatePoolTokenDefaults,
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
-import { TWOCRYPTO_PRESETS, TRICRYPTO_PRESETS } from '@ui/features/create-pool/presets'
+import { TRICRYPTO_PRESETS, TWOCRYPTO_PRESETS } from '@ui/features/create-pool/presets'
 import type {
   CreatePoolComputed,
   CreatePoolInputs,

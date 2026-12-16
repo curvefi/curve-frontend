@@ -1,4 +1,5 @@
 import type { Address } from 'viem'
+import { getCoinField } from '@/dex/pool.utils'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import { useTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
@@ -19,7 +20,7 @@ export const usePoolTokens = ({
   userAddress: Address | undefined
   isWrapped: boolean
 }) => {
-  const coinField = isWrapped ? ('wrapped' as const) : ('underlying' as const)
+  const coinField = getCoinField(isWrapped)
   const symbols = pool?.[`${coinField}Coins`]
   const tokenAddresses = (pool && (pool[`${coinField}CoinAddresses`] as Address[])) ?? []
   const balances = useTokenBalances({ chainId, userAddress, tokenAddresses })

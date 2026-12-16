@@ -4,10 +4,10 @@ import { useCreatePoolAvailability } from '@/dex/queries/create-pool/create-pool
 import { useCreatePoolEstimateGas } from '@/dex/queries/create-pool/create-pool-estimate-gas.query'
 import {
   getPoolLimits,
-  STABLE_NG_LIMITS,
-  MIN_POOL_TOKENS,
   MAX_POOL_TOKENS,
   METAPOOL_TOKEN_COUNT,
+  MIN_POOL_TOKENS,
+  STABLE_NG_LIMITS,
 } from '@/dex/queries/create-pool/create-pool.constants'
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { useWallet } from '@evm-ui/features/connect-wallet'
@@ -62,7 +62,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
   const { poolAddress } = deployment
   const liquidity = useInitialLiquidity({ inputs, deployment })
-  const { isSeed, expectedLp } = liquidity
+  const { decimals, isSeed, expectedLp } = liquidity
   const isPending = deployment.isPending || liquidity.isPending
   const inputsDisabled = isPending || !!poolAddress || deployment.isSuccess
   const tokens = useCreatePoolTokens({ network, inputs, inputsDisabled })
@@ -70,13 +70,16 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     { ...getDeploymentParams(params), chainId, userAddress },
     !!poolType && supported && !inputsDisabled && !isDebouncing && !!userAddress,
   )
+  const maxAmounts = addLiquidity
+    ? fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))
+    : {}
   const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
     inputs,
     validation: createPoolFormValidationSuite,
-    computed: {
-      ...(addLiquidity && fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))),
-      ...(poolAddress && addLiquidity && !liquidity.isSuccess && { isSeed, expectedLp }),
-    },
+    computed:
+      poolAddress && addLiquidity && !liquidity.isSuccess
+        ? { ...maxAmounts, decimals, isSeed, expectedLp }
+        : maxAmounts,
     isSubmitting: isPending,
     disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
   })
