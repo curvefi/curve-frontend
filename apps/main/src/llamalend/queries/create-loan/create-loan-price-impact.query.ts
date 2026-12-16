@@ -57,6 +57,6 @@ export const { useQuery: useCreateLoanPriceImpact, invalidate: invalidateCreateL
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({ debtRequired: true, isLeverageRequired: true }),
+  validationSuite: createLoanQueryValidationSuite({ requireDebt: true, requireLeverageEnabled: true }),
   dependencies: params => [createLoanExpectedCollateralQueryKey(params)],
 })

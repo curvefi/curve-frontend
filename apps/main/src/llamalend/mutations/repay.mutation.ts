@@ -120,7 +120,7 @@ export const useRepayMutation = ({
       })
       return { hash: await repay(market, variables) }
     },
-    validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: true, leverageProviders }),
+    validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: true, leverageProviders }),
     pendingMessage: (mutation, { market }) => t`Repaying loan... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Loan repaid! ${formatTokenAmounts(market, mutation)}`,
     ...props,

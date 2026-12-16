@@ -29,6 +29,6 @@ export const {
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({ debtRequired: false }),
+  validationSuite: createLoanQueryValidationSuite({ requireDebt: false }),
   dependencies: params => notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),
 })

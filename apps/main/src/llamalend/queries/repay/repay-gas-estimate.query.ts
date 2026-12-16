@@ -64,7 +64,7 @@ const {
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({
-    leverageRequired: false,
+    requireLeverageSupported: false,
     validateMax: true,
     requireControllerApproval: true,
   }),
@@ -119,7 +119,7 @@ const { useQuery: useRepayApproveGasEstimate, invalidate: invalidateRepayApprove
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({
-    leverageRequired: false,
+    requireLeverageSupported: false,
     validateMax: true,
     requireControllerApproval: true,
   }),

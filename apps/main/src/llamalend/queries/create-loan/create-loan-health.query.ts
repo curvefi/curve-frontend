@@ -68,7 +68,7 @@ export const { useQuery: useCreateLoanHealth, invalidate: invalidateCreateLoanHe
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({ debtRequired: true, ignoreMaxCollateral: true }),
+  validationSuite: createLoanQueryValidationSuite({ requireDebt: true, ignoreMaxCollateral: true }),
   dependencies: params => [
     createLoanRouteMaxReceiveKey(params),
     ...notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),

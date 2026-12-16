@@ -46,6 +46,6 @@ export const { useQuery: useRepayIsAvailable, invalidate: invalidateRepayIsAvail
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false }),
   dependencies: params => [getUserStateKey(params)],
 })

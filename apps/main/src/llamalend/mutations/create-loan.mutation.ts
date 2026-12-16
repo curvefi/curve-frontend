@@ -90,7 +90,7 @@ export const useCreateLoanMutation = ({
       })
       return { hash: await create(market, variables) }
     },
-    validationSuite: createLoanQueryValidationSuite({ debtRequired: true, leverageProviders }),
+    validationSuite: createLoanQueryValidationSuite({ requireDebt: true, leverageProviders }),
     pendingMessage: (mutation, { market }) => t`Creating loan... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Loan created! ${formatTokenAmounts(market, mutation)}`,
     ...props,

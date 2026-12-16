@@ -111,9 +111,9 @@ const { getQueryOptions: getBorrowMoreMaxReceiveOptions, invalidate: invalidateB
     category: 'llamalend.borrowMore',
     validationSuite: createValidationSuite((params: BorrowMoreMaxReceiveQueryParams) =>
       borrowMoreValidationGroup(params, {
-        leverageRequired: false,
-        debtRequired: false,
-        maxDebtRequired: false,
+        requireLeverageEnabled: false,
+        requireDebt: false,
+        requireMaxDebt: false,
         ignoreMaxDebt: true,
       }),
     ),

@@ -38,8 +38,8 @@ const { useQuery: useCreateLoanApproveEstimateGas, invalidate: invalidateCreateL
     },
     category: 'llamalend.createLoan',
     validationSuite: createLoanQueryValidationSuite({
-      debtRequired: false,
-      collateralRequired: true,
+      requireDebt: false,
+      requireCollateral: true,
       requireControllerApproval: true,
     }),
     dependencies: params => [createLoanRouteMaxReceiveKey(params)],
@@ -100,8 +100,8 @@ const {
   },
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({
-    debtRequired: true,
-    collateralRequired: true,
+    requireDebt: true,
+    requireCollateral: true,
     requireControllerApproval: true,
   }),
   dependencies: params => [

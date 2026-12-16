@@ -53,7 +53,7 @@ const validateRepayFieldsForMarket = (
   userBorrowed: Decimal | Nullish,
   routeId: string | Nullish,
   leverageProviders: readonly RouteProvider[] | undefined,
-  validateLeverageProviders: boolean,
+  requireRouteProvider: boolean,
 ) => {
   const market = tryGetMarket(marketId)
   skipWhen(!market, () => {
@@ -64,7 +64,7 @@ const validateRepayFieldsForMarket = (
     const swapRequired = stateCollateral || routeId
     validateRoute(routeId, !!(type && swapRequired && isRouterRequired(type)))
     validateRouteCalldata(routeId, market)
-    if (validateLeverageProviders) validateRouteProvider(routeId, leverageProviders, type === 'zapV2')
+    if (requireRouteProvider) validateRouteProvider(routeId, leverageProviders, type === 'zapV2')
 
     skipWhen(!['deleverage', 'zapV2', null, undefined].includes(type), () => {
       test('userBorrowed', `Borrow amount is not supported for repay ${type}`, () => {
@@ -87,19 +87,19 @@ const repayValidationGroup = (
     isControllerApproved,
   }: FieldsOf<RepayFormData & { isControllerApproved: boolean }>,
   {
-    leverageRequired,
+    requireLeverageSupported,
     validateMax,
-    maxRequired = validateMax,
+    requireMax = validateMax,
     leverageProviders,
-    validateLeverageProviders = false,
+    requireRouteProvider = false,
     requireControllerApproval = false,
     requireIsFull = true,
   }: {
-    leverageRequired: boolean
+    requireLeverageSupported: boolean
     validateMax: boolean
-    maxRequired?: boolean
+    requireMax?: boolean
     leverageProviders?: readonly RouteProvider[]
-    validateLeverageProviders?: boolean
+    requireRouteProvider?: boolean
     requireControllerApproval?: boolean
     requireIsFull?: boolean
   },
@@ -108,37 +108,30 @@ const repayValidationGroup = (
   validateRepayCollateralField(stateCollateral)
   validateRepayBorrowedField(userBorrowed)
   validateRepayHasValue(stateCollateral, userBorrowed)
-  validateRepayFieldsForMarket(
-    market,
-    stateCollateral,
-    userBorrowed,
-    routeId,
-    leverageProviders,
-    validateLeverageProviders,
-  )
+  validateRepayFieldsForMarket(market, stateCollateral, userBorrowed, routeId, leverageProviders, requireRouteProvider)
   validateSlippage({ slippage })
-  validateLeverageSupported(market, { required: leverageRequired })
+  validateLeverageSupported(market, { required: requireLeverageSupported })
   if (requireIsFull) validateIsFull(isFull)
   validateControllerApproval(isControllerApproved, { required: requireControllerApproval })
 
   skipWhen(!validateMax, () => {
-    validateMaxBorrowed(userBorrowed, { label: `repay amount`, maxBorrowed, required: maxRequired })
-    validateMaxStateCollateral(stateCollateral, maxStateCollateral, { required: maxRequired })
+    validateMaxBorrowed(userBorrowed, { label: `repay amount`, maxBorrowed, required: requireMax })
+    validateMaxStateCollateral(stateCollateral, maxStateCollateral, { required: requireMax })
   })
 }
 
 export const repayValidationSuite = (options: {
-  leverageRequired: boolean
+  requireLeverageSupported: boolean
   validateMax: boolean
-  requireLeverageValue?: boolean
+  requireZapV2?: boolean
   requireControllerApproval?: boolean
   requireIsFull?: boolean
   leverageProviders?: readonly RouteProvider[]
 }) => {
   const {
-    leverageRequired,
+    requireLeverageSupported,
     validateMax,
-    requireLeverageValue = leverageRequired,
+    requireZapV2 = requireLeverageSupported,
     requireControllerApproval = false,
     requireIsFull = true,
     leverageProviders,
@@ -148,19 +141,19 @@ export const repayValidationSuite = (options: {
       const market = tryGetMarket(marketId)
       userMarketValidationSuite.run({ chainId, marketId, userAddress })
       repayValidationGroup(market, params, {
-        leverageRequired,
+        requireLeverageSupported,
         validateMax,
         leverageProviders,
-        validateLeverageProviders: 'leverageProviders' in options, // If omitted skips provider validation for queries
+        requireRouteProvider: 'leverageProviders' in options, // If omitted skips provider validation for queries
         requireControllerApproval,
         requireIsFull,
       })
-      validateZapV2(market, requireLeverageValue)
+      validateZapV2(market, requireZapV2)
     },
   )
 }
 
 export const repayFormValidationSuite = (market: MarketTemplate | Nullish) =>
   createValidationSuite((params: RepayFormData) =>
-    repayValidationGroup(market, params, { validateMax: true, leverageRequired: false }),
+    repayValidationGroup(market, params, { validateMax: true, requireLeverageSupported: false }),
   )

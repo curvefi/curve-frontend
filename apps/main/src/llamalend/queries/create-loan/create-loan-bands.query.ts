@@ -52,7 +52,7 @@ export const { invalidate: invalidateCreateLoanBands } = queryFactory({
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({ debtRequired: true }),
+  validationSuite: createLoanQueryValidationSuite({ requireDebt: true }),
   dependencies: params => [
     createLoanRouteMaxReceiveKey(params),
     ...notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),

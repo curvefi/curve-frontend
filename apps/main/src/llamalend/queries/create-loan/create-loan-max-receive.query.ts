@@ -124,10 +124,10 @@ const {
   },
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({
-    debtRequired: false,
-    collateralRequired: true,
-    isMaxDebtRequired: false,
-    isLeverageRequired: false,
+    requireDebt: false,
+    requireCollateral: true,
+    requireMaxDebt: false,
+    requireLeverageEnabled: false,
     ignoreMaxCollateral: true, // allow users to calculate max receive before they have collateral
   }),
 })

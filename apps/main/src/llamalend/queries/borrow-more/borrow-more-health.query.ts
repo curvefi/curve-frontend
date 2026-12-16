@@ -67,7 +67,11 @@ export const { useQuery: useBorrowMoreHealth, invalidate: invalidateBorrowMoreHe
     }
   },
   category: 'llamalend.borrowMore',
-  validationSuite: borrowMoreValidationSuite({ debtRequired: true, leverageRequired: false, maxDebtRequired: false }),
+  validationSuite: borrowMoreValidationSuite({
+    requireDebt: true,
+    requireLeverageEnabled: false,
+    requireMaxDebt: false,
+  }),
   dependencies: params =>
     notFalsy(
       isLeverageBorrowMore(params.marketId, params.leverageEnabled) && getBorrowMoreExpectedCollateralKey(params),
