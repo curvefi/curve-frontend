@@ -60,7 +60,7 @@ const userDefaultValues = {
 
 function checkStepsCompleted({ values, params, formState }: CreatePoolValidatedForm) {
   const { addLiquidity, tokenCount } = values
-  const currentValues = { ...params, ...values }
+  const currentValues: CreatePoolFormValues = { ...params, ...values }
   const steps = recordEntries({
     tokens: ['tokenCount', ...range(tokenCount).map(createPoolTokenField)],
     'pool-type': ['poolType'],
