@@ -11,7 +11,7 @@ export function getBorrowMoreImplementation(marketId: string | MarketTemplate, l
   const market = getMarket(marketId)
   /**
    * leverageEnabled reflects the position's history, so it can be true for soft-liquidated positions in legacy markets
-   * without Zap v2. Keep direct borrow more available unless the market actually supports Zap v2.
+   * without Zap v2. Keep unleveraged borrow more available unless the market actually supports Zap v2.
    */
   return !!leverageEnabled && hasZapV2(market)
     ? (['zapV2', market.leverageZapV2] as const)
@@ -20,8 +20,8 @@ export function getBorrowMoreImplementation(marketId: string | MarketTemplate, l
 
 /**
  * Determines the borrow more implementation and constructs its argument tuple.
- * For unleveraged markets, returns `[type, impl, [userCollateral, debt]]`.
- * For leveraged markets, returns `[type, impl, [{ userCollateral, userBorrowed, debt, ...route }]]`.
+ * For unleveraged borrow more, returns `[type, impl, [userCollateral, debt]]`.
+ * For leveraged borrow more, returns `[type, impl, [{ userCollateral, userBorrowed, debt, ...route }]]`.
  */
 export function getBorrowMoreImplementationArgs(
   marketId: string | MarketTemplate,

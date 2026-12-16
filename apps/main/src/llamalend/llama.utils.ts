@@ -133,7 +133,7 @@ export const hasResetPosition = (market: MarketTemplate | Nullish): market is Le
  * Check if an open position is a leveraged position, using the leverage value.
  * prevLeverage is 0 when the position didn't exist before, future leverage is 0 on full repayment.
  * (prev)Leverage is >0 and <1 when the position has been leveraged in the past or went through soft liquidation.
- * (prev)Leverage is 1 when the position is not leveraged at all (simple borrowing, no leverage).
+ * (prev)Leverage is 1 when the position is not leveraged at all (unleveraged).
  * (prev)Leverage is > 1 when the position is leveraged.
  * @deprecated Checks a collateral leverage ratio. Use `isZapLeveraged` from `useUserBorrowEvents` to know if the
  * position borrowed through the zap, and `useEquityLeverage` for the value.

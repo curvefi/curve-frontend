@@ -66,7 +66,7 @@ export const createRepayScenario = ({
   const controllerApproval = createControllerApprovalStubs(controllerApproved)
   const prices = () => createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)])
 
-  const normalStubs = {
+  const unleveragedStubs = {
     parameters: createStub(oneRatePair()),
     estimateGasRepay: createStub(oneInt(120_000, 260_000)),
     estimateGasRepayApprove: createStub(oneInt(90_000, 180_000)),
@@ -118,20 +118,20 @@ export const createRepayScenario = ({
     kind,
     loan: {
       estimateGas: {
-        repay: normalStubs.estimateGasRepay,
-        repayApprove: normalStubs.estimateGasRepayApprove,
-        fullRepay: normalStubs.estimateGasFullRepay,
-        fullRepayApprove: normalStubs.estimateGasFullRepayApprove,
+        repay: unleveragedStubs.estimateGasRepay,
+        repayApprove: unleveragedStubs.estimateGasRepayApprove,
+        fullRepay: unleveragedStubs.estimateGasFullRepay,
+        fullRepayApprove: unleveragedStubs.estimateGasFullRepayApprove,
       },
-      repayHealth: normalStubs.repayHealth,
-      repayPrices: normalStubs.repayPrices,
-      repayIsApproved: normalStubs.repayIsApproved,
-      repayApprove: normalStubs.repayApprove,
-      repay: normalStubs.repay,
-      fullRepayIsApproved: normalStubs.fullRepayIsApproved,
-      fullRepayApprove: normalStubs.fullRepayApprove,
-      fullRepay: normalStubs.fullRepay,
-      repayFutureLeverage: normalStubs.repayFutureLeverage,
+      repayHealth: unleveragedStubs.repayHealth,
+      repayPrices: unleveragedStubs.repayPrices,
+      repayIsApproved: unleveragedStubs.repayIsApproved,
+      repayApprove: unleveragedStubs.repayApprove,
+      repay: unleveragedStubs.repay,
+      fullRepayIsApproved: unleveragedStubs.fullRepayIsApproved,
+      fullRepayApprove: unleveragedStubs.fullRepayApprove,
+      fullRepay: unleveragedStubs.fullRepay,
+      repayFutureLeverage: unleveragedStubs.repayFutureLeverage,
     },
     deleverage: { ...deleverageStubs, estimateGas: { repay: deleverageStubs.estimateGasRepay } },
     leverageZapV2: {
@@ -144,11 +144,11 @@ export const createRepayScenario = ({
         setControllerApproval: controllerApproval.estimateGasSetControllerApproval,
       },
     },
-    parameters: normalStubs.parameters,
+    parameters: unleveragedStubs.parameters,
     userState: createStub({ collateral: positionCollateral, stablecoin: ZERO, debt: currentDebt }),
     userHealth: createStub(oneDecimal(20, 80, 2)),
-    loanExists: normalStubs.loanExists,
-    userPrices: normalStubs.userPrices,
+    loanExists: unleveragedStubs.loanExists,
+    userPrices: unleveragedStubs.userPrices,
   })
 
   // mint markets take the repaid debt as is, lend markets take it in an object
@@ -186,10 +186,10 @@ export const createRepayScenario = ({
       approved,
       controllerApproved,
       controllerApproval,
-      normalStubs: { ...normalStubs, rates },
+      unleveragedStubs: { ...unleveragedStubs, rates },
       deleverageStubs,
       zapV2Stubs,
-      normalExpected: {
+      unleveragedExpected: {
         health: byMarketType(kind, {
           [MarketType.Mint]: [borrow, false],
           [MarketType.Lend]: [{ debt: borrow, full: false }],

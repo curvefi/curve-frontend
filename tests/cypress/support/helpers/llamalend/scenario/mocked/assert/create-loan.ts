@@ -13,10 +13,10 @@ export const createLoanAssert = ({
   approved,
   controllerApproved,
   controllerApproval,
-  normalStubs,
+  unleveragedStubs,
   v0Stubs,
   zapV2Stubs,
-  normalExpected,
+  unleveragedExpected,
   v0Expected,
   zapV2Expected,
 }: {
@@ -24,21 +24,21 @@ export const createLoanAssert = ({
   approved: boolean
   controllerApproved: boolean
   controllerApproval: ControllerApproval
-  normalStubs: Stubs
+  unleveragedStubs: Stubs
   v0Stubs: Stubs
   zapV2Stubs: Stubs
-  normalExpected: Record<string, readonly unknown[]>
+  unleveragedExpected: Record<string, readonly unknown[]>
   v0Expected: Record<string, readonly unknown[]>
   zapV2Expected: Record<string, object>
 }): ScenarioAssert => {
   const checkMarketApproval = (stubs: Stubs, estimateGas: readonly unknown[]) => {
-    expect(normalStubs.createLoanIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
+    expect(unleveragedStubs.createLoanIsApproved).to.have.been.calledWithExactly(...unleveragedExpected.isApproved)
     if (approved) {
       expect(stubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...estimateGas)
-      expect(normalStubs.estimateGasCreateLoanApprove).to.not.have.been.called
+      expect(unleveragedStubs.estimateGasCreateLoanApprove).to.not.have.been.called
     } else {
-      expect(normalStubs.estimateGasCreateLoanApprove).to.have.been.calledWithExactly(
-        ...normalExpected.estimateGasApprove,
+      expect(unleveragedStubs.estimateGasCreateLoanApprove).to.have.been.calledWithExactly(
+        ...unleveragedExpected.estimateGasApprove,
       )
     }
   }
@@ -46,36 +46,36 @@ export const createLoanAssert = ({
     expect(controllerApproval.isControllerApproved).to.not.have.been.called
     expect(stubs.estimateGasCreateLoan).to.have.been.calledWithExactly(...submit)
     if (approved) {
-      expect(normalStubs.createLoanApprove).to.not.have.been.called
+      expect(unleveragedStubs.createLoanApprove).to.not.have.been.called
     } else {
-      expect(normalStubs.createLoanApprove).to.have.been.calledWithExactly(...normalExpected.approve)
+      expect(unleveragedStubs.createLoanApprove).to.have.been.calledWithExactly(...unleveragedExpected.approve)
     }
     expect(stubs.createLoan).to.have.been.calledWithExactly(...submit)
   }
   return {
     unleveraged: {
       beforeSubmit: () => {
-        expect(normalStubs.createLoanHealth).to.have.been.calledWithExactly(...normalExpected.query, false)
-        expect(normalStubs.createLoanPrices).to.have.been.calledWithExactly(...normalExpected.query)
-        expect(normalStubs.createLoanMaxRecv).to.have.been.calledWithExactly(...normalExpected.maxRecv)
-        checkMarketApproval(normalStubs, normalExpected.query)
+        expect(unleveragedStubs.createLoanHealth).to.have.been.calledWithExactly(...unleveragedExpected.query, false)
+        expect(unleveragedStubs.createLoanPrices).to.have.been.calledWithExactly(...unleveragedExpected.query)
+        expect(unleveragedStubs.createLoanMaxRecv).to.have.been.calledWithExactly(...unleveragedExpected.maxRecv)
+        checkMarketApproval(unleveragedStubs, unleveragedExpected.query)
       },
-      afterSubmit: () => checkMarketSubmit(normalStubs, normalExpected.query),
+      afterSubmit: () => checkMarketSubmit(unleveragedStubs, unleveragedExpected.query),
     },
     zapV0: {
       beforeSubmit: () => {
-        expect(normalStubs.createLoan).to.not.have.been.called
+        expect(unleveragedStubs.createLoan).to.not.have.been.called
         expect(v0Stubs.createLoan).to.not.have.been.called
         expect(v0Stubs.createLoanMaxRecv).to.have.been.calledWithExactly(...v0Expected.maxRecv)
         expect(v0Stubs.createLoanCollateral).to.have.been.calledWithExactly(...v0Expected.expectedCollateral)
-        expect(v0Stubs.createLoanHealth).to.have.been.calledWithExactly(...normalExpected.query, false)
-        expect(v0Stubs.createLoanPrices).to.have.been.calledWithExactly(...normalExpected.query)
+        expect(v0Stubs.createLoanHealth).to.have.been.calledWithExactly(...unleveragedExpected.query, false)
+        expect(v0Stubs.createLoanPrices).to.have.been.calledWithExactly(...unleveragedExpected.query)
         expect(v0Stubs.priceImpact).to.have.been.calledWithExactly(...v0Expected.priceImpact)
         checkMarketApproval(v0Stubs, v0Expected.submit)
       },
       afterSubmit: () => {
         checkMarketSubmit(v0Stubs, v0Expected.submit)
-        expect(normalStubs.createLoan).to.not.have.been.called
+        expect(unleveragedStubs.createLoan).to.not.have.been.called
       },
     },
     zapV2: {

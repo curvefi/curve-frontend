@@ -14,10 +14,10 @@ export const repayAssert = ({
   approved,
   controllerApproved,
   controllerApproval,
-  normalStubs,
+  unleveragedStubs,
   deleverageStubs,
   zapV2Stubs,
-  normalExpected,
+  unleveragedExpected,
   deleverageExpected,
   zapV2Expected,
 }: {
@@ -26,10 +26,10 @@ export const repayAssert = ({
   approved: boolean
   controllerApproved: boolean
   controllerApproval: ControllerApproval
-  normalStubs: Stubs
+  unleveragedStubs: Stubs
   deleverageStubs: Stubs
   zapV2Stubs: Stubs
-  normalExpected: Record<string, readonly unknown[]>
+  unleveragedExpected: Record<string, readonly unknown[]>
   deleverageExpected: Record<string, readonly unknown[]>
   zapV2Expected: Record<string, object>
 }): ScenarioAssert => {
@@ -41,51 +41,51 @@ export const repayAssert = ({
     ? {
         beforeSubmit: () => {
           checkNoControllerApproval()
-          expect(normalStubs.repayIsApproved).to.not.have.been.called
-          expect(normalStubs.fullRepayIsApproved).to.have.been.calledWithExactly(TEST_ADDRESS)
+          expect(unleveragedStubs.repayIsApproved).to.not.have.been.called
+          expect(unleveragedStubs.fullRepayIsApproved).to.have.been.calledWithExactly(TEST_ADDRESS)
           if (approved) {
-            expect(normalStubs.estimateGasFullRepay).to.have.been.calledWithExactly(TEST_ADDRESS)
-            expect(normalStubs.estimateGasFullRepayApprove).to.not.have.been.called
+            expect(unleveragedStubs.estimateGasFullRepay).to.have.been.calledWithExactly(TEST_ADDRESS)
+            expect(unleveragedStubs.estimateGasFullRepayApprove).to.not.have.been.called
           } else {
-            expect(normalStubs.estimateGasFullRepayApprove).to.have.been.calledWithExactly(TEST_ADDRESS)
+            expect(unleveragedStubs.estimateGasFullRepayApprove).to.have.been.calledWithExactly(TEST_ADDRESS)
           }
-          expect(normalStubs.fullRepay).to.not.have.been.called
+          expect(unleveragedStubs.fullRepay).to.not.have.been.called
         },
         afterSubmit: () => {
-          expect(normalStubs.fullRepay).to.have.been.calledOnceWithExactly()
-          expect(normalStubs.repay).to.not.have.been.called
-          expect(normalStubs.repayApprove).to.not.have.been.called
+          expect(unleveragedStubs.fullRepay).to.have.been.calledOnceWithExactly()
+          expect(unleveragedStubs.repay).to.not.have.been.called
+          expect(unleveragedStubs.repayApprove).to.not.have.been.called
           if (approved) {
-            expect(normalStubs.fullRepayApprove).to.not.have.been.called
+            expect(unleveragedStubs.fullRepayApprove).to.not.have.been.called
           } else {
-            expect(normalStubs.fullRepayApprove).to.have.been.calledOnceWithExactly()
+            expect(unleveragedStubs.fullRepayApprove).to.have.been.calledOnceWithExactly()
           }
         },
       }
     : {
         beforeSubmit: () => {
           checkNoControllerApproval()
-          expect(normalStubs.rates).to.have.been.called
-          expect(normalStubs.repayHealth).to.have.been.calledWithExactly(...normalExpected.health)
-          expect(normalStubs.repayPrices).to.have.been.calledWithExactly(...normalExpected.prices)
-          expect(normalStubs.repayIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
+          expect(unleveragedStubs.rates).to.have.been.called
+          expect(unleveragedStubs.repayHealth).to.have.been.calledWithExactly(...unleveragedExpected.health)
+          expect(unleveragedStubs.repayPrices).to.have.been.calledWithExactly(...unleveragedExpected.prices)
+          expect(unleveragedStubs.repayIsApproved).to.have.been.calledWithExactly(...unleveragedExpected.isApproved)
           if (approved) {
-            expect(normalStubs.estimateGasRepay).to.have.been.calledWithExactly(...normalExpected.estimateGas)
-            expect(normalStubs.estimateGasRepayApprove).to.not.have.been.called
+            expect(unleveragedStubs.estimateGasRepay).to.have.been.calledWithExactly(...unleveragedExpected.estimateGas)
+            expect(unleveragedStubs.estimateGasRepayApprove).to.not.have.been.called
           } else {
-            expect(normalStubs.estimateGasRepayApprove).to.have.been.calledWithExactly(
-              ...normalExpected.estimateGasApprove,
+            expect(unleveragedStubs.estimateGasRepayApprove).to.have.been.calledWithExactly(
+              ...unleveragedExpected.estimateGasApprove,
             )
           }
         },
         afterSubmit: () => {
-          expect(normalStubs.estimateGasRepay).to.have.been.calledWithExactly(...normalExpected.estimateGas)
-          expect(normalStubs.repay).to.have.been.calledOnceWithExactly(...normalExpected.submit)
-          expect(normalStubs.fullRepay).to.not.have.been.called
+          expect(unleveragedStubs.estimateGasRepay).to.have.been.calledWithExactly(...unleveragedExpected.estimateGas)
+          expect(unleveragedStubs.repay).to.have.been.calledOnceWithExactly(...unleveragedExpected.submit)
+          expect(unleveragedStubs.fullRepay).to.not.have.been.called
           if (approved) {
-            expect(normalStubs.repayApprove).to.not.have.been.called
+            expect(unleveragedStubs.repayApprove).to.not.have.been.called
           } else {
-            expect(normalStubs.repayApprove).to.have.been.calledWithExactly(...normalExpected.approve)
+            expect(unleveragedStubs.repayApprove).to.have.been.calledWithExactly(...unleveragedExpected.approve)
           }
         },
       }
@@ -104,13 +104,13 @@ export const repayAssert = ({
       expect(deleverageStubs.priceImpact).to.have.been.calledWithExactly(...deleverageExpected.priceImpact)
       expect(deleverageStubs.estimateGasRepay).to.have.been.calledWithExactly(...deleverageExpected.submit)
       expect(deleverageStubs.repay).to.not.have.been.called
-      expect(normalStubs.repayIsApproved).to.not.have.been.called
+      expect(unleveragedStubs.repayIsApproved).to.not.have.been.called
     },
     afterSubmit: () => {
       expect(deleverageStubs.repay).to.have.been.calledOnceWithExactly(...deleverageExpected.submit)
-      expect(normalStubs.repay).to.not.have.been.called
-      expect(normalStubs.fullRepay).to.not.have.been.called
-      expect(normalStubs.repayApprove).to.not.have.been.called
+      expect(unleveragedStubs.repay).to.not.have.been.called
+      expect(unleveragedStubs.fullRepay).to.not.have.been.called
+      expect(unleveragedStubs.repayApprove).to.not.have.been.called
     },
   }
   const zapV2: ScenarioAssert = {
@@ -136,7 +136,7 @@ export const repayAssert = ({
       expect(zapV2Stubs.estimateGasRepay).to.have.been.calledWithMatch(zapV2Expected.estimateGas)
       expect(zapV2Stubs.repay).to.have.been.calledWithMatch(zapV2Expected.submit)
       expect(zapV2Stubs.repayApprove).to.not.have.been.called
-      expect(normalStubs.fullRepay).to.not.have.been.called
+      expect(unleveragedStubs.fullRepay).to.not.have.been.called
     },
   }
   return { unleveraged, deleverage, zapV2 }[implementation]

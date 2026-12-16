@@ -4,8 +4,8 @@ import { type ApiCollateralEvent, getOpenPositionEvents, isZapDeposit } from './
 
 /**
  * Whether the open position deposited through the leverage zap. Only events after the last closed position count, so a
- * closed leveraged loan doesn't mark a new plain borrow.
- * Null when the history can't tell: the prices API reports the zap borrows of V0 zap mint markets as plain borrows.
+ * closed leveraged loan doesn't mark a new unleveraged borrow.
+ * Null when the history can't tell: the prices API reports the zap borrows of V0 zap mint markets as unleveraged borrows.
  */
 export const getIsZapLeveraged = (
   events: ApiCollateralEvent[],

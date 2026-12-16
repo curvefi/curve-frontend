@@ -109,7 +109,7 @@ describe('borrow position metrics', () => {
     expect(getUserYieldMultiplier(row)).toBeCloseTo(1.5)
   })
 
-  it('shows the carry APR but no leverage for a plain borrow', () => {
+  it('shows the carry APR but no leverage for an unleveraged borrow', () => {
     const row = createRow({ isZapLeveraged: false })
     expect(getUserLeverage(row)).toBeUndefined()
     expect(getUserCarryApr(row)).toBeCloseTo(9)

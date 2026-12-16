@@ -12,18 +12,18 @@ export const borrowMoreAssert = ({
   approved,
   controllerApproved,
   controllerApproval,
-  normalStubs,
+  unleveragedStubs,
   zapV2Stubs,
-  normalExpected,
+  unleveragedExpected,
   zapV2Expected,
 }: {
   leverageEnabled: boolean
   approved: boolean
   controllerApproved: boolean
   controllerApproval: ControllerApproval
-  normalStubs: Stubs
+  unleveragedStubs: Stubs
   zapV2Stubs: Stubs
-  normalExpected: Record<string, readonly unknown[]>
+  unleveragedExpected: Record<string, readonly unknown[]>
   zapV2Expected: Record<string, object>
 }): ScenarioAssert => ({
   beforeSubmit: () => {
@@ -47,16 +47,18 @@ export const borrowMoreAssert = ({
         expect(zapV2Stubs.estimateGasBorrowMoreApprove).to.have.been.calledWithMatch(zapV2Expected.estimateGasApprove)
       }
     } else {
-      expect(normalStubs.rates).to.have.been.called
-      expect(normalStubs.borrowMoreHealth).to.have.been.calledWithExactly(...normalExpected.health, false)
-      expect(normalStubs.borrowMoreMaxRecv).to.have.been.calledWithExactly(...normalExpected.maxRecv)
-      expect(normalStubs.borrowMoreIsApproved).to.have.been.calledWithExactly(...normalExpected.isApproved)
+      expect(unleveragedStubs.rates).to.have.been.called
+      expect(unleveragedStubs.borrowMoreHealth).to.have.been.calledWithExactly(...unleveragedExpected.health, false)
+      expect(unleveragedStubs.borrowMoreMaxRecv).to.have.been.calledWithExactly(...unleveragedExpected.maxRecv)
+      expect(unleveragedStubs.borrowMoreIsApproved).to.have.been.calledWithExactly(...unleveragedExpected.isApproved)
       if (approved) {
-        expect(normalStubs.estimateGasBorrowMore).to.have.been.calledWithExactly(...normalExpected.estimateGas)
-        expect(normalStubs.estimateGasBorrowMoreApprove).to.not.have.been.called
+        expect(unleveragedStubs.estimateGasBorrowMore).to.have.been.calledWithExactly(
+          ...unleveragedExpected.estimateGas,
+        )
+        expect(unleveragedStubs.estimateGasBorrowMoreApprove).to.not.have.been.called
       } else {
-        expect(normalStubs.estimateGasBorrowMoreApprove).to.have.been.calledWithExactly(
-          ...normalExpected.estimateGasApprove,
+        expect(unleveragedStubs.estimateGasBorrowMoreApprove).to.have.been.calledWithExactly(
+          ...unleveragedExpected.estimateGasApprove,
         )
       }
     }
@@ -73,12 +75,14 @@ export const borrowMoreAssert = ({
         expect(zapV2Stubs.borrowMoreApprove).to.have.been.calledWithMatch(zapV2Expected.approve)
       }
     } else {
-      expect(normalStubs.borrowMore).to.have.been.calledWithExactly(...normalExpected.submit)
+      expect(unleveragedStubs.borrowMore).to.have.been.calledWithExactly(...unleveragedExpected.submit)
       if (approved) {
-        expect(normalStubs.estimateGasBorrowMore).to.have.been.calledWithExactly(...normalExpected.estimateGas)
-        expect(normalStubs.borrowMoreApprove).to.not.have.been.called
+        expect(unleveragedStubs.estimateGasBorrowMore).to.have.been.calledWithExactly(
+          ...unleveragedExpected.estimateGas,
+        )
+        expect(unleveragedStubs.borrowMoreApprove).to.not.have.been.called
       } else {
-        expect(normalStubs.borrowMoreApprove).to.have.been.calledWithExactly(...normalExpected.approve)
+        expect(unleveragedStubs.borrowMoreApprove).to.have.been.calledWithExactly(...unleveragedExpected.approve)
       }
     }
   },

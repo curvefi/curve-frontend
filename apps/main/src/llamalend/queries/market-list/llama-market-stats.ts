@@ -175,7 +175,7 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
     combine: results => results.map(result => q<BorrowStats>(result)),
   })
   const isPositionPnlEnabled = useLlamalendPositionPnl()
-  // The prices API reports V0 zap leverage as plain borrows and repays, so their events can't give the position's capital
+  // The prices API reports ZapV0 leverage as unleveraged borrows and repays, so their events can't give the position's capital
   const eventsEntries = statsEntries.filter(
     ({ market }) => !isZapV0MintMarket(market.blockchainId, market.controllerAddress),
   )
