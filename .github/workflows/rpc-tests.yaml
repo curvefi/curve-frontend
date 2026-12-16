@@ -44,14 +44,12 @@ jobs:
         working-directory: tests
 
       - name: Start router API
-        run: yarn dev 2>&1 | tee ../../rpc-router-api.log &
-        working-directory: apps/router-api
+        run: |
+          yarn workspace router-api dev > ../rpc-router-api.log 2>&1 &
+          yarn wait-on tcp:3010 --timeout 2m
+        working-directory: tests
         env:
           ENSO_API_KEY: ${{ secrets.ENSO_API_KEY }}
-
-      - name: Wait for router API
-        run: yarn wait-on tcp:3010 --timeout 2m
-        working-directory: tests
 
       - name: Run RPC tests
         run: |
@@ -81,13 +79,8 @@ jobs:
         if: failure()
         with:
           name: rpc-cypress-log
-          path: rpc-cypress.log
+          path: |
+            rpc-cypress.log
+            rpc-router-api.log
           retention-days: 3
           if-no-files-found: error
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: rpc-router-api-log
-          path: rpc-router-api.log
-          retention-days: 3
