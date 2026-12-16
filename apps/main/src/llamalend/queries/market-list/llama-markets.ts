@@ -125,7 +125,7 @@ const toMarketVersion = (version: number): MarketVersion =>
 export const scaledFractionToPercent = (value: number): Decimal =>
   decimalDiv(assert(decimal(value), `Invalid scaled discount: ${value}`), '10000000000000000')
 
-/** Max equity leverage needs the zap V2, so the V0 zap mint markets have none */
+/** Max equity leverage needs ZapV2, so the ZapV0 mint markets have none */
 const getAllowedLeverage = (
   blockchainId: Chain,
   controllerAddress: Address,

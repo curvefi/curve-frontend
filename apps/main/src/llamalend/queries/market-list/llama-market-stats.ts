@@ -228,7 +228,7 @@ export const useLlamaMarketRows = (markets: LlamaMarket[], userAddress: Address 
           pnlUsd: combineQueries([pnl, prices.borrowed], (pnl, rate) =>
             maybe(pnl, ({ debt }) => Number(debt.pnl) * rate),
           ),
-          // V0 zap mint markets skip the events, their history can't tell
+          // ZapV0 mint markets skip the events, their history can't tell
           isZapLeveraged: isZapV0MintMarket(market.blockchainId, market.controllerAddress)
             ? constQ(null)
             : mapQuery(events, ({ isZapLeveraged }) => isZapLeveraged),

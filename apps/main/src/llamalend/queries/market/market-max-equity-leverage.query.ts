@@ -17,7 +17,7 @@ import { type FieldsOf } from '@ui/lib/validation/types'
 type MaxEquityLeverageQuery = MarketQuery<IChainId> & { range: number }
 type MaxEquityLeverageParams = FieldsOf<MaxEquityLeverageQuery>
 
-/** The highest equity leverage the leverage zap can open at `range` bands, null without zap V2 */
+/** The highest equity leverage ZapV2 can open at `range` bands, null without ZapV2 */
 const { useQuery: useMarketMaxEquityLeverage } = queryFactory({
   queryKey: ({ chainId, marketId, range }: MaxEquityLeverageParams) =>
     ({ name: 'maxEquityLeverage', chainId, marketId, range }) as const,

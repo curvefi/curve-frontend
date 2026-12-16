@@ -1,9 +1,9 @@
 import { zeroAddress, getAddress, isAddress } from 'viem'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
-import { getMarketLeverageProviders, getMarketLeverageSlippage, hasZapDelegation } from '@/llamalend/llama.utils'
+import { getMarketLeverageProviders, getMarketLeverageSlippage, usesDelegatedZap } from '@/llamalend/llama.utils'
 import { getMarketAddressesByAssetsType } from '@/llamalend/market-assets-type.utils'
 import {
-  DELEGATION_ZAP_ALIASES,
+  DELEGATED_ZAP_ALIASES,
   DEPRECATED_LLAMAS,
   MARKETS_ALERTS,
   LEVERAGE_ALLOWLIST,
@@ -128,27 +128,27 @@ describe('llama market constants', () => {
   })
 })
 
-describe('hasZapDelegation', () => {
-  const DELEGATION_ZAP = oneAddress()
-  // the market type does not matter: only the zap address is compared with the delegation zap aliases
+describe('usesDelegatedZap', () => {
+  const DELEGATED_ZAP = oneAddress()
+  // the market type does not matter: only the zap address is compared with the delegated zap aliases
   const marketWithZap = (alias: string, zapAddress: Address) =>
     createMockLendMarket({
-      llamalend: { constants: { ALIASES: { [alias]: DELEGATION_ZAP } } },
+      llamalend: { constants: { ALIASES: { [alias]: DELEGATED_ZAP } } },
       getZapAddress: () => zapAddress,
     })
 
-  DELEGATION_ZAP_ALIASES.forEach(alias =>
+  DELEGATED_ZAP_ALIASES.forEach(alias =>
     it(`is true for markets on the ${alias} zap`, () => {
-      expect(hasZapDelegation(marketWithZap(alias, DELEGATION_ZAP))).to.eq(true)
+      expect(usesDelegatedZap(marketWithZap(alias, DELEGATED_ZAP))).to.eq(true)
     }),
   )
 
   it('is false for markets on another zap', () => {
-    expect(hasZapDelegation(marketWithZap(oneOf(...DELEGATION_ZAP_ALIASES), oneAddress()))).to.eq(false)
+    expect(usesDelegatedZap(marketWithZap(oneOf(...DELEGATED_ZAP_ALIASES), oneAddress()))).to.eq(false)
   })
 
-  it('only lists delegation zaps deployed on Ethereum in llamalend.js', () => {
-    DELEGATION_ZAP_ALIASES.forEach(alias =>
+  it('only lists delegated zaps deployed on Ethereum in llamalend.js', () => {
+    DELEGATED_ZAP_ALIASES.forEach(alias =>
       expect(ALIASES_ETHEREUM[alias], alias).to.satisfy(isAddress).and.not.eq(zeroAddress),
     )
   })

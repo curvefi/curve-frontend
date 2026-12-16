@@ -162,7 +162,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
-    priceImpact: q(useCreateLoanPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when zapv2 is enabled
+    priceImpact: q(useCreateLoanPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
       marketAddress: ammAddress,

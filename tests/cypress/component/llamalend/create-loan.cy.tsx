@@ -5,7 +5,7 @@ import {
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
-  getLeverageType,
+  getZapType,
   hasCalldataLimit,
   LOAN_KIND_NAMES,
   needsControllerApproval,
@@ -14,12 +14,12 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
-  ZAP_V2_LEGACY_LIMIT_CALLDATA,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
+  ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const leverageSupportedLoanKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
+const leverageSupportedLoanKinds = LOAN_KIND_NAMES.filter(kind => getZapType(kind))
 
 type TestCase = MockedTestCase<'create-loan'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
@@ -38,13 +38,13 @@ const testCases: TestCase[] = [
       title: `${variant.title} with leverage`,
     })),
   ),
-  // the delegation zaps have no legacy calldata limit
+  // the delegated zaps have no non-delegated calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     leverageEnabled: true,
     approved: false,
     controllerApproved: false,
-    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+    routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
     title: 'approves delegation and creates a leveraged loan with oversized calldata',
     buttonText: 'Approve & Borrow',
   })),
@@ -52,14 +52,14 @@ const testCases: TestCase[] = [
     {
       kind,
       leverageEnabled: true,
-      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      routeCalldata: ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
       title: 'submits calldata at the size limit',
       buttonText: 'Borrow',
     },
     {
       kind,
       leverageEnabled: true,
-      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
       isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',
     },

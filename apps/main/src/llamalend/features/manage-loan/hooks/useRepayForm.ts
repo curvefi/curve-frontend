@@ -119,7 +119,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     delegationModal,
     isApproved: q(useRepayIsApproved(params)),
     exchangeRate: mapQuery(useRepayExpectedBorrowed(params), data => data.avgPrice ?? null),
-    priceImpact: q(useRepayPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when zapv2 is enabled
+    priceImpact: q(useRepayPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
       marketAddress: ammAddress,

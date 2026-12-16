@@ -354,7 +354,7 @@ export const DEPRECATED_LLAMAS: Record<MarketType, PartialRecord<ApiChain, Recor
   },
 }
 
-/** Legacy mint markets (ids 0 to 5) leverage through their V0 zap */
+/** Legacy mint markets (ids 0 to 5) leverage through their ZapV0 */
 export const ZAP_V0_MINT_MARKETS: PartialRecord<ApiChain, Address[]> = {
   ethereum: [
     '0x8472a9a7632b173c8cf3a86d3afec50c35548e76', // sfrxETH
@@ -366,8 +366,8 @@ export const ZAP_V0_MINT_MARKETS: PartialRecord<ApiChain, Address[]> = {
   ],
 }
 
-/** The llamalend.js aliases of the delegation ZapV2 contracts, used by the newer LLv1, the LLv2 and the factory Mint markets */
-export const DELEGATION_ZAP_ALIASES = [
+/** The llamalend.js aliases of the delegated zap contracts, used by the newer LLv1, the LLv2 and the factory Mint markets */
+export const DELEGATED_ZAP_ALIASES = [
   'leverage_zap_v2_transient',
   'leverage_zap_v2_llv2',
   'leverage_zap_v2_mint_transient',

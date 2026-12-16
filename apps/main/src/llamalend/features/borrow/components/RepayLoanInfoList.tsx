@@ -137,7 +137,7 @@ export function RepayLoanInfoList({
         isOpen && !!isFull,
       )}
       {...getLeverageInfoFields({
-        // we need to use the leverage implementations to do any swap. deleverage implementation cannot show the expected values
+        // we need to use ZapV2 to do any swap. The deleverage zap cannot show the expected values
         showLeverageDetails,
         collateralLeverage: useRepayFutureLeverage(params, isOpen && !isEquityLeverageFlag),
         prevCollateralLeverage: useUserCurrentLeverage(params, isOpen && !isEquityLeverageFlag),

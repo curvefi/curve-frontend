@@ -35,7 +35,7 @@ import { formatCappedRatePercent } from '@ui/lib/rates.utils'
 import { formatToken } from '@ui/lib/tokens'
 import { getMarketAssetsType } from './market-assets-type.utils'
 import {
-  DELEGATION_ZAP_ALIASES,
+  DELEGATED_ZAP_ALIASES,
   LEVERAGE_ALLOWLIST,
   SOLVENCY_THRESHOLDS,
   // eslint-disable-next-line no-restricted-imports -- the only reader of ZAP_V0_MINT_MARKETS, through isZapV0MintMarket
@@ -90,7 +90,7 @@ export const getMarketLeverageProviders = (
 /**
  * Checks if a market supports leverage or not. A market supports leverage if:
  * - ZapV2 is available
- * - A static legacy Mint market has its own V0 leverage zap
+ * - A static legacy Mint market has its own ZapV0
  */
 export const isLeverageSupported = <T extends MarketTemplate | Nullish>(market: T) =>
   maybe(market, market => hasZapV2(market) || hasZapV0(market))
@@ -109,7 +109,7 @@ export const isZapV0MintMarket = (blockchainId: Chain | Nullish, controllerAddre
     ZAP_V0_MINT_MARKETS[blockchainId]?.some(address => isAddressEqual(address, controllerAddress)),
   )
 
-/** Leverage can be opened on allowlisted markets, and on the legacy mint markets through their V0 zap */
+/** Leverage can be opened on allowlisted markets, and on the legacy mint markets through their ZapV0 */
 export const isLeverageAllowed = (chainId: number | Nullish, controllerAddress: Address | Nullish) =>
   maybes(
     [chainId, controllerAddress],
@@ -147,11 +147,11 @@ export const hasVault = (market: MarketTemplate) => isLendMarket(market) && 'vau
 export const hasZapV2 = <T extends MarketTemplate | Nullish>(market: T) =>
   maybe(market, market => market.leverageZapV2.hasLeverage())
 
-/** Controllers that support delegation use the delegation ZapV2 (no router calldata size limit). */
-export const hasZapDelegation = (market: MarketTemplate | Nullish) =>
+/** Controllers that support delegation use the delegated zap (no router calldata size limit). */
+export const usesDelegatedZap = (market: MarketTemplate | Nullish) =>
   maybe(market, market => {
     const { ALIASES } = market.getLlamalend().constants
-    return DELEGATION_ZAP_ALIASES.some(
+    return DELEGATED_ZAP_ALIASES.some(
       alias => !!ALIASES[alias] && isAddressEqual(market.getZapAddress() as Address, ALIASES[alias] as Address),
     )
   })

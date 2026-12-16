@@ -192,7 +192,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
-    priceImpact: q(useBorrowMorePriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when zapv2 is enabled
+    priceImpact: q(useBorrowMorePriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
       marketAddress: ammAddress,

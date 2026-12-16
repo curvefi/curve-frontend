@@ -10,7 +10,7 @@ import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { toArray } from '@primitives/array.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
 import { ZERO } from '@ui/lib/decimal'
-import { byMarketType, getLeverageType, getMarketVersion, type LoanKind } from '../../kinds'
+import { byMarketType, getZapType, getMarketVersion, type LoanKind } from '../../kinds'
 import { oneMarketOfLoanKind } from '../../markets.utils'
 import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
 import { createStub, createTransactionStub, type TestStub, type TestStubArg } from '../../test-stub.utils'
@@ -147,8 +147,8 @@ export const createMockLoanMarket = ({
   loanExists?: MockStub
 }) => {
   const { id, controller, collateral } = oneMarketOfLoanKind(kind)
-  const leverageType = getLeverageType(kind)
-  const zapV2 = { ...leverageZapV2, hasLeverage: () => leverageType === 'zapV2' || leverageType === 'zapV2Delegated' }
+  const zapType = getZapType(kind)
+  const zapV2 = { ...leverageZapV2, hasLeverage: () => zapType === 'zapV2' || zapType === 'zapV2Delegated' }
   const llamalend = { constants: { ALIASES: ALIASES_ETHEREUM } }
   const userPosition = {
     userState,
@@ -171,10 +171,10 @@ export const createMockLoanMarket = ({
         collateralSymbol: collateral.symbol,
         collateralDecimals: collateral.decimals,
         llamalend,
-        index: leverageType === 'v0' ? undefined : Number(ALIASES_ETHEREUM.leverage_mint_markets_transient_start_id),
-        leverageZap: leverageType === 'v0' ? oneAddress() : zeroAddress,
-        deleverageZap: leverageType === 'v0' ? oneAddress() : zeroAddress,
-        ...(leverageType === 'v0' && {
+        index: zapType === 'zapV0' ? undefined : Number(ALIASES_ETHEREUM.leverage_mint_markets_transient_start_id),
+        leverageZap: zapType === 'zapV0' ? oneAddress() : zeroAddress,
+        deleverageZap: zapType === 'zapV0' ? oneAddress() : zeroAddress,
+        ...(zapType === 'zapV0' && {
           leverage: { maxLeverage: createStub(oneDecimal(1.5, 10, 2)), ...leverage },
           deleverage,
         }),

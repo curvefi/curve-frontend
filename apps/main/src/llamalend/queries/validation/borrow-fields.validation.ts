@@ -1,6 +1,6 @@
 import { skipWhen, test } from 'vest'
 import { PRESET_RANGES } from '@/llamalend/constants'
-import { getMarket, isLeverageSupported, hasZapDelegation, hasZapV2, tryGetMarket } from '@/llamalend/llama.utils'
+import { getMarket, isLeverageSupported, usesDelegatedZap, hasZapV2, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { getRouteQueryData } from '@evm-ui/queries/router-api/query'
 import { assertRouteProvider, isZapV2RouterCalldataTooLarge } from '@evm-ui/queries/router-api/utils'
@@ -114,7 +114,7 @@ export const validateRoute = (routeId: string | Nullish, isRequired: boolean) =>
 }
 
 export const validateRouteCalldata = (routeId: string | Nullish, market: MarketTemplate | Nullish) => {
-  skipWhen(!routeId || !!hasZapDelegation(market), () => {
+  skipWhen(!routeId || !!usesDelegatedZap(market), () => {
     test(
       'routeId',
       'The selected route is too large to execute. Select another route provider, reduce the amount, or split the operation into multiple transactions.',

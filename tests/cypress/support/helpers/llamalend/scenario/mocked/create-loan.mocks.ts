@@ -4,7 +4,7 @@ import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { assert } from '@primitives/objects.utils'
 import { getLeverageToggle } from '../../forms/create-loan.helpers'
-import { getLeverageType, type LoanKind } from '../../kinds'
+import { getZapType, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { createLoanAssert } from './assert/create-loan'
@@ -21,13 +21,13 @@ import {
   routeMutationMeta,
 } from './shared.mocks'
 
-/** How the form creates the loan: on the market, through the legacy mint V0 zap or through a ZapV2 */
+/** How the form creates the loan: on the market, through the ZapV0 or through a ZapV2 */
 export type CreateLoanImplementation = 'unleveraged' | 'zapV0' | 'zapV2'
 
 const getImplementation = (kind: LoanKind, leverageEnabled: boolean): CreateLoanImplementation => {
   if (!leverageEnabled) return 'unleveraged'
-  const leverageType = assert(getLeverageType(kind), `${kind} markets have no leverage`)
-  return leverageType === 'v0' ? 'zapV0' : 'zapV2'
+  const zapType = assert(getZapType(kind), `${kind} markets have no leverage`)
+  return zapType === 'zapV0' ? 'zapV0' : 'zapV2'
 }
 
 export const createCreateLoanScenario = ({
@@ -72,7 +72,7 @@ export const createCreateLoanScenario = ({
     estimateGasCreateLoanApprove: createStub(`${oneInt(70_000, 200_000)}`),
   } as const
 
-  const v0Stubs = {
+  const zapV0Stubs = {
     maxLeverage: createStub(maxLeverage),
     createLoanMaxRecv: createStub({ maxBorrowable: maxDebt, maxCollateral: maxTotalCollateral, leverage: maxLeverage }),
     createLoanCollateral: createStub({ collateral: maxTotalCollateral, leverage: oneDecimal(1.1, 6, 2) }),
@@ -126,11 +126,11 @@ export const createCreateLoanScenario = ({
       createLoan: unleveragedStubs.createLoan,
     },
     leverage: {
-      ...v0Stubs,
+      ...zapV0Stubs,
       createLoanIsApproved: unleveragedStubs.createLoanIsApproved,
       createLoanApprove: unleveragedStubs.createLoanApprove,
       estimateGas: {
-        createLoan: v0Stubs.estimateGasCreateLoan,
+        createLoan: zapV0Stubs.estimateGasCreateLoan,
         createLoanApprove: unleveragedStubs.estimateGasCreateLoanApprove,
       },
     },
@@ -152,7 +152,7 @@ export const createCreateLoanScenario = ({
 
   const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
-  const leverage = getLeverageToggle(!!getLeverageType(kind), leverageEnabled)
+  const leverage = getLeverageToggle(!!getZapType(kind), leverageEnabled)
   return {
     inputs: { collateral, borrow, leverage, waitForRoutes: routed && !isBlocked },
     details: { leverage },
@@ -165,7 +165,7 @@ export const createCreateLoanScenario = ({
       controllerApproved,
       controllerApproval,
       unleveragedStubs,
-      v0Stubs,
+      zapV0Stubs,
       zapV2Stubs,
       unleveragedExpected: {
         query: [collateral, borrow, presetRange],
@@ -174,7 +174,7 @@ export const createCreateLoanScenario = ({
         estimateGasApprove: [collateral],
         approve: [collateral],
       },
-      v0Expected: {
+      zapV0Expected: {
         maxRecv: [collateral, presetRange],
         expectedCollateral: [collateral, borrow],
         priceImpact: [collateral, borrow],

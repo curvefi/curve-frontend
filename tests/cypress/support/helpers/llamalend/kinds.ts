@@ -7,7 +7,7 @@ import type { TestMarket } from './markets.constants'
 
 type ZapSpec = {
   borrowMore: boolean
-  /** Whether the swap takes a route from the router API. The legacy mint (V0) zap has its routes built into the contract */
+  /** Whether the swap takes a route from the router API. The ZapV0 has its routes built into the contract */
   routed: boolean
   repayFromCollateral: 'deleverage' | 'zapV2'
   calldataLimit: boolean
@@ -15,9 +15,9 @@ type ZapSpec = {
 }
 
 /** What each way of opening leverage supports. */
-const LEVERAGE_TYPES = {
-  v0: {
-    borrowMore: false, // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
+const ZAP_TYPES = {
+  zapV0: {
+    borrowMore: false, // llamalend.js ZapV0 leverage only creates loans, so borrow more is unleveraged on these markets
     routed: false, // built-in routes
     repayFromCollateral: 'deleverage',
     calldataLimit: false,
@@ -39,18 +39,18 @@ const LEVERAGE_TYPES = {
   },
 } as const satisfies Record<string, ZapSpec>
 
-type LeverageType = keyof typeof LEVERAGE_TYPES | null
+type ZapType = keyof typeof ZAP_TYPES | null
 
-type LoanKindSpec = { marketType: MarketType; version: MarketVersion; leverageType: LeverageType }
+type LoanKindSpec = { marketType: MarketType; version: MarketVersion; zapType: ZapType }
 
 /** What a market's contracts support. */
 const LOAN_KINDS = {
-  MintLegacy: { marketType: MarketType.Mint, version: MarketVersion.v1, leverageType: 'v0' }, // ZAP_V0_MINT_MARKETS
-  MintZap: { marketType: MarketType.Mint, version: MarketVersion.v1, leverageType: 'zapV2Delegated' }, // factory mint
-  LendNoZap: { marketType: MarketType.Lend, version: MarketVersion.v1, leverageType: null }, // Ethereum ids < 9
-  LendZap: { marketType: MarketType.Lend, version: MarketVersion.v1, leverageType: 'zapV2' }, // Ethereum ids 9–27
-  LendZapDelegated: { marketType: MarketType.Lend, version: MarketVersion.v1, leverageType: 'zapV2Delegated' }, // ids ≥ 28
-  LendV2: { marketType: MarketType.Lend, version: MarketVersion.v2, leverageType: 'zapV2Delegated' },
+  MintLegacy: { marketType: MarketType.Mint, version: MarketVersion.v1, zapType: 'zapV0' }, // ZAP_V0_MINT_MARKETS
+  MintZap: { marketType: MarketType.Mint, version: MarketVersion.v1, zapType: 'zapV2Delegated' }, // factory mint
+  LendNoZap: { marketType: MarketType.Lend, version: MarketVersion.v1, zapType: null }, // Ethereum ids < 9
+  LendZap: { marketType: MarketType.Lend, version: MarketVersion.v1, zapType: 'zapV2' }, // Ethereum ids 9–27
+  LendZapDelegated: { marketType: MarketType.Lend, version: MarketVersion.v1, zapType: 'zapV2Delegated' }, // ids ≥ 28
+  LendV2: { marketType: MarketType.Lend, version: MarketVersion.v2, zapType: 'zapV2Delegated' },
 } as const satisfies Record<string, LoanKindSpec>
 
 export type LoanKind = keyof typeof LOAN_KINDS
@@ -95,11 +95,11 @@ export const isRunLeveraged = () => {
 }
 
 /** How leverage is opened on the kind's contracts, null when they have none */
-export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
+export const getZapType = (kind: LoanKind): ZapType => LOAN_KINDS[kind].zapType
 
 const getZapSpec = (kind: LoanKind) => {
-  const leverageType = getLeverageType(kind)
-  return leverageType && LEVERAGE_TYPES[leverageType]
+  const zapType = getZapType(kind)
+  return zapType && ZAP_TYPES[zapType]
 }
 
 export const isLeveragedBorrowMoreSupported = (kind: LoanKind) => !!getZapSpec(kind)?.borrowMore
@@ -110,8 +110,8 @@ export const needsControllerApproval = (kind: LoanKind) => !!getZapSpec(kind)?.c
 
 /** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
 export const getAvailableLeverageSpec = ({ kind, chainId, controller }: TestMarket) => {
-  const { leverageType } = LOAN_KINDS[kind]
-  return leverageType && isLeverageAllowed(chainId, controller) ? LEVERAGE_TYPES[leverageType] : null
+  const { zapType } = LOAN_KINDS[kind]
+  return zapType && isLeverageAllowed(chainId, controller) ? ZAP_TYPES[zapType] : null
 }
 export const getMarketType = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].marketType
 export const getMarketVersion = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].version

@@ -16,8 +16,8 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
-  ZAP_V2_LEGACY_LIMIT_CALLDATA,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
+  ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
@@ -52,12 +52,12 @@ const testCases: TestCase[] = [
       repayFrom: 'collateral' as const,
     })),
   ),
-  // the delegation zaps have no legacy calldata limit
+  // the delegated zaps have no non-delegated calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     repayFrom: 'collateral' as const,
     controllerApproved: false,
-    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+    routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
     title: 'approves delegation and repays from the position with oversized calldata',
     buttonText: 'Approve & Repay from Position',
   })),
@@ -65,14 +65,14 @@ const testCases: TestCase[] = [
     {
       kind,
       repayFrom: 'collateral' as const,
-      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      routeCalldata: ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
       title: 'submits calldata at the size limit',
       buttonText: 'Repay from Position',
     },
     {
       kind,
       repayFrom: 'collateral' as const,
-      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
       isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',
     },
