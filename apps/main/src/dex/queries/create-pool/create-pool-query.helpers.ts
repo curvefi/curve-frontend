@@ -1,7 +1,10 @@
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import type { Address } from '@primitives/address.utils'
-import { STABLE_NG_IMPLEMENTATION_INDEX, TRICRYPTO_TOKEN_COUNT } from './create-pool.constants'
+import type { Decimal } from '@primitives/decimal.utils'
+import type { PoolType } from '@ui/features/create-pool/types'
+import { decimalMultiply } from '@ui/lib/decimal'
+import { FXSWAP_A_SCALE, STABLE_NG_IMPLEMENTATION_INDEX, isTriCrypto } from './create-pool.constants'
 import type { CreatePoolQuery, CryptoSwapCreatePoolQuery, StableSwapCreatePoolQuery } from './types'
 
 // A metapool adds exactly one new coin; the factory resolves the base pool's LP token separately.
@@ -73,10 +76,14 @@ const getPlainPoolImplementation = (
     ],
   ] as const
 
+export const getContractAmplification = (poolType: PoolType, value: Decimal) =>
+  poolType === 'fxswap' ? decimalMultiply(value, FXSWAP_A_SCALE) : value
+
 // TwoCrypto requires one relative price: quote coin in base-coin units. TriCrypto uses the full price array.
 const getTwoCryptoImplementation = (
   curve: CurveApi,
   {
+    poolType,
     poolName,
     symbol,
     coins,
@@ -100,7 +107,7 @@ const getTwoCryptoImplementation = (
       poolName,
       symbol,
       coins,
-      amplification,
+      getContractAmplification(poolType, amplification),
       gamma,
       midFee,
       outFee,
@@ -157,7 +164,7 @@ export const getCreatePoolImplementation = (curve: CurveApi, params: CreatePoolQ
         ? getMetapoolImplementation(curve, { ...params, basePool: params.basePool })
         : getPlainPoolImplementation(curve, params)
     case 'cryptoswap':
-      return params.coins.length === TRICRYPTO_TOKEN_COUNT
+      return isTriCrypto(params.poolType, params.coins.length)
         ? getTriCryptoImplementation(curve, params)
         : getTwoCryptoImplementation(curve, params, TwoCryptoImplementation.DEFAULT)
     case 'fxswap':

@@ -3,21 +3,16 @@ import { TokenSection, type TokenSectionProps } from '@evm-ui/features/select-to
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
 import Divider from '@mui/material/Divider'
-import Stack from '@mui/material/Stack'
 import type { Address } from '@primitives/address.utils'
 import { notFalsy } from '@primitives/objects.utils'
-import { SearchField } from '@ui/components/SearchField'
-import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
 import { toValue } from '@ui/features/queries/util'
 import { TOKEN_CATEGORY_LABELS, TokenCategory, type TokenOption as Option } from '@ui/features/select-token/types'
-import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { TokenListLayout } from '@ui/features/select-token/ui/modal/TokenListLayout'
 import { useFuzzySearch } from '@ui/hooks/useFuzzySearch'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
 import { ErrorAlert } from './ErrorAlert'
 import { FavoriteTokens } from './FavoriteTokens'
-
-const { Spacing } = SizesAndSpaces
 
 export type TokenListProps = Pick<
   TokenSectionProps,
@@ -178,20 +173,17 @@ export const TokenList = ({
   const previewAll = useMemo(() => (showPreviewAll ? allTokens.slice(0, 300) : []), [allTokens, showPreviewAll])
 
   return (
-    <Stack sx={{ gap: Spacing.sm, overflowY: 'auto' }}>
-      {!disableSearch && <SearchField name="tokenName" onSearch={onSearchCallback} />}
-      {showFavorites && <FavoriteTokens tokens={favorites} onToken={onToken} />}
-      {showFavorites && children && <Divider />}
-      {children}
-      {categories.size > 1 && ( // categories always contain at least 'all'.
-        <TabsSwitcher
-          variant="underlined"
-          size="small"
-          value={category}
-          onChange={setCategory}
-          options={categoriesTabs}
-        />
-      )}
+    <TokenListLayout
+      search={disableSearch ? undefined : { onSearch: onSearchCallback }}
+      beforeTabs={
+        <>
+          {showFavorites && <FavoriteTokens tokens={favorites} onToken={onToken} />}
+          {showFavorites && children && <Divider />}
+          {children}
+        </>
+      }
+      tabs={{ value: category, onChange: setCategory, options: categoriesTabs }}
+    >
       {error ? (
         <ErrorAlert error={error} />
       ) : myTokens.length + allTokens.length === 0 ? (
@@ -226,6 +218,6 @@ export const TokenList = ({
           />
         </>
       )}
-    </Stack>
+    </TokenListLayout>
   )
 }

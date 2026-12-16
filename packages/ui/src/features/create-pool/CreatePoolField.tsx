@@ -9,7 +9,13 @@ import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
 import { getFieldError } from '@ui/features/forms/getFieldError'
 import type { PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { decimal } from '@ui/lib/decimal'
-import type { CreatePoolValidatedForm, CreatePoolValues, CreatePoolComputed, PoolParameters } from './types'
+import type {
+  CreatePoolValidatedForm,
+  CreatePoolInputs,
+  CreatePoolComputed,
+  CreatePoolInitialPriceField,
+  PoolParameters,
+} from './types'
 
 /**
  * Binds compact text and numeric inputs to the form, including conversion, labels and field errors.
@@ -34,10 +40,10 @@ export const CreatePoolField = ({
   disabled: boolean
   placeholder?: string
   relatedFields?: (keyof CreatePoolComputed)[]
-  additionalUpdates?: Partial<CreatePoolValues>
+  additionalUpdates?: Partial<CreatePoolInputs>
 } & (
   | { inputType: 'text'; name: 'poolName' | 'symbol' }
-  | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField }
+  | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField | CreatePoolInitialPriceField }
 )) => {
   const id = useId()
   const error = getFieldError(
@@ -45,7 +51,13 @@ export const CreatePoolField = ({
     name,
     // Vest retains the previous balance error when token data disappears.
     // getFieldError checks touch state against raw errors, so skip unavailable computed fields.
-    relatedFields.filter(field => params[field] !== undefined),
+    [
+      {
+        field: relatedFields.filter(field => params[field] !== undefined),
+        // Automatically calculated seed amounts are read-only and never touched.
+        ignoreTouched: disabled,
+      },
+    ],
   )?.message
   const inputProps = { id, size: 'small', variant: 'outlined', error: !!error, disabled, placeholder } as const
   return (

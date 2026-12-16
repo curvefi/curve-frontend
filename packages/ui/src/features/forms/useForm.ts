@@ -17,6 +17,7 @@ import type {
 /**
  * Hook used to manage form state and validation. For now, simply delegates the call to react-hook-form.
  * This custom hook allows us to change the backend without changing the calling code.
+ * @deprecated prefer useFormValues & useFormValidation
  */
 export const useForm = <T extends FieldValues = FieldValues>({
   defaultValues,

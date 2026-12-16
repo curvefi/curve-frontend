@@ -1,13 +1,7 @@
 import { fetchNetworks } from '@/dex/entities/networks'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
-import { notFalsy } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
-import {
-  POOL_TOKEN_COUNTS,
-  STABLE_NG_IMPLEMENTATION_INDEX,
-  TRICRYPTO_TOKEN_COUNT,
-  TWOCRYPTO_TOKEN_COUNT,
-} from './create-pool.constants'
+import { getSupportedTokenCounts, STABLE_NG_IMPLEMENTATION_INDEX } from './create-pool.constants'
 import { createPoolAvailabilityValidationSuite } from './create-pool.validation'
 import type { CreatePoolAvailabilityParams, CreatePoolAvailabilityQuery } from './types'
 
@@ -21,14 +15,7 @@ export const {
     ({ name: 'createPoolAvailability', chainId, poolType }) as const,
   queryFn: async ({ chainId, poolType }: CreatePoolAvailabilityQuery) => {
     const network = (await fetchNetworks())[chainId]
-    const tokenCountsByType = {
-      stableswap: network?.stableswapFactory ? POOL_TOKEN_COUNTS.stableswap : [],
-      cryptoswap: notFalsy(
-        network?.twocryptoFactory && TWOCRYPTO_TOKEN_COUNT,
-        network?.tricryptoFactory && TRICRYPTO_TOKEN_COUNT,
-      ),
-      fxswap: notFalsy(network?.fxswapFactory && network.twocryptoFactory && TWOCRYPTO_TOKEN_COUNT),
-    }
+    const tokenCountsByType = getSupportedTokenCounts(network)
     const tokenCounts = poolType
       ? tokenCountsByType[poolType]
       : [...new Set(Object.values(tokenCountsByType).flat())].toSorted((a, b) => a - b)

@@ -1,8 +1,7 @@
 import type { CreatePoolParams } from '@/dex/queries/create-pool/types'
 import type { Address } from '@primitives/address.utils'
-import type { CreatePoolFormValues as SharedCreatePoolFormValues } from '@ui/features/create-pool/types'
 
-export type CreatePoolFormValues = SharedCreatePoolFormValues &
-  Omit<CreatePoolParams, 'chainId' | 'userAddress' | keyof SharedCreatePoolFormValues | 'coins'>
+export type CreatePoolContext = { chainId: number; userAddress: Address | undefined }
 
-export type CreatePoolMutation = CreatePoolFormValues & { coins: (Address | undefined)[] }
+/** The mutation supplies the connected wallet and network before running factory validation. */
+export type DeploymentParams = Omit<CreatePoolParams, keyof CreatePoolContext>

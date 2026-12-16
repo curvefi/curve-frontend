@@ -1,3 +1,6 @@
+import type { NetworkConfig } from '@/dex/types/main.types'
+import { notFalsy, type Nullish } from '@primitives/objects.utils'
+import type { PoolType } from '@ui/features/create-pool/types'
 import { SECONDS_PER_MINUTE, SECONDS_PER_WEEK } from '@ui/lib/time'
 
 export const STABLE_NG_IMPLEMENTATION_INDEX = 0
@@ -10,6 +13,22 @@ export const POOL_TOKEN_COUNTS = {
   cryptoswap: [TWOCRYPTO_TOKEN_COUNT, TRICRYPTO_TOKEN_COUNT],
   fxswap: [TWOCRYPTO_TOKEN_COUNT],
 }
+
+export const MIN_POOL_TOKENS = Math.min(...POOL_TOKEN_COUNTS.stableswap)
+export const MAX_POOL_TOKENS = Math.max(...POOL_TOKEN_COUNTS.stableswap)
+export const METAPOOL_TOKEN_COUNT = METAPOOL_NEW_TOKEN_COUNT + 1
+
+export const getSupportedTokenCounts = (network: NetworkConfig | undefined): Record<PoolType, number[]> => ({
+  stableswap: network?.stableswapFactory ? POOL_TOKEN_COUNTS.stableswap : [],
+  cryptoswap: notFalsy(
+    network?.twocryptoFactory && TWOCRYPTO_TOKEN_COUNT,
+    network?.tricryptoFactory && TRICRYPTO_TOKEN_COUNT,
+  ),
+  fxswap: network?.fxswapFactory && network.twocryptoFactory ? POOL_TOKEN_COUNTS.fxswap : [],
+})
+
+export const isTriCrypto = (type: PoolType | Nullish, count: number | undefined) =>
+  type === 'cryptoswap' && count === TRICRYPTO_TOKEN_COUNT
 
 // SDK deployment limits; the legacy form's suggested ranges are narrower.
 export const STABLE_NG_LIMITS = {
@@ -38,6 +57,15 @@ export const TWOCRYPTO_LIMITS = {
   initialPrice: { min: '0.000000000001', max: '1000000000000' },
 }
 
+export const FXSWAP_A_SCALE = 10_000
+export const FXSWAP_LIMITS = {
+  ...TWOCRYPTO_LIMITS,
+  amplification: {
+    min: TWOCRYPTO_LIMITS.amplification.min / FXSWAP_A_SCALE,
+    max: TWOCRYPTO_LIMITS.amplification.max / FXSWAP_A_SCALE,
+  },
+}
+
 export const TRICRYPTO_LIMITS = {
   ...TWOCRYPTO_LIMITS,
   nameMaxBytes: 64,
@@ -48,3 +76,9 @@ export const TRICRYPTO_LIMITS = {
   allowedExtraProfit: { min: 0, max: 1 },
   minMovingAverageHalfTime: SECONDS_PER_MINUTE,
 }
+
+export const getCryptoLimits = (type: PoolType | Nullish, count: number | undefined) =>
+  type === 'fxswap' ? FXSWAP_LIMITS : isTriCrypto(type, count) ? TRICRYPTO_LIMITS : TWOCRYPTO_LIMITS
+
+export const getPoolLimits = (type: PoolType | Nullish, count: number | undefined) =>
+  !type || type === 'stableswap' ? STABLE_NG_LIMITS : getCryptoLimits(type, count)
