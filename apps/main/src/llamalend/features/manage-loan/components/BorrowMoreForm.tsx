@@ -57,7 +57,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
     max,
     leverage,
     isLeverageAvailable,
-    isZapLeveraged,
+    showBorrowToWallet,
     exchangeRate,
     priceImpact,
     disabledAlert,
@@ -137,7 +137,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
         />
       </Stack>
       {isLeverageAvailable &&
-        (isZapLeveraged ? (
+        (showBorrowToWallet ? (
           <>
             {settings}
             <BorrowToWalletCheckbox

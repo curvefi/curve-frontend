@@ -138,7 +138,7 @@ export function RepayLoanInfoList({
       )}
       {...getLeverageInfoFields({
         // we need to use the leverage implementations to do any swap. deleverage implementation cannot show the expected values
-        showLeverageDetails: showLeverageDetails,
+        showLeverageDetails,
         collateralLeverageValue: useRepayFutureLeverage(params, isOpen && !isEquityLeverage),
         prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
         isEquityLeverage,

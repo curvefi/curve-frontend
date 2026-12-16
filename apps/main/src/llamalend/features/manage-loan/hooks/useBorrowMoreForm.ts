@@ -214,7 +214,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     }),
     max,
     isLeverageAvailable: isLeveragedBorrowMoreAvailable(market, leverageProviders),
-    isZapLeveraged: isEquityLeverage && !!isPositionZapLeveraged,
+    showBorrowToWallet: isEquityLeverage && !!isPositionZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
