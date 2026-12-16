@@ -6,7 +6,7 @@ import {
   writeRepayLoanForm,
 } from '@cy/support/helpers/llamalend/forms/repay.helpers'
 import {
-  getRepayFromCollateral,
+  getRepayFromCollateralZap,
   hasCalldataLimit,
   LOAN_KIND_NAMES,
   type LoanKind,
@@ -21,7 +21,7 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const isRepayFromCollateralSupported = (kind: LoanKind) => !!getRepayFromCollateral(kind)
+const isRepayFromCollateralSupported = (kind: LoanKind) => !!getRepayFromCollateralZap(kind)
 
 type TestCase = MockedTestCase<'repay'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 

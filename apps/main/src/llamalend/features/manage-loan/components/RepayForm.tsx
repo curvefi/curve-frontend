@@ -6,7 +6,7 @@ import { RepayTokenOption, useRepayTokens } from '@/llamalend/features/manage-lo
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { hasZapV2 } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
-import { isRepayLeveraged } from '@/llamalend/queries/repay/repay-query.helpers'
+import { isZapV2Repay } from '@/llamalend/queries/repay/repay-query.helpers'
 import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
 import { LoanActionSettings } from '@/llamalend/widgets/action-card/LoanActionSettings'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
@@ -193,7 +193,7 @@ export const RepayForm = <ChainId extends IChainId>({
       <EvmFormButton
         pending={isPending}
         loading={isLoading}
-        disabled={form.isDisabled || shouldBlockTransaction(priceImpact, isRepayLeveraged(values))}
+        disabled={form.isDisabled || shouldBlockTransaction(priceImpact, isZapV2Repay(values))}
         label={[
           [isControllerApproved.data, isApproved.data].includes(false) && t`Approve`,
           notFalsy(t`Repay`, fromPosition && t`from Position`).join(' '),

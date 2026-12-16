@@ -104,7 +104,7 @@ const getZapSpec = (kind: LoanKind) => {
 
 export const isLeveragedBorrowMoreSupported = (kind: LoanKind) => !!getZapSpec(kind)?.borrowMore
 /** How the kind repays from the position collateral, null when it can only repay from the wallet */
-export const getRepayFromCollateral = (kind: LoanKind) => getZapSpec(kind)?.repayFromCollateral ?? null
+export const getRepayFromCollateralZap = (kind: LoanKind) => getZapSpec(kind)?.repayFromCollateral ?? null
 export const hasCalldataLimit = (kind: LoanKind) => !!getZapSpec(kind)?.calldataLimit
 export const needsControllerApproval = (kind: LoanKind) => !!getZapSpec(kind)?.controllerApproval
 

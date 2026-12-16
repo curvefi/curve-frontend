@@ -21,8 +21,8 @@ export const isFullRepayFromDebtToken = (isFull: boolean | undefined, stateColla
 
 /**
  * Determines the appropriate repay implementation and its parameters based on the market type and leverage options.
- * We use ZapV2 for leveraged repayment. Otherwise:
- * - static legacy mint markets use deleverage when stateCollateral > 0 and deleverage is supported
+ * We use ZapV2 to repay from collateral. Otherwise:
+ * - static legacy mint markets use the deleverage zap when stateCollateral > 0 and repay from collateral is supported
  * - fallback to unleveraged repay from borrowed token
  */
 export function getRepayImplementation(
@@ -74,7 +74,7 @@ export function getRepayImplementationType(
   return implementationType
 }
 
-export const isRepayLeveraged = ({ marketId, ...fields }: FieldsOf<RepayFormFields & { marketId: string }>) =>
+export const isZapV2Repay = ({ marketId, ...fields }: FieldsOf<RepayFormFields & { marketId: string }>) =>
   !!marketId && getRepayImplementationType(marketId, fields) === 'zapV2'
 
 /**

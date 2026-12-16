@@ -6,7 +6,7 @@ import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
 import { decimalMinus, decimalSum, ZERO } from '@ui/lib/decimal'
-import { byMarketType, getRepayFromCollateral, type LoanKind } from '../../kinds'
+import { byMarketType, getRepayFromCollateralZap, type LoanKind } from '../../kinds'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import type { RepayFrom } from '../types'
 import { repayAssert } from './assert/repay'
@@ -29,7 +29,7 @@ export type RepayImplementation = 'unleveraged' | 'deleverage' | 'zapV2'
 const getImplementation = (kind: LoanKind, repayFrom: RepayFrom): RepayImplementation =>
   repayFrom === 'wallet'
     ? 'unleveraged'
-    : assert(getRepayFromCollateral(kind), `${kind} markets can't repay from the position collateral`)
+    : assert(getRepayFromCollateralZap(kind), `${kind} markets can't repay from the position collateral`)
 
 export const createRepayScenario = ({
   kind,
@@ -163,7 +163,7 @@ export const createRepayScenario = ({
         ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
         : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }),
       // only kinds that can repay from the position collateral let the user pick the token
-      hasRepayTokenDropdown: !!getRepayFromCollateral(kind),
+      hasRepayTokenDropdown: !!getRepayFromCollateralZap(kind),
     },
     // the amount is in the repay token
     inputs: { amount: fromCollateral ? collateral : borrow, waitForRoutes: routed && !isBlocked },
