@@ -80,7 +80,7 @@ export function RepayLoanInfoList({
   marketType,
   isControllerApproved,
   tokens: { collateralToken, borrowToken },
-  showLeverage,
+  showLeverageDetails,
   form: {
     params,
     params: { isFull },
@@ -92,7 +92,7 @@ export function RepayLoanInfoList({
   marketType: MarketType
   isControllerApproved: boolean | undefined
   tokens: { collateralToken: Token | undefined; borrowToken: Token | undefined }
-  showLeverage: boolean | undefined
+  showLeverageDetails: boolean | undefined
   form: ValidatedForm<RepayFormValues, UserMarketParams<IChainId>, RepayCalculatedValues>
   isInSoftLiquidation?: boolean
 }) {
@@ -138,7 +138,7 @@ export function RepayLoanInfoList({
       )}
       {...getLeverageInfoFields({
         // we need to use the leverage implementations to do any swap. deleverage implementation cannot show the expected values
-        leverageEnabled: showLeverage,
+        leverageEnabled: showLeverageDetails,
         collateralLeverageValue: useRepayFutureLeverage(params, isOpen && !isEquityLeverage),
         prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
         isEquityLeverage,

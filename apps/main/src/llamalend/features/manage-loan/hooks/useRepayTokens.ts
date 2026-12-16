@@ -18,6 +18,10 @@ import { useMarketContext } from '../../market-context'
 
 export type RepayTokenOption = TokenOption & { field: 'stateCollateral' | 'userBorrowed' }
 
+/** The market can repay from the position collateral, and a ZapV2 market has a route provider for the swap */
+const isRepayFromCollateralAvailable = (market: MarketTemplate | Nullish, hasLeverageProvider: boolean) =>
+  canRepayFromStateCollateral(market) && (!hasZapV2(market) || hasLeverageProvider)
+
 /**
  * Get token options for repayment based on market and network
  */
@@ -37,8 +41,7 @@ const getRepayTokenOptions = ({
   notFalsy<RepayTokenOption>(
     borrowToken && { ...borrowToken, chain: blockchainId, field: 'userBorrowed' },
     collateralToken &&
-      canRepayFromStateCollateral(market) &&
-      (!hasZapV2(market) || hasLeverageProvider) && {
+      isRepayFromCollateralAvailable(market, hasLeverageProvider) && {
         ...collateralToken,
         chain: blockchainId,
         field: 'stateCollateral',

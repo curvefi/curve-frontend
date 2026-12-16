@@ -100,7 +100,7 @@ export const RepayForm = <ChainId extends IChainId>({
   const selectedToken = selectedField == 'userBorrowed' ? borrowToken : collateralToken
 
   const fromPosition = isFull.data === false && selectedField === 'stateCollateral'
-  const showLeverage = selectedToken !== borrowToken && hasZapV2(market)
+  const showLeverageDetails = selectedToken !== borrowToken && hasZapV2(market)
   const { update: updateForm, formState } = form
   const isSelectedDirty = formState.dirtyFields[selectedField]
 
@@ -137,7 +137,7 @@ export const RepayForm = <ChainId extends IChainId>({
           form={form}
           isControllerApproved={isControllerApproved.data}
           tokens={{ collateralToken, borrowToken }}
-          showLeverage={showLeverage}
+          showLeverageDetails={showLeverageDetails}
           isInSoftLiquidation={isInSoftLiquidation}
         />
       }
@@ -178,7 +178,7 @@ export const RepayForm = <ChainId extends IChainId>({
         }
       />
       <LoanActionSettings
-        show={showLeverage}
+        show={showLeverageDetails}
         slippage={values.slippage}
         onSlippageChange={slippage => updateForm({ slippage }, { mode: 'immediate' })}
         routes={routes}

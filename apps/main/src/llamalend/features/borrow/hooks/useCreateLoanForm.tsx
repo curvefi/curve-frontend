@@ -75,7 +75,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     defaultValues: { ...userDefaultValues, leverageEnabled: false, slippage: defaultSlippage },
     context: { chainId, marketId, userAddress, leverageProviders, slippageType: LEVERAGE },
   })
-  const isLeverageSupported = isLeverageAllowed(chainId, controllerAddress)
+  const isLeverageAvailable = isLeverageAllowed(chainId, controllerAddress)
 
   const maxTokenValues = useMaxTokenValues({ market, collateralTokenAddress: collateralToken?.address, inputs })
 
@@ -108,7 +108,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
   // use the default market slippage, unless the user changed it in this form
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
   // Clear leverage state if the loaded market is not supported by the current provider
-  useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageSupported === false)
+  useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageAvailable === false)
 
   const isControllerApproved = useCreateLoanControllerApproval({
     chainId,
@@ -158,7 +158,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     isControllerApproved: q(isControllerApproved),
     delegationModal,
     isHighLiquidationRisk,
-    isLeverageSupported,
+    isLeverageAvailable,
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,

@@ -56,7 +56,7 @@ const isRouteRequired = (market: MarketTemplate | Nullish, leverageEnabled: bool
   return !!implementation && isRouterRequired(implementation)
 }
 
-const isLeverageBorrowMoreSupported = (
+const isLeveragedBorrowMoreAvailable = (
   market: MarketTemplate | Nullish,
   leverageProviders: readonly RouteProvider[] | undefined,
 ) => maybe(leverageProviders, providers => hasZapV2(market) && providers.length > 0)
@@ -211,7 +211,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
       providers: leverageProviders,
     }),
     max,
-    isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
+    isLeverageAvailable: isLeveragedBorrowMoreAvailable(market, leverageProviders),
     isZapLeveraged: isEquityLeverage && !!isPositionZapLeveraged,
     leverage: isEquityLeverage
       ? equityLeverage.isZapLeveraged.data

@@ -70,7 +70,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
     priceImpact,
     solvencyModal,
     isHighLiquidationRisk,
-    isLeverageSupported,
+    isLeverageAvailable,
   } = useCreateLoanForm({ networks, preset, onPricesUpdated })
 
   const { update: updateForm } = form
@@ -137,7 +137,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
           }
         />
       </Stack>
-      {isLeverageSupported && (
+      {isLeverageAvailable && (
         <>
           <LeverageInput checked={values.leverageEnabled} leverage={leverage} onToggle={toggleLeverage} />
           <LoanActionSettings

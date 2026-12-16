@@ -1,6 +1,6 @@
 import { oneBool } from '@cy/support/generators'
 import { getLeverageToggle } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
-import { getMarketLeverage, getRunLoanKinds, isRunLeveraged } from '@cy/support/helpers/llamalend/kinds'
+import { getAvailableLeverageSpec, getRunLoanKinds, isRunLeveraged } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
@@ -15,7 +15,7 @@ const HAS_API = oneBool()
 
 getRunLoanKinds().forEach(kind => {
   const market = oneLoanTestMarket(kind)
-  const leverage = !!getMarketLeverage(market)
+  const leverage = !!getAvailableLeverageSpec(market)
   describe(`${kind}, leverage ${getLeverageToggle(leverage, leverage && isRunLeveraged())}: ${getMarketTitle(market)}`, () => {
     skipTestsAfterFailure()
 

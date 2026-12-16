@@ -27,7 +27,7 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '../../forms/repay.helpers'
-import { getMarketLeverage, isRunLeveraged, needsControllerApproval } from '../../kinds'
+import { getAvailableLeverageSpec, isRunLeveraged, needsControllerApproval } from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RepayFrom, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
@@ -82,13 +82,16 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     wallet: market.borrowed,
     collateral: market.collateral,
   }
-  const leverage = getMarketLeverage(market)
-  const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
+  const availableLeverageSpec = getAvailableLeverageSpec(market)
+  const createLeverage = getLeverageToggle(!!availableLeverageSpec, !!availableLeverageSpec && isRunLeveraged())
   const isLeveraged = createLeverage === 'on'
-  const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore, isLeveraged && !!leverage?.borrowMore)
+  const borrowMoreLeverage = getLeverageToggle(
+    !!availableLeverageSpec?.borrowMore,
+    isLeveraged && !!availableLeverageSpec?.borrowMore,
+  )
   const createControllerApproved = !(isLeveraged && needsControllerApproval(market.kind))
   // the price impact of a route is calculated from the API token prices
-  const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed
+  const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !availableLeverageSpec?.routed
 
   // with leverage, the seed repays part from one source and closes from the other, so runs cover both orders
   const [partialRepayFrom, closeFrom] = isLeveraged
@@ -159,12 +162,16 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     futureTolerance?: Decimal
   }): LoanFlowStep => {
     const { symbol: repaySymbol, address: tokenAddress } = repayTokens[from]
-    const routed = from === 'collateral' && !!leverage?.routed
+    const routed = from === 'collateral' && !!availableLeverageSpec?.routed
     return {
       title,
       form: 'repay',
       write: scenario => {
-        selectRepayToken({ symbol: repaySymbol, tokenAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral })
+        selectRepayToken({
+          symbol: repaySymbol,
+          tokenAddress,
+          hasRepayTokenDropdown: !!availableLeverageSpec?.repayFromCollateral,
+        })
         writeRepayLoanForm(scenario, { amount: getAmount(), waitForRoutes: routed })
       },
       checkDetails: scenario =>
@@ -202,7 +209,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           collateral,
           borrow,
           leverage: createLeverage,
-          waitForRoutes: isLeveraged && !!leverage?.routed,
+          waitForRoutes: isLeveraged && !!availableLeverageSpec?.routed,
         }),
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
@@ -234,7 +241,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         writeBorrowMoreForm(scenario, {
           debt: borrowMore,
           leverage: borrowMoreLeverage,
-          waitForRoutes: borrowMoreLeverage === 'on' && !!leverage?.routed,
+          waitForRoutes: borrowMoreLeverage === 'on' && !!availableLeverageSpec?.routed,
         }),
       checkDetails: scenario =>
         checkBorrowMoreDetailsLoaded(scenario, {

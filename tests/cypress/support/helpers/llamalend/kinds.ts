@@ -109,7 +109,7 @@ export const hasCalldataLimit = (kind: LoanKind) => !!getLoanKindLeverage(kind)?
 export const needsControllerApproval = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.controllerApproval
 
 /** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
-export const getMarketLeverage = ({ kind, chainId, controller }: TestMarket) => {
+export const getAvailableLeverageSpec = ({ kind, chainId, controller }: TestMarket) => {
   const { leverageType } = LOAN_KINDS[kind]
   return leverageType && isLeverageAllowed(chainId, controller) ? LEVERAGE_TYPES[leverageType] : null
 }
