@@ -116,7 +116,7 @@ export const toActivityRow = (
   { txHash, timestamp, user, amountUsd, eventData }: MarketActivityEvent,
   tokens: ActivityTokens,
 ): ActivityRow => {
-  const row = { txHash, timestamp, address: user, valueUsd: amountUsd ?? undefined }
+  const row = { txHash, timestamp, address: user, valueUsd: amountUsd }
 
   switch (eventData.kind) {
     case 'llamma_trade':
