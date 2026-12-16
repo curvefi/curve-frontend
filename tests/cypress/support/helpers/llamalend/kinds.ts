@@ -7,7 +7,7 @@ import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
   borrowMore: boolean
-  /** Whether the swap takes a route from the router API. (built-in routes like MintLegacy not included) */
+  /** Whether the swap takes a route from the router API. The legacy mint (V0) zap has its routes built into the contract */
   routed: boolean
   repayFromCollateral: 'deleverage' | 'zapV2'
   calldataLimit: boolean
