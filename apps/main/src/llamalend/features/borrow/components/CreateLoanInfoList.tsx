@@ -61,9 +61,9 @@ export const CreateLoanInfoList = <ChainId extends IChainId>({
       {...getLeverageInfoFields({
         showLeverageDetails: leverageEnabled,
         collateralDelta: userCollateral,
-        collateralLeverageValue: mapQuery(expectedCollateral, data => data.leverage),
-        prevCollateralLeverageValue: constQ('0'),
-        isEquityLeverage: useLlamalendEquityLeverage(),
+        collateralLeverage: mapQuery(expectedCollateral, data => data.leverage),
+        prevCollateralLeverage: constQ('0'),
+        isEquityLeverageFlag: useLlamalendEquityLeverage(),
         equityLeverage: useCreateLoanEquityLeverage(params),
         prevCollateral: constQ('0'),
         leverageTotalCollateral: mapQuery(expectedCollateral, data => data.totalCollateral),

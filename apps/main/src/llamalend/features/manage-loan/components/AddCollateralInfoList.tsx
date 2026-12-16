@@ -47,7 +47,7 @@ export function AddCollateralInfoList<ChainId extends IChainId>({
 }) {
   const isNewLlamalendHealth = useNewLlamalendHealth()
   const isOpen = form.isTouched('userCollateral')
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
   const collateral = mapQuery(
@@ -83,9 +83,9 @@ export function AddCollateralInfoList<ChainId extends IChainId>({
       oraclePrice={q(useMarketOraclePrice(params, isOpen))}
       {...getLeverageInfoFields({
         showLeverageDetails: false,
-        collateralLeverageValue: useAddCollateralFutureLeverage(params, isOpen && !isEquityLeverage),
-        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
-        isEquityLeverage,
+        collateralLeverage: useAddCollateralFutureLeverage(params, isOpen && !isEquityLeverageFlag),
+        prevCollateralLeverage: useUserCurrentLeverage(params, isOpen && !isEquityLeverageFlag),
+        isEquityLeverageFlag,
         equityLeverage: useAddCollateralEquityLeverage(params, isOpen),
         prevCollateral,
         leverageTotalCollateral: collateral,

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { getTokens } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { CreateLoanMaxReceiveParams } from '@/llamalend/queries/create-loan/create-loan-max-receive.query'
-import { useMarketMaxLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
+import { useMaxCollateralLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
 import { useTokenBalance } from '@evm-ui/hooks/useTokenBalance'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -26,7 +26,7 @@ export function useMaxTokenValues({
 }) {
   const tokenBalance = useTokenBalance({ ...params, tokenAddress: collateralTokenAddress })
   const maxBorrow = useCreateLoanMaxReceiveQueries(params)
-  const maxLeverage = useMarketMaxLeverage(params)
+  const maxCollateralLeverage = useMaxCollateralLeverage(params)
 
   const { maxDebt } = maxBorrow.data ?? {}
   const borrowDecimals = getTokens(market)?.borrowToken.decimals
@@ -65,8 +65,9 @@ export function useMaxTokenValues({
     collateral: tokenBalance,
     debt: mapQuery(maxBorrow, ({ maxDebt, router }) => ({ maxDebt, router })),
     maxLeverage: combineQueries(
-      [maxLeverage, maxBorrow],
-      (maxTotalLeverage, { maxLeverage: maxBorrowLeverage }) => maxBorrowLeverage ?? maxTotalLeverage,
+      [maxCollateralLeverage, maxBorrow],
+      (maxTotalCollateralLeverage, { maxLeverage: maxBorrowCollateralLeverage }) =>
+        maxBorrowCollateralLeverage ?? maxTotalCollateralLeverage,
     ),
   }
 }

@@ -125,7 +125,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
   })
 
   const expectedCollateral = useCreateLoanExpectedCollateral(params, values.leverageEnabled)
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const equityLeverage = useCreateLoanEquityLeverage(params)
 
   useCallbackSync(useCreateLoanPrices(params), onPricesUpdated)
@@ -144,7 +144,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     borrowToken,
     collateralToken,
     error: formActions.error ?? creationError ?? form.error,
-    leverage: isEquityLeverage
+    leverage: isEquityLeverageFlag
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
         : null

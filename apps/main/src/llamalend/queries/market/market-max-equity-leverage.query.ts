@@ -1,7 +1,7 @@
 import { group } from 'vest'
 import { getMarket, hasZapV2 } from '@/llamalend/llama.utils'
 import { MarketTemplate } from '@/llamalend/llamalend.types'
-import { useMarketMaxLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
+import { useMaxCollateralLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { validateRange } from '@/llamalend/queries/validation/borrow-fields.validation'
 import { leverageAllowedValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
@@ -39,12 +39,14 @@ export const useMaxLeverage = ({
   marketQuery,
   apiMarket,
 }: MarketParams & { marketQuery: QueryProp<MarketTemplate | null>; apiMarket: QueryProp<LlamaMarket | null> }) => {
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const params = { chainId, marketId, range: mapQuery(marketQuery, m => m?.minBands) }
-  const maxLegacyLeverage = useMarketMaxLeverage(params, !isEquityLeverage)
-  const maxEquityLeverage = useMarketMaxEquityLeverage(params, isEquityLeverage)
+  const maxCollateralLeverage = useMaxCollateralLeverage(params, !isEquityLeverageFlag)
+  const maxEquityLeverage = useMarketMaxEquityLeverage(params, isEquityLeverageFlag)
   return {
-    onChain: isEquityLeverage ? maxEquityLeverage : maxLegacyLeverage,
-    api: mapQuery(apiMarket, market => (isEquityLeverage ? market?.maxEquityLeverage : market?.maxLegacyLeverage)),
+    onChain: isEquityLeverageFlag ? maxEquityLeverage : maxCollateralLeverage,
+    api: mapQuery(apiMarket, market =>
+      isEquityLeverageFlag ? market?.maxEquityLeverage : market?.maxCollateralLeverage,
+    ),
   }
 }

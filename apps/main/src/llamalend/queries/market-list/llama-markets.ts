@@ -107,7 +107,7 @@ export type LlamaMarket = {
   rewards: CampaignRewards[]
   isFavorite: boolean
   /** The theoretical max leverage from the Max LTV, 1 / (1 - Max LTV) */
-  maxLegacyLeverage: number | null
+  maxCollateralLeverage: number | null
   /** The highest equity leverage a user can open, collateral value ÷ equity */
   maxEquityLeverage: number | null
   deprecatedMessage: string | null
@@ -130,10 +130,10 @@ const getAllowedLeverage = (
   blockchainId: Chain,
   controllerAddress: Address,
   { leverage, maxEquityLeverage }: { leverage: number | null; maxEquityLeverage: number | null },
-): Pick<LlamaMarket, 'maxLegacyLeverage' | 'maxEquityLeverage'> => {
+): Pick<LlamaMarket, 'maxCollateralLeverage' | 'maxEquityLeverage'> => {
   const chainId = requireChainId(blockchainId)
   return {
-    maxLegacyLeverage: isLeverageAllowed(chainId, controllerAddress) ? leverage : null,
+    maxCollateralLeverage: isLeverageAllowed(chainId, controllerAddress) ? leverage : null,
     maxEquityLeverage: getLeverageAllowlistEntry(chainId, controllerAddress) ? maxEquityLeverage : null,
   }
 }

@@ -98,7 +98,7 @@ export function RepayLoanInfoList({
 }) {
   const isNewLlamalendHealth = useNewLlamalendHealth()
   const isOpen = isTouched('stateCollateral', 'userBorrowed')
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
   const { debt, debtDelta } = useRepayRemainingDebt({ params, prevDebt }, isOpen)
@@ -139,9 +139,9 @@ export function RepayLoanInfoList({
       {...getLeverageInfoFields({
         // we need to use the leverage implementations to do any swap. deleverage implementation cannot show the expected values
         showLeverageDetails,
-        collateralLeverageValue: useRepayFutureLeverage(params, isOpen && !isEquityLeverage),
-        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
-        isEquityLeverage,
+        collateralLeverage: useRepayFutureLeverage(params, isOpen && !isEquityLeverageFlag),
+        prevCollateralLeverage: useUserCurrentLeverage(params, isOpen && !isEquityLeverageFlag),
+        isEquityLeverageFlag,
         equityLeverage: useRepayEquityLeverage(params, debt, isOpen),
         prevCollateral,
         collateralDelta,

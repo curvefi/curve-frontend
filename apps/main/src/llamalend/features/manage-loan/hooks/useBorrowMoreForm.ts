@@ -14,7 +14,7 @@ import {
   resetBorrowMoreExpectedCollateral,
   useBorrowMoreExpectedCollateral,
 } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
-import { useBorrowMoreLeverage } from '@/llamalend/queries/borrow-more/borrow-more-future-leverage.query'
+import { useBorrowMoreCollateralLeverage } from '@/llamalend/queries/borrow-more/borrow-more-future-leverage.query'
 import { getBorrowMoreGasEstimateQueryOptions } from '@/llamalend/queries/borrow-more/borrow-more-gas-estimate.query'
 import { useBorrowMoreIsApproved } from '@/llamalend/queries/borrow-more/borrow-more-is-approved.query'
 import { useBorrowMorePriceImpact } from '@/llamalend/queries/borrow-more/borrow-more-price-impact.query'
@@ -135,7 +135,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   useOnChangeCallback(market, () => resetBorrowMoreExpectedCollateral(params))
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   // `leverageEnabled` is preset from the position history: zap-leveraged positions start enabled.
   // It stays undefined until that history loads.
   // kept while the events reload after a transaction, so the default is only applied again when it changes
@@ -145,7 +145,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
       providers =>
         providers.length > 0 &&
         maybe(collateralEvents.data, ({ isZapLeveraged, originalLeverage }) =>
-          isEquityLeverage ? !!isZapLeveraged : isPositionLeveraged(originalLeverage),
+          isEquityLeverageFlag ? !!isZapLeveraged : isPositionLeveraged(originalLeverage),
         ),
     ),
   )
@@ -173,7 +173,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   useCallbackSync(useBorrowMorePrices(params), onPricesUpdated)
 
   const expectedCollateral = useBorrowMoreExpectedCollateral(params, values.leverageEnabled)
-  const collateralLeverage = useBorrowMoreLeverage(params, !isEquityLeverage)
+  const collateralLeverage = useBorrowMoreCollateralLeverage(params, !isEquityLeverageFlag)
   const equityLeverage = useBorrowMoreEquityLeverage(params)
   return {
     form,
@@ -214,8 +214,8 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     }),
     max,
     isLeverageAvailable: isLeveragedBorrowMoreAvailable(market, leverageProviders),
-    showBorrowToWallet: isEquityLeverage && !!isPositionZapLeveraged,
-    leverage: isEquityLeverage
+    showBorrowToWallet: isEquityLeverageFlag && !!isPositionZapLeveraged,
+    leverage: isEquityLeverageFlag
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
         : null

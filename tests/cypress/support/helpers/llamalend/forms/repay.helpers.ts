@@ -68,7 +68,7 @@ export function checkRepayDetailsLoaded(
   },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
-  cy.get('[data-testid="borrow-leverage-info-list"]', TIMEOUTS['ui.render']).should(
+  cy.get('[data-testid="loan-leverage-details"]', TIMEOUTS['ui.render']).should(
     showLeverageDetails ? 'be.visible' : 'not.exist',
   )
   cy.get('[data-testid="loan-action-settings"]', TIMEOUTS['ui.render']).should(

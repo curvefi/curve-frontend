@@ -114,10 +114,10 @@ describe('leverage action info', () => {
         <LoanActionInfoList
           isOpen
           showLeverageDetails
-          prevLeverageValue={constQ('2')}
-          leverageValue={constQ('3')}
-          prevCollateralLeverageValue={constQ('2')}
-          collateralLeverageValue={constQ('3')}
+          prevLeverage={constQ('2')}
+          leverage={constQ('3')}
+          prevCollateralLeverage={constQ('2')}
+          collateralLeverage={constQ('3')}
           prevRates={constQ({ borrowApy: '2' })}
           rates={constQ({ borrowApy: '4' })}
           collateralApy={constQ(5)}
@@ -129,8 +129,8 @@ describe('leverage action info', () => {
       </ComponentTestWrapper>,
     )
 
-    getActionValue('borrow-return-on-equity', 'ui.render', 'previous').should('equal', formatNumber(8, 'percent.rate'))
-    getActionValue('borrow-return-on-equity', 'ui.render').should('equal', formatNumber(7, 'percent.rate'))
+    getActionValue('loan-return-on-equity', 'ui.render', 'previous').should('equal', formatNumber(8, 'percent.rate'))
+    getActionValue('loan-return-on-equity', 'ui.render').should('equal', formatNumber(7, 'percent.rate'))
   })
 })
 

@@ -55,11 +55,11 @@ export type LoanActionInfoListProps = FuturePositionProps & {
   prevCollateral?: QueryProp<Decimal | null>
   collateral?: QueryProp<Decimal | null>
   returnToWallet?: QueryProp<{ value: Decimal; symbol: string }[]>
-  prevLeverageValue?: QueryProp<Decimal | null>
-  leverageValue?: QueryProp<Decimal | null>
+  prevLeverage?: QueryProp<Decimal | null>
+  leverage?: QueryProp<Decimal | null>
   /** @deprecated Return on equity inputs, collateral leverage path only */
-  prevCollateralLeverageValue?: QueryProp<Decimal | null>
-  collateralLeverageValue?: QueryProp<Decimal | null>
+  prevCollateralLeverage?: QueryProp<Decimal | null>
+  collateralLeverage?: QueryProp<Decimal | null>
   carryApr?: CarryApr | null
   prevLeverageCollateral?: QueryProp<Decimal | null>
   leverageCollateral?: QueryProp<Decimal | null>
@@ -105,10 +105,10 @@ export const LoanActionInfoList = ({
   collateral,
   prevCollateral,
   returnToWallet,
-  prevLeverageValue,
-  leverageValue,
-  prevCollateralLeverageValue,
-  collateralLeverageValue,
+  prevLeverage,
+  leverage,
+  prevCollateralLeverage,
+  collateralLeverage,
   carryApr,
   prevLeverageCollateral,
   leverageCollateral,
@@ -277,34 +277,34 @@ export const LoanActionInfoList = ({
       </Stack>
 
       {showLeverageDetails && (
-        <Stack data-testid="borrow-leverage-info-list">
-          {(prevLeverageValue ?? leverageValue) && (
+        <Stack data-testid="loan-leverage-details">
+          {(prevLeverage ?? leverage) && (
             <ActionInfo
               label={t`Leverage`}
               value={
-                leverageValue?.data !== undefined && prevLeverageValue
-                  ? mapQuery(prevLeverageValue, data => formatLeverage(data))
+                leverage?.data !== undefined && prevLeverage
+                  ? mapQuery(prevLeverage, data => formatLeverage(data))
                   : DISABLED_Q
               }
-              futureValue={mapQuery(leverageValue ?? DISABLED_Q, data => formatLeverage(data))}
-              currentValueColor={getLeverageValueColor(prevLeverageValue?.data)}
-              valueColor={getLeverageValueColor(leverageValue?.data)}
+              futureValue={mapQuery(leverage ?? DISABLED_Q, data => formatLeverage(data))}
+              currentValueColor={getLeverageValueColor(prevLeverage?.data)}
+              valueColor={getLeverageValueColor(leverage?.data)}
               size="small"
-              testId="borrow-leverage"
+              testId="loan-leverage"
             />
           )}
-          {!carryApr && collateralApy && (prevCollateralLeverageValue ?? collateralLeverageValue) && (
+          {!carryApr && collateralApy && (prevCollateralLeverage ?? collateralLeverage) && (
             <ActionInfo
               label={t`Return on Equity (RoE)`}
-              value={formatReturnOnEquity(prevCollateralLeverageValue, prevRates, collateralApy)}
+              value={formatReturnOnEquity(prevCollateralLeverage, prevRates, collateralApy)}
               futureValue={formatReturnOnEquity(
-                collateralLeverageValue,
+                collateralLeverage,
                 /** Collateral-only actions have no future rate query, so future return on equity uses the current rate. */
                 rates?.data === undefined && !rates?.isLoading && !rates?.error ? prevRates : rates,
                 collateralApy,
               )}
               size="small"
-              testId="borrow-return-on-equity"
+              testId="loan-return-on-equity"
             />
           )}
           {(prevLeverageCollateral ?? leverageCollateral) && (
@@ -317,7 +317,7 @@ export const LoanActionInfoList = ({
               }
               futureValue={mapQuery(leverageCollateral ?? DISABLED_Q, data => formatAmount(data, collateralSymbol))}
               size="small"
-              testId="borrow-leverage-collateral"
+              testId="loan-leverage-collateral"
             />
           )}
           {(prevLeverageTotalCollateral ?? leverageTotalCollateral) && (
@@ -332,7 +332,7 @@ export const LoanActionInfoList = ({
                 formatAmount(data, collateralSymbol),
               )}
               size="small"
-              testId="borrow-leverage-total-collateral"
+              testId="loan-leverage-total-collateral"
             />
           )}
           {debtActionInfo}

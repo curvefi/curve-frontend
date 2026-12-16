@@ -10,9 +10,9 @@ import { decimalSum } from '@ui/lib/decimal'
 
 type LeverageInfoFieldsOptions = {
   showLeverageDetails: boolean | undefined
-  collateralLeverageValue: Query<Decimal | null>
-  prevCollateralLeverageValue: Query<Decimal | null>
-  isEquityLeverage: boolean
+  collateralLeverage: Query<Decimal | null>
+  prevCollateralLeverage: Query<Decimal | null>
+  isEquityLeverageFlag: boolean
   equityLeverage: EquityLeverage
   prevCollateral: QueryProp<Decimal | null>
   leverageTotalCollateral: QueryProp<Decimal | null>
@@ -36,42 +36,34 @@ const getEquityLeverageFields = (options: LeverageInfoFieldsOptions) => {
     equityLeverage: { isZapLeveraged, current, future },
   } = options
   return showLeverageDetails || isZapLeveraged.data
-    ? {
-        ...getLeverageTotals(options),
-        ...(isZapLeveraged.data && { leverageValue: future, prevLeverageValue: current }),
-      }
+    ? { ...getLeverageTotals(options), ...(isZapLeveraged.data && { leverage: future, prevLeverage: current }) }
     : getCollateralFields(options)
 }
 
 /** @deprecated Collateral leverage, replaced by the equity leverage */
-const getLegacyCollateralLeverageFields = (options: LeverageInfoFieldsOptions) => {
-  const {
-    showLeverageDetails,
-    collateralLeverageValue,
-    prevCollateralLeverageValue,
-    prevCollateral,
-    leverageTotalCollateral,
-  } = options
-  return showLeverageDetails || isPositionLeveraged(prevCollateralLeverageValue.data)
+const getCollateralLeverageFields = (options: LeverageInfoFieldsOptions) => {
+  const { showLeverageDetails, collateralLeverage, prevCollateralLeverage, prevCollateral, leverageTotalCollateral } =
+    options
+  return showLeverageDetails || isPositionLeveraged(prevCollateralLeverage.data)
     ? {
         ...getLeverageTotals(options),
-        leverageValue: q(collateralLeverageValue),
-        prevLeverageValue: q(prevCollateralLeverageValue),
-        collateralLeverageValue: q(collateralLeverageValue),
-        prevCollateralLeverageValue: q(prevCollateralLeverageValue),
+        leverage: q(collateralLeverage),
+        prevLeverage: q(prevCollateralLeverage),
+        collateralLeverage: q(collateralLeverage),
+        prevCollateralLeverage: q(prevCollateralLeverage),
         prevLeverageCollateral: {
-          data: calculateLeverageCollateral(prevCollateral.data, prevCollateralLeverageValue.data),
-          ...combineQueryState(prevCollateral, prevCollateralLeverageValue),
+          data: calculateLeverageCollateral(prevCollateral.data, prevCollateralLeverage.data),
+          ...combineQueryState(prevCollateral, prevCollateralLeverage),
         },
         leverageCollateral: {
-          data: calculateLeverageCollateral(leverageTotalCollateral.data, collateralLeverageValue.data),
-          ...combineQueryState(leverageTotalCollateral, collateralLeverageValue),
+          data: calculateLeverageCollateral(leverageTotalCollateral.data, collateralLeverage.data),
+          ...combineQueryState(leverageTotalCollateral, collateralLeverage),
         },
       }
     : getCollateralFields(options)
 }
 
 export const getLeverageInfoFields = (options: LeverageInfoFieldsOptions) =>
-  (options.isEquityLeverage
+  (options.isEquityLeverageFlag
     ? getEquityLeverageFields(options)
-    : getLegacyCollateralLeverageFields(options)) satisfies Partial<LoanActionInfoListProps>
+    : getCollateralLeverageFields(options)) satisfies Partial<LoanActionInfoListProps>

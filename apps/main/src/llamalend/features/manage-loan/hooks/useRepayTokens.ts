@@ -72,9 +72,9 @@ export const useRepayTokens = ({
       }),
     [borrowToken, collateralToken, blockchainId, market, leverageProviders?.length],
   )
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const isLeveraged = maybe(collateralEvents.data, events =>
-    isEquityLeverage ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
+    isEquityLeverageFlag ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
   )
   const field = isLeveraged === true ? 'stateCollateral' : isLeveraged === false ? 'userBorrowed' : undefined
   // kept while the events reload after a transaction, so the user's choice is only overridden when the position changes
