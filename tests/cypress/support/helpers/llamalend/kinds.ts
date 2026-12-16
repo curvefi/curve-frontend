@@ -83,12 +83,12 @@ export const getRunLoanKinds = (): LoanKind[] =>
     ? process.env.TEST_LOAN_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
     : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))
 
-let runLeveraged: boolean | undefined
+let runLeverageEnabled: boolean | undefined
 
 /** Whether a run on real markets opens leverage where the market allows it: `on`, `off` or `random` */
-export const isRunLeveraged = () => {
+export const isRunLeverageEnabled = () => {
   const leverage = process.env.TEST_LEVERAGE || 'random'
-  return (runLeveraged ??= assert(
+  return (runLeverageEnabled ??= assert(
     ({ on: () => true, off: () => false, random: oneBool } as Partial<Record<string, () => boolean>>)[leverage],
     `Unknown TEST_LEVERAGE ${leverage}`,
   )())

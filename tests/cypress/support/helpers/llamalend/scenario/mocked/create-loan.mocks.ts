@@ -3,7 +3,7 @@ import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { assert } from '@primitives/objects.utils'
-import { getLeverageToggle } from '../../forms/create-loan.helpers'
+import { getLeverageMode } from '../../forms/create-loan.helpers'
 import { getZapType, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
@@ -152,10 +152,10 @@ export const createCreateLoanScenario = ({
 
   const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
-  const leverage = getLeverageToggle(!!getZapType(kind), leverageEnabled)
+  const leverageMode = getLeverageMode(!!getZapType(kind), leverageEnabled)
   return {
-    inputs: { collateral, borrow, leverage, waitForRoutes: routed && !isBlocked },
-    details: { leverage },
+    inputs: { collateral, borrow, leverageMode, waitForRoutes: routed && !isBlocked },
+    details: { leverageMode },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,

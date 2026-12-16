@@ -16,8 +16,8 @@ import {
 } from '../../forms/collateral.helpers'
 import {
   checkLoanDetailsLoaded,
-  getLeverageToggle,
-  type LeverageToggle,
+  getLeverageMode,
+  type LeverageMode,
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '../../forms/create-loan.helpers'
@@ -27,7 +27,7 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '../../forms/repay.helpers'
-import { getAvailableLeverageSpec, isRunLeveraged, needsControllerApproval } from '../../kinds'
+import { getAvailableLeverageSpec, isRunLeverageEnabled, needsControllerApproval } from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RepayFrom, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
@@ -83,9 +83,9 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     collateral: market.collateral,
   }
   const availableLeverageSpec = getAvailableLeverageSpec(market)
-  const createLeverage = getLeverageToggle(!!availableLeverageSpec, !!availableLeverageSpec && isRunLeveraged())
-  const isLeveraged = createLeverage === 'on'
-  const borrowMoreLeverage = getLeverageToggle(
+  const createLeverageMode = getLeverageMode(!!availableLeverageSpec, !!availableLeverageSpec && isRunLeverageEnabled())
+  const isLeveraged = createLeverageMode === 'on'
+  const borrowMoreLeverageMode = getLeverageMode(
     !!availableLeverageSpec?.borrowMore,
     isLeveraged && !!availableLeverageSpec?.borrowMore,
   )
@@ -208,13 +208,13 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         writeCreateLoanForm(scenario, {
           collateral,
           borrow,
-          leverage: createLeverage,
+          leverageMode: createLeverageMode,
           waitForRoutes: isLeveraged && !!availableLeverageSpec?.routed,
         }),
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
           { ...scenario, controllerApproved: createControllerApproved },
-          { leverage: createLeverage, hasPriceImpact: hasPriceImpact(scenario) },
+          { leverageMode: createLeverageMode, hasPriceImpact: hasPriceImpact(scenario) },
         ),
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
@@ -234,20 +234,20 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           on: 'borrows more with leverage',
           off: 'borrows more without leverage',
           unavailable: 'borrows more',
-        } satisfies Record<LeverageToggle, string>
-      )[borrowMoreLeverage],
+        } satisfies Record<LeverageMode, string>
+      )[borrowMoreLeverageMode],
       form: 'borrow-more',
       write: scenario =>
         writeBorrowMoreForm(scenario, {
           debt: borrowMore,
-          leverage: borrowMoreLeverage,
-          waitForRoutes: borrowMoreLeverage === 'on' && !!availableLeverageSpec?.routed,
+          leverageMode: borrowMoreLeverageMode,
+          waitForRoutes: borrowMoreLeverageMode === 'on' && !!availableLeverageSpec?.routed,
         }),
       checkDetails: scenario =>
         checkBorrowMoreDetailsLoaded(scenario, {
           expectedCurrentDebt: position.debt,
           expectedFutureDebt: decimalSum(position.debt, borrowMore),
-          leverage: borrowMoreLeverage,
+          leverageMode: borrowMoreLeverageMode,
           borrowedSymbol: symbol,
           hasPriceImpact: hasPriceImpact(scenario),
         }),
@@ -257,9 +257,9 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           expectDebt(next.debt, decimalSum(previous.debt, borrowMore))
           // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
           expect(Number(next.collateral) > Number(previous.collateral), 'collateral increased').to.equal(
-            borrowMoreLeverage === 'on',
+            borrowMoreLeverageMode === 'on',
           )
-        }).then(next => assertBorrowedMore(scenario, { debt: next.debt, leverage: borrowMoreLeverage }))
+        }).then(next => assertBorrowedMore(scenario, { debt: next.debt, leverageMode: borrowMoreLeverageMode }))
       },
     },
     collateralStep('add-collateral', addedCollateral),
