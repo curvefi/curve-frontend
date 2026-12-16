@@ -81,5 +81,5 @@ export const submitBorrowMoreForm = (scenario: SubmitScenario) =>
     form: 'borrow-more',
     message: 'Borrowed more!',
     approvalMessage: 'Approved borrow more',
-    approveDelegation: scenario.controllerApproved === false,
+    approveController: scenario.controllerApproved === false,
   })

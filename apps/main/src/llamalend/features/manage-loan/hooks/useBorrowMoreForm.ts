@@ -25,7 +25,7 @@ import {
   type BorrowMoreFormValues,
   borrowMoreFormValidationSuite,
 } from '@/llamalend/queries/validation/borrow-more.validation'
-import { useControllerDelegationAction } from '@/llamalend/widgets/action-card/hooks/useControllerDelegationAction'
+import { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useLowSolvencyAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -163,10 +163,15 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     leverageEnabled: values.leverageEnabled,
   })
 
-  const { onSubmit, solvencyModal, delegationModal, ...formActions } = marketFormActions({
+  const { onSubmit, solvencyModal, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    controllerApproval: useControllerApprovalAction({
+      chainId,
+      userAddress,
+      marketId,
+      approval: q(isControllerApproved),
+    }),
     onConfirmed: borrowMore,
   })
 
@@ -188,7 +193,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     error: formActions.error ?? borrowError ?? form.error,
     isApproved: q(useBorrowMoreIsApproved(params)),
     isControllerApproved: q(isControllerApproved),
-    delegationModal,
+    controllerApprovalModal,
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,

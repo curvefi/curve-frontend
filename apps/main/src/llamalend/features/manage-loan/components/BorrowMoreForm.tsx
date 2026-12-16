@@ -4,7 +4,7 @@ import { LeverageInput } from '@/llamalend/features/borrow/components/LeverageIn
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { getMaxBorrowAmount } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
-import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
+import { ControllerApprovalModal } from '@/llamalend/widgets/action-card/ControllerApprovalModal'
 import { LoanActionSettings } from '@/llamalend/widgets/action-card/LoanActionSettings'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
 import { LowSolvencyActionModal } from '@/llamalend/widgets/action-card/LowSolvencyActionModal'
@@ -50,7 +50,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
     error,
     isApproved,
     isControllerApproved,
-    delegationModal,
+    controllerApprovalModal,
     userAddress,
     formErrors,
     routes,
@@ -174,7 +174,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
         {disabledAlert && <AlertDisableForm>{disabledAlert.message}</AlertDisableForm>}
       </EvmFormButton>
       <LowSolvencyActionModal {...solvencyModal} action="borrow" tokenSymbol={collateralToken?.symbol} />
-      <LeverageDelegationModal {...delegationModal} />
+      <ControllerApprovalModal {...controllerApprovalModal} />
       <FormAlerts
         error={error}
         formErrors={formErrors}

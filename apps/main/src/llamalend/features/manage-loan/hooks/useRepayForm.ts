@@ -19,7 +19,7 @@ import { getRepayImplementationType, type RepayFormFields } from '@/llamalend/qu
 import { invalidateRepayRouteQueries } from '@/llamalend/queries/repay/repay-route-invalidation'
 import type { RepayFormValues } from '@/llamalend/queries/validation/repay.types'
 import { repayFormValidationSuite } from '@/llamalend/queries/validation/repay.validation'
-import { useControllerDelegationAction } from '@/llamalend/widgets/action-card/hooks/useControllerDelegationAction'
+import { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
@@ -95,9 +95,14 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
 
   const isControllerApproved = useRepayControllerApproval({ chainId, marketId, userAddress, ...values })
 
-  const { onSubmit, delegationModal, ...formActions } = marketFormActions({
+  const { onSubmit, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    controllerApproval: useControllerApprovalAction({
+      chainId,
+      userAddress,
+      marketId,
+      approval: q(isControllerApproved),
+    }),
     onConfirmed: repay,
   })
 
@@ -116,7 +121,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     collateralToken,
     repayError: formActions.error ?? repayError ?? form.error,
     isControllerApproved: q(isControllerApproved),
-    delegationModal,
+    controllerApprovalModal,
     isApproved: q(useRepayIsApproved(params)),
     exchangeRate: mapQuery(useRepayExpectedBorrowed(params), data => data.avgPrice ?? null),
     priceImpact: q(useRepayPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2

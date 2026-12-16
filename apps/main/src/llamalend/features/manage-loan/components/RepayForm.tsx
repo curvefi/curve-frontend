@@ -7,7 +7,7 @@ import type { UserBorrowEvents } from '@/llamalend/features/user-position-histor
 import { hasZapV2 } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import { isZapV2Repay } from '@/llamalend/queries/repay/repay-query.helpers'
-import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
+import { ControllerApprovalModal } from '@/llamalend/widgets/action-card/ControllerApprovalModal'
 import { LoanActionSettings } from '@/llamalend/widgets/action-card/LoanActionSettings'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -80,7 +80,7 @@ export const RepayForm = <ChainId extends IChainId>({
     collateralToken,
     repayError,
     isControllerApproved,
-    delegationModal,
+    controllerApprovalModal,
     isApproved,
     userAddress,
     routes,
@@ -211,7 +211,7 @@ export const RepayForm = <ChainId extends IChainId>({
         handledErrors={notFalsy('userBorrowed', 'stateCollateral', max[selectedField]?.fieldName)}
         userAddress={userAddress}
       />
-      <LeverageDelegationModal {...delegationModal} />
+      <ControllerApprovalModal {...controllerApprovalModal} />
     </Form>
   )
 }

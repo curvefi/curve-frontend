@@ -136,5 +136,5 @@ export const submitCreateLoanForm = (scenario: SubmitScenario) =>
     form: 'create-loan',
     message: 'Loan created',
     approvalMessage: 'Approved loan creation',
-    approveDelegation: scenario.controllerApproved === false,
+    approveController: scenario.controllerApproved === false,
   })

@@ -51,7 +51,7 @@ const testCases: TestCase[] = [
   // the delegated zaps have no non-delegated calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
-    title: 'approves delegation and borrows more with oversized calldata',
+    title: 'approves the controller and borrows more with oversized calldata',
     buttonText: 'Approve & Borrow More',
     leverageEnabled: true,
     controllerApproved: false,

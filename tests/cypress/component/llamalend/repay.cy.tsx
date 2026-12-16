@@ -58,7 +58,7 @@ const testCases: TestCase[] = [
     repayFrom: 'collateral' as const,
     controllerApproved: false,
     routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
-    title: 'approves delegation and repays from the position with oversized calldata',
+    title: 'approves the controller and repays from the position with oversized calldata',
     buttonText: 'Approve & Repay from Position',
   })),
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [

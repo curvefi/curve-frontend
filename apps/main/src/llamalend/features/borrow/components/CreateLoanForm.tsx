@@ -2,7 +2,7 @@ import { type ChangeEvent, useCallback } from 'react'
 import { LoanPreset } from '@/llamalend/constants'
 import { getMaxBorrowAmount } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
-import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
+import { ControllerApprovalModal } from '@/llamalend/widgets/action-card/ControllerApprovalModal'
 import { LoanActionSettings } from '@/llamalend/widgets/action-card/LoanActionSettings'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
 import { LowSolvencyActionModal } from '@/llamalend/widgets/action-card/LowSolvencyActionModal'
@@ -55,7 +55,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
     formErrors,
     isApproved,
     isControllerApproved,
-    delegationModal,
+    controllerApprovalModal,
     isPending,
     isLoading,
     userAddress,
@@ -179,7 +179,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
         <BuyCollateralLink chainId={chainId} blockchainId={network.blockchainId} token={collateralToken} />
       )}
       <LowSolvencyActionModal {...solvencyModal} action="borrow" tokenSymbol={collateralToken?.symbol} />
-      <LeverageDelegationModal {...delegationModal} />
+      <ControllerApprovalModal {...controllerApprovalModal} />
       <FormAlerts
         error={error}
         formErrors={formErrors}

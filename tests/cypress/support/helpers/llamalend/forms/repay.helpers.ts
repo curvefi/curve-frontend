@@ -93,5 +93,5 @@ export const submitRepayForm = (scenario: SubmitScenario) =>
     form: 'repay',
     message: 'Loan repaid!',
     approvalMessage: 'Approved repayment',
-    approveDelegation: scenario.controllerApproved === false,
+    approveController: scenario.controllerApproved === false,
   })

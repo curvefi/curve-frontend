@@ -45,7 +45,7 @@ const testCases: TestCase[] = [
     approved: false,
     controllerApproved: false,
     routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
-    title: 'approves delegation and creates a leveraged loan with oversized calldata',
+    title: 'approves the controller and creates a leveraged loan with oversized calldata',
     buttonText: 'Approve & Borrow',
   })),
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
