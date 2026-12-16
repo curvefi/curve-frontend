@@ -46,7 +46,7 @@ export const { invalidate: invalidateCreateLoanBands } = queryFactory({
     switch (type) {
       case 'zapV2':
         return (await impl.createLoanExpectedMetrics({ userCollateral, debt, range, ...parseRoute(routeId) })).bands
-      case 'V0':
+      case 'zapV0':
       case 'unleveraged':
         return impl.createLoanBands(userCollateral, debt, range)
     }

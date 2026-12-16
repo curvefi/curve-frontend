@@ -6,7 +6,7 @@ import type { MarketTemplate } from '@/llamalend/llamalend.types'
  *
  * For leveraged operations:
  * - Markets with ZapV2 leverage: 'zapV2' using `market.leverageZapV2`
- * - Static legacy Mint markets: 'V0' using `market.leverage`
+ * - Static legacy Mint markets: 'zapV0' using `market.leverage`
  *
  * For non-leveraged operations:
  * - 'unleveraged' using `market` directly
@@ -26,7 +26,7 @@ export function getCreateLoanImplementation(marketId: string | MarketTemplate, l
       ? hasZapV2(market)
         ? (['zapV2', market.leverageZapV2] as const)
         : hasZapV0(market)
-          ? (['V0', market.leverage] as const)
+          ? (['zapV0', market.leverage] as const)
           : unsupported()
       : (['unleveraged', market] as const)
 }

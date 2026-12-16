@@ -176,6 +176,6 @@ export const borrowMoreMutationValidationSuite = (leverageProviders: readonly Ro
     validateRouteProvider(params.routeId, leverageProviders, type === 'zapV2')
   })
 
-export const borrowMoreLeverageValidationSuite = createValidationSuite((params: BorrowMoreParams) =>
+export const leveragedBorrowMoreValidationSuite = createValidationSuite((params: BorrowMoreParams) =>
   borrowMoreValidationGroup(params, { requireLeverageEnabled: true, requireDebt: true, requireMaxDebt: false }),
 )

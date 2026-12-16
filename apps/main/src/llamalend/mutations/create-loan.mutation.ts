@@ -32,7 +32,7 @@ const approve = async (market: MarketTemplate, { userCollateral, leverageEnabled
   switch (type) {
     case 'zapV2':
       return (await impl.createLoanApprove({ userCollateral })) as Address[]
-    case 'V0':
+    case 'zapV0':
     case 'unleveraged':
       return (await impl.createLoanApprove(userCollateral)) as Address[]
   }
@@ -51,7 +51,7 @@ const create = async (
         range,
         ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
       })) as Address
-    case 'V0':
+    case 'zapV0':
       return (await impl.createLoan(userCollateral, debt, range, +slippage)) as Address
     case 'unleveraged':
       return (await impl.createLoan(userCollateral, debt, range)) as Address

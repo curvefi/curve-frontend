@@ -22,12 +22,12 @@ import {
 } from './shared.mocks'
 
 /** How the form creates the loan: on the market, through the legacy mint V0 zap or through a ZapV2 */
-export type CreateLoanImplementation = 'unleveraged' | 'V0' | 'zapV2'
+export type CreateLoanImplementation = 'unleveraged' | 'zapV0' | 'zapV2'
 
 const getImplementation = (kind: LoanKind, leverageEnabled: boolean): CreateLoanImplementation => {
   if (!leverageEnabled) return 'unleveraged'
   const leverageType = assert(getLeverageType(kind), `${kind} markets have no leverage`)
-  return leverageType === 'v0' ? 'V0' : 'zapV2'
+  return leverageType === 'v0' ? 'zapV0' : 'zapV2'
 }
 
 export const createCreateLoanScenario = ({

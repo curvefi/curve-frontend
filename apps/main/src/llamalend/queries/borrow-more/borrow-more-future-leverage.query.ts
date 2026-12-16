@@ -1,6 +1,6 @@
 import { getBorrowMoreImplementationArgs } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import type { BorrowMoreParams, BorrowMoreQuery } from '@/llamalend/queries/validation/borrow-more.validation'
-import { borrowMoreLeverageValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
+import { leveragedBorrowMoreValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { q } from '@ui/features/queries/util'
@@ -62,7 +62,7 @@ export const { useQuery: useBorrowMoreFutureLeverage, invalidate: invalidateBorr
     }
   },
   category: 'llamalend.borrowMore',
-  validationSuite: borrowMoreLeverageValidationSuite,
+  validationSuite: leveragedBorrowMoreValidationSuite,
 })
 
 /**

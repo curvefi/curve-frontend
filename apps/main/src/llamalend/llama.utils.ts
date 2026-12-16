@@ -157,7 +157,7 @@ export const hasZapDelegation = (market: MarketTemplate | Nullish) =>
   })
 
 export const isRouterRequired = (
-  type: 'zapV2' | 'V0' | 'deleverage' | 'unleveragedMint' | 'unleveragedLend' | 'unleveraged',
+  type: 'zapV2' | 'zapV0' | 'deleverage' | 'unleveragedMint' | 'unleveragedLend' | 'unleveraged',
 ) => type == 'zapV2'
 
 const LEVERAGED_MAX_BORROW_RATIO = '0.99999' // -0.001%

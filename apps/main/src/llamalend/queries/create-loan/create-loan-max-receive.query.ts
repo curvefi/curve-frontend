@@ -112,7 +112,7 @@ const {
         const result = await impl.createLoanMaxRecv({ userCollateral, range, getExpected })
         return { router, ...convertNumbers(result) }
       }
-      case 'V0': {
+      case 'zapV0': {
         assert(!+userBorrowed, `userBorrowed must be 0 for non-leverage mint markets`)
         const result = await impl.createLoanMaxRecv(userCollateral, range)
         const { maxBorrowable, maxCollateral } = result // leverage and routeIdx fields are unused

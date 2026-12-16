@@ -62,7 +62,7 @@ export const { useQuery: useCreateLoanHealth, invalidate: invalidateCreateLoanHe
             })
           ).health,
         )!
-      case 'V0':
+      case 'zapV0':
       case 'unleveraged':
         return decimal(await impl.createLoanHealth(userCollateral, debt, range, isFull))!
     }

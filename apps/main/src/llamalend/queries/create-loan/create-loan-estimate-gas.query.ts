@@ -31,7 +31,7 @@ const { useQuery: useCreateLoanApproveEstimateGas, invalidate: invalidateCreateL
       switch (type) {
         case 'zapV2':
           return await impl.estimateGas.createLoanApprove({ userCollateral })
-        case 'V0':
+        case 'zapV0':
         case 'unleveraged':
           return await impl.estimateGas.createLoanApprove(userCollateral)
       }
@@ -92,7 +92,7 @@ const {
           range,
           ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
         })
-      case 'V0':
+      case 'zapV0':
         return await impl.estimateGas.createLoan(userCollateral, debt, range, +slippage)
       case 'unleveraged':
         return await impl.estimateGas.createLoan(userCollateral, debt, range)

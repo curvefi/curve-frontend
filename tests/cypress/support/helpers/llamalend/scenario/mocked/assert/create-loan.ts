@@ -62,7 +62,7 @@ export const createLoanAssert = ({
       },
       afterSubmit: () => checkMarketSubmit(normalStubs, normalExpected.query),
     },
-    V0: {
+    zapV0: {
       beforeSubmit: () => {
         expect(normalStubs.createLoan).to.not.have.been.called
         expect(v0Stubs.createLoan).to.not.have.been.called

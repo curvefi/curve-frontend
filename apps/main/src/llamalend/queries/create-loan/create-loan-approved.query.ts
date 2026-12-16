@@ -23,7 +23,7 @@ export const {
     switch (type) {
       case 'zapV2':
         return await impl.createLoanIsApproved({ userCollateral })
-      case 'V0':
+      case 'zapV0':
       case 'unleveraged':
         return await impl.createLoanIsApproved(userCollateral)
     }
