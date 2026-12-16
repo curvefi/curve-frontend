@@ -62,7 +62,6 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     supply: supply.data,
     seedLock: config.data?.seedLock,
     maxLpAmount: lpBalance.data,
-    expectedLp: undefined,
     ...fromEntries(range(tokenCount ?? 0).map(index => [poolMaxAmountField(index), reserves.data?.[index]])),
   })
   const expectedLp = useWithdrawExpectedLp(params)

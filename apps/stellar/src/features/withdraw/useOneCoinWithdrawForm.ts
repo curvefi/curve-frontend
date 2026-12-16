@@ -24,7 +24,6 @@ import {
   type OneCoinWithdrawValues,
   type OneCoinWithdrawComputed,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
-import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalEqual } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
@@ -47,12 +46,13 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   })
   const { values, reset, update, isDebouncing } = inputs
   const index = values.tokenIndex
-  const { max, expectedLp, quotedAmount, minimumReceived, priceImpact } = useWithdrawQuoteQueries({
+  const { max, expectedLp, quotedAmount, minimumReceived, priceImpact, params } = useWithdrawQuoteQueries({
     poolParams: { ...poolParams, account },
-    values: { ...values, supply: supply.data },
+    values,
     debounced: inputs.params,
     isDebouncing,
     decimals,
+    supply,
     lpBalance,
     useWithdrawMaxAmount,
     useWithdrawOneCoinQuote,
@@ -72,7 +72,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     inputs,
     validation: oneCoinWithdrawFormValidationSuite,
     computed: {
-      decimals: combineQueries([config, ...(decimals ?? [])], (_, ...decimals) => decimals),
+      decimals: params.decimals,
       supply,
       seedLock: mapQuery(config, config => config.seedLock),
       maxLpAmount: lpBalance,
@@ -99,7 +99,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     hasStaked: false,
     toSymbol: tokens?.[index]?.data?.symbol,
     isPending,
-    inputDisabled: isPending || !tokens?.[index]?.data || !supply.data || !+supply.data,
+    inputDisabled: isPending || !tokens?.[index]?.data || !Number(supply.data),
     isLoading: form.isLoading || config.isLoading || priceImpact.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),

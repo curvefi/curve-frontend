@@ -1,5 +1,4 @@
 import type { Decimal } from '@primitives/decimal.utils'
-import type { AllowUndefined } from '@ui/features/queries/util'
 
 /** Defines which field is being edited and which is being calculated. */
 export type SwapSide = 'pay' | 'receive'
@@ -14,31 +13,38 @@ export type SwapMutation = {
   slippage: Decimal
 }
 
-export type SwapFormValues = AllowUndefined<
-  Omit<SwapMutation, 'decimals'>,
-  'inputAmount' | 'maxAmount' | 'expectedOutput'
-> & {
+export type SwapValues = {
+  fromIndex: number
+  toIndex: number
+  inputAmount: Decimal | undefined
+  outputAmount: Decimal | undefined
+  slippage: Decimal
   isWrapped: boolean
   editedSide: SwapSide
-  decimals: (number | undefined)[] | undefined
-  maxOutput: Decimal | undefined
-  outputAmount: Decimal | undefined
 }
 
-export type SwapComputed = Pick<SwapFormValues, 'decimals' | 'maxAmount' | 'maxOutput' | 'expectedOutput'>
-export type SwapValues = Omit<SwapFormValues, keyof SwapComputed>
+export type SwapComputed = {
+  decimals: (number | undefined)[] | undefined
+  maxAmount: Decimal | undefined
+  maxOutput: Decimal | undefined
+  expectedOutput: Decimal | undefined
+}
+
+export type SwapFormValues = SwapValues & SwapComputed
 
 export type SwapAmountField = 'inputAmount' | 'outputAmount'
 
 export const SWAP_FIELDS = {
   pay: {
     amountField: 'inputAmount',
+    maxField: 'maxAmount',
     calculatedField: 'outputAmount',
     amountIndexField: 'fromIndex',
     calculatedIndexField: 'toIndex',
   },
   receive: {
     amountField: 'outputAmount',
+    maxField: 'maxOutput',
     calculatedField: 'inputAmount',
     amountIndexField: 'toIndex',
     calculatedIndexField: 'fromIndex',

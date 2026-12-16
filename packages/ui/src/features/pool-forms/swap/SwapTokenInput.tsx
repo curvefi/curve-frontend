@@ -31,7 +31,7 @@ export const SwapTokenInput = ({
   max: QueryProp<Decimal>
   disabled: boolean
 }) => {
-  const { amountField: name, amountIndexField, calculatedIndexField } = SWAP_FIELDS[side]
+  const { amountField: name, maxField, amountIndexField, calculatedIndexField } = SWAP_FIELDS[side]
   const { label, testId, selectorLabel } = INPUT_BY_SIDE[side]
   const { values } = form
   const { data: token, error: tokenError } = tokens?.[values[amountIndexField]] ?? {}
@@ -40,12 +40,7 @@ export const SwapTokenInput = ({
     <FormTokenInput
       form={form}
       name={name}
-      relatedFields={[
-        {
-          field: [name, side === 'pay' ? 'maxAmount' : 'maxOutput'],
-          ignoreTouched: form.isTouched('inputAmount', 'outputAmount'),
-        },
-      ]}
+      relatedFields={[{ field: [name, maxField], ignoreTouched: form.isTouched('inputAmount', 'outputAmount') }]}
       label={label}
       testId={testId}
       tokenSelector={

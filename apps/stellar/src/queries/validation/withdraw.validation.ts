@@ -104,25 +104,15 @@ const validateMaximumBurn = ({
   })
 }
 
-const validateOneCoinSelection = (
-  { mode, tokenIndex, amounts }: WithdrawSimulationParams,
-  field: 'root' | 'quotedAmount' = 'root',
-) => {
-  skipWhen(mode !== 'one-coin', () => {
-    test(field, 'One-coin withdrawal requires a single token output', () => {
-      enforce(
-        maybes(
-          [tokenIndex, amounts],
-          (index, amounts) => Number.isInteger(index) && index >= 0 && index < amounts.length,
-        ),
-      ).isTruthy()
-      enforce(
-        amounts?.every((amount, index) =>
-          index === tokenIndex ? +(amount || '0') > 0 : decimalEqual(amount || '0', '0'),
-        ),
-      ).isTruthy()
-    })
-  })
+const ONE_COIN_SELECTION_ERROR = 'One-coin withdrawal requires a single token output'
+
+const enforceOneCoinSelection = ({ tokenIndex, amounts }: WithdrawSimulationParams) => {
+  enforce(
+    maybes([tokenIndex, amounts], (index, amounts) => Number.isInteger(index) && index >= 0 && index < amounts.length),
+  ).isTruthy()
+  enforce(
+    amounts?.every((amount, index) => (index === tokenIndex ? +(amount || '0') > 0 : decimalEqual(amount || '0', '0'))),
+  ).isTruthy()
 }
 
 const validateWithdrawBudget = ({
@@ -150,7 +140,6 @@ const validateWithdrawBudget = ({
 const validateWithdrawAmounts = (params: WithdrawSimulationParams) => {
   validateSlippage({ slippage: params.slippage })
   validateOutputs(params)
-  validateOneCoinSelection(params)
 }
 
 export const advancedWithdrawFormValidationSuite = createValidationSuite((values: AdvancedWithdrawFormValues) => {
@@ -186,7 +175,7 @@ export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values:
     enforce(maybes([amount, poolReserve], (amount, reserve) => new BigNumber(amount).lte(reserve))).isTruthy()
   })
   validateWithdrawBudget(params)
-  validateOneCoinSelection(params, 'quotedAmount')
+  test('quotedAmount', ONE_COIN_SELECTION_ERROR, () => enforceOneCoinSelection(params))
 })
 
 const validateWithdrawQuote = (params: WithdrawSimulationParams) => {
@@ -200,6 +189,9 @@ const validateWithdraw = (params: WithdrawSimulationQuery) => {
   validatePool(params)
   validateAccount(params.account)
   validateWithdrawAmounts(params)
+  skipWhen(params.mode !== 'one-coin', () => {
+    test('root', ONE_COIN_SELECTION_ERROR, () => enforceOneCoinSelection(params))
+  })
   validateWithdrawQuote(params)
 }
 

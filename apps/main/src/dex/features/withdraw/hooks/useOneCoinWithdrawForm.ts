@@ -58,10 +58,11 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
   const canWithdrawWrapped = !!hasWrapped(pool) && !(pool?.isLending && pool.zap)
   const { max, expectedLp, quotedAmount, minimumReceived, params, priceImpact } = useWithdrawQuoteQueries({
     poolParams,
-    values: { ...values, supply: supply.data },
+    values,
     debounced: inputs.params,
     isDebouncing,
     decimals,
+    supply,
     lpBalance: lpTokenBalance,
     enabled: !isWrapped || canWithdrawWrapped,
     useWithdrawMaxAmount,

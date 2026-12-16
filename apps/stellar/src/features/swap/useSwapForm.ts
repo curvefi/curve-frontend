@@ -55,7 +55,7 @@ export function useSwapForm(poolParams: PoolQuery) {
 
   const {
     onSubmit: submit,
-    isPending: isSwapping,
+    isPending,
     error: swapError,
   } = useSwapMutation({
     ...poolParams,
@@ -67,7 +67,7 @@ export function useSwapForm(poolParams: PoolQuery) {
     inputs,
     validation: swapFormValidationSuite,
     computed: { decimals, maxAmount: max, maxOutput, expectedOutput },
-    isSubmitting: isSwapping,
+    isSubmitting: isPending,
     disabled: shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error || lowExchangeRate.data === undefined,
   })
   const { onSubmit, lowRateModal } = useSwapFormActions({
@@ -75,7 +75,6 @@ export function useSwapForm(poolParams: PoolQuery) {
     lowExchangeRate,
     onConfirmed: submit,
   })
-  const isPending = isSwapping
   const fromSymbol = tokens?.[fromIndex]?.data?.symbol
   const toSymbol = tokens?.[toIndex]?.data?.symbol
   return {

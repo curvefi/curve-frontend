@@ -92,15 +92,12 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   const created = deployment.data
   const coins = tokens.map(token => asStellarContract(token?.address))
   const selectedCoins = notFalsy(...coins)
-  const {
-    decimals = [],
-    decimalsData,
-    maxAmounts = [],
-  } = usePoolTokens({
-    network: networkId,
-    account,
-    tokenAddresses: values.addLiquidity ? completeArray(coins) : undefined,
-  }) ?? {}
+  const { decimals, decimalsData, maxAmounts } =
+    usePoolTokens({
+      network: networkId,
+      account,
+      tokenAddresses: values.addLiquidity ? completeArray(coins) : undefined,
+    }) ?? {}
 
   // Suggest names from tokens; preserve names the user has edited.
   const symbols = notFalsy(...tokens.map(token => token?.symbol))
@@ -123,8 +120,10 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
     inputs,
     validation: createPoolFormValidationSuite,
     computed: {
-      ...fromEntries(decimals.map((query, index) => [createPoolTokenDecimalsField(index), query])),
-      ...fromEntries(maxAmounts.map((query, index) => [poolMaxAmountField(index), query])),
+      ...maybe(decimals, queries =>
+        fromEntries(queries.map((query, index) => [createPoolTokenDecimalsField(index), query])),
+      ),
+      ...maybe(maxAmounts, queries => fromEntries(queries.map((query, index) => [poolMaxAmountField(index), query]))),
     },
     isSubmitting: isPending,
     disabled: liquidity.isSuccess || !hasFactory || !!factoryQuery.error,

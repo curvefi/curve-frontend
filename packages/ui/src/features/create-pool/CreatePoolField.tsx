@@ -6,6 +6,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import { fromEntries } from '@primitives/objects.utils'
 import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
+import { getFieldError } from '@ui/features/forms/getFieldError'
 import type { PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { decimal } from '@ui/lib/decimal'
 import type { CreatePoolValidatedForm, CreatePoolValues, CreatePoolComputed, PoolParameters } from './types'
@@ -15,13 +16,7 @@ import type { CreatePoolValidatedForm, CreatePoolValues, CreatePoolComputed, Poo
  * Ideally the text/number components should be children, but I think this solution makes sense to share the error handling.
  **/
 export const CreatePoolField = ({
-  form: {
-    values,
-    params,
-    update,
-    isTouched,
-    formState: { errors },
-  },
+  form: { values, params, update, formState },
   name,
   inputType,
   label,
@@ -45,10 +40,11 @@ export const CreatePoolField = ({
   | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField }
 )) => {
   const id = useId()
-  const error =
-    isTouched(name) &&
-    (errors[name]?.message ??
-      relatedFields.map(field => params[field] !== undefined && errors[field]).find(error => !!error)?.message)
+  const error = getFieldError(
+    formState,
+    name,
+    relatedFields.filter(field => params[field] !== undefined),
+  )?.message
   const inputProps = { id, size: 'small', variant: 'outlined', error: !!error, disabled, placeholder } as const
   return (
     <FormControl error={!!error} fullWidth>

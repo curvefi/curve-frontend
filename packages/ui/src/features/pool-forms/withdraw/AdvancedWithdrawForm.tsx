@@ -1,4 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
+import { notFalsyArray } from '@primitives/objects.utils'
 import { Form } from '@ui/features/forms/components/Form'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
@@ -97,12 +98,10 @@ export const AdvancedWithdrawForm = ({
     <FormAlerts
       error={error}
       formErrors={formErrors}
-      handledErrors={[
-        ...(form.values.isBalanced
-          ? ['lpAmount' as const, 'maxLpAmount' as const, 'supply' as const, 'seedLock' as const, 'expectedLp' as const]
-          : []),
-        ...(allTokenFields(tokens?.length) ?? []),
-      ]}
+      handledErrors={notFalsyArray(
+        form.values.isBalanced && (['lpAmount', 'maxLpAmount', 'supply', 'seedLock', 'expectedLp'] as const),
+        allTokenFields(tokens?.length),
+      )}
       userAddress={userAddress}
     />
   </Form>

@@ -1,13 +1,14 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, notFalsy, type Nullish } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'
-import { type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import { type AllowUndefined, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { decimal } from '@ui/lib/decimal'
 import {
   getPoolAmounts,
   getPoolMaxAmounts,
   poolAmountField,
   type PoolTokenComputed,
+  type PoolTokenField,
   type PoolTokenValues,
 } from '../pool-form.utils'
 import type { PoolToken } from '../PoolTokenInput'
@@ -51,7 +52,7 @@ export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 's
   poolReserve: Decimal | undefined
 }
 
-export type OneCoinWithdrawFormValues = OneCoinWithdrawValues & Partial<OneCoinWithdrawComputed>
+export type OneCoinWithdrawFormValues = OneCoinWithdrawValues & AllowUndefined<OneCoinWithdrawComputed>
 
 export type AdvancedWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> &
   PoolTokenValues & { lpAmount: Decimal | undefined; isBalanced: boolean }
@@ -75,7 +76,11 @@ export const getOneCoinWithdrawParams = <T extends OneCoinWithdrawFormValues>({
   maxAmounts: getPoolAmounts({ [poolAmountField(tokenIndex)]: poolReserve }, values.decimals?.length),
 })
 
-export const getAdvancedWithdrawParams = <T extends AdvancedWithdrawFormValues>(values: T) => ({
+export const getAdvancedWithdrawParams = <
+  T extends Pick<AdvancedWithdrawFormValues, 'isBalanced' | 'decimals' | PoolTokenField>,
+>(
+  values: T,
+) => ({
   ...values,
   mode: values.isBalanced ? ('balanced' as const) : ('unbalanced' as const),
   tokenIndex: undefined,

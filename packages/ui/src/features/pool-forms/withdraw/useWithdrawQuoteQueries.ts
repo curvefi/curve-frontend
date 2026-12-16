@@ -12,7 +12,7 @@ import {
   type QueryProp,
 } from '@ui/features/queries/util'
 import type { OneCoinWithdrawQuoteQuery } from './one-coin-withdraw-quote'
-import { getOneCoinWithdrawParams, type OneCoinWithdrawFormValues } from './withdraw-form.utils'
+import type { getOneCoinWithdrawParams, OneCoinWithdrawValues } from './withdraw-form.utils'
 
 type QueryHook<P extends object, R> = (params: FieldsOrQueries<P>, enabled?: boolean) => Query<R>
 
@@ -22,6 +22,7 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
   debounced,
   isDebouncing,
   decimals,
+  supply,
   lpBalance,
   enabled = true,
   useWithdrawMaxAmount,
@@ -29,10 +30,11 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
   useWithdrawPriceImpact,
 }: {
   poolParams: TPoolParams
-  values: OneCoinWithdrawFormValues
-  debounced: OneCoinWithdrawFormValues
+  values: OneCoinWithdrawValues
+  debounced: OneCoinWithdrawValues
   isDebouncing: boolean
   decimals: QueryOrValue<number>[] | undefined
+  supply: QueryProp<Decimal>
   lpBalance: QueryProp<Decimal>
   enabled?: boolean
   useWithdrawMaxAmount: QueryHook<TPoolParams & { index: number; decimals: number; lpAmount: Decimal }, Decimal>
@@ -44,7 +46,7 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
 }) => {
   const index = values.tokenIndex
   const tokenDecimals = decimals?.map(precision => toQuery(precision))
-  const poolDecimals = tokenDecimals && combineQueries(tokenDecimals, (...values) => values)
+  const poolDecimals = toQuery(tokenDecimals && combineQueries(tokenDecimals, (...values) => values))
   const max = q(
     useWithdrawMaxAmount({ ...poolParams, index, decimals: decimals?.[index], lpAmount: lpBalance }, enabled),
   )
@@ -52,7 +54,7 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
     {
       ...poolParams,
       amount: isDebouncing || values.isMax ? undefined : debounced.amount,
-      supply: values.supply,
+      supply,
       decimals: poolDecimals,
       index,
       slippage: values.slippage,
@@ -68,12 +70,13 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
     calculateMinimumReceived(amount, values.slippage, precision),
   )
   const params = {
-    ...getOneCoinWithdrawParams(debounced),
+    ...debounced,
+    mode: 'one-coin' as const,
     expectedLp,
     lpAmount: expectedLp,
     maxLpAmount: lpBalance,
     decimals: poolDecimals,
-    amounts: combineQueries([quotedAmount, toQuery(poolDecimals)], (amount, decimals) =>
+    amounts: combineQueries([quotedAmount, poolDecimals], (amount, decimals) =>
       getPoolAmounts({ [poolAmountField(index)]: amount }, decimals.length),
     ),
     ...poolParams,
