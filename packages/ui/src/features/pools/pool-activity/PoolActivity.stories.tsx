@@ -1,107 +1,73 @@
+import type { PoolActivityEvent, PoolLiquidityEventType, V2PoolDetails } from '@curvefi/prices-api/pools'
 import { fromDate } from '@curvefi/prices-api/timestamp'
-import { oneAddress, oneFloat, oneTx } from '@cy/support/generators'
+import { oneAddress, oneTx } from '@cy/support/generators'
 import { evmAddressDisplay } from '@evm-ui/utils'
-import type { Address, Token } from '@primitives/address.utils'
+import type { Address } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
-import { range } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { constQ } from '@ui/features/queries/util'
 import { ActivityStoryProviders, ActivityStoryTable } from '@ui/features/tables/activity-table/ActivityTable.stories'
-import { type PoolLiquidityRow, toActivityRow as toLiquidityActivityRow } from './hooks/usePoolActivityLiquidityTable'
-import { type PoolSwapRow, toActivityRow as toSwapActivityRow } from './hooks/usePoolActivitySwapsTable'
+import { toActivityRow } from './hooks/usePoolActivity'
 
-// DEX Pool Mock Tokens (TriCrypto - USDT/WBTC/WETH)
-const USDT_TOKEN = {
-  symbol: 'USDT',
-  address: '0xdAC17F958D2ee523a2206206994597C13D831ec7' as Address,
-  poolIndex: 0,
-  eventIndex: 0,
-}
+const token = (symbol: string, address: Address, poolIndex: number, eventIndex = poolIndex) => ({
+  symbol,
+  address,
+  poolIndex,
+  eventIndex,
+})
 
-const WBTC_TOKEN = {
-  symbol: 'WBTC',
-  address: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599' as Address,
-  poolIndex: 1,
-  eventIndex: 1,
-}
+const usdt = token('USDT', '0xdAC17F958D2ee523a2206206994597C13D831ec7', 0)
+const wbtc = token('WBTC', '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599', 1)
+const weth = token('WETH', '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2', 2)
 
-const WETH_TOKEN = {
-  symbol: 'WETH',
-  address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as Address,
-  poolIndex: 2,
-  eventIndex: 2,
-}
+const transaction = (minutesAgo: number) => ({
+  time: fromDate(new Date(Date.now() - minutesAgo * 60_000)),
+  blockNumber: 26615700 - minutesAgo * 5,
+  txHash: oneTx(),
+})
 
-// Pool Trades Mock Data Generator
-const generatePoolTrades = (count: number): PoolSwapRow[] => {
-  const tokens = [USDT_TOKEN, WBTC_TOKEN, WETH_TOKEN]
-  const now = Date.now()
+const liquidity = (liquidityEventType: PoolLiquidityEventType, tokenAmounts: number[], provider = oneAddress()) =>
+  ({ kind: 'liquidity', liquidityEventType, tokenAmounts, provider }) as const
 
-  return range(count).map(i => {
-    const soldIndex = i % 3
-    const boughtIndex = (i + 1) % 3
-    const tokenSold = tokens[soldIndex]
-    const tokenBought = tokens[boughtIndex]
+const swap = {
+  kind: 'trade',
+  soldId: 0,
+  boughtId: 2,
+  tokenSold: usdt,
+  tokenBought: weth,
+  tokensSold: 1465,
+  tokensBought: 1,
+  tokensSoldUsd: 1465,
+  tokensBoughtUsd: 1463,
+  price: 1465,
+  buyer: oneAddress(),
+} as const
 
-    const tokensSold = oneFloat(100, 10100)
-    const tokensBought = oneFloat(0.1, 5.1)
-    const price = tokensSold / tokensBought
-    const soldUsd = tokensSold * (soldIndex === 0 ? 1 : soldIndex === 1 ? 42000 : 2600)
-
-    return {
-      soldId: soldIndex,
-      boughtId: boughtIndex,
-      tokensSold,
-      tokensSoldUsd: i === 3 ? 0 : i === 1 || i === 2 ? null : soldUsd,
-      tokensBought,
-      tokensBoughtUsd: i === 2 ? null : tokensBought * (boughtIndex === 0 ? 1 : boughtIndex === 1 ? 42000 : 2600),
-      price,
-      blockNumber: 19000000 + i * 100,
-      time: fromDate(new Date(now - i * 3600000)), // 1 hour apart
-      txHash: oneTx(),
-      buyer: oneAddress(),
-      fee: oneFloat(0.01),
-      usdFee: oneFloat(10),
-      tokenSold,
-      tokenBought,
-      poolState: null,
-    }
-  })
-}
-
-// Pool tokens for liquidity events
-const POOL_TOKENS: Token[] = [
-  { symbol: 'USDT', address: USDT_TOKEN.address },
-  { symbol: 'WBTC', address: WBTC_TOKEN.address },
-  { symbol: 'WETH', address: WETH_TOKEN.address },
+const sharedTx = transaction(10)
+const tricryptoEvents: PoolActivityEvent[] = [
+  { ...transaction(1), amountUsd: null, eventData: { ...swap, tokensSoldUsd: null, tokensBoughtUsd: null } },
+  { ...sharedTx, amountUsd: 1464, eventData: swap },
+  { ...sharedTx, amountUsd: 1463, eventData: liquidity('AddLiquidity', [0, 0, 1], swap.buyer) },
+  { ...transaction(30), amountUsd: 2999.48, eventData: liquidity('RemoveLiquidity', [999.79, 0.02088547, 0.68408]) },
+  { ...transaction(60), amountUsd: 2194.5, eventData: liquidity('RemoveLiquidityOne', [0, 0, 1.5]) },
+  { ...transaction(90), amountUsd: 1365.75, eventData: liquidity('RemoveLiquidityImbalance', [1000, 0, 0.25]) },
+  { ...transaction(120), amountUsd: 0, eventData: liquidity('RemoveLiquidityOne', [0, 0, 0]) },
+  {
+    ...transaction(150),
+    txHash: null,
+    amountUsd: null,
+    eventData: { kind: 'liquidity', liquidityEventType: null, tokenAmounts: null, provider: oneAddress() },
+  },
 ]
 
-// Pool Liquidity Mock Data Generator
-const generatePoolLiquidity = (count: number): PoolLiquidityRow[] => {
-  const events = [
-    { eventType: 'AddLiquidity', tokenAmounts: [10000, 0.5, 2] },
-    { eventType: 'RemoveLiquidity', tokenAmounts: [2500, 0.1, 0.5] },
-    { eventType: 'RemoveLiquidityOne', tokenAmounts: [0, 0, 1.5] },
-    { eventType: 'RemoveLiquidityImbalance', tokenAmounts: [1000, 0, 0.25] },
-    { eventType: 'AddLiquidity', tokenAmounts: [0, 0.25, 0] },
-  ] satisfies Pick<PoolLiquidityRow, 'eventType' | 'tokenAmounts'>[]
-  const now = Date.now()
-
-  return range(count).map(i => ({
-    ...events[i % events.length],
-    fees: [oneFloat(10), oneFloat(0.001), oneFloat(0.01)],
-    tokenSupply: oneFloat(1000000, 1500000),
-    blockNumber: 19000000 + i * 50,
-    time: fromDate(new Date(now - i * 7200000)), // 2 hours apart
-    txHash: oneTx(),
-    provider: oneAddress(),
-    poolTokens: POOL_TOKENS,
-  }))
-}
-
-const swapsQuery = constQ(generatePoolTrades(20).map(toSwapActivityRow))
-const liquidityQuery = constQ(generatePoolLiquidity(15).map(toLiquidityActivityRow))
-const activityMeta = { chainId: Chain.Ethereum, blockchainId: 'ethereum', addressDisplay: evmAddressDisplay }
+const activityTable = (coins: V2PoolDetails['coins'], events: PoolActivityEvent[]) => (
+  <ActivityStoryTable
+    query={constQ(events.map(event => toActivityRow(event, coins)))}
+    meta={{ chainId: Chain.Ethereum, blockchainId: 'ethereum', addressDisplay: evmAddressDisplay }}
+    emptyTitle="No pool activity found."
+    errorTitle="Could not load pool activity."
+  />
+)
 
 const meta: Meta = {
   title: 'DEX/Features/PoolActivity',
@@ -117,33 +83,36 @@ const meta: Meta = {
 
 export default meta
 
-/**
- * DEX Pool Activity table showing swap and liquidity events.
- * Based on TriCrypto pool: 0x4eBdF703948ddCEA3B11f675B4D1Fba9d2414A14
- */
+/** Swaps and liquidity events for Tricrypto2 (0xd51a44d3fae010294c616388b506acda1bfaae46). */
 export const DexPoolActivity: StoryObj<typeof meta> = {
-  render: () => (
-    <>
-      <ActivityStoryTable
-        query={swapsQuery}
-        meta={activityMeta}
-        emptyTitle="No trades data found."
-        errorTitle="Could not load trades data."
-      />
-      <ActivityStoryTable
-        query={liquidityQuery}
-        meta={activityMeta}
-        hasValue={false}
-        emptyTitle="No liquidity data found."
-        errorTitle="Could not load liquidity data."
-      />
-    </>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story: 'Swap and liquidity activity using mock data based on the TriCrypto pool (USDT/WBTC/WETH).',
-      },
+  render: () => activityTable([usdt, wbtc, weth], tricryptoEvents),
+}
+
+const frax = token('FRAX', '0x853d955aCEf822Db058eb8505911ED77F175b99e', 0)
+const threeCrv = token('3Crv', '0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490', 1)
+const dai = token('DAI', '0x6B175474E89094C44Da98b954EedeAC495271d0F', 2, 1)
+const metapoolEvents: PoolActivityEvent[] = [
+  {
+    ...transaction(5),
+    amountUsd: 121.51,
+    eventData: {
+      kind: 'trade',
+      soldId: 0,
+      boughtId: 1,
+      tokenSold: frax,
+      tokenBought: dai,
+      tokensSold: 122.309,
+      tokensBought: 121.501,
+      tokensSoldUsd: 121.52,
+      tokensBoughtUsd: 121.5,
+      price: 1.00665,
+      buyer: oneAddress(),
     },
   },
+  { ...transaction(15), amountUsd: 0.36, eventData: liquidity('RemoveLiquidityOne', [0, 0.3493]) },
+]
+
+/** Index 1 refers to DAI in the underlying swap and 3Crv in the withdrawal. */
+export const MetapoolActivity: StoryObj<typeof meta> = {
+  render: () => activityTable([frax, threeCrv, dai], metapoolEvents),
 }
