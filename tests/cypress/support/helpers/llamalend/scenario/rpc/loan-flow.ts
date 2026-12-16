@@ -101,7 +101,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
 
   const partialRepays: Record<
     RepayFrom,
-    { title: string; getAmount: () => Decimal; getFutureDebt: () => Decimal; tolerance?: Decimal }
+    { title: string; getAmount: () => Decimal; getFutureDebt: () => Decimal; futureTolerance?: Decimal }
   > = {
     wallet: {
       title: 'repays part of the debt from the wallet',
@@ -112,7 +112,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       title: 'repays part of the debt from the collateral',
       getAmount: () => collateralToRepay,
       getFutureDebt: () => decimalMinus(position.debt, borrowMore),
-      tolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
+      futureTolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
     },
   }
 
@@ -141,13 +141,13 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     from,
     getAmount,
     getFutureDebt,
-    tolerance,
+    futureTolerance,
   }: {
     title: string
     from: RepayFrom
     getAmount: () => Decimal | 'max'
     getFutureDebt: () => Decimal
-    tolerance?: Decimal
+    futureTolerance?: Decimal
   }): LoanFlowStep => {
     const { symbol: repaySymbol, address: tokenAddress } = repayTokens[from]
     const routed = from === 'collateral' && !!leverage?.routed
@@ -160,7 +160,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       },
       checkDetails: scenario =>
         checkRepayDetailsLoaded(scenario, {
-          debt: { current: position.debt, future: getFutureDebt(), symbol, tolerance },
+          debt: { current: position.debt, future: getFutureDebt(), symbol, futureTolerance },
           leverageEnabled: routed, // the legacy mint deleverage shows no leverage details
           closesPosition: getAmount() === 'max',
           hasPriceImpact: hasPriceImpact(scenario),
@@ -175,7 +175,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         }
         const futureDebt = getFutureDebt()
         readNextPosition(scenario, (next, previous) => {
-          expect(Number(next.debt)).to.be.closeTo(Number(futureDebt), Number(tolerance ?? INTEREST_TOLERANCE))
+          expect(Number(next.debt)).to.be.closeTo(Number(futureDebt), Number(futureTolerance ?? INTEREST_TOLERANCE))
           if (from === 'collateral') expect(Number(next.collateral)).to.be.lessThan(Number(previous.collateral))
           else expect(next.collateral).to.equal(previous.collateral)
         }).then(next => assertRepaid(scenario, { debt: next.debt }))

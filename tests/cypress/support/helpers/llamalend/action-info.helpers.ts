@@ -62,18 +62,18 @@ export type DebtCheck = {
   current: Decimal
   future: Decimal
   symbol: string
-  /** How far the future debt can be from the expected one, when it depends on the price of a swap */
-  tolerance?: Decimal
+  /** How far the future debt can be from `future`, for example when a swap decides it */
+  futureTolerance?: Decimal
 }
 
 /**
  * Checks the current and future debt values, and that the symbol is displayed correctly.
  */
-export const checkDebt = (scenario: FormScenario, { current, future, symbol, tolerance }: DebtCheck) => {
+export const checkDebt = (scenario: FormScenario, { current, future, symbol, futureTolerance }: DebtCheck) => {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-debt', category).should(
-    tolerance
-      ? closeTo(Number(future), Number(tolerance))
+    futureTolerance
+      ? closeTo(Number(future), Number(futureTolerance))
       : value => expect(value).to.equal(formatNumber(future, 'token.amount')),
   )
   getActionValue('borrow-debt', category, 'right').should('contain', symbol)
