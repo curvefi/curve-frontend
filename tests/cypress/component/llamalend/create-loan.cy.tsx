@@ -34,14 +34,14 @@ const testCases: TestCase[] = [
     pickLoanKinds(leverageSupportedLoanKinds).map(kind => ({
       ...variant,
       kind,
-      withLeverage: true,
+      leverageEnabled: true,
       title: `${variant.title} with leverage`,
     })),
   ),
   // the delegation zaps have no legacy calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
-    withLeverage: true,
+    leverageEnabled: true,
     approved: false,
     controllerApproved: false,
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
@@ -51,14 +51,14 @@ const testCases: TestCase[] = [
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
-      withLeverage: true,
+      leverageEnabled: true,
       routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
       title: 'submits calldata at the size limit',
       buttonText: 'Borrow',
     },
     {
       kind,
-      withLeverage: true,
+      leverageEnabled: true,
       routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
       isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',

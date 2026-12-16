@@ -24,15 +24,15 @@ import {
 /** How the form creates the loan: on the market, through the legacy mint V0 zap or through a ZapV2 */
 export type CreateLoanImplementation = 'unleveraged' | 'V0' | 'zapV2'
 
-const getImplementation = (kind: LoanKind, withLeverage: boolean): CreateLoanImplementation => {
-  if (!withLeverage) return 'unleveraged'
+const getImplementation = (kind: LoanKind, leverageEnabled: boolean): CreateLoanImplementation => {
+  if (!leverageEnabled) return 'unleveraged'
   const leverageType = assert(getLeverageType(kind), `${kind} markets have no leverage`)
   return leverageType === 'v0' ? 'V0' : 'zapV2'
 }
 
 export const createCreateLoanScenario = ({
   kind,
-  withLeverage = false,
+  leverageEnabled = false,
   presetRange = 50,
   approved = true,
   routeCalldata,
@@ -41,14 +41,14 @@ export const createCreateLoanScenario = ({
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, the kind decides how the leverage works */
-  withLeverage?: boolean
+  leverageEnabled?: boolean
   presetRange?: number
   approved?: boolean
   routeCalldata?: Hex
   controllerApproved?: boolean
   isBlocked?: boolean
 }) => {
-  const implementation = getImplementation(kind, withLeverage)
+  const implementation = getImplementation(kind, leverageEnabled)
   const routed = implementation === 'zapV2'
   const collateral = oneDecimal(0.05, 1.2, 3)
   const borrow = oneDecimal(5, 140, 2)
@@ -152,7 +152,7 @@ export const createCreateLoanScenario = ({
 
   const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
-  const leverage = getLeverageToggle(!!getLeverageType(kind), withLeverage)
+  const leverage = getLeverageToggle(!!getLeverageType(kind), leverageEnabled)
   return {
     inputs: { collateral, borrow, leverage, waitForRoutes: routed && !isBlocked },
     details: { leverage },

@@ -22,7 +22,7 @@ import {
 
 export const createBorrowMoreScenario = ({
   kind,
-  withLeverage = false,
+  leverageEnabled = false,
   approved = true,
   withCollateral = false,
   routeCalldata,
@@ -31,7 +31,7 @@ export const createBorrowMoreScenario = ({
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, only kinds with leveraged borrow more support it */
-  withLeverage?: boolean
+  leverageEnabled?: boolean
   approved?: boolean
   /** Whether the test case also adds collateral from the wallet */
   withCollateral?: boolean
@@ -89,7 +89,7 @@ export const createBorrowMoreScenario = ({
     userPrices: normalStubs.userPrices,
   } as const
 
-  if (withLeverage) mockRouterRoutes(routeCalldata)
+  if (leverageEnabled) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -173,15 +173,15 @@ export const createBorrowMoreScenario = ({
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
-  const leverage = getLeverageToggle(isLeveragedBorrowMoreSupported(kind), withLeverage)
+  const leverage = getLeverageToggle(isLeveragedBorrowMoreSupported(kind), leverageEnabled)
   return {
-    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && !isBlocked },
+    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: leverageEnabled && !isBlocked },
     details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,
     assert: borrowMoreAssert({
-      withLeverage,
+      leverageEnabled,
       approved,
       controllerApproved,
       controllerApproval,

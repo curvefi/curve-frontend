@@ -54,14 +54,14 @@ export const touchRepayLoanForm = () => touchInput(getRepayInput)
 export function checkRepayDetailsLoaded(
   scenario: FormScenario,
   {
-    leverageEnabled,
+    showLeverageDetails,
     debt,
     isPriceChanged = true,
     closesPosition = false,
     hasPriceImpact = true,
   }: {
     debt: DebtCheck
-    leverageEnabled?: boolean
+    showLeverageDetails?: boolean
     isPriceChanged?: boolean
     closesPosition?: boolean
     hasPriceImpact?: boolean
@@ -69,10 +69,10 @@ export function checkRepayDetailsLoaded(
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   cy.get('[data-testid="borrow-leverage-info-list"]', TIMEOUTS['ui.render']).should(
-    leverageEnabled ? 'be.visible' : 'not.exist',
+    showLeverageDetails ? 'be.visible' : 'not.exist',
   )
   cy.get('[data-testid="loan-action-settings"]', TIMEOUTS['ui.render']).should(
-    leverageEnabled ? 'be.visible' : 'not.be.visible',
+    showLeverageDetails ? 'be.visible' : 'not.be.visible',
   )
   // a closed position has no price range left
   if (!closesPosition) {
@@ -84,7 +84,7 @@ export function checkRepayDetailsLoaded(
   getActionValue('borrow-apr', category).should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, debt)
-  if (leverageEnabled) checkSwapDetails(scenario, { hasPriceImpact })
+  if (showLeverageDetails) checkSwapDetails(scenario, { hasPriceImpact })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 

@@ -68,7 +68,7 @@ export type LoanActionInfoListProps = FuturePositionProps & {
   collateralSymbol?: string
   borrowSymbol?: string
   /** Whether to show leverage-related fields (leverage value, leverage collateral...) */
-  leverageEnabled?: boolean
+  showLeverageDetails?: boolean
 }
 
 const formatHealthQuery = (oraclePrice: QueryProp<Decimal | null>, prices: QueryProp<Range<Decimal> | null>) =>
@@ -116,7 +116,7 @@ export const LoanActionInfoList = ({
   leverageTotalCollateral,
   collateralSymbol,
   borrowSymbol,
-  leverageEnabled,
+  showLeverageDetails,
 }: LoanActionInfoListProps) => {
   const theme = useTheme()
   const shouldShowNetBorrowApr = useShouldShowNetRate({
@@ -257,7 +257,7 @@ export const LoanActionInfoList = ({
             />
           )}
         </Stack>
-        {!leverageEnabled && (
+        {!showLeverageDetails && (
           <Stack>
             {(collateral ?? prevCollateral) && (
               <ActionInfo
@@ -276,7 +276,7 @@ export const LoanActionInfoList = ({
         )}
       </Stack>
 
-      {leverageEnabled && (
+      {showLeverageDetails && (
         <Stack data-testid="borrow-leverage-info-list">
           {(prevLeverageValue ?? leverageValue) && (
             <ActionInfo

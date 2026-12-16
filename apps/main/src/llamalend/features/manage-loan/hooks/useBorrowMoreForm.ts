@@ -136,8 +136,10 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
   const isEquityLeverage = useLlamalendEquityLeverage()
+  // `leverageEnabled` is preset from the position history: zap-leveraged positions start enabled.
+  // It stays undefined until that history loads.
   // kept while the events reload after a transaction, so the default is only applied again when it changes
-  const positionLeverageEnabled = usePreviousValue(
+  const defaultLeverageEnabled = usePreviousValue(
     maybe(
       leverageProviders,
       providers =>
@@ -148,8 +150,8 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     ),
   )
   useEffect(
-    () => updateForm({ leverageEnabled: positionLeverageEnabled ?? undefined }, { mode: 'automatic' }),
-    [positionLeverageEnabled, updateForm],
+    () => updateForm({ leverageEnabled: defaultLeverageEnabled ?? undefined }, { mode: 'automatic' }),
+    [defaultLeverageEnabled, updateForm],
   )
   // kept while the events reload after a transaction, so the form doesn't swap its leverage control
   const isPositionZapLeveraged = usePreviousValue(maybe(collateralEvents.data, events => !!events.isZapLeveraged))

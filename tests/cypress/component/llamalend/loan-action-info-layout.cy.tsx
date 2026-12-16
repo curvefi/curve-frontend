@@ -113,7 +113,7 @@ describe('leverage action info', () => {
       <ComponentTestWrapper config={mockedWagmiConfig}>
         <LoanActionInfoList
           isOpen
-          leverageEnabled
+          showLeverageDetails
           prevLeverageValue={constQ('2')}
           leverageValue={constQ('3')}
           prevCollateralLeverageValue={constQ('2')}

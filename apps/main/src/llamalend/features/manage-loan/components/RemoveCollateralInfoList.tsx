@@ -81,7 +81,7 @@ export function RemoveCollateralInfoList<ChainId extends IChainId>({
       prices={q(useRemoveCollateralPrices(params, isOpen))}
       oraclePrice={q(useMarketOraclePrice(params, isOpen))}
       {...getLeverageInfoFields({
-        leverageEnabled: false,
+        showLeverageDetails: false,
         collateralLeverageValue: useRemoveCollateralFutureLeverage(params, isOpen && !isEquityLeverage),
         prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
         isEquityLeverage,

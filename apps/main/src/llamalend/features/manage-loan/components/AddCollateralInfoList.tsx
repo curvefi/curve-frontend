@@ -82,7 +82,7 @@ export function AddCollateralInfoList<ChainId extends IChainId>({
       prices={q(useAddCollateralPrices(params, isOpen))}
       oraclePrice={q(useMarketOraclePrice(params, isOpen))}
       {...getLeverageInfoFields({
-        leverageEnabled: false,
+        showLeverageDetails: false,
         collateralLeverageValue: useAddCollateralFutureLeverage(params, isOpen && !isEquityLeverage),
         prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
         isEquityLeverage,

@@ -67,6 +67,8 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
   const { update: updateForm } = form
 
   const leverageEnabled = toQuery(values.leverageEnabled, collateralEvents)
+  // the "Borrow to wallet" checkbox shows the inverse of the leverage checkbox
+  const borrowToWallet = mapQuery(leverageEnabled, enabled => enabled === false)
   const maxDebt = mapQuery(max.debt, ({ maxDebt }) => maxDebt)
   const onMax = useCallback(() => {
     const { maxDebt: debt, router } = assert(max.debt.data, 'expected max debt data')
@@ -139,7 +141,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
           <>
             {settings}
             <BorrowToWalletCheckbox
-              checked={mapQuery(leverageEnabled, enabled => enabled === false)}
+              checked={borrowToWallet}
               onChange={event =>
                 updateForm({ leverageEnabled: !event.target.checked, routeId: undefined }, { mode: 'immediate' })
               }

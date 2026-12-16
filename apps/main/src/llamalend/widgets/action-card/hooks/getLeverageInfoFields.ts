@@ -9,7 +9,7 @@ import { mapQuery, q, type Query, type QueryProp } from '@ui/features/queries/ut
 import { decimalSum } from '@ui/lib/decimal'
 
 type LeverageInfoFieldsOptions = {
-  leverageEnabled: boolean | undefined
+  showLeverageDetails: boolean | undefined
   collateralLeverageValue: Query<Decimal | null>
   prevCollateralLeverageValue: Query<Decimal | null>
   isEquityLeverage: boolean
@@ -20,7 +20,7 @@ type LeverageInfoFieldsOptions = {
 }
 
 const getLeverageTotals = ({ prevCollateral, leverageTotalCollateral }: LeverageInfoFieldsOptions) => ({
-  leverageEnabled: true,
+  showLeverageDetails: true,
   prevLeverageTotalCollateral: prevCollateral,
   leverageTotalCollateral,
 })
@@ -32,10 +32,10 @@ const getCollateralFields = ({ prevCollateral, collateralDelta }: LeverageInfoFi
 
 const getEquityLeverageFields = (options: LeverageInfoFieldsOptions) => {
   const {
-    leverageEnabled,
+    showLeverageDetails,
     equityLeverage: { isZapLeveraged, current, future },
   } = options
-  return leverageEnabled || isZapLeveraged.data
+  return showLeverageDetails || isZapLeveraged.data
     ? {
         ...getLeverageTotals(options),
         ...(isZapLeveraged.data && { leverageValue: future, prevLeverageValue: current }),
@@ -46,13 +46,13 @@ const getEquityLeverageFields = (options: LeverageInfoFieldsOptions) => {
 /** @deprecated Collateral leverage, replaced by the equity leverage */
 const getLegacyCollateralLeverageFields = (options: LeverageInfoFieldsOptions) => {
   const {
-    leverageEnabled,
+    showLeverageDetails,
     collateralLeverageValue,
     prevCollateralLeverageValue,
     prevCollateral,
     leverageTotalCollateral,
   } = options
-  return leverageEnabled || isPositionLeveraged(prevCollateralLeverageValue.data)
+  return showLeverageDetails || isPositionLeveraged(prevCollateralLeverageValue.data)
     ? {
         ...getLeverageTotals(options),
         leverageValue: q(collateralLeverageValue),

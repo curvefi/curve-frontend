@@ -174,7 +174,7 @@ export const createRepayScenario = ({
         symbol: 'crvUSD',
       },
       // the legacy mint deleverage has no leverage value, so it shows no leverage details
-      leverageEnabled: routed,
+      showLeverageDetails: routed,
       closesPosition: full,
     },
     market,

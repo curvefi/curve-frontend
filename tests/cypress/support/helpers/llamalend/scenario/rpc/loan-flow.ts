@@ -177,7 +177,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       checkDetails: scenario =>
         checkRepayDetailsLoaded(scenario, {
           debt: { current: position.debt, future: getFutureDebt(), symbol, futureTolerance },
-          leverageEnabled: routed, // the legacy mint deleverage shows no leverage details
+          showLeverageDetails: routed, // the legacy mint deleverage shows no leverage details
           closesPosition: getAmount() === 'max',
           hasPriceImpact: hasPriceImpact(scenario),
         }),

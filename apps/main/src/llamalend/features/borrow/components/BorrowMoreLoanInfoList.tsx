@@ -78,7 +78,7 @@ export function BorrowMoreLoanInfoList<ChainId extends IChainId>({
       )}
       debt={mapQuery(prevDebt, stateDebt => decimalSum(stateDebt, debt))}
       {...getLeverageInfoFields({
-        leverageEnabled,
+        showLeverageDetails: leverageEnabled,
         collateralLeverageValue: useBorrowMoreFutureLeverage(params, isOpen && !isEquityLeverage),
         prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
         isEquityLeverage,
