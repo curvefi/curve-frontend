@@ -10,7 +10,6 @@ import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { swapFormValidationSuite } from '@/stellar/queries/validation/swap.validation'
 import type { Decimal } from '@primitives/decimal.utils'
-import { useFormSync } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import type { SwapValues, SwapComputed } from '@ui/features/pool-forms/swap/swap-form.utils'
@@ -19,6 +18,8 @@ import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { SwapFormContext } from './types'
 import { useSwapLowExchangeRate } from './useSwapLowExchangeRate'
+
+type SwapQuote = SwapComputed & (Pick<SwapValues, 'inputAmount'> | Pick<SwapValues, 'outputAmount'>)
 
 const userDefaultValues = { inputAmount: undefined, outputAmount: undefined, editedSide: 'pay' } as const
 
@@ -48,11 +49,6 @@ export function useSwapForm(poolParams: PoolQuery) {
   const lowExchangeRate = useSwapLowExchangeRate(params, exchangeRate)
   const priceImpact = useSwapPriceImpact({ ...params, inputAmount: inputAmount.data }, expectedOutput)
 
-  useFormSync(
-    inputs,
-    { pay: { outputAmount: expectedOutput.data }, receive: { inputAmount: inputAmount.data } }[editedSide],
-  )
-
   const {
     onSubmit: submit,
     isPending,
@@ -63,10 +59,16 @@ export function useSwapForm(poolParams: PoolQuery) {
     tokens: tokenAddresses.data ?? [],
     onReset: () => reset(userDefaultValues),
   })
-  const form = useFormValidation<SwapValues, SwapFormContext, SwapComputed>({
+  const form = useFormValidation<SwapValues, SwapFormContext, SwapQuote>({
     inputs,
     validation: swapFormValidationSuite,
-    computed: { decimals, maxAmount: max, maxOutput, expectedOutput },
+    computed: {
+      decimals,
+      maxAmount: max,
+      maxOutput,
+      expectedOutput,
+      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount } }[editedSide],
+    },
     isSubmitting: isPending,
     disabled: shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error || lowExchangeRate.data === undefined,
   })
@@ -98,8 +100,7 @@ export function useSwapForm(poolParams: PoolQuery) {
     },
     isPending,
     isDisabled: form.isDisabled,
-    isLoading:
-      form.isLoading || config.isLoading || inputAmount.isLoading || priceImpact.isLoading || lowExchangeRate.isLoading,
+    isLoading: form.isLoading || config.isLoading || priceImpact.isLoading || lowExchangeRate.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
     error: swapError ?? lowExchangeRate.error ?? form.error,
