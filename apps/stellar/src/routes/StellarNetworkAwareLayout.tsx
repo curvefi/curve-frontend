@@ -4,6 +4,7 @@ import { StellarConnectModal } from '@/stellar/features/connect-wallet/StellarCo
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
 import { recordEntries } from '@primitives/objects.utils'
+import { shortenString } from '@primitives/string.utils'
 import { HeadContent, Outlet, useLocation } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { GlobalBanner } from '@ui/features/banners/GlobalBanner'
@@ -113,7 +114,7 @@ export const StellarNetworkAwareLayout = () => {
           footer={
             <Footer
               sections={getFooterSections(sectionLinks)}
-              impersonation={{ placeholder: 'G…', isValidAddress: isAccountAddress }}
+              impersonation={{ placeholder: 'G…', isValidAddress: isAccountAddress, useAddressLabel: shortenString }}
             />
           }
         >

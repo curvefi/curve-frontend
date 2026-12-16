@@ -6,13 +6,12 @@ import { useIsTiny } from '@ui/hooks/useBreakpoints'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { LlamaImg } from '@ui/images'
 import { t } from '@ui/lib/i18n'
-import { ImpersonationDialog } from '../../impersonation/ImpersonationDialog'
-import type { ImpersonationOptions } from '../../impersonation/useImpersonationForm'
+import { ImpersonationDialog, type ImpersonationOptions } from '../../impersonation/ImpersonationDialog'
 import { Description } from './Description'
 import { type FooterSection } from './footer-sections.util'
 import { Section } from './Section'
 
-type FooterProps = { sections: FooterSection[]; impersonation?: ImpersonationOptions }
+type FooterProps = { sections: FooterSection[]; impersonation: ImpersonationOptions }
 
 export const Footer = ({ sections, impersonation }: FooterProps) => {
   const [isModalOpen, openModal, closeModal] = useSwitch()

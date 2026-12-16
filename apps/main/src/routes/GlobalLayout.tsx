@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react'
+import { getAddress } from 'viem'
 import { useConnection, useEnsName } from 'wagmi'
 import { useDexAppStats, useDexRoutes } from '@/dex/hooks/useDexAppStats'
 import { networks as lendNetworks } from '@/lend/networks'
@@ -19,6 +20,7 @@ import {
 import { EvmBanners } from '@evm-ui/shared/ui/EvmBanners'
 import { shortenAddress } from '@evm-ui/utils'
 import type { NetworkDef, NetworkMapping } from '@legacy-ui/utils'
+import { EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { mapRecord, maybe } from '@primitives/objects.utils'
 import { useLocation, useMatches } from '@tanstack/react-router'
@@ -74,6 +76,10 @@ const resolveLinks = ({ blockchainId, pathname }: { blockchainId: string; pathna
   }))
 
 const EXTERNAL_APPS = [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }]
+
+const isValidAddress = (address: string) => EVM_ADDRESS_HEX_PATTERN.test(address)
+const useAddressLabel = (address: string) =>
+  useEnsName({ address: getAddress(address) }).data ?? shortenAddress(address)
 
 export const GlobalLayout = <TId extends string, TChainId extends number>({
   children,
@@ -138,7 +144,12 @@ export const GlobalLayout = <TId extends string, TChainId extends number>({
       }
       userAddress={address}
       connectModal={<WagmiConnectModal />}
-      footer={<Footer sections={getFooterSections(sectionLinks)} />}
+      footer={
+        <Footer
+          sections={getFooterSections(sectionLinks)}
+          impersonation={{ placeholder: '0x…', isValidAddress, useAddressLabel }}
+        />
+      }
     >
       {children}
     </PageLayout>
