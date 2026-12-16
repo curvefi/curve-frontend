@@ -7,7 +7,6 @@ import { reactCompiler } from '../react-compiler.config.mts'
 export default defineConfig({
   cacheDir: resolve(import.meta.dirname, '../.cache/vite/tests'),
   plugins: [react(), reactCompiler(), svgr()],
-  // rpc tests quote real routes, start the router API with `yarn dev-router-api`
   server: { proxy: { '/api/router': 'http://localhost:3010' } },
   resolve: {
     alias: [

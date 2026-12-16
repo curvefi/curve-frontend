@@ -34,7 +34,6 @@ import { assertBorrowedMore } from './assert/borrow-more'
 import { assertCollateralChanged } from './assert/collateral'
 import { assertRepaid, assertRepaidInFull } from './assert/repay'
 
-/** One form of the loan flow: what to type, the details to expect, and the state it leaves on the fork */
 type LoanFlowStep = {
   title: string
   form: LoanForm
@@ -43,8 +42,8 @@ type LoanFlowStep = {
   submit: (scenario: RpcScenario) => unknown
   assert: (scenario: RpcScenario) => unknown
 }
-
 type CollateralForm = 'add-collateral' | 'remove-collateral'
+type Position = { collateral: Decimal; debt: Decimal }
 
 const COLLATERAL_STEPS: Record<
   CollateralForm,
@@ -53,8 +52,6 @@ const COLLATERAL_STEPS: Record<
   'add-collateral': { title: 'adds collateral', submit: submitCollateralAddForm, apply: decimalSum },
   'remove-collateral': { title: 'removes collateral', submit: submitCollateralRemoveForm, apply: decimalMinus },
 }
-
-type Position = { collateral: Decimal; debt: Decimal }
 
 /** Interest the debt can gain between two reads of the fork */
 const INTEREST_TOLERANCE = 0.01
@@ -81,7 +78,6 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
   const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
   const isLeveraged = createLeverage === 'on'
   const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore, isLeveraged && !!leverage?.borrowMore)
-  // delegated zaps act for the user, so their first leveraged loan asks to approve the zap on the controller
   const createControllerApproved = !(isLeveraged && needsControllerApproval(market.kind))
   // the price impact of a route is calculated from the API token prices
   const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed

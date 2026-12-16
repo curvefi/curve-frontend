@@ -7,7 +7,7 @@ import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
   borrowMore: boolean
-  /** Whether the swap takes a route from the router API. Otherwise the zap contract has its own built-in routes */
+  /** Whether the swap takes a route from the router API. (built-in routes like MintLegacy not included) */
   routed: boolean
   repayFromCollateral: 'deleverage' | 'zapV2'
   calldataLimit: boolean
@@ -16,10 +16,9 @@ type LeverageSpec = {
 
 /** What each way of opening leverage supports. */
 const LEVERAGE_TYPES = {
-  // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
   v0: {
-    borrowMore: false,
-    routed: false,
+    borrowMore: false, // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
+    routed: false, // built-in routes
     repayFromCollateral: 'deleverage',
     calldataLimit: false,
     controllerApproval: false,
@@ -78,7 +77,7 @@ export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
 
 const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 
-/** The kinds a run on real markets covers: the comma separated TEST_LOAN_KINDS when set, else one seeded kind per market type */
+/** The kinds a run on real markets covers: if not set, one seeded kind per market type */
 export const getRunLoanKinds = (): LoanKind[] =>
   process.env.TEST_LOAN_KINDS
     ? process.env.TEST_LOAN_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
@@ -87,7 +86,7 @@ export const getRunLoanKinds = (): LoanKind[] =>
 const RUN_LEVERAGE: Partial<Record<string, () => boolean>> = { on: () => true, off: () => false, random: oneBool }
 let runLeveraged: boolean | undefined
 
-/** Whether a run on real markets opens leverage where the market allows it: TEST_LEVERAGE `on`, `off` or `random` (default, picked once from the seed) */
+/** Whether a run on real markets opens leverage where the market allows it: `on`, `off` or `random` */
 export const isRunLeveraged = () => {
   const leverage = process.env.TEST_LEVERAGE || 'random'
   return (runLeveraged ??= assert(RUN_LEVERAGE[leverage], `Unknown TEST_LEVERAGE ${leverage}`)())

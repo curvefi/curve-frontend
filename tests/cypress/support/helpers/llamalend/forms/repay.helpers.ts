@@ -39,11 +39,10 @@ export function writeRepayLoanForm(
 ) {
   getRepayInput().clear()
   if (amount === 'max') {
-    // the chips only show on hover
     cy.get(
       '[data-testid^="repay-input-"] [data-testid="input-chip-100%"]',
       TIMEOUTS[getScenarioTimeout(scenario, 'balances')],
-    ).click({ force: true })
+    ).click({ force: true }) // the chips only show on hover
   } else {
     getRepayInput().type(amount)
   }

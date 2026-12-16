@@ -20,7 +20,7 @@ type SupplyForm = 'deposit' | 'withdraw' | 'stake' | 'unstake' | 'supply-claim'
 type ScrvUsdForm = 'scrvusd-deposit' | 'scrvusd-withdraw'
 export type LlamalendForm = LoanForm | SupplyForm | ScrvUsdForm
 
-/** Where the repaid debt comes from: the wallet, or the position collateral sold through the kind's zap */
+/** Where the repaid debt comes from */
 export type RepayFrom = 'wallet' | 'collateral'
 
 export type ScenarioAssert = { beforeSubmit: () => void; afterSubmit: () => void }
@@ -71,7 +71,6 @@ export const getScenarioTimeout = <Operation extends 'balances' | 'contractRead'
   operation: Operation,
 ) => getTimeoutCategory(mode === 'e2e' ? 'evm' : 'tenderly', operation, mode === 'mocked')
 
-/** Mocked tests stub the router, the others call the real one */
 export const ROUTES_TIMEOUTS: Record<FormScenario['mode'], TimeoutCategory> = {
   mocked: 'mock.router.routes',
   rpc: 'router.routes',

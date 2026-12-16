@@ -17,7 +17,7 @@ getRunLoanKinds().forEach(kind => {
   const market = oneLoanTestMarket(kind)
   const leverage = !!getMarketLeverage(market)
   describe(`${kind}, leverage ${getLeverageToggle(leverage, leverage && isRunLeveraged())}: ${getMarketTitle(market)}`, () => {
-    skipTestsAfterFailure() // each step starts from the loan the previous one left
+    skipTestsAfterFailure()
 
     const scenario = setupRpcScenario({ name: 'loan-flow', market, hasApi: HAS_API })
 
