@@ -5,7 +5,7 @@ import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import { assert, notFalsy, objectKeys } from '@primitives/objects.utils'
 import type { TestMarket } from './markets.constants'
 
-type LeverageSpec = {
+type ZapSpec = {
   borrowMore: boolean
   /** Whether the swap takes a route from the router API. The legacy mint (V0) zap has its routes built into the contract */
   routed: boolean
@@ -37,7 +37,7 @@ const LEVERAGE_TYPES = {
     calldataLimit: false,
     controllerApproval: true,
   },
-} as const satisfies Record<string, LeverageSpec>
+} as const satisfies Record<string, ZapSpec>
 
 type LeverageType = keyof typeof LEVERAGE_TYPES | null
 
@@ -97,16 +97,16 @@ export const isRunLeveraged = () => {
 /** How leverage is opened on the kind's contracts, null when they have none */
 export const getLeverageType = (kind: LoanKind): LeverageType => LOAN_KINDS[kind].leverageType
 
-const getLoanKindLeverage = (kind: LoanKind) => {
+const getZapSpec = (kind: LoanKind) => {
   const leverageType = getLeverageType(kind)
   return leverageType && LEVERAGE_TYPES[leverageType]
 }
 
-export const hasLeveragedBorrowMore = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.borrowMore
+export const isLeveragedBorrowMoreSupported = (kind: LoanKind) => !!getZapSpec(kind)?.borrowMore
 /** How the kind repays from the position collateral, null when it can only repay from the wallet */
-export const getRepayFromCollateral = (kind: LoanKind) => getLoanKindLeverage(kind)?.repayFromCollateral ?? null
-export const hasCalldataLimit = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.calldataLimit
-export const needsControllerApproval = (kind: LoanKind) => !!getLoanKindLeverage(kind)?.controllerApproval
+export const getRepayFromCollateral = (kind: LoanKind) => getZapSpec(kind)?.repayFromCollateral ?? null
+export const hasCalldataLimit = (kind: LoanKind) => !!getZapSpec(kind)?.calldataLimit
+export const needsControllerApproval = (kind: LoanKind) => !!getZapSpec(kind)?.controllerApproval
 
 /** What the market's leverage supports, null when its contracts have none or it isn't on the leverage allowlist */
 export const getAvailableLeverageSpec = ({ kind, chainId, controller }: TestMarket) => {

@@ -1,4 +1,4 @@
-import { getMarket, hasDeleverage, hasZapV2, isMintMarket } from '@/llamalend/llama.utils'
+import { getMarket, isRepayFromCollateralSupported, hasZapV2, isMintMarket } from '@/llamalend/llama.utils'
 import { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { RepayQuery } from '@/llamalend/queries/validation/repay.types'
 import type { UserMarketQuery } from '@evm-ui/queries/query-types'
@@ -38,7 +38,7 @@ export function getRepayImplementation(
       const route = (routeMeta as RouteMutationMeta) ?? parseMutationRoute(market, { routeId, slippage, isRepay: true })
       return ['zapV2', market.leverageZapV2, [{ stateCollateral, ...NO_USER_COLLATERAL, ...route }]] as const
     }
-    if (hasStateCollateral && !hasUserBorrowed && hasDeleverage(market))
+    if (hasStateCollateral && !hasUserBorrowed && isRepayFromCollateralSupported(market))
       return ['deleverage', market.deleverage, [stateCollateral]] as const
   } else {
     if (!hasStateCollateral) return ['unleveragedLend', market.loan, [{ debt: userBorrowed }]] as const

@@ -4,7 +4,7 @@ import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { decimalSum } from '@ui/lib/decimal'
 import { getLeverageToggle } from '../../forms/create-loan.helpers'
-import { hasLeveragedBorrowMore, type LoanKind } from '../../kinds'
+import { isLeveragedBorrowMoreSupported, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
@@ -173,7 +173,7 @@ export const createBorrowMoreScenario = ({
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
-  const leverage = getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage)
+  const leverage = getLeverageToggle(isLeveragedBorrowMoreSupported(kind), withLeverage)
   return {
     inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && !isBlocked },
     details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },

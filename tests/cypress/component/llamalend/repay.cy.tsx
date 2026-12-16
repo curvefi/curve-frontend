@@ -21,7 +21,7 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
+const isRepayFromCollateralSupported = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
 type TestCase = MockedTestCase<'repay'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
@@ -46,7 +46,7 @@ const testCases: TestCase[] = [
       buttonText: 'Repay & Close Position',
     },
   ].flatMap(row =>
-    pickLoanKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
+    pickLoanKinds(LOAN_KIND_NAMES.filter(isRepayFromCollateralSupported)).map(kind => ({
       ...row,
       kind,
       repayFrom: 'collateral' as const,

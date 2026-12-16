@@ -6,7 +6,7 @@ import {
 import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   hasCalldataLimit,
-  hasLeveragedBorrowMore,
+  isLeveragedBorrowMoreSupported,
   LOAN_KIND_NAMES,
   needsControllerApproval,
   pickLoanKinds,
@@ -41,7 +41,7 @@ const VARIANTS = [
 const testCases: TestCase[] = [
   ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
   ...VARIANTS.flatMap(variant =>
-    pickLoanKinds(LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore)).map(kind => ({
+    pickLoanKinds(LOAN_KIND_NAMES.filter(isLeveragedBorrowMoreSupported)).map(kind => ({
       ...variant,
       kind,
       withLeverage: true,

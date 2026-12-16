@@ -1,4 +1,4 @@
-import { getMarket, hasLegacyMintLeverage, hasZapV2, isLendMarket } from '@/llamalend/llama.utils'
+import { getMarket, hasZapV0, hasZapV2, isLendMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 
 /**
@@ -25,7 +25,7 @@ export function getCreateLoanImplementation(marketId: string | MarketTemplate, l
     : leverageEnabled
       ? hasZapV2(market)
         ? (['zapV2', market.leverageZapV2] as const)
-        : hasLegacyMintLeverage(market)
+        : hasZapV0(market)
           ? (['V0', market.leverage] as const)
           : unsupported()
       : (['unleveraged', market] as const)

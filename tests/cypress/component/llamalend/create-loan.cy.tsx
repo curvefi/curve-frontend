@@ -19,7 +19,7 @@ import {
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const leverageLoanKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
+const leverageSupportedLoanKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
 
 type TestCase = MockedTestCase<'create-loan'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
@@ -31,7 +31,7 @@ const VARIANTS = [
 const testCases: TestCase[] = [
   ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
   ...VARIANTS.flatMap(variant =>
-    pickLoanKinds(leverageLoanKinds).map(kind => ({
+    pickLoanKinds(leverageSupportedLoanKinds).map(kind => ({
       ...variant,
       kind,
       withLeverage: true,

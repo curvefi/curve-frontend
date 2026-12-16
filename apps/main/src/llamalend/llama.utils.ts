@@ -92,8 +92,8 @@ export const getMarketLeverageProviders = (
  * - ZapV2 is available
  * - A static legacy Mint market has its own V0 leverage zap
  */
-export const hasLeverage = <T extends MarketTemplate | Nullish>(market: T) =>
-  maybe(market, market => hasZapV2(market) || hasLegacyMintLeverage(market))
+export const isLeverageSupported = <T extends MarketTemplate | Nullish>(market: T) =>
+  maybe(market, market => hasZapV2(market) || hasZapV0(market))
 
 export const isLendMarket = (market: MarketTemplate | Nullish): market is LendMarketTemplate =>
   market instanceof LendMarketTemplate
@@ -101,7 +101,7 @@ export const isLendMarket = (market: MarketTemplate | Nullish): market is LendMa
 export const isMintMarket = (market: MarketTemplate | Nullish): market is MintMarketTemplate =>
   market instanceof MintMarketTemplate
 
-export const hasLegacyMintLeverage = (market: MarketTemplate) =>
+export const hasZapV0 = (market: MarketTemplate) =>
   isMintMarket(market) && market.index == null && market.leverageZap !== zeroAddress
 
 export const isZapV0MintMarket = (blockchainId: Chain | Nullish, controllerAddress: Address | Nullish) =>
@@ -118,10 +118,10 @@ export const isLeverageAllowed = (chainId: number | Nullish, controllerAddress: 
       !!isZapV0MintMarket(requireBlockchainId(chainId), controllerAddress),
   )
 
-const hasV1Deleverage = (market: MarketTemplate) =>
+const hasDeleverageZap = (market: MarketTemplate) =>
   isMintMarket(market) && market.index == null && market.deleverageZap !== zeroAddress
 
-export const hasDeleverage = (market: MarketTemplate) => hasZapV2(market) || hasV1Deleverage(market)
+export const isRepayFromCollateralSupported = (market: MarketTemplate) => hasZapV2(market) || hasDeleverageZap(market)
 
 const isV2Market = (market: MarketTemplate | Nullish) =>
   maybe(market, market => isLendMarket(market) && market.version === 'v2')
@@ -140,9 +140,6 @@ export const hasResetPosition = (market: MarketTemplate | Nullish): market is Le
  **/
 export const isPositionLeveraged = (leverage: Amount | Nullish) =>
   leverage != null && !BigNumber(leverage).isZero() && !BigNumber(leverage).isEqualTo(1)
-
-export const canRepayFromStateCollateral = <T extends MarketTemplate | Nullish>(market: T) =>
-  maybe(market, market => (isMintMarket(market) ? hasDeleverage(market) : hasLeverage(market)))
 
 export const hasVault = (market: MarketTemplate) => isLendMarket(market) && 'vault' in market
 

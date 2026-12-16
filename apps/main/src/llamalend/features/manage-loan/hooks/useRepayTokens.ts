@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import {
-  canRepayFromStateCollateral,
   hasZapV2,
   isPositionLeveraged,
+  isRepayFromCollateralSupported,
   type MarketToken,
   type MarketTokensOrEmpty,
 } from '@/llamalend/llama.utils'
@@ -20,7 +20,7 @@ export type RepayTokenOption = TokenOption & { field: 'stateCollateral' | 'userB
 
 /** The market can repay from the position collateral, and a ZapV2 market has a route provider for the swap */
 const isRepayFromCollateralAvailable = (market: MarketTemplate | Nullish, hasLeverageProvider: boolean) =>
-  canRepayFromStateCollateral(market) && (!hasZapV2(market) || hasLeverageProvider)
+  !!market && isRepayFromCollateralSupported(market) && (!hasZapV2(market) || hasLeverageProvider)
 
 /**
  * Get token options for repayment based on market and network

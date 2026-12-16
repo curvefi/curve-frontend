@@ -1,5 +1,5 @@
 import { group } from 'vest'
-import { getMarket, hasLegacyMintLeverage, hasZapV2 } from '@/llamalend/llama.utils'
+import { getMarket, hasZapV0, hasZapV2 } from '@/llamalend/llama.utils'
 import { validateRange } from '@/llamalend/queries/validation/borrow-fields.validation'
 import { marketLeverageValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
 import type { IChainId } from '@curvefi/api/lib/interfaces'
@@ -18,7 +18,7 @@ export const { useQuery: useMarketMaxLeverage } = queryFactory({
   queryFn: async ({ marketId, range }: MaxLeverageQuery): Promise<Decimal> => {
     const market = getMarket(marketId)
     if (hasZapV2(market)) return (await market.leverageZapV2.maxLeverage(range)) as Decimal
-    if (hasLegacyMintLeverage(market)) return (await market.leverage.maxLeverage(range)) as Decimal
+    if (hasZapV0(market)) return (await market.leverage.maxLeverage(range)) as Decimal
     return '0'
   },
   category: 'llamalend.market',

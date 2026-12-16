@@ -3,7 +3,7 @@ import { useConnection } from 'wagmi'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import { useCreateLoanEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, isLeverageAllowed } from '@/llamalend/llama.utils'
+import { getMarketLeverageSlippage, hasZapV2, isLeverageAllowed } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import { useCreateLoanControllerApproval } from '@/llamalend/queries/create-loan/create-loan-controller-approval.query'
 import { getCreateLoanEstimateGasOptions } from '@/llamalend/queries/create-loan/create-loan-estimate-gas.query'
@@ -171,7 +171,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
       tokenOut: collateralToken,
       amountIn: decimalSum(params.debt, params.userBorrowed),
       ...pick(params, 'slippage'),
-      enabled: params.leverageEnabled && !!zapAddress,
+      enabled: params.leverageEnabled && !!hasZapV2(market),
       onChange: async (route: RouteResponse | undefined) => {
         form.update({ routeId: route?.id }, { mode: 'immediate' })
         await invalidateCreateLoanRouteQueries(route, params)

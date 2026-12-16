@@ -6,7 +6,7 @@ import {
   validateControllerApproval,
   validateIsFull,
   validateLeverageSupported,
-  validateLeverageValuesSupported,
+  validateZapV2,
   validateMaxBorrowed,
   validateMaxStateCollateral,
   validateRoute,
@@ -155,7 +155,7 @@ export const repayValidationSuite = (options: {
         requireControllerApproval,
         requireIsFull,
       })
-      validateLeverageValuesSupported(market, requireLeverageValue)
+      validateZapV2(market, requireLeverageValue)
     },
   )
 }
