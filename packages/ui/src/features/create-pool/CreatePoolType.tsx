@@ -1,10 +1,10 @@
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { SelectableCard } from '@ui/components/SelectableCard'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { FormValues } from '@ui/features/forms/useFormValues'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import type { CreatePoolFormValues, PoolTypeOption } from './types'
+import type { CreatePoolInputs, PoolTypeOption } from './types'
 
 const { Spacing } = SizesAndSpaces
 
@@ -16,8 +16,8 @@ export const CreatePoolType = ({
 }: {
   poolTypes: readonly PoolTypeOption[]
   disabled: boolean
-  poolType: CreatePoolFormValues['poolType']
-  update: UseFormReturn<CreatePoolFormValues>['update']
+  poolType: CreatePoolInputs['poolType']
+  update: FormValues<CreatePoolInputs>['update']
 }) =>
   poolTypes.map(({ id, label, description, defaultPreset, presets, disabled: unavailable }) => (
     <SelectableCard
@@ -26,7 +26,10 @@ export const CreatePoolType = ({
       isSelected={poolType === id}
       disabled={disabled || unavailable}
       onClick={() =>
-        update({ poolType: id, preset: defaultPreset, ...presets.find(preset => preset.id === defaultPreset)?.values })
+        update(
+          { poolType: id, preset: defaultPreset, ...presets.find(preset => preset.id === defaultPreset)?.values },
+          { mode: 'immediate' },
+        )
       }
       sx={{ padding: Spacing.sm, justifyContent: 'flex-start', textAlign: 'start' }}
     >

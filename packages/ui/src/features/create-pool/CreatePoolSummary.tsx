@@ -19,7 +19,7 @@ import { ActionInfo, type ActionInfoProps } from '@ui/features/forms/action-info
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { FormButton } from '@ui/features/forms/FormButton'
 import { MobileFormTabsDrawer } from '@ui/features/forms/tabs/MobileFormTabsDrawer'
-import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { allTokenFields, poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
@@ -247,6 +247,7 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
+            values.addLiquidity && allTokenFields(values.tokenCount),
             poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
             poolType?.requiresInitialPrices &&
               getCreatePoolInitialPriceIndices(values.tokenCount).map(createPoolInitialPriceField),

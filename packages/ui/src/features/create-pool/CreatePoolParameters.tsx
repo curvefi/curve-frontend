@@ -5,7 +5,8 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { Accordion } from '@ui/components/Accordion'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { FormValues } from '@ui/features/forms/useFormValues'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
@@ -16,7 +17,7 @@ import {
   getCreatePoolInitialPriceIndices,
 } from './create-pool.utils'
 import { CreatePoolField } from './CreatePoolField'
-import type { CreatePoolFormValues, PoolParameter, PoolParameterRanges, PoolPreset, PoolTypeOption } from './types'
+import type { CreatePoolInputs, PoolParameter, PoolParameterRanges, PoolPreset, PoolTypeOption } from './types'
 
 const { Spacing } = SizesAndSpaces
 const CREATE_POOL_GRID_SIZE = { mobile: 12, tablet: 6 } as const
@@ -29,7 +30,7 @@ const ParameterField = ({
   helperText,
   ranges,
   disabled,
-}: PoolParameter & { form: UseFormReturn<CreatePoolFormValues>; disabled: boolean; ranges: PoolParameterRanges }) => (
+}: PoolParameter & { form: FormControl<CreatePoolInputs>; disabled: boolean; ranges: PoolParameterRanges }) => (
   <Grid size={CREATE_POOL_GRID_SIZE}>
     <CreatePoolField
       form={form}
@@ -51,7 +52,7 @@ export const CreatePoolParameters = ({
   ranges,
   tokenSymbol,
 }: {
-  form: UseFormReturn<CreatePoolFormValues>
+  form: FormControl<CreatePoolInputs>
   disabled: boolean
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
@@ -60,9 +61,9 @@ export const CreatePoolParameters = ({
 }) => {
   const {
     values,
-    update,
     formState: { errors },
   } = form
+  const update: FormValues<CreatePoolInputs>['update'] = form.update
   if (!poolType) {
     return (
       // empty state until the pool type is chosen
@@ -91,14 +92,24 @@ export const CreatePoolParameters = ({
             key={id}
             value={id}
             control={
-              <Radio size="small" disabled={disabled} onChange={() => update({ preset: id, ...presetValues })} />
+              <Radio
+                size="small"
+                disabled={disabled}
+                onChange={() => update({ preset: id, ...presetValues }, { mode: 'immediate' })}
+              />
             }
             label={label}
           />
         ))}
         <FormControlLabel
           value="custom"
-          control={<Radio size="small" disabled={disabled} onChange={() => update({ preset: 'custom' })} />}
+          control={
+            <Radio
+              size="small"
+              disabled={disabled}
+              onChange={() => update({ preset: 'custom' }, { mode: 'immediate' })}
+            />
+          }
           label={t`Custom`}
         />
       </RadioGroup>

@@ -64,8 +64,10 @@ export const decimalSqrt = (value: Decimal): Decimal => {
 }
 
 /** Divides the 1st by the 2nd decimal. Does NOT guard for division-by-zero! */
-export const decimalDiv = (first: Decimal, second: Decimal) =>
-  new BigNumber(first).dividedBy(second).toFixed() as Decimal
+export const decimalDiv = (first: Decimal, second: Decimal, decimals?: number) => {
+  const result = new BigNumber(first).dividedBy(second)
+  return (decimals == null ? result.toFixed() : result.toFixed(decimals)) as Decimal
+}
 
 /** Round a decimal amount to the token's precision, truncating excess digits by default. */
 export const decimalRound = (
