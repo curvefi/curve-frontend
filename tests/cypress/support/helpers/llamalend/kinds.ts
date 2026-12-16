@@ -113,6 +113,10 @@ export const getAvailableLeverageSpec = ({ kind, chainId, controller }: TestMark
   const { zapType } = LOAN_KINDS[kind]
   return zapType && isLeverageAllowed(chainId, controller) ? ZAP_TYPES[zapType] : null
 }
+/** Whether the create loan form shows the leverage checkbox: the market supports and allows leverage, like the app */
+export const isCreateLoanLeverageAvailable = (market: TestMarket) => !!getAvailableLeverageSpec(market)
+/** Whether the borrow more form shows the leverage checkbox: leverage is available and its zap can borrow more */
+export const isLeveragedBorrowMoreAvailable = (market: TestMarket) => !!getAvailableLeverageSpec(market)?.borrowMore
 export const getMarketType = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].marketType
 export const getMarketVersion = ({ kind }: Pick<TestMarket, 'kind'>) => LOAN_KINDS[kind].version
 export const byMarketType = <R extends Record<MarketType, unknown>>(kind: LoanKind, values: R): R[MarketType] =>

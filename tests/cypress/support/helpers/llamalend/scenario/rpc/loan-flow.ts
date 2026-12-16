@@ -27,7 +27,13 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '../../forms/repay.helpers'
-import { getAvailableLeverageSpec, isRunLeverageEnabled, needsControllerApproval } from '../../kinds'
+import {
+  getAvailableLeverageSpec,
+  isCreateLoanLeverageAvailable,
+  isLeveragedBorrowMoreAvailable,
+  isRunLeverageEnabled,
+  needsControllerApproval,
+} from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RepayFrom, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
@@ -83,11 +89,13 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     collateral: market.collateral,
   }
   const availableLeverageSpec = getAvailableLeverageSpec(market)
-  const createLeverageMode = getLeverageMode(!!availableLeverageSpec, !!availableLeverageSpec && isRunLeverageEnabled())
+  const isLeverageAvailable = isCreateLoanLeverageAvailable(market)
+  const createLeverageMode = getLeverageMode(isLeverageAvailable, isLeverageAvailable && isRunLeverageEnabled())
   const isLeveraged = createLeverageMode === 'on'
+  const isBorrowMoreLeverageAvailable = isLeveragedBorrowMoreAvailable(market)
   const borrowMoreLeverageMode = getLeverageMode(
-    !!availableLeverageSpec?.borrowMore,
-    isLeveraged && !!availableLeverageSpec?.borrowMore,
+    isBorrowMoreLeverageAvailable,
+    isLeveraged && isBorrowMoreLeverageAvailable,
   )
   const createControllerApproved = !(isLeveraged && needsControllerApproval(market.kind))
   // the price impact of a route is calculated from the API token prices

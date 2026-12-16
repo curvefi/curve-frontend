@@ -146,7 +146,8 @@ export const createMockLoanMarket = ({
   userPrices?: MockStub
   loanExists?: MockStub
 }) => {
-  const { id, controller, collateral } = oneMarketOfLoanKind(kind)
+  const testMarket = oneMarketOfLoanKind(kind)
+  const { id, controller, collateral } = testMarket
   const zapType = getZapType(kind)
   const zapV2 = { ...leverageZapV2, hasLeverage: () => zapType === 'zapV2' || zapType === 'zapV2Delegated' }
   const llamalend = { constants: { ALIASES: ALIASES_ETHEREUM } }
@@ -208,6 +209,7 @@ export const createMockLoanMarket = ({
   })()
   return {
     market,
+    testMarket,
     leverageSlippage: Number(getMarketLeverageSlippage(MOCK_CHAIN_ID, controller)),
     rates: byMarketType(kind, { [MarketType.Mint]: parameters, [MarketType.Lend]: lendStats.rates as MockStub }),
   }

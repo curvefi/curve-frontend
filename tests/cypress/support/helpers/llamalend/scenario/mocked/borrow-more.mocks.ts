@@ -4,7 +4,7 @@ import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { decimalSum } from '@ui/lib/decimal'
 import { getLeverageMode } from '../../forms/create-loan.helpers'
-import { isLeveragedBorrowMoreSupported, type LoanKind } from '../../kinds'
+import { isLeveragedBorrowMoreAvailable, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
@@ -160,7 +160,7 @@ export const createBorrowMoreScenario = ({
     borrowMore: unleveragedStubs.borrowMore,
     borrowMorePrices: unleveragedStubs.borrowMorePrices,
   }
-  const { market, rates } = createMockLoanMarket({
+  const { market, testMarket, rates } = createMockLoanMarket({
     kind,
     loan,
     leverageZapV2,
@@ -173,7 +173,7 @@ export const createBorrowMoreScenario = ({
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
-  const leverageMode = getLeverageMode(isLeveragedBorrowMoreSupported(kind), leverageEnabled)
+  const leverageMode = getLeverageMode(isLeveragedBorrowMoreAvailable(testMarket), leverageEnabled)
   return {
     inputs: { debt: borrow, userCollateral, leverageMode, waitForRoutes: leverageEnabled && !isBlocked },
     details: { expectedCurrentDebt, expectedFutureDebt, leverageMode, borrowedSymbol: 'crvUSD' },

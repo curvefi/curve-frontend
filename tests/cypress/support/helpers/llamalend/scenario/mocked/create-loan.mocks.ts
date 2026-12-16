@@ -4,7 +4,7 @@ import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { assert } from '@primitives/objects.utils'
 import { getLeverageMode } from '../../forms/create-loan.helpers'
-import { getZapType, type LoanKind } from '../../kinds'
+import { getZapType, isCreateLoanLeverageAvailable, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { createLoanAssert } from './assert/create-loan'
@@ -111,7 +111,7 @@ export const createCreateLoanScenario = ({
 
   if (implementation === 'zapV2') mockRouterRoutes(routeCalldata)
 
-  const { market, leverageSlippage } = createMockLoanMarket({
+  const { market, testMarket, leverageSlippage } = createMockLoanMarket({
     kind,
     loan: {
       estimateGas: {
@@ -152,7 +152,7 @@ export const createCreateLoanScenario = ({
 
   const expectedRoute = { ...routeMeta, calldata: routeCalldata ?? routeMeta.calldata }
   const expectedMutationRoute = { ...routeMutationMeta, calldata: expectedRoute.calldata }
-  const leverageMode = getLeverageMode(!!getZapType(kind), leverageEnabled)
+  const leverageMode = getLeverageMode(isCreateLoanLeverageAvailable(testMarket), leverageEnabled)
   return {
     inputs: { collateral, borrow, leverageMode, waitForRoutes: routed && !isBlocked },
     details: { leverageMode },
