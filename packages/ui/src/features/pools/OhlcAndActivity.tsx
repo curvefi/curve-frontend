@@ -1,10 +1,8 @@
 import Stack from '@mui/material/Stack'
 import { Tabs } from '@ui/components/Tabs/Tabs'
-import { usePoolActivityLiquidityTable } from '@ui/features/pools/pool-activity/hooks/usePoolActivityLiquidityTable'
-import { usePoolActivitySwapsTable } from '@ui/features/pools/pool-activity/hooks/usePoolActivitySwapsTable'
+import { usePoolActivity } from '@ui/features/pools/pool-activity/hooks/usePoolActivity'
 import { ChartTab } from '@ui/features/pools/pool-ohlc/ChartTab'
 import { useOhlcChart, type UseOhlcChartOptions } from '@ui/features/pools/pool-ohlc/hooks/useOhlcChart'
-import { constQ } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import type { ActivityDisplay } from '@ui/features/tables/activity-table/types'
 import { t } from '@ui/lib/i18n'
@@ -12,24 +10,13 @@ import { t } from '@ui/lib/i18n'
 const menu = [
   { value: 'chart', label: t`Chart`, component: ChartTab },
   {
-    value: 'swaps',
-    label: t`Swaps`,
-    component: ({ swapsTable }: { swapsTable: ReturnType<typeof usePoolActivitySwapsTable> }) => (
+    value: 'activity',
+    label: t`Pool activity`,
+    component: ({ activityTable }: { activityTable: ReturnType<typeof usePoolActivity> }) => (
       <ActivityTable
-        table={swapsTable}
-        emptyState={{ title: t`No swap data found.` }}
-        errorState={{ title: t`Could not load swap data.` }}
-      />
-    ),
-  },
-  {
-    value: 'liquidity',
-    label: t`Liquidity`,
-    component: ({ liquidityTable }: { liquidityTable: ReturnType<typeof usePoolActivityLiquidityTable> }) => (
-      <ActivityTable
-        table={liquidityTable}
-        emptyState={{ title: t`No liquidity data found.` }}
-        errorState={{ title: t`Could not load liquidity data.` }}
+        table={activityTable}
+        emptyState={{ title: t`No pool activity found.` }}
+        errorState={{ title: t`Could not load pool activity.` }}
       />
     ),
   },
@@ -40,19 +27,18 @@ export const OhlcAndActivity = ({
   ...props
 }: UseOhlcChartOptions & { addressDisplay: ActivityDisplay }) => {
   const chart = useOhlcChart(props)
-  const params = {
+  const activityTable = usePoolActivity({
     chainId: props.chainId,
     blockchainId: props.blockchainId,
     poolAddress: props.pricesApiPoolData.address,
+    poolTokens: props.pricesApiPoolData.coins,
     userAddress: props.userAddress,
     addressDisplay,
-  }
-  const liquidityTable = usePoolActivityLiquidityTable({ ...params, poolTokens: constQ(props.pricesApiPoolData.coins) })
-  const swapsTable = usePoolActivitySwapsTable(params)
+  })
 
   return (
     <Stack data-testid="pool-ohlc-and-activity">
-      <Tabs menu={menu} params={{ chart, liquidityTable, swapsTable }} variant="contained" />
+      <Tabs menu={menu} params={{ chart, activityTable }} variant="contained" />
     </Stack>
   )
 }
