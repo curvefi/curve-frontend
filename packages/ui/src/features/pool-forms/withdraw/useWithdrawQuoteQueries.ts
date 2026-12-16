@@ -1,6 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { getPoolAmounts, poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
-import { calculateMinimumReceived } from '@ui/features/pool-forms/swap/swap.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import {
   mapQuery,
@@ -66,9 +65,6 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
     : q(estimated)
   const expectedLp = mapQuery(quote, quote => quote.lpAmount)
   const quotedAmount = mapQuery(quote, quote => quote.amount)
-  const minimumReceived = combineQueries([quotedAmount, toQuery(decimals?.[index])], (amount, precision) =>
-    calculateMinimumReceived(amount, values.slippage, precision),
-  )
   const params = {
     ...debounced,
     mode: 'one-coin' as const,
@@ -82,5 +78,5 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
     ...poolParams,
   }
   const priceImpact = combineQueries([useWithdrawPriceImpact(params, expectedLp), expectedLp], impact => impact)
-  return { max, expectedLp, quotedAmount, minimumReceived, params, priceImpact }
+  return { max, expectedLp, quotedAmount, params, priceImpact }
 }

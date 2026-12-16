@@ -28,7 +28,6 @@ import {
   type AdvancedWithdrawValues,
   type AdvancedWithdrawComputed,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
-import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { WithdrawFormContext, WithdrawQuoteParams } from './types'
@@ -43,7 +42,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const tokenCount = tokenAddresses.data?.length
 
-  const { tokens, decimals: tokenDecimals } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
+  const { tokens, poolDecimals: decimals } = usePoolTokens({ ...poolParams, account, tokenAddresses })
   const lpBalance = useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS })
   const userDefaultValues = useShallow((tokenCount: number | undefined) => ({
     ...maybe(tokenCount, getPoolDefaultValues),
@@ -55,7 +54,6 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     context: { network, pool, account },
   })
   const { update, reset, values } = inputs
-  const decimals = combineQueries([config, ...(tokenDecimals ?? [])], (_, ...decimals) => decimals)
   const params: WithdrawQuoteParams = getAdvancedWithdrawParams({
     ...inputs.params,
     decimals: decimals.data,
@@ -98,7 +96,8 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   })
 
   const { canBalance, lpAmountUsd, getUpdatesFromLpAmount, getUpdatesFromTokenAmount } = createBalancedWithdraw({
-    values: { ...values, decimals: form.params.decimals },
+    lpAmount: values.lpAmount,
+    decimals: decimals.data,
     tokens,
     tokenCount,
     reserves,
@@ -118,7 +117,6 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     priceImpact,
     hasStaked: false,
     params: getAdvancedWithdrawParams(form.params),
-    network,
     lpBalance: q(lpBalance),
     onSubmit: form.handleSubmit(onSubmit),
     isPending,

@@ -10,7 +10,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import type { PoolToken } from '@ui/features/pool-forms/PoolTokenInput'
 import { combineQueries } from '@ui/features/queries/combine'
 import { useQueries } from '@ui/features/queries/query-hooks'
-import { mapQuery, q, toValue, type Query, type QueryOrValue, type QueryProp } from '@ui/features/queries/util'
+import { mapQuery, q, toQuery, type Query, type QueryOrValue, type QueryProp } from '@ui/features/queries/util'
 
 const combine = <T>(results: Query<T>[]): QueryProp<T>[] => results.map(q)
 const EMPTY: never[] = []
@@ -23,7 +23,8 @@ export function usePoolTokens({
   account,
   tokenAddresses,
 }: NetworkParams & UserParams & { tokenAddresses: QueryOrValue<StellarContract[] | undefined> }) {
-  const tokenData = toValue(tokenAddresses) // query state is ignored for now, hook returns undefined.
+  const addressQuery = toQuery(tokenAddresses)
+  const tokenData = addressQuery.data
   const addresses = tokenData ?? EMPTY // useQueries doesn't accept undefined
   const decimals = useQueries({
     queries: addresses.map(token => getTokenDecimalsQueryOptions({ network, token })),
@@ -57,5 +58,7 @@ export function usePoolTokens({
   )
 
   const decimalsData = useMemo(() => decimals.map(q => q.data), [decimals])
-  if (tokenData) return { tokens, symbols, decimals, decimalsData, maxAmounts: balances }
+  // Form validation expects one query per computed field, gather all decimals together and depend on the address query.
+  const poolDecimals = combineQueries([addressQuery, ...decimals], (_, ...values) => values)
+  return { poolDecimals, ...(tokenData && { tokens, symbols, decimals, decimalsData, maxAmounts: balances }) }
 }

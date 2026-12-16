@@ -1,5 +1,5 @@
 import { BigNumber } from 'bignumber.js'
-import { omitWhen, skipWhen, test } from 'vest'
+import { omitWhen, test } from 'vest'
 import type {
   WithdrawOneCoinParams,
   WithdrawSimulationParams,
@@ -7,14 +7,14 @@ import type {
 } from '@/stellar/features/withdraw/types'
 import { calculateMaximumBurn } from '@/stellar/lib/amounts'
 import { isComplete } from '@primitives/array.utils'
-import type { Decimal } from '@primitives/decimal.utils'
-import { maybes, type Nullish } from '@primitives/objects.utils'
+import { maybes } from '@primitives/objects.utils'
 import { LP_TOKEN_DECIMALS, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import {
   getAdvancedWithdrawParams,
   getOneCoinWithdrawParams,
   type AdvancedWithdrawFormValues,
   type OneCoinWithdrawFormValues,
+  type WithdrawMode,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { validateOneCoinWithdrawQuote } from '@ui/features/pool-forms/withdraw/withdraw.validation'
 import { decimalEqual, decimalMinus, decimalRound } from '@ui/lib/decimal'
@@ -32,7 +32,7 @@ const validateOutputs = ({
   mode,
 }: Pick<WithdrawSimulationParams, 'amounts' | 'decimals' | 'supply' | 'maxAmounts' | 'mode'>) => {
   validateLiquidityInputs({ amounts, decimals, supply, isDeposit: false })
-  skipWhen(mode !== 'balanced', () => {
+  omitWhen(mode !== 'balanced', () => {
     test('root', 'Missing balanced withdrawal amounts', () => {
       enforce(isComplete(amounts)).isTruthy()
     })
@@ -40,27 +40,38 @@ const validateOutputs = ({
   omitWhen(mode === 'balanced', () => validateMaxAmounts({ amounts, maxAmounts }, poolMaxAmountField))
 }
 
-const validateBudget = ({
+const exactBurn = ({ lpAmount, expectedLp }: WithdrawSimulationParams) => ({
+  lpAmount,
+  maximumBurn: expectedLp,
+  balanceError: 'Insufficient LP balance',
+})
+
+const budgetByMode = {
+  balanced: exactBurn,
+  'one-coin': exactBurn,
+  unbalanced: ({ expectedLp, slippage }: WithdrawSimulationParams) => {
+    // Custom withdrawals must cover the full burn allowed by slippage.
+    const maximumBurn = maybes([expectedLp, slippage], calculateMaximumBurn)
+    return {
+      lpAmount: maximumBurn,
+      maximumBurn,
+      balanceError: 'Maximum LP required exceeds the available LP balance. Reduce the token amounts.',
+    }
+  },
+}
+
+const validateLpLimits = ({
   lpAmount,
   maxLpAmount,
   supply,
   seedLock,
-  amountField,
-}: { amountField: 'lpAmount' | 'expectedLp' } & Pick<
-  WithdrawSimulationParams,
-  'lpAmount' | 'maxLpAmount' | 'supply' | 'seedLock'
->) => {
-  skipWhen(amountField !== 'lpAmount', () => validateLpAmount(lpAmount))
-  skipWhen(amountField !== 'expectedLp', () => {
-    test('expectedLp', 'Withdrawal quote is unavailable', () => {
-      enforce(lpAmount).isDecimal().gt(0)
-    })
-  })
+  balanceError,
+}: Pick<WithdrawSimulationParams, 'lpAmount' | 'maxLpAmount' | 'supply' | 'seedLock'> & { balanceError: string }) => {
   test('maxLpAmount', 'LP balance is unavailable', () => {
     enforce(maxLpAmount).isDecimal().gte(0)
   })
-  skipWhen(lpAmount == null || maxLpAmount == null, () => {
-    test('maxLpAmount', 'Insufficient LP balance', () => {
+  omitWhen(lpAmount == null || maxLpAmount == null, () => {
+    test('maxLpAmount', balanceError, () => {
       enforce(new BigNumber(lpAmount!).lte(maxLpAmount!)).isTruthy()
     })
   })
@@ -70,36 +81,9 @@ const validateBudget = ({
   test('supply', 'Pool supply is unavailable', () => {
     enforce(supply).isDecimal().gt(0)
   })
-  skipWhen(lpAmount == null || supply == null || seedLock == null, () => {
+  omitWhen(lpAmount == null || supply == null || seedLock == null, () => {
     test('supply', 'Withdrawal exceeds the redeemable LP supply', () => {
       enforce(new BigNumber(lpAmount!).lte(decimalMinus(supply!, seedLock!))).isTruthy()
-    })
-  })
-}
-
-const validateMaximumBurn = ({
-  lpAmount,
-  maximumBurn,
-  mode,
-}: Pick<WithdrawSimulationParams, 'lpAmount' | 'mode'> & { maximumBurn: Decimal | Nullish }) => {
-  test('expectedLp', 'Withdrawal quote is unavailable', () => {
-    enforce(maximumBurn).isDecimal().gt(0)
-  })
-  skipWhen(maximumBurn == null, () => {
-    test(
-      'expectedLp',
-      'Maximum LP required exceeds the available LP balance. Reduce the token amounts.',
-      () => {
-        enforce(maybes([maximumBurn, lpAmount], (burn, budget) => new BigNumber(burn).lte(budget))).isTruthy()
-      },
-      'expectedLp',
-    )
-  })
-  omitWhen(mode === 'unbalanced', () => {
-    test('expectedLp', 'LP burn does not match the selected LP amount', () => {
-      enforce(
-        maybes([maximumBurn, lpAmount], (burn, amount) => decimalEqual(burn, decimalRound(amount, LP_TOKEN_DECIMALS))),
-      ).isTruthy()
     })
   })
 }
@@ -115,25 +99,22 @@ const enforceOneCoinSelection = ({ tokenIndex, amounts }: WithdrawSimulationPara
   ).isTruthy()
 }
 
-const validateWithdrawBudget = ({
-  lpAmount,
-  maxLpAmount,
-  supply,
-  seedLock,
-  mode,
-  expectedLp,
-  slippage,
-}: WithdrawSimulationParams) => {
-  const isExactBurn = mode !== 'unbalanced'
-  const maximumBurn = isExactBurn ? expectedLp : maybes([expectedLp, slippage], calculateMaximumBurn)
-  validateBudget({
-    lpAmount: isExactBurn ? lpAmount : maximumBurn,
-    maxLpAmount,
-    supply,
-    seedLock,
-    amountField: mode === 'balanced' ? 'lpAmount' : 'expectedLp',
+const validateWithdrawBudget = (params: WithdrawSimulationParams & { mode: WithdrawMode }) => {
+  const { mode, maxLpAmount, supply, seedLock } = params
+  const { lpAmount, maximumBurn, balanceError } = budgetByMode[mode](params)
+  omitWhen(mode !== 'balanced', () => validateLpAmount(lpAmount))
+  test('expectedLp', 'Withdrawal quote is unavailable', () => {
+    enforce(maximumBurn).isDecimal().gt(0)
   })
-  validateMaximumBurn({ lpAmount: isExactBurn ? lpAmount : maxLpAmount, maximumBurn, mode })
+  omitWhen(mode === 'unbalanced', () => {
+    test('expectedLp', 'LP burn does not match the selected LP amount', () => {
+      enforce(lpAmount).isDecimal().gt(0)
+      enforce(
+        maybes([maximumBurn, lpAmount], (burn, amount) => decimalEqual(burn, decimalRound(amount, LP_TOKEN_DECIMALS))),
+      ).isTruthy()
+    })
+  })
+  validateLpLimits({ lpAmount, maxLpAmount, supply, seedLock, balanceError })
 }
 
 /** Keep the editable form and the submitted transaction on the same amount and budget checks. */
@@ -163,7 +144,7 @@ export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values:
   test('amount', 'Enter an amount to withdraw', () => {
     enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
   })
-  skipWhen(amount == null || precision == null, () => {
+  omitWhen(amount == null || precision == null, () => {
     test('decimals', 'Amount exceeds token decimal precision', () => {
       enforce(amount).isDecimal({ decimal_digits: `0,${precision}` })
     })
@@ -171,14 +152,16 @@ export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values:
   test('poolReserve', 'Pool reserve is unavailable', () => {
     enforce(poolReserve).isDecimal().gte(0)
   })
-  test('poolReserve', 'Amount exceeds the maximum withdrawal', () => {
-    enforce(maybes([amount, poolReserve], (amount, reserve) => new BigNumber(amount).lte(reserve))).isTruthy()
+  omitWhen(amount == null || poolReserve == null, () => {
+    test('poolReserve', 'Amount exceeds the maximum withdrawal', () => {
+      enforce(new BigNumber(amount!).lte(poolReserve!)).isTruthy()
+    })
   })
   validateWithdrawBudget(params)
   test('quotedAmount', ONE_COIN_SELECTION_ERROR, () => enforceOneCoinSelection(params))
 })
 
-const validateWithdrawQuote = (params: WithdrawSimulationParams) => {
+const validateWithdrawQuote = (params: WithdrawSimulationQuery) => {
   validateWithdrawBudget(params)
   test('root', 'Withdrawal is too small to burn LP', () => {
     enforce(params.expectedLp).isDecimal().gt(0)
@@ -189,7 +172,7 @@ const validateWithdraw = (params: WithdrawSimulationQuery) => {
   validatePool(params)
   validateAccount(params.account)
   validateWithdrawAmounts(params)
-  skipWhen(params.mode !== 'one-coin', () => {
+  omitWhen(params.mode !== 'one-coin', () => {
     test('root', ONE_COIN_SELECTION_ERROR, () => enforceOneCoinSelection(params))
   })
   validateWithdrawQuote(params)

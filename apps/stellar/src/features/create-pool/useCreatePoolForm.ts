@@ -58,8 +58,9 @@ const userDefaultValues = {
   ...getPoolDefaultValues(STELLAR_POOL_LIMITS.tokens.min),
 } satisfies CreatePoolValues
 
-function checkStepsCompleted({ params, formState }: CreatePoolValidatedForm) {
-  const { addLiquidity, tokenCount } = params
+function checkStepsCompleted({ values, params, formState }: CreatePoolValidatedForm) {
+  const { addLiquidity, tokenCount } = values
+  const currentValues = { ...params, ...values }
   const steps = recordEntries({
     tokens: ['tokenCount', ...range(tokenCount).map(createPoolTokenField)],
     'pool-type': ['poolType'],
@@ -68,7 +69,7 @@ function checkStepsCompleted({ params, formState }: CreatePoolValidatedForm) {
     name: ['poolName', 'symbol'],
   } satisfies Record<string, (keyof CreatePoolFormValues)[]>)
   const nextStepIndex = steps.findIndex(([, fields]) =>
-    fields.some(field => params[field] == null || formState.errors[field]),
+    fields.some(field => currentValues[field] == null || formState.errors[field]),
   )
   return fromEntries(steps.map(([step], index) => [step, nextStepIndex < 0 || index < nextStepIndex]))
 }
@@ -92,12 +93,11 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   const created = deployment.data
   const coins = tokens.map(token => asStellarContract(token?.address))
   const selectedCoins = notFalsy(...coins)
-  const { decimals, decimalsData, maxAmounts } =
-    usePoolTokens({
-      network: networkId,
-      account,
-      tokenAddresses: values.addLiquidity ? completeArray(coins) : undefined,
-    }) ?? {}
+  const { decimals, decimalsData, maxAmounts } = usePoolTokens({
+    network: networkId,
+    account,
+    tokenAddresses: values.addLiquidity ? completeArray(coins) : undefined,
+  })
 
   // Suggest names from tokens; preserve names the user has edited.
   const symbols = notFalsy(...tokens.map(token => token?.symbol))
@@ -165,7 +165,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
     isPending,
     isLoading: form.isLoading || factoryQuery.isLoading || simulation.isLoading || liquidity.isLoading,
     inputsDisabled: isPending || !!created,
-    completed: checkStepsCompleted(form),
+    completed: checkStepsCompleted(form), // TODO: Show a read-only result after success so refreshed wallet balances can't undo completed steps.
     setTokens: tokens =>
       update(
         {

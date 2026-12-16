@@ -11,8 +11,19 @@ import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolTokenInputs } from '@ui/features/pool-forms/PoolTokenInputs'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import type { AdvancedWithdrawFormValues, AdvancedWithdrawValues } from './withdraw-form.utils'
+import type {
+  AdvancedWithdrawComputed,
+  AdvancedWithdrawFormValues,
+  AdvancedWithdrawValues,
+} from './withdraw-form.utils'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
+
+const LP_AMOUNT_RELATED_FIELDS = [
+  'maxLpAmount',
+  'supply',
+  'seedLock',
+  'expectedLp',
+] satisfies (keyof AdvancedWithdrawComputed)[]
 
 export const AdvancedWithdrawForm = ({
   form,
@@ -52,7 +63,7 @@ export const AdvancedWithdrawForm = ({
       <FormTokenInput
         form={form}
         name="lpAmount"
-        relatedFields={['maxLpAmount', 'supply', 'seedLock', 'expectedLp']}
+        relatedFields={LP_AMOUNT_RELATED_FIELDS}
         max={{ balance: lpBalance }}
         label={t`LP amount`}
         inputBalanceUsd={lpAmountUsd}
@@ -99,7 +110,7 @@ export const AdvancedWithdrawForm = ({
       error={error}
       formErrors={formErrors}
       handledErrors={notFalsyArray(
-        form.values.isBalanced && (['lpAmount', 'maxLpAmount', 'supply', 'seedLock', 'expectedLp'] as const),
+        form.values.isBalanced && (['lpAmount', ...LP_AMOUNT_RELATED_FIELDS] as const),
         allTokenFields(tokens?.length),
       )}
       userAddress={userAddress}

@@ -1,4 +1,4 @@
-import { skipWhen, test } from 'vest'
+import { omitWhen, test } from 'vest'
 import { STELLAR_POOL_LIMITS as limits } from '@/stellar/features/create-pool/constants'
 import type { SwapParams, SwapQuoteParams } from '@/stellar/features/swap/types'
 import { maybe, maybes } from '@primitives/objects.utils'
@@ -46,7 +46,7 @@ const validateBalance = ({ inputAmount, maxAmount }: Pick<SwapParams, 'inputAmou
   test('maxAmount', 'Wallet balance is unavailable', () => {
     enforce(maxAmount).isDecimal().gte(0)
   })
-  skipWhen(maxAmount == null, () => {
+  omitWhen(maxAmount == null, () => {
     test('maxAmount', 'Insufficient token balance', () => {
       enforce(+(inputAmount || '0')).lte(maxAmount!)
     })
@@ -70,7 +70,7 @@ export const swapQuoteValidationSuite = createValidationSuite(
       enforce(editedSide).inside(['pay', 'receive'])
     })
     maybe(editedSide, side => validateSwapAmount(values, SWAP_FIELDS[side].amountField))
-    skipWhen(editedSide !== 'receive', () => validateReserve(values))
+    omitWhen(editedSide !== 'receive', () => validateReserve(values))
   },
 )
 
@@ -93,9 +93,9 @@ export const swapFormValidationSuite = createValidationSuite(({ editedSide, ...v
     enforce(editedSide).inside(['pay', 'receive'])
   })
   validateTokens(values)
-  skipWhen(editedSide !== 'pay' && values.inputAmount == null, () => validateSwapAmount(values, 'inputAmount'))
-  skipWhen(editedSide !== 'receive' && values.outputAmount == null, () => validateSwapAmount(values, 'outputAmount'))
-  skipWhen(editedSide !== 'receive', () => validateReserve(values))
+  omitWhen(editedSide !== 'pay' && values.inputAmount == null, () => validateSwapAmount(values, 'inputAmount'))
+  omitWhen(editedSide !== 'receive' && values.outputAmount == null, () => validateSwapAmount(values, 'outputAmount'))
+  omitWhen(editedSide !== 'receive', () => validateReserve(values))
   validateBalance(values)
   validateQuote(values)
 })

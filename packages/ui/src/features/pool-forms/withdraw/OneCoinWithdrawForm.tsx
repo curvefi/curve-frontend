@@ -15,6 +15,16 @@ import { t } from '@ui/lib/i18n'
 import type { OneCoinWithdrawComputed, OneCoinWithdrawValues } from './withdraw-form.utils'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
+const AMOUNT_RELATED_FIELDS = [
+  'decimals',
+  'poolReserve',
+  'expectedLp',
+  'quotedAmount',
+  'maxLpAmount',
+  'supply',
+  'seedLock',
+] satisfies (keyof OneCoinWithdrawComputed)[]
+
 export const OneCoinWithdrawForm = ({
   form,
   tokens,
@@ -50,7 +60,7 @@ export const OneCoinWithdrawForm = ({
       <FormTokenInput
         form={form}
         name="amount"
-        relatedFields={['decimals', 'poolReserve', 'expectedLp', 'quotedAmount', 'maxLpAmount', 'supply', 'seedLock']}
+        relatedFields={AMOUNT_RELATED_FIELDS}
         max={{ balance: max, onMax }}
         validationError={token?.error}
         label={t`Expected amount to withdraw`}
@@ -89,16 +99,7 @@ export const OneCoinWithdrawForm = ({
       <FormAlerts
         error={error}
         formErrors={form.formState.visibleErrors}
-        handledErrors={[
-          'amount',
-          'decimals',
-          'poolReserve',
-          'expectedLp',
-          'quotedAmount',
-          'maxLpAmount',
-          'supply',
-          'seedLock',
-        ]}
+        handledErrors={['amount', ...AMOUNT_RELATED_FIELDS]}
         userAddress={userAddress}
       />
     </Form>

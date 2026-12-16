@@ -28,7 +28,7 @@ export type WithdrawMutation = {
   maxLpAmount: Decimal
   slippage: Decimal
   supply: Decimal
-  seedLock?: Decimal // stellar only
+  seedLock: Decimal | undefined // stellar only, undefined in evm
 }
 
 type WithdrawQuoteFields = {
@@ -36,7 +36,7 @@ type WithdrawQuoteFields = {
   decimals: (number | undefined)[] | undefined
   maxLpAmount: Decimal | undefined
   supply: Decimal | undefined
-  seedLock?: Decimal // stellar only
+  seedLock: Decimal | undefined // stellar only, undefined in evm
   expectedLp: Decimal | undefined
   slippage: Decimal
 }

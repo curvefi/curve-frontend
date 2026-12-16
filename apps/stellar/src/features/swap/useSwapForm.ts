@@ -15,7 +15,6 @@ import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import type { SwapValues, SwapComputed } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
-import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { SwapFormContext } from './types'
@@ -40,9 +39,8 @@ export function useSwapForm(poolParams: PoolQuery) {
   })
   const { reset, values } = inputs
   const { fromIndex, toIndex, editedSide } = values
-  const { tokens, decimals: tokenDecimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses }) ?? {}
-  const decimals = combineQueries([config, ...(tokenDecimals ?? [])], (_, ...decimals) => decimals)
-  const reserves = usePoolReserves({ ...inputs.params, decimals: decimals.data })
+  const { tokens, poolDecimals: decimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses })
+  const reserves = usePoolReserves({ ...inputs.params, decimals: decimals.data }, editedSide === 'receive')
   const max = maxAmounts?.[fromIndex] ?? DISABLED_Q
   const maxOutput = mapQuery(reserves, reserves => reserves[toIndex])
   const params = { ...inputs.params, decimals: decimals.data, maxAmount: max.data, maxOutput: maxOutput.data }
@@ -50,8 +48,10 @@ export function useSwapForm(poolParams: PoolQuery) {
   const lowExchangeRate = useSwapLowExchangeRate(params, exchangeRate)
   const priceImpact = useSwapPriceImpact({ ...params, inputAmount: inputAmount.data }, expectedOutput)
 
-  useFormSync(inputs, { inputAmount: inputAmount.data }, editedSide === 'receive')
-  useFormSync(inputs, { outputAmount: expectedOutput.data }, editedSide === 'pay')
+  useFormSync(
+    inputs,
+    { pay: { outputAmount: expectedOutput.data }, receive: { inputAmount: inputAmount.data } }[editedSide],
+  )
 
   const {
     onSubmit: submit,
@@ -82,9 +82,10 @@ export function useSwapForm(poolParams: PoolQuery) {
     tokens,
     fromSymbol,
     toSymbol,
-    params: form.params,
     inputAmount,
     expectedOutput,
+    exchangeRate,
+    priceImpact,
     max,
     canSwapWrapped: false,
     lowExchangeRate,

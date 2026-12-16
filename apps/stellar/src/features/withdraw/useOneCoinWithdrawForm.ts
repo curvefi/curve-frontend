@@ -38,7 +38,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   const supply = mapQuery(snapshot, snapshot => snapshot.lp_supply)
   const reserves = mapQuery(snapshot, snapshot => snapshot.active_balances)
   const tokenAddresses = mapQuery(config, config => config.tokens)
-  const { tokens, decimals } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
+  const { tokens, decimals, poolDecimals } = usePoolTokens({ ...poolParams, account, tokenAddresses })
   const lpBalance = q(useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS }))
   const inputs = useFormValues<OneCoinWithdrawValues, WithdrawFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0, slippage: STELLAR_DEFAULT_SLIPPAGE },
@@ -46,7 +46,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   })
   const { values, reset, update, isDebouncing } = inputs
   const index = values.tokenIndex
-  const { max, expectedLp, quotedAmount, minimumReceived, priceImpact, params } = useWithdrawQuoteQueries({
+  const { max, expectedLp, quotedAmount, priceImpact } = useWithdrawQuoteQueries({
     poolParams: { ...poolParams, account },
     values,
     debounced: inputs.params,
@@ -72,7 +72,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     inputs,
     validation: oneCoinWithdrawFormValidationSuite,
     computed: {
-      decimals: params.decimals,
+      decimals: poolDecimals,
       supply,
       seedLock: mapQuery(config, config => config.seedLock),
       maxLpAmount: lpBalance,
@@ -84,20 +84,17 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     disabled: shouldBlockTransaction(priceImpact),
   })
   useFormSync(form, { amount: max.data }, values.isMax)
-  const onMax = () => update({ amount: max.data, isMax: true })
+  const onMax = () => update({ amount: max.data, isMax: true }, { mode: 'immediate' })
   return {
     form,
     tokens,
     index,
     max,
     params: getOneCoinWithdrawParams(form.params),
-    network,
-    minimumReceived,
     expectedLp,
     lpBalance,
     priceImpact,
     hasStaked: false,
-    toSymbol: tokens?.[index]?.data?.symbol,
     isPending,
     inputDisabled: isPending || !tokens?.[index]?.data || !Number(supply.data),
     isLoading: form.isLoading || config.isLoading || priceImpact.isLoading,

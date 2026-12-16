@@ -43,6 +43,8 @@ export const CreatePoolField = ({
   const error = getFieldError(
     formState,
     name,
+    // Vest retains the previous balance error when token data disappears.
+    // getFieldError checks touch state against raw errors, so skip unavailable computed fields.
     relatedFields.filter(field => params[field] !== undefined),
   )?.message
   const inputProps = { id, size: 'small', variant: 'outlined', error: !!error, disabled, placeholder } as const
