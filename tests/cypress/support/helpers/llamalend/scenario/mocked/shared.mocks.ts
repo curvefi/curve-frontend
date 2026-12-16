@@ -9,6 +9,7 @@ import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { toArray } from '@primitives/array.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
+import { ZERO } from '@ui/lib/decimal'
 import { byMarketType, getLeverageType, getMarketVersion, type LoanKind } from '../../kinds'
 import { oneMarketOfLoanKind } from '../../markets.utils'
 import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
@@ -68,7 +69,7 @@ export const oneAprPair = () => ({
 })
 
 export const DEFAULT_LEVERAGE_SLIPPAGE = Number(SLIPPAGE[LEVERAGE].default)
-export const DEFAULT_USER_BORROWED = '0' as const
+export const DEFAULT_USER_BORROWED = ZERO
 
 const ROUTER_ADDRESS = oneAddress()
 const ROUTER_CALLDATA = '0x1234' as const
@@ -197,7 +198,7 @@ export const createMockLoanMarket = ({
           oraclePriceBand: createStub(oneDecimal(10, 20, 30)),
           price: createStub(oneDecimal(1, 1.2, 3)),
         },
-        wallet: { balances: createStub({ collateral: '100', borrowed: '10000', vaultShares: '0', gauge: '0' }) },
+        wallet: { balances: createStub({ collateral: '100', borrowed: '10000', vaultShares: ZERO, gauge: ZERO }) },
         stats: { ...lendStats, parameters },
         loan,
         leverageZapV2: zapV2,

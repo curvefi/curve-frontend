@@ -2,7 +2,7 @@ import { getUserPositionImplementation } from '@/llamalend/queries/market/market
 import { oneOf } from '@cy/support/generators'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { decimalDiv, decimalMinus, decimalMultiply, decimalRound, decimalSum } from '@ui/lib/decimal'
+import { decimalDiv, decimalMinus, decimalMultiply, decimalRound, decimalSum, ZERO } from '@ui/lib/decimal'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
@@ -258,7 +258,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       )[closeFrom],
       from: closeFrom,
       getAmount: () => 'max',
-      getFutureDebt: () => '0',
+      getFutureDebt: () => ZERO,
     }),
   ]
 }

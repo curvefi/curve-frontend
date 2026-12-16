@@ -5,7 +5,7 @@ import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
-import { decimalMinus, decimalSum } from '@ui/lib/decimal'
+import { decimalMinus, decimalSum, ZERO } from '@ui/lib/decimal'
 import { byMarketType, getRepayFromCollateral, type LoanKind } from '../../kinds'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import type { RepayFrom } from '../types'
@@ -145,7 +145,7 @@ export const createRepayScenario = ({
       },
     },
     parameters: normalStubs.parameters,
-    userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
+    userState: createStub({ collateral: positionCollateral, stablecoin: ZERO, debt: currentDebt }),
     userHealth: createStub(oneDecimal(20, 80, 2)),
     loanExists: normalStubs.loanExists,
     userPrices: normalStubs.userPrices,
@@ -170,9 +170,7 @@ export const createRepayScenario = ({
     details: {
       debt: {
         current: currentDebt,
-        future: full
-          ? ('0' as const)
-          : decimalMinus(currentDebt, fromCollateral ? expectedBorrowed.totalBorrowed : borrow),
+        future: full ? ZERO : decimalMinus(currentDebt, fromCollateral ? expectedBorrowed.totalBorrowed : borrow),
         symbol: 'crvUSD',
       },
       // the legacy mint deleverage has no leverage value, so it shows no leverage details

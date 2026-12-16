@@ -1,4 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
+import { ZERO } from '@ui/lib/decimal'
 import { checkCurrentDebt, checkDebt } from '../../../action-info.helpers'
 import { touchRepayLoanForm } from '../../../forms/repay.helpers'
 import type { RpcScenario } from '../../types'
@@ -12,5 +13,5 @@ export const assertRepaid = (scenario: RpcScenario, { debt }: { debt: Decimal })
 /** The form shows no debt left on the fork. There is no loan-to-value without a position */
 export const assertRepaidInFull = (scenario: RpcScenario) => {
   touchRepayLoanForm() // make sure the new debt is shown
-  checkCurrentDebt(scenario, '0')
+  checkCurrentDebt(scenario, ZERO)
 }
