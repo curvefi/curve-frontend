@@ -59,7 +59,7 @@ export const getSupplyTestMarkets = () =>
   )
 
 /** One random active market of the kind among `markets`, with its leverage allowed when the kind has leverage */
-const oneMarketOfLoanKindIn = <M extends TestMarket>(markets: readonly M[], kind: LoanKind) => {
+const oneActiveMarket = <M extends TestMarket>(markets: readonly M[], kind: LoanKind) => {
   const ofLoanKind = markets.filter(
     m => m.kind === kind && isActiveMarket(m) && (!getLeverageType(kind) || !!getMarketLeverage(m)),
   )
@@ -67,11 +67,11 @@ const oneMarketOfLoanKindIn = <M extends TestMarket>(markets: readonly M[], kind
   return oneOf(...ofLoanKind)
 }
 
-export const oneMarketOfLoanKind = (kind: LoanKind) => oneMarketOfLoanKindIn(TEST_MARKETS, kind)
+export const oneMarketOfLoanKind = (kind: LoanKind) => oneActiveMarket(TEST_MARKETS, kind)
 
 /** A market of the kind with loan amounts, so a loan can be opened on a fork */
 export const oneLoanTestMarket = (kind: LoanKind) =>
-  oneMarketOfLoanKindIn(
+  oneActiveMarket(
     // todo: sfrxeth2 temporarily excluded, there is a contract issue with the max debt calculation
     TEST_MARKETS.filter(isLoanTestMarket).filter(m => m.id !== 'sfrxeth2'),
     kind,
