@@ -4,7 +4,7 @@ import { AlertRepayDebtToIncreaseHealth } from '@/llamalend/features/manage-liqu
 import { RepayTokenList, type RepayTokenListProps } from '@/llamalend/features/manage-loan/components/RepayTokenList'
 import { RepayTokenOption, useRepayTokens } from '@/llamalend/features/manage-loan/hooks/useRepayTokens'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
-import { hasLeverageValue } from '@/llamalend/llama.utils'
+import { hasZapV2 } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import { isRepayLeveraged } from '@/llamalend/queries/repay/repay-query.helpers'
 import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
@@ -100,7 +100,7 @@ export const RepayForm = <ChainId extends IChainId>({
   const selectedToken = selectedField == 'userBorrowed' ? borrowToken : collateralToken
 
   const fromPosition = isFull.data === false && selectedField === 'stateCollateral'
-  const showLeverage = selectedToken !== borrowToken && hasLeverageValue(market)
+  const showLeverage = selectedToken !== borrowToken && hasZapV2(market)
   const { update: updateForm, formState } = form
   const isSelectedDirty = formState.dirtyFields[selectedField]
 

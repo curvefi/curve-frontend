@@ -95,17 +95,6 @@ export const getMarketLeverageProviders = (
 export const hasLeverage = <T extends MarketTemplate | Nullish>(market: T) =>
   maybe(market, market => hasZapV2(market) || hasLegacyMintLeverage(market))
 
-/**
- * Checks if leverage value (multiplier) can be calculated and displayed for this market.
- *
- * Returns true for:
- * - Markets with ZapV2 leverage support
- *
- * Note: Some older Mint markets (marketId < 6) support leverage operations (open/close positions)
- * but cannot calculate the leverage multiplier value.
- */
-export const hasLeverageValue = <T extends MarketTemplate | Nullish>(market: T) => hasZapV2(market)
-
 export const isLendMarket = (market: MarketTemplate | Nullish): market is LendMarketTemplate =>
   market instanceof LendMarketTemplate
 
@@ -154,9 +143,6 @@ export const isPositionLeveraged = (leverage: Amount | Nullish) =>
 
 export const canRepayFromStateCollateral = <T extends MarketTemplate | Nullish>(market: T) =>
   maybe(market, market => (isMintMarket(market) ? hasDeleverage(market) : hasLeverage(market)))
-
-export const canLeverageUserBorrowed = <T extends MarketTemplate | Nullish>(market: T) =>
-  maybe(market, market => hasLegacyMintLeverage(market))
 
 export const hasVault = (market: MarketTemplate) => isLendMarket(market) && 'vault' in market
 

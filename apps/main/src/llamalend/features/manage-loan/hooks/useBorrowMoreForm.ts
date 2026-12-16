@@ -6,13 +6,7 @@ import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarket
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { useBorrowMoreEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import {
-  canLeverageUserBorrowed,
-  getMarketLeverageSlippage,
-  hasZapV2,
-  isPositionLeveraged,
-  isRouterRequired,
-} from '@/llamalend/llama.utils'
+import { getMarketLeverageSlippage, hasZapV2, isPositionLeveraged, isRouterRequired } from '@/llamalend/llama.utils'
 import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useBorrowMoreMutation } from '@/llamalend/mutations/borrow-more.mutation'
 import { useBorrowMoreControllerApproval } from '@/llamalend/queries/borrow-more/borrow-more-controller-approval.query'
@@ -25,10 +19,7 @@ import { getBorrowMoreGasEstimateQueryOptions } from '@/llamalend/queries/borrow
 import { useBorrowMoreIsApproved } from '@/llamalend/queries/borrow-more/borrow-more-is-approved.query'
 import { useBorrowMorePriceImpact } from '@/llamalend/queries/borrow-more/borrow-more-price-impact.query'
 import { useBorrowMorePrices } from '@/llamalend/queries/borrow-more/borrow-more-prices.query'
-import {
-  getBorrowMoreImplementation,
-  isLeverageBorrowMore,
-} from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
+import { getBorrowMoreImplementation } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import { invalidateBorrowMoreRouteQueries } from '@/llamalend/queries/borrow-more/borrow-more-route-invalidation'
 import {
   type BorrowMoreFormValues,
@@ -50,7 +41,6 @@ import { useFormValues } from '@ui/features/forms/useFormValues'
 import { futureOrCurrentQ, mapQuery, q, type QueryProp, type Range } from '@ui/features/queries/util'
 import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { decimalSum } from '@ui/lib/decimal'
-import { IS_DEVELOPMENT } from '@ui/lib/env'
 import { useMarketContext } from '../../market-context'
 
 const userDefaultValues = {
@@ -180,7 +170,6 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
 
   useCallbackSync(useBorrowMorePrices(params), onPricesUpdated)
 
-  const isLeverageEnabled = isLeverageBorrowMore(market, values.leverageEnabled)
   const expectedCollateral = useBorrowMoreExpectedCollateral(params, values.leverageEnabled)
   const collateralLeverage = useBorrowMoreLeverage(params, !isEquityLeverage)
   const equityLeverage = useBorrowMoreEquityLeverage(params)
@@ -222,8 +211,6 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
       providers: leverageProviders,
     }),
     max,
-    // todo: delete this if users do not complain about it, for now dev-only feature
-    showUserBorrowed: isLeverageEnabled && !!canLeverageUserBorrowed(market) && IS_DEVELOPMENT,
     isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
     isZapLeveraged: isEquityLeverage && !!isPositionZapLeveraged,
     leverage: isEquityLeverage

@@ -58,10 +58,6 @@ export const createBorrowMoreScenario = ({
     borrowMore: createTransactionStub(TEST_TX_HASH),
     borrowMoreApprove,
     borrowMorePrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
-    borrowMoreExpectedCollateral: createStub(leverageMetrics()),
-    borrowMoreFutureLeverage: createStub(oneDecimal(1.1, 6, 2)),
-    borrowMorePriceImpact: createStub(oneDecimal(0.01, 1, 3)),
-    maxLeverage: createStub(oneDecimal(1.5, 10, 2)),
     loanExists: createStub(true),
     userPrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
   } as const

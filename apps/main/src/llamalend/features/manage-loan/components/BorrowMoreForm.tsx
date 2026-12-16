@@ -56,7 +56,6 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
     routes,
     max,
     leverage,
-    showUserBorrowed,
     isLeverageSupported,
     isZapLeveraged,
     exchangeRate,
@@ -113,19 +112,6 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
           testId="borrow-more-input-collateral"
           network={network}
         />
-        {showUserBorrowed && (
-          <LoanFormTokenInput
-            label={t`Add borrowed from wallet`}
-            token={borrowToken}
-            blockchainId={network.blockchainId}
-            name="userBorrowed"
-            form={form}
-            max={max.userBorrowed}
-            testId="borrow-more-input-user-borrowed"
-            network={network}
-          />
-        )}
-
         <LoanFormTokenInput
           label={t`Amount to borrow`}
           token={borrowToken}
@@ -190,14 +176,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
       <FormAlerts
         error={error}
         formErrors={formErrors}
-        handledErrors={notFalsy(
-          'userCollateral',
-          max.userCollateral.fieldName,
-          showUserBorrowed && 'userBorrowed',
-          showUserBorrowed && max.userBorrowed.fieldName,
-          'debt',
-          max.debt.fieldName,
-        )}
+        handledErrors={notFalsy('userCollateral', max.userCollateral.fieldName, 'debt', max.debt.fieldName)}
         userAddress={userAddress}
       />
     </Form>

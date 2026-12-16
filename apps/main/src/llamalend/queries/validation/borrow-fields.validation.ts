@@ -1,6 +1,6 @@
 import { skipWhen, test } from 'vest'
 import { PRESET_RANGES } from '@/llamalend/constants'
-import { getMarket, hasLeverage, hasLeverageValue, hasZapDelegation, tryGetMarket } from '@/llamalend/llama.utils'
+import { getMarket, hasLeverage, hasZapDelegation, hasZapV2, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { getRouteQueryData } from '@evm-ui/queries/router-api/query'
 import { assertRouteProvider, isZapV2RouterCalldataTooLarge } from '@evm-ui/queries/router-api/utils'
@@ -100,7 +100,7 @@ export const validateLeverageValuesSupported = (marketId: MarketTemplate | strin
   const market = tryGetMarket(marketId)
   skipWhen(!market || !required, () => {
     test('marketId', 'Market does not support leverage values', () => {
-      enforce(hasLeverageValue(market)).isTruthy()
+      enforce(hasZapV2(market)).isTruthy()
     })
   })
 }
