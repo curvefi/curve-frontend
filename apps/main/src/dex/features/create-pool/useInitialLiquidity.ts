@@ -1,23 +1,22 @@
 import { useDepositMutation } from '@/dex/features/deposit/deposit.mutation'
 import type { DepositMutation } from '@/dex/features/deposit/types'
 import { usePoolIsSeed } from '@/dex/hooks/usePoolIsSeed'
-import { hasWrapped } from '@/dex/pool.utils'
+import { getCoinField, hasWrapped } from '@/dex/pool.utils'
 import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { usePool } from '@/dex/queries/pool.query'
-import { completeArray } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { fromEntries, maybes } from '@primitives/objects.utils'
 import {
   createPoolInitialPriceField,
   createPoolTokenDecimalsField,
-  getCreatePoolDecimals,
   getCreatePoolInitialPriceIndices,
 } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolInputs } from '@ui/features/create-pool/types'
 import { useFormSync } from '@ui/features/forms'
 import type { FormValues } from '@ui/features/forms/useFormValues'
 import { getPoolAmounts, poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { mapQuery } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { decimal, decimalDiv } from '@ui/lib/decimal'
 import type { useCreatePoolMutation } from './create-pool.mutation'
@@ -53,14 +52,14 @@ export function useInitialLiquidity({
   const { poolAddress, isPending, isSuccess } = deployment
   const preview = addLiquidity && !isPending && !isSuccess
   const enabled = addLiquidity && isSuccess
-  const { data: pool } = usePool({ chainId, poolAddress }, enabled)
+  const pool = usePool({ chainId, poolAddress }, enabled)
 
   const slippage = useUserProfileStore(state => poolType && state.maxSlippage[slippageTypes[poolType]])
-  const decimals = completeArray(getCreatePoolDecimals(values, tokenCount))
   const amounts = getPoolAmounts(inputs.params, tokenCount)
-  const isWrapped = hasWrapped(pool) ?? !!basePool_1
+  const isWrapped = hasWrapped(pool.data) ?? !!basePool_1
+  const decimals = mapQuery(pool, data => data?.[`${getCoinField(isWrapped)}Decimals`])
 
-  const params = { chainId, poolAddress, amounts, decimals, isWrapped, slippage }
+  const params = { chainId, poolAddress, amounts, decimals: decimals.data, isWrapped, slippage }
   const deposit = useDepositMutation({ chainId, poolAddress: poolAddress!, tokenCount })
   const isSeed = usePoolIsSeed({ chainId, poolAddress }, enabled && !deposit.isSuccess)
   const base = usePoolParameters({ chainId, poolAddress: basePool_1?.address }, preview && isWrapped)
@@ -77,7 +76,15 @@ export function useInitialLiquidity({
     preview,
   )
 
-  const onSubmit = () => deposit.mutate({ amounts, decimals, isWrapped, slippage } as DepositMutation)
+  const onSubmit = () => deposit.mutate({ amounts, decimals: decimals.data, isWrapped, slippage } as DepositMutation)
 
-  return { ...deposit, onSubmit, expectedLp, isSeed, isLoading: base.isLoading, error: deposit.error ?? base.error }
+  return {
+    ...deposit,
+    onSubmit,
+    decimals,
+    expectedLp,
+    isSeed,
+    isLoading: base.isLoading,
+    error: deposit.error ?? base.error,
+  }
 }

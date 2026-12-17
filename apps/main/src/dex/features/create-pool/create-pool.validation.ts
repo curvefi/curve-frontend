@@ -31,6 +31,9 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
     })
   })
   skipWhen(!('isSeed' in values), () => {
+    test('decimals', 'Token decimals are required', () => {
+      enforce(values.decimals?.length).equals(tokenCount)
+    })
     test('isSeed', 'The pool already has liquidity', () => {
       enforce(values.isSeed).equals(true)
     })
