@@ -48,11 +48,6 @@ const isActiveMarket = ({ kind, chainId, controller }: TestMarket) => {
 const isLoanTestMarket = (market: TestMarket): market is LoanTestMarket =>
   !!market.loanAmounts && isActiveMarket(market)
 
-/** One random active market with loan amounts, seeded and replayable with TEST_SEED */
-export const oneLoanTestMarket = (marketType: MarketType) =>
-  // todo: sfrxeth2 temporarily excluded, there is a contract issue with the max debt calculation
-  oneOf(...TEST_MARKETS.filter(isLoanTestMarket).filter(m => getMarketType(m) === marketType && m.id !== 'sfrxeth2'))
-
 /**
  * Active lend markets with a supply gauge, lending crvUSD because the supply tests fund the wallet with it.
  * Gauge emissions and liquidity are checked on the fork.
@@ -63,11 +58,21 @@ export const getSupplyTestMarkets = () =>
       !!market.supply && isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) && isActiveMarket(market),
   )
 
-/** One random active market of the kind, with its leverage allowed when the kind has leverage. Mocked markets reuse it */
-export const oneMarketOfKind = (kind: LoanKind) => {
-  const markets = TEST_MARKETS.filter(
+/** One random active market of the kind among `markets`, with its leverage allowed when the kind has leverage */
+const oneActiveMarket = <M extends TestMarket>(markets: readonly M[], kind: LoanKind) => {
+  const ofLoanKind = markets.filter(
     m => m.kind === kind && isActiveMarket(m) && (!getLeverageType(kind) || !!getMarketLeverage(m)),
   )
-  assert(markets.length, `No active ${kind} market in TEST_MARKETS`)
-  return oneOf(...markets)
+  assert(ofLoanKind.length, `No active ${kind} market in TEST_MARKETS`)
+  return oneOf(...ofLoanKind)
 }
+
+export const oneMarketOfLoanKind = (kind: LoanKind) => oneActiveMarket(TEST_MARKETS, kind)
+
+/** A market of the kind with loan amounts, so a loan can be opened on a fork */
+export const oneLoanTestMarket = (kind: LoanKind) =>
+  oneActiveMarket(
+    // todo: sfrxeth2 temporarily excluded, there is a contract issue with the max debt calculation
+    TEST_MARKETS.filter(isLoanTestMarket).filter(m => m.id !== 'sfrxeth2'),
+    kind,
+  )

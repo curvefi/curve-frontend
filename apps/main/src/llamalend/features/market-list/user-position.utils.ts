@@ -23,7 +23,7 @@ import type { Amount, Decimal } from '@primitives/decimal.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
 import { combineQueryState } from '@ui/features/queries/combine'
 import { q, type Query, type QueryProp, type Range } from '@ui/features/queries/util'
-import { decimal, decimalMultiply } from '@ui/lib/decimal'
+import { decimal, decimalMultiply, decimalPercent } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
 type UserPositionSummaryMetric = { label: string; metric: QueryProp<Amount> }
@@ -60,9 +60,10 @@ export const getUserPositionLtv = (row: LlamaMarketRow) =>
 /** Share of the collateral value still in the collateral token, in percent, the rest was converted in soft liquidation */
 export const getUserCollateralShare = (row: LlamaMarketRow) =>
   maybe(
-    mapPosition(row, (position, price) =>
-      getLoanToValue(decimalMultiply(position.collateral, price), getCollateralValue(position, price)),
-    ),
+    mapPosition(row, (position, price) => {
+      const collateralValue = getCollateralValue(position, price)
+      return +collateralValue ? decimalPercent(decimalMultiply(position.collateral, price), collateralValue) : null
+    }),
     Number,
   )
 

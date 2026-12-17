@@ -9,8 +9,9 @@ import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { toArray } from '@primitives/array.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
+import { ZERO } from '@ui/lib/decimal'
 import { byMarketType, getLeverageType, getMarketVersion, type LoanKind } from '../../kinds'
-import { oneMarketOfKind } from '../../markets.utils'
+import { oneMarketOfLoanKind } from '../../markets.utils'
 import { seedErc20BalanceForAddresses } from '../../query-cache.helpers'
 import { createStub, createTransactionStub, type TestStub, type TestStubArg } from '../../test-stub.utils'
 import { createMockLendMarket, createMockLendStats, createMockMintMarket, MOCK_CHAIN_ID } from './llama-api.mocks'
@@ -68,7 +69,7 @@ export const oneAprPair = () => ({
 })
 
 export const DEFAULT_LEVERAGE_SLIPPAGE = Number(SLIPPAGE[LEVERAGE].default)
-export const DEFAULT_USER_BORROWED = '0' as const
+export const DEFAULT_USER_BORROWED = ZERO
 
 const ROUTER_ADDRESS = oneAddress()
 const ROUTER_CALLDATA = '0x1234' as const
@@ -145,7 +146,7 @@ export const createMockLoanMarket = ({
   userPrices?: MockStub
   loanExists?: MockStub
 }) => {
-  const { id, controller, collateral } = oneMarketOfKind(kind)
+  const { id, controller, collateral } = oneMarketOfLoanKind(kind)
   const leverageType = getLeverageType(kind)
   const zapV2 = { ...leverageZapV2, hasLeverage: () => leverageType === 'zapV2' || leverageType === 'zapV2Delegated' }
   const llamalend = { constants: { ALIASES: ALIASES_ETHEREUM } }
@@ -197,7 +198,7 @@ export const createMockLoanMarket = ({
           oraclePriceBand: createStub(oneDecimal(10, 20, 30)),
           price: createStub(oneDecimal(1, 1.2, 3)),
         },
-        wallet: { balances: createStub({ collateral: '100', borrowed: '10000', vaultShares: '0', gauge: '0' }) },
+        wallet: { balances: createStub({ collateral: '100', borrowed: '10000', vaultShares: ZERO, gauge: ZERO }) },
         stats: { ...lendStats, parameters },
         loan,
         leverageZapV2: zapV2,
