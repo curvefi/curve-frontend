@@ -101,6 +101,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0xaade9230AA9161880E13a38C83400d3D1995267b', // WETH - crvUSD
     WETH,
     '0x1Cfabd1937e75E40Fa06B650CB0C8CD233D65C20',
+    { collateral: '1', borrow: '100', borrowMore: '10', repay: '30' },
   ),
   lend(
     'one-way-market-2',
@@ -130,6 +131,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0x23F5a668A9590130940eF55964ead9787976f2CC', // WETH - crvUSD
     WETH,
     '0xF3F6D6d412a77b680ec3a5E35EbB11BbEC319739',
+    { collateral: '1', borrow: '100', borrowMore: '10', repay: '30' },
   ),
   lend(
     'one-way-market-13',

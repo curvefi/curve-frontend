@@ -7,6 +7,7 @@ import { reactCompiler } from '../react-compiler.config.mts'
 export default defineConfig({
   cacheDir: resolve(import.meta.dirname, '../.cache/vite/tests'),
   plugins: [react(), reactCompiler(), svgr()],
+  server: { proxy: { '/api/router': 'http://localhost:3010' } },
   resolve: {
     alias: [
       { find: '@cy', replacement: resolve(import.meta.dirname, './cypress') },
@@ -29,5 +30,7 @@ export default defineConfig({
     'process.env.CYPRESS_COMPONENT_TEST': '"true"',
     'process.env.TEST_SEED': JSON.stringify(process.env.TEST_SEED),
     'process.env.TEST_ITERATION': JSON.stringify(process.env.TEST_ITERATION),
+    'process.env.TEST_LOAN_KINDS': JSON.stringify(process.env.TEST_LOAN_KINDS),
+    'process.env.TEST_LEVERAGE': JSON.stringify(process.env.TEST_LEVERAGE),
   },
 })

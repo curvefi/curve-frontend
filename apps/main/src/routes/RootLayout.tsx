@@ -6,10 +6,10 @@ import { useNetworksQuery } from '@/dex/entities/networks'
 import { useStore as useDexStore } from '@/dex/store/useStore'
 import isPropValid from '@emotion/is-prop-valid'
 import { CurveProvider } from '@evm-ui/features/connect-wallet'
+import { useImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/useImpersonationConfig'
 import { useWagmiConfig } from '@evm-ui/features/connect-wallet/lib/wagmi/useWagmiConfig'
 import { useNetworkFromUrl } from '@evm-ui/hooks/useNetworkFromUrl'
 import { useOnChainUnavailable } from '@evm-ui/hooks/useOnChainUnavailable'
-import { useWalletImpersonation } from '@evm-ui/hooks/useWalletImpersonation'
 import { getCurrentApp } from '@evm-ui/shared/routes'
 import MuiLink from '@mui/material/Link'
 import { maybe, recordValues } from '@primitives/objects.utils'
@@ -52,8 +52,8 @@ const WagmiConfigProvider = ({ children }: { children: ReactNode }) => {
     () => maybe(networks, networks => recordValues(networks).map(network => network.chainId)),
     [networks],
   )
-  const config = useWagmiConfig(chainIds)
-  useWalletImpersonation(config)
+  const walletConfig = useWagmiConfig(chainIds)
+  const config = useImpersonationConfig(walletConfig?.chains) ?? walletConfig
   return config ? <WagmiProvider config={config}>{children}</WagmiProvider> : <Loading />
 }
 

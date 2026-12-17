@@ -11,32 +11,54 @@ import type { TokenOption } from '@ui/features/select-token/types'
 import type { CreatePoolSection } from './constants'
 
 export type CreatePoolTokenField = `token_${number}`
+export type CreatePoolInitialPriceField = `initialPrice_${number}`
 export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undefined> &
   Record<`symbol_${number}`, string | undefined> &
-  Record<`decimals_${number}`, number | undefined>
+  Record<`decimals_${number}`, number | undefined> &
+  Record<`basePool_${number}`, BasePool | undefined> &
+  Record<CreatePoolInitialPriceField, Decimal | undefined>
 
-export type CreatePoolToken = { address: Address; symbol?: string; decimals?: number }
+type PoolCoin = { address: Address; symbol?: string; decimals?: number }
+type BasePool = { address: Address; coins: PoolCoin[] }
+
+export type CreatePoolToken = PoolCoin & {
+  /** The selected address is the LP token. The base pool has its own contract and underlying coins. */
+  basePool?: BasePool
+}
 export type PoolType = 'stableswap' | 'cryptoswap' | 'fxswap'
 
+export type StablePoolParameters = {
+  amplification: Decimal | undefined
+  fee: Decimal | undefined
+  feeMultiplier: Decimal | undefined
+  priceOracleAveragingWindow: Decimal | undefined
+}
+
+export type CryptoPoolParameters = {
+  amplification: Decimal | undefined
+  gamma: Decimal | undefined
+  midFee: Decimal | undefined
+  outFee: Decimal | undefined
+  allowedExtraProfit: Decimal | undefined
+  feeGamma: Decimal | undefined
+  adjustmentStep: Decimal | undefined
+  movingAverageHalfTime: Decimal | undefined
+}
+
+export type PoolParameters = StablePoolParameters & CryptoPoolParameters
+
 export type CreatePoolFormValues = PoolTokenFields &
-  CreatePoolTokenFields & {
+  CreatePoolTokenFields &
+  PoolParameters & {
     tokenCount: number
     poolType: PoolType | undefined
     preset: string
-    amplification: Decimal | undefined
-    fee: Decimal | undefined
-    feeMultiplier: Decimal | undefined
-    priceOracleAveragingWindow: Decimal | undefined
     poolName: string | undefined
     symbol: string | undefined
     maxAmounts: (Decimal | undefined)[] | undefined
     addLiquidity: boolean
   }
 
-export type PoolParameters = Pick<
-  CreatePoolFormValues,
-  'amplification' | 'fee' | 'feeMultiplier' | 'priceOracleAveragingWindow'
->
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
 type CreatePoolNetwork = { name: string; nativeCurrency: { symbol: string } }
@@ -45,12 +67,13 @@ export type PoolParameter = {
   name: keyof PoolParameters
   label: string
   format: NumberFormatCategory
+  helperText: (values: CreatePoolFormValues, ranges: PoolParameterRanges) => string
   unit?: string
   advanced?: boolean
   summaryLabel?: string
 }
 
-export type PoolPreset = { id: string; label: string; values: PoolParameters }
+export type PoolPreset = { id: string; label: string; values: StablePoolParameters | CryptoPoolParameters }
 
 export type PoolTypeOption = {
   id: PoolType
@@ -60,17 +83,25 @@ export type PoolTypeOption = {
   defaultPreset: string
   presets: PoolPreset[]
   parameters: PoolParameter[]
+  requiresInitialPrices: boolean
   CurvePreview?: ComponentType<{
     amplification: Decimal | undefined
+    gamma: Decimal | undefined
+    initialPrices: (Decimal | undefined)[] | undefined
     tokenCount: number
     tokenSymbol: string | undefined
   }>
 }
 
+export type CreatePoolTokenOption = TokenOption & CreatePoolToken & { balance?: Decimal; tokenPrice?: number }
+
 export type CreatePoolTokenSearchProps = {
   tokenSearch: string
   onTokenSearch: (search: string) => void
-  tokenOptions: QueryProp<(TokenOption & { balance?: Decimal; tokenPrice?: number })[]>
+  tokenOptions: QueryProp<CreatePoolTokenOption[]>
+  /** Omit these queries to hide their tabs. Empty or loading queries keep the tabs visible. */
+  lpTokenOptions?: QueryProp<CreatePoolTokenOption[]>
+  metapoolOptions?: QueryProp<(CreatePoolTokenOption & { basePool: BasePool })[]>
 }
 
 export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
@@ -88,6 +119,7 @@ export type CreatePoolLiquidityProps = {
   maxAmounts: QueryProp<Decimal>[] | undefined
   totalDepositValueUsd: QueryProp<Decimal>
   inputsDisabled: boolean
+  firstLiquidityInputOnly?: boolean
 }
 
 export type CreatePoolSummaryProps = Pick<

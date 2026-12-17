@@ -1,12 +1,14 @@
 import { isLeverageAllowed } from '@/llamalend/llama.utils'
-import { oneOf } from '@cy/support/generators'
+import { oneBool, oneOf } from '@cy/support/generators'
 import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
-import { notFalsy, objectKeys } from '@primitives/objects.utils'
+import { assert, notFalsy, objectKeys } from '@primitives/objects.utils'
 import type { TestMarket } from './markets.constants'
 
 type LeverageSpec = {
   borrowMore: boolean
+  /** Whether the swap takes a route from the router API. The legacy mint (V0) zap has its routes built into the contract */
+  routed: boolean
   repayFromCollateral: 'deleverage' | 'zapV2'
   calldataLimit: boolean
   controllerApproval: boolean
@@ -14,10 +16,27 @@ type LeverageSpec = {
 
 /** What each way of opening leverage supports. */
 const LEVERAGE_TYPES = {
-  // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
-  v0: { borrowMore: false, repayFromCollateral: 'deleverage', calldataLimit: false, controllerApproval: false },
-  zapV2: { borrowMore: true, repayFromCollateral: 'zapV2', calldataLimit: true, controllerApproval: false },
-  zapV2Delegated: { borrowMore: true, repayFromCollateral: 'zapV2', calldataLimit: false, controllerApproval: true },
+  v0: {
+    borrowMore: false, // llamalend.js V0 leverage only creates loans, so borrow more is unleveraged on these markets
+    routed: false, // built-in routes
+    repayFromCollateral: 'deleverage',
+    calldataLimit: false,
+    controllerApproval: false,
+  },
+  zapV2: {
+    borrowMore: true,
+    routed: true,
+    repayFromCollateral: 'zapV2',
+    calldataLimit: true,
+    controllerApproval: false,
+  },
+  zapV2Delegated: {
+    borrowMore: true,
+    routed: true,
+    repayFromCollateral: 'zapV2',
+    calldataLimit: false,
+    controllerApproval: true,
+  },
 } as const satisfies Record<string, LeverageSpec>
 
 type LeverageType = keyof typeof LEVERAGE_TYPES | null
@@ -52,8 +71,27 @@ const getRunMarketType = () => {
 
 /** The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`, if any */
 export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
-  const runKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
-  return notFalsy(runKinds.length && oneOf(...runKinds))
+  const runLoanKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
+  return notFalsy(runLoanKinds.length && oneOf(...runLoanKinds))
+}
+
+const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
+
+/** The kinds a run on real markets covers: if not set, one seeded kind per market type */
+export const getRunLoanKinds = (): LoanKind[] =>
+  process.env.TEST_LOAN_KINDS
+    ? process.env.TEST_LOAN_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
+    : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))
+
+let runLeveraged: boolean | undefined
+
+/** Whether a run on real markets opens leverage where the market allows it: `on`, `off` or `random` */
+export const isRunLeveraged = () => {
+  const leverage = process.env.TEST_LEVERAGE || 'random'
+  return (runLeveraged ??= assert(
+    ({ on: () => true, off: () => false, random: oneBool } as Partial<Record<string, () => boolean>>)[leverage],
+    `Unknown TEST_LEVERAGE ${leverage}`,
+  )())
 }
 
 /** How leverage is opened on the kind's contracts, null when they have none */

@@ -30,6 +30,8 @@ export const MARKET_ASSETS_TYPE_BY_CONTROLLER: PartialRecord<number, Record<Addr
     '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617': MarketAssetsType.BlueChip, // WBTC/crvUSD
     '0x413FD2511BAD510947a91f5c6c79EBD8138C29Fc': MarketAssetsType.BlueChip, // tBTC/crvUSD
     '0xaade9230AA9161880E13a38C83400d3D1995267b': MarketAssetsType.BlueChip, // WETH/crvUSD
+    '0x50982EE00a61d52FaAdDaCbF42746DC0f764f9BF': MarketAssetsType.Correlated, // sUSG/frxUSD v2
+    '0x70FBEbFc3E3d2C8eEFcc197747F711c675Bd2360': MarketAssetsType.Correlated, // WOUSD/crvUSD v2
     // Mint markets
     '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3': MarketAssetsType.BlueChip, // cbBTC/crvUSD
     '0x652aEa6B22310C89DCc506710CaD24d2Dba56B11': MarketAssetsType.BlueChip, // weETH/crvUSD

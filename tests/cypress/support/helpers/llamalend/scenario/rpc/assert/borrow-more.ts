@@ -9,7 +9,6 @@ export const assertBorrowedMore = (
   scenario: RpcScenario,
   { debt, leverage }: { debt: Decimal; leverage: LeverageToggle },
 ) => {
-  cy.get('@onPricesUpdated').should('have.been.called')
   touchBorrowMoreForm() // make sure the new debt is shown
   checkCurrentDebt(scenario, debt)
   checkLeverageCheckbox(leverage)

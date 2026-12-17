@@ -18,8 +18,6 @@ import { useLlammaOhlcChartData } from './useLlammaOhlcChartData'
 
 const { Height } = SizesAndSpaces
 
-export type LlammaOhlcChartMode = 'oracle-pool' | 'oracle-price'
-
 type LlammaOhlcChartStateModelParams = {
   chainKey: string | number
   controllerAddress: Address | undefined
