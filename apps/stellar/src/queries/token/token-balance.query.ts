@@ -7,6 +7,7 @@ import {
 import { queryFactory } from '@ui/features/queries/factory'
 import { fromWei } from '@ui/lib/decimal'
 
+/** To avoid an extra RPC call, we assume code 13 means a missing trustline even for custom tokens. */
 const ASSET_TRUSTLINE_MISSING = 13
 const TRUSTLINE_MISSING_ERROR = 'trustline entry is missing for account'
 

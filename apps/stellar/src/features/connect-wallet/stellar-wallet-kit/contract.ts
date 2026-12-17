@@ -83,13 +83,12 @@ export const convertStellarError = (events: DiagnosticEvent[] | undefined, contr
   maybe(events, events =>
     maybe(
       humanizeEvents(events)
-        .map(
-          ({ type, topics, contractId }) =>
-            contractId === contract &&
-            type === 'diagnostic' &&
-            (topics as ['error', { type: 'contract'; code: number }])?.[1].code,
+        .filter(
+          ({ type, contractId, topics: [topic] }) =>
+            contractId === contract && type === 'diagnostic' && topic === 'error',
         )
-        .findLast(x => typeof x === 'number'),
+        .map(({ topics: [, error] }) => error as { type: 'contract' | 'system'; code: number } | undefined)
+        .findLast(error => error?.type === 'contract')?.code,
       code => new StellarContractError(code),
     ),
   )
