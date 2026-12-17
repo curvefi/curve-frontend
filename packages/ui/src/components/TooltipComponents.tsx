@@ -191,7 +191,7 @@ export const TooltipFormula = ({
     <Typography
       variant="bodySBold"
       component="span"
-      sx={{ display: 'flex', alignItems: 'center', gap: Spacing.xs, whiteSpace: 'nowrap' }}
+      sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs }}
     >
       {formula}
     </Typography>
