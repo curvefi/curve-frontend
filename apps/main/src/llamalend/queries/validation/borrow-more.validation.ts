@@ -117,14 +117,12 @@ export const borrowMoreValidationGroup = <IChainId extends number>(
   }: BorrowMoreParams<IChainId> & { isControllerApproved?: boolean },
   {
     requireLeverageEnabled = false,
-    requireLeverageSupported = requireLeverageEnabled,
     requireDebt = false,
     requireMaxDebt = requireDebt,
     ignoreMaxDebt = !requireMaxDebt,
     requireControllerApproval = false,
   }: {
     requireLeverageEnabled?: boolean
-    requireLeverageSupported?: boolean
     requireDebt?: boolean
     requireMaxDebt?: boolean
     ignoreMaxDebt?: boolean
@@ -143,7 +141,7 @@ export const borrowMoreValidationGroup = <IChainId extends number>(
   validateRouteCalldata(routeId, tryGetMarket(marketId))
   validateSlippage({ slippage })
   validateLeverageEnabled(leverageEnabled, { required: requireLeverageEnabled })
-  validateLeverageSupported(marketId, { required: requireLeverageSupported })
+  validateLeverageSupported(marketId, { required: requireLeverageEnabled })
   validateControllerApproval(isControllerApproved, { required: requireControllerApproval })
 }
 
