@@ -137,7 +137,6 @@ export const hasResetPosition = (market: MarketTemplate | Nullish): market is Le
  * (prev)Leverage is > 1 when the position is leveraged.
  * @deprecated Checks a collateral leverage ratio. Use `isZapLeveraged` from `useUserBorrowEvents` to know if the
  * position borrowed through the zap, and `useEquityLeverage` for the value.
- * TODO: rename `isZapLeveraged` to `isLeveraged` when this is removed with the equity-leverage flag cleanup
  **/
 export const isPositionLeveraged = (leverage: Amount | Nullish) =>
   leverage != null && !BigNumber(leverage).isZero() && !BigNumber(leverage).isEqualTo(1)
