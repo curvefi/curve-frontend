@@ -21,7 +21,12 @@ import {
 } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolFormProps, CreatePoolFormValues } from '@ui/features/create-pool/types'
 import { useForm, type UseFormReturn, useFormSync } from '@ui/features/forms'
-import { getPoolDefaultValues, poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import {
+  allTokenFields,
+  getPoolDefaultValues,
+  poolAmountField,
+  poolMaxAmountField,
+} from '@ui/features/pool-forms/pool-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { useFormDebounce } from '@ui/hooks/useDebounce'
@@ -63,10 +68,7 @@ function checkStepsCompleted({ values, formState }: Pick<UseFormReturn<CreatePoo
     parameters: ['amplification', 'fee', 'feeMultiplier', 'priceOracleAveragingWindow'],
     liquidity: notFalsyArray(
       ['poolType'],
-      addLiquidity && [
-        ...range(tokenCount).map(createPoolTokenDecimalsField),
-        ...range(tokenCount).map(poolAmountField),
-      ],
+      addLiquidity && [...range(tokenCount).map(createPoolTokenDecimalsField), ...allTokenFields(tokenCount)],
     ),
     name: ['poolName', 'symbol'],
   } satisfies Record<string, (keyof CreatePoolFormValues)[]>)
@@ -85,7 +87,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   const tokenOptions = useCreatePoolTokenOptions(networkId, tokenSearch, account)
   const form = useForm<CreatePoolFormValues>({
     validation: createPoolFormValidationSuite,
-    defaultValues: { ...userDefaultValues, maxAmounts: undefined, ...getPoolTypeDefaults(poolTypes) },
+    defaultValues: { ...userDefaultValues, ...getPoolTypeDefaults(poolTypes) },
   })
   const { values, formState, update } = form
   const tokens = getCreatePoolTokens(values, values.tokenCount)
@@ -101,10 +103,9 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   const selectedCoins = notFalsy(...coins)
   const { decimalsData, maxAmounts } =
     usePoolTokens({ network: networkId, account, tokenAddresses: completeArray(coins) }) ?? {}
-  const balances = useMemo(() => maxAmounts?.map(balance => balance.data), [maxAmounts])
   useFormSync(form, {
     ...fromEntries(range(values.tokenCount).map(index => [createPoolTokenDecimalsField(index), decimalsData?.[index]])),
-    maxAmounts: balances,
+    ...fromEntries(range(values.tokenCount).map(index => [poolMaxAmountField(index), maxAmounts?.[index].data])),
   })
 
   // suggest names from tokens; preserve names the user has edited.

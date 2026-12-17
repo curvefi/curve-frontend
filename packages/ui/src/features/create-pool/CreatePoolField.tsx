@@ -9,7 +9,13 @@ import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
 import type { FormControl as FormControlProps } from '@ui/features/forms/useFormValidation'
 import type { PoolAmountField, PoolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { decimal } from '@ui/lib/decimal'
-import type { CreatePoolInputs, CreatePoolInitialPriceField, PoolParameters } from './types'
+import type {
+  CreatePoolInputs,
+  CreatePoolInitialPriceField,
+  CreatePoolOracleAddressField,
+  CreatePoolOracleMethodField,
+  PoolParameters,
+} from './types'
 
 /**
  * Binds compact text and numeric inputs to the form, including conversion, labels and field errors.
@@ -40,7 +46,7 @@ export const CreatePoolField = ({
   relatedField?: PoolMaxAmountField
   additionalUpdates?: Partial<CreatePoolInputs>
 } & (
-  | { inputType: 'text'; name: 'poolName' | 'symbol' }
+  | { inputType: 'text'; name: 'poolName' | 'symbol' | CreatePoolOracleAddressField | CreatePoolOracleMethodField }
   | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField | CreatePoolInitialPriceField }
 )) => {
   const id = useId()

@@ -9,7 +9,7 @@ import {
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolFormValues } from '@ui/features/create-pool/types'
-import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import type { FieldsOf } from '@ui/lib/validation/types'
@@ -72,7 +72,7 @@ const validateParameters = ({
 }
 
 const validateForm = (values: FieldsOf<CreatePoolFormValues>) => {
-  const { tokenCount, poolType, addLiquidity, maxAmounts } = values
+  const { tokenCount, poolType, addLiquidity } = values
   const tokens = getCreatePoolTokens(values, tokenCount)
   test('tokenCount', `Select between ${limits.tokens.min} and ${limits.tokens.max} different tokens`, () => {
     enforce(tokenCount).gte(limits.tokens.min).lte(limits.tokens.max)
@@ -98,10 +98,11 @@ const validateForm = (values: FieldsOf<CreatePoolFormValues>) => {
           enforce(values[poolAmountField(index)]).isDecimal({ decimal_digits: `0,${precision}` }),
         )
       })
+      const maxAmount = values[poolMaxAmountField(index)]
       test(poolAmountField(index), 'Wallet balance is unavailable', () => {
-        enforce(maxAmounts?.[index]).isDecimal()
+        enforce(maxAmount).isDecimal()
       })
-      maybe(maxAmounts?.[index], balance =>
+      maybe(maxAmount, balance =>
         test(poolAmountField(index), 'Insufficient token balance', () => {
           enforce(values[poolAmountField(index)]).lte(balance)
         }),

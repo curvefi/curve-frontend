@@ -7,13 +7,11 @@ import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import type { PoolParams, UserParams } from '@/stellar/queries/query-types'
 import { getCreatePoolDecimals, getCreatePoolTokens } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolFormValues, CreatePoolTokenFields } from '@ui/features/create-pool/types'
-import { getPoolAmounts, type PoolTokenFields } from '@ui/features/pool-forms/pool-form.utils'
+import { getPoolAmounts, getPoolMaxAmounts, type PoolTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { q } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
-type InitialLiquidityForm = PoolTokenFields &
-  CreatePoolTokenFields &
-  Pick<CreatePoolFormValues, 'maxAmounts' | 'tokenCount'>
+type InitialLiquidityForm = PoolTokenFields & CreatePoolTokenFields & Pick<CreatePoolFormValues, 'tokenCount'>
 
 /** Loads post-deployment quotes and starts a regular deposit once; retries use the same deposit mutation. */
 export const useInitialLiquidity = ({
@@ -30,7 +28,6 @@ export const useInitialLiquidity = ({
   const expectedLp = useExpectedLp({
     network,
     pool,
-    maxAmounts: params.maxAmounts,
     isSeed,
     decimals: getCreatePoolDecimals(params, params.tokenCount),
     amounts: getPoolAmounts(params, params.tokenCount),
@@ -47,7 +44,7 @@ export const useInitialLiquidity = ({
     (values: InitialLiquidityForm) => {
       depositStartedRef.current = true // Manual retries also prevent automatic resubmission when queries recover.
       mutate({
-        maxAmounts: values.maxAmounts,
+        maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
         slippage: '0', // Initial liquidity must receive the full quoted LP amount.
         isSeed: isSeed.data,
         seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false

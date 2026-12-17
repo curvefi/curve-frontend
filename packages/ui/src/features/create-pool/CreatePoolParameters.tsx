@@ -17,7 +17,15 @@ import {
   getCreatePoolInitialPriceIndices,
 } from './create-pool.utils'
 import { CreatePoolField } from './CreatePoolField'
-import type { CreatePoolInputs, PoolParameter, PoolParameterRanges, PoolPreset, PoolTypeOption } from './types'
+import { CreatePoolTokenOracles } from './CreatePoolTokenOracles'
+import type {
+  CreatePoolInputs,
+  CreatePoolOracleProps,
+  PoolParameter,
+  PoolParameterRanges,
+  PoolPreset,
+  PoolTypeOption,
+} from './types'
 
 const { Spacing } = SizesAndSpaces
 const CREATE_POOL_GRID_SIZE = { mobile: 12, tablet: 6 } as const
@@ -51,7 +59,9 @@ export const CreatePoolParameters = ({
   preset,
   ranges,
   tokenSymbol,
-}: {
+  assets,
+  blockchainId,
+}: CreatePoolOracleProps & {
   form: FormControl<CreatePoolInputs>
   disabled: boolean
   poolType: PoolTypeOption | undefined
@@ -133,6 +143,9 @@ export const CreatePoolParameters = ({
               <ParameterField key={parameter.name} form={form} {...parameter} ranges={ranges} disabled={disabled} />
             ))}
         </Grid>
+        {poolType.supportsTokenOracles && assets?.some(Boolean) && (
+          <CreatePoolTokenOracles assets={assets} blockchainId={blockchainId} form={form} inputsDisabled={disabled} />
+        )}
         {requiresInitialPrices && (
           <Grid container spacing={Spacing.sm}>
             {getCreatePoolInitialPriceIndices(values.tokenCount).map(index => (

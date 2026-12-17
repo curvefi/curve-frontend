@@ -4,7 +4,7 @@ import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import type { FormValues } from '@ui/features/forms/useFormValues'
 import { poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
-import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
+import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { getCreatePoolTokens } from './create-pool.utils'
@@ -48,7 +48,7 @@ export const CreatePoolLiquidity = ({
                   <ActionInfo
                     size="small"
                     label={t`Balance`}
-                    value={mapQuery(maxAmounts?.[index] ?? DISABLED_Q, value => formatNumber(value, 'token.balance'))}
+                    value={maxAmounts && mapQuery(maxAmounts[index], value => formatNumber(value, 'token.balance'))}
                   />
                 )}
               </Stack>

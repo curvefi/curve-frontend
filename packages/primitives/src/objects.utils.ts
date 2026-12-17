@@ -12,8 +12,10 @@ export const recordValues = <K extends PropertyKey, T>(obj: Record<K, T> | Parti
   Object.values(obj) as T[]
 
 /** Object.fromEntries with better type inference for records */
-export const fromEntries = <K extends PropertyKey, V>(values: (readonly [K, V])[]): Record<K, V> =>
-  Object.fromEntries(values) as Record<K, V>
+export const fromEntries: {
+  <K extends PropertyKey, V>(values: (readonly [K, V])[]): Record<K, V>
+  <E extends readonly [PropertyKey, unknown]>(values: readonly E[]): { [Entry in E as Entry[0]]: Entry[1] }
+} = Object.fromEntries
 
 /**
  * Receives and object and a function to convert each key-value pair into a new value (with the same key).

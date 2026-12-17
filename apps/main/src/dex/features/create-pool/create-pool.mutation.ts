@@ -8,7 +8,7 @@ import { requireLib } from '@evm-ui/features/connect-wallet'
 import type { CurveApi } from '@evm-ui/features/connect-wallet/lib/types'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Address, Hex } from '@primitives/address.utils'
-import type { CreatePoolInputs } from '@ui/features/create-pool/types'
+import type { CreatePoolFormValues } from '@ui/features/create-pool/types'
 import { invalidateLitePoolList } from '@ui/features/pool-list/queries/lite-pool-list.query'
 import { useCreatedPools } from '@ui/features/storage/useSessionStorage'
 import { t } from '@ui/lib/i18n'
@@ -79,6 +79,6 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
     isPending,
     isSuccess,
     status,
-    onSubmit: (values: CreatePoolInputs) => mutate(getDeploymentParams(values)),
+    onSubmit: (values: CreatePoolFormValues) => mutate(getDeploymentParams(values)),
   }
 }

@@ -9,15 +9,38 @@ import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
 import type { PoolDepositQuote, PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
-import type { CreatePoolSection } from './constants'
+import type { ASSET_CHOICES, ASSET_TYPES, CreatePoolSection } from './constants'
 
 export type CreatePoolTokenField = `token_${number}`
 export type CreatePoolInitialPriceField = `initialPrice_${number}`
+export type CreatePoolAssetChoiceField = `assetChoice_${number}`
+export type CreatePoolAssetTypeField = `assetType_${number}`
+export type CreatePoolAssetRateField = `assetRate_${number}`
+export type CreatePoolOracleAddressField = `oracleAddress_${number}`
+export type CreatePoolOracleMethodField = `oracleMethod_${number}`
+export type CreatePoolOracleAcknowledgedField = `oracleAcknowledged_${number}`
+
+export type PoolAssetChoice = keyof typeof ASSET_CHOICES
+export type PoolAssetType = keyof typeof ASSET_TYPES
+export type CreatePoolAsset = {
+  token: CreatePoolToken
+  type: QueryProp<PoolAssetType>
+  detected: boolean
+  isErc4626: boolean | undefined
+  rate: QueryProp<Decimal>
+  marketRate?: QueryProp<Decimal>
+  oracleUnit?: string
+}
+
 export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undefined> &
   Record<`symbol_${number}`, string | undefined> &
   Record<`decimals_${number}`, number | undefined> &
   Record<`basePool_${number}`, BasePool | undefined> &
-  Record<CreatePoolInitialPriceField, Decimal | undefined>
+  Record<CreatePoolInitialPriceField, Decimal | undefined> &
+  Record<CreatePoolAssetChoiceField, PoolAssetChoice | undefined> &
+  Record<CreatePoolOracleAddressField, string | undefined> &
+  Record<CreatePoolOracleMethodField, string | undefined> &
+  Record<CreatePoolOracleAcknowledgedField, boolean>
 
 type PoolCoin = { address: Address; symbol?: string; decimals?: number }
 type BasePool = { address: Address; coins: PoolCoin[] }
@@ -59,10 +82,12 @@ export type CreatePoolInputs = PoolTokenValues &
     addLiquidity: boolean
   }
 
-export type CreatePoolComputed = PoolTokenComputed & AllOrNone<PoolDepositQuote>
+export type CreatePoolComputed = PoolTokenComputed &
+  AllOrNone<PoolDepositQuote> &
+  Record<CreatePoolAssetTypeField, PoolAssetType | undefined> &
+  Record<CreatePoolAssetRateField, Decimal | undefined>
 
-export type CreatePoolFormValues = CreatePoolInputs &
-  CreatePoolComputed & { maxAmounts: (Decimal | undefined)[] | undefined }
+export type CreatePoolFormValues = CreatePoolInputs & CreatePoolComputed
 
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
@@ -89,6 +114,7 @@ export type PoolTypeOption = {
   presets: PoolPreset[]
   parameters: PoolParameter[]
   requiresInitialPrices: boolean
+  supportsTokenOracles: boolean
   CurvePreview?: ComponentType<{
     amplification: Decimal | undefined
     gamma: Decimal | undefined
@@ -127,11 +153,14 @@ export type CreatePoolLiquidityProps = {
   firstLiquidityInputOnly?: boolean
 }
 
+export type CreatePoolOracleProps = Pick<CreatePoolSummaryProps, 'assets' | 'blockchainId'>
+
 export type CreatePoolSummaryProps = Pick<
   PoolFormProps<CreatePoolFormValues>,
   'error' | 'formErrors' | 'userAddress'
 > & {
   form: FormControl<CreatePoolInputs>
+  assets?: (CreatePoolAsset | undefined)[]
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
   network: CreatePoolNetwork
