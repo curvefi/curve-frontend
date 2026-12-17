@@ -1,4 +1,4 @@
-import { fromEntries, maybe, range, type Nullish } from '@primitives/objects.utils'
+import { fromEntries, maybe, type Nullish, range } from '@primitives/objects.utils'
 import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import type { FieldsOf } from '@ui/lib/validation/types'
 import type { CreatePoolInitialPriceField, CreatePoolToken, CreatePoolTokenField, CreatePoolTokenFields } from './types'

@@ -1,5 +1,4 @@
 import { useConnection } from 'wagmi'
-import { MarketInformationComposite } from '@/lend/components/MarketInformationComposite'
 import { VaultTabs } from '@/lend/components/PageVault/VaultTabs'
 import { useLendPageTitle } from '@/lend/hooks/useLendPageTitle'
 import { networks } from '@/lend/networks'
@@ -14,6 +13,7 @@ import { getVaultToken } from '@/llamalend/llama.utils'
 import { useUserBalances } from '@/llamalend/queries/user/user-balances.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
+import { MarketInformationComposite } from '@/llamalend/widgets/MarketInformationComposite'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
 import { MarketRateType, MarketType } from '@evm-ui/types/market'
 import { FormError } from '@ui/features/forms/FormError'
@@ -94,7 +94,7 @@ export const Page = () => {
           <MarketSection id="position-details">
             <PositionDetailsComposite type={MarketRateType.Supply} hasPosition={hasPosition} events={events} />
           </MarketSection>
-          <MarketInformationComposite rateType={MarketRateType.Supply} />
+          <MarketInformationComposite marketType={MarketType.Lend} rateType={MarketRateType.Supply} />
         </DetailPageLayout>
       </MarketContextProvider>
     </PageState>
