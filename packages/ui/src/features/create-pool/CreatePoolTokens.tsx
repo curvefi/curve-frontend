@@ -17,6 +17,8 @@ export const CreatePoolTokens = ({
   blockchainId,
   limits: { tokens: tokenCountRange },
   tokenOptions,
+  lpTokenOptions,
+  metapoolOptions,
   tokenSearch,
   onTokenSearch,
   setTokens,
@@ -36,6 +38,8 @@ export const CreatePoolTokens = ({
               <CreatePoolTokenSelector
                 blockchainId={blockchainId}
                 tokenOptions={tokenOptions}
+                lpTokenOptions={lpTokenOptions}
+                metapoolOptions={metapoolOptions}
                 tokenSearch={tokenSearch}
                 onTokenSearch={onTokenSearch}
                 selectedToken={token}
