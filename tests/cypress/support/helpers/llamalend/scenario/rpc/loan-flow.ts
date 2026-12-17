@@ -55,6 +55,14 @@ const COLLATERAL_STEPS: Record<
 
 /** Interest the debt can gain between two reads of the fork */
 const INTEREST_TOLERANCE = 0.01
+const ADDED_COLLATERAL_SHARE = '0.1'
+const REMOVED_COLLATERAL_SHARE = '0.5'
+/** How far a repay from the collateral can land from the borrow more amount: swap fees and price changes since the loan was created */
+const SWAP_DEBT_TOLERANCE = '0.05'
+
+/** Interest only adds to the debt, so it can't be below what the step expects */
+const expectDebt = (debt: Decimal, expected: Decimal) =>
+  expect(Number(debt)).to.be.within(Number(expected), Number(expected) + INTEREST_TOLERANCE)
 
 const readPosition = ({ market, userAddress }: RpcScenario) =>
   cy.then(TIMEOUTS['tenderly.contractRead'], async () => {
@@ -87,7 +95,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     ? oneOf<[RepayFrom, RepayFrom]>(['collateral', 'wallet'], ['wallet', 'collateral'])
     : (['wallet', 'wallet'] as const)
 
-  const addedCollateral = decimalMultiply(collateral, '0.1')
+  const addedCollateral = decimalMultiply(collateral, ADDED_COLLATERAL_SHARE)
   let position: Position
 
   /** Reads the position the step left on the fork, checks it, and starts the next step from it */
@@ -113,7 +121,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       title: 'repays part of the debt from the collateral',
       getAmount: () => collateralToRepay,
       getFutureDebt: () => decimalMinus(position.debt, borrowMore),
-      futureTolerance: decimalMultiply(borrowMore, '0.05'), // swap fees and price changes since the loan was created
+      futureTolerance: decimalMultiply(borrowMore, SWAP_DEBT_TOLERANCE),
     },
   }
 
@@ -131,7 +139,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       assert: scenario => {
         readNextPosition(scenario, (next, previous) => {
           expect(Number(next.collateral)).to.equal(Number(apply(previous.collateral, amount)))
-          expect(Number(next.debt)).to.be.closeTo(Number(previous.debt), INTEREST_TOLERANCE)
+          expectDebt(next.debt, previous.debt)
         }).then(next => assertCollateralChanged(scenario, { input: `${form}-input`, collateral: next.collateral }))
       },
     }
@@ -176,7 +184,8 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         }
         const futureDebt = getFutureDebt()
         readNextPosition(scenario, (next, previous) => {
-          expect(Number(next.debt)).to.be.closeTo(Number(futureDebt), Number(futureTolerance ?? INTEREST_TOLERANCE))
+          if (futureTolerance) expect(Number(next.debt)).to.be.closeTo(Number(futureDebt), Number(futureTolerance))
+          else expectDebt(next.debt, futureDebt)
           if (from === 'collateral') expect(Number(next.collateral)).to.be.lessThan(Number(previous.collateral))
           else expect(next.collateral).to.equal(previous.collateral)
         }).then(next => assertRepaid(scenario, { debt: next.debt }))
@@ -203,7 +212,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
         readNextPosition(scenario, next => {
-          expect(Number(next.debt)).to.be.closeTo(Number(borrow), INTEREST_TOLERANCE)
+          expectDebt(next.debt, borrow)
           if (!isLeveraged) expect(Number(next.collateral)).to.equal(Number(collateral))
           collateralToRepay = decimalRound(
             decimalDiv(decimalMultiply(decimalMinus(next.collateral, collateral), borrowMore), borrow),
@@ -238,7 +247,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       submit: submitBorrowMoreForm,
       assert: scenario => {
         readNextPosition(scenario, (next, previous) => {
-          expect(Number(next.debt)).to.be.closeTo(Number(decimalSum(previous.debt, borrowMore)), INTEREST_TOLERANCE)
+          expectDebt(next.debt, decimalSum(previous.debt, borrowMore))
           // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
           expect(Number(next.collateral) > Number(previous.collateral), 'collateral increased').to.equal(
             borrowMoreLeverage === 'on',
@@ -247,7 +256,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       },
     },
     collateralStep('add-collateral', addedCollateral),
-    collateralStep('remove-collateral', decimalMultiply(addedCollateral, '0.5')),
+    collateralStep('remove-collateral', decimalMultiply(addedCollateral, REMOVED_COLLATERAL_SHARE)),
     repayStep({ from: partialRepayFrom, ...partialRepays[partialRepayFrom] }),
     repayStep({
       title: (

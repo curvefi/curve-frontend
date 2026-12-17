@@ -155,9 +155,7 @@ jobs:
         working-directory: tests
 
       - name: Start router API
-        run: |
-          yarn workspace router-api dev > ../rpc-router-api.log 2>&1 &
-          yarn wait-on tcp:3010 --timeout 2m
+        run: yarn workspace router-api dev > ../rpc-router-api.log 2>&1 &
         working-directory: tests
         env:
           ENSO_API_KEY: ${{ secrets.ENSO_API_KEY }}
@@ -190,9 +188,7 @@ jobs:
         if: failure()
         with:
           name: rpc-cypress-log
-          path: |
-            rpc-cypress.log
-            rpc-router-api.log
+          path: rpc-*.log
           retention-days: 3
           if-no-files-found: error
 
