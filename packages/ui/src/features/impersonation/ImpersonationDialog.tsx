@@ -2,26 +2,26 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { isAddressEqual } from '@primitives/address.utils'
+import { type Address, isAddressEqual } from '@primitives/address.utils'
 import { ModalDialog } from '@ui/components/ModalDialog'
 import { SelectableChip } from '@ui/components/SelectableChip'
+import { useImpersonationForm } from '@ui/features/impersonation/useImpersonationForm'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { useImpersonationForm } from './useImpersonationForm'
 
 const { Spacing } = SizesAndSpaces
 
 export type ImpersonationOptions = {
   placeholder: string
-  isValidAddress: (address: string) => boolean
-  useAddressLabel: (address: string) => string
+  isValidAddress: (address: string) => address is Address
+  useAddressLabel: (address: Address) => string
 }
 
 const RecentAddressChip = ({
   address,
   useAddressLabel,
   ...props
-}: Pick<ImpersonationOptions, 'useAddressLabel'> & { address: string; selected: boolean; toggle: () => void }) => (
+}: Pick<ImpersonationOptions, 'useAddressLabel'> & { address: Address; selected: boolean; toggle: () => void }) => (
   <SelectableChip label={useAddressLabel(address)} title={address} {...props} />
 )
 

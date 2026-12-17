@@ -1,5 +1,4 @@
-import { asAddress, shortenAddress } from '@/stellar/features/connect-wallet/address'
-import { isAccountAddress } from '@/stellar/features/connect-wallet/stellar-wallet-kit/wallet'
+import { asAddress, isValidAddress, shortenAddress } from '@/stellar/features/connect-wallet/address'
 import { StellarConnectModal } from '@/stellar/features/connect-wallet/StellarConnectModal'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
@@ -114,7 +113,7 @@ export const StellarNetworkAwareLayout = () => {
           footer={
             <Footer
               sections={getFooterSections(sectionLinks)}
-              impersonation={{ placeholder: 'G…', isValidAddress: isAccountAddress, useAddressLabel: shortenString }}
+              impersonation={{ placeholder: 'G…', isValidAddress, useAddressLabel: shortenString }}
             />
           }
         >
