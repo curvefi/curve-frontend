@@ -1,5 +1,5 @@
 import { z } from 'zod/v4'
-import { address, camelizeKeys, chain, decimal, leverage, timestamp, tokenUsdPrice } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, leverage, timestamp, tokenUsdPrice } from '../schemas'
 
 export const endpoint = z.enum(['crvusd', 'lending'])
 export type Endpoint = z.infer<typeof endpoint>
@@ -81,26 +81,29 @@ const marketLiquidation = liquidation.extend({
   debt_usd: z.number().nullish(),
 })
 
-const marketCollateralEvent = z
-  .object({
+const marketCollateralChanges = z.object({
+  collateral_change: z.number().nullish(),
+  collateral_change_usd: z.number().nullish(),
+  loan_change: z.number().nullish(),
+  loan_change_usd: z.number().nullish(),
+  collateral_price_usd: z.number().nullish(),
+  borrowed_price_usd: z.number().nullish(),
+  liquidation: marketLiquidation.nullish(),
+  leverage: leverage.nullish(),
+  n1: z.number().int().nullish(),
+  n2: z.number().int().nullish(),
+  oracle_price: z.number().nullish(),
+  is_in_soft_liquidation: z.boolean().nullish(),
+  is_closed: z.boolean(),
+  is_position_closed: z.boolean(),
+})
+
+const marketCollateralEvent = marketCollateralChanges
+  .extend({
     dt: timestamp,
     transaction_hash: address,
     type: z.enum(['Borrow', 'Repay', 'RemoveCollateral']),
     user: address,
-    collateral_change: z.number().nullish(),
-    collateral_change_usd: z.number().nullish(),
-    loan_change: z.number().nullish(),
-    loan_change_usd: z.number().nullish(),
-    collateral_price_usd: z.number().nullish(),
-    borrowed_price_usd: z.number().nullish(),
-    liquidation: marketLiquidation.nullish(),
-    leverage: leverage.nullish(),
-    n1: z.number().int().nullish(),
-    n2: z.number().int().nullish(),
-    oracle_price: z.number().nullish(),
-    is_in_soft_liquidation: z.boolean().nullish(),
-    is_closed: z.boolean(),
-    is_position_closed: z.boolean(),
   })
   .transform(camelizeKeys)
   .transform(({ dt, transactionHash, ...event }) => ({ ...event, timestamp: dt, txHash: transactionHash }))
@@ -120,6 +123,57 @@ export const getMarketCollateralEventsResponse = z
   })
   .transform(camelizeKeys)
   .transform(({ data: events, ...response }) => ({ ...response, events }))
+
+const collateralEventData = marketCollateralChanges.extend({
+  kind: z.literal('collateral_event'),
+  type: z.enum(['Borrow', 'Repay', 'RemoveCollateral', 'Liquidate']),
+  is_new_position: z.boolean(),
+})
+
+const tradeToken = z.object({ address, symbol: z.string() })
+const llammaTradeData = z.object({
+  kind: z.literal('llamma_trade'),
+  sold_id: z.int(),
+  bought_id: z.int(),
+  token_sold: tradeToken,
+  token_bought: tradeToken,
+  amount_sold: z.number(),
+  amount_bought: z.number(),
+  price: z.number(),
+  buyer: address.nullish(),
+})
+
+const vaultLiquidityAmounts = z.object({ assets: z.number(), shares: z.number() })
+const vaultEventData = z.object({
+  kind: z.literal('vault_event'),
+  provider: address,
+  deposit: vaultLiquidityAmounts.nullish(),
+  withdrawal: vaultLiquidityAmounts.nullish(),
+})
+
+const marketActivityEvent = z
+  .object({
+    timestamp,
+    block_number: z.int(),
+    transaction_hash: hex,
+    log_index: z.int().nullable(),
+    user: address,
+    amount: z.number().nullable(),
+    event_data: z.discriminatedUnion('kind', [collateralEventData, llammaTradeData, vaultEventData]),
+  })
+  .transform(camelizeKeys)
+  .transform(({ transactionHash, amount, ...event }) => ({ ...event, txHash: transactionHash, amountUsd: amount }))
+
+export const getMarketActivityResponse = z
+  .object({
+    chain,
+    controller: address,
+    page: z.int().positive(),
+    per_page: z.int().positive(),
+    count: z.int().nonnegative(),
+    data: z.array(marketActivityEvent),
+  })
+  .transform(({ data: events, per_page: perPage, ...response }) => ({ ...response, perPage, events }))
 
 const userCollateralEvent = z
   .object({
@@ -215,6 +269,7 @@ export type OracleDataPoint = RawOracleOHLC
 export type OraclePool = z.infer<typeof oraclePool>
 export type OracleOHLC = CompleteOracleOHLC
 export type MarketCollateralEvent = z.infer<typeof marketCollateralEvent>
+export type MarketActivityEvent = z.infer<typeof marketActivityEvent>
 export type UserCollateralEvent = z.infer<typeof userCollateralEvent>
 export type UserCollateralEvents = z.infer<typeof getUserCollateralEventsResponse>
 export type RateCurvePoint = z.infer<typeof rateCurvePoint>

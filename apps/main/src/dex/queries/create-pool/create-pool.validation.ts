@@ -10,7 +10,9 @@ import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-addre
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { toFxSwapContractAmplification } from './create-pool-query.helpers'
 import {
+  FXSWAP_LIMITS,
   METAPOOL_NEW_TOKEN_COUNT,
   POOL_TOKEN_COUNTS,
   STABLE_NG_LIMITS,
@@ -38,7 +40,8 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   const { userAddress, coins, poolName, symbol, amplification, poolType } = params
   const isTriCrypto = poolType === 'cryptoswap' && coins?.length === TRICRYPTO_TOKEN_COUNT
   const isMeta = poolType === 'stableswap' && !!params.basePool
-  const cryptoLimits = isTriCrypto ? TRICRYPTO_LIMITS : TWOCRYPTO_LIMITS
+  const isFxSwap = poolType === 'fxswap'
+  const cryptoLimits = isTriCrypto ? TRICRYPTO_LIMITS : isFxSwap ? FXSWAP_LIMITS : TWOCRYPTO_LIMITS
   const limits = poolType === 'stableswap' ? STABLE_NG_LIMITS : cryptoLimits
   curveApiWithWalletValidationSuite.run(params)
   createPoolAvailabilityValidationSuite.run(params)
@@ -80,8 +83,8 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     enforce(symbol?.trim()).isNotEmpty()
     enforce(encoder.encode(symbol ?? '').length).lte(limits.symbolMaxBytes)
   })
-  test('amplification', 'Enter a whole amplification within the factory limits', () => {
-    enforce(amplification).matches(/^\d+$/)
+  test('amplification', 'Enter an amplification within the factory limits', () => {
+    enforce(isFxSwap && amplification ? toFxSwapContractAmplification(amplification) : amplification).matches(/^\d+$/)
     enforce(Number(amplification)).gte(limits.amplification.min).lte(limits.amplification.max)
   })
 

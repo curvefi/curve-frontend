@@ -38,6 +38,15 @@ export const TWOCRYPTO_LIMITS = {
   initialPrice: { min: '0.000000000001', max: '1000000000000' },
 }
 
+export const FXSWAP_A_SCALE = 10_000
+export const FXSWAP_LIMITS = {
+  ...TWOCRYPTO_LIMITS,
+  amplification: {
+    min: TWOCRYPTO_LIMITS.amplification.min / FXSWAP_A_SCALE,
+    max: TWOCRYPTO_LIMITS.amplification.max / FXSWAP_A_SCALE,
+  },
+}
+
 export const TRICRYPTO_LIMITS = {
   ...TWOCRYPTO_LIMITS,
   nameMaxBytes: 64,
