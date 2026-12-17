@@ -64,14 +64,12 @@ describe(`Stellar mainnet pool page (${BREAKPOINT}, ${WIDTH}x${HEIGHT})`, () => 
     cy.get('@history').find('canvas', TIMEOUTS['prices.snapshots']).should('be.visible')
   })
 
-  it('loads swaps and liquidity activity without a wallet', () => {
-    ;['swaps', 'liquidity'].forEach(tab => {
-      clickTab('tab', tab, TIMEOUTS['prices.pools'])
-      cy.get('[data-testid="pool-ohlc-and-activity"]').within(() => {
-        cy.get(`[data-testid="tab-${tab}"]`).should('have.attr', 'aria-selected', 'true')
-        cy.get('[data-testid="data-table"]', TIMEOUTS['prices.activity']).should('be.visible')
-        cy.get('[data-testid="error-message"]').should('not.exist')
-      })
+  it('loads pool activity without a wallet', () => {
+    clickTab('tab', 'activity', TIMEOUTS['prices.pools'])
+    cy.get('[data-testid="pool-ohlc-and-activity"]').within(() => {
+      cy.get('[data-testid="tab-activity"]').should('have.attr', 'aria-selected', 'true')
+      cy.get('[data-testid="data-table"]', TIMEOUTS['prices.activity']).should('be.visible')
+      cy.get('[data-testid="error-message"]').should('not.exist')
     })
   })
 })

@@ -5,7 +5,7 @@ import {
 } from '@cy/support/helpers/llamalend/market-details.helpers'
 import { blockUnmockedApis } from '@cy/support/helpers/llamalend/market-list-mocks'
 import { getMarketPath, getTestMarket, getVaultPath } from '@cy/support/helpers/llamalend/markets.utils'
-import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/mocks/llamalend-chart.mocks'
+import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/scenario/mocked/llamalend-chart.mocks'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
 

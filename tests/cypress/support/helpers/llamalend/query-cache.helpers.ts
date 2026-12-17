@@ -8,7 +8,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { QUERY_CATEGORIES } from '@ui/features/queries/query-categories'
 import { queryClient } from '@ui/features/queries/query-client'
 import { readContractsQueryOptions } from '@wagmi/core/query'
-import { createMockLendMarket } from './mock-market.helpers'
+import { createMockLendMarket } from './scenario/mocked/llama-api.mocks'
 import { mockedWagmiConfig } from './test-wagmi.helpers'
 
 const seedErc20BalanceQuery = ({

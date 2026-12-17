@@ -5,7 +5,6 @@ import { normalizeRangeFilterDefaults, parseRangeFilter, serializeRangeFilter } 
 import { useDebounce } from '@ui/hooks/useDebounce'
 
 export const useRangeFilter = <TColumnId extends string>({
-  isLoading = false,
   columnFiltersById,
   setColumnFilter,
   id,
@@ -19,13 +18,12 @@ export const useRangeFilter = <TColumnId extends string>({
   id: TColumnId
   min?: number
   max?: number
-  isLoading?: boolean
 }) => {
   const serializedFilter = columnFiltersById[id]
   const initialValue = useMemo((): Range<number | null> => {
     const [minFilter, maxFilter] = parseRangeFilter(serializedFilter) ?? []
-    return [minFilter ?? (isLoading ? null : displayDefaultMin), maxFilter ?? (isLoading || max == null ? null : max)]
-  }, [serializedFilter, displayDefaultMin, isLoading, max])
+    return [minFilter ?? displayDefaultMin, maxFilter ?? max ?? null]
+  }, [serializedFilter, displayDefaultMin, max])
   const callback = useCallback(
     (newRange: Range<number | null>) =>
       setColumnFilter(id, serializeRangeFilter(normalizeRangeFilterDefaults(newRange, [defaultMin, max]))),

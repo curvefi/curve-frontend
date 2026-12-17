@@ -122,6 +122,7 @@ jobs:
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
           TEST_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.iteration }}
+          TEST_ITERATION: ${{ matrix.iteration }} # the mocked llamalend tests alternate mint and lend kinds
 
       - uses: actions/upload-artifact@v7
         if: failure()

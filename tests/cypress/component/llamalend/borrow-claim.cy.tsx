@@ -1,21 +1,13 @@
-import { BorrowClaimForm } from '@/llamalend/features/borrow/components/BorrowClaimForm'
 import {
   checkBorrowClaimDetailsLoaded,
   checkBorrowClaimTableState,
-  createBorrowClaimScenario,
   submitBorrowClaim,
   validateBorrowClaimFormState,
-} from '@cy/support/helpers/llamalend/borrow/claim.helpers'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
-import { Chain } from '@primitives/network.utils'
+} from '@cy/support/helpers/llamalend/forms/borrow-claim.helpers'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const chainId = Chain.Ethereum
 const testCases = [
   { title: 'no rewards', claimableCrv: '0' },
   { title: 'CRV rewards present', claimableCrv: '5.00' },
@@ -26,29 +18,20 @@ describe('BorrowClaimForm (mocked)', () => {
 
   testCases.forEach(({ title, claimableCrv }) => {
     it(`shows ${title} state`, () => {
-      const { market, llamaApi, expected, assertPreSubmit, assertSubmit } = createBorrowClaimScenario({
-        chainId,
-        claimableCrv,
-      })
+      const scenario = setupMockedScenario('borrow-claim', { claimableCrv })
+      const { expected, assert } = scenario
 
-      setLlamaApi(llamaApi)
-      setGasInfo({ chainId })
-
-      cy.mount(
-        <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-          <BorrowClaimForm networks={llamaNetworks} />
-        </MockLoanTestWrapper>,
-      )
+      cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-claim" />)
 
       checkBorrowClaimTableState(expected.table)
       validateBorrowClaimFormState({ crvButtonDisabled: expected.crvButtonDisabled })
 
       checkBorrowClaimDetailsLoaded({ hasCrvRewards: expected.shouldClaimCrv })
-      cy.then(assertPreSubmit)
+      cy.then(assert.beforeSubmit)
 
       if (!expected.shouldClaimCrv) return
 
-      submitBorrowClaim().then(assertSubmit)
+      submitBorrowClaim().then(assert.afterSubmit)
     })
   })
 })

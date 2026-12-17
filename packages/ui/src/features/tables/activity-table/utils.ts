@@ -1,7 +1,7 @@
 import type { Timestamp } from '@curvefi/prices-api/timestamp'
 import type { Address } from '@primitives/address.utils'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
-import type { Nullish } from '@primitives/objects.utils'
+import { maybe, notFalsy, type Nullish } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { REFRESH_INTERVAL } from '@ui/lib/time'
 import type { ActivityTokenDelta } from './types'
@@ -28,13 +28,13 @@ export const formatActivityUsdValue = (
 export const getChangeColor = (amount: number, positive: 'success' | 'error', negative: 'success' | 'error') =>
   amount > 0 ? positive : amount < 0 ? negative : 'textPrimary'
 
-export const getSwapDeltas = (
-  sold: Omit<ActivityTokenDelta, 'label'>,
-  bought: Omit<ActivityTokenDelta, 'label'>,
-): ActivityTokenDelta[] => [
-  { ...sold, amount: -sold.amount, label: t`Sold` },
-  { ...bought, label: t`Bought` },
-]
+type SwapDelta = Omit<ActivityTokenDelta, 'label' | 'amount'> & { amount: number | null }
+
+export const getSwapDeltas = (sold: SwapDelta, bought: SwapDelta): ActivityTokenDelta[] =>
+  notFalsy(
+    maybe(sold.amount, amount => ({ ...sold, amount: -amount, label: t`Sold` })),
+    maybe(bought.amount, amount => ({ ...bought, amount, label: t`Bought` })),
+  )
 
 /** Give each delta row a specific key in case the query updates with new data so rerendering works correctly. */
 export const getActivityDeltaKey = (label: string, address: Address | undefined, index: number) =>

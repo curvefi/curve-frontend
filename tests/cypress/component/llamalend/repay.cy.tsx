@@ -1,105 +1,100 @@
-import { RepayForm } from '@/llamalend/features/manage-loan/components/RepayForm'
-import { getTokens } from '@/llamalend/llama.utils'
-import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  fakeCollateralEvents,
-  TEST_ADDRESS,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createRepayScenario } from '@cy/support/helpers/llamalend/mocks/repay.mocks'
-import { seedCrvUsdBalance } from '@cy/support/helpers/llamalend/query-cache.helpers'
+import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   checkRepayDetailsLoaded,
   selectRepayToken,
   submitRepayForm,
   writeRepayLoanForm,
-} from '@cy/support/helpers/llamalend/repay-loan.helpers'
+} from '@cy/support/helpers/llamalend/forms/repay.helpers'
 import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
-import { MarketVersion } from '@evm-ui/types/market'
-import { CRVUSD_ADDRESS } from '@evm-ui/utils'
-import { constQ } from '@ui/features/queries/util'
+  getRepayFromCollateral,
+  hasCalldataLimit,
+  LOAN_KIND_NAMES,
+  type LoanKind,
+  needsControllerApproval,
+  pickLoanKinds,
+} from '@cy/support/helpers/llamalend/kinds'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import {
+  ZAP_V2_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const CHAIN_ID = 1
+const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
 
-const testCases = [
+type TestCase = MockedTestCase<'repay'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
+
+const testCases: TestCase[] = [
   ...[
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: true, title: 'fills and submits (already approved)' },
-    { ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE, approved: false, title: 'fills, approves, and submits' },
-  ].map(testCase => ({ ...testCase, leverage: false, repayToken: 'borrowed' as const })),
-  {
-    ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-    approved: true, // repaying from the position collateral needs no token approval
-    title: 'fills and submits with leverage',
-    leverage: true,
-    repayToken: 'collateral' as const,
-  },
-  {
-    title: 'approves delegation and repays on LLv2 with oversized calldata',
-    approved: true,
-    leverage: true,
-    repayToken: 'collateral',
+    { approved: true, title: 'fills and submits (already approved)', buttonText: 'Repay' },
+    { approved: false, title: 'fills, approves, and submits', buttonText: 'Approve & Repay' },
+    { full: true, approved: true, title: 'repays in full and closes', buttonText: 'Repay & Close Position' },
+    {
+      full: true,
+      approved: false,
+      title: 'approves, repays in full and closes',
+      buttonText: 'Approve, Repay & Close Position',
+    },
+  ].flatMap(row => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...row, kind }))),
+  // repaying from the position collateral needs no token approval, and a full repay sells it through the zap too
+  ...[
+    { title: 'repays from the position collateral', buttonText: 'Repay from Position' },
+    {
+      full: true,
+      title: 'repays in full from the position collateral and closes',
+      buttonText: 'Repay & Close Position',
+    },
+  ].flatMap(row =>
+    pickLoanKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
+      ...row,
+      kind,
+      repayFrom: 'collateral' as const,
+    })),
+  ),
+  // the delegation zaps have no legacy calldata limit
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
+    kind,
+    repayFrom: 'collateral' as const,
     controllerApproved: false,
-    marketVersion: MarketVersion.v2,
     routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-  },
+    title: 'approves delegation and repays from the position with oversized calldata',
+    buttonText: 'Approve & Repay from Position',
+  })),
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
+    {
+      kind,
+      repayFrom: 'collateral' as const,
+      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      title: 'submits calldata at the size limit',
+      buttonText: 'Repay from Position',
+    },
+    {
+      kind,
+      repayFrom: 'collateral' as const,
+      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      isBlocked: true as const,
+      title: 'warns and blocks calldata above the size limit',
+    },
+  ]),
 ]
 
 describe('RepayForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(
-    ({ approved, leverage, repayToken, title, controllerApproved = true, marketVersion, routeCalldata }) => {
-      it(title, () => {
-        const { borrow, collateral, currentDebt, futureDebt, llamaApi, market, assertPreSubmit, assertSubmit } =
-          createRepayScenario({
-            chainId: CHAIN_ID,
-            approved,
-            leverage,
-            controllerApproved,
-            marketVersion,
-            routeCalldata,
-          })
+  testCases.forEach(testCase => {
+    it(`${testCase.kind}: ${testCase.title}`, () => {
+      const scenario = setupMockedScenario('repay', testCase)
+      cy.mount(<LlamalendFormTest scenario={scenario} form="repay" />)
 
-        const onPricesUpdated = cy.spy().as('onPricesUpdated')
-        const amount = repayToken === 'collateral' ? collateral : borrow
-        const { collateralToken } = getTokens(market)
-        const token =
-          repayToken === 'collateral'
-            ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
-            : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }
+      selectRepayToken(scenario.repayToken)
+      writeRepayLoanForm(scenario, scenario.inputs)
+      if (testCase.isBlocked) return checkRouteBlocked('repay')
+      checkLoanSubmitButton('repay', testCase.buttonText)
+      checkRepayDetailsLoaded(scenario, scenario.details)
 
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId: CHAIN_ID })
-        seedCrvUsdBalance({ chainId: CHAIN_ID, addresses: [TEST_ADDRESS], min: borrow })
-
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <RepayForm
-              networks={llamaNetworks}
-              onPricesUpdated={onPricesUpdated}
-              collateralEvents={constQ(fakeCollateralEvents)}
-            />
-          </MockLoanTestWrapper>,
-        )
-
-        selectRepayToken({ ...token, hasRepayTokenDropdown: leverage })
-        writeRepayLoanForm({ amount, waitForRoutes: leverage, isMocked: true })
-        checkRepayDetailsLoaded({
-          debt: { current: currentDebt, future: futureDebt, symbol: 'crvUSD' },
-          leverageEnabled: leverage,
-          controllerApproved,
-          isMocked: true,
-        })
-
-        cy.then(assertPreSubmit)
-        submitRepayForm({ controllerApproved, isMocked: true }).then(assertSubmit)
-      })
-    },
-  )
+      cy.then(scenario.assert.beforeSubmit)
+      submitRepayForm(scenario).then(scenario.assert.afterSubmit)
+    })
+  })
 })

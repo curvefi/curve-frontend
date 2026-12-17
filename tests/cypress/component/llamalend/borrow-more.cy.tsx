@@ -1,136 +1,95 @@
-import { BorrowMoreForm } from '@/llamalend/features/manage-loan/components/BorrowMoreForm'
-import { oneDecimal } from '@cy/support/generators'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
   writeBorrowMoreForm,
-} from '@cy/support/helpers/llamalend/borrow-more.helpers'
+} from '@cy/support/helpers/llamalend/forms/borrow-more.helpers'
+import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
-  DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-  fakeCollateralEvents,
+  hasCalldataLimit,
+  hasLeveragedBorrowMore,
+  LOAN_KIND_NAMES,
+  needsControllerApproval,
+  pickLoanKinds,
+} from '@cy/support/helpers/llamalend/kinds'
+import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
+import {
+  ZAP_V2_LEGACY_LIMIT_CALLDATA,
   ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-} from '@cy/support/helpers/llamalend/mock-loan-test-data'
-import { MockLoanTestWrapper } from '@cy/support/helpers/llamalend/MockLoanTestWrapper'
-import { createBorrowMoreScenario } from '@cy/support/helpers/llamalend/mocks/borrow-more.mocks'
-import {
-  llamaNetworks,
-  setupMockedLlamalendComponentTest,
-  setGasInfo,
-  setLlamaApi,
-} from '@cy/support/helpers/llamalend/test-context.helpers'
-import { MarketVersion } from '@evm-ui/types/market'
-import { Chain } from '@primitives/network.utils'
-import { constQ } from '@ui/features/queries/util'
+} from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
+import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const chainId = Chain.Ethereum
+type TestCase = MockedTestCase<'borrow-more'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
-const testCases = [
-  ...[
-    {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-      approved: true,
-      title: 'fills and submits (already approved)',
-      withCollateral: false,
-      buttonText: 'Borrow More',
-    },
-    {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-      approved: false,
-      title: 'fills, approves, and submits',
-      withCollateral: false,
-      buttonText: 'Approve & Borrow More',
-    },
-    {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-      approved: true,
-      title: 'fills with collateral and submits',
-      withCollateral: true,
-      buttonText: 'Add & Borrow More',
-    },
-    {
-      ...DEFAULT_CONTROLLER_APPROVAL_TEST_CASE,
-      approved: false,
-      title: 'fills with collateral, approves and submits',
-      withCollateral: true,
-      buttonText: 'Approve, Add & Borrow More',
-    },
-  ].flatMap(testCase => [
-    { ...testCase, leverage: false },
-    { ...testCase, title: `${testCase.title} with zapV2 leverage`, leverage: true },
-  ]),
+const VARIANTS = [
+  { approved: true, title: 'fills and submits (already approved)', withCollateral: false, buttonText: 'Borrow More' },
   {
-    title: 'approves delegation and borrows more on LLv2 with oversized calldata',
-    approved: true,
+    approved: false,
+    title: 'fills, approves, and submits',
     withCollateral: false,
     buttonText: 'Approve & Borrow More',
-    leverage: true,
-    controllerApproved: false,
-    marketVersion: MarketVersion.v2,
-    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
   },
+  { approved: true, title: 'fills with collateral and submits', withCollateral: true, buttonText: 'Add & Borrow More' },
+  {
+    approved: false,
+    title: 'fills with collateral, approves and submits',
+    withCollateral: true,
+    buttonText: 'Approve, Add & Borrow More',
+  },
+]
+
+const testCases: TestCase[] = [
+  ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
+  ...VARIANTS.flatMap(variant =>
+    pickLoanKinds(LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore)).map(kind => ({
+      ...variant,
+      kind,
+      withLeverage: true,
+      title: `${variant.title} with leverage`,
+    })),
+  ),
+  // the delegation zaps have no legacy calldata limit
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
+    kind,
+    title: 'approves delegation and borrows more with oversized calldata',
+    buttonText: 'Approve & Borrow More',
+    withLeverage: true,
+    controllerApproved: false,
+    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+  })),
+  ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
+    {
+      kind,
+      title: 'submits calldata at the size limit',
+      buttonText: 'Borrow More',
+      withLeverage: true,
+      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+    },
+    {
+      kind,
+      title: 'warns and blocks calldata above the size limit',
+      withLeverage: true,
+      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      isBlocked: true as const,
+    },
+  ]),
 ]
 
 describe('BorrowMoreForm (mocked)', () => {
   beforeEach(setupMockedLlamalendComponentTest)
 
-  testCases.forEach(
-    ({
-      approved,
-      title,
-      withCollateral,
-      leverage,
-      buttonText,
-      controllerApproved = true,
-      marketVersion,
-      routeCalldata,
-    }) => {
-      it(title, () => {
-        const userCollateral = withCollateral ? oneDecimal(0.01, 0.5, 3) : undefined
-        const { borrow, expectedCurrentDebt, expectedFutureDebt, llamaApi, market, assertPreSubmit, assertSubmit } =
-          createBorrowMoreScenario({
-            chainId,
-            approved,
-            collateral: userCollateral,
-            leverage,
-            leverageImplementation: leverage ? 'zapV2' : undefined,
-            controllerApproved,
-            marketVersion,
-            routeCalldata,
-          })
+  testCases.forEach(testCase => {
+    it(`${testCase.kind}: ${testCase.title}`, () => {
+      const scenario = setupMockedScenario('borrow-more', testCase)
+      cy.mount(<LlamalendFormTest scenario={scenario} form="borrow-more" />)
 
-        setLlamaApi(llamaApi)
-        setGasInfo({ chainId })
+      writeBorrowMoreForm(scenario, scenario.inputs)
+      if (testCase.isBlocked) return checkRouteBlocked('borrow-more')
+      checkLoanSubmitButton('borrow-more', testCase.buttonText)
+      checkBorrowMoreDetailsLoaded(scenario, scenario.details)
 
-        cy.mount(
-          <MockLoanTestWrapper llamaApi={llamaApi} market={market}>
-            <BorrowMoreForm
-              networks={llamaNetworks}
-              onPricesUpdated={cy.spy()}
-              collateralEvents={constQ(fakeCollateralEvents)}
-            />
-          </MockLoanTestWrapper>,
-        )
-        writeBorrowMoreForm({
-          debt: borrow,
-          userCollateral,
-          hasBorrowMoreLeverage: leverage,
-          leverageEnabled: leverage,
-          waitForRoutes: leverage,
-          isMocked: true,
-        })
-        // enabled once the debounced inputs apply, so the details below are for the typed values
-        cy.get('[data-testid="borrow-more-submit-button"]').should('be.enabled').and('have.text', buttonText)
-        checkBorrowMoreDetailsLoaded({
-          expectedCurrentDebt,
-          expectedFutureDebt,
-          leverageEnabled: leverage,
-          borrowedSymbol: 'crvUSD',
-          controllerApproved,
-          isMocked: true,
-        })
-        cy.then(assertPreSubmit)
-        submitBorrowMoreForm({ controllerApproved, isMocked: true }).then(assertSubmit)
-      })
-    },
-  )
+      cy.then(scenario.assert.beforeSubmit)
+      submitBorrowMoreForm(scenario).then(scenario.assert.afterSubmit)
+    })
+  })
 })
