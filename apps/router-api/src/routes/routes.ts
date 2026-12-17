@@ -1,17 +1,23 @@
 import type { FastifyRequest } from 'fastify'
 import lodash from 'lodash'
+import memoize from 'memoizee'
+import { getSanctionedAddresses } from '@curvefi/prices-api/general'
 import { handleTimeout } from '@primitives/promise.utils'
 import { type RouterRouteResponse } from '@primitives/router.utils'
 import { buildCurveRouteResponse } from '../curve-router/curve-router'
 import { buildCurveSolverRouteResponse } from '../curve-solver-router/curve-solver-router'
 import { buildEnsoRouteResponse } from '../enso-router/enso-router'
-import { decimalCompare, decimalMax } from '../router.utils'
+import { decimalCompare, decimalMax, HttpError, ROUTE_TIMEOUT, SANCTIONS_REFRESH_INTERVAL } from '../router.utils'
 import { buildZeroExRouteResponse } from '../zeroex-router/zeroex-router'
 import { type RoutesQuery } from './routes.schemas'
 
 // eslint-disable-next-line @typescript-eslint/unbound-method
 const { partition } = lodash // bundler crashes when using new-style imports
-const ROUTE_TIMEOUT = 30_000 // 30 seconds
+
+const getSanctionsList = memoize(
+  async () => new Set((await getSanctionedAddresses()).map(address => address.toLowerCase())),
+  { promise: true, maxAge: SANCTIONS_REFRESH_INTERVAL },
+)
 
 const routers = {
   curve: buildCurveRouteResponse,
@@ -29,7 +35,11 @@ const sortRoutes = (a: RouterRouteResponse, b: RouterRouteResponse) =>
  */
 export const getRoutes = async (request: FastifyRequest<{ Querystring: RoutesQuery }>) => {
   const query = request.query
-  const { router = ['curve'] } = query
+  const { router = ['curve'], userAddress } = query
+
+  if (userAddress && (await getSanctionsList()).has(userAddress.toLowerCase())) {
+    throw new HttpError(403, 'The wallet address is sanctioned.')
+  }
 
   const results = await Promise.allSettled(
     router.map(router =>

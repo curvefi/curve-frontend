@@ -2,6 +2,10 @@ import { BigNumber } from 'bignumber.js'
 import { formatUnits, parseUnits } from 'viem'
 import type { Decimal } from '@primitives/decimal.utils'
 
+export const ROUTE_TIMEOUT = 30_000 // 30 seconds
+export const CURVE_REFRESH_INTERVAL = 60_000
+export const SANCTIONS_REFRESH_INTERVAL = 5 * 60_000 // 5 minutes
+
 /**
  * Returns the maximum Decimal value from an array of Decimals, without losing precision.
  */
