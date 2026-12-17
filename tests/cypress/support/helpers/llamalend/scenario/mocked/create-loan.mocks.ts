@@ -61,7 +61,7 @@ export const createCreateLoanScenario = ({
   const controllerApproval = createControllerApprovalStubs(controllerApproved)
   const maxLeverage = oneDecimal(1.5, 10, 2)
 
-  const unleveragedStubs = {
+  const normalStubs = {
     createLoanHealth: createStub(oneDecimal(1, 98, 2)),
     createLoanPrices: createStub(prices),
     createLoanMaxRecv: createStub(maxDebt),
@@ -115,23 +115,23 @@ export const createCreateLoanScenario = ({
     kind,
     loan: {
       estimateGas: {
-        createLoan: unleveragedStubs.estimateGasCreateLoan,
-        createLoanApprove: unleveragedStubs.estimateGasCreateLoanApprove,
+        createLoan: normalStubs.estimateGasCreateLoan,
+        createLoanApprove: normalStubs.estimateGasCreateLoanApprove,
       },
-      createLoanHealth: unleveragedStubs.createLoanHealth,
-      createLoanPrices: unleveragedStubs.createLoanPrices,
-      createLoanMaxRecv: unleveragedStubs.createLoanMaxRecv,
-      createLoanIsApproved: unleveragedStubs.createLoanIsApproved,
-      createLoanApprove: unleveragedStubs.createLoanApprove,
-      createLoan: unleveragedStubs.createLoan,
+      createLoanHealth: normalStubs.createLoanHealth,
+      createLoanPrices: normalStubs.createLoanPrices,
+      createLoanMaxRecv: normalStubs.createLoanMaxRecv,
+      createLoanIsApproved: normalStubs.createLoanIsApproved,
+      createLoanApprove: normalStubs.createLoanApprove,
+      createLoan: normalStubs.createLoan,
     },
     leverage: {
       ...zapV0Stubs,
-      createLoanIsApproved: unleveragedStubs.createLoanIsApproved,
-      createLoanApprove: unleveragedStubs.createLoanApprove,
+      createLoanIsApproved: normalStubs.createLoanIsApproved,
+      createLoanApprove: normalStubs.createLoanApprove,
       estimateGas: {
         createLoan: zapV0Stubs.estimateGasCreateLoan,
-        createLoanApprove: unleveragedStubs.estimateGasCreateLoanApprove,
+        createLoanApprove: normalStubs.estimateGasCreateLoanApprove,
       },
     },
     leverageZapV2: {
@@ -164,10 +164,10 @@ export const createCreateLoanScenario = ({
       approved,
       controllerApproved,
       controllerApproval,
-      unleveragedStubs,
+      normalStubs,
       zapV0Stubs,
       zapV2Stubs,
-      unleveragedExpected: {
+      normalExpected: {
         query: [collateral, borrow, presetRange],
         maxRecv: [collateral, presetRange],
         isApproved: [collateral],

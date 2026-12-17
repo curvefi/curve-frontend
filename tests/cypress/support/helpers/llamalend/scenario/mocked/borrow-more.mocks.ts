@@ -48,7 +48,7 @@ export const createBorrowMoreScenario = ({
   const borrowMoreApprove = createTransactionStub(TEST_TX_HASH)
   const borrowMoreLeverageApprove = createTransactionStub(TEST_TX_HASH)
   const controllerApproval = createControllerApprovalStubs(controllerApproved)
-  const unleveragedStubs = {
+  const normalStubs = {
     parameters: createStub(oneRatePair()),
     estimateGasBorrowMore: createStub(oneInt(120_000, 240_000)),
     estimateGasBorrowMoreApprove: createStub(oneInt(90_000, 180_000)),
@@ -62,7 +62,7 @@ export const createBorrowMoreScenario = ({
     userPrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
   } as const
   const zapV2Stubs = {
-    parameters: unleveragedStubs.parameters,
+    parameters: normalStubs.parameters,
     estimateGasBorrowMore: createStub(oneInt(120_000, 240_000)),
     estimateGasBorrowMoreApprove: createStub(oneInt(90_000, 180_000)),
     borrowMoreExpectedMetrics: createStub({
@@ -85,8 +85,8 @@ export const createBorrowMoreScenario = ({
     borrowMoreFutureLeverage: createStub(oneDecimal(1.1, 6, 2)),
     maxLeverage: createStub(oneDecimal(1.5, 10, 2)),
     calcMinRecv: createSyncStub(ROUTE_MIN_RECV),
-    loanExists: unleveragedStubs.loanExists,
-    userPrices: unleveragedStubs.userPrices,
+    loanExists: normalStubs.loanExists,
+    userPrices: normalStubs.userPrices,
   } as const
 
   if (leverageEnabled) mockRouterRoutes(routeCalldata)
@@ -139,7 +139,7 @@ export const createBorrowMoreScenario = ({
       ...expectedRoute,
     },
   } as const
-  const unleveragedExpected = {
+  const normalExpected = {
     health: [collateral, borrow] as const,
     maxRecv: [collateral] as const,
     isApproved: [collateral] as const,
@@ -150,25 +150,25 @@ export const createBorrowMoreScenario = ({
   } as const
   const loan = {
     estimateGas: {
-      borrowMore: unleveragedStubs.estimateGasBorrowMore,
-      borrowMoreApprove: unleveragedStubs.estimateGasBorrowMoreApprove,
+      borrowMore: normalStubs.estimateGasBorrowMore,
+      borrowMoreApprove: normalStubs.estimateGasBorrowMoreApprove,
     },
-    borrowMoreHealth: unleveragedStubs.borrowMoreHealth,
-    borrowMoreMaxRecv: unleveragedStubs.borrowMoreMaxRecv,
-    borrowMoreIsApproved: unleveragedStubs.borrowMoreIsApproved,
-    borrowMoreApprove: unleveragedStubs.borrowMoreApprove,
-    borrowMore: unleveragedStubs.borrowMore,
-    borrowMorePrices: unleveragedStubs.borrowMorePrices,
+    borrowMoreHealth: normalStubs.borrowMoreHealth,
+    borrowMoreMaxRecv: normalStubs.borrowMoreMaxRecv,
+    borrowMoreIsApproved: normalStubs.borrowMoreIsApproved,
+    borrowMoreApprove: normalStubs.borrowMoreApprove,
+    borrowMore: normalStubs.borrowMore,
+    borrowMorePrices: normalStubs.borrowMorePrices,
   }
   const { market, testMarket, rates } = createMockLoanMarket({
     kind,
     loan,
     leverageZapV2,
-    parameters: unleveragedStubs.parameters,
+    parameters: normalStubs.parameters,
     userState: createStub({ collateral: '1', stablecoin: '0', debt: expectedCurrentDebt }),
     userHealth: createStub(oneDecimal(20, 80, 2)),
-    loanExists: unleveragedStubs.loanExists,
-    userPrices: unleveragedStubs.userPrices,
+    loanExists: normalStubs.loanExists,
+    userPrices: normalStubs.userPrices,
   })
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
@@ -185,9 +185,9 @@ export const createBorrowMoreScenario = ({
       approved,
       controllerApproved,
       controllerApproval,
-      unleveragedStubs: { ...unleveragedStubs, rates },
+      normalStubs: { ...normalStubs, rates },
       zapV2Stubs,
-      unleveragedExpected,
+      normalExpected,
       zapV2Expected,
     }),
   }
