@@ -43,6 +43,12 @@ runEndpointCases('lending', [
   endpointCase('getMarketCollateralEvents', 'lending', () =>
     lending.getMarketCollateralEvents({ ...llamalendMarketSeed(), endpoint: 'lending' }, requestOptions),
   ),
+  endpointCase('getMarketActivity', 'crvusd', () =>
+    lending.getMarketActivity({ ...crvUsdMarketSeed(), endpoint: 'crvusd' }, requestOptions),
+  ),
+  endpointCase('getMarketActivity', 'lending', () =>
+    lending.getMarketActivity({ ...llamalendMarketSeed(), endpoint: 'lending' }, requestOptions),
+  ),
   endpointCase('getUserMarketCollateralEvents', () =>
     lending.getUserMarketCollateralEvents(
       llamalendUserSeed().user,

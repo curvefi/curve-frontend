@@ -1,44 +1,37 @@
-import { type ReactNode, useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { BandsChart } from '@/llamalend/features/bands-chart/BandsChart'
 import { useBandsChartPalette } from '@/llamalend/features/bands-chart/hooks/useBandsChartPalette'
+import { useBandsData } from '@/llamalend/features/bands-chart/hooks/useBandsData'
 import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedBandsData'
-import type { ChartDataPoint } from '@/llamalend/features/bands-chart/types'
 import { useMarketContext } from '@/llamalend/features/market-context'
-import type { LlammaOhlcChartMode } from '@/llamalend/hooks/useLlammaOhlcChartStateModel'
+import { useOhlcChartState } from '@/llamalend/hooks/useOhlcChartState'
 import { getTokensQuery } from '@/llamalend/llama.utils'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
-import { MarketRateType } from '@evm-ui/types/market'
+import type { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
-import type { Amount } from '@primitives/decimal.utils'
+import type { Amount, Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
-import { Tabs } from '@ui/components/Tabs/Tabs'
 import { TypographySkeleton } from '@ui/components/TypographySkeleton'
-import { OhlcChart, type OhlcChartProps } from '@ui/features/candle-chart/OhlcChart'
-import type { TimeOption } from '@ui/features/candle-chart/types'
+import { OhlcChart } from '@ui/features/candle-chart/OhlcChart'
 import { TIME_OPTIONS } from '@ui/features/charts/chart.utils'
 import { ChartFooter } from '@ui/features/charts/ChartFooter'
-import type { ChartSelections } from '@ui/features/charts/ChartHeader'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
 import { type LegendItem } from '@ui/features/charts/LegendSet'
 import { ToggleBandsChartButton } from '@ui/features/charts/ToggleBandsChartButton'
-import { fallbackQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
+import { fallbackQ, mapQuery, q, type Range } from '@ui/features/queries/util'
 import { useBandsChartVisible } from '@ui/features/storage/useLocalStorage'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
-import type { TabItem } from '@ui/hooks/useTabs'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { getTokenPairUnit } from '@ui/lib/tokens'
-import { useMarketActivityBorrowEventsTable } from '../features/market-activity/hooks/useMarketActivityBorrowEventsTable'
-import { useMarketActivitySupplyEventsTable } from '../features/market-activity/hooks/useMarketActivitySupplyEventsTable'
-import { useMarketActivitySwapsTable } from '../features/market-activity/hooks/useMarketActivitySwapsTable'
-import type { MarketBorrowActivityProps, MarketSupplyActivityProps } from '../features/market-activity/types'
+import { useMarketActivity } from '../features/market-activity/hooks/useMarketActivity'
 import { useMarketOraclePrice } from '../queries/market/market-oracle-price.query'
 import { useMarketPrice } from '../queries/market/market-price.query'
 
@@ -60,59 +53,6 @@ const useMarketTokenPair = () => {
   const tokens = getTokensQuery(marketQuery, apiMarket)
   return mapQuery(tokens, t => getTokenPairUnit([t.collateralToken?.symbol, t.borrowToken?.symbol] as const))
 }
-
-type ActivityProp = {
-  [MarketRateType.Borrow]: MarketBorrowActivityProps
-  [MarketRateType.Supply]: MarketSupplyActivityProps
-}
-type ChartAndActivityLayoutProps = {
-  chart: {
-    chartMode: LlammaOhlcChartMode | undefined
-    isLoading: boolean
-    selectedChartKey: string | undefined
-    setTimeOption: (option: TimeOption) => void
-    legendSets: LegendItem[]
-    ohlcChartProps: OhlcChartProps & { selectChartList: ChartSelections[] }
-  }
-  bands: QueryProp<ChartDataPoint[]>
-  activity: MarketBorrowActivityProps
-}
-
-const SwapsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
-  <ActivityTable
-    table={useMarketActivitySwapsTable(activity)}
-    emptyState={{ title: t`No swap data found.` }}
-    errorState={{ title: t`Could not load swap data.` }}
-  />
-)
-const BorrowEventsTab = ({ activity }: { activity: MarketBorrowActivityProps }) => (
-  <ActivityTable
-    table={useMarketActivityBorrowEventsTable(activity)}
-    emptyState={{ title: t`No borrow activity data found.` }}
-    errorState={{ title: t`Could not load borrow activity data.` }}
-  />
-)
-const SupplyEventsTab = ({ activity }: { activity: MarketSupplyActivityProps }) => (
-  <ActivityTable
-    table={useMarketActivitySupplyEventsTable(activity)}
-    emptyState={{ title: t`No supply activity data found.` }}
-    errorState={{ title: t`Could not load supply activity data.` }}
-  />
-)
-
-type MarketActivityTabsParams<T extends MarketRateType> = { activity: ActivityProp[T] }
-
-const MARKET_ACTIVITY_MENU: {
-  [K in MarketRateType]: readonly Omit<TabItem<string, MarketActivityTabsParams<K>>, 'subTabs'>[]
-} = {
-  [MarketRateType.Borrow]: [
-    { value: 'trades', label: t`Swaps`, component: SwapsTab },
-    { value: 'events', label: t`Activity`, component: BorrowEventsTab },
-  ],
-  [MarketRateType.Supply]: [{ value: 'events', label: t`Activity`, component: SupplyEventsTab }],
-}
-
-const ActivityTabsCard = ({ children }: { children: ReactNode }) => <Card size="small">{children}</Card>
 
 const MarketPriceMetrics = () => {
   const { chainId, marketId, apiMarket, tokens } = useMarketContext()
@@ -156,33 +96,41 @@ const MarketPriceMetrics = () => {
   )
 }
 
-export const MarketActivityLayout = <T extends MarketRateType>({
-  rateType,
-  activity,
-}: {
-  rateType: T
-  activity: ActivityProp[NoInfer<T>]
-}) => (
-  <Stack
-    data-testid={
-      { [MarketRateType.Borrow]: 'market-activity', [MarketRateType.Supply]: 'market-supply-activity' }[rateType]
-    }
-  >
-    <Tabs
-      menu={MARKET_ACTIVITY_MENU[rateType]}
-      params={{ activity }}
-      variant="contained"
-      ContentWrapper={ActivityTabsCard}
+export const MarketActivityCard = () => (
+  <Card size="small" data-testid="market-activity">
+    <CardHeader title={t`Market activity`} />
+    <ActivityTable
+      table={useMarketActivity()}
+      emptyState={{ title: t`No market activity found.` }}
+      errorState={{ title: t`Could not load market activity.` }}
     />
-  </Stack>
+  </Card>
 )
 
-export const MarketPriceChartLayout = ({ chart, bands }: Pick<ChartAndActivityLayoutProps, 'chart' | 'bands'>) => {
+type MarketPriceChartLayoutProps = { marketType: MarketType; previewPrices?: Range<Decimal> }
+
+export const MarketPriceChartLayout = ({ marketType, previewPrices }: MarketPriceChartLayoutProps) => {
   const tokenPair = useMarketTokenPair()
   const {
+    chainId,
+    blockchainId,
+    marketId,
+    marketQuery,
+    controllerAddress,
+    ammAddress,
     tokens: { collateralToken, borrowToken },
   } = useMarketContext()
+  const chart = useOhlcChartState({
+    marketType,
+    chainId,
+    blockchainId,
+    marketId,
+    previewPrices,
+    controllerAddress,
+    ammAddress,
+  })
   const [isBandsVisible, setIsBandsVisible] = useBandsChartVisible()
+  const bands = useBandsData({ chainId, market: marketQuery, enabled: isBandsVisible })
   const toggleBandsVisible = useCallback(() => setIsBandsVisible(prev => !prev), [setIsBandsVisible])
   const bandsPalette = useBandsChartPalette()
   const [candlePriceRange, setCandlePriceRange] = useState<{ min: number; max: number } | undefined>()

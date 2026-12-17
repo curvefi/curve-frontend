@@ -21,6 +21,7 @@ const { IconSize } = SizesAndSpaces
 type TokenOptionCallbacks = { onToken: () => void }
 
 type TokenOptionsProps = {
+  description?: string
   addressLabel?: string
   balance?: QueryOrValue<Decimal>
   tokenPrice?: QueryOrValue<number>
@@ -34,6 +35,7 @@ export const TokenOption = ({
   address,
   lpCoins,
   addressLabel = shortenString(address),
+  description,
   balance: balanceProp,
   tokenPrice: tokenPriceProp,
   disabled,
@@ -81,6 +83,12 @@ export const TokenOption = ({
             <Typography variant="bodyMBold" color={primary} sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {symbol}
             </Typography>
+
+            {description && (
+              <Typography variant="bodyXsRegular" color="textSecondary" noWrap>
+                {description}
+              </Typography>
+            )}
 
             {hasBalance && (
               // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Existing violation before enabling this rule.

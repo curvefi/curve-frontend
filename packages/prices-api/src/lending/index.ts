@@ -1,5 +1,5 @@
 import type { Address, Hex } from '@primitives/address.utils'
-import { fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -73,6 +73,22 @@ export async function getMarketCollateralEvents(
   )
 
   return Schema.getMarketCollateralEventsResponse.parse(response)
+}
+
+export type GetMarketActivityParams = GetMarketCollateralEventsParams
+
+export async function getMarketActivity(
+  { endpoint, blockchainId, controller, page, perPage }: GetMarketActivityParams,
+  options?: Options,
+) {
+  const host = getHost(options)
+  Schema.endpoint.parse(endpoint)
+  const query = addQueryString({ page, per_page: perPage })
+  const response = await fetch(`${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/activity${query}`, {
+    signal: options?.signal,
+  })
+
+  return Schema.getMarketActivityResponse.parse(response)
 }
 
 export async function getUserMarketCollateralEvents(
