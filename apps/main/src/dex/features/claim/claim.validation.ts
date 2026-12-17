@@ -1,4 +1,4 @@
-import { test } from 'vest'
+import { skipWhen, test } from 'vest'
 import { isAddress } from 'viem'
 import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
@@ -14,10 +14,20 @@ export const poolClaimValidationSuite = createValidationSuite((params: UserPoolP
 
 export type PoolClaimVariables = { tokenAddresses: Address[] }
 
+const validateTokenAddresses = (field: string, addresses: Address[]) =>
+  test(field, 'Valid reward token addresses are required', () => {
+    enforce(addresses).isArray().isNotEmpty()
+    enforce(addresses?.every(address => isAddress(address))).equals(true)
+  })
+
+export type PoolClaimComputed = { crv: Address[]; rewards: Address[] }
+
+export const poolClaimFormValidationSuite = createValidationSuite(({ crv, rewards }: PoolClaimComputed) => {
+  skipWhen(!crv?.length, () => validateTokenAddresses('crv', crv))
+  skipWhen(!rewards?.length, () => validateTokenAddresses('rewards', rewards))
+})
+
 export const poolClaimMutationValidationSuite = createValidationSuite((params: UserPoolParams & PoolClaimVariables) => {
   poolClaimValidationSuite.run(params)
-  test('tokenAddresses', 'Valid reward token addresses are required', () => {
-    enforce(params.tokenAddresses).isArray().isNotEmpty()
-    enforce(params.tokenAddresses?.every(address => isAddress(address))).equals(true)
-  })
+  validateTokenAddresses('tokenAddresses', params.tokenAddresses)
 })
