@@ -1,29 +1,14 @@
-import { MarketType } from '@evm-ui/types/market'
-import { TooltipWrapper, TooltipDescription } from '@ui/components/TooltipComponents'
+import { TooltipDescription, TooltipFormula, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 
-type SolvencyTooltipType = MarketType | 'overview'
+export const SOLVENCY_TITLE = t`Market solvency`
 
-const descriptions: Record<SolvencyTooltipType, string[]> = {
-  [MarketType.Lend]: [
-    t`Solvency shows the share of total supplied liquidity that remains covered after accounting for bad debt.`,
-    t`A lower solvency means a larger portion of suppliers' funds is no longer fully backed by healthy positions.`,
-  ],
-  [MarketType.Mint]: [
-    t`Mint markets issue crvUSD directly through the protocol against deposited collateral.`,
-    t`Because this debt is protocol-issued rather than borrowed from supplied liquidity, mint markets are always solvent.`,
-  ],
-  overview: [
-    t`For lending markets, solvency shows the share of total supplied liquidity that remains covered after accounting for bad debt.`,
-    t`For mint markets, crvUSD debt is issued directly by the protocol rather than borrowed from supplied liquidity.`,
-  ],
-}
-
-export const SolvencyTooltip = ({ type }: { type: SolvencyTooltipType }) => (
+export const SolvencyTooltipContent = () => (
   <TooltipWrapper>
-    {descriptions[type].map((description, index) => (
-      // eslint-disable-next-line @eslint-react/no-array-index-key -- Existing violation before enabling this rule.
-      <TooltipDescription key={`${type}-${index}`} text={description} />
-    ))}
+    <TooltipDescription text={t`Share of lender deposits still backed after bad debt.`} />
+    <TooltipFormula formula={t`Solvency = (total assets − bad debt) ÷ total assets`} />
+    <TooltipDescription text={t`Mint markets take no lender deposits, so they show no solvency.`} />
   </TooltipWrapper>
 )
+
+export const solvencyTooltip = () => ({ title: SOLVENCY_TITLE, body: <SolvencyTooltipContent /> })

@@ -6,9 +6,11 @@ import {
 import { getHealth } from '@/llamalend/health.utils'
 import type { CarryApr } from '@/llamalend/hooks/useCarryApr'
 import { type BorrowRates, formatReturnOnEquity } from '@/llamalend/rates.utils'
-import { CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltipContent'
-import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
-import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltipContent'
+import { carryAprTooltip } from '@/llamalend/tooltips/CarryAprTooltip'
+import { healthTooltip } from '@/llamalend/tooltips/HealthTooltip'
+import { liquidationBufferTooltip } from '@/llamalend/tooltips/LiquidationBufferTooltip'
+import { ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
+import { netBorrowAprTooltip } from '@/llamalend/tooltips/NetBorrowAprTooltip'
 import { ReturnToWalletActionInfo } from '@/llamalend/widgets/action-card/ReturnToWalletActionInfo'
 import { SmallLiquidationRangeChart } from '@/llamalend/widgets/small-liquidation-range-chart/SmallLiquidationRangeChart'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
@@ -17,7 +19,6 @@ import { useTheme } from '@mui/material/styles'
 import { Decimal } from '@primitives/decimal.utils'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { maybe, maybes, notFalsy } from '@primitives/objects.utils'
-import { Tooltip } from '@ui/components/Tooltip'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { ActionInfoGasEstimate, type TxGasInfo } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
 import { combineQueries } from '@ui/features/queries/combine'
@@ -160,6 +161,7 @@ export const LoanActionInfoList = ({
           {shouldShowNetBorrowApr && (
             <ActionInfo
               label={t`Net borrow APR`}
+              labelTooltip={netBorrowAprTooltip()}
               value={mapQuery(prevNetBorrowApr ?? DISABLED_Q, data => formatCappedRatePercent(data))}
               futureValue={mapQuery(netBorrowApr ?? DISABLED_Q, data => formatCappedRatePercent(data))}
               size="small"
@@ -169,7 +171,7 @@ export const LoanActionInfoList = ({
           {carryApr && (
             <ActionInfo
               label={t`Carry APR`}
-              labelTooltip={{ title: t`Carry APR`, body: <CarryAprTooltipContent /> }}
+              labelTooltip={carryAprTooltip()}
               value={mapQuery(carryApr.current, data => formatNumber(data, 'percent.rate'))}
               futureValue={mapQuery(carryApr.future, data => formatNumber(data, 'percent.rate'))}
               size="small"
@@ -182,7 +184,7 @@ export const LoanActionInfoList = ({
             <>
               <ActionInfo
                 label={t`Health`}
-                labelTooltip={{ title: t`Health`, body: <HealthTooltipContent /> }}
+                labelTooltip={healthTooltip()}
                 value={formatHealthQuery(oraclePrice, prevPrices ?? DISABLED_Q)}
                 futureValue={prices && !isFullRepay ? formatHealthQuery(oraclePrice, prices) : UNAVAILABLE_NOTATION}
                 size="small"
@@ -190,7 +192,7 @@ export const LoanActionInfoList = ({
               />
               <ActionInfo
                 label={t`Liquidation buffer`}
-                labelTooltip={{ title: t`Liquidation buffer`, body: <LiquidationBufferTooltipContent /> }}
+                labelTooltip={liquidationBufferTooltip()}
                 value={mapQuery(prevLiquidationBuffer ?? DISABLED_Q, data => formatNumber(data, 'percent.value'))}
                 futureValue={
                   liquidationBuffer && !isFullRepay
@@ -225,11 +227,8 @@ export const LoanActionInfoList = ({
           )}
           {(loanToValue ?? prevLoanToValue) && (
             <ActionInfo
-              label={
-                <Tooltip title={t`Loan to value ratio`} placement="top">
-                  <span>{t`LTV`}</span>
-                </Tooltip>
-              }
+              label={t`LTV`}
+              labelTooltip={ltvTooltip()}
               value={mapQuery(prevLoanToValue ?? DISABLED_Q, data => formatNumber(data, 'percent.rate'))}
               futureValue={mapQuery(loanToValue ?? DISABLED_Q, data => formatNumber(data, 'percent.rate'))}
               size="small"

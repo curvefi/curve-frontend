@@ -13,7 +13,7 @@ export const LeveragedPositionBadge = ({ collateralEvents }: { collateralEvents:
   return (
     useLlamalendEquityLeverage() &&
     collateralEvents.data?.isZapLeveraged && (
-      <Tooltip title={t`Leveraged position`} body={t`This position borrowed through the leverage zap.`}>
+      <Tooltip title={t`Leveraged position`} body={t`Opened with leverage.`}>
         <Badge
           color="active"
           size={isMobile ? 'small' : 'medium'}

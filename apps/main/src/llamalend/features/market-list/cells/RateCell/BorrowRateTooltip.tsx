@@ -1,7 +1,6 @@
-import { BORROW_RATE_TITLE } from '@/llamalend/constants'
 import { useMarketRateHistory } from '@/llamalend/features/market-list/hooks/useMarketRateHistory'
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
-import { MarketBorrowAprTooltipContent } from '@/llamalend/tooltips/MarketBorrowAprTooltipContent'
+import { borrowAprCellTooltip } from '@/llamalend/tooltips/BorrowAprTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES, AverageCategory } from '@evm-ui/utils'
 import { Tooltip } from '@ui/components/Tooltip'
@@ -32,23 +31,20 @@ export const BorrowRateTooltip = ({ market, children }: RateTooltipProps) => {
   return (
     <Tooltip
       clickable
-      title={BORROW_RATE_TITLE}
       open={open}
       onOpen={onOpen}
       onClose={onClose}
-      body={
-        <MarketBorrowAprTooltipContent
-          borrowApr={borrowApr}
-          averageApr={averageApr}
-          totalBorrowApr={totalBorrowApr}
-          totalAverageBorrowApr={totalAverageBorrowApr}
-          extraRewards={poolRewards}
-          collateralYields={collateralYields}
-          periodLabel={period}
-          collateralSymbol={collateralSymbol}
-          isLoading={isLoading}
-        />
-      }
+      {...borrowAprCellTooltip({
+        borrowApr,
+        averageApr,
+        totalBorrowApr,
+        totalAverageBorrowApr,
+        extraRewards: poolRewards,
+        collateralYields,
+        periodLabel: period,
+        collateralSymbol,
+        isLoading,
+      })}
       placement="top"
       mobileDrawer
     >

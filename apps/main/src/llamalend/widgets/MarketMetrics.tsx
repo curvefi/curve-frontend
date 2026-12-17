@@ -1,8 +1,7 @@
-import { MarketTypeSuffix } from '@/llamalend/constants'
 import { tokenMetric } from '@/llamalend/llama.utils'
-import { AvailableLiquidityTooltip } from '@/llamalend/tooltips/AvailableLiquidityTooltip'
+import { availableLiquidityTooltip } from '@/llamalend/tooltips/AvailableLiquidityTooltip'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
-import { TotalCollateralTooltip } from '@/llamalend/tooltips/TotalCollateralTooltip'
+import { totalCollateralTooltip, type TotalCollateralRowsProps } from '@/llamalend/tooltips/TotalCollateralTooltip'
 import type { MarketType } from '@evm-ui/types/market'
 import { Metric, type MetricProps } from '@ui/components/Metric'
 import { t } from '@ui/lib/i18n'
@@ -18,11 +17,11 @@ export const TotalLiquidityMetric = ({ category, testId, ...tokenMetricProps }: 
   <Metric
     category={category}
     testId={testId}
-    label={t`Total liquidity`}
+    label={t`Total supplied`}
     {...tokenMetric(tokenMetricProps)}
     valueTooltip={{
-      title: t`Total liquidity`,
-      body: t`Total liquidity is the total amount of the borrow token supplied to this lending market, including both available and borrowed liquidity.`,
+      title: t`Total supplied`,
+      body: t`Total amount lenders have deposited in this market, including the part currently borrowed.`,
       ...TooltipOptions,
     }}
   />
@@ -39,11 +38,7 @@ export const AvailableLiquidityMetric = ({
     testId={testId}
     label={t`Available liquidity`}
     {...tokenMetric(tokenMetricProps)}
-    valueTooltip={{
-      title: t`Available Liquidity ${MarketTypeSuffix[marketType]}`,
-      body: <AvailableLiquidityTooltip marketType={marketType} />,
-      ...TooltipOptions,
-    }}
+    valueTooltip={{ ...availableLiquidityTooltip(marketType), ...TooltipOptions }}
   />
 )
 
@@ -52,12 +47,12 @@ export const TotalCollateralMetric = ({
   testId,
   tooltip,
   ...tokenMetricProps
-}: MarketMetricProps & { tooltip: Parameters<typeof TotalCollateralTooltip>[0] }) => (
+}: MarketMetricProps & { tooltip: TotalCollateralRowsProps }) => (
   <Metric
     category={category}
     testId={testId}
     label={t`Total collateral`}
     {...tokenMetric(tokenMetricProps)}
-    valueTooltip={{ title: t`Total Collateral`, body: <TotalCollateralTooltip {...tooltip} />, ...TooltipOptions }}
+    valueTooltip={{ ...totalCollateralTooltip(tooltip), ...TooltipOptions }}
   />
 )

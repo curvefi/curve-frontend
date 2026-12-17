@@ -1,7 +1,11 @@
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
-import { BorrowAprHeaderTooltipContent } from '@/llamalend/tooltips/BorrowAprHeaderTooltipContent'
-import { NetSupplyRateHeaderTooltipContent } from '@/llamalend/tooltips/SupplyRateHeaderTooltipContent'
-import { TvlHeaderTooltipContent } from '@/llamalend/tooltips/TvlHeaderTooltipContent'
+import { NetBorrowAprTooltipContent } from '@/llamalend/tooltips/NetBorrowAprTooltip'
+import { TotalSupplyApyTooltipContent } from '@/llamalend/tooltips/SupplyApyTooltip'
+import { maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
+import { maxLtvTooltip } from '@/llamalend/tooltips/MaxLtvTooltip'
+import { TOTAL_COLLATERAL_DESCRIPTION, TOTAL_COLLATERAL_TITLE } from '@/llamalend/tooltips/TotalCollateralTooltip'
+import { TvlTooltipContent } from '@/llamalend/tooltips/TvlTooltip'
+import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { MarketRateType } from '@evm-ui/types/market'
 import { boolFilterFn, listNotEmptyFilterFn, multiFilterFn, rangeFilterFn } from '@ui/features/tables/filters'
 import { t } from '@ui/lib/i18n'
@@ -43,7 +47,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
         meta: {
           type: 'numeric',
           unit: 'percentage',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.NetBorrowRate], body: <BorrowAprHeaderTooltipContent /> },
+          tooltip: { title: MARKET_TITLES[MarketColumnId.NetBorrowRate], body: <NetBorrowAprTooltipContent /> },
           defaultHidden: true,
         },
         sortUndefined: 'last',
@@ -69,10 +73,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
           cell: RateCell,
           meta: {
             type: 'numeric',
-            tooltip: {
-              title: MARKET_TITLES[MarketColumnId.NetSupplyRate],
-              body: <NetSupplyRateHeaderTooltipContent />,
-            },
+            tooltip: { title: MARKET_TITLES[MarketColumnId.NetSupplyRate], body: <TotalSupplyApyTooltipContent /> },
             defaultHidden: true,
           },
           sortUndefined: 'last',
@@ -100,14 +101,14 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
         id: MarketColumnId.MaxEquityLeverage,
         header: MARKET_TITLES[MarketColumnId.MaxEquityLeverage],
         cell: MaxLeverageCell,
-        meta: { type: 'numeric' },
+        meta: { type: 'numeric', tooltip: maxLeverageTooltip() },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(row => row.maxLtv ?? undefined, {
         id: MarketColumnId.MaxLtv,
         header: MARKET_TITLES[MarketColumnId.MaxLtv],
         cell: PercentCell,
-        meta: { type: 'numeric', unit: 'percentage', defaultHidden: true },
+        meta: { type: 'numeric', unit: 'percentage', defaultHidden: true, tooltip: maxLtvTooltip() },
         filterFn: rangeFilterFn,
         sortUndefined: 'last',
       }),
@@ -125,7 +126,18 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
         id: MarketColumnId.TotalCollateralUsd,
         header: MARKET_TITLES[MarketColumnId.TotalCollateralUsd],
         cell: CompactUsdCell,
-        meta: { type: 'numeric', defaultHidden: true },
+        meta: {
+          type: 'numeric',
+          defaultHidden: true,
+          tooltip: {
+            title: TOTAL_COLLATERAL_TITLE,
+            body: (
+              <TooltipWrapper>
+                <TooltipDescription text={TOTAL_COLLATERAL_DESCRIPTION} />
+              </TooltipWrapper>
+            ),
+          },
+        },
         sortUndefined: 'last',
       }),
       columnHelper.accessor('tvl', {
@@ -135,7 +147,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
         meta: {
           type: 'numeric',
           unit: 'dollar',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.Tvl], body: <TvlHeaderTooltipContent /> },
+          tooltip: { title: MARKET_TITLES[MarketColumnId.Tvl], body: <TvlTooltipContent /> },
         },
         sortUndefined: 'last',
         filterFn: rangeFilterFn,

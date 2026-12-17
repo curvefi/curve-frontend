@@ -3,8 +3,6 @@ import { t } from '@ui/lib/i18n'
 
 export const SupplyIncentivesTooltipContent = () => (
   <TooltipWrapper>
-    <TooltipDescription
-      text={t`Rewards you earn on top of the supply yield: CRV at your boost, token incentives and supply campaigns.`}
-    />
+    <TooltipDescription text={t`CRV at your boost, plus token incentives and campaigns.`} />
   </TooltipWrapper>
 )

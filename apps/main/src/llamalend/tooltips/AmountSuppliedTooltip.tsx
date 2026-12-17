@@ -2,7 +2,7 @@ import type { SupplyAsset } from '@/llamalend/features/market-position-details/S
 import type { UserBalances } from '@/llamalend/queries/user/user-balances.query'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
-import { type Nullish, maybe, maybes } from '@primitives/objects.utils'
+import { type Nullish, maybe, maybes, notFalsy } from '@primitives/objects.utils'
 import { TooltipDescription, TooltipItem, TooltipItems, TooltipWrapper } from '@ui/components/TooltipComponents'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalDiv, decimalMinus, decimalMultiply } from '@ui/lib/decimal'
@@ -35,20 +35,19 @@ export const AmountSuppliedTooltipContent = ({
 
   return (
     <TooltipWrapper>
-      <TooltipDescription
-        text={t`The total amount of the debt token (e.g., crvUSD) you have deposited into this lending market.`}
-      />
-      <TooltipDescription text={t`This capital is used by borrowers and earns interest and potentially rewards.`} />
-      <TooltipDescription text={t`Only staked supplied amounts are elligible for extra CRV rewards.`} />
+      <TooltipDescription text={t`Borrow token you supplied, with interest earned. Only the staked part earns CRV.`} />
       <TooltipItems secondary>
-        <TooltipItem title={t`Total staked / unstaked`}>
-          {`${formatPercentageDisplay(stakedPercentage)} / ${formatPercentageDisplay(unstakedPercentage)}`}
+        <TooltipItem variant="independent" title={t`Staked`}>
+          {notFalsy(
+            formatAmount(stakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION,
+            `(${formatPercentageDisplay(stakedPercentage)})`,
+          ).join(' ')}
         </TooltipItem>
-        <TooltipItem variant="subItem" title={t`Staked`}>
-          {formatAmount(stakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION}
-        </TooltipItem>
-        <TooltipItem variant="subItem" title={t`Unstaked`}>
-          {formatAmount(unstakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION}
+        <TooltipItem variant="independent" title={t`Unstaked`}>
+          {notFalsy(
+            formatAmount(unstakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION,
+            `(${formatPercentageDisplay(unstakedPercentage)})`,
+          ).join(' ')}
         </TooltipItem>
       </TooltipItems>
       <TooltipItem variant="primary" title={t`Total supplied`}>
@@ -59,3 +58,5 @@ export const AmountSuppliedTooltipContent = ({
     </TooltipWrapper>
   )
 }
+
+export const AMOUNT_SUPPLIED_TITLE = t`Amount supplied`

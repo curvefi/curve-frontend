@@ -3,8 +3,8 @@ import { getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
 import type { MarketTemplate, UserPositionStatus } from '@/llamalend/llamalend.types'
 import type { AssetDetails, LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import type { MarketBorrowAprTooltipContentProps } from '@/llamalend/tooltips/MarketBorrowAprTooltipContent'
-import type { MarketSupplyRateTooltipContentProps } from '@/llamalend/tooltips/MarketSupplyRateTooltipContent'
+import type { BorrowAprRowsProps } from '@/llamalend/tooltips/BorrowAprTooltip'
+import type { SupplyApyRowsProps } from '@/llamalend/tooltips/SupplyApyTooltip'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import { Chain } from '@curvefi/prices-api'
@@ -475,7 +475,7 @@ export const getNetBorrowAprColor = (netBorrowApr: number | Nullish) =>
 export const hasEstimatedNetBorrowApr = ({
   extraRewards,
   collateralYields,
-}: Pick<MarketBorrowAprTooltipContentProps, 'extraRewards' | 'collateralYields'>) =>
+}: Pick<BorrowAprRowsProps, 'extraRewards' | 'collateralYields'>) =>
   !!extraRewards?.length || maybe(collateralYields, sumCollateralYields) != null
 
 /** Whether the market has extras (incentives with CRV, rewards or borrowed token yield) that make up a net supply APY. */
@@ -483,7 +483,7 @@ export const hasNetSupplyRate = ({
   extraRewards,
   extraIncentives,
   rebasingYieldApy,
-}: Pick<MarketSupplyRateTooltipContentProps, 'extraRewards' | 'extraIncentives' | 'rebasingYieldApy'>) =>
+}: Pick<SupplyApyRowsProps, 'extraRewards' | 'extraIncentives' | 'rebasingYieldApy'>) =>
   !!extraRewards.length || !!extraIncentives.length || rebasingYieldApy != null
 
 /** Compute utilization percentage from available liquidity and total assets. */

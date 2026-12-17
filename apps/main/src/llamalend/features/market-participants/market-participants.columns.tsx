@@ -1,12 +1,15 @@
 import { getAddress } from 'viem'
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
+import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
+import { HealthDefinition } from '@/llamalend/tooltips/HealthTooltip'
+import { LiquidationBufferDefinition } from '@/llamalend/tooltips/LiquidationBufferTooltip'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
 import Stack from '@mui/material/Stack'
 import { maybe } from '@primitives/objects.utils'
 import type { ColumnVisibilityState } from '@tanstack/react-table'
 import { CircularProgress } from '@ui/components/CircularProgress'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
+import { TooltipWrapper } from '@ui/components/TooltipComponents'
 import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -64,7 +67,18 @@ const healthColumn = borrowerColumnHelper.accessor('health', {
     </InlineTableCell>
   ),
   enableSorting: false,
-  meta: { type: 'numeric', tooltip: { title: t`Health`, body: <HealthTooltipContent /> } },
+  meta: {
+    type: 'numeric',
+    tooltip: {
+      title: t`Health & buffer`,
+      body: (
+        <TooltipWrapper>
+          <HealthDefinition />
+          <LiquidationBufferDefinition />
+        </TooltipWrapper>
+      ),
+    },
+  },
 })
 
 const getBorrowerColumnsWith =
@@ -96,13 +110,13 @@ const getBorrowerColumnsWith =
               amount={row.original.totalCollateral}
               amountUsd={row.original.totalCollateralUsd}
               abbreviate={false}
-              tooltipTitle={t`Collateral`}
+              tooltipTitle={t`Collateral value`}
               tooltipBody={<BorrowerCollateralTooltip {...row.original} />}
             />
           </InlineTableCell>
         ),
         enableSorting: false,
-        meta: { type: 'numeric' },
+        meta: { type: 'numeric', tooltip: collateralValueTooltip() },
       }),
       borrowerColumnHelper.accessor('debt', {
         id: BorrowerColumnId.Loan,

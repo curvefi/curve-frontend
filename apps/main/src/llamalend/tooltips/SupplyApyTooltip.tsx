@@ -1,4 +1,4 @@
-import { SUPPLY_RATE_TITLE, NET_SUPPLY_RATE_TITLE } from '@/llamalend/constants'
+import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { hasNetSupplyRate } from '@/llamalend/llama.utils'
 import type { ExtraIncentive } from '@evm-ui/types/market'
 import { MAINNET_CRV } from '@evm-ui/utils'
@@ -7,6 +7,7 @@ import type { Nullish } from '@primitives/objects.utils'
 import {
   TooltipDescription,
   TooltipFooter,
+  TooltipFormula,
   TooltipItem,
   TooltipItems,
   TooltipWrapper,
@@ -23,7 +24,7 @@ type SupplyBoost = {
   totalApy: number | Nullish
   totalAverageApy?: number | Nullish
 }
-export type MarketSupplyRateTooltipContentProps = {
+export type SupplyApyRowsProps = {
   supplyApy: number | Nullish
   averageSupplyApy: number | Nullish
   periodLabel: string
@@ -37,7 +38,8 @@ export type MarketSupplyRateTooltipContentProps = {
   isLoading: boolean
 }
 
-export const MarketSupplyRateTooltipContent = ({
+/** The supply rates of the market or of the user: supply APY, incentives, token yield, totals and max boost */
+export const SupplyApyRows = ({
   supplyApy,
   averageSupplyApy,
   periodLabel,
@@ -49,23 +51,19 @@ export const MarketSupplyRateTooltipContent = ({
   rebasingYieldApy,
   rebasingSymbol,
   isLoading,
-}: MarketSupplyRateTooltipContentProps) => {
+}: SupplyApyRowsProps) => {
   const hasIncentives = !!(extraRewards.length || extraIncentives.length)
   const hasRebasingYield = rebasingYieldApy != null
   const showBoostRow = boost.type === 'market' && !!boost.apy
 
   return (
-    <TooltipWrapper>
-      <TooltipDescription
-        text={t`The total supply rate is the estimated earnings related to your share of the pool. It varies according to the market, the monetary policy and the incentives.`}
-      />
-
+    <>
       <Stack>
         <TooltipItems secondary>
           <TooltipItem title={SUPPLY_RATE_TITLE} loading={isLoading}>
             {formatCappedRatePercent(supplyApy)}
           </TooltipItem>
-          <TooltipItem variant="subItem" loading={isLoading} title={`${periodLabel} ${t`Average`}`}>
+          <TooltipItem variant="subItem" loading={isLoading} title={t`${periodLabel} average`}>
             {formatCappedRatePercent(averageSupplyApy)}
           </TooltipItem>
         </TooltipItems>
@@ -73,7 +71,7 @@ export const MarketSupplyRateTooltipContent = ({
         {hasIncentives && (
           <TooltipItems secondary>
             <RewardsTooltipItems
-              title={t`Supplying incentives`}
+              title={t`Incentives`}
               tooltipType="supply"
               extraRewards={extraRewards}
               extraIncentives={extraIncentives}
@@ -83,7 +81,7 @@ export const MarketSupplyRateTooltipContent = ({
 
         {hasRebasingYield && (
           <TooltipItems secondary>
-            <TooltipItem title={t`Yield bearing APY`} loading={isLoading}>
+            <TooltipItem title={t`Token yield`} loading={isLoading}>
               {formatCappedRatePercent(rebasingYieldApy)}
             </TooltipItem>
             {!!rebasingSymbol && (
@@ -96,12 +94,12 @@ export const MarketSupplyRateTooltipContent = ({
 
         {totalApy != null && hasNetSupplyRate({ extraRewards, extraIncentives, rebasingYieldApy }) && (
           <TooltipItems borderTop>
-            <TooltipItem variant="primary" title={NET_SUPPLY_RATE_TITLE} loading={isLoading}>
+            <TooltipItem variant="primary" title={TOTAL_SUPPLY_APY_TITLE} loading={isLoading}>
               {formatCappedRatePercent(totalApy)}
             </TooltipItem>
             {/* Historical boost data is only available at the market level, so user totals do not show an average. */}
             {boost.type === 'market' && (
-              <TooltipItem variant="subItem" loading={isLoading} title={`${periodLabel} ${t`Average`}`}>
+              <TooltipItem variant="subItem" loading={isLoading} title={t`${periodLabel} average`}>
                 {formatCappedRatePercent(totalAverageApy)}
               </TooltipItem>
             )}
@@ -111,7 +109,7 @@ export const MarketSupplyRateTooltipContent = ({
         {showBoostRow && (
           <TooltipItems secondary extraMargin>
             <TooltipItem
-              title={t`Max veCRV Boost (2.5x)`}
+              title={t`CRV at max boost (2.5×)`}
               titleIcon={{ blockchainId: MAINNET_CRV.blockchainId, address: MAINNET_CRV.address, size: 'sm' }}
               loading={isLoading}
               variant="independent"
@@ -123,21 +121,71 @@ export const MarketSupplyRateTooltipContent = ({
 
         {showBoostRow && (
           <TooltipItems borderTop>
-            <TooltipItem variant="primary" title={t`Total max veCRV APY`} loading={isLoading}>
+            <TooltipItem variant="primary" title={t`Total at max boost`} loading={isLoading}>
               {formatCappedRatePercent(boost.totalApy)}
             </TooltipItem>
-            <TooltipItem variant="subItem" loading={isLoading} title={`${periodLabel} ${t`Average`}`}>
+            <TooltipItem variant="subItem" loading={isLoading} title={t`${periodLabel} average`}>
               {boost.totalAverageApy == null ? 'N/A' : formatCappedRatePercent(boost.totalAverageApy)}
             </TooltipItem>
           </TooltipItems>
         )}
       </Stack>
 
-      {(hasIncentives || showBoostRow) && (
-        <TooltipFooter>
-          {t`Token incentive APY assumes a ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding rate.`}
-        </TooltipFooter>
-      )}
-    </TooltipWrapper>
+      {(hasIncentives || showBoostRow) && <TooltipFooter>{INCENTIVES_COMPOUNDING_NOTE}</TooltipFooter>}
+    </>
   )
 }
+
+const INCENTIVES_COMPOUNDING_NOTE = t`Incentives assume ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding.`
+
+export const SupplyApyDefinition = () => (
+  <>
+    <TooltipDescription
+      text={t`Interest lenders earn from borrowers, compounded. The figure below adds token yield and incentives, compounded ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective}. Mint markets show the scrvUSD yield.`}
+    />
+    <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
+    <TooltipFormula
+      formula={t`Supply APR = B × U × (1 − admin fee)`}
+      terms={[
+        { symbol: 'B', label: t`Borrow APR` },
+        { symbol: 'U', label: t`utilization` },
+      ]}
+    />
+    <TooltipDescription text={t`Supply APY is this rate compounded.`} />
+  </>
+)
+
+/** The definition, then the supply rates when they are given */
+export const SupplyApyTooltipContent = ({ rows }: { rows?: SupplyApyRowsProps }) => (
+  <TooltipWrapper>
+    <SupplyApyDefinition />
+    {rows && <SupplyApyRows {...rows} />}
+  </TooltipWrapper>
+)
+
+export const supplyApyTooltip = (rows?: SupplyApyRowsProps) => ({
+  title: SUPPLY_RATE_TITLE,
+  body: <SupplyApyTooltipContent rows={rows} />,
+})
+
+/** A table cell shows the rows only: the column header holds the definition */
+export const supplyApyCellTooltip = (rows: SupplyApyRowsProps) => ({
+  title: SUPPLY_RATE_TITLE,
+  body: (
+    <TooltipWrapper>
+      <SupplyApyRows {...rows} />
+    </TooltipWrapper>
+  ),
+})
+
+export const TOTAL_SUPPLY_APY_TITLE = t`Total supply APY`
+
+export const TotalSupplyApyTooltipContent = () => (
+  <TooltipWrapper>
+    <TooltipDescription text={t`Supply APY plus token yield and incentives.`} />
+    <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
+    <TooltipFooter>{t`Incentives assume ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding: you claim and redeposit them yourself.`}</TooltipFooter>
+  </TooltipWrapper>
+)
+
+export const totalSupplyApyTooltip = () => ({ title: TOTAL_SUPPLY_APY_TITLE, body: <TotalSupplyApyTooltipContent /> })

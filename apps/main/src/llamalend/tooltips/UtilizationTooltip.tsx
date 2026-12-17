@@ -1,23 +1,27 @@
-import { MarketType } from '@evm-ui/types/market'
-import { TooltipWrapper, TooltipDescription } from '@ui/components/TooltipComponents'
+import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
+import { TooltipDescription, TooltipFormula, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
+import { MarketSupplyRows } from './AvailableLiquidityTooltip'
 
-const descriptions: Record<MarketType, string[]> = {
-  [MarketType.Lend]: [
-    t`The percentage of total supplied debt tokens that are currently borrowed.`,
-    t`High utilization can increase borrow rates and limit new borrowing or withdrawals.`,
-  ],
-  [MarketType.Mint]: [
-    t`The percentage of the market's borrow cap that has been used.`,
-    t`High utilization means less crvUSD can be borrowed until capacity is expanded or repaid.`,
-  ],
-}
+export const UTILIZATION_TITLE = t`Utilization`
 
-export const UtilizationTooltip = ({ marketType }: { marketType: MarketType }) => (
+export const UtilizationTooltipContent = () => (
   <TooltipWrapper>
-    {descriptions[marketType].map((description, index) => (
-      // eslint-disable-next-line @eslint-react/no-array-index-key -- Existing violation before enabling this rule.
-      <TooltipDescription key={`${marketType}-${index}`} text={description} />
-    ))}
+    <TooltipDescription
+      text={t`Share of supply that is borrowed. Higher utilization raises Borrow APR and reduces available liquidity.`}
+    />
+    <TooltipFormula formula={t`Utilization = total borrowed ÷ total supplied (mint: ÷ debt ceiling)`} />
   </TooltipWrapper>
 )
+
+export const utilizationTooltip = () => ({ title: UTILIZATION_TITLE, body: <UtilizationTooltipContent /> })
+
+/** A table cell shows the rows only: the column header holds the definition */
+export const utilizationCellTooltip = (market: LlamaMarket) => ({
+  title: UTILIZATION_TITLE,
+  body: (
+    <TooltipWrapper>
+      <MarketSupplyRows market={market} />
+    </TooltipWrapper>
+  ),
+})

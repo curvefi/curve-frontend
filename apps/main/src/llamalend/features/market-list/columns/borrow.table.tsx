@@ -1,12 +1,15 @@
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltipContent'
-import { EquityTooltipContent } from '@/llamalend/tooltips/EquityTooltipContent'
-import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
-import { LeverageTooltipContent } from '@/llamalend/tooltips/LeverageTooltipContent'
-import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltipContent'
-import { PnlTooltipContent } from '@/llamalend/tooltips/PnlTooltipContent'
+import { CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltip'
+import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
+import { debtTooltip } from '@/llamalend/tooltips/DebtTooltip'
+import { DistanceToRangeTooltipContent } from '@/llamalend/tooltips/DistanceToRangeTooltip'
+import { EquityTooltipContent } from '@/llamalend/tooltips/EquityTooltip'
+import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltip'
+import { LeverageTooltipContent } from '@/llamalend/tooltips/LeverageTooltip'
+import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltip'
+import { ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
+import { PnlTooltipContent } from '@/llamalend/tooltips/PnlTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
-import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { combineQueries } from '@ui/features/queries/combine'
 import { withQuery } from '@ui/features/tables/withQuery'
 import { t } from '@ui/lib/i18n'
@@ -41,7 +44,7 @@ import {
 } from '../user-position.utils'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
-import { adapt, defineMarketTable, inGroup } from './market-table'
+import { defineMarketTable, inGroup } from './market-table'
 import { assetsColumn, borrowRateColumn, columnHelper, type MarketTable } from './shared.columns'
 
 const getStatsQuery = ({ positionQueries: { stats } }: LlamaMarketRow) => stats
@@ -134,9 +137,17 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
     ...inGroup(t`Borrow`, [
       userEquityColumn,
       userPnlColumn,
-      adapt(userBorrowedColumn, { header: t`Total debt` }),
-      adapt(userCollateralColumn, { header: t`Collateral`, meta: { defaultHidden: true } }),
-      adapt(userLtvColumn, { header: t`LTV ratio`, meta: { defaultHidden: true } }),
+      { ...userBorrowedColumn, header: t`Total debt`, meta: { ...userBorrowedColumn.meta, tooltip: debtTooltip() } },
+      {
+        ...userCollateralColumn,
+        header: t`Collateral`,
+        meta: { ...userCollateralColumn.meta, defaultHidden: true, tooltip: collateralValueTooltip() },
+      },
+      {
+        ...userLtvColumn,
+        header: t`LTV ratio`,
+        meta: { ...userLtvColumn.meta, defaultHidden: true, tooltip: ltvTooltip() },
+      },
       borrowRateColumn,
       columnHelper.accessor(getUserHealth, {
         id: MarketColumnId.UserHealth,
@@ -157,13 +168,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
           unit: 'percentage',
           tooltip: {
             title: MARKET_TITLES[MarketColumnId.UserDistanceToRange],
-            body: (
-              <TooltipWrapper>
-                <TooltipDescription
-                  text={t`How far the oracle price must move to reach your liquidation range. Shown below are the bottom and top prices of the range.`}
-                />
-              </TooltipWrapper>
-            ),
+            body: <DistanceToRangeTooltipContent />,
           },
           defaultHidden: true,
         },

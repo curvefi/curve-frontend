@@ -186,7 +186,7 @@ export const CrvUsdPriceChart = () => {
         </EvmChartStateWrapper>
         <ChartFooter
           legendSets={legendSets}
-          description={t`This chart shows crvUSD's historical peg to $1. For mint market interest rates, the rate is a function of crvUSD's peg. When the price dips below $1, rates increase to incentivize loan repayment and reduce supply; when the price rises above $1, rates decrease to encourage borrowing — restoring balance to the system.`}
+          description={t`Mint market Borrow APR rises when crvUSD trades below $1 and falls when it trades above.`}
         />
       </CardContent>
     </Card>

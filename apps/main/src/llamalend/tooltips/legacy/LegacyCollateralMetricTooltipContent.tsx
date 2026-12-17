@@ -10,19 +10,19 @@ import { formatToken } from '@ui/lib/tokens'
 
 type TokenValues = { value: Decimal | Nullish; symbol: string | undefined; conversionRate?: Decimal | number | null }
 
-type CollateralMetricTooltipContentProps = {
+type LegacyCollateralMetricTooltipContentProps = {
   totalValue: Decimal | Nullish
   totalValueUsd: QueryProp<Decimal>
   collateral: TokenValues
   borrow: TokenValues
 }
 
-export const CollateralMetricTooltipContent = ({
+export const LegacyCollateralMetricTooltipContent = ({
   collateral,
   borrow,
   totalValue,
   totalValueUsd: { data: totalValueUsd },
-}: CollateralMetricTooltipContentProps) => (
+}: LegacyCollateralMetricTooltipContentProps) => (
   <TooltipWrapper>
     <TooltipDescription
       text={[

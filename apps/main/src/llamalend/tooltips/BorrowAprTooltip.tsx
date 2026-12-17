@@ -1,12 +1,5 @@
 import { type CollateralYields, getCollateralYieldBreakdown, sumCollateralYields } from '@/llamalend/collateral-yields'
-import {
-  BORROW_APR_DESCRIPTION,
-  BORROW_RATE_TITLE,
-  COLLATERAL_YIELD_TITLE,
-  NET_BORROW_APR_DESCRIPTION,
-  NEGATIVE_NET_BORROW_APR_NOTE,
-  NET_BORROW_RATE_TITLE,
-} from '@/llamalend/constants'
+import { BORROW_APR_DESCRIPTION, BORROW_RATE_TITLE, NEGATIVE_NET_BORROW_APR_NOTE } from '@/llamalend/constants'
 import { getNetBorrowAprColor, hasEstimatedNetBorrowApr, isIncentivizedBorrow } from '@/llamalend/llama.utils'
 import type { ExtraIncentive } from '@evm-ui/types/market'
 import { MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
@@ -15,6 +8,7 @@ import { type Nullish, maybe } from '@primitives/objects.utils'
 import {
   TooltipDescription,
   TooltipFooter,
+  TooltipFormula,
   TooltipItem,
   TooltipItems,
   TooltipWrapper,
@@ -24,7 +18,7 @@ import { t } from '@ui/lib/i18n'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
 import { RewardsTooltipItems } from './RewardTooltipItems'
 
-export type MarketBorrowAprTooltipContentProps = {
+export type BorrowAprRowsProps = {
   borrowApr: number | Nullish
   averageApr: number | Nullish
   totalBorrowApr: number | Nullish
@@ -36,7 +30,8 @@ export type MarketBorrowAprTooltipContentProps = {
   isLoading?: boolean
 }
 
-export const MarketBorrowAprTooltipContent = ({
+/** The rates of the market: borrow APR, incentives, collateral yield and the net borrow APR */
+export const BorrowAprRows = ({
   borrowApr,
   totalBorrowApr,
   totalAverageBorrowApr,
@@ -46,7 +41,7 @@ export const MarketBorrowAprTooltipContent = ({
   collateralYields,
   collateralSymbol,
   isLoading,
-}: MarketBorrowAprTooltipContentProps) => {
+}: BorrowAprRowsProps) => {
   const hasNetRate = hasEstimatedNetBorrowApr({ extraRewards, collateralYields })
   const collateralYieldApr = maybe(collateralYields, yields => sumCollateralYields(yields, 'collateral'))
   const collateralRewards: ExtraIncentive[] =
@@ -59,28 +54,24 @@ export const MarketBorrowAprTooltipContent = ({
       })),
     ) ?? []
   return (
-    <TooltipWrapper>
-      <TooltipDescription text={BORROW_APR_DESCRIPTION} />
-
-      {hasNetRate && <TooltipDescription text={NET_BORROW_APR_DESCRIPTION} />}
-
+    <>
       <Stack>
         <TooltipItems secondary>
           <TooltipItem title={BORROW_RATE_TITLE}>{formatCappedRatePercent(borrowApr)}</TooltipItem>
-          <TooltipItem variant="subItem" loading={isLoading} title={`${periodLabel} ${t`Average`}`}>
+          <TooltipItem variant="subItem" loading={isLoading} title={t`${periodLabel} average`}>
             {formatCappedRatePercent(averageApr)}
           </TooltipItem>
         </TooltipItems>
 
         {!!extraRewards?.length && (
           <TooltipItems secondary>
-            <RewardsTooltipItems title={t`Borrowing incentives`} tooltipType="borrow" extraRewards={extraRewards} />
+            <RewardsTooltipItems title={t`Incentives`} tooltipType="borrow" extraRewards={extraRewards} />
           </TooltipItems>
         )}
 
         {collateralYieldApr != null && (
           <TooltipItems secondary>
-            <TooltipItem title={COLLATERAL_YIELD_TITLE}>{formatCappedRatePercent(-collateralYieldApr)}</TooltipItem>
+            <TooltipItem title={t`Collateral yield`}>{formatCappedRatePercent(-collateralYieldApr)}</TooltipItem>
             {maybe(collateralYields, yields =>
               getCollateralYieldBreakdown(yields, 'collateral', collateralSymbol).map(({ label, apr }) => (
                 <TooltipItem key={label} variant="subItem" title={label}>
@@ -103,14 +94,10 @@ export const MarketBorrowAprTooltipContent = ({
 
         {totalBorrowApr != null && hasNetRate && (
           <TooltipItems>
-            <TooltipItem
-              variant="primary"
-              title={NET_BORROW_RATE_TITLE}
-              valueColor={getNetBorrowAprColor(totalBorrowApr)}
-            >
+            <TooltipItem variant="primary" title={t`Net borrow APR`} valueColor={getNetBorrowAprColor(totalBorrowApr)}>
               {formatCappedRatePercent(totalBorrowApr)}
             </TooltipItem>
-            <TooltipItem variant="subItem" loading={isLoading} title={`${periodLabel} ${t`Average`}`}>
+            <TooltipItem variant="subItem" loading={isLoading} title={t`${periodLabel} average`}>
               {formatCappedRatePercent(totalAverageBorrowApr)}
             </TooltipItem>
           </TooltipItems>
@@ -119,6 +106,36 @@ export const MarketBorrowAprTooltipContent = ({
       {hasNetRate && isIncentivizedBorrow(totalBorrowApr) && (
         <TooltipFooter>{NEGATIVE_NET_BORROW_APR_NOTE}</TooltipFooter>
       )}
-    </TooltipWrapper>
+    </>
   )
 }
+
+export const BorrowAprDefinition = () => (
+  <>
+    <TooltipDescription text={BORROW_APR_DESCRIPTION} />
+    <TooltipFormula formula={t`Net borrow APR = Borrow APR − collateral yield − incentives`} />
+  </>
+)
+
+/** The definition, then the market rates when they are given */
+export const BorrowAprTooltipContent = ({ rows }: { rows?: BorrowAprRowsProps }) => (
+  <TooltipWrapper>
+    <BorrowAprDefinition />
+    {rows && <BorrowAprRows {...rows} />}
+  </TooltipWrapper>
+)
+
+export const borrowAprTooltip = (rows?: BorrowAprRowsProps) => ({
+  title: BORROW_RATE_TITLE,
+  body: <BorrowAprTooltipContent rows={rows} />,
+})
+
+/** A table cell shows the rows only: the column header holds the definition */
+export const borrowAprCellTooltip = (rows: BorrowAprRowsProps) => ({
+  title: BORROW_RATE_TITLE,
+  body: (
+    <TooltipWrapper>
+      <BorrowAprRows {...rows} />
+    </TooltipWrapper>
+  ),
+})

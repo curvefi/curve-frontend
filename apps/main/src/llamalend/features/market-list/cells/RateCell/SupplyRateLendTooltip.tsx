@@ -2,10 +2,11 @@ import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
 import { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { formatSupplyExtraIncentives, getSupplyCampaigns } from '@/llamalend/rates.utils'
-import { MarketSupplyRateTooltipContent } from '@/llamalend/tooltips/MarketSupplyRateTooltipContent'
+import { SupplyApyRows } from '@/llamalend/tooltips/SupplyApyTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import { Tooltip } from '@ui/components/Tooltip'
+import { TooltipWrapper } from '@ui/components/TooltipComponents'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { decimal } from '@ui/lib/decimal'
 import { aprToApy } from '@ui/lib/rates.utils'
@@ -34,29 +35,33 @@ const LendRateTooltipContent = ({ market, isOpen }: { market: LlamaMarket; isOpe
   const poolRewards = useFilteredRewards(rewards, marketType, rateType)
 
   return (
-    <MarketSupplyRateTooltipContent
-      supplyApy={lendApy}
-      averageSupplyApy={averageRate}
-      periodLabel={PERIOD_LABEL}
-      extraRewards={poolRewards}
-      extraIncentives={formatSupplyExtraIncentives({
-        incentives: rates.incentives.map(incentive => ({
-          ...incentive,
-          percentage: aprToApy(incentive.percentage, 'llamalend.rewards'),
-        })),
-        baseRate: aprToApy(lendCrvAprUnboosted, 'llamalend.rewards'),
-      })}
-      totalApy={lendTotalApyMinBoosted}
-      totalAverageApy={minBoostedAprAverage}
-      boost={{
-        type: 'market',
-        apy: aprToApy(lendCrvAprBoosted, 'llamalend.rewards'),
-        totalApy: lendTotalApyMaxBoosted,
-        totalAverageApy: maxBoostedAprAverage,
-      }}
-      rebasingYieldApy={borrowed?.rebasingYield}
-      isLoading={isLoading}
-    />
+    <TooltipWrapper>
+      <SupplyApyRows
+        {...{
+          supplyApy: lendApy,
+          averageSupplyApy: averageRate,
+          periodLabel: PERIOD_LABEL,
+          extraRewards: poolRewards,
+          extraIncentives: formatSupplyExtraIncentives({
+            incentives: rates.incentives.map(incentive => ({
+              ...incentive,
+              percentage: aprToApy(incentive.percentage, 'llamalend.rewards'),
+            })),
+            baseRate: aprToApy(lendCrvAprUnboosted, 'llamalend.rewards'),
+          }),
+          totalApy: lendTotalApyMinBoosted,
+          totalAverageApy: minBoostedAprAverage,
+          boost: {
+            type: 'market',
+            apy: aprToApy(lendCrvAprBoosted, 'llamalend.rewards'),
+            totalApy: lendTotalApyMaxBoosted,
+            totalAverageApy: maxBoostedAprAverage,
+          },
+          rebasingYieldApy: borrowed?.rebasingYield,
+          isLoading,
+        }}
+      />
+    </TooltipWrapper>
   )
 }
 
@@ -74,24 +79,28 @@ const UserRateTooltipContent = ({ market, isOpen }: { market: LlamaMarket; isOpe
     lendingPosition,
   } = market
   return (
-    <MarketSupplyRateTooltipContent
-      supplyApy={supplyApy}
-      averageSupplyApy={averageRate}
-      periodLabel={PERIOD_LABEL}
-      extraRewards={getSupplyCampaigns(rewards)}
-      extraIncentives={formatSupplyExtraIncentives({
-        incentives: rates.incentives.map(incentive => ({
-          ...incentive,
-          percentage: aprToApy(incentive.percentage, 'llamalend.rewards'),
-        })),
-        userRate: userBoostApy,
-        userBoost: decimal(lendingPosition?.boostMultiplier),
-      })}
-      totalApy={totalUserBoost}
-      boost={{ type: 'user', apy: userBoostApy, totalApy: totalUserBoost }}
-      rebasingYieldApy={borrowed?.rebasingYield}
-      isLoading={isLoading}
-    />
+    <TooltipWrapper>
+      <SupplyApyRows
+        {...{
+          supplyApy,
+          averageSupplyApy: averageRate,
+          periodLabel: PERIOD_LABEL,
+          extraRewards: getSupplyCampaigns(rewards),
+          extraIncentives: formatSupplyExtraIncentives({
+            incentives: rates.incentives.map(incentive => ({
+              ...incentive,
+              percentage: aprToApy(incentive.percentage, 'llamalend.rewards'),
+            })),
+            userRate: userBoostApy,
+            userBoost: decimal(lendingPosition?.boostMultiplier),
+          }),
+          totalApy: totalUserBoost,
+          boost: { type: 'user', apy: userBoostApy, totalApy: totalUserBoost },
+          rebasingYieldApy: borrowed?.rebasingYield,
+          isLoading,
+        }}
+      />
+    </TooltipWrapper>
   )
 }
 

@@ -1,16 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import {
-  POSITION_STATUS_BADGE,
-  POSITION_STATUS_DESCRIPTION,
-} from '@/llamalend/features/market-position-details/health/position-status'
 import type { PositionStatus } from '@/llamalend/health.utils'
 import type { UserPositionStatusKey } from '@/llamalend/llamalend.types'
 import { getPositionStatusContent } from '@/llamalend/position-status-content'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
+import { positionStatusTooltip } from '@/llamalend/tooltips/PositionStatusTooltip'
 import { useLlamalendHealthTables } from '@evm-ui/hooks/useFeatureFlags'
 import { Typography } from '@mui/material'
 import { maybe } from '@primitives/objects.utils'
-import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { UserPositionIndicator, type ColorState } from '@ui/features/tables/UserPositionIndicator'
 import { Duration } from '@ui/features/themes/design/0_primitives'
 import { t } from '@ui/lib/i18n'
@@ -51,30 +47,15 @@ const positionStatusColorEffect: Record<PositionStatus, ColorEffect> = {
   aboveRange: setInfo,
 }
 
-type IndicatorContent = { colorEffect: ColorEffect; title: string; body: ReactNode }
+type IndicatorContent = { colorEffect: ColorEffect; title: string; body: ReactNode | undefined }
 
-const getPositionStatusIndicator = (status: PositionStatus | undefined): IndicatorContent => {
-  const { colorEffect, title, descriptions } = maybe(status, status => ({
-    colorEffect: positionStatusColorEffect[status],
-    title: POSITION_STATUS_BADGE[status].label,
-    descriptions: POSITION_STATUS_DESCRIPTION[status],
-  })) ?? {
+/** The dot shows the position status, or only a title when the status is unknown */
+const getPositionStatusIndicator = (status: PositionStatus | undefined): IndicatorContent =>
+  maybe(status, status => ({ colorEffect: positionStatusColorEffect[status], ...positionStatusTooltip(status) })) ?? {
     colorEffect: setInfo,
-    title: t`Position active`,
-    descriptions: [t`You have an active position in this market.`],
+    title: t`You have a position here`,
+    body: undefined,
   }
-  return {
-    colorEffect,
-    title,
-    body: (
-      <TooltipWrapper>
-        {descriptions.map(text => (
-          <TooltipDescription key={text} text={text} />
-        ))}
-      </TooltipWrapper>
-    ),
-  }
-}
 
 const getLegacyStatusIndicator = (
   status: UserPositionStatusKey | undefined,

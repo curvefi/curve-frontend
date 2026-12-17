@@ -1,5 +1,5 @@
 import { SCRVUSD_YIELD_TITLE } from '@/llamalend/constants'
-import { ScrvUsdYieldTooltipContent } from '@/llamalend/tooltips/ScrvUsdYieldTooltipContent'
+import { ScrvUsdYieldTooltipContent } from '@/llamalend/tooltips/ScrvUsdYieldTooltip'
 import { Tooltip } from '@ui/components/Tooltip'
 import type { RateTooltipProps } from './RateCell'
 

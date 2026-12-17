@@ -6,7 +6,6 @@ import { decimalGreaterThan, ZERO } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
 export const BORROW_METRIC_CATEGORY = 'llamalend.positionBorrowDetails'
-export const BORROW_METRIC_TOOLTIP = { placement: 'top', arrow: false, clickable: true } as const
 
 /** Health percentage thresholds used for color coding and label display */
 export const LEGACY_HEALTH_THRESHOLDS = {

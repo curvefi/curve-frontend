@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react'
-import Stack from '@mui/material/Stack'
 import type { Amount } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { TooltipDescription, TooltipItem, TooltipItems, TooltipWrapper } from '@ui/components/TooltipComponents'
+import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
-import { formatToken } from '@ui/lib/tokens'
+import { type CollateralToken, CollateralTokenRows } from './CollateralValueTooltip'
 import { formatPercentage } from './tooltip.utils'
 
-type TotalCollateralTooltipProps = Partial<{
+export const TOTAL_COLLATERAL_TITLE = t`Total collateral`
+export const TOTAL_COLLATERAL_DESCRIPTION = t`Collateral and converted tokens across all loans, in USD.`
+
+export type TotalCollateralRowsProps = Partial<{
   collateralSymbol: string | null
   totalCollateral: Amount
   borrowedSymbol: string | null
@@ -15,22 +16,10 @@ type TotalCollateralTooltipProps = Partial<{
   combinedCollateralUsdValue: Amount | null
   collateralUsdRate: Amount | null
   borrowedUsdRate: Amount | null
-  description: ReactNode
 }>
 
-const MarketCollateralDescription = () => (
-  <>
-    <TooltipDescription
-      text={t`The total collateral deposited and converted in this market, all denominated in the collateral token.`}
-    />
-    <TooltipDescription text={t`Used as backing for borrowed or minted debt (e.g., crvUSD).`} />
-    <TooltipDescription
-      text={t`This includes both active positions and collateral currently in the liquidation band (being gradually converted).`}
-    />
-  </>
-)
-
-export const TotalCollateralTooltip = ({
+/** The collateral and converted tokens, with their share of the USD total */
+const getTotalCollateralTokens = ({
   collateralSymbol,
   totalCollateral,
   borrowedSymbol,
@@ -38,31 +27,35 @@ export const TotalCollateralTooltip = ({
   combinedCollateralUsdValue,
   collateralUsdRate,
   borrowedUsdRate,
-  description = <MarketCollateralDescription />,
-}: TotalCollateralTooltipProps) => {
-  const collateralPercentage = formatPercentage(totalCollateral, combinedCollateralUsdValue, collateralUsdRate)
-  const borrowPercentage = formatPercentage(totalBorrowed, combinedCollateralUsdValue, borrowedUsdRate)
+}: TotalCollateralRowsProps): CollateralToken[] => [
+  {
+    amount: totalCollateral,
+    symbol: collateralSymbol,
+    share: formatPercentage(totalCollateral, combinedCollateralUsdValue, collateralUsdRate),
+  },
+  {
+    amount: totalBorrowed,
+    symbol: borrowedSymbol,
+    share: formatPercentage(totalBorrowed, combinedCollateralUsdValue, borrowedUsdRate),
+  },
+]
 
-  return (
-    <TooltipWrapper>
-      {description}
+export const TotalCollateralRows = (props: TotalCollateralRowsProps) => (
+  <CollateralTokenRows
+    tokens={getTotalCollateralTokens(props)}
+    totalTitle={t`Total`}
+    total={formatNumber(props.combinedCollateralUsdValue, 'usd.amount')}
+  />
+)
 
-      <Stack>
-        <TooltipItems secondary>
-          <TooltipItem title={t`Deposit token`} variant="independent">
-            {formatToken(totalCollateral, collateralSymbol)}
-            {collateralPercentage && ` (${collateralPercentage})`}
-          </TooltipItem>
-          <TooltipItem title={t`Borrow token`} variant="independent">
-            {formatToken(totalBorrowed, borrowedSymbol)}
-            {borrowPercentage && ` (${borrowPercentage})`}
-          </TooltipItem>
-        </TooltipItems>
-      </Stack>
+export const TotalCollateralTooltipContent = (props: TotalCollateralRowsProps) => (
+  <TooltipWrapper>
+    <TooltipDescription text={TOTAL_COLLATERAL_DESCRIPTION} />
+    <TotalCollateralRows {...props} />
+  </TooltipWrapper>
+)
 
-      <TooltipItem title={t`Total collateral value`} variant="independent">
-        {formatNumber(combinedCollateralUsdValue, 'usd.amount')}
-      </TooltipItem>
-    </TooltipWrapper>
-  )
-}
+export const totalCollateralTooltip = (props: TotalCollateralRowsProps) => ({
+  title: TOTAL_COLLATERAL_TITLE,
+  body: <TotalCollateralTooltipContent {...props} />,
+})

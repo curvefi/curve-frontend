@@ -6,6 +6,7 @@ import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedB
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useOhlcChartState } from '@/llamalend/hooks/useOhlcChartState'
 import { getTokensQuery } from '@/llamalend/llama.utils'
+import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/MarketParameterTooltips'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import type { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
@@ -67,9 +68,7 @@ const MarketPriceMetrics = () => {
       <Metric
         category={METRIC_CATEGORY}
         label={t`Oracle price`}
-        labelTooltip={{
-          title: t`The price source that determines your collateral value, health, and when your position moves toward soft liquidation.`,
-        }}
+        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.oraclePrice }}
         value={fallbackQ(
           q(useMarketOraclePrice({ chainId, marketId })),
           mapQuery(apiMarket, m => decimal(m?.oraclePrice)),
@@ -80,9 +79,7 @@ const MarketPriceMetrics = () => {
       <Metric
         category={METRIC_CATEGORY}
         label={t`Current price`}
-        labelTooltip={{
-          title: t`The current price of the collateral token in the LLAMMA, which may differ from the oracle price.`,
-        }}
+        labelTooltip={{ title: t`Price in the market's AMM. Conversions trade here.` }}
         value={fallbackQ(
           q(useMarketPrice({ chainId, marketId })),
           mapQuery(apiMarket, m => m?.ammPrice || undefined),
@@ -178,7 +175,7 @@ export const MarketPriceChart = ({
             />
             <ToggleBandsChartButton
               label={t`Bands`}
-              tooltip={t`The price ranges your position can move through during soft liquidation.`}
+              tooltip={t`Your liquidation range, band by band. When the oracle price enters it, soft liquidation starts: each band converts your collateral into the borrow token as the price falls through it, and back as it rises, at a rebalancing cost.`}
               isVisible={isBandsVisible}
               toggle={toggleBandsVisible}
             />

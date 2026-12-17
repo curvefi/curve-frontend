@@ -82,9 +82,7 @@ export const LoanActionSettings = ({
         {routes?.selectedRoute && (
           <ActionInfo
             label={t`Router fee`}
-            labelTooltip={{
-              title: t`The total percentage of the routed amount charged as routing fees, excluding network gas costs.`,
-            }}
+            labelTooltip={{ title: t`Routing fees as a share of the swapped amount. Gas not included.` }}
             value={formatNumber(routes.selectedRoute.routerFeePercentage, 'percent.rate')}
             size="small"
             testId="loan-route-fee"

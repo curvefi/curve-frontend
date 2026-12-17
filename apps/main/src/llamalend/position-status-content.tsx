@@ -66,14 +66,8 @@ export const getPositionStatusContent = (
     hasMarketAlert: true,
   },
   incompleteConversion: {
-    title: t`Position at risk - incomplete conversion`,
-    description: (
-      <Trans>
-        Price is below your liquidation range but your {collateralSymbol} was not fully converted. Your position is
-        likely undercollateralized. <br />
-        If price recovers, accumulated conversion losses will likely result in hard liquidation.
-      </Trans>
-    ),
+    title: t`At risk: conversion incomplete`,
+    description: t`The oracle price is below your range, but part of your collateral hasn't converted yet. It converts once the AMM price catches up, at a lower price than your range, so it keeps losing value until then.`,
     severity: 'error',
     hasMarketAlert: true,
   },

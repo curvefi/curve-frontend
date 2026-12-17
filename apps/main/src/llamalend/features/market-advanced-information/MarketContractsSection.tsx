@@ -16,6 +16,7 @@ import {
 } from '@/llamalend/queries/market/market-gauge-status.query'
 import { useMarketOracleAddress } from '@/llamalend/queries/market/market-oracle-address.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
+import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/MarketParameterTooltips'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { Chain } from '@curvefi/prices-api'
 import { evmAddressDisplay } from '@evm-ui/utils'
@@ -162,9 +163,7 @@ export const MarketContractsSection = ({ chainId, blockchainId, market, apiMarke
     monetaryPolicyAddress && {
       key: 'monetary-policy',
       label: t`Monetary Policy`,
-      labelTooltip: {
-        title: t`The rule set that controls how fast borrow costs rise or fall as market conditions change.`,
-      },
+      labelTooltip: { title: MARKET_PARAMETER_DESCRIPTION.monetaryPolicy },
       address: monetaryPolicyAddress,
     },
     ...(
