@@ -1,7 +1,7 @@
+import { POSITION_STATUS_DESCRIPTION } from '@/llamalend/features/market-position-details/health/position-status'
 import type { PositionStatus } from '@/llamalend/health.utils'
 import { TooltipDescription, TooltipFormula, TooltipFraction, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
-import { POSITION_STATUS_DESCRIPTION } from '../health/position-status'
 
 export const HealthTooltipContent = ({ status }: { status?: PositionStatus }) => (
   <TooltipWrapper testId={status && `health-tooltip-status-${status}`}>

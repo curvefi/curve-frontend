@@ -1,6 +1,5 @@
 import { POSITION_STATUS_BADGE } from '@/llamalend/features/market-position-details/health/position-status'
 import { getLeverageFallback } from '@/llamalend/features/market-position-details/market-position-details.utils'
-import { HealthTooltipContent } from '@/llamalend/features/market-position-details/tooltips/HealthTooltipContent'
 import {
   formatDistanceToRange,
   formatRangePrices,
@@ -8,9 +7,10 @@ import {
   getLiquidationBufferTextColor,
 } from '@/llamalend/health.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { CurrentLTVTooltipContent } from '@/llamalend/widgets/tooltips/CurrentLTVTooltipContent'
-import { OpeningLeverageTooltipContent } from '@/llamalend/widgets/tooltips/LeverageTooltipContent'
-import { PnlTooltipContent } from '@/llamalend/widgets/tooltips/PnlTooltipContent'
+import { CurrentLTVTooltipContent } from '@/llamalend/tooltips/CurrentLTVTooltipContent'
+import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
+import { OpeningLeverageTooltipContent } from '@/llamalend/tooltips/LeverageTooltipContent'
+import { PnlTooltipContent } from '@/llamalend/tooltips/PnlTooltipContent'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'

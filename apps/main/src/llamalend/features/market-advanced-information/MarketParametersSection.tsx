@@ -1,6 +1,6 @@
 import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { MaxReturnOnEquity } from '@/llamalend/widgets/tooltips/MaxReturnOnEquityTooltipContent'
+import { MaxReturnOnEquity } from '@/llamalend/tooltips/MaxReturnOnEquityTooltipContent'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'

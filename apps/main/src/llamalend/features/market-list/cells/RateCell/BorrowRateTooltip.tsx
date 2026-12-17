@@ -1,7 +1,7 @@
 import { BORROW_RATE_TITLE } from '@/llamalend/constants'
 import { useMarketRateHistory } from '@/llamalend/features/market-list/hooks/useMarketRateHistory'
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
-import { MarketBorrowAprTooltipContent } from '@/llamalend/widgets/tooltips/MarketBorrowAprTooltipContent'
+import { MarketBorrowAprTooltipContent } from '@/llamalend/tooltips/MarketBorrowAprTooltipContent'
 import { MarketRateType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES, AverageCategory } from '@evm-ui/utils'
 import { Tooltip } from '@ui/components/Tooltip'

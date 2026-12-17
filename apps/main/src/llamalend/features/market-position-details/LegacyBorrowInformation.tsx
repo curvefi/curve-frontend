@@ -11,10 +11,11 @@ import { useMarketOraclePrice } from '@/llamalend/queries/market/market-oracle-p
 import { useUserCurrentLeverage } from '@/llamalend/queries/user/user-current-leverage.query'
 import { useRangeToLiquidation } from '@/llamalend/queries/user/user-prices.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
-import { CarryAprTooltipContent } from '@/llamalend/widgets/tooltips/CarryAprTooltipContent'
-import { CollateralMetricTooltipContent } from '@/llamalend/widgets/tooltips/CollateralMetricTooltipContent'
-import { LeverageTooltipContent } from '@/llamalend/widgets/tooltips/LeverageTooltipContent'
-import { TotalDebtTooltipContent } from '@/llamalend/widgets/tooltips/TotalDebtTooltipContent'
+import { CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltipContent'
+import { CollateralMetricTooltipContent } from '@/llamalend/tooltips/CollateralMetricTooltipContent'
+import { LegacyLiquidationThresholdTooltipContent } from '@/llamalend/tooltips/legacy/LegacyLiquidationThresholdTooltipContent'
+import { LeverageTooltipContent } from '@/llamalend/tooltips/LeverageTooltipContent'
+import { TotalDebtTooltipContent } from '@/llamalend/tooltips/TotalDebtTooltipContent'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
@@ -28,7 +29,6 @@ import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { getTokenPairUnit, UNAVAILABLE_TOKEN_SYMBOL } from '@ui/lib/tokens'
 import { BORROW_METRIC_CATEGORY, BORROW_METRIC_TOOLTIP, getLeverageValueColor } from './market-position-details.utils'
-import { LiquidationThresholdTooltipContent } from './tooltips/LiquidationThresholdMetricTooltipContent'
 
 type LegacyBorrowInformationProps = { params: UserMarketParams; tokens: MarketTokensOrEmpty }
 
@@ -102,7 +102,7 @@ export const LegacyBorrowInformation = ({
         valueTooltip={{
           title: t`Liquidation Threshold (LT)`,
           body: (
-            <LiquidationThresholdTooltipContent
+            <LegacyLiquidationThresholdTooltipContent
               userPrices={q(userPrices)}
               rangeToLiquidation={rangeToLiquidation}
               params={params}

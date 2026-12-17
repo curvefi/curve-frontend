@@ -20,8 +20,10 @@ import {
   sumOnChainExtraIncentivesApy,
   toNumberOrNull,
 } from '@/llamalend/rates.utils'
-import { BoostTooltipContent } from '@/llamalend/widgets/tooltips/BoostTooltipContent'
-import { MarketSupplyRateTooltipContent } from '@/llamalend/widgets/tooltips/MarketSupplyRateTooltipContent'
+import { AmountSuppliedTooltipContent } from '@/llamalend/tooltips/AmountSuppliedTooltipContent'
+import { BoostTooltipContent } from '@/llamalend/tooltips/BoostTooltipContent'
+import { MarketSupplyRateTooltipContent } from '@/llamalend/tooltips/MarketSupplyRateTooltipContent'
+import { VaultSharesTooltipContent } from '@/llamalend/tooltips/VaultSharesTooltipContent'
 import { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
 import { useLendingSnapshots } from '@evm-ui/queries/lending-snapshots.query'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
@@ -39,8 +41,6 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimalMultiply, decimalSum } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRateValue, aprToApy } from '@ui/lib/rates.utils'
-import { AmountSuppliedTooltipContent } from './tooltips/AmountSuppliedTooltipContent'
-import { VaultSharesTooltipContent } from './tooltips/VaultSharesTooltipContent'
 
 const { Padding, Spacing } = SizesAndSpaces
 

@@ -3,6 +3,8 @@ import { getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
 import type { MarketTemplate, UserPositionStatus } from '@/llamalend/llamalend.types'
 import type { AssetDetails, LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
+import type { MarketBorrowAprTooltipContentProps } from '@/llamalend/tooltips/MarketBorrowAprTooltipContent'
+import type { MarketSupplyRateTooltipContentProps } from '@/llamalend/tooltips/MarketSupplyRateTooltipContent'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import { Chain } from '@curvefi/prices-api'
@@ -42,8 +44,6 @@ import {
   ZAP_V0_MINT_MARKETS,
 } from './markets.constants'
 import type { UserState } from './queries/user/user-state.query'
-import type { MarketBorrowAprTooltipContentProps } from './widgets/tooltips/MarketBorrowAprTooltipContent'
-import type { MarketSupplyRateTooltipContentProps } from './widgets/tooltips/MarketSupplyRateTooltipContent'
 
 /**
  * Gets a Llama market (either a mint or lend market) by its ID.

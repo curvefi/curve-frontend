@@ -1,6 +1,6 @@
 import type { PositionPnlAndEquityQueries } from '@/llamalend/hooks/usePositionPnlAndEquity'
 import { tokenMetric } from '@/llamalend/llama.utils'
-import { PnlTooltipContent } from '@/llamalend/widgets/tooltips/PnlTooltipContent'
+import { PnlTooltipContent } from '@/llamalend/tooltips/PnlTooltipContent'
 import type { Amount } from '@primitives/decimal.utils'
 import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'

@@ -4,6 +4,8 @@ import {
   type PositionHealth,
   type PositionHealthThresholds,
 } from '@/llamalend/health.utils'
+import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
+import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltipContent'
 import { formatAmount } from '@/llamalend/widgets/action-card/info-actions.helpers'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
@@ -16,8 +18,6 @@ import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { BORROW_METRIC_TOOLTIP } from '../market-position-details.utils'
-import { HealthTooltipContent } from '../tooltips/HealthTooltipContent'
-import { LiquidationBufferTooltipContent } from '../tooltips/LiquidationBufferTooltipContent'
 import { POSITION_STATUS_BADGE } from './position-status'
 
 const { Spacing } = SizesAndSpaces

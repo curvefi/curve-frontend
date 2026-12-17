@@ -1,6 +1,6 @@
-import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { TotalCollateralTooltip } from '@/llamalend/widgets/tooltips/TotalCollateralTooltip'
+import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltipContent'
+import { TotalCollateralTooltip } from '@/llamalend/tooltips/TotalCollateralTooltip'
 import type { Chain } from '@curvefi/prices-api'
 import type { MarketBorrower, VaultDepositor } from '@curvefi/prices-api/llamalend'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'

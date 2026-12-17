@@ -1,3 +1,4 @@
+import type { SupplyAsset } from '@/llamalend/features/market-position-details/SupplyPositionDetails'
 import type { UserBalances } from '@/llamalend/queries/user/user-balances.query'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
@@ -7,7 +8,6 @@ import type { QueryProp } from '@ui/features/queries/util'
 import { decimalDiv, decimalMinus, decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
-import type { SupplyAsset } from '../SupplyPositionDetails'
 
 const formatAmount = (percentage: Decimal | Nullish, depositedAmount: Decimal | Nullish, symbol: string | Nullish) =>
   maybes([percentage, depositedAmount, symbol], (percentage, depositedAmount, symbol) =>

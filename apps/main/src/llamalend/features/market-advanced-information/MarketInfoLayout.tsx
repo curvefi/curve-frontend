@@ -1,5 +1,5 @@
 import { hasBorrowCap, tokenMetric } from '@/llamalend/llama.utils'
-import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
+import { SolvencyTooltip } from '@/llamalend/tooltips/SolvencyTooltip'
 import { MarketType } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'

@@ -1,4 +1,5 @@
 import { useLegacyUserHealthValue } from '@/llamalend/queries/user/user-health.query'
+import { LEGACY_HEALTH_TOOLTIP } from '@/llamalend/tooltips/legacy/legacy-health.tooltip'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { Stack, useTheme } from '@mui/material'
 import { Metric } from '@ui/components/Metric'
@@ -7,7 +8,6 @@ import { type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimal } from '@ui/lib/decimal'
 import { getLegacyHealthValueColor } from '../market-position-details.utils'
-import { LEGACY_HEALTH_TOOLTIP } from '../tooltips/tooltips'
 import { LegacyHealthBar } from './LegacyHealthBar'
 
 const { Spacing } = SizesAndSpaces

@@ -1,6 +1,6 @@
 import { getAddress } from 'viem'
-import { HealthTooltipContent } from '@/llamalend/features/market-position-details/tooltips/HealthTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
+import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
 import Stack from '@mui/material/Stack'
 import { maybe } from '@primitives/objects.utils'

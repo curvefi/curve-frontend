@@ -1,5 +1,5 @@
 import { formatNetSupplyRate } from '@/llamalend/llama.utils'
-import { SupplyIncentivesTooltipContent } from '@/llamalend/widgets/tooltips/SupplyIncentivesTooltipContent'
+import { SupplyIncentivesTooltipContent } from '@/llamalend/tooltips/SupplyIncentivesTooltipContent'
 import { MarketRateType } from '@evm-ui/types/market'
 import { t } from '@ui/lib/i18n'
 import { BoostCell } from '../cells/BoostCell'

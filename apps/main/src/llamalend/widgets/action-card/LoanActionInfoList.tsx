@@ -3,14 +3,14 @@ import {
   getLegacyHealthValueColor,
   getLeverageValueColor,
 } from '@/llamalend/features/market-position-details/market-position-details.utils'
-import { HealthTooltipContent } from '@/llamalend/features/market-position-details/tooltips/HealthTooltipContent'
-import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import { getHealth } from '@/llamalend/health.utils'
 import type { CarryApr } from '@/llamalend/hooks/useCarryApr'
 import { type BorrowRates, formatReturnOnEquity } from '@/llamalend/rates.utils'
+import { CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltipContent'
+import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltipContent'
+import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltipContent'
 import { ReturnToWalletActionInfo } from '@/llamalend/widgets/action-card/ReturnToWalletActionInfo'
 import { SmallLiquidationRangeChart } from '@/llamalend/widgets/small-liquidation-range-chart/SmallLiquidationRangeChart'
-import { CarryAprTooltipContent } from '@/llamalend/widgets/tooltips/CarryAprTooltipContent'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'

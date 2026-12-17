@@ -1,4 +1,4 @@
-import { formatPercentage } from '@/llamalend/widgets/tooltips/tooltip.utils'
+import { formatPercentage } from '@/llamalend/tooltips/tooltip.utils'
 import { Stack } from '@mui/material'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
