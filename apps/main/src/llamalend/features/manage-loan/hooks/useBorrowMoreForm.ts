@@ -105,11 +105,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     defaultValues: { ...userDefaultValues, leverageEnabled: undefined, slippage: defaultSlippage },
     context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
   })
-  const max = useMaxBorrowMoreValues({
-    params: inputs.params,
-    borrowTokenAddress: borrowToken?.address,
-    collateralTokenAddress: collateralToken?.address,
-  })
+  const max = useMaxBorrowMoreValues({ params: inputs.params, collateralTokenAddress: collateralToken?.address })
 
   const {
     onSubmit: borrowMore,
@@ -126,11 +122,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   const form = useFormValidation({
     inputs,
     validation: useMemo(() => borrowMoreFormValidationSuite(market), [market]),
-    computed: {
-      maxCollateral: max.userCollateral,
-      maxBorrowed: max.userBorrowed,
-      maxDebt: mapQuery(max.debt, ({ maxDebt }) => maxDebt),
-    },
+    computed: { maxCollateral: max.userCollateral, maxDebt: mapQuery(max.debt, ({ maxDebt }) => maxDebt) },
     isSubmitting: isPending,
     disabled: !!disabledAlert,
   })

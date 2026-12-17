@@ -11,24 +11,20 @@ import { mapQuery, q } from '@ui/features/queries/util'
 
 export function useMaxBorrowMoreValues<ChainId extends LlamaChainId>({
   params,
-  borrowTokenAddress,
   collateralTokenAddress,
 }: {
   params: BorrowMoreMaxReceiveParams<ChainId>
-  borrowTokenAddress: Address | undefined
   collateralTokenAddress: Address | undefined
 }) {
   const { chainId, userAddress, marketId } = params
 
   const maxUserCollateral = useTokenBalance({ chainId, userAddress, tokenAddress: collateralTokenAddress })
-  const maxUserBorrowed = useTokenBalance({ chainId, userAddress, tokenAddress: borrowTokenAddress })
 
   const maxReceive = useBorrowMoreMaxReceiveQueries(params)
   const maxCollateralLeverage = useMaxCollateralLeverage({ chainId, marketId, range: PRESET_RANGES.MaxLtv })
 
   return {
     userCollateral: { ...q(maxUserCollateral), fieldName: 'maxCollateral' as const },
-    userBorrowed: { ...q(maxUserBorrowed), fieldName: 'maxBorrowed' as const },
     debt: {
       ...mapQuery(maxReceive, ({ maxDebt, routeProvider }) => ({ maxDebt, routeProvider })),
       fieldName: 'maxDebt' as const,

@@ -7,7 +7,6 @@ import {
   validateDebt,
   validateLeverageEnabled,
   validateLeverageSupported,
-  validateMaxBorrowed,
   validateMaxCollateral,
   validateMaxDebt,
   validateRoute,
@@ -39,7 +38,7 @@ export type BorrowMoreMutation = {
   routeId: string | undefined
 }
 
-export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal; maxBorrowed: Decimal }
+export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal }
 
 export type BorrowMoreFormValues = AllowUndefined<BorrowMoreMutation, 'userCollateral' | 'userBorrowed' | 'debt'>
 export type BorrowMoreForm = BorrowMoreFormValues & AllowUndefined<BorrowMoreCalculatedValues>
@@ -81,7 +80,6 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       userCollateral = '0',
       userBorrowed = '0',
       debt,
-      maxBorrowed,
       maxCollateral,
       maxDebt,
       slippage,
@@ -91,7 +89,6 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       validateUserCollateral(userCollateral, { required: false })
       validateMaxCollateral(userCollateral, maxCollateral, { required: false })
       validateUserBorrowed(userBorrowed)
-      validateMaxBorrowed(userBorrowed, { label: `debt amount`, maxBorrowed, required: true })
       validateDebt(debt, { required: true })
       validateMaxDebt(debt, maxDebt, { required: true })
       validateSlippage({ slippage })
