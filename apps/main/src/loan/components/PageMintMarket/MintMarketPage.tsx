@@ -10,8 +10,8 @@ import { getControllerAddress } from '@/llamalend/llama.utils'
 import { useLoanExists } from '@/llamalend/queries/user/user-loan-exists.query'
 import { MarketBanners } from '@/llamalend/widgets/banners/MarketBanners'
 import { getMarketSections } from '@/llamalend/widgets/market-section-nav/getMarketSections'
+import { MarketInformationComposite } from '@/llamalend/widgets/MarketInformationComposite'
 import { MarketPageHeader } from '@/llamalend/widgets/page-header/MarketPageHeader'
-import { MarketInformationComposite } from '@/loan/components/MarketInformationComposite'
 import { CreateLoanTabs } from '@/loan/components/PageMintMarket/CreateLoanTabs'
 import { ManageLoanTabs } from '@/loan/components/PageMintMarket/ManageLoanTabs'
 import { networks } from '@/loan/networks'
@@ -110,7 +110,11 @@ export const MintMarketPage = () => {
               events={mapQuery(collateralEvents, data => data.events)}
             />
           </MarketSection>
-          <MarketInformationComposite previewPrices={previewPrices} />
+          <MarketInformationComposite
+            marketType={MarketType.Mint}
+            rateType={MarketRateType.Borrow}
+            previewPrices={previewPrices}
+          />
         </DetailPageLayout>
       </MarketContextProvider>
     </PageState>

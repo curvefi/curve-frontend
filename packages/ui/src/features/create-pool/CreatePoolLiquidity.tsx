@@ -17,6 +17,7 @@ export const CreatePoolLiquidity = ({
   maxAmounts,
   totalDepositValueUsd,
   inputsDisabled,
+  firstLiquidityInputOnly = false,
 }: CreatePoolLiquidityProps) => (
   <Stack component="fieldset" disabled={inputsDisabled} sx={{ minWidth: 0, gap: Spacing.sm }}>
     <CheckboxField
@@ -38,7 +39,7 @@ export const CreatePoolLiquidity = ({
                 label={token?.symbol ?? `${t`Token`} ${index + 1}`}
                 unit={token?.symbol}
                 placeholder={formatNumber(0, 'token.amount')}
-                disabled={inputsDisabled || !token}
+                disabled={inputsDisabled || !token || (firstLiquidityInputOnly && index > 0)}
               />
               {token && (
                 <ActionInfo

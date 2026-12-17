@@ -16,7 +16,6 @@ import { fromEntries, maybe, notFalsy, notFalsyArray, range, recordEntries } fro
 import {
   createPoolTokenDecimalsField,
   createPoolTokenField,
-  createPoolTokenSymbolField,
   getCreatePoolLiquidityFields,
   getCreatePoolTokenDefaults,
   getCreatePoolTokens,
@@ -52,6 +51,13 @@ const userDefaultValues = {
   fee: undefined,
   feeMultiplier: undefined,
   priceOracleAveragingWindow: undefined,
+  gamma: undefined,
+  midFee: undefined,
+  outFee: undefined,
+  allowedExtraProfit: undefined,
+  feeGamma: undefined,
+  adjustmentStep: undefined,
+  movingAverageHalfTime: undefined,
   poolName: undefined,
   symbol: undefined,
   addLiquidity: false,
@@ -170,12 +176,10 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
       update(
         {
           tokenCount: tokens.length,
-          ...getCreatePoolTokenDefaults(values.tokenCount),
-          ...fromEntries(
-            tokens.flatMap((token, index) => [
-              [createPoolTokenField(index), token?.address],
-              [createPoolTokenSymbolField(index), token?.symbol],
-            ]),
+          ...getCreatePoolTokenDefaults(
+            values.tokenCount,
+
+            tokens,
           ),
           ...getPoolDefaultValues(values.tokenCount),
         },
