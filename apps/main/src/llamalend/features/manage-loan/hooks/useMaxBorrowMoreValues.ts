@@ -33,6 +33,6 @@ export function useMaxBorrowMoreValues<ChainId extends LlamaChainId>({
       ...mapQuery(maxReceive, ({ maxDebt, routeProvider }) => ({ maxDebt, routeProvider })),
       fieldName: 'maxDebt' as const,
     },
-    maxLeverage: maxCollateralLeverage,
+    maxCollateralLeverage,
   }
 }
