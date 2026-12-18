@@ -1,7 +1,12 @@
+import { BigNumber } from 'bignumber.js'
 import { isAddress } from 'viem'
 import { STABLESWAP, CRYPTOSWAP, FXSWAP, NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import type { SwapType, TokenState } from '@/dex/components/PageCreatePool/types'
+import { TWOCRYPTO_TOKEN_COUNT, TWOCRYPTO_V3_LIMITS } from '@/dex/queries/create-pool/create-pool.constants'
 import { ORACLE_METHOD_PATTERN } from '@/dex/queries/create-pool/create-pool.validation'
+import type { CreatePoolSlice } from '@/dex/store/createCreatePoolSlice'
+import { DEFAULT_DECIMALS } from '@primitives/units.util'
+import { toWei } from '@ui/lib/decimal'
 
 export const checkSwapType = (swapType: SwapType) => swapType !== ''
 
@@ -55,8 +60,7 @@ export const checkTokensInPool = (
 
 export const checkParameters = (
   swapType: SwapType,
-  stableSwapFee: string,
-  midFee: string,
+  { stableSwapFee, midFee, gamma, allowedExtraProfit, adjustmentStep }: CreatePoolSlice['createPool']['parameters'],
   initialPrice: string[],
   tokenAmount: number,
   tokenA: TokenState,
@@ -67,6 +71,10 @@ export const checkParameters = (
 ) => {
   if (poolPresetIndex === null) return false
   if (swapType === STABLESWAP) return stableSwapFee !== null
+  if (swapType === CRYPTOSWAP && tokenAmount === TWOCRYPTO_TOKEN_COUNT) {
+    if (toWei(gamma, DEFAULT_DECIMALS) === TWOCRYPTO_V3_LIMITS.reservedGamma) return false
+    if (BigNumber(allowedExtraProfit).gt(adjustmentStep)) return false
+  }
   if (swapType === CRYPTOSWAP || swapType === FXSWAP) {
     if (isTricrypto(tricryptoEnabled, tokenAmount, tokenA, tokenB, tokenC))
       return midFee !== null && initialPrice[0] !== '0' && initialPrice[1] !== '0'

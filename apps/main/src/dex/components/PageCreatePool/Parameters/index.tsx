@@ -12,11 +12,10 @@ import {
   FXSWAP,
   FXSWAP_A_CONFIG,
   stableswapMinMaxParameters,
-  TWOCRYPTO_MIN_MAX_PARAMETERS,
-  TRICRYPTO_MIN_MAX_PARAMETERS,
   STABLESWAP,
   POOL_PRESETS,
   formatCryptoA,
+  getCryptoParameterConfig,
   parseCryptoA,
 } from '@/dex/components/PageCreatePool/constants'
 import { InitialPrice } from '@/dex/components/PageCreatePool/Parameters/InitialPrice'
@@ -32,8 +31,6 @@ type Props = { curve: CurveApi; chainId: ChainId; haveSigner: boolean }
 
 const FEE_FORMAT_OPTIONS = { maximumFractionDigits: 8 }
 const CRYPTO_FORMAT_OPTIONS = { maximumSignificantDigits: 21, maximumFractionDigits: 21 }
-
-const FXSWAP_V3_INDEX = 10
 
 export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
   const advanced = useStore(state => state.createPool.advanced)
@@ -76,11 +73,14 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
   const stableswapMinMax = stableswapMinMaxParameters(+stableSwapFee)
   const preset = POOL_PRESETS[poolPresetIndex]?.defaultParams
 
-  const cryptoswapMinMax = useMemo(() => {
-    if (tokensInPool.tokenA.address !== '' && tokensInPool.tokenB.address !== '' && tokensInPool.tokenC.address !== '')
-      return TRICRYPTO_MIN_MAX_PARAMETERS
-    return TWOCRYPTO_MIN_MAX_PARAMETERS
-  }, [tokensInPool])
+  const {
+    limits: cryptoswapMinMax,
+    allowedExtraProfitLabel,
+    adjustmentStepLabel,
+    minStepHelp,
+    maxStepHelp,
+    irrelevancyLabel,
+  } = getCryptoParameterConfig(swapType, tokensInPool.tokenAmount, poolPresetIndex)
   const isFxSwap = swapType === FXSWAP
   const [cryptoAMin, cryptoAMax] = isFxSwap
     ? [FXSWAP_A_CONFIG.min, FXSWAP_A_CONFIG.max]
@@ -124,7 +124,7 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
   ])
 
   useEffect(() => {
-    if (midFee > outValue) {
+    if (+midFee > +outValue) {
       updateOutFee(new BigNumber(midFee).toString())
       // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
       setOutValue(new BigNumber(midFee).toString())
@@ -219,12 +219,6 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
     }
     return initialPrice.initialPrice[0] === '0'
   }, [initialPrice.initialPrice, tokensInPool.tokenAmount])
-
-  // At the request of smart people, FXSwap V3 specifically needs some inputs relabled. They probably have good reasons.
-  const allowedExtraProfitLabel = poolPresetIndex === FXSWAP_V3_INDEX ? t`Adjustment Step Min` : t`Allowed Extra Profit`
-  const adjustmentStepLabel = poolPresetIndex === FXSWAP_V3_INDEX ? t`Adjustment Step Max` : t`Adjustment Step`
-
-  const irrelevancyLabel = poolPresetIndex === FXSWAP_V3_INDEX ? ` (${t`irrelevant for FXSwap V3`})` : ''
 
   return (
     <>
@@ -371,6 +365,7 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
                   />
                   <NumberField
                     label={t`${allowedExtraProfitLabel} (${cryptoswapMinMax.allowedExtraProfit.min} - ${cryptoswapMinMax.allowedExtraProfit.max})`}
+                    description={minStepHelp}
                     value={+allowedExtraProfit}
                     minValue={cryptoswapMinMax.allowedExtraProfit.min}
                     maxValue={cryptoswapMinMax.allowedExtraProfit.max}
@@ -379,6 +374,7 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
                   />
                   <NumberField
                     label={t`${adjustmentStepLabel} (${cryptoswapMinMax.adjustmentStep.min} - ${cryptoswapMinMax.adjustmentStep.max})`}
+                    description={maxStepHelp}
                     value={+adjustmentStep}
                     minValue={cryptoswapMinMax.adjustmentStep.min}
                     maxValue={cryptoswapMinMax.adjustmentStep.max}

@@ -923,7 +923,7 @@ export const createCreatePoolSlice = (
           const coins = [tokenA.address, tokenB.address]
 
           try {
-            const maExpTime = Math.round(+maHalfTime / 0.693)
+            const maExpTime = Math.round(+maHalfTime / Math.LN2)
 
             const deployPoolTx = await curve.twocryptoFactory.deployPool(
               poolName,

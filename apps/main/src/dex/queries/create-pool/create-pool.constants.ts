@@ -23,7 +23,7 @@ export const STABLE_NG_LIMITS = {
   priceOracleAveragingWindow: { min: 1, max: Number.MAX_SAFE_INTEGER },
 }
 
-const CRYPTO_LIMITS = {
+export const CRYPTO_LIMITS = {
   nameMaxBytes: 32,
   symbolMaxBytes: 10,
   amplification: { min: 4000, max: 4_000_000_000 },
@@ -40,8 +40,9 @@ const CRYPTO_LIMITS = {
 }
 
 const TWOCRYPTO_MAX_FEE = '99.99999998'
-export const TWOCRYPTO_LIMITS = {
+export const TWOCRYPTO_V3_LIMITS = {
   ...CRYPTO_LIMITS,
+  reservedGamma: '11111111111', // In contract units, this requires initialize() before deposits.
   amplification: { ...CRYPTO_LIMITS.amplification, max: 40_000_000 },
   midFee: { min: '0.001', max: TWOCRYPTO_MAX_FEE },
   outFee: { max: TWOCRYPTO_MAX_FEE },

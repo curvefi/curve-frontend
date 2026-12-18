@@ -66,10 +66,7 @@ export const CreatePool = ({ curve }: Props) => {
     if (navigationIndex === 1) {
       return validation.tokensInPool
     }
-    if (navigationIndex === 3) {
-      return validation.parameters
-    }
-    return true
+    return validation.parameters
   }, [navigationIndex, validation.poolType, validation.tokensInPool, validation.parameters])
 
   useEffect(() => {
@@ -131,8 +128,7 @@ export const CreatePool = ({ curve }: Props) => {
     updateParametersValidation(
       checkParameters(
         swapType,
-        parameters.stableSwapFee,
-        parameters.midFee,
+        parameters,
         initialPrice.initialPrice,
         tokenAmount,
         tokenA,
@@ -145,8 +141,7 @@ export const CreatePool = ({ curve }: Props) => {
   }, [
     chainId,
     initialPrice.initialPrice,
-    parameters.midFee,
-    parameters.stableSwapFee,
+    parameters,
     poolPresetIndex,
     swapType,
     tokenA,

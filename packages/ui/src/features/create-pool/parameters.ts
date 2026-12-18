@@ -62,9 +62,12 @@ export const CRYPTOSWAP_PARAMETERS: PoolParameter[] = [
   },
 ]
 
+export const MIN_STEP_HELP = t`The calculated step must exceed this threshold for the price scale to move.`
+export const MAX_STEP_HELP = t`Caps each adjustment. Equal minimum and maximum steps disable price scale movement.`
+
 const TWOCRYPTO_OVERRIDES: Partial<Record<PoolParameter['name'], Pick<PoolParameter, 'label' | 'helperText'>>> = {
-  allowedExtraProfit: { label: t`Min adjustment step`, helperText: () => t`Smallest price scale adjustment` },
-  adjustmentStep: { label: t`Max adjustment step`, helperText: () => t`Largest price scale adjustment` },
+  allowedExtraProfit: { label: t`Min adjustment step`, helperText: () => MIN_STEP_HELP },
+  adjustmentStep: { label: t`Max adjustment step`, helperText: () => MAX_STEP_HELP },
 }
 
 export const TWOCRYPTO_PARAMETERS: PoolParameter[] = CRYPTOSWAP_PARAMETERS.map(parameter => ({

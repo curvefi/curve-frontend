@@ -1,4 +1,4 @@
-import { formatCryptoA } from '@/dex/components/PageCreatePool/constants'
+import { formatCryptoA, getCryptoParameterConfig } from '@/dex/components/PageCreatePool/constants'
 import {
   CategoryDataRow,
   ExtraMarginRow,
@@ -27,6 +27,12 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
   const cryptoA = useStore(state => state.createPool.parameters.cryptoA)
   const adjustmentStep = useStore(state => state.createPool.parameters.adjustmentStep)
   const swapType = useStore(state => state.createPool.swapType)
+  const preset = useStore(state => state.createPool.poolPresetIndex)
+  const { allowedExtraProfitLabel, adjustmentStepLabel } = getCryptoParameterConfig(
+    swapType,
+    tokensInPool.tokenAmount,
+    preset,
+  )
   const { data: network } = useNetworkByChain({ chainId })
 
   return (
@@ -93,7 +99,7 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
             )}
           </CategoryDataRow>
           <CategoryDataRow>
-            <SummaryDataTitle>{t`Allowed Extra Profit:`}</SummaryDataTitle>
+            <SummaryDataTitle>{allowedExtraProfitLabel}:</SummaryDataTitle>
             {allowedExtraProfit === '' ? (
               <SummaryDataPlaceholder>-</SummaryDataPlaceholder>
             ) : (
@@ -109,7 +115,7 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
             )}
           </CategoryDataRow>
           <CategoryDataRow>
-            <SummaryDataTitle>{t`Adjustment Step:`}</SummaryDataTitle>
+            <SummaryDataTitle>{adjustmentStepLabel}:</SummaryDataTitle>
             {adjustmentStep === '' ? (
               <SummaryDataPlaceholder>-</SummaryDataPlaceholder>
             ) : (

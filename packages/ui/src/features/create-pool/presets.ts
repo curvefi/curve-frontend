@@ -1,6 +1,9 @@
 import type { PoolPreset } from '@ui/features/create-pool/types'
 import { t } from '@ui/lib/i18n'
 
+// The factory packs the minimum and maximum steps in the two legacy slots.
+export const V3_ADJUSTMENT_STEPS = { allowedExtraProfit: '0.000000000001', adjustmentStep: '0.005' } as const
+
 export const CRYPTOSWAP_PRESETS: PoolPreset[] = [
   {
     id: 'crypto',
@@ -98,9 +101,8 @@ export const FXSWAP_PRESETS: PoolPreset[] = [
       gamma: '0.0001',
       midFee: '0.01',
       outFee: '0.30',
-      allowedExtraProfit: '0.000000000001',
       feeGamma: '0.05',
-      adjustmentStep: '0.005',
+      ...V3_ADJUSTMENT_STEPS,
       movingAverageHalfTime: '600',
     },
   },

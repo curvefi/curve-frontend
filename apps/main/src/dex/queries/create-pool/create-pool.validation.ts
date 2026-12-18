@@ -7,19 +7,22 @@ import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImp
 import { getLib } from '@evm-ui/features/connect-wallet'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import { decimalGreaterThan } from '@ui/lib/decimal'
+import { DEFAULT_DECIMALS } from '@primitives/units.util'
+import { isTwoCryptoV3 } from '@ui/features/create-pool/create-pool.utils'
+import { decimalGreaterThan, toWei } from '@ui/lib/decimal'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { toFxSwapContractAmplification } from './create-pool-query.helpers'
 import {
+  CRYPTO_LIMITS,
   FXSWAP_LIMITS,
   METAPOOL_NEW_TOKEN_COUNT,
   POOL_TOKEN_COUNTS,
   STABLE_NG_LIMITS,
   TRICRYPTO_LIMITS,
   TRICRYPTO_TOKEN_COUNT,
-  TWOCRYPTO_LIMITS,
+  TWOCRYPTO_V3_LIMITS,
 } from './create-pool.constants'
 import type { CreatePoolAvailabilityParams, CreatePoolParams } from './types'
 
@@ -42,7 +45,9 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   const isTriCrypto = poolType === 'cryptoswap' && coins?.length === TRICRYPTO_TOKEN_COUNT
   const isMeta = poolType === 'stableswap' && !!params.basePool
   const isFxSwap = poolType === 'fxswap'
-  const cryptoLimits = isTriCrypto ? TRICRYPTO_LIMITS : isFxSwap ? FXSWAP_LIMITS : TWOCRYPTO_LIMITS
+  const isTwoCrypto = poolType === 'cryptoswap' && isTwoCryptoV3(coins?.length, params.implementationIndex)
+  const twoCryptoLimits = isTwoCrypto ? TWOCRYPTO_V3_LIMITS : CRYPTO_LIMITS
+  const cryptoLimits = isTriCrypto ? TRICRYPTO_LIMITS : isFxSwap ? FXSWAP_LIMITS : twoCryptoLimits
   const limits = poolType === 'stableswap' ? STABLE_NG_LIMITS : cryptoLimits
   curveApiWithWalletValidationSuite.run(params)
   createPoolAvailabilityValidationSuite.run(params)
@@ -146,10 +151,14 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     initialPrices,
     implementationIndex,
   } = params
-  const isTwoCrypto = !isTriCrypto && !isFxSwap
   const { initialPrice, minMovingAverageHalfTime, maxMovingAverageTime } = cryptoLimits
   test('gamma', 'Enter gamma within the factory limits', () => {
     enforce(gamma).isDecimal().gte(cryptoLimits.gamma.min).lte(cryptoLimits.gamma.max)
+  })
+  skipWhen(!isTwoCrypto, () => {
+    test('gamma', 'This gamma is reserved for pools that require initialization', () => {
+      enforce(toWei(gamma!, DEFAULT_DECIMALS)).notEquals(TWOCRYPTO_V3_LIMITS.reservedGamma)
+    })
   })
   test('midFee', 'Enter a mid fee within the factory limits', () => {
     enforce(midFee).isDecimal().gte(cryptoLimits.midFee.min).lte(cryptoLimits.midFee.max)
@@ -160,7 +169,7 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   test('allowedExtraProfit', 'Enter a value within the factory limits', () => {
     enforce(allowedExtraProfit).isDecimal().gte(cryptoLimits.allowedExtraProfit.min)
     if (isTwoCrypto)
-      enforce(decimalGreaterThan(allowedExtraProfit!, `${TWOCRYPTO_LIMITS.allowedExtraProfit.max}`)).isFalsy()
+      enforce(decimalGreaterThan(allowedExtraProfit!, `${TWOCRYPTO_V3_LIMITS.allowedExtraProfit.max}`)).isFalsy()
     else enforce(allowedExtraProfit).lte(cryptoLimits.allowedExtraProfit.max)
   })
   test('feeGamma', 'Enter fee gamma within the factory limits', () => {
@@ -188,9 +197,8 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     enforce(movingAverageHalfTime).matches(/^\d+$/)
     const seconds = Number(movingAverageHalfTime)
     enforce(seconds).gte(minMovingAverageHalfTime)
-    // FXSwap still checks the SDK's one-week limit on the converted time constant.
-    // TwoCrypto validates the entered half-life before conversion.
-    enforce(isFxSwap ? Math.round(seconds / Math.LN2) : seconds).lte(maxMovingAverageTime)
+    // FXSwap and older TwoCrypto implementations limit the converted time constant.
+    enforce(isTriCrypto || isTwoCrypto ? seconds : Math.round(seconds / Math.LN2)).lte(maxMovingAverageTime)
   })
   test('initialPrices', 'Enter an initial price for every coin after the first', () => {
     enforce(initialPrices?.length).equals((coins?.length ?? 0) - 1)

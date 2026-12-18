@@ -1,9 +1,9 @@
 import { formatNumber } from '@primitives/number.utils'
 import { t } from '@ui/lib/i18n'
-import { TWOCRYPTO_TOKEN_COUNT } from './create-pool.utils'
+import { isTwoCryptoV3, TWOCRYPTO_TOKEN_COUNT } from './create-pool.utils'
 import { CryptoswapPreview } from './CryptoswapPreview'
 import { CRYPTOSWAP_PARAMETERS, FXSWAP_PARAMETERS, TWOCRYPTO_PARAMETERS } from './parameters'
-import { CRYPTOSWAP_PRESETS, FXSWAP_PRESETS } from './presets'
+import { CRYPTOSWAP_PRESETS, FXSWAP_PRESETS, V3_ADJUSTMENT_STEPS } from './presets'
 import { StableswapPricePreview } from './StableswapPricePreview'
 import type { PoolParameter, PoolType, PoolTypeOption } from './types'
 
@@ -55,7 +55,7 @@ export const POOL_TYPES = {
         values: { amplification: '200', fee: '0.01', feeMultiplier: '5', priceOracleAveragingWindow: '866' },
       },
     ],
-    parameters: [
+    getParameters: () => [
       ...EMPTY_POOL_PARAMETERS,
       {
         name: 'feeMultiplier',
@@ -84,8 +84,7 @@ export const POOL_TYPES = {
     description: t`Assets whose prices move apart, such as BTC/USD. Liquidity re-centres on the price.`,
     defaultPreset: 'crypto',
     presets: CRYPTOSWAP_PRESETS,
-    parameters: CRYPTOSWAP_PARAMETERS,
-    parametersByTokenCount: { [TWOCRYPTO_TOKEN_COUNT]: TWOCRYPTO_PARAMETERS },
+    getParameters: tokenCount => (tokenCount === TWOCRYPTO_TOKEN_COUNT ? TWOCRYPTO_PARAMETERS : CRYPTOSWAP_PARAMETERS),
     CurvePreview: CryptoswapPreview,
   },
   fxswap: {
@@ -95,9 +94,21 @@ export const POOL_TYPES = {
     description: t`Currency pairs that drift slowly, such as EUR/USD.`,
     defaultPreset: 'fxswap-v3',
     presets: FXSWAP_PRESETS,
-    parameters: FXSWAP_PARAMETERS,
+    getParameters: () => FXSWAP_PARAMETERS,
   },
 } satisfies Record<PoolType, Omit<PoolTypeOption, 'disabled'>>
 
-export const getCreatePoolParameters = (poolType: PoolTypeOption | undefined, tokenCount: number) =>
-  poolType?.parametersByTokenCount?.[tokenCount] ?? poolType?.parameters ?? EMPTY_POOL_PARAMETERS
+export const getPoolTypes = (
+  types: readonly PoolTypeOption[],
+  { tokenCount, implementationIndex }: { tokenCount: number; implementationIndex?: number | string },
+) =>
+  types.map(type =>
+    type.id === 'cryptoswap' && tokenCount === TWOCRYPTO_TOKEN_COUNT
+      ? isTwoCryptoV3(tokenCount, implementationIndex)
+        ? {
+            ...type,
+            presets: type.presets.map(preset => ({ ...preset, values: { ...preset.values, ...V3_ADJUSTMENT_STEPS } })),
+          }
+        : { ...type, getParameters: () => CRYPTOSWAP_PARAMETERS }
+      : type,
+  )

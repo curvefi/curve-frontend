@@ -3,6 +3,12 @@ import type { FieldsOf } from '@ui/lib/validation/types'
 import type { CreatePoolInitialPriceField, CreatePoolToken, CreatePoolTokenField, CreatePoolTokenFields } from './types'
 
 export const TWOCRYPTO_TOKEN_COUNT = 2
+const DEFAULT_TWOCRYPTO_IMPLEMENTATION = 0
+
+// Only the default implementation uses the v3 adjustment step range.
+export const isTwoCryptoV3 = (tokenCount: number | undefined, implementationIndex?: number | string | Nullish) =>
+  tokenCount === TWOCRYPTO_TOKEN_COUNT &&
+  (implementationIndex == null || implementationIndex === DEFAULT_TWOCRYPTO_IMPLEMENTATION)
 
 export const createPoolTokenField = (index: number): CreatePoolTokenField => `token_${index}`
 export const createPoolTokenSymbolField = (index: number): `symbol_${number}` => `symbol_${index}`

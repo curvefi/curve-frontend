@@ -82,8 +82,7 @@ export type PoolTypeOption = {
   description: string
   defaultPreset: string
   presets: PoolPreset[]
-  parameters: PoolParameter[]
-  parametersByTokenCount?: Partial<Record<number, PoolParameter[]>>
+  getParameters: (tokenCount: number) => PoolParameter[]
   requiresInitialPrices: boolean
   CurvePreview?: ComponentType<{
     amplification: Decimal | undefined
