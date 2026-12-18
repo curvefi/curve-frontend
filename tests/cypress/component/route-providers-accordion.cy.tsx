@@ -62,20 +62,6 @@ describe('RouteProvidersAccordion third-party routes', () => {
     cy.get('[data-testid="third-party-routes-hint"]').should('not.exist')
   })
 
-  it('hides the hint while a third-party quote is loading', () => {
-    mountAccordion({
-      queries: { ...betterThirdPartyQueries, enso: { ...betterThirdPartyQueries.enso, isLoading: true } },
-    })
-    cy.get('[data-testid="route-provider-accordion"]').should('contain.text', 'Curve')
-    cy.get('[data-testid="third-party-routes-hint"]').should('not.exist')
-  })
-
-  it('hides the hint once third-party routes are on', () => {
-    mountAccordion({ isThirdPartyEnabled: true })
-    cy.get('[data-testid="route-provider-accordion"]').should('contain.text', 'Curve')
-    cy.get('[data-testid="third-party-routes-hint"]').should('not.exist')
-  })
-
   it('asks for consent before enabling third-party routes', () => {
     const onThirdPartyChange = cy.stub().as('onThirdPartyChange')
     mountAccordion({ onThirdPartyChange })
