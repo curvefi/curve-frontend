@@ -3,8 +3,9 @@ import { formatUnits, parseUnits } from 'viem'
 import type { Decimal } from '@primitives/decimal.utils'
 
 export const ROUTE_TIMEOUT = 30_000 // 30 seconds
-export const CURVE_REFRESH_INTERVAL = 60_000
+export const CURVE_REFRESH_INTERVAL = 60_000 // 1 minute
 export const SANCTIONS_REFRESH_INTERVAL = 5 * 60_000 // 5 minutes
+export const SANCTIONS_TIMEOUT = 10_000 // 10 seconds, tries 3 times
 
 /**
  * Returns the maximum Decimal value from an array of Decimals, without losing precision.

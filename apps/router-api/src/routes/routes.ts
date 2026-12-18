@@ -2,12 +2,20 @@ import type { FastifyRequest } from 'fastify'
 import lodash from 'lodash'
 import memoize from 'memoizee'
 import { getSanctionedAddresses } from '@curvefi/prices-api/general'
+import type { Address } from '@primitives/address.utils'
 import { handleTimeout } from '@primitives/promise.utils'
 import { type RouterRouteResponse } from '@primitives/router.utils'
 import { buildCurveRouteResponse } from '../curve-router/curve-router'
 import { buildCurveSolverRouteResponse } from '../curve-solver-router/curve-solver-router'
 import { buildEnsoRouteResponse } from '../enso-router/enso-router'
-import { decimalCompare, decimalMax, HttpError, ROUTE_TIMEOUT, SANCTIONS_REFRESH_INTERVAL } from '../router.utils'
+import {
+  decimalCompare,
+  decimalMax,
+  HttpError,
+  ROUTE_TIMEOUT,
+  SANCTIONS_REFRESH_INTERVAL,
+  SANCTIONS_TIMEOUT,
+} from '../router.utils'
 import { buildZeroExRouteResponse } from '../zeroex-router/zeroex-router'
 import { type RoutesQuery } from './routes.schemas'
 
@@ -15,9 +23,14 @@ import { type RoutesQuery } from './routes.schemas'
 const { partition } = lodash // bundler crashes when using new-style imports
 
 const getSanctionsList = memoize(
-  async () => new Set((await getSanctionedAddresses()).map(address => address.toLowerCase())),
+  async () =>
+    new Set((await getSanctionedAddresses({ timeout: SANCTIONS_TIMEOUT })).map(address => address.toLowerCase())),
   { promise: true, maxAge: SANCTIONS_REFRESH_INTERVAL },
 )
+
+/** Checks if the given address is sanctioned. Failed responses are ignored, but not cached. */
+const isSanctioned = async (address: Address) =>
+  (await getSanctionsList().catch(e => console.warn('Failed to fetch sanctions list', e)))?.has(address.toLowerCase())
 
 const routers = {
   curve: buildCurveRouteResponse,
@@ -37,7 +50,7 @@ export const getRoutes = async (request: FastifyRequest<{ Querystring: RoutesQue
   const query = request.query
   const { router = ['curve'], userAddress } = query
 
-  if (userAddress && (await getSanctionsList()).has(userAddress.toLowerCase())) {
+  if (userAddress && (await isSanctioned(userAddress))) {
     throw new HttpError(403, 'The wallet address is sanctioned.')
   }
 
