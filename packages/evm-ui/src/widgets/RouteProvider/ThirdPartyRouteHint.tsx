@@ -35,9 +35,9 @@ export const ThirdPartyRouteHint = ({
       <Button
         variant="inline"
         color="ghost"
-        size="extraSmall"
+        size="extraExtraSmall"
         onClick={onReview}
-        sx={{ color: 'textHighlight', font: 'inherit' }}
+        sx={{ color: 'textHighlight' }}
         data-testid="third-party-routes-review"
       >
         {t`Review`}
