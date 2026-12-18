@@ -189,7 +189,7 @@ export const WEB3_BRIDGES: Partner[] = [
   {
     name: 'TENET',
     description:
-      'TENET (formerly USDT0) brings Tether assets like USDT, XAUT and USAT to every supported network, with fast and secure cross-chain transfers.',
+      'TENET (formerly USDT0) moves Tether assets like USDT, XAUT and USAT across chains with fast and secure transfers.',
     imageId: 'platforms/usdt0.jpg',
     networks: {
       arbitrum: true,
