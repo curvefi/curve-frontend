@@ -31,9 +31,8 @@ export const ImpersonationDialog = ({
   isValidAddress,
   useAddressLabel,
 }: { onClose: () => void } & ImpersonationOptions) => {
-  const { form, recentAddresses, onSubmit } = useImpersonationForm(onClose, isValidAddress)
-  const { errors } = form.formState
-
+  const { form: form, recentAddresses, startImpersonating, onSubmit } = useImpersonationForm(onClose, isValidAddress)
+  const { formState: formState, isDisabled, update, values } = form
   return (
     <ModalDialog
       compact
@@ -42,7 +41,7 @@ export const ImpersonationDialog = ({
       onClose={onClose}
       formProps={{ onSubmit }}
       footer={
-        <Button type="submit" disabled={form.isDisabled} fullWidth>
+        <Button type="submit" disabled={isDisabled} fullWidth>
           {t`Start impersonating`}
         </Button>
       }
@@ -54,10 +53,10 @@ export const ImpersonationDialog = ({
           fullWidth
           label={t`Wallet address`}
           placeholder={placeholder}
-          value={form.values.address}
-          onChange={event => form.update({ address: event.target.value })}
-          error={!!errors.address}
-          helperText={errors.address?.message}
+          value={values.address}
+          onChange={event => update({ address: event.target.value })}
+          error={!!formState.errors.address}
+          helperText={formState.errors.address?.message}
         />
         {recentAddresses.length > 0 && (
           <Stack sx={{ gap: Spacing.xs }}>
@@ -68,8 +67,8 @@ export const ImpersonationDialog = ({
                   key={address}
                   address={address}
                   useAddressLabel={useAddressLabel}
-                  selected={isAddressEqual(address, form.values.address)}
-                  toggle={() => form.update({ address }, { mode: 'immediate' })}
+                  selected={isAddressEqual(address, values.address)}
+                  toggle={() => startImpersonating({ address })}
                 />
               ))}
             </Stack>

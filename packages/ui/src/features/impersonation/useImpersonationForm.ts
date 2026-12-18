@@ -27,7 +27,7 @@ const validateImpersonation = (isValidAddress: (address: string) => address is A
   })
 
 export const useImpersonationForm = (onClose: () => void, isValidAddress: (address: string) => address is Address) => {
-  const [address, seAddress] = useImpersonatedAddress()
+  const [address, setAddress] = useImpersonatedAddress()
   const [recentAddresses, setRecentAddresses] = useRecentImpersonatedAddresses()
 
   const inputs = useFormValues<ImpersonationFormValues>({ defaultValues: { address }, context: {} })
@@ -37,16 +37,13 @@ export const useImpersonationForm = (onClose: () => void, isValidAddress: (addre
     computed: {},
     isSubmitting: false, // local storage update is immediate.
   })
-  return {
-    form,
-    recentAddresses,
-    onSubmit: form.handleSubmit(({ address }) => {
-      const newAddress = address!.trim() as Address // Validated by the suite.
-      setRecentAddresses(previous =>
-        [newAddress, ...previous.filter(item => !isAddressEqual(item, newAddress))].slice(0, MAX_RECENT_ADDRESSES),
-      )
-      seAddress(newAddress)
-      onClose()
-    }),
+  const startImpersonating = ({ address }: ImpersonationFormValues) => {
+    const newAddress = address!.trim() as Address // Validated by the suite.
+    setRecentAddresses(previous =>
+      [newAddress, ...previous.filter(item => !isAddressEqual(item, newAddress))].slice(0, MAX_RECENT_ADDRESSES),
+    )
+    setAddress(newAddress)
+    onClose()
   }
+  return { form, recentAddresses, startImpersonating, onSubmit: form.handleSubmit(startImpersonating) }
 }
