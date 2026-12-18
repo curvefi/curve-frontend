@@ -90,6 +90,5 @@ describe('RouteProvidersAccordion third-party routes', () => {
   it('tags a selected third-party route in the closed row', () => {
     mountAccordion({ selectedRouter: 'enso', isThirdPartyEnabled: true })
     cy.get('[data-testid="route-provider-third-party-tag"]').should('be.visible')
-    cy.get('[data-testid="third-party-routes-selected-note"]').should('have.text', 'Swap runs through Enso, not Curve.')
   })
 })

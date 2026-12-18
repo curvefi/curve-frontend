@@ -178,11 +178,6 @@ export const RouteProvidersAccordion = ({
           </Stack>
         </Accordion>
         {thirdPartyHint && <ThirdPartyRouteHint {...thirdPartyHint} symbol={tokenOut.symbol} onReview={onToggle} />}
-        {!isExpanded && selectedThirdParty && (
-          <Typography variant="bodyXsRegular" color="textTertiary" data-testid="third-party-routes-selected-note">
-            {t`Swap runs through ${RouteProviderLabels[selectedThirdParty]}, not Curve.`}
-          </Typography>
-        )}
       </Stack>
     )
   )
