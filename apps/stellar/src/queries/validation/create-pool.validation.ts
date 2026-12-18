@@ -98,13 +98,13 @@ const validateForm = (values: FieldsOf<CreatePoolFormValues>) => {
           enforce(values[poolAmountField(index)]).isDecimal({ decimal_digits: `0,${precision}` }),
         )
       })
-      const maxAmount = values[poolMaxAmountField(index)]
-      test(poolAmountField(index), 'Wallet balance is unavailable', () => {
-        enforce(maxAmount).isDecimal()
+      const balance = values[poolMaxAmountField(index)]
+      test(poolMaxAmountField(index), 'Wallet balance is unavailable', () => {
+        enforce(balance).isDecimal()
       })
-      maybe(maxAmount, balance =>
-        test(poolAmountField(index), 'Insufficient token balance', () => {
-          enforce(values[poolAmountField(index)]).lte(balance)
+      skipWhen(balance == null, () =>
+        test(poolMaxAmountField(index), 'Insufficient token balance', () => {
+          enforce(values[poolAmountField(index)]).lte(balance!)
         }),
       )
     })

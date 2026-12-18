@@ -4,7 +4,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import type { NumberFormatCategory } from '@primitives/number.utils'
 import type { AllOrNone } from '@primitives/objects.utils'
 import type { MutationStatus } from '@tanstack/react-query'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
 import type { PoolDepositQuote, PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import type { QueryProp } from '@ui/features/queries/util'
@@ -22,19 +22,12 @@ export type CreatePoolOracleAcknowledgedField = `oracleAcknowledged_${number}`
 
 export type PoolAssetChoice = keyof typeof ASSET_CHOICES
 export type PoolAssetType = keyof typeof ASSET_TYPES
-export type CreatePoolAsset = {
-  token: CreatePoolToken
-  type: QueryProp<PoolAssetType>
-  detected: boolean
-  isErc4626: boolean | undefined
-  rate: QueryProp<Decimal>
-  marketRate?: QueryProp<Decimal>
-  oracleUnit?: string
-}
 
+// EVM supplies decimals on selection. Stellar resolves them during liquidity validation.
+type CreatePoolTokenDecimals = Record<`decimals_${number}`, number | undefined>
 export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undefined> &
   Record<`symbol_${number}`, string | undefined> &
-  Record<`decimals_${number}`, number | undefined> &
+  CreatePoolTokenDecimals &
   Record<`basePool_${number}`, BasePool | undefined> &
   Record<CreatePoolInitialPriceField, Decimal | undefined> &
   Record<CreatePoolAssetChoiceField, PoolAssetChoice | undefined> &
@@ -48,6 +41,15 @@ type BasePool = { address: Address; coins: PoolCoin[] }
 export type CreatePoolToken = PoolCoin & {
   /** The selected address is the LP token. The base pool has its own contract and underlying coins. */
   basePool?: BasePool
+}
+export type CreatePoolAsset = {
+  token: CreatePoolToken
+  type: QueryProp<PoolAssetType>
+  detected: boolean
+  isErc4626: boolean | undefined
+  rate: QueryProp<Decimal>
+  marketRate?: QueryProp<Decimal>
+  oracleUnit?: string
 }
 export type PoolType = 'stableswap' | 'cryptoswap' | 'fxswap'
 
@@ -83,11 +85,14 @@ export type CreatePoolInputs = PoolTokenValues &
   }
 
 export type CreatePoolComputed = PoolTokenComputed &
+  CreatePoolTokenDecimals &
   AllOrNone<PoolDepositQuote> &
   Record<CreatePoolAssetTypeField, PoolAssetType | undefined> &
   Record<CreatePoolAssetRateField, Decimal | undefined>
 
 export type CreatePoolFormValues = CreatePoolInputs & CreatePoolComputed
+
+export type CreatePoolValidatedForm = ValidatedForm<CreatePoolInputs, object, CreatePoolComputed>
 
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
@@ -136,7 +141,7 @@ export type CreatePoolTokenSearchProps = {
 }
 
 export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
-  form: FormControl<CreatePoolInputs>
+  form: CreatePoolValidatedForm
   network: CreatePoolNetwork
   availability: QueryProp<number[]>
   blockchainId: string
@@ -146,7 +151,7 @@ export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
 }
 
 export type CreatePoolLiquidityProps = {
-  form: FormControl<CreatePoolInputs>
+  form: CreatePoolValidatedForm
   maxAmounts: QueryProp<Decimal>[] | undefined
   totalDepositValueUsd: QueryProp<Decimal>
   inputsDisabled: boolean
@@ -155,11 +160,8 @@ export type CreatePoolLiquidityProps = {
 
 export type CreatePoolOracleProps = Pick<CreatePoolSummaryProps, 'assets' | 'blockchainId'>
 
-export type CreatePoolSummaryProps = Pick<
-  PoolFormProps<CreatePoolFormValues>,
-  'error' | 'formErrors' | 'userAddress'
-> & {
-  form: FormControl<CreatePoolInputs>
+export type CreatePoolSummaryProps = Pick<PoolFormProps<CreatePoolFormValues>, 'error' | 'userAddress'> & {
+  form: CreatePoolValidatedForm
   assets?: (CreatePoolAsset | undefined)[]
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
@@ -173,7 +175,6 @@ export type CreatePoolSummaryProps = Pick<
   wallet: PoolFormProps<CreatePoolFormValues>['wallet']
   isPending: boolean
   isLoading: boolean
-  isDisabled: boolean
   isFunded: boolean
   transactions: { label: string; status: MutationStatus }[]
 }

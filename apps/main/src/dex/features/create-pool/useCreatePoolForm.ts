@@ -102,7 +102,6 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   return {
     ...tokens,
     form,
-    formErrors: form.formState.visibleErrors,
     blockchainId,
     userAddress,
     wallet: { connect, isConnected, isConnecting },
@@ -128,7 +127,6 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     ),
     isPending,
     inputsDisabled,
-    isDisabled: form.isDisabled,
     isFunded: liquidity.isSuccess,
     isLoading: form.isLoading || liquidity.isLoading,
     completed: checkStepsCompleted(form, supported),

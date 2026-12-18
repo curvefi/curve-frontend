@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { asAddress, asStellarContract } from '@/stellar/features/connect-wallet/address'
 import { getStellarTransactionFees } from '@/stellar/features/connect-wallet/stellar-wallet-kit/transaction'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
@@ -16,24 +16,28 @@ import { fromEntries, maybe, notFalsy, notFalsyArray, range, recordEntries } fro
 import {
   createPoolTokenDecimalsField,
   createPoolTokenField,
+  getCreatePoolLiquidityFields,
   getCreatePoolTokenDefaults,
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
-import type { CreatePoolFormProps, CreatePoolFormValues } from '@ui/features/create-pool/types'
-import { useForm, type UseFormReturn, useFormSync } from '@ui/features/forms'
-import {
-  allTokenFields,
-  getPoolDefaultValues,
-  poolAmountField,
-  poolMaxAmountField,
-} from '@ui/features/pool-forms/pool-form.utils'
+import type {
+  CreatePoolComputed,
+  CreatePoolFormProps,
+  CreatePoolFormValues,
+  CreatePoolInputs,
+  CreatePoolValidatedForm,
+} from '@ui/features/create-pool/types'
+import { useFormSync } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { getPoolDefaultValues, poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { fromWei } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { STELLAR_POOL_LIMITS } from './constants'
 import { getCreatePoolTypes, getCreatePoolValues, getPoolTypeDefaults } from './create-pool.utils'
+import type { CreatePoolFormContext } from './types'
 import { useCreatePoolFactory } from './useCreatePoolFactory'
 import { useCreatePoolTokenOptions } from './useCreatePoolTokenOptions'
 import { useInitialLiquidity } from './useInitialLiquidity'
@@ -58,22 +62,20 @@ const userDefaultValues = {
   symbol: undefined,
   addLiquidity: false,
   ...getPoolDefaultValues(STELLAR_POOL_LIMITS.tokens.min),
-} satisfies Partial<CreatePoolFormValues>
+} satisfies CreatePoolInputs
 
-function checkStepsCompleted({ values, formState }: Pick<UseFormReturn<CreatePoolFormValues>, 'formState' | 'values'>) {
+function checkStepsCompleted({ values, params, formState }: CreatePoolValidatedForm) {
   const { addLiquidity, tokenCount } = values
+  const currentValues: CreatePoolFormValues = { ...params, ...values }
   const steps = recordEntries({
     tokens: ['tokenCount', ...range(tokenCount).map(createPoolTokenField)],
     'pool-type': ['poolType'],
     parameters: ['amplification', 'fee', 'feeMultiplier', 'priceOracleAveragingWindow'],
-    liquidity: notFalsyArray(
-      ['poolType'],
-      addLiquidity && [...range(tokenCount).map(createPoolTokenDecimalsField), ...allTokenFields(tokenCount)],
-    ),
+    liquidity: notFalsyArray(['poolType'], addLiquidity && getCreatePoolLiquidityFields(tokenCount)),
     name: ['poolName', 'symbol'],
   } satisfies Record<string, (keyof CreatePoolFormValues)[]>)
   const nextStepIndex = steps.findIndex(([, fields]) =>
-    fields.some(field => values[field] == null || formState.errors[field]),
+    fields.some(field => currentValues[field] == null || formState.errors[field]),
   )
   return fromEntries(steps.map(([step], index) => [step, nextStepIndex < 0 || index < nextStepIndex]))
 }
@@ -85,56 +87,53 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   const { address: account, connect, isConnected, isConnecting } = useWallet()
   const [tokenSearch, setTokenSearch] = useState('')
   const tokenOptions = useCreatePoolTokenOptions(networkId, tokenSearch, account)
-  const form = useForm<CreatePoolFormValues>({
-    validation: createPoolFormValidationSuite,
+  const inputs = useFormValues<CreatePoolInputs, CreatePoolFormContext>({
     defaultValues: { ...userDefaultValues, ...getPoolTypeDefaults(poolTypes) },
+    context: { network: networkId, account },
   })
-  const { values, formState, update } = form
+  const { values, dirtyFields, update, isDebouncing } = inputs
   const tokens = getCreatePoolTokens(values, values.tokenCount)
-  const factoryQuery = useCreatePoolFactory({
-    network: networkId,
-    poolType: values.poolType,
-    tokenCount: values.tokenCount,
-  })
+  const factoryQuery = useCreatePoolFactory(inputs.params)
   const { factory, implementationIndex, wasmHash, isAvailable: hasFactory } = factoryQuery.data ?? {}
   const deployment = useCreatePoolMutation({ network: networkId, factory, implementationIndex, wasmHash })
   const created = deployment.data
   const coins = tokens.map(token => asStellarContract(token?.address))
   const selectedCoins = notFalsy(...coins)
-  const { decimalsData, maxAmounts } =
-    usePoolTokens({ network: networkId, account, tokenAddresses: completeArray(coins) }) ?? {}
-  useFormSync(form, {
-    ...fromEntries(range(values.tokenCount).map(index => [createPoolTokenDecimalsField(index), decimalsData?.[index]])),
-    ...fromEntries(range(values.tokenCount).map(index => [poolMaxAmountField(index), maxAmounts?.[index].data])),
+  const { decimals, decimalsData, maxAmounts } = usePoolTokens({
+    network: networkId,
+    account,
+    tokenAddresses: values.addLiquidity ? completeArray(coins) : undefined,
   })
 
-  // suggest names from tokens; preserve names the user has edited.
+  // Suggest names from tokens; preserve names the user has edited.
   const symbols = notFalsy(...tokens.map(token => token?.symbol))
-  useFormSync(form, { poolName: symbols.join('/') || undefined }, !formState.dirtyFields.poolName)
-  useFormSync(form, { symbol: symbols.join('') || undefined }, !formState.dirtyFields.symbol)
+  useFormSync(inputs, { poolName: symbols.join('/') || undefined }, !dirtyFields.poolName)
+  useFormSync(inputs, { symbol: symbols.join('') || undefined }, !dirtyFields.symbol)
 
-  const debounceDefaults = useMemo(
-    () => ({
-      ...userDefaultValues,
-      ...getCreatePoolTokenDefaults(values.tokenCount),
-      ...getPoolDefaultValues(values.tokenCount),
-    }),
-    [values.tokenCount],
-  )
-  const [params, isDebouncing] = useFormDebounce(values, debounceDefaults)
   const simulation = useCreatePoolSimulation(
-    { ...getCreatePoolValues(params), network: networkId, account, factory, implementationIndex, wasmHash },
+    { ...getCreatePoolValues(inputs.params), network: networkId, account, factory, implementationIndex, wasmHash },
     !isDebouncing,
   )
   const liquidity = useInitialLiquidity({
-    ...params,
-    network: networkId,
-    account,
+    params: inputs.params,
     pool: created?.pool,
     autoDeposit: created?.values.addLiquidity && created.values,
+    decimals: decimalsData,
   })
 
-  const isPending = formState.isSubmitting || deployment.isPending || liquidity.isPending
+  const isPending = deployment.isPending || liquidity.isPending
+  const form = useFormValidation<CreatePoolInputs, CreatePoolFormContext, CreatePoolComputed>({
+    inputs,
+    validation: createPoolFormValidationSuite,
+    computed: {
+      ...maybe(decimals, queries =>
+        fromEntries(queries.map((query, index) => [createPoolTokenDecimalsField(index), query])),
+      ),
+      ...maybe(maxAmounts, queries => fromEntries(queries.map((query, index) => [poolMaxAmountField(index), query]))),
+    },
+    isSubmitting: isPending,
+    disabled: liquidity.isSuccess || !hasFactory || !!factoryQuery.error,
+  })
   const amounts = range(values.tokenCount).map(index => values[poolAmountField(index)])
   const prices = useTokenUsdRates({ network: networkId, tokenAddresses: selectedCoins })
 
@@ -170,19 +169,19 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
       values.addLiquidity && { label: t`Add liquidity`, status: liquidity.status },
     ),
     isPending,
-    isLoading: isPending || factoryQuery.isLoading || simulation.isLoading || liquidity.isLoading,
+    isLoading: form.isLoading || factoryQuery.isLoading || simulation.isLoading || liquidity.isLoading,
     inputsDisabled: isPending || !!created,
-    completed: checkStepsCompleted({ values, formState }),
+    completed: checkStepsCompleted(form), // TODO: Show a read-only result after success so refreshed wallet balances can't undo completed steps.
     setTokens: tokens =>
-      update({
-        tokenCount: tokens.length,
-        ...getCreatePoolTokenDefaults(values.tokenCount, tokens),
-        ...getPoolDefaultValues(values.tokenCount),
-      }),
-    error: deployment.error ?? liquidity.error ?? simulation.error,
-    formErrors: formState.visibleErrors,
-    isDisabled:
-      isPending || liquidity.isSuccess || isDebouncing || !formState.isValid || !hasFactory || !!factoryQuery.error,
+      update(
+        {
+          tokenCount: tokens.length,
+          ...getCreatePoolTokenDefaults(values.tokenCount, tokens),
+          ...getPoolDefaultValues(values.tokenCount),
+        },
+        { mode: 'immediate' },
+      ),
+    error: deployment.error ?? liquidity.error ?? simulation.error ?? form.error,
     onSubmit: form.handleSubmit(values => (created ? liquidity.onSubmit(values) : deployment.onSubmit(values))),
   }
 }

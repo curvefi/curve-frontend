@@ -5,8 +5,6 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
 import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { Accordion } from '@ui/components/Accordion'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
-import type { FormValues } from '@ui/features/forms/useFormValues'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
@@ -19,7 +17,7 @@ import {
 import { CreatePoolField } from './CreatePoolField'
 import { CreatePoolTokenOracles } from './CreatePoolTokenOracles'
 import type {
-  CreatePoolInputs,
+  CreatePoolValidatedForm,
   CreatePoolOracleProps,
   PoolParameter,
   PoolParameterRanges,
@@ -38,7 +36,7 @@ const ParameterField = ({
   helperText,
   ranges,
   disabled,
-}: PoolParameter & { form: FormControl<CreatePoolInputs>; disabled: boolean; ranges: PoolParameterRanges }) => (
+}: PoolParameter & { form: CreatePoolValidatedForm; disabled: boolean; ranges: PoolParameterRanges }) => (
   <Grid size={CREATE_POOL_GRID_SIZE}>
     <CreatePoolField
       form={form}
@@ -62,7 +60,7 @@ export const CreatePoolParameters = ({
   assets,
   blockchainId,
 }: CreatePoolOracleProps & {
-  form: FormControl<CreatePoolInputs>
+  form: CreatePoolValidatedForm
   disabled: boolean
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
@@ -71,9 +69,9 @@ export const CreatePoolParameters = ({
 }) => {
   const {
     values,
+    update,
     formState: { errors },
   } = form
-  const update: FormValues<CreatePoolInputs>['update'] = form.update
   if (!poolType) {
     return (
       // empty state until the pool type is chosen

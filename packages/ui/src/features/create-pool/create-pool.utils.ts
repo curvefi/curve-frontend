@@ -1,5 +1,6 @@
 import { formatNumber } from '@primitives/number.utils'
 import { fromEntries, maybe, range, type Nullish } from '@primitives/objects.utils'
+import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 import { ASSET_TYPES } from './constants'
@@ -58,6 +59,11 @@ export const getCreatePoolInitialPrices = <Count extends number | Nullish>(
     getCreatePoolInitialPriceIndices(count).map(index => values[createPoolInitialPriceField(index)] ?? undefined),
   )
 
+export const getCreatePoolLiquidityFields = (count: number) => [
+  ...allTokenFields(count),
+  ...range(count).map(createPoolTokenDecimalsField),
+]
+
 export const getCreatePoolTokens = <Count extends number | Nullish>(
   values: FieldsOf<CreatePoolTokenFields>,
   tokenCount: Count,
@@ -78,12 +84,13 @@ export const getCreatePoolDecimals = <Count extends number | Nullish>(
   tokenCount: Count,
 ) => maybe(tokenCount, count => range(count).map(index => values[createPoolTokenDecimalsField(index)] ?? undefined))
 
-export const getCreatePoolTokenDefaults = (tokenCount: number, tokens: (CreatePoolToken | undefined)[] = []) => {
-  const indices = range(Math.max(tokenCount, tokens.length))
-  return {
-    ...fromEntries(indices.map(i => [createPoolTokenField(i), tokens[i]?.address])),
-    ...fromEntries(indices.map(i => [createPoolTokenSymbolField(i), tokens[i]?.symbol])),
-    ...fromEntries(indices.map(i => [createPoolBasePoolField(i), tokens[i]?.basePool])),
-    ...fromEntries(indices.map(i => [createPoolInitialPriceField(i), undefined])),
-  }
-}
+export const getCreatePoolTokenDefaults = (tokenCount: number, tokens: (CreatePoolToken | undefined)[] = []) => ({
+  ...fromEntries<string, CreatePoolTokenFields[keyof CreatePoolTokenFields]>(
+    range(Math.max(tokenCount, tokens.length)).flatMap(index => [
+      [createPoolTokenField(index), tokens[index]?.address],
+      [createPoolTokenSymbolField(index), tokens[index]?.symbol],
+      [createPoolBasePoolField(index), tokens[index]?.basePool],
+      [createPoolInitialPriceField(index), undefined],
+    ]),
+  ),
+})

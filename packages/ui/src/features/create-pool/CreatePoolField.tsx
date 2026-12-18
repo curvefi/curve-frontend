@@ -6,11 +6,13 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import { fromEntries } from '@primitives/objects.utils'
 import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
-import type { FormControl as FormControlProps } from '@ui/features/forms/useFormValidation'
-import type { PoolAmountField, PoolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { getFieldError } from '@ui/features/forms/getFieldError'
+import type { PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { decimal } from '@ui/lib/decimal'
 import type {
+  CreatePoolValidatedForm,
   CreatePoolInputs,
+  CreatePoolComputed,
   CreatePoolInitialPriceField,
   CreatePoolOracleAddressField,
   CreatePoolOracleMethodField,
@@ -22,11 +24,7 @@ import type {
  * Ideally the text/number components should be children, but I think this solution makes sense to share the error handling.
  **/
 export const CreatePoolField = ({
-  form: {
-    values,
-    update,
-    formState: { visibleErrors },
-  },
+  form: { values, params, update, formState },
   name,
   inputType,
   label,
@@ -35,22 +33,34 @@ export const CreatePoolField = ({
   disabled,
   placeholder,
   additionalUpdates,
-  relatedField,
+  relatedFields = [],
 }: {
-  form: FormControlProps<CreatePoolInputs>
+  form: CreatePoolValidatedForm
   label: string
   helperText?: ReactNode
   unit?: string
   disabled: boolean
   placeholder?: string
-  relatedField?: PoolMaxAmountField
+  relatedFields?: (keyof CreatePoolComputed)[]
   additionalUpdates?: Partial<CreatePoolInputs>
 } & (
   | { inputType: 'text'; name: 'poolName' | 'symbol' | CreatePoolOracleAddressField | CreatePoolOracleMethodField }
   | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField | CreatePoolInitialPriceField }
 )) => {
   const id = useId()
-  const error = visibleErrors.find(([field]) => field === name || field === relatedField)?.[1]
+  const error = getFieldError(
+    formState,
+    name,
+    // Vest retains the previous balance error when token data disappears.
+    // getFieldError checks touch state against raw errors, so skip unavailable computed fields.
+    [
+      {
+        field: relatedFields.filter(field => params[field] !== undefined),
+        // Automatically calculated seed amounts are read-only and never touched.
+        ignoreTouched: disabled,
+      },
+    ],
+  )?.message
   const inputProps = { id, size: 'small', variant: 'outlined', error: !!error, disabled, placeholder } as const
   return (
     <FormControl error={!!error} fullWidth>

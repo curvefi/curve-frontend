@@ -1,9 +1,8 @@
 import Stack from '@mui/material/Stack'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { CreatePoolField } from './CreatePoolField'
-import type { CreatePoolInputs } from './types'
+import type { CreatePoolValidatedForm } from './types'
 
 const { Spacing } = SizesAndSpaces
 const encoder = new TextEncoder()
@@ -14,7 +13,7 @@ export const CreatePoolNameFields = ({
   nameMaxBytes,
   symbolMaxBytes,
 }: {
-  form: FormControl<CreatePoolInputs>
+  form: CreatePoolValidatedForm
   disabled: boolean
   nameMaxBytes: number
   symbolMaxBytes: number

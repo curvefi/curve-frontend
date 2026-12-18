@@ -4,21 +4,25 @@ import { mainnet } from 'viem/chains'
 import { useConfig } from 'wagmi'
 import { abi as abiAgent } from '@/dao/abis/AragonAgent'
 import { abi as abiVoting } from '@/dao/abis/AragonVoting'
-import { abi as abiGauge } from '@/dao/abis/GaugeController'
+import { abi as abiGaugeControllerAdmin } from '@/dao/abis/GaugeControllerAdmin'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
-import { ARAGON_OWNERSHIP_AGENT, ARAGON_OWNERSHIP_VOTING, GAUGE_CONTROLLER } from '@evm-ui/utils'
+import { ARAGON_OWNERSHIP_AGENT, ARAGON_OWNERSHIP_VOTING, GAUGE_CONTROLLER_ADMIN } from '@evm-ui/utils'
 import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
 import { createVoteFormValidationSuite } from './create-vote.validation'
 import type { CreateVoteForm, CreateVoteMutation } from './useCreateVoteForm'
 
 const buildEvmScript = (gaugeAddress: Address) => {
-  const callData = encodeFunctionData({ abi: abiGauge, functionName: 'add_gauge', args: [gaugeAddress, 0n, 0n] })
+  const callData = encodeFunctionData({
+    abi: abiGaugeControllerAdmin,
+    functionName: 'add_gauge',
+    args: [gaugeAddress, 0n, 0n],
+  })
 
   const agentCalldata = encodeFunctionData({
     abi: abiAgent,
     functionName: 'execute',
-    args: [GAUGE_CONTROLLER, 0n, callData],
+    args: [GAUGE_CONTROLLER_ADMIN, 0n, callData],
   }).substring(2)
 
   const length = Math.floor(agentCalldata.length / 2)
