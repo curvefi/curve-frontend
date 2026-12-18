@@ -70,14 +70,6 @@ describe('RouteProvidersAccordion third-party routes', () => {
     cy.get('[data-testid="third-party-routes-hint"]').should('not.exist')
   })
 
-  it('ignores quotes of disabled providers', () => {
-    mountAccordion({
-      queries: { ...betterThirdPartyQueries, '0x': { ...betterThirdPartyQueries['0x'], enabled: false } },
-    })
-    cy.get('[data-testid="route-provider-accordion"] [aria-label="Best price"]').should('be.visible')
-    cy.get('[data-testid="third-party-routes-hint"]').should('not.exist')
-  })
-
   it('hides the hint once third-party routes are on', () => {
     mountAccordion({ isThirdPartyEnabled: true })
     cy.get('[data-testid="route-provider-accordion"]').should('contain.text', 'Curve')

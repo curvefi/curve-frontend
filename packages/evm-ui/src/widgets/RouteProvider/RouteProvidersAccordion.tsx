@@ -74,7 +74,7 @@ export const RouteProvidersAccordion = ({
 }: RouteProviderProps) => {
   const queryList = useMemo(() => providers.map(provider => queries[provider]), [providers, queries])
   const maxAmountOut = useMemo(
-    () => decimalMax(...notFalsyArray(...queryList.map(({ enabled, data }) => enabled && data?.amountOut))),
+    () => decimalMax(...notFalsyArray(...queryList.map(({ data }) => data?.amountOut))),
     [queryList],
   )
   const [thirdPartyProviders, curveProviders] = partition(providers, isExternalRouteProvider)
@@ -84,7 +84,7 @@ export const RouteProvidersAccordion = ({
     !isExpanded &&
     !thirdPartyRoutes.isEnabled &&
     getThirdPartyHint(
-      thirdPartyProviders.map(provider => queries[provider]).filter(({ enabled }) => enabled),
+      thirdPartyProviders.map(provider => queries[provider]),
       selectedQuery,
       selectedRoute,
       tokenOut.decimals,
