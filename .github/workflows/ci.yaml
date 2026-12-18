@@ -160,6 +160,12 @@ jobs:
         run: yarn vite optimize --config vite.config.mts
         working-directory: tests
 
+      - name: Start router API
+        run: yarn workspace router-api dev > ../rpc-router-api.log 2>&1 &
+        working-directory: tests
+        env:
+          ENSO_API_KEY: ${{ secrets.ENSO_API_KEY }}
+
       - name: Run RPC tests
         run: |
           set -o pipefail # fail tee if the main command fails
@@ -188,7 +194,7 @@ jobs:
         if: failure()
         with:
           name: rpc-cypress-log
-          path: rpc-cypress.log
+          path: rpc-*.log
           retention-days: 3
           if-no-files-found: error
 

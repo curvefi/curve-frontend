@@ -26,7 +26,7 @@ export const useLiquidityDetails = (
   const params = { network, pool }
   const config = usePoolConfig(params)
   const tokenAddresses = mapQuery(config, config => config.tokens)
-  const { symbols, decimals, decimalsData } = usePoolTokens({ network, account, tokenAddresses }) ?? {}
+  const { symbols, decimals, decimalsData } = usePoolTokens({ network, account, tokenAddresses })
   const balance = useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS })
   const supply = usePoolSupply(params)
   const reserves = usePoolReserves({ ...params, decimals: decimalsData })
