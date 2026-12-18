@@ -6,7 +6,7 @@ import { t } from '@ui/lib/i18n'
 
 const showPercentage = (toAmountOutput: Decimal, bestOutputAmount: Decimal) =>
   formatNumber(
-    BigNumber(toAmountOutput).minus(bestOutputAmount).div(bestOutputAmount).div(100).toFixed() as Decimal,
+    BigNumber(toAmountOutput).minus(bestOutputAmount).div(bestOutputAmount).times(100).toFixed() as Decimal,
     'percent.rate',
   )
 

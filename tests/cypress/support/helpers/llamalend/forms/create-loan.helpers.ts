@@ -8,8 +8,17 @@ import {
   getActionInfo,
   getActionValue,
 } from '../action-info.helpers'
-import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
+import { type FormScenario, getScenarioTimeout, ROUTES_TIMEOUTS, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
+
+/** The price impact and slippage of the leverage swap */
+export const checkSwapDetails = (scenario: FormScenario, { hasPriceImpact }: { hasPriceImpact: boolean }) =>
+  cy.get('[data-testid="loan-action-settings"]').within(() => {
+    if (hasPriceImpact)
+      getActionValue('borrow-price-impact', getScenarioTimeout(scenario, 'simulation')).should('include', '%')
+    cy.get('[data-testid="borrow-slippage"]').should('be.visible')
+    getActionValue('borrow-slippage', 'ui.render').should('include', '%')
+  })
 
 /**
  * Check all loan detail values are loaded and valid.
@@ -17,7 +26,11 @@ import { submitLoanForm } from './loan-form.helpers'
  */
 export function checkLoanDetailsLoaded(
   scenario: FormScenario,
-  { leverage, expectError }: { leverage: LeverageToggle; expectError?: string },
+  {
+    leverage,
+    expectError,
+    hasPriceImpact = true,
+  }: { leverage: LeverageToggle; expectError?: string; hasPriceImpact?: boolean },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
@@ -27,13 +40,7 @@ export function checkLoanDetailsLoaded(
   getActionValue('borrow-ltv', category, 'previous').should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && scenario.controllerApproved !== false, category })
 
-  if (leverage === 'on') {
-    cy.get('[data-testid="loan-action-settings"]').within(() => {
-      getActionValue('borrow-price-impact', category).should('include', '%')
-      cy.get('[data-testid="borrow-slippage"]').should('be.visible')
-      getActionValue('borrow-slippage', 'ui.render').should('include', '%')
-    })
-  }
+  if (leverage === 'on') checkSwapDetails(scenario, { hasPriceImpact })
 
   if (expectError) {
     cy.get('[data-testid="helper-message-error"]').contains(expectError)
@@ -65,8 +72,9 @@ export const checkLeverageCheckbox = (leverage: LeverageToggle) => {
 
 export const waitForRoutesLoaded = (scenario: FormScenario, submitButtonTestId: string) => {
   cy.get('[data-testid="loan-action-settings"] [data-testid="route-provider-accordion"]').click()
-  cy.wait('@routerRoutes', TIMEOUTS['mock.router.routes'])
-  cy.get('[data-testid="refresh-button"]').should('be.enabled')
+  const routesTimeout = TIMEOUTS[ROUTES_TIMEOUTS[scenario.mode]]
+  cy.wait('@routerRoutes', routesTimeout)
+  cy.get('[data-testid="refresh-button"]', routesTimeout).should('be.enabled')
   cy.get(`[data-testid="${submitButtonTestId}"]`, TIMEOUTS[getScenarioTimeout(scenario, 'simulation')]).should(
     'be.enabled',
   )
