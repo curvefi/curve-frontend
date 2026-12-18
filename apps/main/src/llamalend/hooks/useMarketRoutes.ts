@@ -8,7 +8,6 @@ import type { RouteQueries, RouteResponse } from '@evm-ui/queries/router-api/typ
 import { getBestRoute } from '@evm-ui/queries/router-api/utils'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { fromWei } from '@evm-ui/utils'
-import { THIRD_PARTY_ROUTES_DISCLAIMER_VERSION } from '@evm-ui/widgets/RouteProvider/third-party-routes.disclaimer'
 import type { ThirdPartyRoutes } from '@evm-ui/widgets/RouteProvider/ThirdPartyRoutesOptIn'
 import type { NetworkDef } from '@legacy-ui/utils'
 import { Address } from '@primitives/address.utils'
@@ -90,7 +89,7 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   onChange: (option: RouteResponse | undefined) => Promise<void>
 }): { routes: MarketRoutes | undefined; priceImpact?: QueryProp<PriceImpact | Decimal | null> } {
   const [chosenRouter, setChosenRouter] = useState<RouteProvider | undefined>(undefined) // keep the preferred router while mounted
-  const [isThirdPartyEnabled, setThirdPartyEnabled] = useThirdPartyRoutesConsent(THIRD_PARTY_ROUTES_DISCLAIMER_VERSION)
+  const [isThirdPartyEnabled, setThirdPartyEnabled] = useThirdPartyRoutesConsent()
   const { address: userAddress } = useConnection()
 
   const params = {
