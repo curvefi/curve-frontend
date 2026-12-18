@@ -14,6 +14,8 @@ import type {
   CreatePoolInputs,
   CreatePoolComputed,
   CreatePoolInitialPriceField,
+  CreatePoolOracleAddressField,
+  CreatePoolOracleMethodField,
   PoolParameters,
 } from './types'
 
@@ -42,7 +44,7 @@ export const CreatePoolField = ({
   relatedFields?: (keyof CreatePoolComputed)[]
   additionalUpdates?: Partial<CreatePoolInputs>
 } & (
-  | { inputType: 'text'; name: 'poolName' | 'symbol' }
+  | { inputType: 'text'; name: 'poolName' | 'symbol' | CreatePoolOracleAddressField | CreatePoolOracleMethodField }
   | { inputType?: 'number'; name: keyof PoolParameters | PoolAmountField | CreatePoolInitialPriceField }
 )) => {
   const id = useId()

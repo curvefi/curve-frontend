@@ -14,6 +14,7 @@ import { useWallet } from '@evm-ui/features/connect-wallet'
 import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { scanAddressPath } from '@legacy-ui/utils'
 import { fromEntries, maybe, notFalsy } from '@primitives/objects.utils'
+import { createPoolAssetRateField, createPoolAssetTypeField } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolComputed, CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
 import { useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
@@ -53,36 +54,47 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const { chainId, blockchainId } = network
   const { address: userAddress, isConnected, isConnecting } = useConnection()
   const { connect } = useWallet()
+
   const inputs = useFormValues({ defaultValues, context: { chainId, userAddress } })
   const { params, isDebouncing } = inputs
   const { tokenCount, poolType, addLiquidity, basePool_1 } = params
+
   const availability = useCreatePoolAvailability({ chainId, poolType })
   const poolTypes = getCreatePoolTypes(network, tokenCount, !!basePool_1)
   const supported = poolTypes.some(type => type.id === poolType && !type.disabled)
+
   const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
   const { poolAddress } = deployment
-  const liquidity = useInitialLiquidity({ inputs, deployment })
+  const inputsDisabled = deployment.isPending || !!poolAddress || deployment.isSuccess
+  const { oracleInputs, ...tokens } = useCreatePoolTokens({ network, inputs, inputsDisabled })
+  const { assets, maxAmounts } = tokens
+
+  const liquidity = useInitialLiquidity({ inputs, deployment, assets })
   const { decimals, isSeed, expectedLp } = liquidity
   const isPending = deployment.isPending || liquidity.isPending
-  const inputsDisabled = isPending || !!poolAddress || deployment.isSuccess
-  const tokens = useCreatePoolTokens({ network, inputs, inputsDisabled })
-  const fee = useCreatePoolEstimateGas(
-    { ...getDeploymentParams(params), chainId, userAddress },
-    !!poolType && supported && !inputsDisabled && !isDebouncing && !!userAddress,
-  )
-  const maxAmounts = addLiquidity
-    ? fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))
-    : {}
+
+  const balances = addLiquidity && maxAmounts && fromEntries(maxAmounts.map((max, i) => [poolMaxAmountField(i), max]))
+  const assetTypes = assets.map((asset, i) => asset && ([createPoolAssetTypeField(i), asset.type] as const))
+  const assetRates = assets.map((asset, i) => asset && ([createPoolAssetRateField(i), asset.rate] as const))
+  const seeding = poolAddress && addLiquidity && !liquidity.isSuccess
+
   const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
-    inputs,
+    inputs: oracleInputs,
     validation: createPoolFormValidationSuite,
-    computed:
-      poolAddress && addLiquidity && !liquidity.isSuccess
-        ? { ...maxAmounts, decimals, isSeed, expectedLp }
-        : maxAmounts,
+    computed: seeding
+      ? { ...balances, decimals, isSeed, expectedLp }
+      : { ...balances, ...fromEntries(notFalsy(...assetTypes)), ...fromEntries(notFalsy(...assetRates)) },
     isSubmitting: isPending,
-    disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
+    disabled: poolAddress
+      ? !addLiquidity || liquidity.isSuccess || !liquidity.seedReady
+      : !supported || deployment.isSuccess,
   })
+
+  const fee = useCreatePoolEstimateGas(
+    { ...getDeploymentParams(form.params), chainId, userAddress },
+    !inputsDisabled && !isDebouncing,
+  )
+
   const onSubmit = form.handleSubmit(poolAddress ? liquidity.onSubmit : deployment.onSubmit)
 
   useOnChangeCallback(poolAddress && !form.isDisabled && liquidity.status === 'idle', onSubmit)

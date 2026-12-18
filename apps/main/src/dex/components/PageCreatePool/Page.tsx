@@ -12,7 +12,7 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 const { Spacing } = SizesAndSpaces
 
 const CreateEvmPoolForm = ({ network }: { network: NetworkConfig }) => (
-  <CreatePoolForm key={network.chainId} {...useCreatePoolForm(network)} />
+  <CreatePoolForm {...useCreatePoolForm(network)} />
 )
 
 export const PageCreatePool = () => {
@@ -20,7 +20,7 @@ export const PageCreatePool = () => {
   const network = useNetworkFromUrl()
 
   return useNewPoolForms() && network ? (
-    <CreateEvmPoolForm network={network} />
+    <CreateEvmPoolForm key={network.chainId} network={network} />
   ) : provider && curveApi ? (
     <Box data-testid="create-pool-page" sx={{ margin: Spacing.lg }}>
       <PoolCreation curve={curveApi} />

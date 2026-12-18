@@ -26,7 +26,10 @@ import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
 import {
   createPoolInitialPriceField,
+  createPoolOracleAddressField,
+  createPoolOracleMethodField,
   createPoolTokenSymbolField,
+  getAssetSummary,
   getCreatePoolInitialPriceIndices,
   getCreatePoolLiquidityFields,
   getCreatePoolTokens,
@@ -63,6 +66,7 @@ const SummaryCard = ({
   form: { values, isDisabled },
   formId,
   tokens,
+  assets,
   creationFee,
   poolType,
   preset,
@@ -102,7 +106,7 @@ const SummaryCard = ({
                   {token?.symbol ?? `${t`Token`} ${index + 1}`}
                 </Stack>
               }
-              value={maybe(token, coin => (coin.basePool ? t`Base pool` : t`Standard`))}
+              value={getAssetSummary(token, assets?.[index])}
             />
           ))}
         </SummarySection>
@@ -247,6 +251,10 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
+            props.assets?.flatMap((_, index) => [
+              createPoolOracleAddressField(index),
+              createPoolOracleMethodField(index),
+            ]),
             values.addLiquidity && getCreatePoolLiquidityFields(values.tokenCount),
             poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
             poolType?.requiresInitialPrices &&

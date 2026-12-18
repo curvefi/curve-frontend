@@ -1,9 +1,8 @@
 import { METAPOOL_TOKEN_COUNT } from '@/dex/queries/create-pool/create-pool.constants'
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { useTokenBalances } from '@evm-ui/hooks/useTokenBalance'
-import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
 import { completeArray, zip } from '@primitives/array.utils'
-import { DEFAULT_DECIMALS, fromEntries, notFalsy } from '@primitives/objects.utils'
+import { fromEntries, notFalsy } from '@primitives/objects.utils'
 import { POOL_TYPES } from '@ui/features/create-pool/constants'
 import {
   createPoolInitialPriceField,
@@ -15,11 +14,11 @@ import { useFormSync } from '@ui/features/forms'
 import type { FormValues } from '@ui/features/forms/useFormValues'
 import { getPoolAmounts } from '@ui/features/pool-forms/pool-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
-import { DISABLED_Q } from '@ui/features/queries/util'
 import { useShallowData } from '@ui/hooks/useShallowData'
-import { decimal, decimalDivToPrecision, decimalMultiply, decimalSum } from '@ui/lib/decimal'
-import { getTokenUpdates } from './create-pool.utils'
+import { decimalMultiply, decimalSum } from '@ui/lib/decimal'
+import { getRelativePrice, getTokenUpdates } from './create-pool.utils'
 import type { CreatePoolContext } from './types'
+import { useCreatePoolAssets } from './useCreatePoolAssets'
 import { useCreatePoolTokenOptions } from './useCreatePoolTokenOptions'
 
 export function useCreatePoolTokens({
@@ -33,45 +32,59 @@ export function useCreatePoolTokens({
 }) {
   const { values, dirtyFields, update, params } = inputs
   const { chainId, userAddress, tokenCount, poolType, addLiquidity } = params
+
+  const pool = poolType && POOL_TYPES[poolType]
   const allowMeta =
     network.stableswapFactory &&
     tokenCount === METAPOOL_TOKEN_COUNT &&
     !values.basePool_1 &&
-    (!poolType || poolType === 'stableswap')
+    (!pool || pool.supportsTokenOracles)
   const options = useCreatePoolTokenOptions(network, allowMeta)
+
   const tokens = getCreatePoolTokens(params, tokenCount)
   const addresses = tokens.map(token => token?.address)
   const tokenAddresses = useShallowData(notFalsy(...addresses))
+  const { assets, prices, oracleInputs } = useCreatePoolAssets(
+    inputs,
+    tokens,
+    tokenAddresses,
+    pool?.supportsTokenOracles,
+  )
   const balances = useTokenBalances({ chainId, userAddress, tokenAddresses }, addLiquidity)
-  const prices = useTokenUsdRates({ chainId, tokenAddresses })
   const maxAmounts = completeArray(addresses)?.map(address => balances[address])
+
+  // Suggest names until the user edits them.
   const symbols = notFalsy(...tokens.map(token => token?.symbol))
   useFormSync(inputs, { poolName: symbols.join('/') || undefined }, !dirtyFields.poolName)
   useFormSync(inputs, { symbol: symbols.join('') || undefined }, !dirtyFields.symbol)
 
-  const quote = decimal(values.token_0 && prices[values.token_0].data)
+  // Fill missing initial prices once. Market updates must not overwrite an entered price.
+  const quote = values.token_0 && prices[values.token_0].data
   const initialPrices = getCreatePoolInitialPriceIndices(tokenCount).flatMap(index => {
     const field = createPoolInitialPriceField(index)
+    if (values[field]) return []
     const address = addresses[index]
-    const rate = decimal(address && prices[address].data)
-    if (values[field] || !rate || !quote || +quote <= 0 || +rate <= 0) return []
-    return [[field, decimalDivToPrecision(rate, quote, DEFAULT_DECIMALS)] as const]
+    const price = getRelativePrice(address && prices[address].data, quote)
+    if (!price) return []
+    return [[field, price] as const]
   })
-  useFormSync(
-    inputs,
-    fromEntries(initialPrices),
-    !!poolType && POOL_TYPES[poolType].requiresInitialPrices && !inputsDisabled,
-  )
+  useFormSync(inputs, fromEntries(initialPrices), !!pool?.requiresInitialPrices && !inputsDisabled)
 
   const amounts = getPoolAmounts(values, tokenCount)
 
   return {
     ...options,
+    oracleInputs,
+    assets,
     maxAmounts,
     totalDepositValueUsd: combineQueries(
-      addresses.map(address => (address ? prices[address] : DISABLED_Q)),
-      (...rates) => decimalSum(...zip(amounts, rates).map(([amount, rate]) => decimalMultiply(amount, rate))),
+      tokenAddresses.map(address => prices[address]),
+      (...rates) =>
+        rates.length === tokenCount
+          ? decimalSum(...zip(amounts, rates).map(([amount, rate]) => decimalMultiply(amount, rate)))
+          : undefined,
     ),
-    setTokens: (next: (CreatePoolToken | undefined)[]) => update(getTokenUpdates(values, next), { mode: 'immediate' }),
+    setTokens: (next: (CreatePoolToken | undefined)[]) =>
+      update(getTokenUpdates(values, next, chainId), { mode: 'immediate' }),
   }
 }
