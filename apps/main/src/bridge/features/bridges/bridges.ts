@@ -200,7 +200,6 @@ export const WEB3_BRIDGES: Partner[] = [
       hyperliquid: true,
       ink: true,
       mantle: true,
-      megaeth: true,
       monad: true,
       optimism: true,
       plasma: true,
