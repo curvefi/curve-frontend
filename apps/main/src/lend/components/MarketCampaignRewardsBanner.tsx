@@ -7,7 +7,7 @@ import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import type { Chain } from '@curvefi/prices-api'
 import { type Nullish, notFalsy } from '@primitives/objects.utils'
 import { CampaignRewardsBanner } from '@ui/features/campaigns/CampaignRewardsBanner'
-import { t } from '@ui/lib/i18n'
+import { joinWithAnd, t } from '@ui/lib/i18n'
 
 type MarketCampaignRewardsBannerProps = { chainId: ChainId; market: LendMarketTemplate | Nullish }
 
@@ -16,7 +16,7 @@ export const MarketCampaignRewardsBanner = ({ chainId, market }: MarketCampaignR
   const { data: supplyCampaigns } = useMarketCampaignsByAddress({ blockchainId, address: getVaultAddress(market) })
   const { data: borrowCampaigns } = useMarketCampaignsByAddress({ blockchainId, address: getControllerAddress(market) })
 
-  const action = notFalsy(supplyCampaigns.length && t`supplying`, borrowCampaigns.length && t`borrowing`).join(' and ')
+  const action = joinWithAnd(notFalsy(supplyCampaigns.length && t`supplying`, borrowCampaigns.length && t`borrowing`))
   const rewardTypes = notFalsy(...supplyCampaigns.concat(borrowCampaigns).map(campaign => campaign.reward?.type))
   const rewardType = notFalsy(
     rewardTypes.includes('apr') && t`yield`,
