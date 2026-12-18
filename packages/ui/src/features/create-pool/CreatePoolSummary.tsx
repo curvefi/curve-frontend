@@ -28,6 +28,7 @@ import {
   createPoolInitialPriceField,
   createPoolTokenSymbolField,
   getCreatePoolInitialPriceIndices,
+  getCreatePoolLiquidityFields,
   getCreatePoolTokens,
 } from './create-pool.utils'
 import type { CreatePoolSummaryProps, CreatePoolToken } from './types'
@@ -59,7 +60,7 @@ const SummarySection = ({ title, children }: { title: string; children: ReactNod
 )
 
 const SummaryCard = ({
-  form: { values },
+  form: { values, isDisabled },
   formId,
   tokens,
   creationFee,
@@ -73,7 +74,6 @@ const SummaryCard = ({
   wallet,
   isPending,
   isLoading,
-  isDisabled,
   created,
   isFunded,
   transactions,
@@ -229,7 +229,7 @@ const SummaryCard = ({
 
 export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: string }) => {
   const isMobileDrawer = useIsMobileFormDrawer()
-  const { poolType, userAddress, isFunded, form, formErrors, error, created } = props
+  const { poolType, userAddress, isFunded, form, error, created } = props
   const { values } = form
   return (
     <WithWrapper
@@ -243,10 +243,11 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
         <SummaryCard {...props} tokens={getCreatePoolTokens(values, values.tokenCount)} />
         <FormAlerts
           error={error}
-          formErrors={formErrors}
+          formErrors={props.form.formState.visibleErrors}
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
+            values.addLiquidity && getCreatePoolLiquidityFields(values.tokenCount),
             poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
             poolType?.requiresInitialPrices &&
               getCreatePoolInitialPriceIndices(values.tokenCount).map(createPoolInitialPriceField),

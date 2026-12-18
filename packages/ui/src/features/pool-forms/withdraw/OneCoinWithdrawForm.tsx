@@ -5,15 +5,25 @@ import { Form } from '@ui/features/forms/components/Form'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { FormButton } from '@ui/features/forms/FormButton'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
 import { PoolTokenSelector } from '@ui/features/pool-forms/PoolTokenSelector'
 import type { QueryProp } from '@ui/features/queries/util'
 import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import type { OneCoinWithdrawFormValues, OneCoinWithdrawValues } from './withdraw-form.utils'
+import type { OneCoinWithdrawComputed, OneCoinWithdrawValues } from './withdraw-form.utils'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
+
+const AMOUNT_RELATED_FIELDS = [
+  'decimals',
+  'poolReserve',
+  'expectedLp',
+  'quotedAmount',
+  'maxLpAmount',
+  'supply',
+  'seedLock',
+] satisfies (keyof OneCoinWithdrawComputed)[]
 
 export const OneCoinWithdrawForm = ({
   form,
@@ -28,15 +38,13 @@ export const OneCoinWithdrawForm = ({
   wallet,
   isPending,
   isLoading,
-  isDisabled,
   inputDisabled,
   error,
-  formErrors,
   userAddress,
   wrapped,
   hasStaked,
-}: Omit<PoolFormProps<OneCoinWithdrawFormValues>, 'form'> & {
-  form: FormControl<OneCoinWithdrawValues>
+}: Omit<PoolFormProps<OneCoinWithdrawValues>, 'form' | 'formErrors' | 'isDisabled'> & {
+  form: ValidatedForm<OneCoinWithdrawValues, object, OneCoinWithdrawComputed>
   hasStaked: boolean
   wrapped?: Omit<ComponentProps<typeof WrappedWithdrawCheckbox>, 'disabled'>
   index: number
@@ -52,7 +60,7 @@ export const OneCoinWithdrawForm = ({
       <FormTokenInput
         form={form}
         name="amount"
-        relatedFields={['decimals', 'poolReserve', 'expectedLp', 'lpAmount', 'maxLpAmount']}
+        relatedFields={AMOUNT_RELATED_FIELDS}
         max={{ balance: max, onMax }}
         validationError={token?.error}
         label={t`Expected amount to withdraw`}
@@ -83,15 +91,15 @@ export const OneCoinWithdrawForm = ({
         {...wallet}
         pending={isPending}
         loading={isLoading}
-        disabled={isDisabled}
+        disabled={form.isDisabled}
         label={t`Withdraw`}
         testId="pool-withdraw-submit"
         connectWalletTestId="pool-withdraw-connect-wallet"
       />
       <FormAlerts
         error={error}
-        formErrors={formErrors}
-        handledErrors={['amount', 'decimals', 'poolReserve', 'expectedLp', 'lpAmount', 'maxLpAmount']}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['amount', ...AMOUNT_RELATED_FIELDS]}
         userAddress={userAddress}
       />
     </Form>

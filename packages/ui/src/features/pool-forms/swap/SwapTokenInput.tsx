@@ -1,13 +1,13 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
-import type { UseFormReturn } from '@ui/features/forms'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import type { FormControl } from '@ui/features/forms/useFormValidation'
 import { PoolTokenSelector } from '@ui/features/pool-forms/PoolTokenSelector'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import type { PoolToken } from '../PoolTokenInput'
-import { reverseSwap, SWAP_FIELDS, type SwapFormValues, type SwapSide } from './swap-form.utils'
+import { reverseSwap, SWAP_FIELDS, type SwapValues, type SwapSide } from './swap-form.utils'
 
 const INPUT_BY_SIDE = {
   pay: { label: t`You pay`, testId: 'pool-swap-pay', selectorLabel: t`Token to sell` },
@@ -21,15 +21,17 @@ export const SwapTokenInput = ({
   balance,
   max,
   disabled,
+  onSettingsChange,
 }: {
-  form: UseFormReturn<SwapFormValues>
+  form: FormControl<SwapValues>
+  onSettingsChange: (updates: Partial<SwapValues>) => void
   tokens: QueryProp<PoolToken>[] | undefined
   side: SwapSide
   balance: QueryProp<Decimal | null>
   max: QueryProp<Decimal>
   disabled: boolean
 }) => {
-  const { amountField: name, amountIndexField, calculatedIndexField } = SWAP_FIELDS[side]
+  const { amountField: name, maxField, amountIndexField, calculatedIndexField } = SWAP_FIELDS[side]
   const { label, testId, selectorLabel } = INPUT_BY_SIDE[side]
   const { values } = form
   const { data: token, error: tokenError } = tokens?.[values[amountIndexField]] ?? {}
@@ -38,7 +40,7 @@ export const SwapTokenInput = ({
     <FormTokenInput
       form={form}
       name={name}
-      relatedFields={[{ field: [name], ignoreTouched: form.isTouched('inputAmount', 'outputAmount') }]}
+      relatedFields={[{ field: [name, maxField], ignoreTouched: form.isTouched('inputAmount', 'outputAmount') }]}
       label={label}
       testId={testId}
       tokenSelector={
@@ -48,15 +50,15 @@ export const SwapTokenInput = ({
           disabled={disabled}
           label={selectorLabel}
           onToken={index =>
-            form.update(
-              index === values[calculatedIndexField] ? reverseSwap(form.getValues()) : { [amountIndexField]: index },
+            onSettingsChange(
+              index === values[calculatedIndexField] ? reverseSwap(values) : { [amountIndexField]: index },
             )
           }
         />
       }
       validationError={tokenError ?? balance.error}
       onBalance={amount => {
-        const updates: Partial<SwapFormValues> = { [name]: amount, editedSide: side }
+        const updates: Partial<SwapValues> = { [name]: amount, editedSide: side }
         form.update(updates)
       }}
       inputBalanceUsd={maybes([values[name], token?.usdRate], decimalMultiply)}

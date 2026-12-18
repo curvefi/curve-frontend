@@ -1,12 +1,20 @@
 import {
   checkLeverageCheckbox,
+  checkSwapDetails,
   type LeverageToggle,
   toggleLeverage,
   waitForRoutesLoaded,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
-import { checkDebt, checkEstimatedTxCost, DECIMAL_REGEX, getActionValue, touchInput } from '../action-info.helpers'
+import {
+  checkDebt,
+  checkEstimatedTxCost,
+  DECIMAL_RANGE_REGEX,
+  DECIMAL_REGEX,
+  getActionValue,
+  touchInput,
+} from '../action-info.helpers'
 import { type FormScenario, getScenarioTimeout, type SubmitScenario } from '../scenario/types'
 import { submitLoanForm } from './loan-form.helpers'
 
@@ -33,7 +41,6 @@ export function writeBorrowMoreForm(
   }
   getDebtInput().clear()
   getDebtInput().type(debt)
-  getDebtInput().blur() // make sure field is touched to open the action info list
   if (leverage === 'on') toggleLeverage()
   checkLeverageCheckbox(leverage)
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'borrow-more-submit-button')
@@ -48,23 +55,25 @@ export function checkBorrowMoreDetailsLoaded(
     expectedFutureDebt,
     expectedCurrentDebt,
     borrowedSymbol,
-  }: { expectedFutureDebt: Decimal; expectedCurrentDebt: Decimal; leverage: LeverageToggle; borrowedSymbol: string },
+    hasPriceImpact = true,
+  }: {
+    expectedFutureDebt: Decimal
+    expectedCurrentDebt: Decimal
+    leverage: LeverageToggle
+    borrowedSymbol: string
+    hasPriceImpact?: boolean
+  },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-apr', category).should('include', '%')
+  getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
   getActionValue('borrow-health', category).should('match', DECIMAL_REGEX)
   getActionValue('borrow-health', category, 'previous').should('match', DECIMAL_REGEX)
   getActionValue('borrow-liquidation-buffer', category).should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, { current: expectedCurrentDebt, future: expectedFutureDebt, symbol: borrowedSymbol })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
-  if (leverage === 'on') {
-    cy.get('[data-testid="loan-action-settings"]').within(() => {
-      getActionValue('borrow-price-impact', category).should('include', '%')
-      cy.get('[data-testid="borrow-slippage"]').should('be.visible')
-      getActionValue('borrow-slippage', 'ui.render').should('include', '%')
-    })
-  }
+  if (leverage === 'on') checkSwapDetails(scenario, { hasPriceImpact })
 }
 
 export const submitBorrowMoreForm = (scenario: SubmitScenario) =>

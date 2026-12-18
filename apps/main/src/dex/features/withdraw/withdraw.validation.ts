@@ -163,17 +163,15 @@ export const advancedWithdrawFormValidationSuite = createValidationSuite((values
   validateForm(getAdvancedWithdrawParams(values))
 })
 
-export const oneCoinWithdrawFormValidationSuite = createValidationSuite(
-  (values: Omit<OneCoinWithdrawFormValues, 'seedLock'>) => {
-    const { amount, tokenIndex, decimals, poolReserve } = values
-    validateForm(getOneCoinWithdrawParams(values), () => 'quotedAmount')
-    test('amount', 'Enter an amount to withdraw', () => {
-      enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
-    })
-    validateAmountPrecision('decimals', amount, decimals?.[tokenIndex])
-    validateMaxAmount('poolReserve', amount, poolReserve)
-  },
-)
+export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values: OneCoinWithdrawFormValues) => {
+  const { amount, tokenIndex, decimals, poolReserve } = values
+  validateForm(getOneCoinWithdrawParams(values), () => 'quotedAmount')
+  test('amount', 'Enter an amount to withdraw', () => {
+    enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
+  })
+  validateAmountPrecision('decimals', amount, decimals?.[tokenIndex])
+  validateMaxAmount('poolReserve', amount, poolReserve)
+})
 
 export const withdrawQueryValidationSuite = createValidationSuite((params: WithdrawParams) => {
   poolValidationGroup(params)
