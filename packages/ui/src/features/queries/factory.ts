@@ -49,7 +49,6 @@ export class NoRetryError extends Error {
   }
 }
 
-/** Not found, unauthenticated or forbidden: the server answered, so a retry gets the same answer */
 const NO_RETRY_STATUSES = [401, 403, 404]
 
 export const shouldRetryQuery = (failureCount: number, error: Error) =>
