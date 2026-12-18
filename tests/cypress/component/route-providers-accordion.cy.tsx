@@ -62,6 +62,14 @@ describe('RouteProvidersAccordion third-party routes', () => {
     cy.get('[data-testid="third-party-routes-hint"]').should('not.exist')
   })
 
+  it('hints as soon as one third-party quote is better, without waiting for the others', () => {
+    const queries = mockRouteQueries(
+      mockRoutes.map(route => (route.router === 'enso' ? { ...route, amountOut: ['69514200000000000000'] } : route)),
+    )
+    mountAccordion({ queries: { ...queries, '0x': { ...queries['0x'], data: undefined, isLoading: true } } })
+    cy.get('[data-testid="third-party-routes-hint"]').should('contain.text', 'Enso returns 0.09 crvUSD more')
+  })
+
   it('asks for consent before enabling third-party routes', () => {
     const onThirdPartyChange = cy.stub().as('onThirdPartyChange')
     mountAccordion({ onThirdPartyChange })

@@ -42,7 +42,7 @@ export type RouteProviderProps = {
 
 /**
  * The best third-party quote, when it returns more than the selected route.
- * Hidden while any of the compared quotes is loading or the selected one failed, so it never flickers.
+ * Shown as soon as one quote wins, without waiting for the other third-party quotes. Hidden when the selected one failed.
  */
 const getThirdPartyHint = (
   thirdPartyQueries: RouteQueries[RouteProvider][],
@@ -51,7 +51,6 @@ const getThirdPartyHint = (
   decimals: number | undefined,
 ) =>
   !selectedQuery?.error &&
-  ![selectedQuery, ...thirdPartyQueries].some(query => query?.isLoading) &&
   maybes(
     [selectedRoute, getBestRoute(thirdPartyQueries.map(({ data }) => data)), decimals],
     (selectedRoute, route, decimals) =>
