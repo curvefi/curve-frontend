@@ -2,12 +2,7 @@ import { ChainId, NetworkConfig, NetworkEnum } from '@/lend/types/lend.types'
 import { CHAIN_BLOCKCHAIN_IDS } from '@evm-ui/features/connect-wallet/lib/wagmi/constants'
 import { Chain } from '@primitives/network.utils'
 
-const DEFAULT_NETWORK_CONFIG = {
-  hideMarketsInUI: {},
-  marketListFilter: ['all', 'leverage', 'user'],
-  marketListFilterType: ['borrow', 'lend'],
-  pricesData: false,
-}
+const DEFAULT_NETWORK_CONFIG = { hideMarketsInUI: {}, marketListFilterType: ['borrow', 'lend'], pricesData: false }
 
 const networksConfig = {
   [Chain.Ethereum]: { hideMarketsInUI: { 'one-way-market-19': true }, pricesData: true },

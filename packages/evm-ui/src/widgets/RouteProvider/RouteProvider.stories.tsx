@@ -11,7 +11,7 @@ import { TestQueryProvider } from '@ui/features/queries/test-query.provider.test
 import { constQ, q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useResettableState } from '@ui/hooks/useResettableState'
-import { type RouteProviderProps, RouteProvidersAccordion } from './RouteProvidersAccordion'
+import { type RouteProvidersAccordionProps, RouteProvidersAccordion } from './RouteProvidersAccordion'
 
 const { MaxWidth } = SizesAndSpaces
 const mockedWagmiConfig = createImpersonationConfig()
@@ -24,12 +24,14 @@ const RouteProviderStory = ({
   queryData,
   selectedRoute: givenSelectedRoute,
   ...args
-}: RouteProviderProps & {
+}: RouteProvidersAccordionProps & {
   isLoading?: boolean
   isFetching?: boolean
   queryData?: ComponentProps<typeof TestQueryProvider>['data']
 }) => {
-  const [selectedRouter, setSelectedRouter] = useResettableState(givenSelectedRoute?.router, [givenSelectedRoute])
+  const [selectedRouteProvider, setSelectedRouteProvider] = useResettableState(givenSelectedRoute?.router, [
+    givenSelectedRoute,
+  ])
   const [isLoading, setIsLoading] = useResettableState(givenIsLoading ?? false, [givenIsLoading])
   const [isExpanded, setIsExpanded] = useResettableState(givenExpanded ?? false, [givenExpanded])
   const refreshTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -46,9 +48,9 @@ const RouteProviderStory = ({
               () => mapRecord(routes, (_, route) => ({ ...route, isLoading, isFetching: isLoading || isFetching })),
               [isLoading, isFetching, routes],
             )}
-            selectedRoute={selectedRouter && (routes[selectedRouter]?.data ?? undefined)}
-            selectedRouter={selectedRouter}
-            onChange={setSelectedRouter}
+            selectedRoute={selectedRouteProvider && (routes[selectedRouteProvider]?.data ?? undefined)}
+            selectedRouteProvider={selectedRouteProvider}
+            onChange={setSelectedRouteProvider}
             isExpanded={isExpanded}
             onToggle={useCallback(() => setIsExpanded(v => !v), [setIsExpanded])}
             onRefresh={useCallback(() => {
@@ -78,9 +80,9 @@ const meta: Meta<typeof RouteProviderStory> = {
         },
       ]),
     ),
-    providers: RouteProviders,
+    routeProviders: RouteProviders,
     selectedRoute: mockRoutes[0],
-    selectedRouter: mockRoutes[0].router,
+    selectedRouteProvider: mockRoutes[0].router,
     tokenOut: { symbol: 'crvUSD', decimals: 18, usdRate: constQ(1) },
     isExpanded: false,
     onChange: () => undefined,

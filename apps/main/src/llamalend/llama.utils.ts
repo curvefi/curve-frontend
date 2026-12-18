@@ -35,8 +35,8 @@ import { formatCappedRatePercent } from '@ui/lib/rates.utils'
 import { formatToken } from '@ui/lib/tokens'
 import { getMarketAssetsType } from './market-assets-type.utils'
 import {
-  DELEGATION_ZAP_ALIASES,
-  MARKETS_LEVERAGE_CONFIG,
+  DELEGATED_ZAP_ALIASES,
+  LEVERAGE_ALLOWLIST,
   SOLVENCY_THRESHOLDS,
   // eslint-disable-next-line no-restricted-imports -- the only reader of ZAP_V0_MINT_MARKETS, through isZapV0MintMarket
   ZAP_V0_MINT_MARKETS,
@@ -71,40 +71,29 @@ export const getMarketLeverageSlippage = (chainId: number, controllerAddress: Ad
     maybe(getMarketAssetsType(chainId, controllerAddress), type => SLIPPAGE_KEY_BY_ASSETS_TYPE[type]) ?? 'leverage'
   ].default
 
-export const getMarketLeverageConfig = (chainId: number, controllerAddress: Address) =>
-  MARKETS_LEVERAGE_CONFIG[chainId]?.[getAddress(controllerAddress)]
+export const getLeverageAllowlistEntry = (chainId: number, controllerAddress: Address) =>
+  LEVERAGE_ALLOWLIST[chainId]?.[getAddress(controllerAddress)]
 
 /**
- * Resolves leverage providers from the market whitelist: approved markets get every provider on Beta and only their
- * explicitly tested providers on Stable/Legacy, while unlisted markets remain disabled.
+ * Resolves the allowed route providers from the leverage allowlist: allowed markets get every provider on Beta and only
+ * their explicitly tested providers on Stable/Legacy, while unlisted markets remain disabled.
  */
-export const getMarketLeverageProviders = (
+export const getAllowedRouteProviders = (
   chainId: number,
   controllerAddress: Address | undefined,
   releaseChannel: ReleaseChannel,
 ) => {
-  const config = controllerAddress && getMarketLeverageConfig(chainId, controllerAddress)
-  return maybe(config, config => (releaseChannel === ReleaseChannel.Beta ? RouteProviders : config.providers))
+  const entry = controllerAddress && getLeverageAllowlistEntry(chainId, controllerAddress)
+  return maybe(entry, entry => (releaseChannel === ReleaseChannel.Beta ? RouteProviders : entry.providers))
 }
 
 /**
  * Checks if a market supports leverage or not. A market supports leverage if:
  * - ZapV2 is available
- * - A static legacy Mint market has its own V0 leverage zap
+ * - A static legacy Mint market has its own ZapV0
  */
-export const hasLeverage = <T extends MarketTemplate | Nullish>(market: T) =>
-  maybe(market, market => hasZapV2(market) || hasLegacyMintLeverage(market))
-
-/**
- * Checks if leverage value (multiplier) can be calculated and displayed for this market.
- *
- * Returns true for:
- * - Markets with ZapV2 leverage support
- *
- * Note: Some older Mint markets (marketId < 6) support leverage operations (open/close positions)
- * but cannot calculate the leverage multiplier value.
- */
-export const hasLeverageValue = <T extends MarketTemplate | Nullish>(market: T) => hasZapV2(market)
+export const isLeverageSupported = <T extends MarketTemplate | Nullish>(market: T) =>
+  maybe(market, market => hasZapV2(market) || hasZapV0(market))
 
 export const isLendMarket = (market: MarketTemplate | Nullish): market is LendMarketTemplate =>
   market instanceof LendMarketTemplate
@@ -112,7 +101,7 @@ export const isLendMarket = (market: MarketTemplate | Nullish): market is LendMa
 export const isMintMarket = (market: MarketTemplate | Nullish): market is MintMarketTemplate =>
   market instanceof MintMarketTemplate
 
-export const hasLegacyMintLeverage = (market: MarketTemplate) =>
+export const hasZapV0 = (market: MarketTemplate) =>
   isMintMarket(market) && market.index == null && market.leverageZap !== zeroAddress
 
 export const isZapV0MintMarket = (blockchainId: Chain | Nullish, controllerAddress: Address | Nullish) =>
@@ -120,19 +109,19 @@ export const isZapV0MintMarket = (blockchainId: Chain | Nullish, controllerAddre
     ZAP_V0_MINT_MARKETS[blockchainId]?.some(address => isAddressEqual(address, controllerAddress)),
   )
 
-/** Leverage can be opened on allowlisted markets, and on the legacy mint markets through their V0 zap */
+/** Leverage can be opened on allowlisted markets, and on the legacy mint markets through their ZapV0 */
 export const isLeverageAllowed = (chainId: number | Nullish, controllerAddress: Address | Nullish) =>
   maybes(
     [chainId, controllerAddress],
     (chainId, controllerAddress) =>
-      !!getMarketLeverageConfig(chainId, controllerAddress) ||
+      !!getLeverageAllowlistEntry(chainId, controllerAddress) ||
       !!isZapV0MintMarket(requireBlockchainId(chainId), controllerAddress),
   )
 
-const hasV1Deleverage = (market: MarketTemplate) =>
+const hasDeleverageZap = (market: MarketTemplate) =>
   isMintMarket(market) && market.index == null && market.deleverageZap !== zeroAddress
 
-export const hasDeleverage = (market: MarketTemplate) => hasZapV2(market) || hasV1Deleverage(market)
+export const isRepayFromCollateralSupported = (market: MarketTemplate) => hasZapV2(market) || hasDeleverageZap(market)
 
 const isV2Market = (market: MarketTemplate | Nullish) =>
   maybe(market, market => isLendMarket(market) && market.version === 'v2')
@@ -144,7 +133,7 @@ export const hasResetPosition = (market: MarketTemplate | Nullish): market is Le
  * Check if an open position is a leveraged position, using the leverage value.
  * prevLeverage is 0 when the position didn't exist before, future leverage is 0 on full repayment.
  * (prev)Leverage is >0 and <1 when the position has been leveraged in the past or went through soft liquidation.
- * (prev)Leverage is 1 when the position is not leveraged at all (simple borrowing, no leverage).
+ * (prev)Leverage is 1 when the position is not leveraged at all (unleveraged).
  * (prev)Leverage is > 1 when the position is leveraged.
  * @deprecated Checks a collateral leverage ratio. Use `isZapLeveraged` from `useUserBorrowEvents` to know if the
  * position borrowed through the zap, and `useEquityLeverage` for the value.
@@ -152,28 +141,22 @@ export const hasResetPosition = (market: MarketTemplate | Nullish): market is Le
 export const isPositionLeveraged = (leverage: Amount | Nullish) =>
   leverage != null && !BigNumber(leverage).isZero() && !BigNumber(leverage).isEqualTo(1)
 
-export const canRepayFromStateCollateral = <T extends MarketTemplate | Nullish>(market: T) =>
-  maybe(market, market => (isMintMarket(market) ? hasDeleverage(market) : hasLeverage(market)))
-
-export const canLeverageUserBorrowed = <T extends MarketTemplate | Nullish>(market: T) =>
-  maybe(market, market => hasLegacyMintLeverage(market))
-
 export const hasVault = (market: MarketTemplate) => isLendMarket(market) && 'vault' in market
 
 export const hasZapV2 = <T extends MarketTemplate | Nullish>(market: T) =>
   maybe(market, market => market.leverageZapV2.hasLeverage())
 
-/** Controllers that support delegation use the delegation ZapV2 (no router calldata size limit). */
-export const hasZapDelegation = (market: MarketTemplate | Nullish) =>
+/** Controllers that support delegation use the delegated zap (no router calldata size limit). */
+export const usesDelegatedZap = (market: MarketTemplate | Nullish) =>
   maybe(market, market => {
     const { ALIASES } = market.getLlamalend().constants
-    return DELEGATION_ZAP_ALIASES.some(
+    return DELEGATED_ZAP_ALIASES.some(
       alias => !!ALIASES[alias] && isAddressEqual(market.getZapAddress() as Address, ALIASES[alias] as Address),
     )
   })
 
-export const isRouterRequired = (
-  type: 'zapV2' | 'V0' | 'deleverage' | 'unleveragedMint' | 'unleveragedLend' | 'unleveraged',
+export const isRouteProviderRequired = (
+  type: 'zapV2' | 'zapV0' | 'deleverage' | 'unleveragedMint' | 'unleveragedLend' | 'unleveraged',
 ) => type == 'zapV2'
 
 const LEVERAGED_MAX_BORROW_RATIO = '0.99999' // -0.001%

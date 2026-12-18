@@ -1,6 +1,6 @@
 import { skipWhen, test } from 'vest'
 import { PRESET_RANGES } from '@/llamalend/constants'
-import { getMarket, hasLeverage, hasLeverageValue, hasZapDelegation, tryGetMarket } from '@/llamalend/llama.utils'
+import { getMarket, isLeverageSupported, usesDelegatedZap, hasZapV2, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { getRouteQueryData } from '@evm-ui/queries/router-api/query'
 import { assertRouteProvider, isZapV2RouterCalldataTooLarge } from '@evm-ui/queries/router-api/utils'
@@ -91,16 +91,16 @@ export const validateLeverageSupported = (
   skipWhen(!required || !market, () => {
     test('marketId', 'Market does not support leverage', () => {
       const market = getMarket(marketId!)
-      enforce(hasLeverage(market)).isTruthy()
+      enforce(isLeverageSupported(market)).isTruthy()
     })
   })
 }
 
-export const validateLeverageValuesSupported = (marketId: MarketTemplate | string | Nullish, required = true) => {
+export const validateZapV2 = (marketId: MarketTemplate | string | Nullish, required = true) => {
   const market = tryGetMarket(marketId)
   skipWhen(!market || !required, () => {
     test('marketId', 'Market does not support leverage values', () => {
-      enforce(hasLeverageValue(market)).isTruthy()
+      enforce(hasZapV2(market)).isTruthy()
     })
   })
 }
@@ -114,7 +114,7 @@ export const validateRoute = (routeId: string | Nullish, isRequired: boolean) =>
 }
 
 export const validateRouteCalldata = (routeId: string | Nullish, market: MarketTemplate | Nullish) => {
-  skipWhen(!routeId || !!hasZapDelegation(market), () => {
+  skipWhen(!routeId || !!usesDelegatedZap(market), () => {
     test(
       'routeId',
       'The selected route is too large to execute. Select another route provider, reduce the amount, or split the operation into multiple transactions.',

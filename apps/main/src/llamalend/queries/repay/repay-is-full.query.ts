@@ -43,11 +43,11 @@ export const { useQuery: useRepayIsFull, invalidate: invalidateRepayIsFull } = q
         return await impl.isFullRepayment(...args, userAddress)
       case 'unleveragedLend':
       case 'unleveragedMint':
-        // For unleveraged markets, full repayment is when userBorrowed >= userDebt
+        // For unleveraged repay, full repayment is when userBorrowed >= userDebt
         return +userBorrowed >= getUserDebtFromQueryCache({ chainId, marketId, userAddress })
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false, requireIsFull: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false, requireIsFull: false }),
   dependencies: params => [getUserStateKey(params), repayExpectedBorrowedQueryKey(params)],
 })
