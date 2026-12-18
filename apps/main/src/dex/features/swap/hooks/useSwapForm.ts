@@ -108,6 +108,7 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     wallet: { connect, isConnected: !!wallet, isConnecting: isLoading(connectState) },
     userAddress,
     onSubmit,
+    onSettingsChange: form.update,
     lowExchangeRate,
     lowRateModal: {
       ...lowRateModal,

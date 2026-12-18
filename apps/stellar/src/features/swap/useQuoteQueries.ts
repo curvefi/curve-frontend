@@ -6,9 +6,9 @@ import type { SwapFormQuery } from './types'
 
 /** Resolve the input amount and its expected output using both quote directions. */
 export function useQuoteQueries(params: SwapFormQuery) {
-  const isReceive = params.editedSide === 'receive'
-  const inverseQuote = useSwapQuote(params, isReceive)
-  const inputAmount = isReceive ? q(inverseQuote) : constQ(params.inputAmount)
+  const { editedSide } = params
+  const inverseQuote = useSwapQuote(params, editedSide === 'receive')
+  const inputAmount = { pay: constQ(params.inputAmount), receive: q(inverseQuote) }[editedSide]
   // get_dx is approximate: use get_dy for the output this input will actually buy.
   const forwardQuote = useSwapQuote({ ...params, inputAmount, editedSide: 'pay' })
   const expectedOutput = combineQueries([inputAmount, forwardQuote], (_, output) => output)

@@ -7,13 +7,14 @@ import { Form } from '@ui/features/forms/components/Form'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { FormButton } from '@ui/features/forms/FormButton'
+import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { ArrowsHorizontalIcon } from '@ui/icons/ArrowsHorizontalIcon'
 import { t } from '@ui/lib/i18n'
 import type { PoolFormProps } from '../pool-form.types'
 import { LowExchangeRateModal } from './LowExchangeRateModal'
-import { reverseSwap, type SwapFormValues } from './swap-form.utils'
+import { reverseSwap, type SwapFormValues, type SwapValues } from './swap-form.utils'
 import { SwapTokenInput } from './SwapTokenInput'
 
 const { Spacing } = SizesAndSpaces
@@ -37,7 +38,10 @@ export const SwapForm = ({
   poolAlert,
   lowExchangeRate,
   lowRateModal,
-}: PoolFormProps<SwapFormValues> & {
+  onSettingsChange,
+}: Omit<PoolFormProps<SwapFormValues>, 'form'> & {
+  form: FormControl<SwapValues>
+  onSettingsChange: (updates: Partial<SwapValues>) => void
   inputAmount: QueryProp<Decimal | null>
   expectedOutput: QueryProp<Decimal>
   max: QueryProp<Decimal>
@@ -48,11 +52,19 @@ export const SwapForm = ({
 }) => (
   <Form onSubmit={onSubmit} footer={footer}>
     <Stack sx={{ gap: Spacing.xxs }}>
-      <SwapTokenInput form={form} tokens={tokens} side="pay" balance={inputAmount} max={max} disabled={isPending} />
+      <SwapTokenInput
+        onSettingsChange={onSettingsChange}
+        form={form}
+        tokens={tokens}
+        side="pay"
+        balance={inputAmount}
+        max={max}
+        disabled={isPending}
+      />
       <IconButton
         type="button"
         disabled={isPending || !tokens}
-        onClick={() => form.update(reverseSwap(form.getValues()))}
+        onClick={() => onSettingsChange(reverseSwap(form.values))}
         data-testid="pool-swap-reverse"
         size="small"
       >
@@ -61,6 +73,7 @@ export const SwapForm = ({
       <SwapTokenInput
         form={form}
         tokens={tokens}
+        onSettingsChange={onSettingsChange}
         side="receive"
         balance={expectedOutput}
         max={max}
@@ -73,7 +86,7 @@ export const SwapForm = ({
         checked={form.values.isWrapped}
         disabled={isPending}
         testIdPrefix="pool-swap-wrapped"
-        onChange={({ target: { checked } }) => form.update({ isWrapped: checked })}
+        onChange={({ target: { checked } }) => onSettingsChange({ isWrapped: checked })}
       />
     )}
     {poolAlert && (
@@ -98,7 +111,7 @@ export const SwapForm = ({
     <FormAlerts
       error={error}
       formErrors={formErrors}
-      handledErrors={['inputAmount', 'outputAmount']}
+      handledErrors={['inputAmount', 'outputAmount', 'maxAmount', 'maxOutput']}
       userAddress={userAddress}
     />
     <LowExchangeRateModal {...lowRateModal} disabled={isDisabled || isLoading} />
