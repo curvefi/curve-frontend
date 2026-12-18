@@ -1,21 +1,23 @@
+import { Pages, getCurrentApp, getCurrentNetwork } from '@evm-ui/shared/routes'
 import { RouteProviderLabels } from '@evm-ui/widgets/RouteProvider/RouteProviders'
-import {
-  THIRD_PARTY_ROUTES_DISCLAIMER_TITLE,
-  ThirdPartyRoutesDisclaimer,
-} from '@evm-ui/widgets/RouteProvider/third-party-routes.disclaimer'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
-import type { ExternalRouteProvider } from '@primitives/router.utils'
+import { ExternalRouteProviders, type ExternalRouteProvider } from '@primitives/router.utils'
 import { ModalDialog } from '@ui/components/ModalDialog'
+import { RouterLink } from '@ui/components/RouterLink'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { getSearchString, useLocation } from '@ui/hooks/router'
 import { useSwitch } from '@ui/hooks/useSwitch'
-import { joinWithAnd, t } from '@ui/lib/i18n'
+import { joinWithAnd, t, Trans } from '@ui/lib/i18n'
 
 const { Spacing } = SizesAndSpaces
+
+/** Consent covers every third-party provider, not only those of the current market */
+const PROVIDER_NAMES = joinWithAnd(ExternalRouteProviders.map(provider => RouteProviderLabels[provider]))
 
 export type ThirdPartyRoutes = { isEnabled: boolean; onChange: (enabled: boolean) => void }
 
@@ -30,6 +32,7 @@ export const ThirdPartyRoutesOptIn = ({
 }: ThirdPartyRoutes & { providers: readonly ExternalRouteProvider[] }) => {
   const [isModalOpen, openModal, closeModal] = useSwitch(false)
   const names = joinWithAnd(providers.map(provider => RouteProviderLabels[provider]))
+  const { pathname } = useLocation()
   return (
     <Stack sx={{ gap: Spacing.xs }}>
       {isEnabled ? (
@@ -56,7 +59,7 @@ export const ThirdPartyRoutesOptIn = ({
       <ModalDialog
         open={isModalOpen}
         onClose={closeModal}
-        title={THIRD_PARTY_ROUTES_DISCLAIMER_TITLE}
+        title={t`Third-party routes`}
         testId="third-party-routes-modal"
         compact
         footer={
@@ -77,7 +80,28 @@ export const ThirdPartyRoutesOptIn = ({
           </Stack>
         }
       >
-        <ThirdPartyRoutesDisclaimer />
+        <Stack sx={{ gap: Spacing.sm }}>
+          <Typography variant="bodySBold">{t`Enable routes from ${PROVIDER_NAMES}?`}</Typography>
+          <Typography variant="bodySRegular" color="textSecondary">
+            <Trans>
+              By interacting with the {PROVIDER_NAMES} API (&quot;API&quot;) you acknowledge that such API qualifies as
+              a Third-Party Service as outlined in section 2.2.3 of the{' '}
+              <RouterLink
+                href={
+                  Pages[getCurrentApp(pathname)].legal({ blockchainId: getCurrentNetwork(pathname) ?? '' }) +
+                  getSearchString({ tab: 'terms' })
+                }
+                target="_blank"
+              >
+                Terms and Conditions
+              </RouterLink>
+              .
+            </Trans>
+          </Typography>
+          <Typography variant="bodySRegular" color="textSecondary">
+            {t`The API is not being provided, operated, nor otherwise controlled by Swiss Stake AG. Swiss Stake AG is not responsible for such API and all warranties and liability with regard to the API and/or related applications, protocols, software etc. are herewith explicitly disclaimed.`}
+          </Typography>
+        </Stack>
       </ModalDialog>
     </Stack>
   )
