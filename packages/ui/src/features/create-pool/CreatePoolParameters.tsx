@@ -8,7 +8,7 @@ import { Accordion } from '@ui/components/Accordion'
 import type { UseFormReturn } from '@ui/features/forms'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { EMPTY_POOL_PARAMETERS } from './constants'
+import { getCreatePoolParameters } from './constants'
 import {
   createPoolInitialPriceField,
   createPoolTokenSymbolField,
@@ -63,11 +63,12 @@ export const CreatePoolParameters = ({
     update,
     formState: { errors },
   } = form
+  const parameters = getCreatePoolParameters(poolType, values.tokenCount)
   if (!poolType) {
     return (
       // empty state until the pool type is chosen
       <Grid container spacing={Spacing.sm}>
-        {EMPTY_POOL_PARAMETERS.map(parameter => (
+        {parameters.map(parameter => (
           <Grid key={parameter.name} size={CREATE_POOL_GRID_SIZE}>
             <CreatePoolField
               form={form}
@@ -82,7 +83,7 @@ export const CreatePoolParameters = ({
       </Grid>
     )
   }
-  const { CurvePreview, presets, parameters, requiresInitialPrices } = poolType
+  const { CurvePreview, presets, requiresInitialPrices } = poolType
   return (
     <>
       <RadioGroup row value={preset?.id ?? 'custom'}>

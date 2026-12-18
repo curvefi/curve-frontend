@@ -7,6 +7,7 @@ import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImp
 import { getLib } from '@evm-ui/features/connect-wallet'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
+import { decimalGreaterThan } from '@ui/lib/decimal'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -145,40 +146,61 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     initialPrices,
     implementationIndex,
   } = params
+  const isTwoCrypto = !isTriCrypto && !isFxSwap
+  const { initialPrice, minMovingAverageHalfTime, maxMovingAverageTime } = cryptoLimits
   test('gamma', 'Enter gamma within the factory limits', () => {
     enforce(gamma).isDecimal().gte(cryptoLimits.gamma.min).lte(cryptoLimits.gamma.max)
   })
   test('midFee', 'Enter a mid fee within the factory limits', () => {
     enforce(midFee).isDecimal().gte(cryptoLimits.midFee.min).lte(cryptoLimits.midFee.max)
   })
-  test('outFee', 'Out fee must be at least the mid fee and at most 100%', () => {
+  test('outFee', `Out fee must be at least the mid fee and at most ${cryptoLimits.outFee.max}%`, () => {
     enforce(outFee).isDecimal().gte(midFee!).lte(cryptoLimits.outFee.max)
   })
-  test('allowedExtraProfit', 'Enter allowed extra profit within the factory limits', () => {
-    enforce(allowedExtraProfit)
-      .isDecimal()
-      .gte(cryptoLimits.allowedExtraProfit.min)
-      .lte(cryptoLimits.allowedExtraProfit.max)
+  test('allowedExtraProfit', 'Enter a value within the factory limits', () => {
+    enforce(allowedExtraProfit).isDecimal().gte(cryptoLimits.allowedExtraProfit.min)
+    if (isTwoCrypto)
+      enforce(decimalGreaterThan(allowedExtraProfit!, `${TWOCRYPTO_LIMITS.allowedExtraProfit.max}`)).isFalsy()
+    else enforce(allowedExtraProfit).lte(cryptoLimits.allowedExtraProfit.max)
   })
-  test('feeGamma', 'Enter fee gamma between 0 and 1', () => {
-    enforce(feeGamma).isDecimal().gte(cryptoLimits.feeGamma.min).lte(cryptoLimits.feeGamma.max)
+  test('feeGamma', 'Enter fee gamma within the factory limits', () => {
+    const { min, max } = cryptoLimits.feeGamma
+    enforce(feeGamma).isDecimal()
+    if (isTwoCrypto) {
+      enforce(feeGamma).gt(min)
+      enforce(decimalGreaterThan(feeGamma!, `${max}`)).isFalsy()
+    } else enforce(feeGamma).gte(min).lte(max)
   })
-  test('adjustmentStep', 'Enter an adjustment step between 0 and 1', () => {
-    enforce(adjustmentStep).isDecimal().gte(cryptoLimits.adjustmentStep.min).lte(cryptoLimits.adjustmentStep.max)
+  test('adjustmentStep', 'Enter an adjustment step within the factory limits', () => {
+    const { min, max } = cryptoLimits.adjustmentStep
+    enforce(adjustmentStep).isDecimal()
+    if (isTwoCrypto) {
+      enforce(adjustmentStep).gt(min)
+      enforce(decimalGreaterThan(adjustmentStep!, `${max}`)).isFalsy()
+    } else enforce(adjustmentStep).gte(min).lte(max)
   })
+  if (isTwoCrypto) {
+    test('adjustmentStep', 'Maximum adjustment step must be at least the minimum step', () => {
+      enforce(decimalGreaterThan(allowedExtraProfit!, adjustmentStep!)).isFalsy()
+    })
+  }
   test('movingAverageHalfTime', 'Enter a whole half-life within the factory limits', () => {
     enforce(movingAverageHalfTime).matches(/^\d+$/)
-    enforce(Number(movingAverageHalfTime)).gte(cryptoLimits.minMovingAverageHalfTime)
-    // TwoCrypto receives the converted time constant, whose SDK limit is one week.
-    enforce(isTriCrypto ? Number(movingAverageHalfTime) : Math.round(Number(movingAverageHalfTime) / Math.LN2)).lte(
-      cryptoLimits.maxMovingAverageTime,
-    )
+    const seconds = Number(movingAverageHalfTime)
+    enforce(seconds).gte(minMovingAverageHalfTime)
+    // FXSwap still checks the SDK's one-week limit on the converted time constant.
+    // TwoCrypto validates the entered half-life before conversion.
+    enforce(isFxSwap ? Math.round(seconds / Math.LN2) : seconds).lte(maxMovingAverageTime)
   })
   test('initialPrices', 'Enter an initial price for every coin after the first', () => {
     enforce(initialPrices?.length).equals((coins?.length ?? 0) - 1)
-    initialPrices?.forEach(price =>
-      enforce(price).isDecimal().gte(cryptoLimits.initialPrice.min).lte(cryptoLimits.initialPrice.max),
-    )
+    initialPrices?.forEach(price => {
+      enforce(price).isDecimal()
+      if (isTwoCrypto) {
+        enforce(decimalGreaterThan(price, initialPrice.min)).isTruthy()
+        enforce(decimalGreaterThan(initialPrice.max, price)).isTruthy()
+      } else enforce(price).gte(initialPrice.min).lte(initialPrice.max)
+    })
   })
   test('implementationIndex', 'Select an implementation supported by this pool type', () => {
     if (isTriCrypto) enforce(implementationIndex == null).equals(true)

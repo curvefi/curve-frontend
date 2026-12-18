@@ -1,7 +1,8 @@
 import { formatNumber } from '@primitives/number.utils'
 import { t } from '@ui/lib/i18n'
+import { TWOCRYPTO_TOKEN_COUNT } from './create-pool.utils'
 import { CryptoswapPreview } from './CryptoswapPreview'
-import { CRYPTOSWAP_PARAMETERS, FXSWAP_PARAMETERS } from './parameters'
+import { CRYPTOSWAP_PARAMETERS, FXSWAP_PARAMETERS, TWOCRYPTO_PARAMETERS } from './parameters'
 import { CRYPTOSWAP_PRESETS, FXSWAP_PRESETS } from './presets'
 import { StableswapPricePreview } from './StableswapPricePreview'
 import type { PoolParameter, PoolType, PoolTypeOption } from './types'
@@ -84,6 +85,7 @@ export const POOL_TYPES = {
     defaultPreset: 'crypto',
     presets: CRYPTOSWAP_PRESETS,
     parameters: CRYPTOSWAP_PARAMETERS,
+    parametersByTokenCount: { [TWOCRYPTO_TOKEN_COUNT]: TWOCRYPTO_PARAMETERS },
     CurvePreview: CryptoswapPreview,
   },
   fxswap: {
@@ -96,3 +98,6 @@ export const POOL_TYPES = {
     parameters: FXSWAP_PARAMETERS,
   },
 } satisfies Record<PoolType, Omit<PoolTypeOption, 'disabled'>>
+
+export const getCreatePoolParameters = (poolType: PoolTypeOption | undefined, tokenCount: number) =>
+  poolType?.parametersByTokenCount?.[tokenCount] ?? poolType?.parameters ?? EMPTY_POOL_PARAMETERS

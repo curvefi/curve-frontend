@@ -62,6 +62,16 @@ export const CRYPTOSWAP_PARAMETERS: PoolParameter[] = [
   },
 ]
 
+const TWOCRYPTO_OVERRIDES: Partial<Record<PoolParameter['name'], Pick<PoolParameter, 'label' | 'helperText'>>> = {
+  allowedExtraProfit: { label: t`Min adjustment step`, helperText: () => t`Smallest price scale adjustment` },
+  adjustmentStep: { label: t`Max adjustment step`, helperText: () => t`Largest price scale adjustment` },
+}
+
+export const TWOCRYPTO_PARAMETERS: PoolParameter[] = CRYPTOSWAP_PARAMETERS.map(parameter => ({
+  ...parameter,
+  ...TWOCRYPTO_OVERRIDES[parameter.name],
+}))
+
 const FXSWAP_OVERRIDES: Partial<Record<PoolParameter['name'], Pick<PoolParameter, 'label' | 'helperText'>>> = {
   allowedExtraProfit: {
     label: t`Allowed extra profit / min adjustment step`,

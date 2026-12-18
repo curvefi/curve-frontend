@@ -23,7 +23,7 @@ import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { EMPTY_POOL_PARAMETERS } from './constants'
+import { getCreatePoolParameters } from './constants'
 import {
   createPoolInitialPriceField,
   createPoolTokenSymbolField,
@@ -108,7 +108,7 @@ const SummaryCard = ({
         </SummarySection>
         <SummarySection title={t`Parameters`}>
           <ActionInfo size="small" label={t`Preset`} value={preset?.label ?? maybe(poolType, () => t`Custom`)} />
-          {(poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(({ name, label, summaryLabel, format }) => (
+          {getCreatePoolParameters(poolType, values.tokenCount).map(({ name, label, summaryLabel, format }) => (
             <ActionInfo
               key={name}
               size="small"
@@ -247,7 +247,10 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
-            poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
+            poolType &&
+              getCreatePoolParameters(poolType, values.tokenCount)
+                .filter(p => !p.advanced)
+                .map(p => p.name),
             poolType?.requiresInitialPrices &&
               getCreatePoolInitialPriceIndices(values.tokenCount).map(createPoolInitialPriceField),
           )}

@@ -2,6 +2,8 @@ import { fromEntries, maybe, range, type Nullish } from '@primitives/objects.uti
 import type { FieldsOf } from '@ui/lib/validation/types'
 import type { CreatePoolInitialPriceField, CreatePoolToken, CreatePoolTokenField, CreatePoolTokenFields } from './types'
 
+export const TWOCRYPTO_TOKEN_COUNT = 2
+
 export const createPoolTokenField = (index: number): CreatePoolTokenField => `token_${index}`
 export const createPoolTokenSymbolField = (index: number): `symbol_${number}` => `symbol_${index}`
 export const createPoolTokenDecimalsField = (index: number): `decimals_${number}` => `decimals_${index}`
