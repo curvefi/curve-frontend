@@ -63,6 +63,8 @@ export const QUERY_CATEGORIES = {
   'dao.proposals': table,
   'dao.stats': marketDetail,
   'dao.gauges': table,
+  // Recheck on each gauge selection because the user's crvUSD allowance may have changed.
+  'dao.gaugeListing': { ...user, staleTime: 0 },
   'dao.user': user,
 
   // Savings (scrvUSD)
