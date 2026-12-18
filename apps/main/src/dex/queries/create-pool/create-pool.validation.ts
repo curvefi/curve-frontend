@@ -8,7 +8,6 @@ import { getLib } from '@evm-ui/features/connect-wallet'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
-import { isTwoCryptoV3 } from '@ui/features/create-pool/create-pool.utils'
 import { decimalGreaterThan, toWei } from '@ui/lib/decimal'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
@@ -17,6 +16,7 @@ import { toFxSwapContractAmplification } from './create-pool-query.helpers'
 import {
   CRYPTO_LIMITS,
   FXSWAP_LIMITS,
+  isDefaultTwoCrypto,
   METAPOOL_NEW_TOKEN_COUNT,
   POOL_TOKEN_COUNTS,
   STABLE_NG_LIMITS,
@@ -24,6 +24,7 @@ import {
   TRICRYPTO_TOKEN_COUNT,
   TWOCRYPTO_V3_LIMITS,
 } from './create-pool.constants'
+import { getTwoCryptoV31Blueprint } from './two-crypto-blueprint.query'
 import type { CreatePoolAvailabilityParams, CreatePoolParams } from './types'
 
 const encoder = new TextEncoder()
@@ -45,7 +46,8 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   const isTriCrypto = poolType === 'cryptoswap' && coins?.length === TRICRYPTO_TOKEN_COUNT
   const isMeta = poolType === 'stableswap' && !!params.basePool
   const isFxSwap = poolType === 'fxswap'
-  const isTwoCrypto = poolType === 'cryptoswap' && isTwoCryptoV3(coins?.length, params.implementationIndex)
+  const needsBlueprint = poolType === 'cryptoswap' && isDefaultTwoCrypto(coins?.length, params.implementationIndex)
+  const isTwoCrypto = needsBlueprint && getTwoCryptoV31Blueprint({ chainId: params.chainId })
   const twoCryptoLimits = isTwoCrypto ? TWOCRYPTO_V3_LIMITS : CRYPTO_LIMITS
   const cryptoLimits = isTriCrypto ? TRICRYPTO_LIMITS : isFxSwap ? FXSWAP_LIMITS : twoCryptoLimits
   const limits = poolType === 'stableswap' ? STABLE_NG_LIMITS : cryptoLimits
@@ -208,6 +210,11 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
         enforce(decimalGreaterThan(price, initialPrice.min)).isTruthy()
         enforce(decimalGreaterThan(initialPrice.max, price)).isTruthy()
       } else enforce(price).gte(initialPrice.min).lte(initialPrice.max)
+    })
+  })
+  skipWhen(!needsBlueprint, () => {
+    test('implementationIndex', 'TwoCrypto pool version is unavailable', () => {
+      enforce(isTwoCrypto).isBoolean()
     })
   })
   test('implementationIndex', 'Select an implementation supported by this pool type', () => {

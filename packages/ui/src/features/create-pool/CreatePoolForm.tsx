@@ -9,7 +9,7 @@ import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPag
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useActiveSection } from '@ui/hooks/useActiveSection'
 import { useIsMobile } from '@ui/hooks/useBreakpoints'
-import { CREATE_POOL_SECTIONS, getPoolTypes } from './constants'
+import { CREATE_POOL_SECTIONS } from './constants'
 import { CreatePoolLiquidity } from './CreatePoolLiquidity'
 import { CreatePoolNameFields } from './CreatePoolNameFields'
 import { CreatePoolParameters } from './CreatePoolParameters'
@@ -31,7 +31,7 @@ const Section = ({ index, offset, children }: { index: number; offset: number; c
 )
 
 export const CreatePoolForm = (props: CreatePoolFormProps) => {
-  const { form, onSubmit, inputsDisabled, isPending, completed, limits } = props
+  const { form, onSubmit, inputsDisabled, isPending, completed, poolTypes, limits } = props
   // The mobile summary is portaled outside this form. Its submit button uses this ID to submit the page's inputs.
   const formId = useId()
   const isMobile = useIsMobile()
@@ -40,7 +40,6 @@ export const CreatePoolForm = (props: CreatePoolFormProps) => {
   })
   const { values, update } = form
   const { poolType, symbol_0: firstSymbol } = values
-  const poolTypes = getPoolTypes(props.poolTypes, values)
   const selectedPoolType = poolTypes.find(type => type.id === poolType)
   const selectedPreset = selectedPoolType?.presets.find(preset => preset.id === values.preset)
   return (

@@ -82,8 +82,7 @@ export const CreatePoolParameters = ({
       </Grid>
     )
   }
-  const { CurvePreview, presets, requiresInitialPrices } = poolType
-  const parameters = poolType.getParameters(values.tokenCount)
+  const { CurvePreview, parameters, presets, requiresInitialPrices } = poolType
   return (
     <>
       <RadioGroup row value={preset?.id ?? 'custom'}>

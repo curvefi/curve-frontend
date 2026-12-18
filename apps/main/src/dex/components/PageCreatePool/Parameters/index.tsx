@@ -13,7 +13,7 @@ import {
   FXSWAP_A_CONFIG,
   stableswapMinMaxParameters,
   STABLESWAP,
-  POOL_PRESETS,
+  getPresetParams,
   formatCryptoA,
   getCryptoParameterConfig,
   parseCryptoA,
@@ -25,14 +25,15 @@ import { useStore } from '@/dex/store/useStore'
 import { CurveApi, ChainId } from '@/dex/types/main.types'
 import { Box } from '@legacy-ui/Box'
 import { Button } from '@legacy-ui/Button'
+import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
-type Props = { curve: CurveApi; chainId: ChainId; haveSigner: boolean }
+type Props = { curve: CurveApi; chainId: ChainId; haveSigner: boolean; blueprint: QueryProp<boolean> }
 
 const FEE_FORMAT_OPTIONS = { maximumFractionDigits: 8 }
 const CRYPTO_FORMAT_OPTIONS = { maximumSignificantDigits: 21, maximumFractionDigits: 21 }
 
-export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
+export const Parameters = ({ curve, chainId, haveSigner, blueprint }: Props) => {
   const advanced = useStore(state => state.createPool.advanced)
   const midFee = useStore(state => state.createPool.parameters.midFee)
   const outFee = useStore(state => state.createPool.parameters.outFee)
@@ -71,16 +72,17 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
   const [outValue, setOutValue] = useState<string>(outFee)
 
   const stableswapMinMax = stableswapMinMaxParameters(+stableSwapFee)
-  const preset = POOL_PRESETS[poolPresetIndex]?.defaultParams
 
   const {
+    isV3,
     limits: cryptoswapMinMax,
     allowedExtraProfitLabel,
     adjustmentStepLabel,
     minStepHelp,
     maxStepHelp,
     irrelevancyLabel,
-  } = getCryptoParameterConfig(swapType, tokensInPool.tokenAmount, poolPresetIndex)
+  } = getCryptoParameterConfig(swapType, tokensInPool.tokenAmount, poolPresetIndex, blueprint)
+  const preset = getPresetParams(poolPresetIndex, isV3)
   const isFxSwap = swapType === FXSWAP
   const [cryptoAMin, cryptoAMax] = isFxSwap
     ? [FXSWAP_A_CONFIG.min, FXSWAP_A_CONFIG.max]
@@ -225,7 +227,12 @@ export const Parameters = ({ curve, chainId, haveSigner }: Props) => {
       <Wrapper>
         {/* Presets */}
         <SelectPresetsWrapper>
-          <SelectPreset setStableFeeValue={setStableFeeValue} setMidValue={setMidValue} setOutValue={setOutValue} />
+          <SelectPreset
+            isV3={isV3}
+            setStableFeeValue={setStableFeeValue}
+            setMidValue={setMidValue}
+            setOutValue={setOutValue}
+          />
         </SelectPresetsWrapper>
         {/* Fees */}
         <BlurWrapper blur={poolPresetIndex === null}>

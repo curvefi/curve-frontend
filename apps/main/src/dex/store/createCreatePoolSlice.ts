@@ -5,7 +5,7 @@ import { zeroAddress, type Address } from 'viem'
 import type { StoreApi } from 'zustand'
 import {
   CRYPTOSWAP,
-  POOL_PRESETS,
+  getPresetParams,
   STABLESWAP,
   FXSWAP,
   TOKEN_A,
@@ -105,7 +105,7 @@ export type CreatePoolSlice = {
     setNavigationIndex: (index: number) => void
     updateSwapType: (type: SwapType, chainId: ChainId) => void
     updateAdvanced: (boolean: boolean) => void
-    updatePoolPresetIndex: (presetIndex: number) => void
+    updatePoolPresetIndex: (presetIndex: number, isV3: boolean | undefined) => void
     resetPoolPresetIndex: () => void
     updateTokenAmount: (amount: number) => void
     updateTokensInPool: (
@@ -357,11 +357,11 @@ export const createCreatePoolSlice = (
         }),
       )
     },
-    updatePoolPresetIndex: (presetIndex: number) => {
+    updatePoolPresetIndex: (presetIndex: number, isV3: boolean | undefined) => {
       set(
         produce((state: State) => {
           state.createPool.poolPresetIndex = presetIndex
-          state.createPool.parameters = POOL_PRESETS[presetIndex].defaultParams
+          state.createPool.parameters = getPresetParams(presetIndex, isV3)
         }),
       )
     },

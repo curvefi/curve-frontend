@@ -20,22 +20,27 @@ import { useParams } from '@ui/hooks/router'
 import { t } from '@ui/lib/i18n'
 
 type Props = {
+  isV3: boolean | undefined
   setStableFeeValue: Dispatch<SetStateAction<string>>
   setMidValue: Dispatch<SetStateAction<string>>
   setOutValue: Dispatch<SetStateAction<string>>
 }
 
-export const SelectPreset = ({ setStableFeeValue, setMidValue, setOutValue }: Props) => {
+export const SelectPreset = ({ isV3, setStableFeeValue, setMidValue, setOutValue }: Props) => {
   const swapType = useStore(state => state.createPool.swapType)
   const poolPresetIndex = useStore(state => state.createPool.poolPresetIndex)
-  const updatePoolPresetIndex = useStore(state => state.createPool.updatePoolPresetIndex)
+  const selectPreset = useStore(state => state.createPool.updatePoolPresetIndex)
+  const updatePoolPresetIndex = (index: number) => selectPreset(index, isV3)
   const tokenAmount = useStore(state => state.createPool.tokensInPool.tokenAmount)
 
   const overlayTriggerState = useOverlayTriggerState({})
 
   const params = useParams<UrlParams>()
   const openButtonRef = useRef<HTMLButtonElement>(null)
-  const { buttonProps: openButtonProps } = useButton({ onPressEnd: () => overlayTriggerState.open() }, openButtonRef)
+  const { buttonProps: openButtonProps } = useButton(
+    { isDisabled: isV3 == null, onPressEnd: () => overlayTriggerState.open() },
+    openButtonRef,
+  )
 
   const [isButtonDisabled, setIsButtonDisabled] = useState(true)
 

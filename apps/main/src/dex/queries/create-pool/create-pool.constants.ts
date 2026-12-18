@@ -1,10 +1,18 @@
-import { TWOCRYPTO_TOKEN_COUNT } from '@ui/features/create-pool/create-pool.utils'
+import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
+import type { Nullish } from '@primitives/objects.utils'
 import { SECONDS_PER_MINUTE, SECONDS_PER_WEEK } from '@ui/lib/time'
 
-export { TWOCRYPTO_TOKEN_COUNT }
+export const TWOCRYPTO_TOKEN_COUNT = 2
 export const STABLE_NG_IMPLEMENTATION_INDEX = 0
 export const METAPOOL_NEW_TOKEN_COUNT = 1
 export const TRICRYPTO_TOKEN_COUNT = 3
+
+export const isDefaultTwoCrypto = (
+  tokenCount: number | undefined,
+  implementationIndex: TwoCryptoImplementation | Nullish,
+) =>
+  tokenCount === TWOCRYPTO_TOKEN_COUNT &&
+  (implementationIndex == null || implementationIndex === TwoCryptoImplementation.DEFAULT)
 
 export const POOL_TOKEN_COUNTS = {
   stableswap: [2, 3, 4, 5, 6, 7, 8],

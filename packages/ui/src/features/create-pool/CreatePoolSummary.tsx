@@ -108,16 +108,14 @@ const SummaryCard = ({
         </SummarySection>
         <SummarySection title={t`Parameters`}>
           <ActionInfo size="small" label={t`Preset`} value={preset?.label ?? maybe(poolType, () => t`Custom`)} />
-          {(poolType?.getParameters(values.tokenCount) ?? EMPTY_POOL_PARAMETERS).map(
-            ({ name, label, summaryLabel, format }) => (
-              <ActionInfo
-                key={name}
-                size="small"
-                label={summaryLabel ?? label}
-                value={maybe(values[name], value => formatNumber(value, format))}
-              />
-            ),
-          )}
+          {(poolType?.parameters ?? EMPTY_POOL_PARAMETERS).map(({ name, label, summaryLabel, format }) => (
+            <ActionInfo
+              key={name}
+              size="small"
+              label={summaryLabel ?? label}
+              value={maybe(values[name], value => formatNumber(value, format))}
+            />
+          ))}
           {poolType?.requiresInitialPrices &&
             getCreatePoolInitialPriceIndices(values.tokenCount).map(index => (
               <ActionInfo
@@ -249,10 +247,7 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
-            poolType
-              ?.getParameters(values.tokenCount)
-              .filter(p => !p.advanced)
-              .map(p => p.name),
+            poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
             poolType?.requiresInitialPrices &&
               getCreatePoolInitialPriceIndices(values.tokenCount).map(createPoolInitialPriceField),
           )}

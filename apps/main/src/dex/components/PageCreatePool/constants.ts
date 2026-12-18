@@ -1,7 +1,9 @@
 import { BigNumber } from 'bignumber.js'
 import { TWOCRYPTO_TOKEN_COUNT, TWOCRYPTO_V3_LIMITS } from '@/dex/queries/create-pool/create-pool.constants'
+import { DEFAULT_DECIMALS } from '@primitives/units.util'
 import { MAX_STEP_HELP, MIN_STEP_HELP } from '@ui/features/create-pool/parameters'
-import { V3_ADJUSTMENT_STEPS } from '@ui/features/create-pool/presets'
+import { ADJUSTMENT_STEP_DEFAULTS } from '@ui/features/create-pool/presets'
+import type { Query } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import type { NgAssetType, SwapType } from './types'
 
@@ -110,8 +112,9 @@ export const POOL_PRESETS: PRESETS = {
       outFee: '0.45',
       cryptoA: '400000',
       gamma: '0.000145',
+      allowedExtraProfit: '0.000002',
       feeGamma: '0.00023',
-      ...V3_ADJUSTMENT_STEPS,
+      adjustmentStep: '0.000146',
       maHalfTime: '600',
     },
   },
@@ -125,8 +128,9 @@ export const POOL_PRESETS: PRESETS = {
       outFee: '0.45',
       cryptoA: '20000000',
       gamma: '0.001',
+      allowedExtraProfit: '0.00000001',
       feeGamma: '0.005',
-      ...V3_ADJUSTMENT_STEPS,
+      adjustmentStep: '0.0000055',
       maHalfTime: '600',
     },
   },
@@ -140,8 +144,9 @@ export const POOL_PRESETS: PRESETS = {
       outFee: '0.45',
       cryptoA: '40000000',
       gamma: '0.002',
+      allowedExtraProfit: '0.00000001',
       feeGamma: '0.3',
-      ...V3_ADJUSTMENT_STEPS,
+      adjustmentStep: '0.0000055',
       maHalfTime: '600',
     },
   },
@@ -155,8 +160,9 @@ export const POOL_PRESETS: PRESETS = {
       outFee: '0.08',
       cryptoA: '20000000',
       gamma: '0.02',
+      allowedExtraProfit: '0.00000001',
       feeGamma: '0.03',
-      ...V3_ADJUSTMENT_STEPS,
+      adjustmentStep: '0.0000055',
       maHalfTime: '600',
     },
   },
@@ -221,7 +227,7 @@ export const POOL_PRESETS: PRESETS = {
       cryptoA: '250000', // native A (UI displays A / 10000)
       gamma: '0.0001', // 10**14 (irrelevant for fx pools)
       feeGamma: '0.05', // 0.05 * 1e18
-      ...V3_ADJUSTMENT_STEPS,
+      ...ADJUSTMENT_STEP_DEFAULTS,
       maHalfTime: '600', // 866 * 0.693 (half life in seconds)
     },
   },
@@ -261,7 +267,7 @@ export const TRICRYPTO_MIN_MAX_PARAMETERS = {
   maHalfTime: { min: 60, max: 7 * 86400 },
 }
 
-const FXSWAP_MIN_MAX_PARAMETERS = {
+const LEGACY_TWOCRYPTO_MIN_MAX_PARAMETERS = {
   midFee: { min: 0.005, max: 3 },
   outFee: {
     // min: midFee
@@ -275,30 +281,54 @@ const FXSWAP_MIN_MAX_PARAMETERS = {
   maHalfTime: { min: 60, max: 7 * 86400 },
 }
 
+const MIN_POSITIVE_UNIT = 10 ** -DEFAULT_DECIMALS
+
 export const TWOCRYPTO_MIN_MAX_PARAMETERS = {
-  ...FXSWAP_MIN_MAX_PARAMETERS,
+  ...LEGACY_TWOCRYPTO_MIN_MAX_PARAMETERS,
   midFee: { min: +TWOCRYPTO_V3_LIMITS.midFee.min, max: +TWOCRYPTO_V3_LIMITS.midFee.max },
   outFee: { max: +TWOCRYPTO_V3_LIMITS.outFee.max },
   allowedExtraProfit: TWOCRYPTO_V3_LIMITS.allowedExtraProfit,
+  feeGamma: { ...TWOCRYPTO_V3_LIMITS.feeGamma, min: MIN_POSITIVE_UNIT },
+  adjustmentStep: { ...TWOCRYPTO_V3_LIMITS.adjustmentStep, min: MIN_POSITIVE_UNIT },
   maHalfTime: { min: TWOCRYPTO_V3_LIMITS.minMovingAverageHalfTime, max: TWOCRYPTO_V3_LIMITS.maxMovingAverageTime },
 }
 
-export const getCryptoParameterConfig = (swapType: SwapType, tokenCount: number, preset: number | null) => {
-  const isTwoCrypto = swapType === CRYPTOSWAP && tokenCount === TWOCRYPTO_TOKEN_COUNT
+export const getPresetParams = (index: number, isV3: boolean | undefined) => {
+  const params = POOL_PRESETS[index]?.defaultParams
+  return isV3 ? { ...params, ...ADJUSTMENT_STEP_DEFAULTS } : params
+}
+
+export const isTwoCryptoPool = (swapType: SwapType, tokenCount: number) =>
+  swapType === CRYPTOSWAP && tokenCount === TWOCRYPTO_TOKEN_COUNT
+
+export const getCryptoParameterConfig = (
+  swapType: SwapType,
+  tokenCount: number,
+  preset: number | null,
+  blueprint: Query<boolean>,
+) => {
+  const isTwoCrypto = isTwoCryptoPool(swapType, tokenCount)
+  const isV3 = isTwoCrypto && blueprint.data
   return {
-    limits: isTwoCrypto
+    isV3,
+    limits: isV3
       ? TWOCRYPTO_MIN_MAX_PARAMETERS
-      : swapType === FXSWAP
-        ? FXSWAP_MIN_MAX_PARAMETERS
+      : isTwoCrypto || swapType === FXSWAP
+        ? LEGACY_TWOCRYPTO_MIN_MAX_PARAMETERS
         : TRICRYPTO_MIN_MAX_PARAMETERS,
-    ...(isTwoCrypto || preset === FXSWAP_V3_INDEX
+    ...(isV3 || preset === FXSWAP_V3_INDEX
       ? {
           allowedExtraProfitLabel: t`Min adjustment step`,
           adjustmentStepLabel: t`Max adjustment step`,
           minStepHelp: MIN_STEP_HELP,
           maxStepHelp: MAX_STEP_HELP,
         }
-      : { allowedExtraProfitLabel: t`Allowed Extra Profit`, adjustmentStepLabel: t`Adjustment Step` }),
+      : {
+          allowedExtraProfitLabel: t`Allowed Extra Profit`,
+          adjustmentStepLabel: t`Adjustment Step`,
+          minStepHelp: undefined,
+          maxStepHelp: undefined,
+        }),
     irrelevancyLabel: preset === FXSWAP_V3_INDEX ? ` (${t`irrelevant for FXSwap V3`})` : '',
   }
 }

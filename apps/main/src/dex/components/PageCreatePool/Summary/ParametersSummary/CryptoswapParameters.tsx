@@ -8,6 +8,7 @@ import {
 } from '@/dex/components/PageCreatePool/Summary/styles'
 import { isTricrypto } from '@/dex/components/PageCreatePool/utils'
 import { useNetworkByChain } from '@/dex/entities/networks'
+import { useTwoCryptoV31Blueprint } from '@/dex/queries/create-pool/two-crypto-blueprint.query'
 import { useStore } from '@/dex/store/useStore'
 import { ChainId } from '@/dex/types/main.types'
 import { t } from '@ui/lib/i18n'
@@ -28,12 +29,14 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
   const adjustmentStep = useStore(state => state.createPool.parameters.adjustmentStep)
   const swapType = useStore(state => state.createPool.swapType)
   const preset = useStore(state => state.createPool.poolPresetIndex)
+  const blueprint = useTwoCryptoV31Blueprint({ chainId })
+  const { data: network } = useNetworkByChain({ chainId })
   const { allowedExtraProfitLabel, adjustmentStepLabel } = getCryptoParameterConfig(
     swapType,
     tokensInPool.tokenAmount,
     preset,
+    blueprint,
   )
-  const { data: network } = useNetworkByChain({ chainId })
 
   return (
     <>
