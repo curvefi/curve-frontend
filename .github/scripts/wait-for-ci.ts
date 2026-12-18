@@ -18,7 +18,7 @@ const APPS = {
   main: {
     requiredJobs: [
       'Lint, format & typecheck',
-      'Cypress component tests in chrome 1',
+      ...['llamalend', 'other'].map(group => `Cypress component ${group} chrome 1`),
       'Cypress component tests with RPC',
       ...['llamalend', 'dex', 'other'].map(group => `Cypress e2e ${group} chrome 1`),
     ],

@@ -88,9 +88,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        group: [llamalend, other]
         browser: [chrome, firefox, chromium]
         iteration: [1, 2]
-    name: Cypress component tests in ${{ matrix.browser }} ${{ matrix.iteration }}
+        include:
+          - group: llamalend
+            specs: 'cypress/component/llamalend/**/*'
+          - group: other
+            specs: 'cypress/component/*.cy.*,cypress/component/!(llamalend)/**/*'
+    name: Cypress component ${{ matrix.group }} ${{ matrix.browser }} ${{ matrix.iteration }}
     timeout-minutes: 15
     runs-on: ubuntu-26.04
     steps:
@@ -113,8 +119,8 @@ jobs:
       - name: Run component tests
         run: |
           set -o pipefail
-          yarn run cy:run:component --browser ${{ matrix.browser }} 2>&1 | \
-            tee ../cypress-component-${{ matrix.browser }}-${{ matrix.iteration }}.log \
+          yarn run cy:run:component --browser ${{ matrix.browser }} --spec '${{ matrix.specs }}' 2>&1 | \
+            tee ../cypress-component-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}.log \
               >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null
         working-directory: tests
         timeout-minutes: 12 # lower timeout than the whole job, so we can get screenshots on timeout
@@ -127,7 +133,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: cypress-component-${{ matrix.browser }}-${{ matrix.iteration }}
+          name: cypress-component-${{ matrix.group }}-${{ matrix.browser }}-${{ matrix.iteration }}
           path: tests/cypress/screenshots
           retention-days: ${{ job.status == 'success' && 1 || 3 }}
           if-no-files-found: ${{ job.status == 'success' && 'ignore' || 'error' }}

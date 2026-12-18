@@ -157,8 +157,8 @@ jobs:
           case "$SUITE" in
             component)
               testing_type=component
-              specs='cypress/component/**/!(*.rpc).cy.{ts,tsx}'
-              cypress_config=(--config 'excludeSpecPattern=**/*.rpc.cy.*')
+              specs='cypress/component/**/*.cy.{ts,tsx}'
+              cypress_config=(--config 'excludeSpecPattern=cypress/rpc/**')
               ;;
             e2e-llamalend)
               testing_type=e2e
@@ -177,7 +177,7 @@ jobs:
           if [[ -n "$SPEC_OVERRIDE" ]]; then
             specs="$SPEC_OVERRIDE"
           fi
-          if [[ "$specs" == *".rpc.cy."* ]]; then
+          if [[ "$specs" == *"cypress/rpc/"* ]]; then
             echo "RPC specs are intentionally excluded from this workflow" >&2
             exit 1
           fi
