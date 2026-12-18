@@ -2,7 +2,7 @@ import { type ComponentProps, useCallback, useEffect, useMemo, useRef } from 're
 import { ethAddress } from 'viem'
 import { WagmiProvider } from 'wagmi'
 import { createImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/impersonation-config.ts'
-import { mockRoutes } from '@evm-ui/widgets/RouteProvider/route.mock'
+import { mockRouteQueries, mockRoutes, mockThirdPartyRoutes } from '@evm-ui/widgets/RouteProvider/route.mock'
 import Box from '@mui/material/Box'
 import { fromEntries, mapRecord } from '@primitives/objects.utils'
 import { RouteProviders } from '@primitives/router.utils'
@@ -23,6 +23,7 @@ const RouteProviderStory = ({
   queries: routes,
   queryData,
   selectedRoute: givenSelectedRoute,
+  thirdPartyRoutes,
   ...args
 }: RouteProviderProps & {
   isLoading?: boolean
@@ -31,6 +32,9 @@ const RouteProviderStory = ({
 }) => {
   const [selectedRouter, setSelectedRouter] = useResettableState(givenSelectedRoute?.router, [givenSelectedRoute])
   const [isLoading, setIsLoading] = useResettableState(givenIsLoading ?? false, [givenIsLoading])
+  const [isThirdPartyEnabled, setThirdPartyEnabled] = useResettableState(thirdPartyRoutes.isEnabled, [
+    thirdPartyRoutes.isEnabled,
+  ])
   const [isExpanded, setIsExpanded] = useResettableState(givenExpanded ?? false, [givenExpanded])
   const refreshTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -48,6 +52,7 @@ const RouteProviderStory = ({
             )}
             selectedRoute={selectedRouter && (routes[selectedRouter]?.data ?? undefined)}
             selectedRouter={selectedRouter}
+            thirdPartyRoutes={{ ...thirdPartyRoutes, isEnabled: isThirdPartyEnabled, onChange: setThirdPartyEnabled }}
             onChange={setSelectedRouter}
             isExpanded={isExpanded}
             onToggle={useCallback(() => setIsExpanded(v => !v), [setIsExpanded])}
@@ -68,16 +73,7 @@ const meta: Meta<typeof RouteProviderStory> = {
   component: RouteProviderStory,
   args: {
     chainId: 1,
-    queries: fromEntries(
-      RouteProviders.map(router => [
-        router,
-        {
-          ...q({ data: mockRoutes.find(route => route.router === router) ?? null, isLoading: false, error: null }),
-          isFetching: false,
-          enabled: true,
-        },
-      ]),
-    ),
+    queries: mockRouteQueries(mockRoutes),
     providers: RouteProviders,
     selectedRoute: mockRoutes[0],
     selectedRouter: mockRoutes[0].router,
@@ -87,6 +83,7 @@ const meta: Meta<typeof RouteProviderStory> = {
     onToggle: () => undefined,
     onRefresh: () => undefined,
     enabled: true,
+    thirdPartyRoutes: mockThirdPartyRoutes,
   },
 }
 
@@ -97,6 +94,26 @@ type Story = StoryObj<typeof meta>
 export const Collapsed: Story = {}
 
 export const Expanded: Story = { args: { isExpanded: true } }
+
+export const ThirdPartyRoutesEnabled: Story = {
+  args: { isExpanded: true, thirdPartyRoutes: { ...mockThirdPartyRoutes, isEnabled: true } },
+}
+
+export const ThirdPartyRouteSelected: Story = {
+  args: {
+    ...ThirdPartyRoutesEnabled.args,
+    selectedRoute: mockRoutes.find(({ router }) => router === 'enso'),
+    selectedRouter: 'enso',
+  },
+}
+
+export const ClosedWithThirdPartyHint: Story = {
+  args: {
+    queries: mockRouteQueries(
+      mockRoutes.map(route => (route.router === '0x' ? { ...route, amountOut: ['69514200000000000000'] } : route)),
+    ),
+  },
+}
 
 export const GasEstimate: Story = {
   args: {
