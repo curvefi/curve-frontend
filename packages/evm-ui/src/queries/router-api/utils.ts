@@ -13,13 +13,12 @@ import type { RouteMeta, RouteMutationMeta, RoutesQuery } from './types'
 
 /**
  * The single place that defines which route is better: the highest amountOut, then the lowest price impact.
- * Sorts best-first, so it can be used as an `Array.sort` comparator.
  */
-export const compareRoutes = (a: RouterRouteResponse, b: RouterRouteResponse) =>
+const compareRoutes = (a: RouterRouteResponse, b: RouterRouteResponse) =>
   decimalCompare(decimalMax(...b.amountOut) ?? '0', decimalMax(...a.amountOut) ?? '0') ||
   (a.priceImpact ?? 100) - (b.priceImpact ?? 100)
 
-export const isBetterRoute = (route: RouterRouteResponse, than: RouterRouteResponse) => compareRoutes(route, than) < 0
+const isBetterRoute = (route: RouterRouteResponse, than: RouterRouteResponse) => compareRoutes(route, than) < 0
 
 /** The difference of an output amount relative to a reference one, as a percentage. Negative when it is lower. */
 export const getRelativeDifference = (amountOut: Decimal, reference: Decimal) =>
