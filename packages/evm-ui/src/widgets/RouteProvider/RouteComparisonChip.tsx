@@ -1,14 +1,8 @@
-import { BigNumber } from 'bignumber.js'
+import { getRelativeDifference } from '@evm-ui/queries/router-api/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { Badge } from '@ui/components/Badge'
 import { t } from '@ui/lib/i18n'
-
-const showPercentage = (toAmountOutput: Decimal, bestOutputAmount: Decimal) =>
-  formatNumber(
-    BigNumber(toAmountOutput).minus(bestOutputAmount).div(bestOutputAmount).times(100).toFixed() as Decimal,
-    'percent.rate',
-  )
 
 export const RouteComparisonChip = ({
   maxAmountOut,
@@ -21,7 +15,11 @@ export const RouteComparisonChip = ({
     {...(maxAmountOut &&
       (amountOut.includes(maxAmountOut)
         ? { 'aria-label': t`Best price`, label: t`Best price`, color: 'active' }
-        : { 'aria-label': t`Price difference`, label: showPercentage(amountOut[0], maxAmountOut), color: 'alert' }))}
+        : {
+            'aria-label': t`Price difference`,
+            label: formatNumber(getRelativeDifference(amountOut[0], maxAmountOut), 'percent.rate'),
+            color: 'alert',
+          }))}
     size="extraSmall"
   />
 )
