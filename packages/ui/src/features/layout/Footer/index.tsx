@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Grid from '@mui/material/Grid'
@@ -6,12 +7,15 @@ import { useIsTiny } from '@ui/hooks/useBreakpoints'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { LlamaImg } from '@ui/images'
 import { t } from '@ui/lib/i18n'
-import { ImpersonationDialog, type ImpersonationOptions } from '../../impersonation/ImpersonationDialog'
+import { ImpersonationDialog } from '../../impersonation/ImpersonationDialog'
 import { Description } from './Description'
 import { type FooterSection } from './footer-sections.util'
 import { Section } from './Section'
 
-type FooterProps = { sections: FooterSection[]; impersonation: ImpersonationOptions }
+type FooterProps = {
+  sections: FooterSection[]
+  impersonation: Omit<ComponentProps<typeof ImpersonationDialog>, 'onClose'>
+}
 
 export const Footer = ({ sections, impersonation }: FooterProps) => {
   const [isModalOpen, openModal, closeModal] = useSwitch()
