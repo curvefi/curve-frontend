@@ -90,6 +90,10 @@ export const useBandsChartVisible = () => useLocalStorage<boolean>('bands-chart-
 
 export const usePositionDetailsOpen = () => useLocalStorage<boolean>('position-details-open', false)
 
+/** @param disclaimerVersion consent is reset when the disclaimer text changes */
+export const useThirdPartyRoutesConsent = (disclaimerVersion: number) =>
+  useLocalStorage<boolean>('third-party-routes-consent', false, { version: disclaimerVersion })
+
 export const useImpersonatedAddress = () => useLocalStorage<Address | undefined>('impersonated-address', undefined)
 
 /**
