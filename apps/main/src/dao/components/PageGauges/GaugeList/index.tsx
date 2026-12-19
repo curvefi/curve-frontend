@@ -4,6 +4,7 @@ import { ErrorMessage } from '@/dao/components/ErrorMessage'
 import { GaugeListItem } from '@/dao/components/PageGauges/GaugeListItem'
 import { SmallScreenCard } from '@/dao/components/PageGauges/GaugeListItem/SmallScreenCard'
 import { PaginatedTable } from '@/dao/components/PaginatedTable'
+import { ListGauge } from '@/dao/features/list-gauge'
 import { refetchGauges, useGauges } from '@/dao/queries/gauges.query'
 import { useStore } from '@/dao/store/useStore'
 import { GaugeFormattedData, SortByFilterGaugesKeys } from '@/dao/types/dao.types'
@@ -15,7 +16,6 @@ import Stack from '@mui/material/Stack'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { GAUGE_VOTES_TABLE_LABELS, GAUGE_VOTES_SORTING_METHODS } from '../constants'
-import { CreateVote } from '../CreateVote'
 
 const { Spacing } = SizesAndSpaces
 
@@ -32,10 +32,10 @@ export const GaugesList = () => {
   const smallScreenBreakpoint = 42.3125
 
   useEffect(() => {
-    if (gaugesIsSuccess) {
+    if (gauges) {
       setGauges(searchValue)
     }
-  }, [searchValue, setGauges, gaugeListSortBy, gaugesIsSuccess])
+  }, [searchValue, setGauges, gaugeListSortBy, gauges])
 
   const handleSortChange = useCallback(
     (key: Key | null) => {
@@ -52,7 +52,7 @@ export const GaugesList = () => {
       <Header>
         <h3>{t`CURVE GAUGES`}</h3>
         <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.sm }}>
-          <CreateVote />
+          <ListGauge />
           <SortingWrapper>
             <StyledSearchInput
               id="inpSearchProposals"
