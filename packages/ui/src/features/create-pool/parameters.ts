@@ -62,6 +62,9 @@ export const CRYPTOSWAP_PARAMETERS: PoolParameter[] = [
   },
 ]
 
+export const MIN_STEP_HELP = t`The calculated step must exceed this threshold for the price scale to move.`
+export const MAX_STEP_HELP = t`Caps each adjustment. Equal minimum and maximum steps disable price scale movement.`
+
 const FXSWAP_OVERRIDES: Partial<Record<PoolParameter['name'], Pick<PoolParameter, 'label' | 'helperText'>>> = {
   allowedExtraProfit: {
     label: t`Allowed extra profit / min adjustment step`,
