@@ -8,12 +8,14 @@ import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { Spinner } from '@ui/components/Spinner'
 import { type QueryOrValue, toQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import type { TypographyVariantKey } from '@ui/features/themes/typography'
 
 const { Spacing } = SizesAndSpaces
 
 export const CheckboxField = ({
   checked,
   label,
+  labelVariant = 'bodyMBold',
   testIdPrefix,
   onChange,
   endContent,
@@ -23,6 +25,7 @@ export const CheckboxField = ({
   /** A query shows a spinner and disables the checkbox while loading, and an error icon when it fails */
   checked: QueryOrValue<boolean | undefined>
   label: ReactNode
+  labelVariant?: TypographyVariantKey
   disabled?: boolean
   testIdPrefix?: string
   onChange: (event: ChangeEvent<HTMLInputElement>) => void
@@ -43,7 +46,7 @@ export const CheckboxField = ({
           <FormControlLabel
             sx={{ margin: 0 }} // with default margin, the checkbox overflows
             label={
-              <Typography variant="bodyMBold" sx={{ userSelect: 'none' }}>
+              <Typography variant={labelVariant} sx={{ userSelect: 'none' }}>
                 {label}
               </Typography>
             }

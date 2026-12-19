@@ -51,6 +51,8 @@ const mountRouteProviderCard = ({
   usdRate = constQ(1),
   router = 'curve',
   bestOutputAmount = '69.4241',
+  isThirdPartyEnabled = false,
+  onSelect = () => undefined,
 }: {
   isSelected?: boolean
   enabled?: boolean
@@ -59,6 +61,8 @@ const mountRouteProviderCard = ({
   usdRate?: QueryProp<number>
   router?: RouteProvider
   bestOutputAmount?: Decimal
+  isThirdPartyEnabled?: boolean
+  onSelect?: (provider: RouteProvider) => void
 } = {}) => {
   cy.mount(
     <ComponentTestWrapper config={mockedWagmiConfig}>
@@ -69,7 +73,8 @@ const mountRouteProviderCard = ({
         isSelected={isSelected}
         bestOutputAmount={bestOutputAmount}
         router={router}
-        onSelect={() => undefined}
+        onSelect={onSelect}
+        isThirdPartyEnabled={isThirdPartyEnabled}
       />
     </ComponentTestWrapper>,
   )
@@ -159,6 +164,24 @@ allViewports().forEach(([width, height, breakpoint]) => {
         .should('have.css', 'opacity', '0.5')
         .and('have.css', 'pointer-events', 'none')
         .and('have.css', 'cursor', 'not-allowed')
+    })
+
+    it('mutes third-party routes until the user opts in, but keeps showing the quote', () => {
+      const onSelect = cy.stub().as('onSelect')
+      mountRouteProviderCard({ router: 'enso', isSelected: false, onSelect })
+      cy.get('[data-testid="route-provider-third-party-tag"]').should('be.visible')
+      cy.get('[data-testid="route-provider-rows"]').should('have.css', 'opacity', '0.5')
+      cy.get('[data-testid="route-provider-amount"]').should('have.text', '69.42')
+      cy.get('[data-testid="route-provider-card"]').click({ force: true })
+      cy.get('@onSelect').should('not.have.been.called')
+    })
+
+    it('selects third-party routes after the user opts in', () => {
+      const onSelect = cy.stub().as('onSelect')
+      mountRouteProviderCard({ router: 'enso', isSelected: false, isThirdPartyEnabled: true, onSelect })
+      cy.get('[data-testid="route-provider-rows"]').should('have.css', 'opacity', '1')
+      cy.get('[data-testid="route-provider-card"]').click()
+      cy.get('@onSelect').should('have.been.calledOnceWith', 'enso')
     })
   })
 })

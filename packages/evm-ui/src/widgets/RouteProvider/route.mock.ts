@@ -1,5 +1,9 @@
 import { zeroAddress } from 'viem'
 import type { RouteResponse } from '@evm-ui/queries/router-api/types'
+import type { ThirdPartyRoutes } from '@evm-ui/widgets/RouteProvider/ThirdPartyRoutesOptIn'
+import { fromEntries } from '@primitives/objects.utils'
+import { RouteProviders } from '@primitives/router.utils'
+import { constQ } from '@ui/features/queries/util'
 
 export const mockRoutes: RouteResponse[] = [
   {
@@ -70,3 +74,14 @@ export const mockRoutes: RouteResponse[] = [
     tx: { to: '0x0000000000000000000000000000000000000004', data: '0x', from: zeroAddress, value: '0' },
   },
 ]
+
+/** One loaded query per provider, holding its route from `routes` or null. */
+export const mockRouteQueries = (routes: RouteResponse[]) =>
+  fromEntries(
+    RouteProviders.map(router => [
+      router,
+      { ...constQ(routes.find(route => route.router === router) ?? null), isFetching: false, enabled: true },
+    ]),
+  )
+
+export const mockThirdPartyRoutes: ThirdPartyRoutes = { isEnabled: false, onChange: () => undefined }
