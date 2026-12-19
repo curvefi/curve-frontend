@@ -5,12 +5,12 @@ import { useDepositMutation } from '@/stellar/mutations/deposit.mutation'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import { getCreatePoolDecimals, getCreatePoolTokens } from '@ui/features/create-pool/create-pool.utils'
-import type { CreatePoolValues, CreatePoolTokenFields, CreatePoolComputed } from '@ui/features/create-pool/types'
+import type { CreatePoolInputs, CreatePoolTokenFields, CreatePoolComputed } from '@ui/features/create-pool/types'
 import { getPoolAmounts, getPoolMaxAmounts, type PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import { q } from '@ui/features/queries/util'
 import type { CreatePoolFormContext } from './types'
 
-type InitialLiquidityValues = PoolTokenValues & CreatePoolTokenFields & Pick<CreatePoolValues, 'tokenCount'>
+type InitialLiquidityValues = PoolTokenValues & CreatePoolTokenFields & Pick<CreatePoolInputs, 'tokenCount'>
 type InitialLiquidityForm = InitialLiquidityValues & CreatePoolComputed
 
 /** Loads post-deployment quotes and starts a regular deposit once; retries use the same deposit mutation. */
