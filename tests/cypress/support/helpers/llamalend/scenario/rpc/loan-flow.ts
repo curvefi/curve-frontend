@@ -3,6 +3,7 @@ import { oneOf } from '@cy/support/generators'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { decimalDiv, decimalMinus, decimalMultiply, decimalRound, decimalSum, ZERO } from '@ui/lib/decimal'
+import { setSlippage } from '../../action-info.helpers'
 import {
   checkBorrowMoreDetailsLoaded,
   submitBorrowMoreForm,
@@ -59,6 +60,11 @@ const ADDED_COLLATERAL_SHARE = '0.1'
 const REMOVED_COLLATERAL_SHARE = '0.5'
 /** How far a repay from the collateral can land from the borrow more amount: swap fees and price changes since the loan was created */
 const SWAP_DEBT_TOLERANCE = '0.05'
+/**
+ * Routes are quoted on mainnet but run on the fork, which drifts away from it: earlier steps swap through the same
+ * pools and nothing trades them back. Correlated markets default to 0.03% slippage, tha can be less than that drift.
+ */
+const FORK_SLIPPAGE = '1'
 
 /** Interest only adds to the debt, so it can't be below what the step expects */
 const expectDebt = (debt: Decimal, expected: Decimal) =>
@@ -166,6 +172,7 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
       write: scenario => {
         selectRepayToken({ symbol: repaySymbol, tokenAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral })
         writeRepayLoanForm(scenario, { amount: getAmount(), waitForRoutes: routed })
+        if (routed) setSlippage(FORK_SLIPPAGE)
       },
       checkDetails: scenario =>
         checkRepayDetailsLoaded(scenario, {
@@ -197,13 +204,15 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     {
       title: 'creates the loan',
       form: 'create-loan',
-      write: scenario =>
+      write: scenario => {
         writeCreateLoanForm(scenario, {
           collateral,
           borrow,
           leverage: createLeverage,
           waitForRoutes: isLeveraged && !!leverage?.routed,
-        }),
+        })
+        if (isLeveraged) setSlippage(FORK_SLIPPAGE)
+      },
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
           { ...scenario, controllerApproved: createControllerApproved },
@@ -230,12 +239,14 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         } satisfies Record<LeverageToggle, string>
       )[borrowMoreLeverage],
       form: 'borrow-more',
-      write: scenario =>
+      write: scenario => {
         writeBorrowMoreForm(scenario, {
           debt: borrowMore,
           leverage: borrowMoreLeverage,
           waitForRoutes: borrowMoreLeverage === 'on' && !!leverage?.routed,
-        }),
+        })
+        if (borrowMoreLeverage === 'on') setSlippage(FORK_SLIPPAGE)
+      },
       checkDetails: scenario =>
         checkBorrowMoreDetailsLoaded(scenario, {
           expectedCurrentDebt: position.debt,
