@@ -44,14 +44,14 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
     pendingMessage: () => t`Listing gauge...`,
     successMessage: () => t`Gauge listed`,
     onReset,
-    syncWithChain: (_data, _receipt, _variables, { wallet: { address: userAddress } }) =>
+    syncWithChain: (_data, _receipt, { gaugeAddress }, { wallet: { address: userAddress } }) =>
       Promise.all([
-        invalidateGaugeListing({}, { partial: true }),
+        invalidateGaugeListing({ gaugeAddress }),
         invalidateGauges({}),
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses: [CRVUSD.address] }),
       ]),
   })
 
-  const onSubmit = (form: SkipVoteForm) => mutate(form as SkipVoteMutation)
+  const onSubmit = ({ gaugeAddress, listing }: SkipVoteForm) => mutate({ gaugeAddress, listing } as SkipVoteMutation)
   return { onSubmit, isPending, isSuccess }
 }

@@ -1,11 +1,12 @@
 import { test } from 'vest'
 import { addressValidationFn } from '@evm-ui/queries/validation/basic-validation'
+import { decimalCompare } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import type { SkipVoteForm } from '../types'
 
-export const skipVoteValidationSuite = createValidationSuite(({ gaugeAddress, listing }: SkipVoteForm) => {
+const validateListing = ({ gaugeAddress, listing }: Omit<SkipVoteForm, 'balance'>) => {
   test('gaugeAddress', () => addressValidationFn(gaugeAddress))
   test('listing', () => {
     enforce(listing).isNotNullish()
@@ -18,8 +19,15 @@ export const skipVoteValidationSuite = createValidationSuite(({ gaugeAddress, li
     enforce(listing?.paused)
       .message(t`Gauge listing is paused`)
       .isFalsy()
-    enforce(listing?.hasBalance)
-      .message(t`Insufficient crvUSD balance`)
-      .isTruthy()
+  })
+}
+
+export const skipVoteValidationSuite = createValidationSuite(validateListing)
+
+export const skipVoteFormValidationSuite = createValidationSuite((values: SkipVoteForm) => {
+  validateListing(values)
+  const { balance, listing } = values
+  test('balance', t`Insufficient crvUSD balance`, () => {
+    enforce(balance && listing && decimalCompare(balance, listing.fee) >= 0).isTruthy()
   })
 })

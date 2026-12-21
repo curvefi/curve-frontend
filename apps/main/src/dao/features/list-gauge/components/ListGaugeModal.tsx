@@ -43,7 +43,7 @@ export const ListGaugeModal = ({
     },
     skip: {
       fields: <SkipPreviewMetrics />,
-      submit: { label: skip.submitLabel, testId: 'list-gauge-submit', loading: skip.form.isLoading },
+      submit: { label: t`List the gauge`, testId: 'list-gauge-submit', loading: skip.form.isLoading },
       successMetrics: <SkipSuccessMetrics />,
       successAction: closeButton,
     },
