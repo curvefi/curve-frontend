@@ -9,7 +9,7 @@ import { ARAGON_OWNERSHIP_AGENT, ARAGON_OWNERSHIP_VOTING, GAUGE_CONTROLLER_ADMIN
 import { assert } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
-import type { CreateVoteMutation } from '../types'
+import type { CreateVoteForm, CreateVoteMutation } from '../types'
 import { createVoteValidationSuite } from '../validation/create-vote.validation'
 
 const buildEvmScript = (gaugeAddress: Address) => {
@@ -91,5 +91,7 @@ export const useCreateVoteMutation = ({ pinataJwt, onReset }: { pinataJwt?: stri
   })
   const voteId = votes.length === 1 ? votes[0].args.voteId : undefined
 
-  return { mutate, error, isPending, isSuccess, voteId }
+  const onSubmit = ({ gaugeAddress, description }: CreateVoteForm) =>
+    mutate({ gaugeAddress, description } as CreateVoteMutation)
+  return { onSubmit, error, isPending, isSuccess, voteId }
 }
