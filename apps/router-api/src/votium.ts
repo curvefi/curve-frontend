@@ -8,7 +8,5 @@ export const getVotiumEfficiency = async () => {
   const { dashboard } = await fetchJson<{ dashboard: { rewardPerDollarBribe: number } }>(
     'https://api.llama.airforce/dashboard/bribes-overview-votium',
   )
-  const { rewardPerDollarBribe } = dashboard
-  if (!Number.isFinite(rewardPerDollarBribe) || rewardPerDollarBribe < 0) throw new Error('Invalid Votium efficiency')
-  return { rewardPerDollarBribe }
+  return dashboard.rewardPerDollarBribe
 }
