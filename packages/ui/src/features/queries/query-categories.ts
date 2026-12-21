@@ -62,7 +62,7 @@ export const QUERY_CATEGORIES = {
   'dao.proposals': table,
   'dao.stats': marketDetail,
   'dao.gauges': table,
-  'dao.gaugeListing': user,
+  'dao.gaugeListing': form,
   'dao.user': user,
 
   // Savings (scrvUSD)
