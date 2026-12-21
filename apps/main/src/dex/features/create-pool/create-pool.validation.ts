@@ -1,6 +1,6 @@
 import { each, skipWhen, test } from 'vest'
 import { validateDepositBalance } from '@/dex/features/deposit/deposit.validation'
-import { getCryptoLimits } from '@/dex/queries/create-pool/create-pool.constants'
+import { getCryptoLimits, TWOCRYPTO_TOKEN_COUNT } from '@/dex/queries/create-pool/create-pool.constants'
 import { validateInitialPrice, validatePoolParameters } from '@/dex/queries/create-pool/create-pool.validation'
 import {
   createPoolInitialPriceField,
@@ -8,13 +8,14 @@ import {
   getCreatePoolInitialPriceIndices,
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
-import type { CreatePoolComputed, CreatePoolInputs } from '@ui/features/create-pool/types'
+import type { CreatePoolFormValues } from '@ui/features/create-pool/types'
 import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
-export const createPoolFormValidationSuite = createValidationSuite((values: CreatePoolInputs & CreatePoolComputed) => {
-  const { tokenCount, poolType, addLiquidity } = values
+export const createPoolFormValidationSuite = createValidationSuite((values: CreatePoolFormValues) => {
+  const { tokenCount, poolType, addLiquidity, isTwoCryptoV31 } = values
+  const limits = getCryptoLimits(poolType, tokenCount, isTwoCryptoV31)
   const tokens = getCreatePoolTokens(values, tokenCount)
   each(tokens, (token, index) => {
     test(createPoolTokenField(index), 'Select a token', () => {
@@ -49,8 +50,12 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
       enforce(poolType).equals('stableswap')
     })
   })
+  skipWhen(poolType !== 'cryptoswap' || tokenCount !== TWOCRYPTO_TOKEN_COUNT, () => {
+    test('isTwoCryptoV31', 'TwoCrypto pool version is unavailable', () => {
+      enforce(isTwoCryptoV31).isBoolean()
+    })
+  })
   skipWhen(poolType !== 'cryptoswap' && poolType !== 'fxswap', () => {
-    const limits = getCryptoLimits(poolType, tokenCount)
     each(getCreatePoolInitialPriceIndices(tokenCount), index => {
       const field = createPoolInitialPriceField(index)
       test(field, 'Enter an initial price within the factory limits', () => {
@@ -58,5 +63,5 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
       })
     })
   })
-  validatePoolParameters(values, tokenCount)
+  validatePoolParameters(values, tokenCount, limits)
 })

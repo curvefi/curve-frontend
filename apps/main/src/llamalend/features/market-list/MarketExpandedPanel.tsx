@@ -101,7 +101,7 @@ export const MarketExpandedPanel = ({
   row: { original: market },
 }: Parameters<ExpandedPanelComponent<LlamaMarketRow>>[0]) => {
   const { assets, liquidity, liquidityUsd, lendingPosition, utilizationPercent } = market
-  const maxLeverage = useLlamalendEquityLeverage() ? market.maxEquityLeverage : market.maxLegacyLeverage
+  const maxLeverage = useLlamalendEquityLeverage() ? market.maxEquityLeverage : market.maxCollateralLeverage
   const graphSize = useMobileGraphSize()
 
   return (

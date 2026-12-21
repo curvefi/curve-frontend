@@ -7,11 +7,10 @@ import type { UserBorrowEvents } from '@/llamalend/features/user-position-histor
 import { useBorrowMoreEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
 import {
-  canLeverageUserBorrowed,
   getMarketLeverageSlippage,
   hasZapV2,
   isPositionLeveraged,
-  isRouterRequired,
+  isRouteProviderRequired,
 } from '@/llamalend/llama.utils'
 import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useBorrowMoreMutation } from '@/llamalend/mutations/borrow-more.mutation'
@@ -20,21 +19,18 @@ import {
   resetBorrowMoreExpectedCollateral,
   useBorrowMoreExpectedCollateral,
 } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
-import { useBorrowMoreLeverage } from '@/llamalend/queries/borrow-more/borrow-more-future-leverage.query'
+import { useBorrowMoreCollateralLeverage } from '@/llamalend/queries/borrow-more/borrow-more-future-leverage.query'
 import { getBorrowMoreGasEstimateQueryOptions } from '@/llamalend/queries/borrow-more/borrow-more-gas-estimate.query'
 import { useBorrowMoreIsApproved } from '@/llamalend/queries/borrow-more/borrow-more-is-approved.query'
 import { useBorrowMorePriceImpact } from '@/llamalend/queries/borrow-more/borrow-more-price-impact.query'
 import { useBorrowMorePrices } from '@/llamalend/queries/borrow-more/borrow-more-prices.query'
-import {
-  getBorrowMoreImplementation,
-  isLeverageBorrowMore,
-} from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
+import { getBorrowMoreImplementation } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import { invalidateBorrowMoreRouteQueries } from '@/llamalend/queries/borrow-more/borrow-more-route-invalidation'
 import {
   type BorrowMoreFormValues,
   borrowMoreFormValidationSuite,
 } from '@/llamalend/queries/validation/borrow-more.validation'
-import { useControllerDelegationAction } from '@/llamalend/widgets/action-card/hooks/useControllerDelegationAction'
+import { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useLowSolvencyAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -50,7 +46,6 @@ import { useFormValues } from '@ui/features/forms/useFormValues'
 import { futureOrCurrentQ, mapQuery, q, type QueryProp, type Range } from '@ui/features/queries/util'
 import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { decimalSum } from '@ui/lib/decimal'
-import { IS_DEVELOPMENT } from '@ui/lib/env'
 import { useMarketContext } from '../../market-context'
 
 const userDefaultValues = {
@@ -63,13 +58,13 @@ const userDefaultValues = {
 /** Checks if we need a route for borrowing more */
 const isRouteRequired = (market: MarketTemplate | Nullish, leverageEnabled: boolean | undefined) => {
   const [implementation] = market ? getBorrowMoreImplementation(market, leverageEnabled) : []
-  return !!implementation && isRouterRequired(implementation)
+  return !!implementation && isRouteProviderRequired(implementation)
 }
 
-const isLeverageBorrowMoreSupported = (
+const isLeveragedBorrowMoreAvailable = (
   market: MarketTemplate | Nullish,
-  leverageProviders: readonly RouteProvider[] | undefined,
-) => maybe(leverageProviders, providers => hasZapV2(market) && providers.length > 0)
+  allowedRouteProviders: readonly RouteProvider[] | undefined,
+) => maybe(allowedRouteProviders, providers => hasZapV2(market) && providers.length > 0)
 
 export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   networks,
@@ -90,7 +85,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     controllerAddress,
     tokens,
     marketType,
-    leverageProviders,
+    allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
@@ -103,18 +98,14 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   const inputs = useFormValues<
     BorrowMoreFormValues,
     UserMarketParams<ChainId> & {
-      leverageProviders: readonly RouteProvider[] | undefined
+      allowedRouteProviders: readonly RouteProvider[] | undefined
       slippageType: typeof LEVERAGE
     }
   >({
     defaultValues: { ...userDefaultValues, leverageEnabled: undefined, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress, leverageProviders, slippageType: LEVERAGE },
+    context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
   })
-  const max = useMaxBorrowMoreValues({
-    params: inputs.params,
-    borrowTokenAddress: borrowToken?.address,
-    collateralTokenAddress: collateralToken?.address,
-  })
+  const max = useMaxBorrowMoreValues({ params: inputs.params, collateralTokenAddress: collateralToken?.address })
 
   const {
     onSubmit: borrowMore,
@@ -125,17 +116,13 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     marketId,
     onReset: () => inputs.reset(userDefaultValues),
     userAddress,
-    leverageProviders,
+    allowedRouteProviders,
   })
 
   const form = useFormValidation({
     inputs,
     validation: useMemo(() => borrowMoreFormValidationSuite(market), [market]),
-    computed: {
-      maxCollateral: max.userCollateral,
-      maxBorrowed: max.userBorrowed,
-      maxDebt: mapQuery(max.debt, ({ maxDebt }) => maxDebt),
-    },
+    computed: { maxCollateral: max.userCollateral, maxDebt: mapQuery(max.debt, ({ maxDebt }) => maxDebt) },
     isSubmitting: isPending,
     disabled: !!disabledAlert,
   })
@@ -145,21 +132,23 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   useOnChangeCallback(market, () => resetBorrowMoreExpectedCollateral(params))
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
+  // `leverageEnabled` is preset from the position history: zap-leveraged positions start enabled.
+  // It stays undefined until that history loads.
   // kept while the events reload after a transaction, so the default is only applied again when it changes
-  const positionLeverageEnabled = usePreviousValue(
+  const defaultLeverageEnabled = usePreviousValue(
     maybe(
-      leverageProviders,
+      allowedRouteProviders,
       providers =>
         providers.length > 0 &&
         maybe(collateralEvents.data, ({ isZapLeveraged, originalLeverage }) =>
-          isEquityLeverage ? !!isZapLeveraged : isPositionLeveraged(originalLeverage),
+          isEquityLeverageFlag ? !!isZapLeveraged : isPositionLeveraged(originalLeverage),
         ),
     ),
   )
   useEffect(
-    () => updateForm({ leverageEnabled: positionLeverageEnabled ?? undefined }, { mode: 'automatic' }),
-    [positionLeverageEnabled, updateForm],
+    () => updateForm({ leverageEnabled: defaultLeverageEnabled ?? undefined }, { mode: 'automatic' }),
+    [defaultLeverageEnabled, updateForm],
   )
   // kept while the events reload after a transaction, so the form doesn't swap its leverage control
   const isPositionZapLeveraged = usePreviousValue(maybe(collateralEvents.data, events => !!events.isZapLeveraged))
@@ -171,18 +160,22 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     leverageEnabled: values.leverageEnabled,
   })
 
-  const { onSubmit, solvencyModal, delegationModal, ...formActions } = marketFormActions({
+  const { onSubmit, solvencyModal, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    controllerApproval: useControllerApprovalAction({
+      chainId,
+      userAddress,
+      marketId,
+      approval: q(isControllerApproved),
+    }),
     onConfirmed: borrowMore,
   })
 
   useCallbackSync(useBorrowMorePrices(params), onPricesUpdated)
 
-  const isLeverageEnabled = isLeverageBorrowMore(market, values.leverageEnabled)
   const expectedCollateral = useBorrowMoreExpectedCollateral(params, values.leverageEnabled)
-  const collateralLeverage = useBorrowMoreLeverage(params, !isEquityLeverage)
+  const collateralLeverage = useBorrowMoreCollateralLeverage(params, !isEquityLeverageFlag)
   const equityLeverage = useBorrowMoreEquityLeverage(params)
   return {
     form,
@@ -197,11 +190,11 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     error: formActions.error ?? borrowError ?? form.error,
     isApproved: q(useBorrowMoreIsApproved(params)),
     isControllerApproved: q(isControllerApproved),
-    delegationModal,
+    controllerApprovalModal,
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
-    priceImpact: q(useBorrowMorePriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when zapv2 is enabled
+    priceImpact: q(useBorrowMorePriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
       marketAddress: ammAddress,
@@ -219,14 +212,12 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
         getBorrowMoreGasEstimateQueryOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
       networks,
       zapAddress,
-      providers: leverageProviders,
+      routeProviders: allowedRouteProviders,
     }),
     max,
-    // todo: delete this if users do not complain about it, for now dev-only feature
-    showUserBorrowed: isLeverageEnabled && !!canLeverageUserBorrowed(market) && IS_DEVELOPMENT,
-    isLeverageSupported: isLeverageBorrowMoreSupported(market, leverageProviders),
-    isZapLeveraged: isEquityLeverage && !!isPositionZapLeveraged,
-    leverage: isEquityLeverage
+    isLeverageAvailable: isLeveragedBorrowMoreAvailable(market, allowedRouteProviders),
+    showBorrowToWallet: isEquityLeverageFlag && !!isPositionZapLeveraged,
+    leverage: isEquityLeverageFlag
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
         : null

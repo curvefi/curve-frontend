@@ -53,5 +53,5 @@ export const {
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false }),
 })

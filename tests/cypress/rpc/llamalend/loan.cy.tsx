@@ -1,6 +1,10 @@
 import { oneBool } from '@cy/support/generators'
-import { getLeverageToggle } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
-import { getMarketLeverage, getRunLoanKinds, isRunLeveraged } from '@cy/support/helpers/llamalend/kinds'
+import { getLeverageMode } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
+import {
+  getRunLoanKinds,
+  isCreateLoanLeverageAvailable,
+  isRunLeverageEnabled,
+} from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
@@ -15,8 +19,8 @@ const HAS_API = oneBool()
 
 getRunLoanKinds().forEach(kind => {
   const market = oneLoanTestMarket(kind)
-  const leverage = !!getMarketLeverage(market)
-  describe(`${kind}, leverage ${getLeverageToggle(leverage, leverage && isRunLeveraged())}: ${getMarketTitle(market)}`, () => {
+  const isLeverageAvailable = isCreateLoanLeverageAvailable(market)
+  describe(`${kind}, leverage ${getLeverageMode(isLeverageAvailable, isLeverageAvailable && isRunLeverageEnabled())}: ${getMarketTitle(market)}`, () => {
     skipTestsAfterFailure()
 
     const scenario = setupRpcScenario({ name: 'loan-flow', market, hasApi: HAS_API })

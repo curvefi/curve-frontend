@@ -1,12 +1,20 @@
 import type { NetworkConfig } from '@/dex/types/main.types'
+import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import { notFalsy, type Nullish } from '@primitives/objects.utils'
 import type { PoolType } from '@ui/features/create-pool/types'
 import { SECONDS_PER_MINUTE, SECONDS_PER_WEEK } from '@ui/lib/time'
 
+export const TWOCRYPTO_TOKEN_COUNT = 2
 export const STABLE_NG_IMPLEMENTATION_INDEX = 0
 export const METAPOOL_NEW_TOKEN_COUNT = 1
-export const TWOCRYPTO_TOKEN_COUNT = 2
 export const TRICRYPTO_TOKEN_COUNT = 3
+
+export const isDefaultTwoCrypto = (
+  tokenCount: number | undefined,
+  implementationIndex: TwoCryptoImplementation | Nullish,
+) =>
+  tokenCount === TWOCRYPTO_TOKEN_COUNT &&
+  (implementationIndex == null || implementationIndex === TwoCryptoImplementation.DEFAULT)
 
 export const POOL_TOKEN_COUNTS = {
   stableswap: [2, 3, 4, 5, 6, 7, 8],
@@ -41,7 +49,7 @@ export const STABLE_NG_LIMITS = {
   priceOracleAveragingWindow: { min: 1, max: Number.MAX_SAFE_INTEGER },
 }
 
-export const TWOCRYPTO_LIMITS = {
+export const CRYPTO_LIMITS = {
   nameMaxBytes: 32,
   symbolMaxBytes: 10,
   amplification: { min: 4000, max: 4_000_000_000 },
@@ -52,33 +60,55 @@ export const TWOCRYPTO_LIMITS = {
   feeGamma: { min: 0, max: 1 },
   adjustmentStep: { min: 0, max: 1 },
   minMovingAverageHalfTime: 1,
-  // Applied after converting the half-life to the time constant for TwoCrypto.
+  // For FXSwap this limit applies after converting the half-life to the TwoCrypto time constant.
   maxMovingAverageTime: SECONDS_PER_WEEK,
-  initialPrice: { min: '0.000000000001', max: '1000000000000' },
+  initialPrice: { min: '0.000000000001', max: '1000000000000' } as const,
+}
+
+const TWOCRYPTO_MAX_FEE = '99.99999998'
+export const TWOCRYPTO_V3_LIMITS = {
+  ...CRYPTO_LIMITS,
+  reservedGamma: '11111111111', // In contract units, this requires initialize() before deposits.
+  amplification: { ...CRYPTO_LIMITS.amplification, max: 40_000_000 },
+  midFee: { min: '0.001', max: TWOCRYPTO_MAX_FEE },
+  outFee: { max: TWOCRYPTO_MAX_FEE },
+  allowedExtraProfit: { min: 0, max: 1 },
+  minMovingAverageHalfTime: SECONDS_PER_MINUTE,
+  maxMovingAverageTime: SECONDS_PER_WEEK - 1,
 }
 
 export const FXSWAP_A_SCALE = 10_000
 export const FXSWAP_LIMITS = {
-  ...TWOCRYPTO_LIMITS,
+  ...CRYPTO_LIMITS,
   amplification: {
-    min: TWOCRYPTO_LIMITS.amplification.min / FXSWAP_A_SCALE,
-    max: TWOCRYPTO_LIMITS.amplification.max / FXSWAP_A_SCALE,
+    min: CRYPTO_LIMITS.amplification.min / FXSWAP_A_SCALE,
+    max: CRYPTO_LIMITS.amplification.max / FXSWAP_A_SCALE,
   },
 }
 
 export const TRICRYPTO_LIMITS = {
-  ...TWOCRYPTO_LIMITS,
+  ...CRYPTO_LIMITS,
   nameMaxBytes: 64,
   symbolMaxBytes: 32,
   amplification: { min: 2700, max: 270_000_000 },
-  gamma: { ...TWOCRYPTO_LIMITS.gamma, max: '0.05' },
-  midFee: { ...TWOCRYPTO_LIMITS.midFee, min: 0 },
+  gamma: { ...CRYPTO_LIMITS.gamma, max: '0.05' },
+  midFee: { ...CRYPTO_LIMITS.midFee, min: 0 },
   allowedExtraProfit: { min: 0, max: 1 },
   minMovingAverageHalfTime: SECONDS_PER_MINUTE,
 }
 
-export const getCryptoLimits = (type: PoolType | Nullish, count: number | undefined) =>
-  type === 'fxswap' ? FXSWAP_LIMITS : isTriCrypto(type, count) ? TRICRYPTO_LIMITS : TWOCRYPTO_LIMITS
+export const getCryptoLimits = (
+  type: PoolType | Nullish,
+  count: number | undefined,
+  isTwoCryptoV31: boolean | undefined,
+) =>
+  type === 'fxswap'
+    ? FXSWAP_LIMITS
+    : isTriCrypto(type, count)
+      ? TRICRYPTO_LIMITS
+      : isTwoCryptoV31
+        ? TWOCRYPTO_V3_LIMITS
+        : CRYPTO_LIMITS
 
-export const getPoolLimits = (type: PoolType | Nullish, count: number | undefined) =>
-  !type || type === 'stableswap' ? STABLE_NG_LIMITS : getCryptoLimits(type, count)
+export const getPoolLimits = (type: PoolType | Nullish, cryptoLimits: ReturnType<typeof getCryptoLimits>) =>
+  !type || type === 'stableswap' ? STABLE_NG_LIMITS : cryptoLimits

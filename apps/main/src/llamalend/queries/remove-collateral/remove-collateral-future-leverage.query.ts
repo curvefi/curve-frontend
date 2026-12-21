@@ -3,7 +3,7 @@ import { queryFactory } from '@ui/features/queries/factory'
 import { decimal } from '@ui/lib/decimal'
 import { getUserCurrentLeverageKey } from '../user/user-current-leverage.query'
 import { type CollateralParams, type CollateralQuery } from '../validation/manage-loan.types'
-import { leverageCollateralValidationSuite } from '../validation/manage-loan.validation'
+import { zapV2CollateralValidationSuite } from '../validation/manage-loan.validation'
 
 /**
  * Query to get the user's expected leverage value in a position, after removing userCollateral
@@ -16,6 +16,6 @@ export const { useQuery: useRemoveCollateralFutureLeverage } = queryFactory({
   queryFn: async ({ marketId, userAddress, userCollateral }: CollateralQuery) =>
     decimal(await getLoanImplementation(marketId).removeCollateralFutureLeverage(userCollateral, userAddress)) ?? null,
   category: 'llamalend.removeCollateral',
-  validationSuite: leverageCollateralValidationSuite,
+  validationSuite: zapV2CollateralValidationSuite,
   dependencies: params => [getUserCurrentLeverageKey(params)],
 })

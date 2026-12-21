@@ -3,12 +3,15 @@ import { ROUTE } from '@/dex/constants'
 import { useCreatePoolAvailability } from '@/dex/queries/create-pool/create-pool-availability.query'
 import { useCreatePoolEstimateGas } from '@/dex/queries/create-pool/create-pool-estimate-gas.query'
 import {
+  getCryptoLimits,
   getPoolLimits,
   MAX_POOL_TOKENS,
   METAPOOL_TOKEN_COUNT,
   MIN_POOL_TOKENS,
   STABLE_NG_LIMITS,
+  TWOCRYPTO_TOKEN_COUNT,
 } from '@/dex/queries/create-pool/create-pool.constants'
+import { useTwoCryptoV31Blueprint } from '@/dex/queries/create-pool/two-crypto-blueprint.query'
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { useWallet } from '@evm-ui/features/connect-wallet'
 import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
@@ -59,6 +62,8 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const availability = useCreatePoolAvailability({ chainId, poolType })
   const poolTypes = getCreatePoolTypes(network, tokenCount, !!basePool_1)
   const supported = poolTypes.some(type => type.id === poolType && !type.disabled)
+  const needsBlueprint = supported && poolType === 'cryptoswap' && tokenCount === TWOCRYPTO_TOKEN_COUNT
+  const blueprint = useTwoCryptoV31Blueprint({ chainId }, needsBlueprint)
   const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
   const { poolAddress } = deployment
   const liquidity = useInitialLiquidity({ inputs, deployment })
@@ -68,18 +73,22 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const tokens = useCreatePoolTokens({ network, inputs, inputsDisabled })
   const fee = useCreatePoolEstimateGas(
     { ...getDeploymentParams(params), chainId, userAddress },
-    !!poolType && supported && !inputsDisabled && !isDebouncing && !!userAddress,
+    !!poolType &&
+      supported &&
+      (!needsBlueprint || blueprint.data != null) &&
+      !inputsDisabled &&
+      !isDebouncing &&
+      !!userAddress,
   )
   const maxAmounts = addLiquidity
     ? fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))
     : {}
+  const computed = { ...maxAmounts, ...(needsBlueprint && { isTwoCryptoV31: blueprint }) }
   const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
     inputs,
     validation: createPoolFormValidationSuite,
     computed:
-      poolAddress && addLiquidity && !liquidity.isSuccess
-        ? { ...maxAmounts, decimals, isSeed, expectedLp }
-        : maxAmounts,
+      poolAddress && addLiquidity && !liquidity.isSuccess ? { ...computed, decimals, isSeed, expectedLp } : computed,
     isSubmitting: isPending,
     disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
   })
@@ -98,7 +107,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     poolTypes,
     limits: {
       ...STABLE_NG_LIMITS,
-      ...getPoolLimits(poolType, tokenCount),
+      ...getPoolLimits(poolType, getCryptoLimits(poolType, tokenCount, needsBlueprint && blueprint.data)),
       tokens: { min: MIN_POOL_TOKENS, max: basePool_1 ? METAPOOL_TOKEN_COUNT : MAX_POOL_TOKENS },
     },
     availability: mapQuery(availability, data => data.tokenCounts),

@@ -192,7 +192,6 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0xC77d97cF01737EB7aCE46cAb7cd9F60eC51a40c0', // sDOLA - crvUSD
     sDOLA,
     '0x3A55AAb28B4516ceB565a6e0577285C84F53520a',
-    { collateral: '1', borrow: '0.8', borrowMore: '0.02', repay: '0.7' },
   ),
   lend(
     'one-way-market-v2-1',
@@ -214,6 +213,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0xFd85e847cDd2549f213E276e4B57B0690169F043', // svZCHF - crvUSD
     svZCHF,
     '0x02385a45868ad548C00609701b35fC4488199DD9',
+    { collateral: '1', borrow: '0.8', borrowMore: '0.02', repay: '0.7' },
   ),
   lend(
     'one-way-market-v2-4',

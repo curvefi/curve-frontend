@@ -61,7 +61,9 @@ export type CreatePoolInputs = PoolTokenValues &
     addLiquidity: boolean
   }
 
-export type CreatePoolComputed = PoolTokenComputed & CreatePoolTokenDecimals & AllOrNone<PoolDepositQuote>
+export type CreatePoolComputed = PoolTokenComputed &
+  CreatePoolTokenDecimals &
+  AllOrNone<PoolDepositQuote> & { isTwoCryptoV31?: boolean }
 
 export type CreatePoolFormValues = CreatePoolInputs & CreatePoolComputed
 

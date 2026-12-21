@@ -1,12 +1,12 @@
 import { zeroAddress, getAddress, isAddress } from 'viem'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
-import { getMarketLeverageProviders, getMarketLeverageSlippage, hasZapDelegation } from '@/llamalend/llama.utils'
+import { getAllowedRouteProviders, getMarketLeverageSlippage, usesDelegatedZap } from '@/llamalend/llama.utils'
 import { getMarketAddressesByAssetsType } from '@/llamalend/market-assets-type.utils'
 import {
-  DELEGATION_ZAP_ALIASES,
+  DELEGATED_ZAP_ALIASES,
   DEPRECATED_LLAMAS,
   MARKETS_ALERTS,
-  MARKETS_LEVERAGE_CONFIG,
+  LEVERAGE_ALLOWLIST,
 } from '@/llamalend/markets.constants'
 import { ALIASES_ETHEREUM } from '@curvefi/llamalend-api/lib/constants/aliases'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -83,7 +83,7 @@ describe('llama market constants', () => {
   })
 
   it('keeps every ZapV2 market address checksummed', () => {
-    for (const chainMarkets of recordValues(MARKETS_LEVERAGE_CONFIG)) {
+    for (const chainMarkets of recordValues(LEVERAGE_ALLOWLIST)) {
       for (const [controllerAddress, { providers }] of Object.entries(chainMarkets)) {
         expect(controllerAddress, `expected address to be checksummed`).to.eq(getAddress(controllerAddress))
         expect(providers.length, `${controllerAddress} must enable at least one provider`).to.be.greaterThan(0)
@@ -116,39 +116,39 @@ describe('llama market constants', () => {
   }
 
   it('resolves configured market providers by release channel', () => {
-    expect(getMarketLeverageProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Beta)).to.deep.eq(
+    expect(getAllowedRouteProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Beta)).to.deep.eq(
       RouteProviders,
     )
-    expect(getMarketLeverageProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Stable)).to.deep.eq([
+    expect(getAllowedRouteProviders(Chain.Ethereum, PROVIDER_TEST_CONTROLLER, ReleaseChannel.Stable)).to.deep.eq([
       'enso',
       'curve-solver',
       'curve',
     ])
-    expect(getMarketLeverageProviders(Chain.Ethereum, zeroAddress, ReleaseChannel.Beta)).to.eq(undefined)
+    expect(getAllowedRouteProviders(Chain.Ethereum, zeroAddress, ReleaseChannel.Beta)).to.eq(undefined)
   })
 })
 
-describe('hasZapDelegation', () => {
-  const DELEGATION_ZAP = oneAddress()
-  // the market type does not matter: only the zap address is compared with the delegation zap aliases
+describe('usesDelegatedZap', () => {
+  const DELEGATED_ZAP = oneAddress()
+  // the market type does not matter: only the zap address is compared with the delegated zap aliases
   const marketWithZap = (alias: string, zapAddress: Address) =>
     createMockLendMarket({
-      llamalend: { constants: { ALIASES: { [alias]: DELEGATION_ZAP } } },
+      llamalend: { constants: { ALIASES: { [alias]: DELEGATED_ZAP } } },
       getZapAddress: () => zapAddress,
     })
 
-  DELEGATION_ZAP_ALIASES.forEach(alias =>
+  DELEGATED_ZAP_ALIASES.forEach(alias =>
     it(`is true for markets on the ${alias} zap`, () => {
-      expect(hasZapDelegation(marketWithZap(alias, DELEGATION_ZAP))).to.eq(true)
+      expect(usesDelegatedZap(marketWithZap(alias, DELEGATED_ZAP))).to.eq(true)
     }),
   )
 
   it('is false for markets on another zap', () => {
-    expect(hasZapDelegation(marketWithZap(oneOf(...DELEGATION_ZAP_ALIASES), oneAddress()))).to.eq(false)
+    expect(usesDelegatedZap(marketWithZap(oneOf(...DELEGATED_ZAP_ALIASES), oneAddress()))).to.eq(false)
   })
 
-  it('only lists delegation zaps deployed on Ethereum in llamalend.js', () => {
-    DELEGATION_ZAP_ALIASES.forEach(alias =>
+  it('only lists delegated zaps deployed on Ethereum in llamalend.js', () => {
+    DELEGATED_ZAP_ALIASES.forEach(alias =>
       expect(ALIASES_ETHEREUM[alias], alias).to.satisfy(isAddress).and.not.eq(zeroAddress),
     )
   })

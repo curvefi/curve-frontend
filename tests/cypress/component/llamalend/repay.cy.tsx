@@ -6,7 +6,7 @@ import {
   writeRepayLoanForm,
 } from '@cy/support/helpers/llamalend/forms/repay.helpers'
 import {
-  getRepayFromCollateral,
+  getRepayFromCollateralZap,
   hasCalldataLimit,
   LOAN_KIND_NAMES,
   type LoanKind,
@@ -16,12 +16,12 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
-  ZAP_V2_LEGACY_LIMIT_CALLDATA,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
+  ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const canRepayFromCollateral = (kind: LoanKind) => !!getRepayFromCollateral(kind)
+const isRepayFromCollateralSupported = (kind: LoanKind) => !!getRepayFromCollateralZap(kind)
 
 type TestCase = MockedTestCase<'repay'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
@@ -46,33 +46,33 @@ const testCases: TestCase[] = [
       buttonText: 'Repay & Close Position',
     },
   ].flatMap(row =>
-    pickLoanKinds(LOAN_KIND_NAMES.filter(canRepayFromCollateral)).map(kind => ({
+    pickLoanKinds(LOAN_KIND_NAMES.filter(isRepayFromCollateralSupported)).map(kind => ({
       ...row,
       kind,
       repayFrom: 'collateral' as const,
     })),
   ),
-  // the delegation zaps have no legacy calldata limit
+  // the delegated zaps have no non-delegated calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
     repayFrom: 'collateral' as const,
     controllerApproved: false,
-    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-    title: 'approves delegation and repays from the position with oversized calldata',
+    routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
+    title: 'approves the controller and repays from the position with oversized calldata',
     buttonText: 'Approve & Repay from Position',
   })),
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       repayFrom: 'collateral' as const,
-      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      routeCalldata: ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
       title: 'submits calldata at the size limit',
       buttonText: 'Repay from Position',
     },
     {
       kind,
       repayFrom: 'collateral' as const,
-      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
       isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',
     },

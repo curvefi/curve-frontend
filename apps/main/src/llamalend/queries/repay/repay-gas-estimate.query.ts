@@ -7,7 +7,7 @@ import type { TGas } from '@curvefi/llamalend-api/lib/interfaces'
 import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
 import { notFalsy } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
-import { getRepayImplementation, isFullRepayFromDebtToken, isRepayLeveraged } from './repay-query.helpers'
+import { getRepayImplementation, isFullRepayFromDebtToken, isZapV2Repay } from './repay-query.helpers'
 
 type GasEstimateParams = RepayParams & { isControllerApproved?: boolean }
 
@@ -64,11 +64,11 @@ const {
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({
-    leverageRequired: false,
+    requireLeverageSupported: false,
     validateMax: true,
     requireControllerApproval: true,
   }),
-  dependencies: params => notFalsy(isRepayLeveraged(params) && repayExpectedBorrowedQueryKey(params)),
+  dependencies: params => notFalsy(isZapV2Repay(params) && repayExpectedBorrowedQueryKey(params)),
 })
 
 const { useQuery: useRepayApproveGasEstimate, invalidate: invalidateRepayApproveGasEstimateQuery } = queryFactory({
@@ -119,11 +119,11 @@ const { useQuery: useRepayApproveGasEstimate, invalidate: invalidateRepayApprove
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({
-    leverageRequired: false,
+    requireLeverageSupported: false,
     validateMax: true,
     requireControllerApproval: true,
   }),
-  dependencies: params => notFalsy(isRepayLeveraged(params) && repayExpectedBorrowedQueryKey(params)),
+  dependencies: params => notFalsy(isZapV2Repay(params) && repayExpectedBorrowedQueryKey(params)),
 })
 
 export const useRepayEstimateGas = createApprovedEstimateGasHook<GasEstimateParams, TGas>({

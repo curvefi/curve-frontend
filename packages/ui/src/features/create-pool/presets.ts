@@ -1,6 +1,8 @@
 import type { PoolPreset } from '@ui/features/create-pool/types'
 import { t } from '@ui/lib/i18n'
 
+export const ADJUSTMENT_STEP_DEFAULTS = { allowedExtraProfit: '0.000000000001', adjustmentStep: '0.005' } as const
+
 export const TWOCRYPTO_PRESETS: PoolPreset[] = [
   {
     id: 'crypto',
@@ -103,9 +105,8 @@ export const FXSWAP_PRESETS: PoolPreset[] = [
       gamma: '0.0001',
       midFee: '0.01',
       outFee: '0.30',
-      allowedExtraProfit: '0.000000000001',
       feeGamma: '0.05',
-      adjustmentStep: '0.005',
+      ...ADJUSTMENT_STEP_DEFAULTS,
       movingAverageHalfTime: '600',
     },
   },

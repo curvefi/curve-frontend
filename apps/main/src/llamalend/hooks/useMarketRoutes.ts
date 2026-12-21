@@ -23,13 +23,13 @@ export type MarketRoutes = {
   queries: RouteQueries
   enabled: boolean
   selectedRoute: RouteResponse | undefined
-  selectedRouter: RouteProvider | undefined
+  selectedRouteProvider: RouteProvider | undefined
   onChange: (option: RouteProvider | undefined) => void
   onRefresh: () => Promise<unknown>
   tokenOut: Partial<{ symbol: string | undefined; address: Address; decimals: number }> & { usdRate: QueryProp<number> }
   networks: Record<number, NetworkDef>
   chainId: number
-  providers: readonly RouteProvider[]
+  routeProviders: readonly RouteProvider[]
 }
 
 const sortRoutes = (a: RouterRouteResponse, b: RouterRouteResponse) =>
@@ -72,7 +72,7 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   networks,
   getRouteGasOptions,
   zapAddress,
-  providers,
+  routeProviders,
 }: {
   chainId: number
   marketAddress: QueryProp<Address>
@@ -85,10 +85,10 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   networks: Record<number, NetworkDef>
   getRouteGasOptions: GetGasCallback<TData, GasQueryKey>
   zapAddress: Address | undefined
-  providers: readonly RouteProvider[] | undefined
+  routeProviders: readonly RouteProvider[] | undefined
   onChange: (option: RouteResponse | undefined) => Promise<void>
 }): { routes: MarketRoutes | undefined; priceImpact?: QueryProp<PriceImpact | Decimal | null> } {
-  const [chosenRouter, setChosenRouter] = useState<RouteProvider | undefined>(undefined) // keep the preferred router while mounted
+  const [chosenRouteProvider, setChosenRouteProvider] = useState<RouteProvider | undefined>(undefined) // keep the preferred route provider while mounted
   const { address: userAddress } = useConnection()
 
   const params = {
@@ -103,11 +103,11 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
     slippage,
   }
 
-  const routesEnabled = !!slippage && !!providers?.length && !!marketAddress.data && enabled // enforce slippage & blacklist, not required at API level
+  const routesEnabled = !!slippage && !!routeProviders?.length && !!marketAddress.data && enabled // enforce slippage & blacklist, not required at API level
   const { queries: routeQueries, onRefresh } = useRouterQueries<TData, GasQueryKey>(
     params,
     getRouteGasOptions,
-    providers,
+    routeProviders,
     routesEnabled,
   )
   const queries = useShallowData(routeQueries)
@@ -115,8 +115,8 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   // Disabled providers can retain cached query data after switching release channels, so exclude them from selection.
   const selectedRoute = useMemo(
     () =>
-      chosenRouter && queries[chosenRouter].enabled
-        ? (queries[chosenRouter].data ?? undefined)
+      chosenRouteProvider && queries[chosenRouteProvider].enabled
+        ? (queries[chosenRouteProvider].data ?? undefined)
         : notFalsy(
             ...recordValues(queries)
               .filter(q => q.enabled)
@@ -124,7 +124,7 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
           )
             // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
             .sort(sortRoutes)[0],
-    [chosenRouter, queries],
+    [chosenRouteProvider, queries],
   )
 
   usePinRouteById(selectedRoute?.id)
@@ -132,20 +132,21 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   const onChangeEffect = useEffectEvent(onChangeProp)
   useEffect(() => void onChangeEffect(selectedRoute), [selectedRoute])
 
-  const selectedRouter = chosenRouter && queries[chosenRouter].enabled ? chosenRouter : selectedRoute?.router
+  const selectedRouteProvider =
+    chosenRouteProvider && queries[chosenRouteProvider].enabled ? chosenRouteProvider : selectedRoute?.router
   const priceImpact = usePriceImpact({ selectedRoute, tokenIn, tokenOut, chainId }, routesEnabled)
   const tokenOutUsdRate = q(useTokenUsdRate({ tokenAddress: tokenOut?.address, chainId }, enabled))
 
   return {
-    routes: maybe(providers, providers => ({
+    routes: maybe(routeProviders, routeProviders => ({
       networks,
       chainId,
-      providers,
+      routeProviders,
       queries,
       enabled: routesEnabled,
       selectedRoute,
-      selectedRouter,
-      onChange: setChosenRouter,
+      selectedRouteProvider,
+      onChange: setChosenRouteProvider,
       onRefresh,
       tokenOut: { ...tokenOut, usdRate: tokenOutUsdRate },
     })),

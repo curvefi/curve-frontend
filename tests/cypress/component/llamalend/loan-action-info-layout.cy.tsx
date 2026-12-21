@@ -24,7 +24,7 @@ const getHeight = (testId: string, subelement?: string) =>
     .then($element => $element[0].getBoundingClientRect().height)
 
 const routes: MarketRoutes = {
-  providers: RouteProviders,
+  routeProviders: RouteProviders,
   queries: fromEntries(
     RouteProviders.map(router => [
       router,
@@ -38,7 +38,7 @@ const routes: MarketRoutes = {
   networks: { 1: {} as NetworkDef },
   chainId: 1,
   selectedRoute: mockRoutes[0],
-  selectedRouter: mockRoutes[0].router,
+  selectedRouteProvider: mockRoutes[0].router,
   enabled: true,
   onChange: () => undefined,
   onRefresh: () => Promise.resolve(),
@@ -95,7 +95,7 @@ allViewports().forEach(([width, height, viewport]) => {
         getHeight('borrow-liquidation-buffer').should('equal', expectedHeight)
         getHeight('borrow-apr').should('equal', expectedHeight)
         getHeight('borrow-exchange-rate').should('equal', expectedHeight)
-        getHeight('borrow-router-fee').should('equal', expectedHeight)
+        getHeight('loan-route-fee').should('equal', expectedHeight)
         getHeight('borrow-slippage').should('equal', expectedHeight)
         getHeight('estimated-tx-cost').should('equal', expectedHeight)
         getHeight('route-provider-accordion').should('equal', expectedHeight)
@@ -113,11 +113,11 @@ describe('leverage action info', () => {
       <ComponentTestWrapper config={mockedWagmiConfig}>
         <LoanActionInfoList
           isOpen
-          leverageEnabled
-          prevLeverageValue={constQ('2')}
-          leverageValue={constQ('3')}
-          prevCollateralLeverageValue={constQ('2')}
-          collateralLeverageValue={constQ('3')}
+          showLeverageDetails
+          prevLeverage={constQ('2')}
+          leverage={constQ('3')}
+          prevCollateralLeverage={constQ('2')}
+          collateralLeverage={constQ('3')}
           prevRates={constQ({ borrowApy: '2' })}
           rates={constQ({ borrowApy: '4' })}
           collateralApy={constQ(5)}
@@ -129,8 +129,8 @@ describe('leverage action info', () => {
       </ComponentTestWrapper>,
     )
 
-    getActionValue('borrow-return-on-equity', 'ui.render', 'previous').should('equal', formatNumber(8, 'percent.rate'))
-    getActionValue('borrow-return-on-equity', 'ui.render').should('equal', formatNumber(7, 'percent.rate'))
+    getActionValue('loan-return-on-equity', 'ui.render', 'previous').should('equal', formatNumber(8, 'percent.rate'))
+    getActionValue('loan-return-on-equity', 'ui.render').should('equal', formatNumber(7, 'percent.rate'))
   })
 })
 
@@ -166,7 +166,7 @@ describe('route provider allowlist', () => {
       <ComponentTestWrapper config={mockedWagmiConfig}>
         <LoanActionSettings
           onSlippageChange={noop}
-          routes={{ ...routes, providers: ['enso'], selectedRoute: undefined, selectedRouter: undefined }}
+          routes={{ ...routes, routeProviders: ['enso'], selectedRoute: undefined, selectedRouteProvider: undefined }}
           userAddress={zeroAddress}
         />
       </ComponentTestWrapper>,

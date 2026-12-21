@@ -1,7 +1,7 @@
 import {
   checkLeverageCheckbox,
   checkSwapDetails,
-  type LeverageToggle,
+  type LeverageMode,
   toggleLeverage,
   waitForRoutesLoaded,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
@@ -31,9 +31,9 @@ export function writeBorrowMoreForm(
   {
     debt,
     userCollateral,
-    leverage,
+    leverageMode,
     waitForRoutes,
-  }: { debt: Decimal; userCollateral?: Decimal; leverage: LeverageToggle; waitForRoutes?: boolean },
+  }: { debt: Decimal; userCollateral?: Decimal; leverageMode: LeverageMode; waitForRoutes?: boolean },
 ) {
   if (userCollateral) {
     getCollateralInput().clear()
@@ -41,8 +41,8 @@ export function writeBorrowMoreForm(
   }
   getDebtInput().clear()
   getDebtInput().type(debt)
-  if (leverage === 'on') toggleLeverage()
-  checkLeverageCheckbox(leverage)
+  if (leverageMode === 'on') toggleLeverage()
+  checkLeverageCheckbox(leverageMode)
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'borrow-more-submit-button')
 }
 
@@ -51,7 +51,7 @@ export const touchBorrowMoreForm = () => touchInput(getDebtInput)
 export function checkBorrowMoreDetailsLoaded(
   scenario: FormScenario,
   {
-    leverage,
+    leverageMode,
     expectedFutureDebt,
     expectedCurrentDebt,
     borrowedSymbol,
@@ -59,7 +59,7 @@ export function checkBorrowMoreDetailsLoaded(
   }: {
     expectedFutureDebt: Decimal
     expectedCurrentDebt: Decimal
-    leverage: LeverageToggle
+    leverageMode: LeverageMode
     borrowedSymbol: string
     hasPriceImpact?: boolean
   },
@@ -73,7 +73,7 @@ export function checkBorrowMoreDetailsLoaded(
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, { current: expectedCurrentDebt, future: expectedFutureDebt, symbol: borrowedSymbol })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
-  if (leverage === 'on') checkSwapDetails(scenario, { hasPriceImpact })
+  if (leverageMode === 'on') checkSwapDetails(scenario, { hasPriceImpact })
 }
 
 export const submitBorrowMoreForm = (scenario: SubmitScenario) =>
@@ -81,5 +81,5 @@ export const submitBorrowMoreForm = (scenario: SubmitScenario) =>
     form: 'borrow-more',
     message: 'Borrowed more!',
     approvalMessage: 'Approved borrow more',
-    approveDelegation: scenario.controllerApproved === false,
+    approveController: scenario.controllerApproved === false,
   })

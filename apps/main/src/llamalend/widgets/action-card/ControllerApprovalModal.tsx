@@ -8,7 +8,7 @@ import { t } from '@ui/lib/i18n'
 
 const { Spacing } = SizesAndSpaces
 
-export const LeverageDelegationModal = ({
+export const ControllerApprovalModal = ({
   open,
   gas,
   onClose,
@@ -24,9 +24,9 @@ export const LeverageDelegationModal = ({
     open={open}
     onClose={onClose}
     compact
-    testId="leverage-delegation-modal"
+    testId="controller-approval-modal"
     footer={
-      <Button onClick={onConfirm} data-testid="leverage-delegation-approve" fullWidth>
+      <Button onClick={onConfirm} data-testid="controller-approval-approve" fullWidth>
         {t`Approve delegation & Continue`}
       </Button>
     }
