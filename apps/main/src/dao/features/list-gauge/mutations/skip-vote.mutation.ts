@@ -22,15 +22,12 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
     mutationFn: async ({ gaugeAddress, listing }, { wallet: { address: userAddress } }) => {
       const amount = parseUnits(listing.fee, CRVUSD.decimals)
       const approval = { chainId, userAddress, tokenAddress: CRVUSD.address, spenderAddress: GAUGE_LISTER, amount }
-      const approved = await waitForApproval({
+      await waitForApproval({
         config,
         isApproved: () => fetchHasEnoughAllowance(config, approval),
         onApprove: () => approve(config, approval),
         message: t`Approved crvUSD for gauge listing`,
       })
-
-      // If the user rejects the second transaction, the next attempt only needs to list and thus button label needs an update.
-      if (approved) void invalidateGaugeListing({ userAddress }, { partial: true })
 
       const hash = await writeContract(config, {
         chainId,

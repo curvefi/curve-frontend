@@ -31,8 +31,7 @@ const MEMBERSHIP = {
 const ACTIVATION_VOTE = 1544n
 const TRANSACTIONS = '**/vnets/*/transactions'
 const APPROVAL = 'Approved crvUSD for gauge listing'
-const submitButton = () => cy.get('[data-testid="list-gauge-submit"]', TIMEOUTS['tenderly.contractRead'])
-const submit = () => submitButton().click()
+const submit = () => cy.get('[data-testid="list-gauge-submit"]', TIMEOUTS['tenderly.contractRead']).click()
 
 describe('Skip the vote (RPC)', () => {
   const { address } = privateKeyToAccount(generatePrivateKey())
@@ -111,8 +110,11 @@ describe('Skip the vote (RPC)', () => {
 
   it('keeps the gauge and reuses the approval when retrying a failed listing', () => {
     let rejectFirstListing = true
+    let approvalCount = 0
     cy.intercept<{ callArgs: { to: string } }>('POST', TRANSACTIONS, req => {
-      if (rejectFirstListing && req.body.callArgs.to.toLowerCase() === GAUGE_LISTER) {
+      const to = req.body.callArgs.to.toLowerCase()
+      if (to === CRVUSD_ADDRESS) approvalCount++
+      if (rejectFirstListing && to === GAUGE_LISTER) {
         rejectFirstListing = false
         req.reply(400)
       }
@@ -123,7 +125,9 @@ describe('Skip the vote (RPC)', () => {
       'tenderly.submit',
     )
     cy.get('#gauge-address').should('have.value', GAUGE)
-    submitButton().should('contain.text', 'List the gauge')
     submitAndExpectToast(submit, { message: 'Gauge listed' }, 'tenderly.submit')
+    cy.then(() => {
+      expect(approvalCount).to.equal(1)
+    })
   })
 })
