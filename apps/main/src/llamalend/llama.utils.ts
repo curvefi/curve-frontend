@@ -104,6 +104,9 @@ export const isMintMarket = (market: MarketTemplate | Nullish): market is MintMa
 export const hasZapV0 = (market: MarketTemplate) =>
   isMintMarket(market) && market.index == null && market.leverageZap !== zeroAddress
 
+export const hasBorrowCap = <T extends MarketTemplate | Nullish>(market: T) =>
+  isLendMarket(market) && getLendMarketVersion(market) === MarketVersion.v2
+
 export const isZapV0MintMarket = (blockchainId: Chain | Nullish, controllerAddress: Address | Nullish) =>
   maybes([blockchainId, controllerAddress], (blockchainId, controllerAddress) =>
     ZAP_V0_MINT_MARKETS[blockchainId]?.some(address => isAddressEqual(address, controllerAddress)),
