@@ -7,7 +7,7 @@ import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import type { PoolToken } from '../PoolTokenInput'
-import { reverseSwap, SWAP_FIELDS, type SwapComputed, type SwapValues, type SwapSide } from './swap-form.utils'
+import { reverseSwap, SWAP_FIELDS, type SwapQuote, type SwapValues, type SwapSide } from './swap-form.utils'
 
 const INPUT_BY_SIDE = {
   pay: { label: t`You pay`, testId: 'pool-swap-pay', selectorLabel: t`Token to sell` },
@@ -21,7 +21,7 @@ export const SwapTokenInput = ({
   max,
   disabled,
 }: {
-  form: ValidatedForm<SwapValues, object, SwapComputed>
+  form: ValidatedForm<SwapValues, object, SwapQuote>
   tokens: QueryProp<PoolToken>[] | undefined
   side: SwapSide
   max: QueryProp<Decimal>

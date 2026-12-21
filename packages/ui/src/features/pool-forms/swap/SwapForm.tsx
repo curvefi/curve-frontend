@@ -14,7 +14,7 @@ import { ArrowsHorizontalIcon } from '@ui/icons/ArrowsHorizontalIcon'
 import { t } from '@ui/lib/i18n'
 import type { PoolFormProps } from '../pool-form.types'
 import { LowExchangeRateModal } from './LowExchangeRateModal'
-import { reverseSwap, type SwapComputed, type SwapValues } from './swap-form.utils'
+import { reverseSwap, type SwapQuote, type SwapValues } from './swap-form.utils'
 import { SwapTokenInput } from './SwapTokenInput'
 
 const { Spacing } = SizesAndSpaces
@@ -35,7 +35,7 @@ export const SwapForm = ({
   lowExchangeRate,
   lowRateModal,
 }: PoolFormProps & {
-  form: ValidatedForm<SwapValues, object, SwapComputed>
+  form: ValidatedForm<SwapValues, object, SwapQuote>
   max: QueryProp<Decimal>
   canSwapWrapped: boolean
   poolAlert?: { severity: AlertColor; message: ReactNode }

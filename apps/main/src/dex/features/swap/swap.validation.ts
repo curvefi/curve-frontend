@@ -50,7 +50,11 @@ const validateEditedSide = (editedSide: SwapQuoteParams['editedSide']) =>
     enforce(editedSide).inside(['pay', 'receive'])
   })
 
-const validateReceive = ({ editedSide, outputAmount, maxOutput }: SwapFormValues) => {
+const validateReceive = ({
+  editedSide,
+  outputAmount,
+  maxOutput,
+}: Pick<SwapQuoteParams, 'editedSide' | 'outputAmount' | 'maxOutput'>) => {
   omitWhen(editedSide !== 'receive', () => {
     test('maxOutput', 'Pool reserve is unavailable', () => {
       enforce(maxOutput).isDecimal().gt(0)
@@ -66,6 +70,7 @@ export const swapQuoteValidationSuite = createValidationSuite((params: SwapQuote
   curveApiValidationGroup(params, { requireRpc: true })
   validateTokens(params)
   validateEditedSide(params.editedSide)
+  validateReceive(params)
   const fields = params.editedSide && SWAP_FIELDS[params.editedSide]
   if (fields) {
     const index = params[fields.amountIndexField]
