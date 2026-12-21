@@ -222,7 +222,7 @@ const poolSnapshot = z
     admin_fee: z.number().nullable(),
     virtual_price: z.number().nullable(),
     xcp_profit: z.number().nullable(),
-    xcp_profit_a: z.number().nullable(),
+    xcp_profit_a: z.number().nullish(),
     base_daily_apr: z.number().nullable(),
     base_weekly_apr: z.number().nullable(),
     offpeg_fee_multiplier: z.number().nullable(),
@@ -230,14 +230,14 @@ const poolSnapshot = z
     mid_fee: z.number().nullable(),
     out_fee: z.number().nullable(),
     fee_gamma: z.number().nullable(),
-    allowed_extra_profit: z.number().nullable(),
-    adjustment_step: z.number().nullable(),
+    allowed_extra_profit: z.number().nullish(),
+    adjustment_step: z.union([z.number(), z.tuple([z.number(), z.number()])]).nullable(),
     ma_half_time: z.number().nullable(),
     price_scale: z.array(z.number()).nullable(),
     price_oracle: z.array(z.number()).nullable(),
     block_number: z.number().nullable(),
   })
-  .transform(camelizeKeys)
+  .transform(({ adjustment_step: adjustmentStep, ...data }) => ({ ...camelizeKeys(data), adjustmentStep }))
 
 const metadataCoin = rawCoin.extend({ decimals: z.number().nullable() }).transform(camelizeKeys)
 
