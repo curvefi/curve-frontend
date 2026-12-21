@@ -94,12 +94,12 @@ const zapRepayFlow = ({ leverage, marketPrice, loanChange }: PricedEvent): Event
           toDecimal(leverage.borrowedFromStateCollateral),
           toDecimal(leverage.borrowedFromUserCollateral),
         ),
-        // Borrowed tokens the wallet paid into the zap repay, like a plain repay from the wallet
+        // Borrowed tokens the wallet paid into the zap repay, like an unleveraged repay from the wallet
         walletBorrowed: decimalNegate(toDecimal(leverage.userBorrowed)),
       }
     : undefined
 
-const plainFlow = ({ collateralChange, loanChange, marketPrice }: PricedEvent): EventFlow => ({
+const unleveragedFlow = ({ collateralChange, loanChange, marketPrice }: PricedEvent): EventFlow => ({
   flow: decimalMinus(decimalMultiply(toDecimal(collateralChange), marketPrice), toDecimal(loanChange)),
   walletBorrowed: toDecimal(loanChange),
 })
@@ -108,11 +108,15 @@ const plainFlow = ({ collateralChange, loanChange, marketPrice }: PricedEvent): 
  * Rules in order, the first match wins:
  * - closing the position is also a liquidation, so it is checked first
  * - zap events also carry collateral and loan changes that include the swapped amounts, so they read the zap fields instead
- * - anything else is a plain deposit, withdrawal, borrow or repay
- * Only plain events send borrowed tokens to the wallet: a zap borrow buys collateral and a liquidation repays debt.
+ * - anything else is an unleveraged deposit, withdrawal, borrow or repay
+ * Only unleveraged events send borrowed tokens to the wallet: a zap borrow buys collateral and a liquidation repays debt.
  */
 const getEventFlow = (event: PricedEvent): EventFlow =>
-  closePositionFlow(event) ?? liquidationFlow(event) ?? zapDepositFlow(event) ?? zapRepayFlow(event) ?? plainFlow(event)
+  closePositionFlow(event) ??
+  liquidationFlow(event) ??
+  zapDepositFlow(event) ??
+  zapRepayFlow(event) ??
+  unleveragedFlow(event)
 
 /**
  * Folds the collateral events of the open position into its own capital, each event at its market price.

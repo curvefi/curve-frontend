@@ -1,9 +1,10 @@
-import { asAddress, shortenAddress } from '@/stellar/features/connect-wallet/address'
-import { isAccountAddress } from '@/stellar/features/connect-wallet/stellar-wallet-kit/wallet'
+import { asAddress, isValidAddress, shortenAddress } from '@/stellar/features/connect-wallet/address'
 import { StellarConnectModal } from '@/stellar/features/connect-wallet/StellarConnectModal'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
+import type { Address } from '@primitives/address.utils'
 import { recordEntries } from '@primitives/objects.utils'
+import { shortenString } from '@primitives/string.utils'
 import { HeadContent, Outlet, useLocation } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { GlobalBanner } from '@ui/features/banners/GlobalBanner'
@@ -19,7 +20,7 @@ import type { ChainListOption } from '@ui/features/layout/switch-chain/ChainList
 import { BackendMaintenanceGuard } from '@ui/features/maintenance/components/BackendMaintenanceGuard'
 import { useMaintenance } from '@ui/features/maintenance/hooks/useMaintenance'
 import { BACKEND_MAINTENANCE } from '@ui/features/maintenance/maintenance.config'
-import { constQ } from '@ui/features/queries/util'
+import { constQ, DISABLED_Q, type QueryProp } from '@ui/features/queries/util'
 import { notify } from '@ui/features/toast/Toast/notify'
 import { useParams } from '@ui/hooks/router'
 import { IS_CYPRESS } from '@ui/lib/env'
@@ -48,6 +49,11 @@ const PLACEHOLDERS = {
 }
 
 const EXTERNAL_APPS = [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }]
+
+const getAddress: (input: string | undefined) => QueryProp<Address | null> = input =>
+  input ? constQ(isValidAddress(input) ? input : null) : DISABLED_Q
+const getAddressLabel: (address: Address) => QueryProp<string> = address =>
+  address ? constQ(shortenString(address)) : DISABLED_Q
 
 export const StellarNetworkAwareLayout = () => {
   const { network, pool } = useParams<{ network?: string; pool?: string }>()
@@ -113,7 +119,7 @@ export const StellarNetworkAwareLayout = () => {
           footer={
             <Footer
               sections={getFooterSections(sectionLinks)}
-              impersonation={{ placeholder: 'G…', isValidAddress: isAccountAddress }}
+              impersonation={{ placeholder: 'G…', useAddress: getAddress, useAddressLabel: getAddressLabel }}
             />
           }
         >

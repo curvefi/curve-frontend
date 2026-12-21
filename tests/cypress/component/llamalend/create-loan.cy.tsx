@@ -5,7 +5,7 @@ import {
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
-  getLeverageType,
+  getZapType,
   hasCalldataLimit,
   LOAN_KIND_NAMES,
   needsControllerApproval,
@@ -14,12 +14,12 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
-  ZAP_V2_LEGACY_LIMIT_CALLDATA,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
+  ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
-const leverageLoanKinds = LOAN_KIND_NAMES.filter(kind => getLeverageType(kind))
+const leverageSupportedLoanKinds = LOAN_KIND_NAMES.filter(kind => getZapType(kind))
 
 type TestCase = MockedTestCase<'create-loan'> & ({ isBlocked?: false; buttonText: string } | { isBlocked: true })
 
@@ -31,35 +31,35 @@ const VARIANTS = [
 const testCases: TestCase[] = [
   ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
   ...VARIANTS.flatMap(variant =>
-    pickLoanKinds(leverageLoanKinds).map(kind => ({
+    pickLoanKinds(leverageSupportedLoanKinds).map(kind => ({
       ...variant,
       kind,
-      withLeverage: true,
+      leverageEnabled: true,
       title: `${variant.title} with leverage`,
     })),
   ),
-  // the delegation zaps have no legacy calldata limit
+  // the delegated zaps have no non-delegated calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
-    withLeverage: true,
+    leverageEnabled: true,
     approved: false,
     controllerApproved: false,
-    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
-    title: 'approves delegation and creates a leveraged loan with oversized calldata',
+    routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
+    title: 'approves the controller and creates a leveraged loan with oversized calldata',
     buttonText: 'Approve & Borrow',
   })),
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
-      withLeverage: true,
-      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      leverageEnabled: true,
+      routeCalldata: ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
       title: 'submits calldata at the size limit',
       buttonText: 'Borrow',
     },
     {
       kind,
-      withLeverage: true,
-      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      leverageEnabled: true,
+      routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
       isBlocked: true as const,
       title: 'warns and blocks calldata above the size limit',
     },

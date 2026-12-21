@@ -6,7 +6,7 @@ import {
 import { checkLoanSubmitButton, checkRouteBlocked } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
 import {
   hasCalldataLimit,
-  hasLeveragedBorrowMore,
+  isLeveragedBorrowMoreSupported,
   LOAN_KIND_NAMES,
   needsControllerApproval,
   pickLoanKinds,
@@ -14,8 +14,8 @@ import {
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
-  ZAP_V2_LEGACY_LIMIT_CALLDATA,
-  ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+  ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
+  ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
 } from '@cy/support/helpers/llamalend/scenario/mocked/llama-api.mocks'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 
@@ -41,35 +41,35 @@ const VARIANTS = [
 const testCases: TestCase[] = [
   ...VARIANTS.flatMap(variant => pickLoanKinds(LOAN_KIND_NAMES).map(kind => ({ ...variant, kind }))),
   ...VARIANTS.flatMap(variant =>
-    pickLoanKinds(LOAN_KIND_NAMES.filter(hasLeveragedBorrowMore)).map(kind => ({
+    pickLoanKinds(LOAN_KIND_NAMES.filter(isLeveragedBorrowMoreSupported)).map(kind => ({
       ...variant,
       kind,
-      withLeverage: true,
+      leverageEnabled: true,
       title: `${variant.title} with leverage`,
     })),
   ),
-  // the delegation zaps have no legacy calldata limit
+  // the delegated zaps have no non-delegated calldata limit
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(needsControllerApproval)).map(kind => ({
     kind,
-    title: 'approves delegation and borrows more with oversized calldata',
+    title: 'approves the controller and borrows more with oversized calldata',
     buttonText: 'Approve & Borrow More',
-    withLeverage: true,
+    leverageEnabled: true,
     controllerApproved: false,
-    routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+    routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
   })),
   ...pickLoanKinds(LOAN_KIND_NAMES.filter(hasCalldataLimit)).flatMap(kind => [
     {
       kind,
       title: 'submits calldata at the size limit',
       buttonText: 'Borrow More',
-      withLeverage: true,
-      routeCalldata: ZAP_V2_LEGACY_LIMIT_CALLDATA,
+      leverageEnabled: true,
+      routeCalldata: ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,
     },
     {
       kind,
       title: 'warns and blocks calldata above the size limit',
-      withLeverage: true,
-      routeCalldata: ZAP_V2_OVER_LEGACY_LIMIT_CALLDATA,
+      leverageEnabled: true,
+      routeCalldata: ZAP_V2_OVER_NON_DELEGATED_LIMIT_CALLDATA,
       isBlocked: true as const,
     },
   ]),
