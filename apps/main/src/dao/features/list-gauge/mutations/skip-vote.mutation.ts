@@ -7,21 +7,20 @@ import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { approve, fetchHasEnoughAllowance } from '@evm-ui/queries/allowance.query'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import { CRVUSD, GAUGE_LISTER, waitForApproval } from '@evm-ui/utils'
-import { assert } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
 import { invalidateGaugeListing } from '../queries/gauge-listing.query'
-import type { SkipVoteForm } from '../types'
+import type { SkipVoteForm, SkipVoteMutation } from '../types'
 import { skipVoteValidationSuite } from '../validation/skip-vote.validation'
 
 export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
   const config = useConfig()
   const chainId = mainnet.id
 
-  return useEvmMutation<SkipVoteForm>({
+  const { mutate, isPending, isSuccess } = useEvmMutation<SkipVoteMutation>({
     mutationKey: [{ chainId, name: 'list-gauge' }],
     mutationFn: async ({ gaugeAddress, listing }, { wallet: { address: userAddress } }) => {
-      const amount = parseUnits(assert(listing, 'Missing gauge listing data').fee, CRVUSD.decimals)
+      const amount = parseUnits(listing.fee, CRVUSD.decimals)
       const approval = { chainId, userAddress, tokenAddress: CRVUSD.address, spenderAddress: GAUGE_LISTER, amount }
       const approved = await waitForApproval({
         config,
@@ -55,4 +54,7 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses: [CRVUSD.address] }),
       ]),
   })
+
+  const onSubmit = (form: SkipVoteForm) => mutate(form as SkipVoteMutation)
+  return { onSubmit, isPending, isSuccess }
 }
