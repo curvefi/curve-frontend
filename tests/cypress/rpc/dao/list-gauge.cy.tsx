@@ -12,13 +12,11 @@ import { fundUserWithCrvUsd } from '@cy/support/helpers/llamalend/fork/supply-se
 import { createTenderlyWagmiConfigFromVNet, createVirtualTestnet } from '@cy/support/helpers/tenderly'
 import { getRpcUrls } from '@cy/support/helpers/tenderly/vnet'
 import { createVirtualNetworkSnapshot, type VnetSnapshot } from '@cy/support/helpers/tenderly/vnet-snapshot'
-import { advanceVirtualNetworkClock } from '@cy/support/helpers/tenderly/vnet-time'
 import { sendAdminTransaction } from '@cy/support/helpers/tenderly/vnet-tx'
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { CurveProvider } from '@evm-ui/features/connect-wallet'
 import { ARAGON_OWNERSHIP_VOTING, CRVUSD_ADDRESS, GAUGE_CONTROLLER, GAUGE_LISTER } from '@evm-ui/utils'
-import { TIME_FRAMES } from '@ui/lib/time'
 
 const POOL = '0x159A866f13f3931e256946Ad7D921D18aCBC599f'
 const GAUGE = '0x456ba8aa2aa07c26a6b5d5a6a029ab754fb851c2'
@@ -57,11 +55,9 @@ describe('Skip the vote (RPC)', () => {
       expect(membership.status, 'Fixture gauge must still be unlisted on mainnet').to.equal('failure')
       if (vote.error) throw vote.error
       return vote.result
-    }).then(([open, executed]) => {
-      // On forks before the lister's activation, execute the actual DAO setup proposal after voting ends.
-      // TODO: Can be removed once proposal is live.
+    }).then(([, executed]) => {
+      // TODO: Remove this setup once the activation vote is executed on mainnet.
       if (executed) return
-      if (open) advanceVirtualNetworkClock({ vnet, seconds: TIME_FRAMES.WEEK })
       sendAdminTransaction({
         adminRpcUrl,
         client,
