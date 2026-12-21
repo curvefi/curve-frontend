@@ -1,8 +1,9 @@
 import { BigNumber } from 'bignumber.js'
+import { STELLAR_MIN_REMAINING_LP } from '@/stellar/lib/pool.constants'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe } from '@primitives/objects.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
-import { decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
+import { decimalMax, decimalMin, decimalMinus, decimalMultiply, decimalSum } from '@ui/lib/decimal'
 
 const applyLpSlippage = (amount: Decimal, slippage: Decimal, rounding: BigNumber.RoundingMode): Decimal =>
   new BigNumber(amount)
@@ -18,6 +19,9 @@ export const calculateMinimumMint = (expectedLp: Decimal, slippage: Decimal): De
 
 export const calculateMaximumBurn = (expectedLp: Decimal, slippage: Decimal): Decimal =>
   applyLpSlippage(expectedLp, slippage, BigNumber.ROUND_CEIL)
+
+export const getMaxWithdrawLp = (supply: Decimal, seedLock: Decimal, balance = supply): Decimal =>
+  decimalMax('0', decimalMin(balance, decimalMinus(supply, decimalMax(seedLock, STELLAR_MIN_REMAINING_LP)))!)!
 
 /** Value of decimal token amounts at their normalized rates. */
 export const rateAdjustedValue = (amounts: (Decimal | undefined)[], rates: (Decimal | number)[]) =>

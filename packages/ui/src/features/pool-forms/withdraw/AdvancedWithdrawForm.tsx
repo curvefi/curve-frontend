@@ -9,7 +9,7 @@ import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
 import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolTokenInputs } from '@ui/features/pool-forms/PoolTokenInputs'
-import type { QueryProp } from '@ui/features/queries/util'
+import { type QueryProp, toQuery } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import type {
   AdvancedWithdrawComputed,
@@ -27,6 +27,7 @@ const LP_AMOUNT_RELATED_FIELDS = [
 
 export const AdvancedWithdrawForm = ({
   form,
+  params,
   tokens,
   onSubmit,
   footer,
@@ -48,6 +49,7 @@ export const AdvancedWithdrawForm = ({
   hasStaked,
 }: Omit<PoolFormProps<AdvancedWithdrawFormValues>, 'form'> & {
   form: FormControl<AdvancedWithdrawValues>
+  params: Pick<AdvancedWithdrawComputed, 'maxLpAmount'>
   hasStaked: boolean
   canWithdrawWrapped: boolean | undefined
   canWithdrawUnbalanced: boolean
@@ -64,7 +66,7 @@ export const AdvancedWithdrawForm = ({
         form={form}
         name="lpAmount"
         relatedFields={LP_AMOUNT_RELATED_FIELDS}
-        max={{ balance: lpBalance }}
+        max={{ balance: toQuery(params.maxLpAmount, lpBalance) }}
         label={t`LP amount`}
         inputBalanceUsd={lpAmountUsd}
         onBalance={onLpChange}

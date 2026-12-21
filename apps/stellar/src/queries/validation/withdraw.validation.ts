@@ -5,7 +5,7 @@ import type {
   WithdrawSimulationParams,
   WithdrawSimulationQuery,
 } from '@/stellar/features/withdraw/types'
-import { calculateMaximumBurn } from '@/stellar/lib/amounts'
+import { calculateMaximumBurn, getMaxWithdrawLp } from '@/stellar/lib/amounts'
 import { isComplete } from '@primitives/array.utils'
 import { maybes } from '@primitives/objects.utils'
 import { LP_TOKEN_DECIMALS, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
@@ -17,7 +17,7 @@ import {
   type WithdrawMode,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { validateOneCoinWithdrawQuote } from '@ui/features/pool-forms/withdraw/withdraw.validation'
-import { decimalEqual, decimalMinus, decimalRound } from '@ui/lib/decimal'
+import { decimalEqual, decimalRound } from '@ui/lib/decimal'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
@@ -83,7 +83,7 @@ const validateLpLimits = ({
   })
   omitWhen(lpAmount == null || supply == null || seedLock == null, () => {
     test('supply', 'Withdrawal exceeds the redeemable LP supply', () => {
-      enforce(new BigNumber(lpAmount!).lte(decimalMinus(supply!, seedLock!))).isTruthy()
+      enforce(new BigNumber(lpAmount!).lte(getMaxWithdrawLp(supply!, seedLock!))).isTruthy()
     })
   })
 }

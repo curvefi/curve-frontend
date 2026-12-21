@@ -4,6 +4,7 @@ import { asAddress } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
 import { useWithdrawPriceImpact } from '@/stellar/features/withdraw/useWithdrawPriceImpact'
+import { getMaxWithdrawLp } from '@/stellar/lib/amounts'
 import { STELLAR_CAN_WITHDRAW_UNBALANCED, STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
 import { useWithdrawMutation } from '@/stellar/mutations/withdraw.mutation'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
@@ -28,6 +29,7 @@ import {
   type AdvancedWithdrawValues,
   type AdvancedWithdrawComputed,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
+import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { WithdrawFormContext, WithdrawQuoteParams } from './types'
@@ -44,6 +46,8 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
 
   const { tokens, poolDecimals: decimals } = usePoolTokens({ ...poolParams, account, tokenAddresses })
   const lpBalance = useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS })
+  const seedLock = mapQuery(config, config => config.seedLock)
+  const maxLpAmount = combineQueries([supply, seedLock, lpBalance], getMaxWithdrawLp)
   const userDefaultValues = useShallow((tokenCount: number | undefined) => ({
     ...maybe(tokenCount, getPoolDefaultValues),
     lpAmount: undefined,
@@ -58,8 +62,8 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     ...inputs.params,
     decimals: decimals.data,
     supply: supply.data,
-    seedLock: config.data?.seedLock,
-    maxLpAmount: lpBalance.data,
+    seedLock: seedLock.data,
+    maxLpAmount: maxLpAmount.data,
     ...fromEntries(range(tokenCount ?? 0).map(index => [poolMaxAmountField(index), reserves.data?.[index]])),
   })
   const expectedLp = useWithdrawExpectedLp(params)
@@ -81,8 +85,8 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     computed: {
       decimals,
       supply,
-      seedLock: mapQuery(config, config => config.seedLock),
-      maxLpAmount: q(lpBalance),
+      seedLock,
+      maxLpAmount,
       ...fromEntries(
         range(tokenCount ?? 0).map(index => [
           poolMaxAmountField(index),
