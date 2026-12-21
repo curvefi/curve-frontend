@@ -80,6 +80,6 @@ export const useInitialLiquidity = ({
     status,
     isPending: isPending || isPreparing,
     isLoading: isPending || isPreparing || isSeed.isLoading || expectedLp.isLoading,
-    error: error ?? preparationError,
+    error: error ?? isSeed.error,
   }
 }

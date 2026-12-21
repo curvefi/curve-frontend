@@ -7,6 +7,7 @@ import type { TGas } from '@curvefi/llamalend-api/lib/interfaces'
 import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
 import { notFalsy } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
+import type { FieldsOrQueries } from '@ui/features/queries/util'
 import { getRepayImplementation, isFullRepayFromDebtToken, isRepayLeveraged } from './repay-query.helpers'
 
 type GasEstimateParams = RepayParams & { isControllerApproved?: boolean }
@@ -126,7 +127,7 @@ const { useQuery: useRepayApproveGasEstimate, invalidate: invalidateRepayApprove
   dependencies: params => notFalsy(isRepayLeveraged(params) && repayExpectedBorrowedQueryKey(params)),
 })
 
-export const useRepayEstimateGas = createApprovedEstimateGasHook<GasEstimateParams, TGas>({
+export const useRepayEstimateGas = createApprovedEstimateGasHook<FieldsOrQueries<GasEstimateParams>, TGas>({
   useIsApproved: useRepayIsApproved,
   useApproveEstimate: useRepayApproveGasEstimate,
   useActionEstimate: useRepayLoanEstimateGas,

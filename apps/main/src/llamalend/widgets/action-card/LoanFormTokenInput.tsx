@@ -34,6 +34,7 @@ export type LoanFormTokenInputProps<
    * When present, it also carries an optional related max-field name whose errors should be reflected here.
    */
   max?: QueryProp<Decimal> & { fieldName: TMaxFieldName; onMax?: () => void }
+  relatedFields?: FieldName<TForm['formState']['errors']>[]
   name: TFieldName
   form: TForm
   testId: string
@@ -70,7 +71,8 @@ export const LoanFormTokenInput = <
   blockchainId,
   name,
   max,
-  form: { values, update: updateForm, formState },
+  relatedFields = [],
+  form,
   testId,
   message,
   maxMessage,
@@ -81,6 +83,7 @@ export const LoanFormTokenInput = <
   onValueChange,
   disabled,
 }: LoanFormTokenInputProps<TForm, TFieldName, TMaxFieldName>) => {
+  const { values, update: updateForm } = form
   const { address: userAddress } = useConnection()
   const balance = useTokenBalance({ chainId: network?.chainId, userAddress, tokenAddress: token?.address })
   const usdRate = useTokenUsdRate({ chainId: network?.chainId, tokenAddress: token?.address })
@@ -106,7 +109,7 @@ export const LoanFormTokenInput = <
   )
   return (
     <FormTokenInput
-      form={{ values, formState }}
+      form={form}
       name={name}
       label={label}
       testId={testId}
@@ -123,7 +126,7 @@ export const LoanFormTokenInput = <
       }
       onBalance={onBalance}
       {...(!hideBalance && { walletBalance })}
-      {...(max && { relatedFields: [max.fieldName] })}
+      relatedFields={max ? [max.fieldName, ...relatedFields] : relatedFields}
       max={max && { balance: max, chips: 'range', onMax: max.onMax }}
       inputBalanceUsd={mapQuery(usdRate, rate => decimal(rate * +(value ?? 0)))}
       message={message ?? maxMessage}

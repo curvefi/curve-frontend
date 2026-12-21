@@ -67,6 +67,7 @@ export const ResetPositionForm = ({ networks }: { networks: NetworkDict<LlamaCha
           token={borrowToken}
           blockchainId={network.blockchainId}
           name="userBorrowed"
+          relatedFields={['maxBorrowed', 'minBorrowed', 'maxTotalBorrowed']}
           form={form}
           message={t`Increase amount to push future liquidation threshold lower${requiredWalletAmount ? `\nMinimum from wallet: ${requiredWalletAmount} ${borrowToken?.symbol ?? ''}` : ''}`}
           testId="reset-position-input-user-borrowed"

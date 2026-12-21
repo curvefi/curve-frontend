@@ -128,9 +128,12 @@ export function queryFactory<
     ...options,
   })
 
+  const getFieldQueryOptions = (params: FieldsOrQueries<TParams>, enabled?: boolean) =>
+    getQueryOptions(unwrapFields<TParams>(params), enabled)
+
   return {
     queryKey,
-    getQueryOptions,
+    getQueryOptions: getFieldQueryOptions,
     getQueryData: (params: TParams): TData | undefined => queryClient.getQueryData(internalKey(params)),
     setQueryData: (params: TParams, data: TData) => queryClient.setQueryData<TData>(internalKey(params), data),
     fetchQuery: (
@@ -158,7 +161,7 @@ export function queryFactory<
      * Input errors are not propagated; callers must handle them separately (for now).
      */
     useQuery: (params: FieldsOrQueries<TParams>, enabled?: boolean) => {
-      const s = useQuery(getQueryOptions(unwrapFields(params), enabled))
+      const s = useQuery(getFieldQueryOptions(params, enabled))
       s.isLoading = s.isLoading || (enabled !== false && Object.values(params).some(p => toQuery(p).isLoading))
       return s
     },

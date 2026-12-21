@@ -96,7 +96,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
           form={form}
           params={params}
           values={values}
-          isControllerApproved={isControllerApproved.data}
+          isControllerApproved={isControllerApproved}
           collateralToken={collateralToken}
           borrowToken={borrowToken}
         />

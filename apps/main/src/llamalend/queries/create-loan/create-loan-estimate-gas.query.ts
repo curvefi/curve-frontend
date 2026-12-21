@@ -6,6 +6,7 @@ import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
 import { parseMutationRoute } from '@evm-ui/queries/router-api/utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { queryFactory } from '@ui/features/queries/factory'
+import type { FieldsOrQueries } from '@ui/features/queries/util'
 import { type FieldsOf } from '@ui/lib/validation/types'
 import type { CreateLoanFormQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
@@ -110,7 +111,7 @@ const {
   ],
 })
 
-export const useCreateLoanEstimateGas = createApprovedEstimateGasHook<GasEstimateParams, TGas>({
+export const useCreateLoanEstimateGas = createApprovedEstimateGasHook<FieldsOrQueries<GasEstimateParams>, TGas>({
   useIsApproved: useCreateLoanIsApproved,
   useApproveEstimate: useCreateLoanApproveEstimateGas,
   useActionEstimate: useCreateLoanEstimateGasQuery,

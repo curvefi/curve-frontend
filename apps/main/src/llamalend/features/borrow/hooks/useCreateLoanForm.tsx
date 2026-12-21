@@ -110,17 +110,14 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
   // Clear leverage state if the loaded market is not supported by the current provider
   useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageSupported === false)
 
-  const isControllerApproved = useCreateLoanControllerApproval({
-    chainId,
-    marketId,
-    userAddress,
-    leverageEnabled: values.leverageEnabled,
-  })
+  const isControllerApproved = q(
+    useCreateLoanControllerApproval({ chainId, marketId, userAddress, leverageEnabled: values.leverageEnabled }),
+  )
 
   const { onSubmit, solvencyModal, delegationModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, isControllerApproved }),
     onConfirmed: createLoan,
   })
 
@@ -155,7 +152,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
         },
     exchangeRate: mapQuery(expectedCollateral, data => data.avgPrice ?? null),
     isApproved: q(useCreateLoanIsApproved(params)),
-    isControllerApproved: q(isControllerApproved),
+    isControllerApproved,
     delegationModal,
     isHighLiquidationRisk,
     isLeverageSupported,
@@ -177,7 +174,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
         await invalidateCreateLoanRouteQueries(route, params)
       },
       getRouteGasOptions: (routeId: string | undefined) =>
-        getCreateLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
+        getCreateLoanEstimateGasOptions({ ...params, routeId, isControllerApproved }),
       networks,
       zapAddress,
       providers: leverageProviders,

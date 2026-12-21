@@ -93,11 +93,11 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
   useOnChangeCallback(market, () => resetRepayExpectedBorrowed(params))
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
-  const isControllerApproved = useRepayControllerApproval({ chainId, marketId, userAddress, ...values })
+  const isControllerApproved = q(useRepayControllerApproval({ chainId, marketId, userAddress, ...values }))
 
   const { onSubmit, delegationModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, isControllerApproved }),
     onConfirmed: repay,
   })
 
@@ -115,7 +115,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     borrowToken,
     collateralToken,
     repayError: formActions.error ?? repayError ?? form.error,
-    isControllerApproved: q(isControllerApproved),
+    isControllerApproved,
     delegationModal,
     isApproved: q(useRepayIsApproved(params)),
     exchangeRate: mapQuery(useRepayExpectedBorrowed(params), data => data.avgPrice ?? null),
@@ -134,7 +134,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
         await invalidateRepayRouteQueries(route, params)
       },
       getRouteGasOptions: (routeId: string | undefined) =>
-        getRepayLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
+        getRepayLoanEstimateGasOptions({ ...params, routeId, isControllerApproved }),
       networks,
       zapAddress,
       providers: leverageProviders,
