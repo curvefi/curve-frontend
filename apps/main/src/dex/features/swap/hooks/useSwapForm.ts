@@ -6,12 +6,14 @@ import { hasWrapped } from '@/dex/pool.utils'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { useSwapPriceImpact } from '@/dex/queries/swap/swap-price-impact.query'
 import { isLoading, useWallet } from '@evm-ui/features/connect-wallet'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import type { Decimal } from '@primitives/decimal.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
-import type { SwapFormValues } from '@ui/features/pool-forms/swap/swap-form.utils'
+import { useFormSync } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import type { SwapQuote, SwapValues } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
-import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
+import { DISABLED_Q, mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useSwapMutation } from '../swap.mutation'
 import { swapFormValidationSuite } from '../swap.validation'
@@ -26,29 +28,19 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     chainId,
     blockchainId,
     poolAddress,
-    pool: { data: pool, isLoading: isPoolLoading },
+    pool: poolQuery,
     isWrapped: initialWrapped,
     setIsWrapped,
   } = usePoolContext()
   const { address: userAddress } = useConnection()
   const { connect, connectState, wallet } = useWallet()
-  const form = useForm<SwapFormValues>({
-    validation: swapFormValidationSuite,
-    defaultValues: {
-      ...userDefaultValues,
-      fromIndex: 0,
-      toIndex: 1,
-      isWrapped: initialWrapped,
-      slippage: maxSlippage,
-      decimals: undefined,
-      maxAmount: undefined,
-      maxOutput: undefined,
-      expectedOutput: undefined,
-    },
+  const { data: pool } = poolQuery
+  const inputs = useFormValues<SwapValues, UserPoolParams>({
+    context: { chainId, poolAddress, userAddress },
+    defaultValues: { ...userDefaultValues, fromIndex: 0, toIndex: 1, isWrapped: initialWrapped, slippage: maxSlippage },
   })
-  const { formState, values, reset } = form
+  const { values, reset } = inputs
   const { isWrapped, fromIndex, toIndex, editedSide } = values
-  const poolParams = { chainId, poolAddress, isWrapped, userAddress }
   const { tokens, tokenAddresses, decimals, balances } = usePoolTokens({
     chainId,
     blockchainId,
@@ -57,50 +49,59 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     isWrapped,
   })
   const maxOutput = mapQuery(
-    usePoolCurrencyReserves(poolParams, editedSide === 'receive'),
+    usePoolCurrencyReserves(inputs.params, editedSide === 'receive'),
     reserves => reserves.tokens[toIndex]?.balance,
   )
-  const [params, isDebouncing] = useFormDebounce({ ...values, ...poolParams }, userDefaultValues)
-  const { inputAmount, expectedOutput, exchangeRate } = useQuoteQueries(params, maxOutput)
+  const quoteParams = { ...inputs.params, decimals }
+  const { inputAmount, expectedOutput, exchangeRate } = useQuoteQueries(quoteParams)
   const lowExchangeRate = useSwapLowExchangeRate({ ...values, tokenAddresses, exchangeRate })
-  const queryParams = { ...params, inputAmount: inputAmount.data }
-  const priceImpact = useSwapPriceImpact(queryParams)
+  const priceImpact = q(useSwapPriceImpact({ ...quoteParams, inputAmount }))
   const max = useSwapMaxAmount({
-    params: queryParams,
+    params: quoteParams,
     tokenAddress: tokenAddresses[fromIndex],
     balance: balances[tokenAddresses[fromIndex]] ?? DISABLED_Q,
   })
 
-  useFormSync(form, { decimals, maxAmount: max.data, maxOutput: maxOutput.data, expectedOutput: expectedOutput.data })
-  useFormSync(form, { inputAmount: inputAmount.data }, editedSide === 'receive')
-  useFormSync(form, { outputAmount: expectedOutput.data }, editedSide === 'pay')
-  useFormSync(form, { slippage: maxSlippage }, pool != null && !form.isTouched('slippage'))
+  useFormSync(inputs, { slippage: maxSlippage }, pool != null && !inputs.isTouched('slippage'))
 
   useEffect(() => setIsWrapped(isWrapped), [isWrapped, setIsWrapped])
   useEffect(
-    () => reset({ ...userDefaultValues, fromIndex: 0, toIndex: 1, expectedOutput: undefined }),
+    () => reset({ ...userDefaultValues, fromIndex: 0, toIndex: 1 }),
     [reset, isWrapped, chainId, poolAddress, userAddress],
   )
 
   const {
     onSubmit: submit,
-    isPending: isSwapping,
-    error: swapError,
+    isPending,
+    error,
   } = useSwapMutation({ chainId, poolAddress, onReset: () => reset(userDefaultValues) })
+  const form = useFormValidation<SwapValues, UserPoolParams, SwapQuote>({
+    inputs,
+    validation: swapFormValidationSuite,
+    computed: {
+      decimals: mapQuery(poolQuery, () => decimals),
+      maxAmount: max,
+      maxOutput,
+      expectedOutput,
+      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount } }[editedSide],
+    },
+    isSubmitting: isPending,
+    disabled: shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error || lowExchangeRate.data === undefined,
+  })
+
   const { onSubmit, lowRateModal } = useSwapFormActions({
     handleSubmit: form.handleSubmit,
     lowExchangeRate,
     onConfirmed: submit,
   })
-  const isPending = isSwapping || formState.isSubmitting
+
   const [fromSymbol, toSymbol] = [fromIndex, toIndex].map(i => tokens?.[i]?.data?.symbol)
   return {
     form,
-    params: queryParams,
     tokens,
-    inputAmount,
     expectedOutput,
     exchangeRate,
+    priceImpact,
     max,
     canSwapWrapped: !!hasWrapped(pool),
     fromSymbol,
@@ -108,7 +109,6 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     wallet: { connect, isConnected: !!wallet, isConnecting: isLoading(connectState) },
     userAddress,
     onSubmit,
-    onSettingsChange: form.update,
     lowExchangeRate,
     lowRateModal: {
       ...lowRateModal,
@@ -118,16 +118,7 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
       toSymbol,
     },
     isPending,
-    isLoading:
-      isPoolLoading ||
-      isPending ||
-      inputAmount.isLoading ||
-      expectedOutput.isLoading ||
-      priceImpact.isLoading ||
-      lowExchangeRate.isLoading,
-    isDisabled:
-      isPending || isDebouncing || !formState.isValid || shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error,
-    error: swapError ?? lowExchangeRate.error,
-    formErrors: formState.visibleErrors,
+    isLoading: form.isLoading || priceImpact.isLoading || lowExchangeRate.isLoading,
+    error: error ?? lowExchangeRate.error ?? form.error,
   }
 }

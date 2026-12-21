@@ -1,13 +1,13 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { PoolTokenSelector } from '@ui/features/pool-forms/PoolTokenSelector'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import type { PoolToken } from '../PoolTokenInput'
-import { reverseSwap, SWAP_FIELDS, type SwapValues, type SwapSide } from './swap-form.utils'
+import { reverseSwap, SWAP_FIELDS, type SwapComputed, type SwapValues, type SwapSide } from './swap-form.utils'
 
 const INPUT_BY_SIDE = {
   pay: { label: t`You pay`, testId: 'pool-swap-pay', selectorLabel: t`Token to sell` },
@@ -18,16 +18,12 @@ export const SwapTokenInput = ({
   form,
   tokens,
   side,
-  balance,
   max,
   disabled,
-  onSettingsChange,
 }: {
-  form: FormControl<SwapValues>
-  onSettingsChange: (updates: Partial<SwapValues>) => void
+  form: ValidatedForm<SwapValues, object, SwapComputed>
   tokens: QueryProp<PoolToken>[] | undefined
   side: SwapSide
-  balance: QueryProp<Decimal | null>
   max: QueryProp<Decimal>
   disabled: boolean
 }) => {
@@ -50,17 +46,14 @@ export const SwapTokenInput = ({
           disabled={disabled}
           label={selectorLabel}
           onToken={index =>
-            onSettingsChange(
-              index === values[calculatedIndexField] ? reverseSwap(values) : { [amountIndexField]: index },
-            )
+            form.update(index === values[calculatedIndexField] ? reverseSwap(values) : { [amountIndexField]: index }, {
+              mode: 'immediate',
+            })
           }
         />
       }
-      validationError={tokenError ?? balance.error}
-      onBalance={amount => {
-        const updates: Partial<SwapValues> = { [name]: amount, editedSide: side }
-        form.update(updates)
-      }}
+      validationError={tokenError}
+      onBalance={amount => form.update({ [name]: amount, editedSide: side })}
       inputBalanceUsd={maybes([values[name], token?.usdRate], decimalMultiply)}
       walletBalance={token && { symbol: token.symbol, balance: token.balance }}
       {...(side === 'pay' && { max: { balance: max } })}

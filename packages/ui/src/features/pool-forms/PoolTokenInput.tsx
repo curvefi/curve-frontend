@@ -5,7 +5,7 @@ import { maybes } from '@primitives/objects.utils'
 import { TokenLabel } from '@ui/components/TokenLabel'
 import { useFormSync } from '@ui/features/forms'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import type { LargeTokenInputProps } from '../forms/controls/LargeTokenInput/LargeTokenInput'
@@ -30,7 +30,7 @@ export const PoolTokenInput = ({
   onMax,
   onValueChange,
 }: {
-  form: FormControl<PoolTokenValues>
+  form: ValidatedForm<PoolTokenValues, object, Record<string, unknown>>
   token: PoolToken
   index: number
   disabled: boolean

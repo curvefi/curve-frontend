@@ -5,23 +5,14 @@ import { useSwapForm } from '../hooks/useSwapForm'
 import { SwapActionInfoList } from './SwapActionInfoList'
 
 export const SwapTab = ({ maxSlippage, poolAlert }: TransferProps) => {
-  const { params, fromSymbol, toSymbol, exchangeRate, ...props } = useSwapForm({ maxSlippage })
+  const props = useSwapForm({ maxSlippage })
   return (
     <SwapForm
       {...props}
       {...(poolAlert?.isInformationOnlyAndShowInForm && {
         poolAlert: { severity: alertTypeToSeverity[poolAlert.alertType], message: poolAlert.message },
       })}
-      footer={
-        <SwapActionInfoList
-          form={props.form}
-          params={params}
-          exchangeRate={exchangeRate}
-          expectedOutput={props.expectedOutput}
-          fromSymbol={fromSymbol}
-          toSymbol={toSymbol}
-        />
-      }
+      footer={<SwapActionInfoList {...props} />}
     />
   )
 }

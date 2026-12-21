@@ -1,12 +1,10 @@
-import { Fragment } from 'react'
+import { type ComponentProps, Fragment } from 'react'
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
 import type { Decimal } from '@primitives/decimal.utils'
 import { LargeTokenInputSkeleton } from '@ui/features/forms/controls/LargeTokenInput/LargeTokenInputSkeleton'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import type { PoolTokenValues } from './pool-form.utils'
 import { type PoolToken, PoolTokenInput } from './PoolTokenInput'
 
 export type PoolTokenDisabled = boolean | 'first-only'
@@ -21,7 +19,7 @@ export const PoolTokenInputs = ({
   onMax,
   onValueChange,
 }: {
-  form: FormControl<PoolTokenValues>
+  form: ComponentProps<typeof PoolTokenInput>['form']
   tokens: QueryProp<PoolToken>[] | undefined
   disabled: PoolTokenDisabled
   maxAmounts?: QueryProp<Decimal>[]

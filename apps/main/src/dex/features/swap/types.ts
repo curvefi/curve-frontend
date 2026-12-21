@@ -12,8 +12,7 @@ export type SwapQuery = PoolQuery &
 export type SwapParams = FieldsOf<DeepPartial<SwapQuery>>
 export type UserSwapParams = SwapParams & FieldsOf<UserQuery>
 
-export type SwapQuoteQuery = Omit<SwapQuery, 'slippage'> &
-  Pick<SwapFormValues, 'editedSide' | 'outputAmount' | 'maxOutput'>
+export type SwapQuoteQuery = Omit<SwapQuery, 'slippage'> & Pick<SwapFormValues, 'editedSide' | 'outputAmount'>
 export type SwapQuoteParams = FieldsOf<DeepPartial<SwapQuoteQuery>>
 
 export type SwapMutation = SwapFormValues & PoolSwapMutation

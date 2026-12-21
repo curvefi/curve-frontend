@@ -43,7 +43,7 @@ export const OneCoinWithdrawForm = ({
   userAddress,
   wrapped,
   hasStaked,
-}: Omit<PoolFormProps<OneCoinWithdrawValues>, 'form' | 'formErrors' | 'isDisabled'> & {
+}: PoolFormProps & {
   form: ValidatedForm<OneCoinWithdrawValues, object, OneCoinWithdrawComputed>
   hasStaked: boolean
   wrapped?: Omit<ComponentProps<typeof WrappedWithdrawCheckbox>, 'disabled'>
@@ -62,7 +62,7 @@ export const OneCoinWithdrawForm = ({
         name="amount"
         relatedFields={AMOUNT_RELATED_FIELDS}
         max={{ balance: max, onMax }}
-        validationError={token?.error}
+        validationError={token?.error ?? form.error}
         label={t`Expected amount to withdraw`}
         testId={`pool-token-input-${token?.data?.address}`}
         inputBalanceUsd={maybes([form.values.amount, token?.data?.usdRate], decimalMultiply)}

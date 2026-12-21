@@ -128,7 +128,7 @@ export type CreatePoolLiquidityProps = {
   firstLiquidityInputOnly?: boolean
 }
 
-export type CreatePoolSummaryProps = Pick<PoolFormProps<CreatePoolFormValues>, 'error' | 'userAddress'> & {
+export type CreatePoolSummaryProps = Pick<PoolFormProps, 'error' | 'userAddress'> & {
   form: CreatePoolValidatedForm
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
@@ -139,14 +139,14 @@ export type CreatePoolSummaryProps = Pick<PoolFormProps<CreatePoolFormValues>, '
   creationFee: QueryProp<Decimal>
   expectedLp: QueryProp<Decimal>
   created: { explorerUrl: string; depositUrl: string } | undefined
-  wallet: PoolFormProps<CreatePoolFormValues>['wallet']
+  wallet: PoolFormProps['wallet']
   isPending: boolean
   isLoading: boolean
   isFunded: boolean
   transactions: { label: string; status: MutationStatus }[]
 }
 
-export type CreatePoolFormProps = Pick<PoolFormProps<CreatePoolFormValues>, 'onSubmit'> &
+export type CreatePoolFormProps = Pick<PoolFormProps, 'onSubmit'> &
   CreatePoolTokensProps &
   CreatePoolLiquidityProps &
   Omit<CreatePoolSummaryProps, 'poolType' | 'preset'> & {

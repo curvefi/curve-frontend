@@ -9,17 +9,14 @@ import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { swapFormValidationSuite } from '@/stellar/queries/validation/swap.validation'
-import type { Decimal } from '@primitives/decimal.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
-import type { SwapValues, SwapComputed } from '@ui/features/pool-forms/swap/swap-form.utils'
+import type { SwapValues, SwapQuote } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { SwapFormContext } from './types'
 import { useSwapLowExchangeRate } from './useSwapLowExchangeRate'
-
-type SwapQuote = SwapComputed & (Pick<SwapValues, 'inputAmount'> | Pick<SwapValues, 'outputAmount'>)
 
 const userDefaultValues = { inputAmount: undefined, outputAmount: undefined, editedSide: 'pay' } as const
 
@@ -99,15 +96,10 @@ export function useSwapForm(poolParams: PoolQuery) {
       toSymbol,
     },
     isPending,
-    isDisabled: form.isDisabled,
     isLoading: form.isLoading || config.isLoading || priceImpact.isLoading || lowExchangeRate.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
     error: swapError ?? lowExchangeRate.error ?? form.error,
-    formErrors: form.formState.visibleErrors,
-    onSlippageChange: (newSlippage: Decimal) => form.update({ slippage: newSlippage }, { mode: 'immediate' }),
-    // TODO: Remove this callback after DEX migrates; use immediate updates directly in the shared controls.
-    onSettingsChange: (updates: Partial<SwapValues>) => form.update(updates, { mode: 'immediate' }),
     onSubmit,
   }
 }

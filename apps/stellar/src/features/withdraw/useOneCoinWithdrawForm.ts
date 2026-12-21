@@ -102,7 +102,6 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     userAddress: asAddress(account),
     error: error ?? form.error,
     onSubmit: form.handleSubmit(onSubmit),
-    onSlippageChange: (slippage: Decimal) => update({ slippage }, { mode: 'immediate' }),
     onCoinChange: (tokenIndex: number) => reset({ ...userDefaultValues, tokenIndex }),
     onMax,
     onAmountChange: (amount: Decimal | undefined) =>

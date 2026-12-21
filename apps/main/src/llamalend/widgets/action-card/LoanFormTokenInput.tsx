@@ -8,9 +8,9 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { TokenLabel } from '@ui/components/TokenLabel'
-import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import { FormTokenInput, type TokenInputForm } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import type { LargeTokenInputProps } from '@ui/features/forms/controls/LargeTokenInput/LargeTokenInput'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { FormValues } from '@ui/features/forms/useFormValues'
 import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { decimal } from '@ui/lib/decimal'
@@ -18,8 +18,11 @@ import type { FieldName } from '@ui/lib/validation/types'
 
 type WalletBalanceProps = NonNullable<LargeTokenInputProps['walletBalance']>
 
+type LoanTokenInputForm<TFieldName extends string> = TokenInputForm<TFieldName> &
+  Pick<FormValues<Record<TFieldName, Decimal | undefined>>, 'update'>
+
 export type LoanFormTokenInputProps<
-  TForm extends Pick<FormControl<Record<TFieldName, Decimal | undefined>>, 'values' | 'update' | 'formState'>,
+  TForm extends LoanTokenInputForm<TFieldName>,
   TFieldName extends string,
   TMaxFieldName extends FieldName<TForm['formState']['errors']>,
 > = {
@@ -58,7 +61,7 @@ export type LoanFormTokenInputProps<
  * A large token input field for loan forms, with balance and max handling.
  */
 export const LoanFormTokenInput = <
-  TForm extends Pick<FormControl<Record<TFieldName, Decimal | undefined>>, 'values' | 'update' | 'formState'>,
+  TForm extends LoanTokenInputForm<TFieldName>,
   TFieldName extends string,
   TMaxFieldName extends FieldName<TForm['formState']['errors']>,
 >({

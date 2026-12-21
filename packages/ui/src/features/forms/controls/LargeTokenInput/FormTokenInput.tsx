@@ -1,19 +1,20 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { getFieldError, type RelatedField } from '@ui/features/forms/getFieldError'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { FieldName } from '@ui/lib/validation/types'
 import { LargeTokenInput, type LargeTokenInputProps } from './LargeTokenInput'
+
+export type TokenInputForm<TFieldName extends string> = {
+  values: Record<TFieldName, Decimal | undefined>
+  formState: Parameters<typeof getFieldError>[0]
+}
 
 /**
  * Binds a token input to a form value, using query errors and an optional maximum.
  * Touched-field errors take precedence over query errors, which take precedence over the helper message.
  * Related-field errors appear when either the input or the related field is touched, unless ignoreTouched is set.
  */
-export const FormTokenInput = <
-  TForm extends Pick<FormControl<Record<TFieldName, Decimal | undefined>>, 'values' | 'formState'>,
-  TFieldName extends string,
->({
+export const FormTokenInput = <TForm extends TokenInputForm<TFieldName>, TFieldName extends string>({
   form: { values, formState },
   name,
   relatedFields,

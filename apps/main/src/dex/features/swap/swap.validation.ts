@@ -1,4 +1,4 @@
-import { each, skipWhen, test } from 'vest'
+import { each, omitWhen, skipWhen, test } from 'vest'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
@@ -45,15 +45,17 @@ const validateAmount = (field: SwapAmountField, amount: Decimal | Nullish, preci
   })
 }
 
-const validateReceive = ({ editedSide, outputAmount, maxOutput }: SwapQuoteParams) => {
+const validateEditedSide = (editedSide: SwapQuoteParams['editedSide']) =>
   test('editedSide', 'Select an amount to edit', () => {
     enforce(editedSide).inside(['pay', 'receive'])
   })
-  skipWhen(editedSide !== 'receive', () => {
-    test('outputAmount', 'Pool reserve is unavailable', () => {
+
+const validateReceive = ({ editedSide, outputAmount, maxOutput }: SwapFormValues) => {
+  omitWhen(editedSide !== 'receive', () => {
+    test('maxOutput', 'Pool reserve is unavailable', () => {
       enforce(maxOutput).isDecimal().gt(0)
     })
-    test('outputAmount', 'Amount must be less than the available pool reserve', () => {
+    test('maxOutput', 'Amount must be less than the available pool reserve', () => {
       enforce(outputAmount).lt(maxOutput!)
     })
   })
@@ -63,7 +65,7 @@ export const swapQuoteValidationSuite = createValidationSuite((params: SwapQuote
   poolValidationGroup(params)
   curveApiValidationGroup(params, { requireRpc: true })
   validateTokens(params)
-  validateReceive(params)
+  validateEditedSide(params.editedSide)
   const fields = params.editedSide && SWAP_FIELDS[params.editedSide]
   if (fields) {
     const index = params[fields.amountIndexField]
@@ -95,20 +97,24 @@ export const userSwapParamsValidationSuite = createValidationSuite(({ userAddres
 export const swapFormValidationSuite = createValidationSuite((values: SwapFormValues) => {
   const { inputAmount, outputAmount, fromIndex, toIndex, decimals, maxAmount, expectedOutput, slippage } = values
   validateTokens(values)
+  validateEditedSide(values.editedSide)
   validateReceive(values)
   validateAmount('inputAmount', inputAmount, decimals?.[fromIndex])
   validateAmount('outputAmount', outputAmount, decimals?.[toIndex])
   validateSlippage(values)
-  skipWhen(maxAmount == null, () => {
-    test('inputAmount', 'Insufficient token balance', () => {
+  test('maxAmount', 'Wallet balance is unavailable', () => {
+    enforce(maxAmount).isDecimal().gte(0)
+  })
+  omitWhen(inputAmount == null || maxAmount == null, () => {
+    test('maxAmount', 'Insufficient token balance', () => {
       enforce(inputAmount).lte(maxAmount!)
     })
   })
   const minimum = maybes([expectedOutput, slippage, decimals?.[toIndex]], calculateMinimumReceived)
-  test('root', 'Swap quote is unavailable', () => {
+  test('expectedOutput', 'Swap quote is unavailable', () => {
     enforce(expectedOutput).isDecimal().gt(0)
   })
-  test('root', 'Minimum received must be positive', () => {
+  test('expectedOutput', 'Minimum received must be positive', () => {
     enforce(minimum).isDecimal().gt(0)
   })
 })
@@ -116,7 +122,4 @@ export const swapFormValidationSuite = createValidationSuite((values: SwapFormVa
 export const swapMutationValidationSuite = createValidationSuite((params: SwapFormValues & UserSwapParams) => {
   userSwapParamsValidationSuite.run(params)
   swapFormValidationSuite.run(params)
-  test('maxAmount', 'Wallet balance is unavailable', () => {
-    enforce(params.maxAmount).isDecimal().gte(0)
-  })
 })

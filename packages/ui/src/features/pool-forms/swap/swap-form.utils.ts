@@ -30,6 +30,8 @@ export type SwapComputed = {
   expectedOutput: Decimal | undefined
 }
 
+export type SwapQuote = SwapComputed & (Pick<SwapValues, 'inputAmount'> | Pick<SwapValues, 'outputAmount'>)
+
 export type SwapFormValues = SwapValues & SwapComputed
 
 export type SwapAmountField = 'inputAmount' | 'outputAmount'
