@@ -92,6 +92,8 @@ export const usePositionDetailsOpen = () => useLocalStorage<boolean>('position-d
 
 export const useImpersonatedAddress = () => useLocalStorage<Address | undefined>('impersonated-address', undefined)
 
+export const useRecentImpersonatedAddresses = () => useLocalStorage<Address[]>('recent-impersonated-addresses', [])
+
 /**
  * Returns a tuple containing a boolean indicating whether the banner should be shown, and a function to dismiss the banner.
  * Do NOT export this hook, as it directly exposes local storage keys!
