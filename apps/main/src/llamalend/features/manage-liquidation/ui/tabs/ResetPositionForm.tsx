@@ -53,6 +53,7 @@ export const ResetPositionForm = ({ networks }: { networks: NetworkDict<LlamaCha
           token={borrowToken}
           blockchainId={network.blockchainId}
           name="convertedBorrowed"
+          // LoanFormTokenInput expects a form with the value, but in this case the value is computed.
           form={{ values: { convertedBorrowed: params.convertedBorrowed }, formState: form.formState, update: noop }}
           message={t`Amount of converted collateral used to reset the position`}
           testId="reset-position-input-converted-borrowed"

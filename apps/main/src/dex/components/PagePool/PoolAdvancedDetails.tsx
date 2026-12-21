@@ -63,8 +63,8 @@ export const PoolAdvancedDetails = () => {
     outFee,
   } = snapshots.data?.[0] ?? {}
   const { priceOracle, priceScale, A, initial_A, initial_A_time, future_A, future_A_time } = parameters.data ?? {}
-  const { assetTypes, basePool, coins, hasDonations, metapool, oracles, registry, vyperVersion } = metadata.data ?? {}
-  const isFxSwap = hasDonations ?? false
+  const { assetTypes, basePool, coins, poolType, metapool, oracles, registry, vyperVersion } = metadata.data ?? {}
+  const isFxSwap = poolType === 'fxswap'
 
   return (
     <AdvancedDetails
@@ -73,7 +73,7 @@ export const PoolAdvancedDetails = () => {
       info={{
         poolType: notFalsy(
           maybes([pool, tokens], (pool, tokens) =>
-            getPoolType({ pool, isFxSwap: hasDonations ?? false, tokenCount: coins?.length ?? tokens.length }),
+            getPoolType({ pool, isFxSwap, tokenCount: coins?.length ?? tokens.length }),
           ) ?? '-',
           metapool && t`Metapool`,
           poolAddress &&
@@ -113,7 +113,8 @@ export const PoolAdvancedDetails = () => {
       parameters={{
         a,
         adjustmentStep,
-        allowedExtraProfit,
+        // TwoCrypto v3 reuses the allowed extra profit slot for the minimum step, already shown in the pair.
+        allowedExtraProfit: Array.isArray(adjustmentStep) ? undefined : allowedExtraProfit,
         feeGamma,
         maHalfTime,
         midFee,

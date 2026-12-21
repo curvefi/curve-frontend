@@ -1,6 +1,5 @@
 import { calculateMaximumBurn } from '@/stellar/lib/amounts'
 import { useGasEstimation } from '@/stellar/lib/gas'
-import type { StellarNetwork } from '@/stellar/lib/networks'
 import { STELLAR_SLIPPAGE_TYPE } from '@/stellar/lib/pool.constants'
 import { useWithdrawSimulation } from '@/stellar/queries/withdraw/withdraw-simulation.query'
 import type { Address } from '@primitives/address.utils'
@@ -17,7 +16,6 @@ import type { useOneCoinWithdrawForm } from './useOneCoinWithdrawForm'
 export const WithdrawActionInfoList = ({
   params,
   tokens,
-  network,
   userAddress,
   expectedLp,
   lpBalance,
@@ -26,7 +24,6 @@ export const WithdrawActionInfoList = ({
 }: {
   params: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['params']
   tokens: QueryProp<PoolToken>[] | undefined
-  network: StellarNetwork
   userAddress: Address | undefined
   expectedLp: QueryProp<Decimal>
   lpBalance: QueryProp<Decimal>
@@ -44,7 +41,7 @@ export const WithdrawActionInfoList = ({
       currentLpTestId="pool-withdraw-current-lp"
       projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
       priceImpact={priceImpact}
-      gas={useGasEstimation({ network }, simulation)}
+      gas={useGasEstimation(params, simulation)}
       slippage={params.slippage}
       onSlippageChange={onSlippageChange}
       userAddress={userAddress}

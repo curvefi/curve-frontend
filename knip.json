@@ -9,6 +9,6 @@
     "apps/main": { "entry": ["_api/*.ts!"] },
     "apps/stellar": { "entry": ["_api/*.ts!"] },
     "apps/*-api": { "ignoreUnresolved": ["vitest/globals"] },
-    "tests": { "entry": ["cypress/component/**/*.cy.{ts,tsx}", "scripts/*.ts"] }
+    "tests": { "entry": ["cypress/**/*.cy.{ts,tsx}", "scripts/*.ts"] }
   }
 }
