@@ -15,7 +15,7 @@ import { submitLoanForm } from './loan-form.helpers'
 export const checkSwapDetails = (scenario: FormScenario, { hasPriceImpact }: { hasPriceImpact: boolean }) =>
   cy.get('[data-testid="loan-action-settings"]').within(() => {
     if (hasPriceImpact)
-      getActionValue('borrow-price-impact', getScenarioTimeout(scenario, 'simulation')).should('include', '%')
+      getActionValue('loan-price-impact', getScenarioTimeout(scenario, 'simulation')).should('include', '%')
     cy.get('[data-testid="borrow-slippage"]').should('be.visible')
     getActionValue('borrow-slippage', 'ui.render').should('include', '%')
   })
@@ -27,10 +27,10 @@ export const checkSwapDetails = (scenario: FormScenario, { hasPriceImpact }: { h
 export function checkLoanDetailsLoaded(
   scenario: FormScenario,
   {
-    leverage,
+    leverageMode,
     expectError,
     hasPriceImpact = true,
-  }: { leverage: LeverageToggle; expectError?: string; hasPriceImpact?: boolean },
+  }: { leverageMode: LeverageMode; expectError?: string; hasPriceImpact?: boolean },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
   getActionValue('borrow-price-range', category).should('match', DECIMAL_RANGE_REGEX)
@@ -40,7 +40,7 @@ export function checkLoanDetailsLoaded(
   getActionValue('borrow-ltv', category, 'previous').should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && !expectError && scenario.controllerApproved !== false, category })
 
-  if (leverage === 'on') checkSwapDetails(scenario, { hasPriceImpact })
+  if (leverageMode === 'on') checkSwapDetails(scenario, { hasPriceImpact })
 
   if (expectError) {
     cy.get('[data-testid="helper-message-error"]').contains(expectError)
@@ -55,18 +55,18 @@ const getMaxBorrowBalance = (options?: { timeout?: number }) =>
   cy.get('[data-testid="borrow-set-debt-to-max"] [data-testid="balance-value"]', options)
 
 /** The leverage checkbox of a form: `unavailable` when the market has no leverage for it, else `off` or `on` (ticked by the test) */
-export type LeverageToggle = 'unavailable' | 'off' | 'on'
+export type LeverageMode = 'unavailable' | 'off' | 'on'
 
-export const getLeverageToggle = (hasLeverage: boolean, enabled = false): LeverageToggle =>
-  enabled ? 'on' : hasLeverage ? 'off' : 'unavailable'
+export const getLeverageMode = (isLeverageAvailable: boolean, leverageEnabled = false): LeverageMode =>
+  leverageEnabled ? 'on' : isLeverageAvailable ? 'off' : 'unavailable'
 
-export const checkLeverageCheckbox = (leverage: LeverageToggle) => {
-  if (leverage === 'unavailable') {
+export const checkLeverageCheckbox = (leverageMode: LeverageMode) => {
+  if (leverageMode === 'unavailable') {
     cy.get('[data-testid="leverage-checkbox"]').should('not.exist')
   } else {
     cy.get('[data-testid="leverage-checkbox"]').should('be.visible')
-    cy.get('[data-testid="leverage-checkbox"] input').should(leverage === 'on' ? 'be.checked' : 'not.be.checked')
-    if (leverage === 'off') cy.get('[data-testid="loan-action-settings"]').should('not.be.visible')
+    cy.get('[data-testid="leverage-checkbox"] input').should(leverageMode === 'on' ? 'be.checked' : 'not.be.checked')
+    if (leverageMode === 'off') cy.get('[data-testid="loan-action-settings"]').should('not.be.visible')
   }
 }
 
@@ -90,9 +90,9 @@ export function writeCreateLoanForm(
   {
     collateral,
     borrow,
-    leverage,
+    leverageMode,
     waitForRoutes,
-  }: { collateral: Decimal; borrow: Decimal; leverage: LeverageToggle; waitForRoutes?: boolean },
+  }: { collateral: Decimal; borrow: Decimal; leverageMode: LeverageMode; waitForRoutes?: boolean },
 ) {
   const contractReadCategory = getScenarioTimeout(scenario, 'contractRead')
   cy.get('[data-testid="borrow-debt-input"]', TIMEOUTS['ui.render']).should('be.visible')
@@ -107,8 +107,8 @@ export function writeCreateLoanForm(
   getBorrowInput().type(borrow)
   getBorrowInput().blur()
   getActionValue('borrow-health', contractReadCategory).should('match', DECIMAL_REGEX)
-  if (leverage === 'on') toggleLeverage()
-  checkLeverageCheckbox(leverage)
+  if (leverageMode === 'on') toggleLeverage()
+  checkLeverageCheckbox(leverageMode)
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'create-loan-submit-button')
 }
 
@@ -136,5 +136,5 @@ export const submitCreateLoanForm = (scenario: SubmitScenario) =>
     form: 'create-loan',
     message: 'Loan created',
     approvalMessage: 'Approved loan creation',
-    approveDelegation: scenario.controllerApproved === false,
+    approveController: scenario.controllerApproved === false,
   })

@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import {
-  canRepayFromStateCollateral,
   hasZapV2,
   isPositionLeveraged,
+  isRepayFromCollateralSupported,
   type MarketToken,
   type MarketTokensOrEmpty,
 } from '@/llamalend/llama.utils'
@@ -18,6 +18,10 @@ import { useMarketContext } from '../../market-context'
 
 export type RepayTokenOption = TokenOption & { field: 'stateCollateral' | 'userBorrowed' }
 
+/** The market can repay from the position collateral, and a ZapV2 market has a route provider for the swap */
+const isRepayFromCollateralAvailable = (market: MarketTemplate | Nullish, hasRouteProvider: boolean) =>
+  !!market && isRepayFromCollateralSupported(market) && (!hasZapV2(market) || hasRouteProvider)
+
 /**
  * Get token options for repayment based on market and network
  */
@@ -26,19 +30,18 @@ const getRepayTokenOptions = ({
   collateralToken,
   blockchainId,
   market,
-  hasLeverageProvider,
+  hasRouteProvider,
 }: {
   borrowToken: MarketToken | undefined
   collateralToken: MarketToken | undefined
   blockchainId: string
   market: MarketTemplate | Nullish
-  hasLeverageProvider: boolean
+  hasRouteProvider: boolean
 }) =>
   notFalsy<RepayTokenOption>(
     borrowToken && { ...borrowToken, chain: blockchainId, field: 'userBorrowed' },
     collateralToken &&
-      canRepayFromStateCollateral(market) &&
-      (!hasZapV2(market) || hasLeverageProvider) && {
+      isRepayFromCollateralAvailable(market, hasRouteProvider) && {
         ...collateralToken,
         chain: blockchainId,
         field: 'stateCollateral',
@@ -57,7 +60,7 @@ export const useRepayTokens = ({
   blockchainId: string
   collateralEvents: QueryProp<UserBorrowEvents>
 }) => {
-  const { market, leverageProviders } = useMarketContext()
+  const { market, allowedRouteProviders } = useMarketContext()
   const tokens = useMemo(
     () =>
       getRepayTokenOptions({
@@ -65,13 +68,13 @@ export const useRepayTokens = ({
         collateralToken,
         blockchainId,
         market,
-        hasLeverageProvider: !!leverageProviders?.length,
+        hasRouteProvider: !!allowedRouteProviders?.length,
       }),
-    [borrowToken, collateralToken, blockchainId, market, leverageProviders?.length],
+    [borrowToken, collateralToken, blockchainId, market, allowedRouteProviders?.length],
   )
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const isLeveraged = maybe(collateralEvents.data, events =>
-    isEquityLeverage ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
+    isEquityLeverageFlag ? events.isZapLeveraged : isPositionLeveraged(events.originalLeverage),
   )
   const field = isLeveraged === true ? 'stateCollateral' : isLeveraged === false ? 'userBorrowed' : undefined
   // kept while the events reload after a transaction, so the user's choice is only overridden when the position changes

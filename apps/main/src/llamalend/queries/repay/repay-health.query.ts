@@ -58,6 +58,6 @@ export const { getQueryOptions: getRepayHealthOptions, invalidate: invalidateRep
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false }),
   dependencies: params => [repayExpectedBorrowedQueryKey(params)],
 })

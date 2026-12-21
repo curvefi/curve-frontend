@@ -17,8 +17,8 @@ import {
 } from '../../forms/collateral.helpers'
 import {
   checkLoanDetailsLoaded,
-  getLeverageToggle,
-  type LeverageToggle,
+  getLeverageMode,
+  type LeverageMode,
   submitCreateLoanForm,
   writeCreateLoanForm,
 } from '../../forms/create-loan.helpers'
@@ -28,7 +28,13 @@ import {
   submitRepayForm,
   writeRepayLoanForm,
 } from '../../forms/repay.helpers'
-import { getMarketLeverage, isRunLeveraged, needsControllerApproval } from '../../kinds'
+import {
+  getAvailableLeverageSpec,
+  isCreateLoanLeverageAvailable,
+  isLeveragedBorrowMoreAvailable,
+  isRunLeverageEnabled,
+  needsControllerApproval,
+} from '../../kinds'
 import type { LoanTestMarket } from '../../markets.utils'
 import type { LoanForm, RepayFrom, RpcScenario } from '../types'
 import { assertBorrowedMore } from './assert/borrow-more'
@@ -88,13 +94,18 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     wallet: market.borrowed,
     collateral: market.collateral,
   }
-  const leverage = getMarketLeverage(market)
-  const createLeverage = getLeverageToggle(!!leverage, !!leverage && isRunLeveraged())
-  const isLeveraged = createLeverage === 'on'
-  const borrowMoreLeverage = getLeverageToggle(!!leverage?.borrowMore, isLeveraged && !!leverage?.borrowMore)
+  const availableLeverageSpec = getAvailableLeverageSpec(market)
+  const isLeverageAvailable = isCreateLoanLeverageAvailable(market)
+  const createLeverageMode = getLeverageMode(isLeverageAvailable, isLeverageAvailable && isRunLeverageEnabled())
+  const isLeveraged = createLeverageMode === 'on'
+  const isBorrowMoreLeverageAvailable = isLeveragedBorrowMoreAvailable(market)
+  const borrowMoreLeverageMode = getLeverageMode(
+    isBorrowMoreLeverageAvailable,
+    isLeveraged && isBorrowMoreLeverageAvailable,
+  )
   const createControllerApproved = !(isLeveraged && needsControllerApproval(market.kind))
   // the price impact of a route is calculated from the API token prices
-  const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !leverage?.routed
+  const hasPriceImpact = ({ hasApi }: RpcScenario) => hasApi || !availableLeverageSpec?.routed
 
   // with leverage, the seed repays part from one source and closes from the other, so runs cover both orders
   const [partialRepayFrom, closeFrom] = isLeveraged
@@ -165,19 +176,23 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
     futureTolerance?: Decimal
   }): LoanFlowStep => {
     const { symbol: repaySymbol, address: tokenAddress } = repayTokens[from]
-    const routed = from === 'collateral' && !!leverage?.routed
+    const routed = from === 'collateral' && !!availableLeverageSpec?.routed
     return {
       title,
       form: 'repay',
       write: scenario => {
-        selectRepayToken({ symbol: repaySymbol, tokenAddress, hasRepayTokenDropdown: !!leverage?.repayFromCollateral })
+        selectRepayToken({
+          symbol: repaySymbol,
+          tokenAddress,
+          hasRepayTokenDropdown: !!availableLeverageSpec?.repayFromCollateral,
+        })
         writeRepayLoanForm(scenario, { amount: getAmount(), waitForRoutes: routed })
         if (routed) setSlippage(FORK_SLIPPAGE)
       },
       checkDetails: scenario =>
         checkRepayDetailsLoaded(scenario, {
           debt: { current: position.debt, future: getFutureDebt(), symbol, futureTolerance },
-          leverageEnabled: routed, // the legacy mint deleverage shows no leverage details
+          showLeverageDetails: routed, // the legacy mint deleverage shows no leverage details
           closesPosition: getAmount() === 'max',
           hasPriceImpact: hasPriceImpact(scenario),
         }),
@@ -208,15 +223,15 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
         writeCreateLoanForm(scenario, {
           collateral,
           borrow,
-          leverage: createLeverage,
-          waitForRoutes: isLeveraged && !!leverage?.routed,
+          leverageMode: createLeverageMode,
+          waitForRoutes: isLeveraged && !!availableLeverageSpec?.routed,
         })
         if (isLeveraged) setSlippage(FORK_SLIPPAGE)
       },
       checkDetails: scenario =>
         checkLoanDetailsLoaded(
           { ...scenario, controllerApproved: createControllerApproved },
-          { leverage: createLeverage, hasPriceImpact: hasPriceImpact(scenario) },
+          { leverageMode: createLeverageMode, hasPriceImpact: hasPriceImpact(scenario) },
         ),
       submit: scenario => submitCreateLoanForm({ ...scenario, controllerApproved: createControllerApproved }),
       assert: scenario => {
@@ -236,22 +251,22 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           on: 'borrows more with leverage',
           off: 'borrows more without leverage',
           unavailable: 'borrows more',
-        } satisfies Record<LeverageToggle, string>
-      )[borrowMoreLeverage],
+        } satisfies Record<LeverageMode, string>
+      )[borrowMoreLeverageMode],
       form: 'borrow-more',
       write: scenario => {
         writeBorrowMoreForm(scenario, {
           debt: borrowMore,
-          leverage: borrowMoreLeverage,
-          waitForRoutes: borrowMoreLeverage === 'on' && !!leverage?.routed,
+          leverageMode: borrowMoreLeverageMode,
+          waitForRoutes: borrowMoreLeverageMode === 'on' && !!availableLeverageSpec?.routed,
         })
-        if (borrowMoreLeverage === 'on') setSlippage(FORK_SLIPPAGE)
+        if (borrowMoreLeverageMode === 'on') setSlippage(FORK_SLIPPAGE)
       },
       checkDetails: scenario =>
         checkBorrowMoreDetailsLoaded(scenario, {
           expectedCurrentDebt: position.debt,
           expectedFutureDebt: decimalSum(position.debt, borrowMore),
-          leverage: borrowMoreLeverage,
+          leverageMode: borrowMoreLeverageMode,
           borrowedSymbol: symbol,
           hasPriceImpact: hasPriceImpact(scenario),
         }),
@@ -261,9 +276,9 @@ export const getLoanFlowSteps = (market: LoanTestMarket): LoanFlowStep[] => {
           expectDebt(next.debt, decimalSum(previous.debt, borrowMore))
           // only leverage swaps the borrowed tokens into collateral, otherwise they go to the wallet
           expect(Number(next.collateral) > Number(previous.collateral), 'collateral increased').to.equal(
-            borrowMoreLeverage === 'on',
+            borrowMoreLeverageMode === 'on',
           )
-        }).then(next => assertBorrowedMore(scenario, { debt: next.debt, leverage: borrowMoreLeverage }))
+        }).then(next => assertBorrowedMore(scenario, { debt: next.debt, leverageMode: borrowMoreLeverageMode }))
       },
     },
     collateralStep('add-collateral', addedCollateral),

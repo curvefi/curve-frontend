@@ -49,7 +49,7 @@ const mountRouteProviderCard = ({
   route = curveRoute,
   isLoading = false,
   usdRate = constQ(1),
-  router = 'curve',
+  routeProvider = 'curve',
   bestOutputAmount = '69.4241',
 }: {
   isSelected?: boolean
@@ -57,7 +57,7 @@ const mountRouteProviderCard = ({
   route?: RouteResponse | null
   isLoading?: boolean
   usdRate?: QueryProp<number>
-  router?: RouteProvider
+  routeProvider?: RouteProvider
   bestOutputAmount?: Decimal
 } = {}) => {
   cy.mount(
@@ -68,7 +68,7 @@ const mountRouteProviderCard = ({
         tokenOut={{ symbol: 'crvUSD', decimals: 18, usdRate }}
         isSelected={isSelected}
         bestOutputAmount={bestOutputAmount}
-        router={router}
+        routeProvider={routeProvider}
         onSelect={() => undefined}
       />
     </ComponentTestWrapper>,

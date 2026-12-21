@@ -69,7 +69,7 @@ export const camelizeKeys = <Value>(value: Value): Camelize<Value> => {
 }
 
 /** The leverage zap event joined to a collateral event, null when the event didn't go through the zap */
-export const leverage = z
+export const zapEvent = z
   .object({
     event_type: z.enum(['Deposit', 'Repay']),
     user: address,
