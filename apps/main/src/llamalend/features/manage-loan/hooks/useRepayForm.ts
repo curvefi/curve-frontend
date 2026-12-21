@@ -97,12 +97,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
 
   const { onSubmit, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
-    controllerApproval: useControllerApprovalAction({
-      chainId,
-      userAddress,
-      marketId,
-      approval: q(isControllerApproved),
-    }),
+    controllerApproval: useControllerApprovalAction({ chainId, userAddress, marketId, isControllerApproved }),
     onConfirmed: repay,
   })
 

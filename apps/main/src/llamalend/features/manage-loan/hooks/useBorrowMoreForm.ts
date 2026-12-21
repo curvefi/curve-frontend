@@ -163,12 +163,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   const { onSubmit, solvencyModal, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    controllerApproval: useControllerApprovalAction({
-      chainId,
-      userAddress,
-      marketId,
-      approval: q(isControllerApproved),
-    }),
+    controllerApproval: useControllerApprovalAction({ chainId, userAddress, marketId, isControllerApproved }),
     onConfirmed: borrowMore,
   })
 

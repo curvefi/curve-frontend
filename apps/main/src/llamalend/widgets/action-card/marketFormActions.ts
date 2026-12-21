@@ -9,19 +9,15 @@ import { combineFormActions, type FieldValues, type UseFormHandleSubmit } from '
  */
 export function marketFormActions<
   T extends FieldValues,
-  S extends ReturnType<typeof useLowSolvencyAction> | undefined = undefined,
-  D extends ReturnType<typeof useControllerApprovalAction> | undefined = undefined,
->({
-  handleSubmit,
-  lowSolvency,
-  controllerApproval,
-  onConfirmed,
-}: {
-  handleSubmit: UseFormHandleSubmit<T>
-  lowSolvency?: S
-  controllerApproval?: D
-  onConfirmed: (values: T) => unknown
-}) {
+  A extends {
+    lowSolvency?: ReturnType<typeof useLowSolvencyAction>
+    controllerApproval?: ReturnType<typeof useControllerApprovalAction>
+  },
+>(options: A & { handleSubmit: UseFormHandleSubmit<T>; onConfirmed: (values: T) => unknown }) {
+  const { handleSubmit, onConfirmed } = options
+  const lowSolvency: A['lowSolvency'] = options.lowSolvency
+  const controllerApproval: A['controllerApproval'] = options.controllerApproval
+
   const { getModalProps, ...formActions } = combineFormActions({
     handleSubmit,
     actions: [lowSolvency, controllerApproval],
@@ -29,8 +25,8 @@ export function marketFormActions<
   })
   return {
     ...formActions,
-    solvencyModal: maybe(lowSolvency as S, getModalProps),
-    solvencyAlert: maybe(lowSolvency as S, ({ disabledAlert }) => disabledAlert),
-    controllerApprovalModal: maybe(controllerApproval as D, action => ({ ...getModalProps(action), gas: action.gas })),
+    solvencyModal: maybe(lowSolvency, getModalProps),
+    solvencyAlert: maybe(lowSolvency, ({ disabledAlert }) => disabledAlert),
+    controllerApprovalModal: maybe(controllerApproval, action => ({ ...getModalProps(action), gas: action.gas })),
   }
 }
