@@ -91,7 +91,7 @@ const validateWithdraw = ({ amounts, slippage, ...params }: WithdrawParams, fiel
     enforce(params.mode).inside(['balanced', 'unbalanced', 'one-coin'])
   })
   omitWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
-    if (params.mode !== 'balanced' && params.mode !== 'one-coin') return
+    if (params.mode !== 'balanced' && params.mode !== 'one-coin') return // type safety inside skipWhen
     validateLpAmount(params.lpAmount, { allowZero: false })
   })
   skipWhen(params.mode !== 'one-coin', () => {
@@ -156,7 +156,7 @@ const validateForm = (params: FormParams, field: AmountField = poolAmountField) 
     )
   })
   omitWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
-    if (params.mode !== 'balanced' && params.mode !== 'one-coin') return
+    if (params.mode !== 'balanced' && params.mode !== 'one-coin') return // type safety inside skipWhen
     test('expectedLp', 'LP burn does not match the selected LP amount', () => {
       enforce(maximumBurn).condition(() => decimalEqual(maximumBurn!, params.lpAmount!))
     })

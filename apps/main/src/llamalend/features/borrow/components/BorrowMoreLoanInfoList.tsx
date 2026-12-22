@@ -47,7 +47,7 @@ export function BorrowMoreLoanInfoList<ChainId extends IChainId>({
 }) {
   const isNewLlamalendHealth = useNewLlamalendHealth()
   const isOpen = isTouched('userCollateral', 'userBorrowed', 'debt')
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
 
@@ -78,10 +78,10 @@ export function BorrowMoreLoanInfoList<ChainId extends IChainId>({
       )}
       debt={mapQuery(prevDebt, stateDebt => decimalSum(stateDebt, debt))}
       {...getLeverageInfoFields({
-        leverageEnabled,
-        collateralLeverageValue: useBorrowMoreFutureLeverage(params, isOpen && !isEquityLeverage),
-        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
-        isEquityLeverage,
+        showLeverageDetails: leverageEnabled,
+        collateralLeverage: useBorrowMoreFutureLeverage(params, isOpen && !isEquityLeverageFlag),
+        prevCollateralLeverage: useUserCurrentLeverage(params, isOpen && !isEquityLeverageFlag),
+        isEquityLeverageFlag,
         equityLeverage: useBorrowMoreEquityLeverage(params),
         prevCollateral,
         leverageTotalCollateral: combineQueries(

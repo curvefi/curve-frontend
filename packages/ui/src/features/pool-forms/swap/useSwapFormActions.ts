@@ -5,7 +5,7 @@ import type { SwapFormValues } from './swap-form.utils'
 
 export const useSwapFormActions = ({
   handleSubmit,
-  lowExchangeRate: { data: isRequired },
+  lowExchangeRate: { data: isRequired, isLoading, error },
   onConfirmed,
 }: {
   handleSubmit: UseFormHandleSubmit<SwapFormValues>
@@ -13,7 +13,7 @@ export const useSwapFormActions = ({
   onConfirmed: (values: SwapFormValues) => void
 }) => {
   const [isOpen, open, close] = useSwitch(false)
-  const lowRate = { isRequired, isOpen, open, close }
+  const lowRate = { isRequired, isLoading, error, isOpen, open, close }
   const { onSubmit, getModalProps } = combineFormActions({ handleSubmit, actions: [lowRate], onConfirmed })
   return { onSubmit, lowRateModal: getModalProps(lowRate) }
 }

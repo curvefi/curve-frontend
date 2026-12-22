@@ -9,18 +9,18 @@ export function submitLoanForm(
     form,
     message,
     approvalMessage,
-    approveDelegation = false,
-  }: { form: string; message: string; approvalMessage?: string; approveDelegation?: boolean },
+    approveController = false,
+  }: { form: string; message: string; approvalMessage?: string; approveController?: boolean },
 ) {
   submitAndExpectToast(
     () => {
       cy.get(`[data-testid="${form}-submit-button"]`).click(TIMEOUTS['ui.interaction'])
-      if (approveDelegation) {
-        cy.get('[data-testid="leverage-delegation-modal"]').should('be.visible')
-        cy.get('[data-testid="leverage-delegation-approve"]').click()
+      if (approveController) {
+        cy.get('[data-testid="controller-approval-modal"]').should('be.visible')
+        cy.get('[data-testid="controller-approval-approve"]').click()
       }
     },
-    { message, approvalMessage: notFalsy(approveDelegation && 'Approved leverage delegation', approvalMessage) },
+    { message, approvalMessage: notFalsy(approveController && 'Approved leverage delegation', approvalMessage) },
     getWalletTimeout(scenario, 'submit'),
   )
   return cy.get('[data-testid="loan-form-errors"]').should('not.exist')

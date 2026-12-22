@@ -18,6 +18,7 @@ export const { useQuery: useSwapQuote, invalidate: invalidateSwapQuote } = hydra
     editedSide,
     inputAmount,
     outputAmount,
+    maxOutput,
   }: SwapQuoteParams) =>
     ({
       name: 'swapQuote',
@@ -28,7 +29,7 @@ export const { useQuery: useSwapQuote, invalidate: invalidateSwapQuote } = hydra
       toIndex,
       decimals,
       editedSide,
-      ...maybe(editedSide, side => ({ pay: { inputAmount }, receive: { outputAmount } })[side]),
+      ...maybe(editedSide, side => ({ pay: { inputAmount }, receive: { outputAmount, maxOutput } })[side]),
     }) as const,
   queryFn: async ({ poolAddress, isWrapped, fromIndex, toIndex, editedSide, ...amounts }: SwapQuoteQuery) =>
     (await getPool(poolAddress)[

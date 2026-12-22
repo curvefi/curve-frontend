@@ -4,8 +4,8 @@ import { maybe } from '@primitives/objects.utils'
 import { q, type Query } from '@ui/features/queries/util'
 import { useSwitch } from '@ui/hooks/useSwitch'
 
-/** Asks the user to approve the leverage delegation when the controller isn't approved yet. */
-export const useControllerDelegationAction = ({
+/** Asks the user for the controller approval when the controller isn't approved yet. */
+export const useControllerApprovalAction = ({
   chainId,
   userAddress,
   marketId,

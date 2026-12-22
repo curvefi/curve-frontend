@@ -52,7 +52,7 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     usePoolCurrencyReserves(inputs.params, editedSide === 'receive'),
     reserves => reserves.tokens[toIndex]?.balance,
   )
-  const quoteParams = { ...inputs.params, decimals }
+  const quoteParams = { ...inputs.params, decimals, maxOutput: maxOutput.data }
   const { inputAmount, expectedOutput, exchangeRate } = useQuoteQueries(quoteParams)
   const lowExchangeRate = useSwapLowExchangeRate({ ...values, tokenAddresses, exchangeRate })
   const priceImpact = q(useSwapPriceImpact({ ...quoteParams, inputAmount }))
@@ -81,9 +81,8 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       maxAmount: max,
-      maxOutput,
       expectedOutput,
-      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount } }[editedSide],
+      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount, maxOutput } }[editedSide],
     },
     isSubmitting: isPending,
     disabled: shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error || lowExchangeRate.data === undefined,

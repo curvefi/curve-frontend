@@ -31,7 +31,7 @@ export type RouteProviderCardProps = {
   tokenOut: Partial<{ symbol: string | undefined; address: Address; decimals: number }> & { usdRate: QueryProp<number> }
   isSelected: boolean
   bestOutputAmount: Decimal | undefined
-  router: RouteProvider
+  routeProvider: RouteProvider
   onSelect: (provider: RouteProvider) => void
   chainId: number
 }
@@ -42,14 +42,14 @@ export const RouteProviderCard = ({
   isSelected,
   bestOutputAmount,
   onSelect,
-  router,
+  routeProvider,
   chainId,
 }: RouteProviderCardProps) => {
   const out = maybes([route, decimals], ({ amountOut }, decimals) => fromWei(amountOut[0], decimals))
   const { data: gasEstimate } = useEstimateGasValue(chainId, route?.gas)
-  const Icon = RouteProviderIcons[router]
-  const disabledTooltip = t`${RouteProviderLabels[router]} is unavailable on ${getChainName(chainId)}.`
-  const onClick = useCallback(() => (enabled ? onSelect(router) : undefined), [onSelect, router, enabled])
+  const Icon = RouteProviderIcons[routeProvider]
+  const disabledTooltip = t`${RouteProviderLabels[routeProvider]} is unavailable on ${getChainName(chainId)}.`
+  const onClick = useCallback(() => (enabled ? onSelect(routeProvider) : undefined), [onSelect, routeProvider, enabled])
   return (
     <WithWrapper shouldWrap={!enabled} Wrapper={Tooltip} title={disabledTooltip}>
       <SelectableCard
@@ -86,7 +86,7 @@ export const RouteProviderCard = ({
             <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xxs }}>
               <Icon />
               <Typography variant="bodyXsRegular" color="textSecondary">
-                {RouteProviderLabels[router]}
+                {RouteProviderLabels[routeProvider]}
               </Typography>
             </Stack>
           </Stack>

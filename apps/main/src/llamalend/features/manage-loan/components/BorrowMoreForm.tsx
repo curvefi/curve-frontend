@@ -4,7 +4,7 @@ import { LeverageInput } from '@/llamalend/features/borrow/components/LeverageIn
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { getMaxBorrowAmount } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
-import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
+import { ControllerApprovalModal } from '@/llamalend/widgets/action-card/ControllerApprovalModal'
 import { LoanActionSettings } from '@/llamalend/widgets/action-card/LoanActionSettings'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
 import { LowSolvencyActionModal } from '@/llamalend/widgets/action-card/LowSolvencyActionModal'
@@ -50,15 +50,14 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
     error,
     isApproved,
     isControllerApproved,
-    delegationModal,
+    controllerApprovalModal,
     userAddress,
     formErrors,
     routes,
     max,
     leverage,
-    showUserBorrowed,
-    isLeverageSupported,
-    isZapLeveraged,
+    isLeverageAvailable,
+    showBorrowToWallet,
     exchangeRate,
     priceImpact,
     disabledAlert,
@@ -68,10 +67,12 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
   const { update: updateForm } = form
 
   const leverageEnabled = toQuery(values.leverageEnabled, collateralEvents)
+  // the "Borrow to wallet" checkbox shows the inverse of the leverage checkbox
+  const borrowToWallet = mapQuery(leverageEnabled, enabled => enabled === false)
   const maxDebt = mapQuery(max.debt, ({ maxDebt }) => maxDebt)
   const onMax = useCallback(() => {
-    const { maxDebt: debt, router } = assert(max.debt.data, 'expected max debt data')
-    if (router) routes?.onChange(router)
+    const { maxDebt: debt, routeProvider } = assert(max.debt.data, 'expected max debt data')
+    if (routeProvider) routes?.onChange(routeProvider)
     updateForm({ debt: getMaxBorrowAmount(debt, values.leverageEnabled) })
   }, [max.debt.data, routes, updateForm, values.leverageEnabled])
 
@@ -113,19 +114,6 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
           testId="borrow-more-input-collateral"
           network={network}
         />
-        {showUserBorrowed && (
-          <LoanFormTokenInput
-            label={t`Add borrowed from wallet`}
-            token={borrowToken}
-            blockchainId={network.blockchainId}
-            name="userBorrowed"
-            form={form}
-            max={max.userBorrowed}
-            testId="borrow-more-input-user-borrowed"
-            network={network}
-          />
-        )}
-
         <LoanFormTokenInput
           label={t`Amount to borrow`}
           token={borrowToken}
@@ -148,12 +136,12 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
           }
         />
       </Stack>
-      {isLeverageSupported &&
-        (isZapLeveraged ? (
+      {isLeverageAvailable &&
+        (showBorrowToWallet ? (
           <>
             {settings}
             <BorrowToWalletCheckbox
-              checked={mapQuery(leverageEnabled, enabled => enabled === false)}
+              checked={borrowToWallet}
               onChange={event =>
                 updateForm({ leverageEnabled: !event.target.checked, routeId: undefined }, { mode: 'immediate' })
               }
@@ -186,18 +174,11 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
         {disabledAlert && <AlertDisableForm>{disabledAlert.message}</AlertDisableForm>}
       </EvmFormButton>
       <LowSolvencyActionModal {...solvencyModal} action="borrow" tokenSymbol={collateralToken?.symbol} />
-      <LeverageDelegationModal {...delegationModal} />
+      <ControllerApprovalModal {...controllerApprovalModal} />
       <FormAlerts
         error={error}
         formErrors={formErrors}
-        handledErrors={notFalsy(
-          'userCollateral',
-          max.userCollateral.fieldName,
-          showUserBorrowed && 'userBorrowed',
-          showUserBorrowed && max.userBorrowed.fieldName,
-          'debt',
-          max.debt.fieldName,
-        )}
+        handledErrors={notFalsy('userCollateral', max.userCollateral.fieldName, 'debt', max.debt.fieldName)}
         userAddress={userAddress}
       />
     </Form>

@@ -56,6 +56,6 @@ export const {
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false, requireIsFull: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false, requireIsFull: false }),
   dependencies: params => [getUserStateKey(params)],
 })
