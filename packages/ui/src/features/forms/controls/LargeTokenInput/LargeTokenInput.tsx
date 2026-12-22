@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { maybe, maybes } from '@primitives/objects.utils'
+import { maybe, maybes, notFalsy } from '@primitives/objects.utils'
 import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { SelectableChip } from '@ui/components/SelectableChip'
 import { WithSkeleton } from '@ui/components/WithSkeleton'
@@ -15,7 +15,7 @@ import { TRANSITION_FUNCTION } from '@ui/features/themes/design/0_primitives'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useResettableState } from '@ui/hooks/useResettableState'
 import { useUnique } from '@ui/hooks/useUnique'
-import { decimal } from '@ui/lib/decimal'
+import { decimal, decimalMin } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { PLACEHOLDERS } from '@ui/lib/skeleton'
 import { Balance, type Props as BalanceProps } from './Balance'
@@ -242,7 +242,6 @@ export const LargeTokenInput = ({
   useImperativeHandle(ref, () => ({ resetBalance }), [resetBalance])
 
   const walletValue = toValue(walletBalance?.balance)
-  const onWalletBalance = useCallback(() => handleBalanceChange(walletValue), [handleBalanceChange, walletValue])
 
   const componentId = useId()
 
@@ -360,7 +359,15 @@ export const LargeTokenInput = ({
               </Stack>
             )}
 
-            {walletBalance && <Balance disabled={disabled} {...walletBalance} onClick={onWalletBalance} />}
+            {walletBalance && (
+              <Balance
+                {...walletBalance}
+                disabled={maxDisabled || walletBalance.disabled}
+                onClick={() =>
+                  handleBalanceChange(walletValue && decimalMin(...notFalsy(walletValue, maxBalanceValue)))
+                }
+              />
+            )}
           </Stack>
         )}
 
