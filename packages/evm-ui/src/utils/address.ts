@@ -54,6 +54,9 @@ export const ARC_USDC_ADDRESS = '0x3600000000000000000000000000000000000000' as 
 export const ARAGON_OWNERSHIP_VOTING = '0xe478de485ad2fe566d49342cbd03e49ed7db3356' as const
 export const ARAGON_OWNERSHIP_AGENT = '0x40907540d8a6c65c637785e8f8b742ae6b0b9968' as const
 export const GAUGE_CONTROLLER = '0x2f50d538606fa9edd2b11e2446beb18c9d5846bb' as const
+export const GAUGE_CONTROLLER_ADMIN = '0x81bce669b6c72a46a9eee42525ef7d1b32bef6f8' as const
+export const GAUGE_LISTER = '0x2066a0fe141218e05e0e559351c8df887d9ae5c5' as const
+export const GAUGE_VALIDATOR = '0x888888c34a46d0b2a34e9204e5273208e670e784' as const
 
 export const CRVUSD = {
   symbol: 'crvUSD',

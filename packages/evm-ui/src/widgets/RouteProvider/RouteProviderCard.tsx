@@ -37,7 +37,7 @@ export type RouteProviderCardProps = {
   tokenOut: Partial<{ symbol: string | undefined; address: Address; decimals: number }> & { usdRate: QueryProp<number> }
   isSelected: boolean
   bestOutputAmount: Decimal | undefined
-  router: RouteProvider
+  routeProvider: RouteProvider
   onSelect: (provider: RouteProvider) => void
   chainId: number
   isThirdPartyEnabled: boolean
@@ -56,20 +56,20 @@ export const RouteProviderCard = ({
   isSelected,
   bestOutputAmount,
   onSelect,
-  router,
+  routeProvider,
   chainId,
   isThirdPartyEnabled,
 }: RouteProviderCardProps) => {
   const out = maybes([route, decimals], ({ amountOut }, decimals) => fromWei(amountOut[0], decimals))
   const { data: gasEstimate } = useEstimateGasValue(chainId, route?.gas)
-  const Icon = RouteProviderIcons[router]
-  const disabledTooltip = t`${RouteProviderLabels[router]} is unavailable on ${getChainName(chainId)}.`
-  const isThirdParty = isExternalRouteProvider(router)
-  const interactivity = getRouteInteractivity(router, enabled, isThirdPartyEnabled)
+  const Icon = RouteProviderIcons[routeProvider]
+  const disabledTooltip = t`${RouteProviderLabels[routeProvider]} is unavailable on ${getChainName(chainId)}.`
+  const isThirdParty = isExternalRouteProvider(routeProvider)
+  const interactivity = getRouteInteractivity(routeProvider, enabled, isThirdPartyEnabled)
   return (
     <WithWrapper shouldWrap={interactivity === 'unavailable'} Wrapper={Tooltip} title={disabledTooltip}>
       <SelectableCard
-        onClick={interactivity === 'selectable' ? () => onSelect(router) : undefined}
+        onClick={interactivity === 'selectable' ? () => onSelect(routeProvider) : undefined}
         disabled={interactivity === 'locked'}
         isSelected={isSelected}
         isError={!!error}
@@ -96,7 +96,7 @@ export const RouteProviderCard = ({
             <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xxs }}>
               <Icon />
               <Typography variant="bodyXsRegular" color="textSecondary">
-                {RouteProviderLabels[router]}
+                {RouteProviderLabels[routeProvider]}
               </Typography>
               {isThirdParty && <ThirdPartyTag />}
             </Stack>

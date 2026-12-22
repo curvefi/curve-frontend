@@ -19,7 +19,7 @@ export function usePositionPnlAndEquity(params: UserMarketParams, enabled = true
   const { address: userAddress } = useConnection()
   const position = useUserState(params, enabled)
   const oraclePrice = useMarketOraclePrice(params, enabled)
-  // The prices API reports V0 zap leverage as plain borrows and repays, so their events can't give the position's capital
+  // The prices API reports ZapV0 leverage as unleveraged borrows and repays, so their events can't give the position's capital
   const isPnlEnabled = enabled && !isZapV0MintMarket(blockchainId, controllerAddress)
   const capital = usePositionCapital(
     marketType,

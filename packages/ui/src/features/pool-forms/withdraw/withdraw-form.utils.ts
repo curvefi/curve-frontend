@@ -1,9 +1,16 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, notFalsy, type Nullish } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'
-import { type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
+import { type AllowUndefined, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { decimal } from '@ui/lib/decimal'
-import { getPoolAmounts, getPoolMaxAmounts, poolAmountField, type PoolTokenFields } from '../pool-form.utils'
+import {
+  getPoolAmounts,
+  getPoolMaxAmounts,
+  poolAmountField,
+  type PoolTokenComputed,
+  type PoolTokenField,
+  type PoolTokenValues,
+} from '../pool-form.utils'
 import type { PoolToken } from '../PoolTokenInput'
 import { calculateMinimumReceived } from '../swap/swap.utils'
 
@@ -21,7 +28,7 @@ export type WithdrawMutation = {
   maxLpAmount: Decimal
   slippage: Decimal
   supply: Decimal
-  seedLock: Decimal
+  seedLock: Decimal | undefined // stellar only, undefined in evm
 }
 
 type WithdrawQuoteFields = {
@@ -29,7 +36,7 @@ type WithdrawQuoteFields = {
   decimals: (number | undefined)[] | undefined
   maxLpAmount: Decimal | undefined
   supply: Decimal | undefined
-  seedLock: Decimal | undefined
+  seedLock: Decimal | undefined // stellar only, undefined in evm
   expectedLp: Decimal | undefined
   slippage: Decimal
 }
@@ -40,23 +47,27 @@ export type OneCoinWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'sli
   tokenIndex: number
 }
 
-type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
+export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
   quotedAmount: Decimal | undefined
   poolReserve: Decimal | undefined
 }
 
-export type OneCoinWithdrawFormValues = OneCoinWithdrawValues & Partial<OneCoinWithdrawComputed>
+export type OneCoinWithdrawFormValues = OneCoinWithdrawValues & AllowUndefined<OneCoinWithdrawComputed>
 
-export type AdvancedWithdrawFormValues = WithdrawQuoteFields &
-  PoolTokenFields & { lpAmount: Decimal | undefined; isBalanced: boolean }
+export type AdvancedWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> &
+  PoolTokenValues & { lpAmount: Decimal | undefined; isBalanced: boolean }
+
+export type AdvancedWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & PoolTokenComputed
+
+export type AdvancedWithdrawFormValues = AdvancedWithdrawValues & AdvancedWithdrawComputed
 
 /** The resolved quote supplies the LP burn for both manual amounts and Max. */
-export const getOneCoinWithdrawParams = ({
+export const getOneCoinWithdrawParams = <T extends OneCoinWithdrawFormValues>({
   tokenIndex,
   quotedAmount,
   poolReserve,
   ...values
-}: OneCoinWithdrawFormValues) => ({
+}: T) => ({
   ...values,
   mode: 'one-coin' as const,
   tokenIndex,
@@ -65,7 +76,11 @@ export const getOneCoinWithdrawParams = ({
   maxAmounts: getPoolAmounts({ [poolAmountField(tokenIndex)]: poolReserve }, values.decimals?.length),
 })
 
-export const getAdvancedWithdrawParams = (values: AdvancedWithdrawFormValues) => ({
+export const getAdvancedWithdrawParams = <
+  T extends Pick<AdvancedWithdrawFormValues, 'isBalanced' | 'decimals' | PoolTokenField>,
+>(
+  values: T,
+) => ({
   ...values,
   mode: values.isBalanced ? ('balanced' as const) : ('unbalanced' as const),
   tokenIndex: undefined,

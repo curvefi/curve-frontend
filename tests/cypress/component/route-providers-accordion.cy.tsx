@@ -14,12 +14,12 @@ const betterThirdPartyQueries = mockRouteQueries(
 
 const mountAccordion = ({
   queries = betterThirdPartyQueries,
-  selectedRouter = 'curve',
+  selectedRouteProvider = 'curve',
   isThirdPartyEnabled = false,
   onThirdPartyChange = () => undefined,
 }: {
   queries?: RouteQueries
-  selectedRouter?: RouteProvider
+  selectedRouteProvider?: RouteProvider
   isThirdPartyEnabled?: boolean
   onThirdPartyChange?: (enabled: boolean) => void
 } = {}) => {
@@ -29,15 +29,15 @@ const mountAccordion = ({
       <RouteProvidersAccordion
         queries={queries}
         enabled
-        selectedRoute={queries[selectedRouter].data ?? undefined}
-        selectedRouter={selectedRouter}
+        selectedRoute={queries[selectedRouteProvider].data ?? undefined}
+        selectedRouteProvider={selectedRouteProvider}
         onChange={() => undefined}
         tokenOut={{ symbol: 'crvUSD', decimals: 18, usdRate: constQ(1) }}
         isExpanded={isExpanded}
         onToggle={() => setIsExpanded(expanded => !expanded)}
         onRefresh={() => undefined}
         chainId={1}
-        providers={RouteProviders}
+        routeProviders={RouteProviders}
         thirdPartyRoutes={{ ...mockThirdPartyRoutes, isEnabled: isThirdPartyEnabled, onChange: onThirdPartyChange }}
       />
     )
@@ -88,7 +88,7 @@ describe('RouteProvidersAccordion third-party routes', () => {
   })
 
   it('tags a selected third-party route in the closed row', () => {
-    mountAccordion({ selectedRouter: 'enso', isThirdPartyEnabled: true })
+    mountAccordion({ selectedRouteProvider: 'enso', isThirdPartyEnabled: true })
     cy.get('[data-testid="route-provider-third-party-tag"]').should('be.visible')
   })
 })

@@ -97,7 +97,8 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
   } = useWithdrawMutation({ chainId, poolAddress, onReset: () => reset(userDefaultValues) })
 
   const { canBalance, lpAmountUsd, getUpdatesFromLpAmount, getUpdatesFromTokenAmount } = createBalancedWithdraw({
-    values,
+    lpAmount: values.lpAmount,
+    decimals,
     tokens,
     tokenCount,
     reserves,

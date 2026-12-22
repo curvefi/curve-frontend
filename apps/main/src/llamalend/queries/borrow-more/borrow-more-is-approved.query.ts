@@ -37,5 +37,5 @@ export const {
     }
   },
   category: 'llamalend.borrowMore',
-  validationSuite: borrowMoreValidationSuite({ leverageRequired: false }),
+  validationSuite: borrowMoreValidationSuite({ requireLeverageEnabled: false }),
 })

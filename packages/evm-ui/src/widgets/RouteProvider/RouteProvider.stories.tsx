@@ -11,7 +11,7 @@ import { TestQueryProvider } from '@ui/features/queries/test-query.provider.test
 import { constQ, q } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { useResettableState } from '@ui/hooks/useResettableState'
-import { type RouteProviderProps, RouteProvidersAccordion } from './RouteProvidersAccordion'
+import { type RouteProvidersAccordionProps, RouteProvidersAccordion } from './RouteProvidersAccordion'
 
 const { MaxWidth } = SizesAndSpaces
 const mockedWagmiConfig = createImpersonationConfig()
@@ -23,14 +23,18 @@ const RouteProviderStory = ({
   queries: routes,
   queryData,
   selectedRoute: givenSelectedRoute,
+  selectedRouteProvider: givenSelectedRouteProvider,
   thirdPartyRoutes,
   ...args
-}: RouteProviderProps & {
+}: RouteProvidersAccordionProps & {
   isLoading?: boolean
   isFetching?: boolean
   queryData?: ComponentProps<typeof TestQueryProvider>['data']
 }) => {
-  const [selectedRouter, setSelectedRouter] = useResettableState(givenSelectedRoute?.router, [givenSelectedRoute])
+  const [selectedRouteProvider, setSelectedRouteProvider] = useResettableState(
+    givenSelectedRouteProvider ?? givenSelectedRoute?.router,
+    [givenSelectedRouteProvider, givenSelectedRoute],
+  )
   const [isLoading, setIsLoading] = useResettableState(givenIsLoading ?? false, [givenIsLoading])
   const [isThirdPartyEnabled, setThirdPartyEnabled] = useResettableState(thirdPartyRoutes.isEnabled, [
     thirdPartyRoutes.isEnabled,
@@ -50,10 +54,10 @@ const RouteProviderStory = ({
               () => mapRecord(routes, (_, route) => ({ ...route, isLoading, isFetching: isLoading || isFetching })),
               [isLoading, isFetching, routes],
             )}
-            selectedRoute={selectedRouter && (routes[selectedRouter]?.data ?? undefined)}
-            selectedRouter={selectedRouter}
+            selectedRoute={selectedRouteProvider && (routes[selectedRouteProvider]?.data ?? undefined)}
+            selectedRouteProvider={selectedRouteProvider}
             thirdPartyRoutes={{ ...thirdPartyRoutes, isEnabled: isThirdPartyEnabled, onChange: setThirdPartyEnabled }}
-            onChange={setSelectedRouter}
+            onChange={setSelectedRouteProvider}
             isExpanded={isExpanded}
             onToggle={useCallback(() => setIsExpanded(v => !v), [setIsExpanded])}
             onRefresh={useCallback(() => {
@@ -74,9 +78,9 @@ const meta: Meta<typeof RouteProviderStory> = {
   args: {
     chainId: 1,
     queries: mockRouteQueries(mockRoutes),
-    providers: RouteProviders,
+    routeProviders: RouteProviders,
     selectedRoute: mockRoutes[0],
-    selectedRouter: mockRoutes[0].router,
+    selectedRouteProvider: mockRoutes[0].router,
     tokenOut: { symbol: 'crvUSD', decimals: 18, usdRate: constQ(1) },
     isExpanded: false,
     onChange: () => undefined,
@@ -103,7 +107,7 @@ export const ThirdPartyRouteSelected: Story = {
   args: {
     ...ThirdPartyRoutesEnabled.args,
     selectedRoute: mockRoutes.find(({ router }) => router === 'enso'),
-    selectedRouter: 'enso',
+    selectedRouteProvider: 'enso',
   },
 }
 

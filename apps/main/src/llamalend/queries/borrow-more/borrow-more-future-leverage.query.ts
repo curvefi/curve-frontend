@@ -1,6 +1,6 @@
 import { getBorrowMoreImplementationArgs } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import type { BorrowMoreParams, BorrowMoreQuery } from '@/llamalend/queries/validation/borrow-more.validation'
-import { borrowMoreLeverageValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
+import { leveragedBorrowMoreValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { q } from '@ui/features/queries/util'
@@ -62,14 +62,14 @@ export const { useQuery: useBorrowMoreFutureLeverage, invalidate: invalidateBorr
     }
   },
   category: 'llamalend.borrowMore',
-  validationSuite: borrowMoreLeverageValidationSuite,
+  validationSuite: leveragedBorrowMoreValidationSuite,
 })
 
 /**
  * Returns the future leverage for borrowing more, when `params` are valid. Otherwise, returns the current leverage
  * @deprecated Collateral leverage: collateral ÷ collateral deposited by the user, wrong after soft liquidation. Use `useEquityLeverage`.
  */
-export function useBorrowMoreLeverage(params: BorrowMoreParams, enabled?: boolean) {
+export function useBorrowMoreCollateralLeverage(params: BorrowMoreParams, enabled?: boolean) {
   const current = useUserCurrentLeverage(params, enabled)
   const future = useBorrowMoreFutureLeverage(params, enabled)
   return q(future.isEnabled ? future : current)

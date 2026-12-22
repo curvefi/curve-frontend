@@ -22,8 +22,10 @@ export const useMarketColumns = ({
   migration,
 }: MarketTable) => {
   const isPositionPnl = useLlamalendPositionPnl()
-  const isEquityLeverage = useLlamalendEquityLeverage()
-  const hiddenLeverageColumn: string = isEquityLeverage ? MarketColumnId.MaxLeverage : MarketColumnId.MaxEquityLeverage
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
+  const hiddenLeverageColumn: string = isEquityLeverageFlag
+    ? MarketColumnId.MaxLeverage
+    : MarketColumnId.MaxEquityLeverage
   const columns = tableColumns.filter(
     ({ id }) => (isPositionPnl || !POSITION_PNL_COLUMNS.includes(id)) && id !== hiddenLeverageColumn,
   )

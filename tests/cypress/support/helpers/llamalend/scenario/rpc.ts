@@ -95,9 +95,10 @@ export const setupRpcScenario = ({
         })
       })
       cy.log(`Funded some eth, collateral and borrowed tokens to ${userAddress} in vnet ${scenario.vnet.slug}`)
-      cy.intercept('GET', '**/api/router/v1/routes*').as('routerRoutes')
-      // todo: 0x finds no route, remove this once its API key authenticates again
-      cy.intercept({ method: 'GET', pathname: '/api/router/v1/routes', query: { router: '0x' } }, { body: [] })
+      // only the curve router: others can go through pools that need a price pushed seconds ago, which the fork never gets
+      cy.intercept({ method: 'GET', pathname: '/api/router/v1/routes' }, req => {
+        if (req.query.router !== 'curve') req.reply({ body: [] })
+      }).as('routerRoutes')
     })
   }
 

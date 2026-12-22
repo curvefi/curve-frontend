@@ -1,15 +1,3 @@
-export const abi = [
-  {
-    constant: false,
-    inputs: [
-      { name: '_target', type: 'address' },
-      { name: '_ethValue', type: 'uint256' },
-      { name: '_data', type: 'bytes' },
-    ],
-    name: 'execute',
-    outputs: [],
-    payable: false,
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-] as const
+import { parseAbi } from 'viem'
+
+export const abi = parseAbi(['function execute(address _target, uint256 _ethValue, bytes _data)'])

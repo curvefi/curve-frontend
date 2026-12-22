@@ -1,4 +1,4 @@
-import { formatCryptoA } from '@/dex/components/PageCreatePool/constants'
+import { formatCryptoA, getCryptoParameterConfig } from '@/dex/components/PageCreatePool/constants'
 import {
   CategoryDataRow,
   ExtraMarginRow,
@@ -8,6 +8,7 @@ import {
 } from '@/dex/components/PageCreatePool/Summary/styles'
 import { isTricrypto } from '@/dex/components/PageCreatePool/utils'
 import { useNetworkByChain } from '@/dex/entities/networks'
+import { useTwoCryptoV31Blueprint } from '@/dex/queries/create-pool/two-crypto-blueprint.query'
 import { useStore } from '@/dex/store/useStore'
 import { ChainId } from '@/dex/types/main.types'
 import { t } from '@ui/lib/i18n'
@@ -27,7 +28,15 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
   const cryptoA = useStore(state => state.createPool.parameters.cryptoA)
   const adjustmentStep = useStore(state => state.createPool.parameters.adjustmentStep)
   const swapType = useStore(state => state.createPool.swapType)
+  const preset = useStore(state => state.createPool.poolPresetIndex)
+  const blueprint = useTwoCryptoV31Blueprint({ chainId })
   const { data: network } = useNetworkByChain({ chainId })
+  const { allowedExtraProfitLabel, adjustmentStepLabel } = getCryptoParameterConfig(
+    swapType,
+    tokensInPool.tokenAmount,
+    preset,
+    blueprint,
+  )
 
   return (
     <>
@@ -93,7 +102,7 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
             )}
           </CategoryDataRow>
           <CategoryDataRow>
-            <SummaryDataTitle>{t`Allowed Extra Profit:`}</SummaryDataTitle>
+            <SummaryDataTitle>{allowedExtraProfitLabel}:</SummaryDataTitle>
             {allowedExtraProfit === '' ? (
               <SummaryDataPlaceholder>-</SummaryDataPlaceholder>
             ) : (
@@ -109,7 +118,7 @@ export const CryptoswapParameters = ({ chainId }: Props) => {
             )}
           </CategoryDataRow>
           <CategoryDataRow>
-            <SummaryDataTitle>{t`Adjustment Step:`}</SummaryDataTitle>
+            <SummaryDataTitle>{adjustmentStepLabel}:</SummaryDataTitle>
             {adjustmentStep === '' ? (
               <SummaryDataPlaceholder>-</SummaryDataPlaceholder>
             ) : (

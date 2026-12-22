@@ -7,6 +7,7 @@ import {
   ensoRoute,
   getProviderRequest,
   mockFetch,
+  SANCTIONED_USER,
   USER,
   setupRouterApiServer,
   WETH,
@@ -45,6 +46,15 @@ const SLIPPAGE_CASES = [
 
 describe('GET routes mocked unit tests', () => {
   const { getRoutes } = setupRouterApiServer()
+
+  it('rejects a sanctioned wallet regardless of casing before calling the provider', async () => {
+    const fetchMock = mockFetch(ensoRoute())
+
+    const { statusCode } = await getRoutes('enso', { userAddress: SANCTIONED_USER })
+
+    expect(statusCode).toBe(403)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 
   it.each([
     { router: '0x', reason: '0x has no liquidity', response: { liquidityAvailable: false } },

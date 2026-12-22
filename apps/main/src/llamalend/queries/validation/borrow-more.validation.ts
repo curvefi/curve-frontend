@@ -1,5 +1,5 @@
 import { skipWhen, test } from 'vest'
-import { isRouterRequired, tryGetMarket } from '@/llamalend/llama.utils'
+import { isRouteProviderRequired, tryGetMarket } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { getBorrowMoreImplementation } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import {
@@ -7,7 +7,6 @@ import {
   validateDebt,
   validateLeverageEnabled,
   validateLeverageSupported,
-  validateMaxBorrowed,
   validateMaxCollateral,
   validateMaxDebt,
   validateRoute,
@@ -39,7 +38,7 @@ export type BorrowMoreMutation = {
   routeId: string | undefined
 }
 
-export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal; maxBorrowed: Decimal }
+export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal }
 
 export type BorrowMoreFormValues = AllowUndefined<BorrowMoreMutation, 'userCollateral' | 'userBorrowed' | 'debt'>
 export type BorrowMoreForm = BorrowMoreFormValues & AllowUndefined<BorrowMoreCalculatedValues>
@@ -65,7 +64,7 @@ const validateBorrowMoreFieldsForMarket = ({
   const market = tryGetMarket(marketId)
   skipWhen(!market, () => {
     const [type] = market ? getBorrowMoreImplementation(market, leverageEnabled) : []
-    validateRoute(routeId, !!(debt && leverageEnabled && type && isRouterRequired(type)))
+    validateRoute(routeId, !!(debt && leverageEnabled && type && isRouteProviderRequired(type)))
     skipWhen(type == null, () => {
       test('userBorrowed', `Borrow amount is not supported for borrow more ${type}`, () => {
         enforce(+(userBorrowed ?? '0')).equals(0)
@@ -81,7 +80,6 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       userCollateral = '0',
       userBorrowed = '0',
       debt,
-      maxBorrowed,
       maxCollateral,
       maxDebt,
       slippage,
@@ -91,7 +89,6 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       validateUserCollateral(userCollateral, { required: false })
       validateMaxCollateral(userCollateral, maxCollateral, { required: false })
       validateUserBorrowed(userBorrowed)
-      validateMaxBorrowed(userBorrowed, { label: `debt amount`, maxBorrowed, required: true })
       validateDebt(debt, { required: true })
       validateMaxDebt(debt, maxDebt, { required: true })
       validateSlippage({ slippage })
@@ -116,15 +113,15 @@ export const borrowMoreValidationGroup = <IChainId extends number>(
     isControllerApproved,
   }: BorrowMoreParams<IChainId> & { isControllerApproved?: boolean },
   {
-    leverageRequired = false,
-    debtRequired = false,
-    maxDebtRequired = debtRequired,
-    ignoreMaxDebt = !maxDebtRequired,
+    requireLeverageEnabled = false,
+    requireDebt = false,
+    requireMaxDebt = requireDebt,
+    ignoreMaxDebt = !requireMaxDebt,
     requireControllerApproval = false,
   }: {
-    leverageRequired?: boolean
-    debtRequired?: boolean
-    maxDebtRequired?: boolean
+    requireLeverageEnabled?: boolean
+    requireDebt?: boolean
+    requireMaxDebt?: boolean
     ignoreMaxDebt?: boolean
     requireControllerApproval?: boolean
   } = {},
@@ -135,40 +132,45 @@ export const borrowMoreValidationGroup = <IChainId extends number>(
   evmAddressValidationGroup({ evmAddress: userAddress })
   validateUserCollateral(userCollateral, { required: false })
   validateUserBorrowed(userBorrowed)
-  validateDebt(debt, { required: debtRequired })
-  if (!ignoreMaxDebt) validateMaxDebt(debt, maxDebt, { required: maxDebtRequired })
+  validateDebt(debt, { required: requireDebt })
+  if (!ignoreMaxDebt) validateMaxDebt(debt, maxDebt, { required: requireMaxDebt })
   validateBorrowMoreFieldsForMarket({ marketId, leverageEnabled, routeId, debt, userBorrowed })
   validateRouteCalldata(routeId, tryGetMarket(marketId))
   validateSlippage({ slippage })
-  validateLeverageEnabled(leverageEnabled, { required: leverageRequired })
-  validateLeverageSupported(marketId, { required: leverageRequired })
+  validateLeverageEnabled(leverageEnabled, { required: requireLeverageEnabled })
+  validateLeverageSupported(marketId, { required: requireLeverageEnabled })
   validateControllerApproval(isControllerApproved, { required: requireControllerApproval })
 }
 
 export const borrowMoreValidationSuite = ({
-  leverageRequired,
-  debtRequired = false,
-  maxDebtRequired = debtRequired,
+  requireLeverageEnabled,
+  requireDebt = false,
+  requireMaxDebt = requireDebt,
   requireControllerApproval = false,
 }: {
-  leverageRequired: boolean
-  debtRequired?: boolean
-  maxDebtRequired?: boolean
+  requireLeverageEnabled: boolean
+  requireDebt?: boolean
+  requireMaxDebt?: boolean
   requireControllerApproval?: boolean
 }) =>
   createValidationSuite((params: BorrowMoreParams & { isControllerApproved?: boolean }) =>
-    borrowMoreValidationGroup(params, { leverageRequired, debtRequired, maxDebtRequired, requireControllerApproval }),
+    borrowMoreValidationGroup(params, {
+      requireLeverageEnabled,
+      requireDebt,
+      requireMaxDebt,
+      requireControllerApproval,
+    }),
   )
 
-export const borrowMoreMutationValidationSuite = (leverageProviders: readonly RouteProvider[] | undefined) =>
+export const borrowMoreMutationValidationSuite = (allowedRouteProviders: readonly RouteProvider[] | undefined) =>
   createValidationSuite((params: BorrowMoreParams) => {
-    borrowMoreValidationGroup(params, { debtRequired: true, maxDebtRequired: true })
+    borrowMoreValidationGroup(params, { requireDebt: true, requireMaxDebt: true })
     validateDebt(params.debt)
     const market = tryGetMarket(params.marketId)
     const [type] = market ? getBorrowMoreImplementation(market, params.leverageEnabled) : []
-    validateRouteProvider(params.routeId, leverageProviders, type === 'zapV2')
+    validateRouteProvider(params.routeId, allowedRouteProviders, type === 'zapV2')
   })
 
-export const borrowMoreLeverageValidationSuite = createValidationSuite((params: BorrowMoreParams) =>
-  borrowMoreValidationGroup(params, { leverageRequired: true, debtRequired: true, maxDebtRequired: false }),
+export const leveragedBorrowMoreValidationSuite = createValidationSuite((params: BorrowMoreParams) =>
+  borrowMoreValidationGroup(params, { requireLeverageEnabled: true, requireDebt: true, requireMaxDebt: false }),
 )

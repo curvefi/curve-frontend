@@ -35,5 +35,5 @@ export const { invalidate: invalidateRepayRouteImage } = queryFactory({
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: true, validateMax: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: true, validateMax: false }),
 })

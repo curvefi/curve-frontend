@@ -25,18 +25,18 @@ import { ThirdPartyTag } from './ThirdPartyTag'
 
 const { Spacing } = SizesAndSpaces
 
-export type RouteProviderProps = {
+export type RouteProvidersAccordionProps = {
   queries: RouteQueries
   enabled: boolean
   selectedRoute: RouteResponse | undefined
-  selectedRouter: RouteProvider | undefined
-  onChange: (router: RouteProvider) => void
+  selectedRouteProvider: RouteProvider | undefined
+  onChange: (routeProvider: RouteProvider) => void
   tokenOut: RouteProviderCardProps['tokenOut']
   isExpanded: boolean
   onToggle: () => void
   onRefresh: () => void
   chainId: number
-  providers: readonly RouteProvider[]
+  routeProviders: readonly RouteProvider[]
   thirdPartyRoutes: ThirdPartyRoutes
 }
 
@@ -61,24 +61,25 @@ export const RouteProvidersAccordion = ({
   queries,
   enabled,
   selectedRoute,
-  selectedRouter,
+  selectedRouteProvider,
   onChange,
   tokenOut,
   isExpanded,
   onToggle,
   onRefresh,
   chainId,
-  providers,
+  routeProviders,
   thirdPartyRoutes,
-}: RouteProviderProps) => {
-  const queryList = useMemo(() => providers.map(provider => queries[provider]), [providers, queries])
+}: RouteProvidersAccordionProps) => {
+  const queryList = useMemo(() => routeProviders.map(provider => queries[provider]), [routeProviders, queries])
   const maxAmountOut = useMemo(
     () => decimalMax(...notFalsyArray(...queryList.map(({ data }) => data?.amountOut))),
     [queryList],
   )
-  const [thirdPartyProviders, curveProviders] = partition(providers, isExternalRouteProvider)
-  const selectedQuery = maybe(selectedRouter, router => queries[router])
-  const selectedThirdParty = selectedRouter && isExternalRouteProvider(selectedRouter) && selectedRouter
+  const [thirdPartyProviders, curveProviders] = partition(routeProviders, isExternalRouteProvider)
+  const selectedQuery = maybe(selectedRouteProvider, routeProvider => queries[routeProvider])
+  const selectedThirdParty =
+    selectedRouteProvider && isExternalRouteProvider(selectedRouteProvider) && selectedRouteProvider
   const thirdPartyHint =
     !isExpanded &&
     !thirdPartyRoutes.isEnabled &&
@@ -109,12 +110,12 @@ export const RouteProvidersAccordion = ({
               />
             ) : (
               !isExpanded &&
-              (selectedRouter || allLoading ? (
+              (selectedRouteProvider || allLoading ? (
                 <Stack direction="row" sx={{ alignItems: 'center', gap: Spacing.xs }}>
                   {Icon && <Icon />}
                   <TypographySkeleton
                     query={q({
-                      data: selectedRouter && RouteProviderLabels[selectedRouter],
+                      data: selectedRouteProvider && RouteProviderLabels[selectedRouteProvider],
                       isLoading: allLoading,
                       error: selectedQuery?.error ?? null,
                     })}
@@ -157,13 +158,13 @@ export const RouteProvidersAccordion = ({
               </Typography>
             </Stack>
             <Stack sx={{ gap: Spacing.xs }}>
-              {/* we don't need to handle providers.length === 0, this component shouldn't be displayed in that case */}
+              {/* we don't need to handle routeProviders.length === 0, this component shouldn't be displayed in that case */}
               {[...curveProviders, ...thirdPartyProviders].map(provider => (
                 <RouteProviderCard
                   key={provider}
                   tokenOut={tokenOut}
-                  isSelected={provider === selectedRouter}
-                  router={provider}
+                  isSelected={provider === selectedRouteProvider}
+                  routeProvider={provider}
                   query={queries[provider]}
                   bestOutputAmount={maxAmountOut}
                   onSelect={onChange}

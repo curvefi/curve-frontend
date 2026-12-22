@@ -96,6 +96,14 @@ export const checkCurrentDebt = (scenario: FormScenario, expectedCurrentDebt: De
   getActionValue('borrow-debt', category, 'previous').should('equal', expected)
 }
 
+/** Sets a custom slippage through the form's slippage settings */
+export const setSlippage = (slippage: Decimal) => {
+  cy.get('[data-testid="slippage-settings-button"]').click()
+  cy.get('[data-testid="slippage-input"] input').clear().type(slippage)
+  cy.get('[data-testid="slippage-save-button"]').click()
+  getActionValue('borrow-slippage', 'ui.render').should('equal', formatNumber(slippage, 'percent.rate'))
+}
+
 export function touchInput(getInputFn: () => Cypress.Chainable) {
   getInputFn().should('have.value', '')
   getInputFn().type('0')
