@@ -71,7 +71,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
   const supply = mapQuery(usePoolParameters(poolParams), data => data.lpTokenSupply as Decimal)
 
   const [debounced, isDebouncing] = useFormDebounce(values, userDefaultValues)
-  const params = { ...getAdvancedWithdrawParams(debounced), ...poolParams } satisfies WithdrawQuoteParams
+  const params: WithdrawQuoteParams = { ...getAdvancedWithdrawParams(debounced), ...poolParams }
   const expectedLp = q(useWithdrawExpectedLp(params))
   const priceImpact = useWithdrawPriceImpact(params)
 
@@ -113,6 +113,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     params,
     tokens,
     lpBalance: lpTokenBalance,
+    maxLpAmount: lpTokenBalance,
     expectedLp,
     priceImpact,
     hasStaked: Number(gaugeTokenBalance.data) > 0,

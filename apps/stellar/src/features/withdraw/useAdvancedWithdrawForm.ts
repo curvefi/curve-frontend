@@ -122,6 +122,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     hasStaked: false,
     params: getAdvancedWithdrawParams(form.params),
     lpBalance: q(lpBalance),
+    maxLpAmount,
     onSubmit: form.handleSubmit(onSubmit),
     isPending,
     isDisabled: form.isDisabled,
