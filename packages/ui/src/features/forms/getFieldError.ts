@@ -4,7 +4,7 @@ import type { ValidatedForm } from './useFormValidation'
 export type RelatedField<T extends string = string> = T | { field: T[]; ignoreTouched: boolean }
 
 export const getFieldError = (
-  { errors, touchedFields }: Pick<ValidatedForm<Record<string, unknown>>['formState'], 'errors' | 'touchedFields'>,
+  { errors, touchedFields }: ValidatedForm<Record<string, unknown>>['formState'],
   name: string,
   relatedFields?: RelatedField[],
 ) =>
