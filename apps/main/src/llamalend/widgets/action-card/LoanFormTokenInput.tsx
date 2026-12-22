@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback } from 'react'
+import { type ReactNode } from 'react'
 import { useConnection } from 'wagmi'
 import type { LlamaNetwork } from '@/llamalend/llamalend.types'
 import type { INetworkName } from '@curvefi/llamalend-api/lib/interfaces'
@@ -8,24 +8,22 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
 import { TokenLabel } from '@ui/components/TokenLabel'
-import { FormTokenInput, type TokenInputForm } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import { FormTokenInput, type TokenFieldProps } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import { getTokenInputValue } from '@ui/features/forms/controls/LargeTokenInput/large-token-input.utils'
 import type { LargeTokenInputProps } from '@ui/features/forms/controls/LargeTokenInput/LargeTokenInput'
-import type { FormValues } from '@ui/features/forms/useFormValues'
 import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { decimal } from '@ui/lib/decimal'
-import type { FieldName } from '@ui/lib/validation/types'
+import type { ValidationKey } from '@ui/lib/validation/types'
 
 type WalletBalanceProps = NonNullable<LargeTokenInputProps['walletBalance']>
 
-type LoanTokenInputForm<TFieldName extends string> = TokenInputForm<TFieldName> &
-  Pick<FormValues<Record<TFieldName, Decimal | undefined>>, 'update'>
-
 export type LoanFormTokenInputProps<
-  TForm extends LoanTokenInputForm<TFieldName>,
-  TFieldName extends string,
-  TMaxFieldName extends FieldName<TForm['formState']['errors']>,
-> = {
+  TValues extends object,
+  TContext extends object,
+  TComputed extends object,
+  TKey extends string,
+> = TokenFieldProps<TValues, TContext, TComputed, TKey> & {
   label: string
   token: IconToken | undefined
   blockchainId: INetworkName | undefined
@@ -33,10 +31,8 @@ export type LoanFormTokenInputProps<
    * Optional max-value query for this field, including loading and error state.
    * When present, it also carries an optional related max-field name whose errors should be reflected here.
    */
-  max?: QueryProp<Decimal> & { fieldName: TMaxFieldName; onMax?: () => void }
-  relatedFields?: FieldName<TForm['formState']['errors']>[]
-  name: TFieldName
-  form: TForm
+  max?: QueryProp<Decimal> & { fieldName: NoInfer<ValidationKey<TValues & TComputed>>; onMax?: () => void }
+  relatedFields?: NoInfer<ValidationKey<TValues & TComputed>>[]
   testId: string
   message?: LargeTokenInputProps['message']
   maxMessage?: ReactNode
@@ -55,24 +51,22 @@ export type LoanFormTokenInputProps<
    * Called after the form value is set.
    */
   onValueChange?: (value: Decimal | undefined) => void
-  disabled?: boolean
 }
 
 /**
  * A large token input field for loan forms, with balance and max handling.
  */
 export const LoanFormTokenInput = <
-  TForm extends LoanTokenInputForm<TFieldName>,
-  TFieldName extends string,
-  TMaxFieldName extends FieldName<TForm['formState']['errors']>,
+  TValues extends object,
+  TContext extends object,
+  TComputed extends object,
+  K extends string,
 >({
   label,
   token,
   blockchainId,
-  name,
   max,
   relatedFields = [],
-  form,
   testId,
   message,
   maxMessage,
@@ -81,9 +75,8 @@ export const LoanFormTokenInput = <
   tokenSelector,
   hideBalance,
   onValueChange,
-  disabled,
-}: LoanFormTokenInputProps<TForm, TFieldName, TMaxFieldName>) => {
-  const { values, update: updateForm } = form
+  ...field
+}: LoanFormTokenInputProps<TValues, TContext, TComputed, K>) => {
   const { address: userAddress } = useConnection()
   const balance = useTokenBalance({ chainId: network?.chainId, userAddress, tokenAddress: token?.address })
   const usdRate = useTokenUsdRate({ chainId: network?.chainId, tokenAddress: token?.address })
@@ -97,20 +90,9 @@ export const LoanFormTokenInput = <
     prefix: position && LlamaIcon,
   }
 
-  const value = values[name]
-
-  const onBalance = useCallback(
-    (v?: Decimal) => {
-      if (v && max?.onMax && v === max.data) return max.onMax()
-      updateForm(fromEntries([[name, v]]))
-      onValueChange?.(v)
-    },
-    [max, name, onValueChange, updateForm],
-  )
   return (
-    <FormTokenInput
-      form={form}
-      name={name}
+    <FormTokenInput<TValues, TContext, TComputed, K>
+      {...field}
       label={label}
       testId={testId}
       tokenSelector={
@@ -124,13 +106,17 @@ export const LoanFormTokenInput = <
           />
         )
       }
-      onBalance={onBalance}
+      onBalance={(v?: Decimal) => {
+        if (field.disabled) return // non-reachable, but this narrows the type of form.update
+        if (v && max?.onMax && v === max.data) return max.onMax()
+        field.form.update(fromEntries<K, Decimal | undefined>([[field.name, v]]))
+        onValueChange?.(v)
+      }}
       {...(!hideBalance && { walletBalance })}
       relatedFields={max ? [max.fieldName, ...relatedFields] : relatedFields}
       max={max && { balance: max, chips: 'range', onMax: max.onMax }}
-      inputBalanceUsd={mapQuery(usdRate, rate => decimal(rate * +(value ?? 0)))}
+      inputBalanceUsd={mapQuery(usdRate, rate => decimal(rate * +(getTokenInputValue<K>(field) ?? 0)))}
       message={message ?? maxMessage}
-      disabled={disabled}
     />
   )
 }
