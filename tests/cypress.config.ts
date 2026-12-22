@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'cypress'
 import type { TestnetAccount, TestnetConfig } from './cypress/support/helpers/stellar/stellar-testnet.config'
 import { deployStellarStandalone } from './cypress/tasks/stellar-standalone'
-import { createTestnetDeployer } from './cypress/tasks/stellar-testnet'
+import { createTestnetDeployer, type TestnetDeployment } from './cypress/tasks/stellar-testnet'
 import { vitePreprocessor } from './vite-cypress-preprocessor'
 import { assert } from '@primitives/objects.utils'
 
@@ -72,15 +72,16 @@ export default defineConfig({
           return null
         },
         getStellarTestnetConfig: async (rpcUrl: string): Promise<TestnetConfig> => {
-          const { issuer, factory, coins, deployer } = assert(
+          const deployment: TestnetDeployment = assert(
             standaloneDeployment ?? config.env.STELLAR_TESTNET_CONFIG,
             'STELLAR_TESTNET_CONFIG environment variable is not set',
           )
+          deployerPromise ??= createTestnetDeployer(deployment, rpcUrl)
           return {
-            deployer: deployer ?? (await (deployerPromise ??= createTestnetDeployer(standaloneDeployment!, rpcUrl))),
-            issuer: { address: issuer.address },
-            factory,
-            coins,
+            deployer: await deployerPromise,
+            issuer: { address: deployment.issuer.address },
+            factory: deployment.factory,
+            coins: deployment.coins,
           }
         },
       })
