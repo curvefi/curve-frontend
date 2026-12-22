@@ -17,7 +17,7 @@ import { multicall } from '@wagmi/core'
 type ListingQuery = { gaugeAddress: Address }
 type ListingParams = FieldsOf<ListingQuery>
 
-export const { useQuery: useGaugeListing, invalidate: invalidateGaugeListing } = queryFactory({
+export const { useQuery: useGaugeListingEligibility, invalidate: invalidateGaugeListing } = queryFactory({
   queryKey: ({ gaugeAddress }: ListingParams) =>
     ({ name: 'gauge-listing', version: 4, gaugeAddress: gaugeAddress?.toLowerCase() }) as const,
   validationSuite: createValidationSuite(({ gaugeAddress }: ListingParams) => {
@@ -26,6 +26,8 @@ export const { useQuery: useGaugeListing, invalidate: invalidateGaugeListing } =
   category: 'dao.gaugeListing',
   queryFn: async ({ gaugeAddress }: ListingQuery) => {
     const gauge = { address: getAddress(gaugeAddress), abi: gaugeAbi }
+
+    // Determining gauge listing eligibility is a combination of all these function calls, so might as well fetch them with a single multicall.
     const [paused, membership, valid, killed] = await multicall(requireWagmiConfig(), {
       chainId: mainnet.id,
       contracts: [

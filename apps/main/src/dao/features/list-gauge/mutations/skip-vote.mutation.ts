@@ -9,7 +9,7 @@ import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import { CRVUSD, GAUGE_LISTER, waitForApproval } from '@evm-ui/utils'
 import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
-import { invalidateGaugeListing } from '../queries/gauge-listing.query'
+import { invalidateGaugeListing } from '../queries/gauge-listing-eligibility.query'
 import type { SkipVoteForm, SkipVoteMutation } from '../types'
 import { skipVoteValidationSuite } from '../validation/skip-vote.validation'
 
