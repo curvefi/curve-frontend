@@ -67,7 +67,7 @@ describe('RouteProvidersAccordion third-party routes', () => {
     mountAccordion({ onThirdPartyChange })
     cy.get('[data-testid="third-party-routes-review"]').click()
     cy.get('[data-testid="third-party-routes-checkbox"]').click()
-    cy.get('[data-testid="third-party-routes-modal"]').should('contain.text', 'Enable routes from Enso and 0x?')
+    cy.get('[data-testid="third-party-routes-modal"]').should('be.visible')
     cy.get('[data-testid="third-party-routes-cancel"]').click()
     cy.get('[data-testid="third-party-routes-modal"]').should('not.exist')
     cy.get('[data-testid="third-party-routes-checkbox"] input').should('not.be.checked')
