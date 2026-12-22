@@ -90,7 +90,7 @@ export const useCreateVoteMutation = ({ pinataJwt, onReset }: { pinataJwt?: stri
     eventName: 'StartVote',
     logs: data?.receipt.logs.filter(log => isAddressEqual(log.address, ARAGON_OWNERSHIP_VOTING)) ?? [],
   })
-  const { voteId } = votes[0].args
+  const voteId = votes[0]?.args.voteId
 
   const onSubmit = ({ gaugeAddress, description }: CreateVoteForm) =>
     mutate({ gaugeAddress, description } as CreateVoteMutation)
