@@ -17,13 +17,6 @@ export const useControllerApprovalAction = ({
   isControllerApproved: Query<boolean>
 }) => {
   const [isOpen, open, close] = useSwitch(false)
-  return {
-    isRequired: maybe(data, a => !a),
-    isOpen,
-    open,
-    close,
-    isLoading,
-    error,
-    gas: q(useControllerApprovalEstimateGas({ chainId, marketId, userAddress }, isOpen)),
-  }
+  const gas = q(useControllerApprovalEstimateGas({ chainId, marketId, userAddress }, isOpen))
+  return { isRequired: maybe(data, a => !a), isOpen, open, close, isLoading, error, gas }
 }
