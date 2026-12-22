@@ -21,6 +21,7 @@ export const CheckboxField = ({
   endContent,
   collapsible,
   disabled = false,
+  minHeight,
 }: {
   /** A query shows a spinner and disables the checkbox while loading, and an error icon when it fails */
   checked: QueryOrValue<boolean | undefined>
@@ -33,10 +34,11 @@ export const CheckboxField = ({
   endContent?: ReactNode
   /** Collapsible content displayed when the checkbox is checked. */
   collapsible?: ReactNode
+  minHeight?: `${number}rem`
 }) => {
   const { data, isLoading, error } = toQuery(checked)
   return (
-    <Stack>
+    <Stack sx={{ minHeight, justifyContent: 'center' }}>
       <Stack
         direction="row"
         sx={{ justifyContent: 'space-between', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' }}

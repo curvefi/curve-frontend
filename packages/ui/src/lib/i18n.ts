@@ -1,5 +1,4 @@
 import { ReactNode } from 'react'
-import { notFalsy } from '@primitives/objects.utils'
 
 /**
  * Placeholder for a translation function, so that we can introduce a real one later.
@@ -10,10 +9,6 @@ import { notFalsy } from '@primitives/objects.utils'
 export const t = (key: string | readonly string[], ...template: unknown[]) =>
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/restrict-template-expressions -- Existing violation before enabling this rule.
   Array.isArray(key) ? key.map((k, i) => (i < template.length ? `${k}${template[i]}` : k)).join('') : (key as string)
-
-/** Joins words into a sentence list: `a`, `a and b`, `a, b and c`. */
-export const joinWithAnd = (words: readonly string[]) =>
-  notFalsy(words.slice(0, -1).join(', '), words.at(-1)).join(` ${t`and`} `)
 
 /**
  * Placeholder for a translation component, so that we can introduce a real one later.

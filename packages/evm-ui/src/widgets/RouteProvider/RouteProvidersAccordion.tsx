@@ -130,7 +130,7 @@ export const RouteProvidersAccordion = ({
                   )}
                 </Stack>
               ) : (
-                '-'
+                <Typography variant="bodyXsRegular">-</Typography>
               ))
             )
           }

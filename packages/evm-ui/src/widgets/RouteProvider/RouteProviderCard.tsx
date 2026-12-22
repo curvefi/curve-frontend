@@ -110,7 +110,7 @@ export const RouteProviderCard = ({
                     (out, usd) => `~${formatNumber(parseFloat(out) * usd, 'usd.notional')}`,
                   ),
                   isLoading: isLoading || usdRate.isLoading,
-                  error: error ?? usdRate.error,
+                  error: error ? null : usdRate.error, // avoid two errors visible, usd generally errors if value errors
                 })}
                 placeholder="usd"
                 fallback={t`No route available`}

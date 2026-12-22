@@ -1,23 +1,24 @@
-import { Pages, getCurrentApp, getCurrentNetwork } from '@evm-ui/shared/routes'
+import { getCurrentApp, getCurrentNetwork, Pages } from '@evm-ui/shared/routes'
 import { RouteProviderLabels } from '@evm-ui/widgets/RouteProvider/RouteProviders'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
-import { ExternalRouteProviders, type ExternalRouteProvider } from '@primitives/router.utils'
+import { type ExternalRouteProvider, ExternalRouteProviders } from '@primitives/router.utils'
+import { joinButtonText } from '@primitives/string.utils'
 import { ModalDialog } from '@ui/components/ModalDialog'
 import { RouterLink } from '@ui/components/RouterLink'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { getSearchString, useLocation } from '@ui/hooks/router'
 import { useSwitch } from '@ui/hooks/useSwitch'
-import { joinWithAnd, t, Trans } from '@ui/lib/i18n'
+import { t, Trans } from '@ui/lib/i18n'
 
 const { Spacing } = SizesAndSpaces
 
 /** Consent covers every third-party provider, not only those of the current market */
-const PROVIDER_NAMES = joinWithAnd(ExternalRouteProviders.map(provider => RouteProviderLabels[provider]))
+const PROVIDER_NAMES = joinButtonText(...ExternalRouteProviders.map(provider => RouteProviderLabels[provider]))
 
 export type ThirdPartyRoutes = { isEnabled: boolean; onChange: (enabled: boolean) => void }
 
@@ -31,7 +32,7 @@ export const ThirdPartyRoutesOptIn = ({
   providers,
 }: ThirdPartyRoutes & { providers: readonly ExternalRouteProvider[] }) => {
   const [isModalOpen, openModal, closeModal] = useSwitch(false)
-  const names = joinWithAnd(providers.map(provider => RouteProviderLabels[provider]))
+  const names = joinButtonText(...providers.map(provider => RouteProviderLabels[provider]))
   const { pathname } = useLocation()
   return (
     <Stack sx={{ gap: Spacing.xs }}>
@@ -46,6 +47,7 @@ export const ThirdPartyRoutesOptIn = ({
         />
       ) : (
         <CheckboxField
+          minHeight={SizesAndSpaces.ButtonSize.xs} // same size as the switch above to avoid layout shifts
           checked={false}
           label={t`Enable third-party routes`}
           labelVariant="bodySRegular"
