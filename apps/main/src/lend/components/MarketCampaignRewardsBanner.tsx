@@ -17,7 +17,7 @@ export const MarketCampaignRewardsBanner = ({ chainId, market }: MarketCampaignR
   const { data: supplyCampaigns } = useMarketCampaignsByAddress({ blockchainId, address: getVaultAddress(market) })
   const { data: borrowCampaigns } = useMarketCampaignsByAddress({ blockchainId, address: getControllerAddress(market) })
 
-  const action = joinButtonText((supplyCampaigns.length && t`supplying`, borrowCampaigns.length && t`borrowing`))
+  const action = joinButtonText(supplyCampaigns.length && t`supplying`, borrowCampaigns.length && t`borrowing`)
   const rewardTypes = notFalsy(...supplyCampaigns.concat(borrowCampaigns).map(campaign => campaign.reward?.type))
   const rewardType = notFalsy(
     rewardTypes.includes('apr') && t`yield`,
