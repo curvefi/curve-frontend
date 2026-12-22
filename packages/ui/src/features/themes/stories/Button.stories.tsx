@@ -20,7 +20,7 @@ const meta: Meta<typeof Button> = {
     children: { control: 'text', description: 'The label of the component' },
     size: {
       control: 'select',
-      options: ['extraSmall', 'small', 'medium', 'large'],
+      options: ['extraExtraSmall', 'extraSmall', 'small', 'medium', 'large'],
       description: 'The size of the component',
     },
     disabled: { control: 'boolean', description: 'The disabled state of the component' },

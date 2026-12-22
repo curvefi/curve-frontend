@@ -35,6 +35,7 @@ const useLocalStorage = <T>(key: string, initialValue: T, migration?: MigrationO
 export const useShowTestNets = () => useLocalStorage<boolean>('showTestnets', false)
 
 const [RELEASE_CHANNEL_KEY, RELEASE_CHANNEL_VERSION] = ['release-channel', 1] as const
+const THIRD_PARTY_ROUTES_VERSION = 1
 export const getReleaseChannel = () =>
   getFromLocalStorage<ReleaseChannel>(getStorageKey(RELEASE_CHANNEL_KEY, RELEASE_CHANNEL_VERSION)) ??
   defaultReleaseChannel
@@ -89,6 +90,9 @@ export const useFavoriteMarkets = () => {
 export const useBandsChartVisible = () => useLocalStorage<boolean>('bands-chart-visible', false)
 
 export const usePositionDetailsOpen = () => useLocalStorage<boolean>('position-details-open', false)
+
+export const useThirdPartyRoutesConsent = () =>
+  useLocalStorage<boolean>('third-party-routes-consent', false, { version: THIRD_PARTY_ROUTES_VERSION })
 
 export const useImpersonatedAddress = () => useLocalStorage<Address | undefined>('impersonated-address', undefined)
 

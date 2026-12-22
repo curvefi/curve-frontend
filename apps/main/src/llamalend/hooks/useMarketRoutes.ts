@@ -5,18 +5,21 @@ import type { MarketToken } from '@/llamalend/llama.utils'
 import type { TGas } from '@curvefi/llamalend-api/lib/interfaces'
 import { type GetGasCallback, usePinRouteById, useRouterQueries } from '@evm-ui/queries/router-api/query'
 import type { RouteQueries, RouteResponse } from '@evm-ui/queries/router-api/types'
+import { getBestRoute } from '@evm-ui/queries/router-api/utils'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { fromWei } from '@evm-ui/utils'
+import type { ThirdPartyRoutes } from '@evm-ui/widgets/RouteProvider/ThirdPartyRoutesOptIn'
 import type { NetworkDef } from '@legacy-ui/utils'
 import { Address } from '@primitives/address.utils'
 import { toArray } from '@primitives/array.utils'
 import { Decimal } from '@primitives/decimal.utils'
-import { maybe, notFalsy, recordValues } from '@primitives/objects.utils'
-import { type RouteProvider, type RouterRouteResponse } from '@primitives/router.utils'
+import { maybe, recordEntries } from '@primitives/objects.utils'
+import { getRouteInteractivity, isExternalRouteProvider, type RouteProvider } from '@primitives/router.utils'
 import type { QueryKey } from '@tanstack/react-query'
 import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
+import { useThirdPartyRoutesConsent } from '@ui/features/storage/useLocalStorage'
 import { useShallowData } from '@ui/hooks/useShallowData'
-import { decimalCompare, decimalMax, decimalMultiply, toWei } from '@ui/lib/decimal'
+import { decimalMax, decimalMultiply, toWei } from '@ui/lib/decimal'
 import { calculatePriceImpact as calculateValuePriceImpact, type PriceImpact } from '@ui/lib/price-impact.util'
 
 export type MarketRoutes = {
@@ -30,11 +33,8 @@ export type MarketRoutes = {
   networks: Record<number, NetworkDef>
   chainId: number
   routeProviders: readonly RouteProvider[]
+  thirdPartyRoutes: ThirdPartyRoutes
 }
-
-const sortRoutes = (a: RouterRouteResponse, b: RouterRouteResponse) =>
-  decimalCompare(decimalMax(...b.amountOut) ?? '0', decimalMax(...a.amountOut) ?? '0') ||
-  (a.priceImpact ?? 100) - (b.priceImpact ?? 100)
 
 export const calculatePriceImpact = ({
   selectedAmountIn,
@@ -89,6 +89,7 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   onChange: (option: RouteResponse | undefined) => Promise<void>
 }): { routes: MarketRoutes | undefined; priceImpact?: QueryProp<PriceImpact | Decimal | null> } {
   const [chosenRouteProvider, setChosenRouteProvider] = useState<RouteProvider | undefined>(undefined) // keep the preferred route provider while mounted
+  const [isThirdPartyEnabled, setThirdPartyEnabled] = useThirdPartyRoutesConsent()
   const { address: userAddress } = useConnection()
 
   const params = {
@@ -112,19 +113,23 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   )
   const queries = useShallowData(routeQueries)
 
-  // Disabled providers can retain cached query data after switching release channels, so exclude them from selection.
+  // Disabled providers can retain cached query data after switching release channels, so they are never selected.
+  const selectableChosenRouteProvider =
+    chosenRouteProvider &&
+    getRouteInteractivity(chosenRouteProvider, queries[chosenRouteProvider].enabled, isThirdPartyEnabled) ===
+      'selectable' &&
+    chosenRouteProvider
   const selectedRoute = useMemo(
     () =>
-      chosenRouteProvider && queries[chosenRouteProvider].enabled
-        ? (queries[chosenRouteProvider].data ?? undefined)
-        : notFalsy(
-            ...recordValues(queries)
-              .filter(q => q.enabled)
-              .map(q => q.data),
-          )
-            // eslint-disable-next-line local/no-mutable-array-methods -- Existing violation before creating this rule.
-            .sort(sortRoutes)[0],
-    [chosenRouteProvider, queries],
+      selectableChosenRouteProvider
+        ? (queries[selectableChosenRouteProvider].data ?? undefined)
+        : getBestRoute(
+            recordEntries(queries).map(
+              ([routeProvider, query]) =>
+                getRouteInteractivity(routeProvider, query.enabled, isThirdPartyEnabled) === 'selectable' && query.data,
+            ),
+          ),
+    [selectableChosenRouteProvider, queries, isThirdPartyEnabled],
   )
 
   usePinRouteById(selectedRoute?.id)
@@ -132,8 +137,7 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   const onChangeEffect = useEffectEvent(onChangeProp)
   useEffect(() => void onChangeEffect(selectedRoute), [selectedRoute])
 
-  const selectedRouteProvider =
-    chosenRouteProvider && queries[chosenRouteProvider].enabled ? chosenRouteProvider : selectedRoute?.router
+  const selectedRouteProvider = selectableChosenRouteProvider || selectedRoute?.router
   const priceImpact = usePriceImpact({ selectedRoute, tokenIn, tokenOut, chainId }, routesEnabled)
   const tokenOutUsdRate = q(useTokenUsdRate({ tokenAddress: tokenOut?.address, chainId }, enabled))
 
@@ -147,6 +151,16 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
       selectedRoute,
       selectedRouteProvider,
       onChange: setChosenRouteProvider,
+      thirdPartyRoutes: {
+        isEnabled: isThirdPartyEnabled,
+        onChange: (enabled: boolean) => {
+          setThirdPartyEnabled(enabled)
+          if (!enabled)
+            setChosenRouteProvider(routeProvider =>
+              routeProvider && isExternalRouteProvider(routeProvider) ? undefined : routeProvider,
+            )
+        },
+      },
       onRefresh,
       tokenOut: { ...tokenOut, usdRate: tokenOutUsdRate },
     })),
