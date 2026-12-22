@@ -19,8 +19,8 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
 
   const { mutate, isPending, isSuccess } = useEvmMutation<SkipVoteMutation>({
     mutationKey: [{ chainId, name: 'list-gauge' }],
-    mutationFn: async ({ gaugeAddress, listing }, { wallet: { address: userAddress } }) => {
-      const amount = parseUnits(listing.fee, CRVUSD.decimals)
+    mutationFn: async ({ gaugeAddress, fee }, { wallet: { address: userAddress } }) => {
+      const amount = parseUnits(fee, CRVUSD.decimals)
       const approval = { chainId, userAddress, tokenAddress: CRVUSD.address, spenderAddress: GAUGE_LISTER, amount }
       await waitForApproval({
         config,
@@ -52,6 +52,7 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
       ]),
   })
 
-  const onSubmit = ({ gaugeAddress, listing }: SkipVoteForm) => mutate({ gaugeAddress, listing } as SkipVoteMutation)
+  const onSubmit = ({ gaugeAddress, listing, fee }: SkipVoteForm) =>
+    mutate({ gaugeAddress, listing, fee } as SkipVoteMutation)
   return { onSubmit, isPending, isSuccess }
 }

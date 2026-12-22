@@ -6,6 +6,7 @@ import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { t } from '@ui/lib/i18n'
 import { useSkipVoteMutation } from '../mutations/skip-vote.mutation'
+import { useGaugeListingFee } from '../queries/gauge-listing-fee.query'
 import { useGaugeListing } from '../queries/gauge-listing.query'
 import type { SkipVoteFormValues } from '../types'
 import { skipVoteFormValidationSuite } from '../validation/skip-vote.validation'
@@ -14,13 +15,14 @@ export const useSkipVoteForm = (enabled: boolean) => {
   const { address: userAddress, chainId } = useConnection()
   const inputs = useFormValues<SkipVoteFormValues>({ defaultValues: { gaugeAddress: undefined }, context: {} })
   const listing = useGaugeListing(inputs.params, enabled)
+  const fee = useGaugeListingFee({}, enabled)
   const balance = useTokenBalance({ chainId, userAddress, tokenAddress: CRVUSD.address }, enabled)
   const { onSubmit, isPending, isSuccess } = useSkipVoteMutation({ onReset: inputs.reset })
 
   const form = useFormValidation({
     inputs,
     validation: skipVoteFormValidationSuite,
-    computed: { listing, balance },
+    computed: { listing, fee, balance },
     isSubmitting: isPending,
   })
 
