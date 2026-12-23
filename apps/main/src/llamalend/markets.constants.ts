@@ -178,7 +178,7 @@ export const MARKETS_ALERTS: Record<MarketType, Record<number, Record<Address, M
   Mint: {},
 }
 
-export type DeprecatedMarketAlert = { message: string; url?: string; migrationUrl?: string }
+export type DeprecatedMarketAlert = { message: string; url?: string; v2MarketUrl?: string }
 
 // Deprecated markets are hidden from market list for new users but remain accessible to users with existing positions.
 export const DEPRECATED_LLAMAS: Record<MarketType, PartialRecord<ApiChain, Record<Address, DeprecatedMarketAlert>>> = {
@@ -202,7 +202,7 @@ export const DEPRECATED_LLAMAS: Record<MarketType, PartialRecord<ApiChain, Recor
       // sfrxUSD-crvUSD
       '0x3DE37c38739dFb83b7A902842bF5393040f7BF50': {
         message: MIGRATE_TO_V2,
-        migrationUrl: lendPages.market({
+        v2MarketUrl: lendPages.market({
           blockchainId: 'ethereum',
           marketId: '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe',
         }),
