@@ -64,13 +64,7 @@ export const MarketActivityFilters = ({ kind, options, onKindChange, searchText,
         setOpen={setOpen}
         title={t`Filter market activity`}
       >
-        <Stack
-          sx={{
-            padding: Spacing.sm,
-            '& .MuiToggleButtonGroup-root': { flexWrap: 'wrap' },
-            '& .MuiToggleButton-root': { flexBasis: 'auto' },
-          }}
-        >
+        <Stack sx={{ padding: Spacing.sm }}>
           <TableFilterButtonGroup
             title={typeTitle}
             value={kind ?? ''}
