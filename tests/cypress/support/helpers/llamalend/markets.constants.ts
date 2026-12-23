@@ -87,13 +87,8 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     borrowMore: '10',
     repay: '30',
   }),
-  // cbBTC - crvUSD
-  mint('cbbtc', 'MintZap', '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3', cbBTC, {
-    collateral: '1',
-    borrow: '100',
-    borrowMore: '10',
-    repay: '30',
-  }),
+  // cbBTC has no borrowing capacity left under its current cap. Keep it for mocked tests.
+  mint('cbbtc', 'MintZap', '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3', cbBTC),
 
   lend(
     'one-way-market-1',
@@ -244,3 +239,6 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0x7C76bba79bd81343d60b222263fEAf48f995B9ee',
   ),
 ]
+
+/** Random E2E and RPC loan tests draw from kinds with at least one market configured with loan amounts. */
+export const LOAN_TEST_KINDS = [...new Set(TEST_MARKETS.filter(m => m.loanAmounts).map(m => m.kind))]
