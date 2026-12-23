@@ -1,7 +1,7 @@
 import { getLoanImplementation } from '@/llamalend/queries/market/market.query-helpers'
 import { queryFactory } from '@ui/features/queries/factory'
 import { decimal } from '@ui/lib/decimal'
-import { getUserCurrentLeverageKey } from '../user/user-current-leverage.query'
+import { getUserCurrentLeverageOptions } from '../user/user-current-leverage.query'
 import { type CollateralParams, type CollateralQuery } from '../validation/manage-loan.types'
 import { zapV2CollateralValidationSuite } from '../validation/manage-loan.validation'
 
@@ -17,5 +17,5 @@ export const { useQuery: useAddCollateralFutureLeverage } = queryFactory({
     decimal(await getLoanImplementation(marketId).addCollateralFutureLeverage(userCollateral, userAddress)) ?? null,
   category: 'llamalend.addCollateral',
   validationSuite: zapV2CollateralValidationSuite,
-  dependencies: params => [getUserCurrentLeverageKey(params)],
+  dependencies: params => [getUserCurrentLeverageOptions(params)],
 })

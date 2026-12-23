@@ -1,4 +1,4 @@
-import { repayExpectedBorrowedQueryKey } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
+import { getRepayExpectedBorrowedOptions } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
 import type { RepayQuery, RepayParams } from '@/llamalend/queries/validation/repay.types'
 import { repayValidationSuite } from '@/llamalend/queries/validation/repay.validation'
 import { parseRoute } from '@evm-ui/queries/router-api/utils'
@@ -57,5 +57,5 @@ export const { useQuery: useRepayPriceImpact, invalidate: invalidateRepayPriceIm
   category: 'llamalend.repay',
   // the deleverage of legacy mint markets has a price impact but no leverage value
   validationSuite: repayValidationSuite({ requireLeverageSupported: true, validateMax: false, requireZapV2: false }),
-  dependencies: params => [repayExpectedBorrowedQueryKey(params)],
+  dependencies: params => [getRepayExpectedBorrowedOptions(params)],
 })

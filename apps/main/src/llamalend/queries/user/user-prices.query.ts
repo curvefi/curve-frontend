@@ -18,7 +18,7 @@ type UserPricesParams = FieldsOf<UserPricesQuery>
 const calculatePriceDropToLiquidationThreshold = (currentPrice: Decimal, [, liquidationThreshold]: Range<Decimal>) =>
   decimalMultiply(decimalDiv(decimalMinus(currentPrice, liquidationThreshold), currentPrice), `100`)
 
-const { useQuery: useUserPricesQuery, queryKey: getUserPricesKey } = queryFactory({
+const { useQuery: useUserPricesQuery, getQueryOptions: getUserPricesOptions } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress, loanExists }: UserPricesParams) =>
     ({ name: 'userPrices', chainId, marketId, userAddress, loanExists }) as const,
   queryFn: async ({ marketId, userAddress }: UserPricesQuery): Promise<Range<Decimal>> =>
@@ -49,4 +49,4 @@ export function useRangeToLiquidation({ params }: { params: UserMarketParams }) 
   return { rangeToLiquidation, userPrices }
 }
 
-export { getUserPricesKey }
+export { getUserPricesOptions }

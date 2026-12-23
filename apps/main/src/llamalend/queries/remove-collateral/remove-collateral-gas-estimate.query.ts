@@ -5,7 +5,7 @@ import { queryFactory } from '@ui/features/queries/factory'
 import { type FieldsOf } from '@ui/lib/validation/types'
 import type { CollateralQuery } from '../validation/manage-loan.types'
 import { collateralValidationSuite } from '../validation/manage-loan.validation'
-import { maxRemovableCollateralKey } from './remove-collateral-max-removable.query'
+import { getMaxRemovableCollateralOptions } from './remove-collateral-max-removable.query'
 
 type RemoveCollateralGasQuery<T = IChainId> = CollateralQuery<T>
 type RemoveCollateralGasParams<T = IChainId> = FieldsOf<RemoveCollateralGasQuery<T>>
@@ -21,7 +21,7 @@ const { useQuery: useRemoveCollateralGasEstimate } = queryFactory({
   },
   category: 'llamalend.removeCollateral',
   validationSuite: collateralValidationSuite,
-  dependencies: params => [maxRemovableCollateralKey(params)],
+  dependencies: params => [getMaxRemovableCollateralOptions(params)],
 })
 
 export const useRemoveCollateralEstimateGas = createEstimateGasHook(useRemoveCollateralGasEstimate)

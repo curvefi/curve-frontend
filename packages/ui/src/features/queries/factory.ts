@@ -8,10 +8,11 @@ import {
   keepPreviousData as keepPreviousDataTanstack,
   type QueryExecuteOptions,
   QueryFunctionContext,
+  type WithRequired,
 } from '@tanstack/react-query'
 import { QUERY_CATEGORIES, type QueryCategory } from '@ui/features/queries/query-categories'
 import { queryClient } from '@ui/features/queries/query-client'
-import { useQuery, type QueryOptions } from '@ui/features/queries/query-hooks'
+import { useQuery, type DependencyOptions, type QueryOptions } from '@ui/features/queries/query-hooks'
 import { type DeepPartial, type FieldsOrQueries, toQuery, toValue } from '@ui/features/queries/util'
 import { logError, logQuery, logSuccess } from '@ui/lib/logging'
 import { formatTimeDiff } from '@ui/lib/time'
@@ -98,7 +99,7 @@ export function queryFactory<
   validationSuite: Suite<TField, string, TCallback>
   queryFn: (params: TQuery) => Promise<TData>
   category: QueryCategory
-  dependencies?: (params: TParams) => readonly QueryKeyObject[]
+  dependencies?: (params: TParams) => readonly DependencyOptions[]
   refetchOnWindowFocus?: 'always'
   refetchOnMount?: 'always'
   disableLog?: true
@@ -112,7 +113,7 @@ export function queryFactory<
   const getQueryOptions = (
     params: TParams,
     enabled = true,
-  ): QueryOptions<TData, DefaultError, TData, InternalQueryKey<TKey>> => ({
+  ): WithRequired<QueryOptions<TData, DefaultError, TData, InternalQueryKey<TKey>>, 'queryFn'> => ({
     ...QUERY_CATEGORIES[category],
     queryKey: internalKey(params),
     queryFn,
@@ -131,7 +132,6 @@ export function queryFactory<
   })
 
   return {
-    queryKey,
     getQueryOptions,
     getQueryData: (params: TParams): TData | undefined => queryClient.getQueryData(internalKey(params)),
     setQueryData: (params: TParams, data: TData) => queryClient.setQueryData<TData>(internalKey(params), data),

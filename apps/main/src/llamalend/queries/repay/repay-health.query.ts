@@ -1,4 +1,4 @@
-import { repayExpectedBorrowedQueryKey } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
+import { getRepayExpectedBorrowedOptions } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
 import type { RepayHealthParams, RepayHealthQuery } from '@/llamalend/queries/validation/repay.types'
 import { repayValidationSuite } from '@/llamalend/queries/validation/repay.validation'
 import { parseRoute } from '@evm-ui/queries/router-api/utils'
@@ -59,5 +59,5 @@ export const { getQueryOptions: getRepayHealthOptions, invalidate: invalidateRep
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false }),
-  dependencies: params => [repayExpectedBorrowedQueryKey(params)],
+  dependencies: params => [getRepayExpectedBorrowedOptions(params)],
 })

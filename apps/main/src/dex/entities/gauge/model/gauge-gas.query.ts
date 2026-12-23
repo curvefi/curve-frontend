@@ -15,8 +15,8 @@ import {
   gaugeDepositRewardValidationSuite,
 } from './gauge-validation'
 import {
-  getDepositRewardAvailableQueryKey,
-  getDepositRewardIsApprovedQueryKey,
+  getDepositRewardAvailableOptions,
+  getDepositRewardIsApprovedOptions,
   useGaugeDepositRewardIsApproved,
 } from './gauge.query'
 
@@ -35,7 +35,7 @@ const { useQuery: useEstimateGasAddRewardToken } = hydratedQueryFactory({
   queryFn: async ({ poolAddress, rewardTokenId, distributorId }: AddRewardQuery) =>
     getGauge(poolAddress).estimateGas.addReward(rewardTokenId, distributorId),
   validationSuite: gaugeAddRewardValidationSuite,
-  dependencies: (params: AddRewardParams) => [getDepositRewardAvailableQueryKey(params)],
+  dependencies: (params: AddRewardParams) => [getDepositRewardAvailableOptions(params)],
   category: 'dex.deployGauge',
 })
 
@@ -45,7 +45,7 @@ const { useQuery: useEstimateGasDepositReward } = hydratedQueryFactory({
   queryFn: async ({ poolAddress, rewardTokenId, amount, epoch }: DepositRewardQuery) =>
     getGauge(poolAddress).estimateGas.depositReward(rewardTokenId, amount, epoch),
   validationSuite: gaugeDepositRewardValidationSuite,
-  dependencies: (params: DepositRewardParams) => [getDepositRewardIsApprovedQueryKey(params)],
+  dependencies: (params: DepositRewardParams) => [getDepositRewardIsApprovedOptions(params)],
   category: 'dex.deployGauge',
 })
 

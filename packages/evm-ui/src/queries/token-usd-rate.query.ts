@@ -107,7 +107,6 @@ export const {
   useQuery: useTokenUsdRate,
   fetchQuery: fetchTokenUsdRate,
   getQueryOptions: getTokenUsdRateQueryOptions,
-  queryKey: getTokenUsdRateKey,
 } = queryFactory({
   queryKey: ({ chainId, tokenAddress }: TokenParams) => ({ name: 'usdRate', chainId, tokenAddress }) as const,
   queryFn: async ({ chainId, tokenAddress }: TokenQuery) => await fetchUsdRate(chainId, tokenAddress),

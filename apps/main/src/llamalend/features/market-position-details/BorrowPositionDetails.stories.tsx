@@ -1,19 +1,19 @@
 import { WagmiProvider, useConnection } from 'wagmi'
 import { MarketContext, createMarketContextValue } from '@/llamalend/features/market-context'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
-import { getMarketOraclePriceBandKey } from '@/llamalend/queries/market/market-oracle-price-band.query'
-import { getMarketOraclePriceKey } from '@/llamalend/queries/market/market-oracle-price.query'
+import { getMarketOraclePriceBandOptions } from '@/llamalend/queries/market/market-oracle-price-band.query'
+import { getMarketOraclePriceOptions } from '@/llamalend/queries/market/market-oracle-price.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { getUserBandsKey } from '@/llamalend/queries/user/user-bands.query'
-import { getUserCurrentLeverageKey } from '@/llamalend/queries/user/user-current-leverage.query'
-import { getUserDiscountsKey } from '@/llamalend/queries/user/user-discounts.query'
-import { getUserHealthKey } from '@/llamalend/queries/user/user-health.query'
-import { getLoanExistsKey } from '@/llamalend/queries/user/user-loan-exists.query'
-import { getUserPricesKey } from '@/llamalend/queries/user/user-prices.query'
-import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
+import { getUserBandsOptions } from '@/llamalend/queries/user/user-bands.query'
+import { getUserCurrentLeverageOptions } from '@/llamalend/queries/user/user-current-leverage.query'
+import { getUserDiscountsOptions } from '@/llamalend/queries/user/user-discounts.query'
+import { getUserHealthOptions } from '@/llamalend/queries/user/user-health.query'
+import { getLoanExistsOptions } from '@/llamalend/queries/user/user-loan-exists.query'
+import { getUserPricesOptions } from '@/llamalend/queries/user/user-prices.query'
+import { getUserStateOptions } from '@/llamalend/queries/user/user-state.query'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { createImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/impersonation-config.ts'
-import { getTokenUsdRateKey } from '@evm-ui/queries/token-usd-rate.query'
+import { getTokenUsdRateQueryOptions } from '@evm-ui/queries/token-usd-rate.query'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
@@ -103,21 +103,21 @@ const BorrowPositionDetailsStory = ({
     >
       <TestQueryProvider
         data={[
-          [getMarketOraclePriceBandKey(params), oraclePriceBand],
-          [getUserCurrentLeverageKey(params), '1'],
-          [getUserBandsKey(params), userBands],
-          [getLoanExistsKey(params), true],
-          [getUserPricesKey({ ...params, loanExists: true }), userPrices],
-          [getUserHealthKey({ ...params, isFull: true }), `${healthFull}`],
-          [getUserHealthKey({ ...params, isFull: false }), `${healthNotFull}`],
+          [getMarketOraclePriceBandOptions(params), oraclePriceBand],
+          [getUserCurrentLeverageOptions(params), '1'],
+          [getUserBandsOptions(params), userBands],
+          [getLoanExistsOptions(params), true],
+          [getUserPricesOptions({ ...params, loanExists: true }), userPrices],
+          [getUserHealthOptions({ ...params, isFull: true }), `${healthFull}`],
+          [getUserHealthOptions({ ...params, isFull: false }), `${healthNotFull}`],
           [
-            getUserDiscountsKey(params),
+            getUserDiscountsOptions(params),
             { loanDiscount: `${loanDiscount}`, liquidationDiscount: `${liquidationDiscount}` },
           ],
-          [getMarketOraclePriceKey(params), `${oraclePrice}`],
-          [getTokenUsdRateKey({ ...params, tokenAddress: BORROW_ADDRESS }), 1],
+          [getMarketOraclePriceOptions(params), `${oraclePrice}`],
+          [getTokenUsdRateQueryOptions({ ...params, tokenAddress: BORROW_ADDRESS }), 1],
           [
-            getUserStateKey(params),
+            getUserStateOptions(params),
             { collateral: `${collateral}`, convertedBorrowed: `${borrow}`, debt: `${totalDebt}` },
           ],
         ]}

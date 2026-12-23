@@ -102,6 +102,7 @@ const {
   useQuery: useGasInfoAndUpdateLibBase,
   fetchQuery: fetchGasInfoAndUpdateLibBase,
   setQueryData: setGasInfoAndUpdateLibBase,
+  getQueryOptions: getGasInfoOptionsBase,
 } = queryFactory({
   queryKey: ({ chainId, gasPricesUrl, gasPricesUrlL2 }: GasInfoParams) =>
     ({ name: 'gasInfo', chainId, gasPricesUrl, gasPricesUrlL2 }) as const,
@@ -336,6 +337,9 @@ export const useGasInfoAndUpdateLib = <TChainId extends number>(
   const { provider } = useWallet() // validate provider manually because otherwise query won't get enabled when connected
   return useGasInfoAndUpdateLibBase(createGasInfoQueryOptions({ chainId }), !!provider && enabled)
 }
+
+export const getGasInfoOptions = (params: GasInfoQueryOptions) =>
+  getGasInfoOptionsBase(createGasInfoQueryOptions(params))
 
 /** Sets gas info query data directly in the query cache. */
 export const setGasInfoAndUpdateLib = <TChainId extends number>(

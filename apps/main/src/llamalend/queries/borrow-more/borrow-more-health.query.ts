@@ -1,4 +1,4 @@
-import { getBorrowMoreExpectedCollateralKey } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
+import { getBorrowMoreExpectedCollateralOptions } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
 import {
   getBorrowMoreImplementationArgs,
   isLeveragedBorrowMore,
@@ -74,6 +74,6 @@ export const { useQuery: useBorrowMoreHealth, invalidate: invalidateBorrowMoreHe
   }),
   dependencies: params =>
     notFalsy(
-      isLeveragedBorrowMore(params.marketId, params.leverageEnabled) && getBorrowMoreExpectedCollateralKey(params),
+      isLeveragedBorrowMore(params.marketId, params.leverageEnabled) && getBorrowMoreExpectedCollateralOptions(params),
     ),
 })
