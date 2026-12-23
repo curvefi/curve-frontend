@@ -1,14 +1,11 @@
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
+import { createEstimateGasHook } from '@evm-ui/queries/gas-info.query'
 import { getCreatePoolImplementation } from './create-pool-query.helpers'
 import { createPoolValidationSuite } from './create-pool.validation'
 import type { CreatePoolParams, CreatePoolQuery } from './types'
 
-export const {
-  useQuery: useCreatePoolEstimateGas,
-  fetchQuery: fetchCreatePoolEstimateGas,
-  getQueryOptions: getCreatePoolEstimateGasQueryOptions,
-} = hydratedQueryFactory({
+export const { useQuery: useEstimateGasCreatePool } = hydratedQueryFactory({
   queryKey: ({
     chainId,
     userAddress,
@@ -105,3 +102,5 @@ export const {
   validationSuite: createPoolValidationSuite,
   category: 'dex.createPool',
 })
+
+export const useCreatePoolEstimateGas = createEstimateGasHook(useEstimateGasCreatePool)

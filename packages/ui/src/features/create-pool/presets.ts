@@ -3,7 +3,7 @@ import { t } from '@ui/lib/i18n'
 
 export const ADJUSTMENT_STEP_DEFAULTS = { allowedExtraProfit: '0.000000000001', adjustmentStep: '0.005' } as const
 
-export const CRYPTOSWAP_PRESETS: PoolPreset[] = [
+export const TWOCRYPTO_PRESETS: PoolPreset[] = [
   {
     id: 'crypto',
     label: t`Crypto`,
@@ -60,6 +60,9 @@ export const CRYPTOSWAP_PRESETS: PoolPreset[] = [
       movingAverageHalfTime: '600',
     },
   },
+]
+
+export const TRICRYPTO_PRESETS: PoolPreset[] = [
   {
     id: 'tricrypto',
     label: t`Tricrypto`,
@@ -89,6 +92,8 @@ export const CRYPTOSWAP_PRESETS: PoolPreset[] = [
     },
   },
 ]
+
+export const CRYPTOSWAP_PRESETS = [...TWOCRYPTO_PRESETS, ...TRICRYPTO_PRESETS]
 
 // These are parameter presets, not factory implementation selectors.
 export const FXSWAP_PRESETS: PoolPreset[] = [

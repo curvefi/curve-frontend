@@ -1,0 +1,133 @@
+import { useConnection } from 'wagmi'
+import { ROUTE } from '@/dex/constants'
+import { useCreatePoolAvailability } from '@/dex/queries/create-pool/create-pool-availability.query'
+import { useCreatePoolEstimateGas } from '@/dex/queries/create-pool/create-pool-estimate-gas.query'
+import {
+  getCryptoLimits,
+  getPoolLimits,
+  MAX_POOL_TOKENS,
+  METAPOOL_TOKEN_COUNT,
+  MIN_POOL_TOKENS,
+  STABLE_NG_LIMITS,
+  TWOCRYPTO_TOKEN_COUNT,
+} from '@/dex/queries/create-pool/create-pool.constants'
+import { useTwoCryptoV31Blueprint } from '@/dex/queries/create-pool/two-crypto-blueprint.query'
+import type { NetworkConfig } from '@/dex/types/main.types'
+import { useWallet } from '@evm-ui/features/connect-wallet'
+import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
+import { scanAddressPath } from '@legacy-ui/utils'
+import { fromEntries, maybe, notFalsy } from '@primitives/objects.utils'
+import type { CreatePoolComputed, CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
+import { useOnChangeCallback } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import { mapQuery, q } from '@ui/features/queries/util'
+import { t } from '@ui/lib/i18n'
+import { useCreatePoolMutation } from './create-pool.mutation'
+import { checkStepsCompleted, getCreatePoolTypes, getDeploymentParams, getTokenDefaults } from './create-pool.utils'
+import { createPoolFormValidationSuite } from './create-pool.validation'
+import type { CreatePoolContext } from './types'
+import { useCreatePoolTokens } from './useCreatePoolTokens'
+import { useInitialLiquidity } from './useInitialLiquidity'
+
+const defaultValues: CreatePoolInputs = {
+  tokenCount: MIN_POOL_TOKENS,
+  poolType: undefined,
+  preset: 'custom',
+  poolName: undefined,
+  symbol: undefined,
+  amplification: undefined,
+  fee: undefined,
+  feeMultiplier: undefined,
+  priceOracleAveragingWindow: undefined,
+  gamma: undefined,
+  midFee: undefined,
+  outFee: undefined,
+  allowedExtraProfit: undefined,
+  feeGamma: undefined,
+  adjustmentStep: undefined,
+  movingAverageHalfTime: undefined,
+  addLiquidity: false,
+  ...getTokenDefaults(MAX_POOL_TOKENS),
+}
+
+export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
+  const { chainId, blockchainId } = network
+  const { address: userAddress, isConnected, isConnecting } = useConnection()
+  const { connect } = useWallet()
+  const inputs = useFormValues({ defaultValues, context: { chainId, userAddress } })
+  const { params, isDebouncing } = inputs
+  const { tokenCount, poolType, addLiquidity, basePool_1 } = params
+  const availability = useCreatePoolAvailability({ chainId, poolType })
+  const poolTypes = getCreatePoolTypes(network, tokenCount, !!basePool_1)
+  const supported = poolTypes.some(type => type.id === poolType && !type.disabled)
+  const needsBlueprint = supported && poolType === 'cryptoswap' && tokenCount === TWOCRYPTO_TOKEN_COUNT
+  const blueprint = useTwoCryptoV31Blueprint({ chainId }, needsBlueprint)
+  const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
+  const { poolAddress } = deployment
+  const liquidity = useInitialLiquidity({ inputs, deployment })
+  const { decimals, isSeed, expectedLp } = liquidity
+  const isPending = deployment.isPending || liquidity.isPending
+  const inputsDisabled = isPending || !!poolAddress || deployment.isSuccess
+  const tokens = useCreatePoolTokens({ network, inputs, inputsDisabled })
+  const fee = useCreatePoolEstimateGas(
+    { ...getDeploymentParams(params), chainId, userAddress },
+    !!poolType &&
+      supported &&
+      (!needsBlueprint || blueprint.data != null) &&
+      !inputsDisabled &&
+      !isDebouncing &&
+      !!userAddress,
+  )
+  const maxAmounts = addLiquidity
+    ? fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))
+    : {}
+  const computed = { ...maxAmounts, ...(needsBlueprint && { isTwoCryptoV31: blueprint }) }
+  const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
+    inputs,
+    validation: createPoolFormValidationSuite,
+    computed:
+      poolAddress && addLiquidity && !liquidity.isSuccess ? { ...computed, decimals, isSeed, expectedLp } : computed,
+    isSubmitting: isPending,
+    disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
+  })
+  const onSubmit = form.handleSubmit(poolAddress ? liquidity.onSubmit : deployment.onSubmit)
+
+  useOnChangeCallback(poolAddress && !form.isDisabled && liquidity.status === 'idle', onSubmit)
+
+  return {
+    ...tokens,
+    form,
+    blockchainId,
+    userAddress,
+    wallet: { connect, isConnected, isConnecting },
+    network: { name: getChainName(chainId), nativeCurrency: getChainNativeCurrency(chainId)! },
+    poolListUrl: ROUTE.pools({ blockchainId }),
+    poolTypes,
+    limits: {
+      ...STABLE_NG_LIMITS,
+      ...getPoolLimits(poolType, getCryptoLimits(poolType, tokenCount, needsBlueprint && blueprint.data)),
+      tokens: { min: MIN_POOL_TOKENS, max: basePool_1 ? METAPOOL_TOKEN_COUNT : MAX_POOL_TOKENS },
+    },
+    availability: mapQuery(availability, data => data.tokenCounts),
+    firstLiquidityInputOnly: true,
+    creationFee: mapQuery(fee, data => data.estGasCost),
+    expectedLp: q(expectedLp),
+    created: maybe(poolAddress, poolAddress => ({
+      explorerUrl: scanAddressPath(chainId, poolAddress)!,
+      depositUrl: ROUTE.pool({ blockchainId, poolAddress }),
+    })),
+    transactions: notFalsy(
+      { label: t`Deploy pool`, status: deployment.status },
+      addLiquidity && { label: t`Add liquidity`, status: liquidity.status },
+    ),
+    isPending,
+    inputsDisabled,
+    isFunded: liquidity.isSuccess,
+    isLoading: form.isLoading || liquidity.isLoading,
+    completed: checkStepsCompleted(form, supported),
+    error: deployment.error ?? liquidity.error ?? (poolAddress ? null : fee.error) ?? form.error,
+    onSubmit,
+  }
+}

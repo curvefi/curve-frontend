@@ -31,7 +31,7 @@ const Section = ({ index, offset, children }: { index: number; offset: number; c
 )
 
 export const CreatePoolForm = (props: CreatePoolFormProps) => {
-  const { form, onSubmit, inputsDisabled, isPending, completed, poolTypes, limits } = props
+  const { form, onSubmit, inputsDisabled, isPending, completed, poolTypes, limits, availability, network } = props
   // The mobile summary is portaled outside this form. Its submit button uses this ID to submit the page's inputs.
   const formId = useId()
   const isMobile = useIsMobile()
@@ -43,7 +43,13 @@ export const CreatePoolForm = (props: CreatePoolFormProps) => {
   const selectedPoolType = poolTypes.find(type => type.id === poolType)
   const selectedPreset = selectedPoolType?.presets.find(preset => preset.id === values.preset)
   return (
-    <Box component="form" id={formId} onSubmit={event => void onSubmit(event)} sx={{ overflowWrap: 'break-word' }}>
+    <Box
+      component="form"
+      id={formId}
+      data-testid="create-pool-page"
+      onSubmit={event => void onSubmit(event)}
+      sx={{ overflowWrap: 'break-word' }}
+    >
       <DetailPageLayout
         sidebar={
           <CreatePoolStepper
@@ -59,7 +65,7 @@ export const CreatePoolForm = (props: CreatePoolFormProps) => {
         }}
       >
         <Stack sx={{ gap: Spacing.lg, minWidth: 0 }}>
-          <CreatePoolAvailability availability={props.availability} networkName={props.network.name} />
+          <CreatePoolAvailability availability={availability} networkName={network.name} />
           <Section index={0} offset={scrollOffset}>
             <CreatePoolTokens {...props} />
           </Section>

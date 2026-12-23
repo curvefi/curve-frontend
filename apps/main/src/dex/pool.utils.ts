@@ -24,6 +24,8 @@ export const tryGetPool = (poolAddress: PoolTemplate | Address | Nullish, lib = 
 
 export const hasWrapped = (pool: PoolTemplate | Nullish) => pool && !(pool?.isPlain || pool?.isFake)
 
+export const getCoinField = (isWrapped: boolean) => (isWrapped ? 'wrapped' : 'underlying')
+
 export const getTokens = (
   { underlyingCoinAddresses, underlyingCoins, wrappedCoinAddresses, wrappedCoins }: PoolTemplate,
   { wrapped }: { wrapped: boolean },
