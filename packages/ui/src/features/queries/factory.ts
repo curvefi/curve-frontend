@@ -110,28 +110,25 @@ export function queryFactory<
     await runQuery(queryKey, query, disableLog)
 
   const getQueryOptions = (
-    fields: FieldsOrQueries<TParams>,
+    params: TParams,
     enabled = true,
-  ): QueryOptions<TData, DefaultError, TData, InternalQueryKey<TKey>> => {
-    const params = unwrapFields<TParams>(fields)
-    return {
-      ...QUERY_CATEGORIES[category],
-      queryKey: internalKey(params),
-      queryFn,
-      enabled: enabled && isEmpty(validate<TParams, typeof validationSuite>(validationSuite, params)),
-      dependencies: maybe(dependencies, deps => () => deps(params)),
-      retry: shouldRetryQuery,
-      ...(keepPreviousData && {
-        placeholderData:
-          typeof keepPreviousData === 'function'
-            ? (prevData, prevQuery) =>
-                // We use query keys by passing a single object as the first and only item in the query key array, hence queryKey[0].
-                prevQuery && keepPreviousData(prevQuery.queryKey[0], queryKey(params)) ? prevData : undefined
-            : keepPreviousDataTanstack,
-      }),
-      ...options,
-    }
-  }
+  ): QueryOptions<TData, DefaultError, TData, InternalQueryKey<TKey>> => ({
+    ...QUERY_CATEGORIES[category],
+    queryKey: internalKey(params),
+    queryFn,
+    enabled: enabled && isEmpty(validate<TParams, typeof validationSuite>(validationSuite, params)),
+    dependencies: maybe(dependencies, deps => () => deps(params)),
+    retry: shouldRetryQuery,
+    ...(keepPreviousData && {
+      placeholderData:
+        typeof keepPreviousData === 'function'
+          ? (prevData, prevQuery) =>
+              // We use query keys by passing a single object as the first and only item in the query key array, hence queryKey[0].
+              prevQuery && keepPreviousData(prevQuery.queryKey[0], queryKey(params)) ? prevData : undefined
+          : keepPreviousDataTanstack,
+    }),
+    ...options,
+  })
 
   return {
     queryKey,
@@ -139,7 +136,7 @@ export function queryFactory<
     getQueryData: (params: TParams): TData | undefined => queryClient.getQueryData(internalKey(params)),
     setQueryData: (params: TParams, data: TData) => queryClient.setQueryData<TData>(internalKey(params), data),
     fetchQuery: (
-      params: FieldsOrQueries<TParams>,
+      params: TParams,
       options?: Partial<QueryExecuteOptions<TData, DefaultError, TData, TData, InternalQueryKey<TKey>>>,
     ) =>
       queryClient.query<TData, DefaultError, TData, TData, InternalQueryKey<TKey>>({
@@ -151,7 +148,7 @@ export function queryFactory<
      * Primary use case is for Zustand stores where want to both use queries and ensure freshness.
      * I suspect this will be the only case, and once Zustand refactoring to Tanstack is complete, we may delete this.
      */
-    refetchQuery: (params: FieldsOrQueries<TParams>) =>
+    refetchQuery: (params: TParams) =>
       queryClient.query<TData, DefaultError, TData, TData, InternalQueryKey<TKey>>({
         ...getQueryOptions(params),
         ...options,
@@ -163,8 +160,8 @@ export function queryFactory<
      * Input errors are not propagated; callers must handle them separately (for now).
      */
     useQuery: (params: FieldsOrQueries<TParams>, enabled?: boolean) => {
-      const s = useQuery(getQueryOptions(params, enabled))
-      s.isLoading ||= enabled !== false && Object.values(params).some(p => toQuery(p).isLoading)
+      const s = useQuery(getQueryOptions(unwrapFields(params), enabled))
+      s.isLoading = s.isLoading || (enabled !== false && Object.values(params).some(p => toQuery(p).isLoading))
       return s
     },
     /** Invalidates cached queries. Partial invalidation omits undefined key fields to match all their values. */

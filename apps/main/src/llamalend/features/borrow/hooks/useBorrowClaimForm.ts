@@ -86,7 +86,7 @@ export const useBorrowClaimForm = <ChainId extends IChainId>({ network }: { netw
         [claimableTokens, blockchainId, usdRateLoading],
       ),
       isLoading: isClaimablesLoading,
-      error: claimableCrvError ?? usdRateError,
+      error: claimableCrvError,
     }),
   })
 
@@ -116,6 +116,6 @@ export const useBorrowClaimForm = <ChainId extends IChainId>({ network }: { netw
     isLoading: form.isLoading,
     isDisabled: form.isDisabled,
     isPending,
-    error: claimCrvError ?? form.error,
+    error: claimCrvError ?? form.error ?? usdRateError,
   }
 }

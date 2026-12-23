@@ -14,6 +14,7 @@ export type PoolTokenField = PoolAmountField | PoolMaxAmountField
  */
 export type PoolTokenValues = Record<PoolAmountField, Decimal | undefined>
 export type PoolTokenComputed = Record<PoolMaxAmountField, Decimal | undefined>
+export type PoolTokenFields = PoolTokenValues & PoolTokenComputed
 
 export type PoolDepositValues = PoolTokenValues & {
   isBalanced: boolean

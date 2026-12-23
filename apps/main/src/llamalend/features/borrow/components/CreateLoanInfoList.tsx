@@ -7,7 +7,7 @@ import { useLlamalendEquityLeverage, useNewLlamalendHealth } from '@evm-ui/hooks
 import type { MarketType } from '@evm-ui/types/market'
 import { type Address, type Token } from '@primitives/address.utils'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
-import { constQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
+import { constQ, mapQuery, q } from '@ui/features/queries/util'
 import { useCreateLoanEstimateGas } from '../../../queries/create-loan/create-loan-estimate-gas.query'
 import { useCreateLoanExpectedCollateral } from '../../../queries/create-loan/create-loan-expected-collateral.query'
 import { useCreateLoanHealth } from '../../../queries/create-loan/create-loan-health.query'
@@ -32,7 +32,7 @@ export const CreateLoanInfoList = <ChainId extends IChainId>({
   controllerAddress: Address | undefined
   params: CreateLoanFormQueryParams<ChainId>
   values: CreateLoanFormValues
-  isControllerApproved: QueryProp<boolean>
+  isControllerApproved: boolean | undefined
   collateralToken: Token | undefined
   borrowToken: Token | undefined
   form: Pick<ValidatedForm<CreateLoanFormValues>, 'isTouched'>

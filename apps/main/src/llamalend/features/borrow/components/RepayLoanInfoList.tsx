@@ -90,7 +90,7 @@ export function RepayLoanInfoList({
 }: {
   controllerAddress: Address | undefined
   marketType: MarketType
-  isControllerApproved: QueryProp<boolean>
+  isControllerApproved: boolean | undefined
   tokens: { collateralToken: Token | undefined; borrowToken: Token | undefined }
   showLeverageDetails: boolean | undefined
   form: ValidatedForm<RepayFormValues, UserMarketParams<IChainId>, RepayCalculatedValues>

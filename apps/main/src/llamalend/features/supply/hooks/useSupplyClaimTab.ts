@@ -43,7 +43,7 @@ export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { n
     query: q({
       data: tableData,
       isLoading: isClaimablesLoading,
-      error: claimableCrvError ?? claimableRewardsError ?? usdRateError,
+      error: claimableCrvError ?? claimableRewardsError ?? null,
     }),
   })
 
@@ -74,6 +74,6 @@ export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { n
     isRewardsPending: isClaimRewardsPending,
     isCrvLoading: isClaimCrvPending || marketQuery.isLoading,
     isRewardsLoading: isClaimRewardsPending || marketQuery.isLoading,
-    error: claimCrvError ?? claimRewardsError,
+    error: claimCrvError ?? claimRewardsError ?? claimableCrvError ?? claimableRewardsError ?? usdRateError,
   }
 }

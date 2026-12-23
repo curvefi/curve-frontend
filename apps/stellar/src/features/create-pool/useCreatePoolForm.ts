@@ -185,7 +185,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
         },
         { mode: 'immediate' },
       ),
-    error: deployment.error ?? liquidity.error ?? form.error,
+    error: deployment.error ?? liquidity.error ?? simulation.error ?? form.error,
     onSubmit: form.handleSubmit(values => (created ? liquidity.onSubmit(values) : deployment.onSubmit(values))),
   }
 }

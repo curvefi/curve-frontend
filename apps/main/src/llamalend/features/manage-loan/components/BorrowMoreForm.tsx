@@ -97,7 +97,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
         <BorrowMoreLoanInfoList
           controllerAddress={controllerAddress}
           form={form}
-          isControllerApproved={isControllerApproved}
+          isControllerApproved={isControllerApproved.data}
           tokens={{ collateralToken, borrowToken }}
           marketType={marketType}
         />

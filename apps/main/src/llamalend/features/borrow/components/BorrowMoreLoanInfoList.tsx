@@ -24,7 +24,7 @@ import { type Address, type Token } from '@primitives/address.utils'
 import { maybes } from '@primitives/objects.utils'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { combineQueries } from '@ui/features/queries/combine'
-import { constQ, mapQuery, q, type QueryProp } from '@ui/features/queries/util'
+import { constQ, mapQuery, q } from '@ui/features/queries/util'
 import { decimalSum, ZERO } from '@ui/lib/decimal'
 import { getLeverageInfoFields } from '../../../widgets/action-card/hooks/getLeverageInfoFields'
 
@@ -39,7 +39,7 @@ export function BorrowMoreLoanInfoList<ChainId extends IChainId>({
   controllerAddress,
   marketType,
 }: {
-  isControllerApproved: QueryProp<boolean>
+  isControllerApproved: boolean | undefined
   tokens: { collateralToken: Token | undefined; borrowToken: Token | undefined }
   controllerAddress: Address | undefined
   marketType: MarketType

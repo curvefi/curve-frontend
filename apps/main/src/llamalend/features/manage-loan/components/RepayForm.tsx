@@ -21,7 +21,7 @@ import { TokenLabel } from '@ui/components/TokenLabel'
 import { Form } from '@ui/features/forms/components/Form'
 import { Balance } from '@ui/features/forms/controls/LargeTokenInput/Balance'
 import { FormAlerts, HighPriceImpactAlert } from '@ui/features/forms/FormAlerts'
-import { q, type QueryProp, type Range } from '@ui/features/queries/util'
+import { type QueryProp, type Range } from '@ui/features/queries/util'
 import { TokenSelector } from '@ui/features/select-token/ui/TokenSelector'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { t } from '@ui/lib/i18n'
@@ -105,7 +105,7 @@ export const RepayForm = <ChainId extends IChainId>({
   const isSelectedDirty = formState.dirtyFields[selectedField]
 
   // The max repay amount in the helper message should always be denominated in terms of the borrow token.
-  const maxAmountInBorrowToken = useTokenAmountConversion({
+  const { data: maxAmountInBorrowToken, error: maxAmountInBorrowTokenError } = useTokenAmountConversion({
     chainId,
     amountIn: max[selectedField],
     tokenInAddress: selectedToken?.address,
@@ -135,7 +135,7 @@ export const RepayForm = <ChainId extends IChainId>({
           controllerAddress={controllerAddress}
           marketType={marketType}
           form={form}
-          isControllerApproved={isControllerApproved}
+          isControllerApproved={isControllerApproved.data}
           tokens={{ collateralToken, borrowToken }}
           showLeverageDetails={showLeverageDetails}
           isInSoftLiquidation={isInSoftLiquidation}
@@ -165,14 +165,16 @@ export const RepayForm = <ChainId extends IChainId>({
           />
         }
         maxMessage={
-          <Balance
-            inline
-            prefix={maxAmountPrefix}
-            tooltip={t`Max available to repay`}
-            symbol={borrowToken?.symbol}
-            balance={q(maxAmountInBorrowToken)}
-            onClick={() => updateForm({ [selectedField]: max[selectedField].data })}
-          />
+          maxAmountInBorrowTokenError?.message ?? (
+            <Balance
+              inline
+              prefix={maxAmountPrefix}
+              tooltip={t`Max available to repay`}
+              symbol={borrowToken?.symbol}
+              balance={maxAmountInBorrowToken}
+              onClick={() => updateForm({ [selectedField]: max[selectedField].data })}
+            />
+          )
         }
       />
       <LoanActionSettings

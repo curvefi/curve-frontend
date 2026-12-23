@@ -4,24 +4,12 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { TokenLabel } from '@ui/components/TokenLabel'
 import { useFormSync } from '@ui/features/forms'
-import { FormTokenInput, type EditableAmountForm } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import type { LargeTokenInputProps } from '../forms/controls/LargeTokenInput/LargeTokenInput'
-import {
-  poolAmountField,
-  poolMaxAmountField,
-  type PoolAmountField,
-  type PoolTokenComputed,
-  type PoolTokenValues,
-} from './pool-form.utils'
-
-export type PoolTokenForm<TValues extends object, TComputed extends object> = EditableAmountForm<
-  PoolTokenValues & TValues,
-  object,
-  PoolTokenComputed & TComputed,
-  PoolAmountField
->
+import { poolAmountField, poolMaxAmountField, type PoolTokenValues } from './pool-form.utils'
 
 export type PoolToken = {
   blockchainId: string | undefined
@@ -31,7 +19,7 @@ export type PoolToken = {
   usdRate: number | undefined
 }
 
-export const PoolTokenInput = <TValues extends object, TComputed extends object>({
+export const PoolTokenInput = ({
   form,
   token: { blockchainId, address, symbol, usdRate },
   index,
@@ -42,7 +30,7 @@ export const PoolTokenInput = <TValues extends object, TComputed extends object>
   onMax,
   onValueChange,
 }: {
-  form: PoolTokenForm<TValues, TComputed>
+  form: ValidatedForm<PoolTokenValues, object, Record<string, unknown>>
   token: PoolToken
   index: number
   disabled: boolean
@@ -62,7 +50,7 @@ export const PoolTokenInput = <TValues extends object, TComputed extends object>
   const amount = values[field]
   useFormSync<PoolTokenValues>(form, { [field]: max?.data }, isMaxSelected)
   return (
-    <FormTokenInput<PoolTokenValues & TValues, object, PoolTokenComputed & TComputed, PoolAmountField>
+    <FormTokenInput
       form={form}
       name={field}
       relatedFields={[maxField]}
