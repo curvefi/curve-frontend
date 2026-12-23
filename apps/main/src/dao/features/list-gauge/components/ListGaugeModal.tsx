@@ -6,6 +6,7 @@ import FormControl from '@mui/material/FormControl'
 import FormLabel from '@mui/material/FormLabel'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
+import type { Address } from '@primitives/address.utils'
 import { ExternalLink } from '@ui/components/ExternalLink'
 import { ModalDialog } from '@ui/components/ModalDialog'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -43,7 +44,7 @@ export const ListGaugeModal = ({
     },
     skip: {
       fields: <SkipPreviewMetrics />,
-      submit: { label: skip.submitLabel, testId: 'list-gauge-submit', loading: skip.form.isLoading },
+      submit: { label: t`List the gauge`, testId: 'list-gauge-submit', loading: skip.form.isLoading },
       successMetrics: <SkipSuccessMetrics />,
       successAction: closeButton,
     },
@@ -99,8 +100,9 @@ export const ListGaugeModal = ({
                 error={!!gaugeAddressError}
                 helperText={gaugeAddressError}
                 placeholder={zeroAddress}
-                value={form.values.gaugeAddress}
-                onChange={e => form.update({ gaugeAddress: e.target.value })}
+                // React treats undefined as an uncontrolled input.
+                value={form.values.gaugeAddress ?? ''}
+                onChange={e => form.update({ gaugeAddress: e.target.value ? (e.target.value as Address) : undefined })}
               />
             </FormControl>
             {fields}
