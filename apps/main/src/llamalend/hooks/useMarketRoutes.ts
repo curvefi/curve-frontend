@@ -133,6 +133,7 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   )
 
   usePinRouteById(selectedRoute?.id)
+  usePinRouteById(queries.curve.data?.id) // Gas estimation uses the Curve route even when another provider is selected.
 
   const onChangeEffect = useEffectEvent(onChangeProp)
   useEffect(() => void onChangeEffect(selectedRoute), [selectedRoute])
