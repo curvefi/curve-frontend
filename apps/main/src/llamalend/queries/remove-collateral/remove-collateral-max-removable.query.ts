@@ -11,7 +11,7 @@ type MaxRemovableParams<T = IChainId> = FieldsOf<MaxRemovableQuery<T>>
 
 export const {
   useQuery: useMaxRemovableCollateral,
-  queryKey: maxRemovableCollateralKey,
+  getQueryOptions: getMaxRemovableCollateralOptions,
   reset: invalidateMaxRemovableCollateral,
 } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: MaxRemovableParams) =>

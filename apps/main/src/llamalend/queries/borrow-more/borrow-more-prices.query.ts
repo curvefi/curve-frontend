@@ -1,4 +1,4 @@
-import { getBorrowMoreExpectedCollateralKey } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
+import { getBorrowMoreExpectedCollateralOptions } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
 import { getBorrowMoreImplementationArgs } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import type { BorrowMoreParams, BorrowMoreQuery } from '@/llamalend/queries/validation/borrow-more.validation'
 import { borrowMoreValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
@@ -59,5 +59,5 @@ export const { useQuery: useBorrowMorePrices, invalidate: invalidateBorrowMorePr
   },
   category: 'llamalend.borrowMore',
   validationSuite: borrowMoreValidationSuite({ requireLeverageEnabled: false, requireDebt: true }),
-  dependencies: params => notFalsy(params.leverageEnabled && getBorrowMoreExpectedCollateralKey(params)),
+  dependencies: params => notFalsy(params.leverageEnabled && getBorrowMoreExpectedCollateralOptions(params)),
 })

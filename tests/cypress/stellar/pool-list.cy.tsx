@@ -7,7 +7,7 @@ import { mockCampaigns, mockCampaignsError } from '@cy/support/helpers/campaign-
 import { expandFirstRowOnMobile, openDrawer, withExpandedPanelDrawer } from '@cy/support/helpers/data-table.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
-import { getCampaignsPoolsMerklQueryKey } from '@ui/features/campaigns/campaigns-pools-merkl.query'
+import { getCampaignsPoolsMerklOptions } from '@ui/features/campaigns/campaigns-pools-merkl.query'
 import { PoolColumnId } from '@ui/features/pool-list/columns/columns.enum'
 import { queryClient } from '@ui/features/queries/query-client'
 
@@ -61,7 +61,7 @@ testCases.forEach(([width, height, breakpoint]) => {
         .first()
         .should('be.visible')
         .and(() => {
-          expect(queryClient.getQueryState([getCampaignsPoolsMerklQueryKey({})])?.status).to.equal('pending')
+          expect(queryClient.getQueryCache().find(getCampaignsPoolsMerklOptions({}))?.state.status).to.equal('pending')
         })
       cy.get(`[data-testid="data-table-cell-${PoolColumnId.Tvl}"]`).first().should('be.visible').and('not.be.empty')
     })

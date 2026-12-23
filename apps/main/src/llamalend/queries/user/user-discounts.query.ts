@@ -4,7 +4,7 @@ import { userMarketValidationSuite } from '@evm-ui/queries/validation/user-marke
 import type { Decimal } from '@primitives/decimal.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 
-export const { useQuery: useUserDiscounts, queryKey: getUserDiscountsKey } = queryFactory({
+export const { useQuery: useUserDiscounts, getQueryOptions: getUserDiscountsOptions } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams) =>
     ({ name: 'userDiscounts', chainId, marketId, userAddress }) as const,
   queryFn: async ({ marketId, userAddress }: UserMarketQuery) => {

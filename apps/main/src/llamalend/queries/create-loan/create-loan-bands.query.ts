@@ -5,8 +5,8 @@ import { queryFactory } from '@ui/features/queries/factory'
 import type { Range } from '@ui/features/queries/util'
 import type { CreateLoanDebtParams, CreateLoanDebtQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
-import { createLoanExpectedCollateralQueryKey } from './create-loan-expected-collateral.query'
-import { createLoanRouteMaxReceiveKey } from './create-loan-max-receive.query'
+import { getCreateLoanExpectedCollateralOptions } from './create-loan-expected-collateral.query'
+import { getCreateLoanRouteMaxReceiveOptions } from './create-loan-max-receive.query'
 
 type CreateLoanBandsResult = Range<number>
 
@@ -54,7 +54,7 @@ export const { invalidate: invalidateCreateLoanBands } = queryFactory({
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({ requireDebt: true }),
   dependencies: params => [
-    createLoanRouteMaxReceiveKey(params),
-    ...notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),
+    getCreateLoanRouteMaxReceiveOptions(params),
+    ...notFalsy(params.leverageEnabled && getCreateLoanExpectedCollateralOptions(params)),
   ],
 })

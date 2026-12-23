@@ -1,4 +1,4 @@
-import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
+import { getUserStateOptions } from '@/llamalend/queries/user/user-state.query'
 import type { RepayQuery, RepayParams } from '@/llamalend/queries/validation/repay.types'
 import { repayValidationSuite } from '@/llamalend/queries/validation/repay.validation'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -16,7 +16,7 @@ type RepayExpectedBorrowedResult = {
 
 export const {
   useQuery: useRepayExpectedBorrowed,
-  queryKey: repayExpectedBorrowedQueryKey,
+  getQueryOptions: getRepayExpectedBorrowedOptions,
   invalidate: invalidateRepayExpectedBorrowed,
   reset: resetRepayExpectedBorrowed,
 } = queryFactory({
@@ -57,5 +57,5 @@ export const {
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false, requireIsFull: false }),
-  dependencies: params => [getUserStateKey(params)],
+  dependencies: params => [getUserStateOptions(params)],
 })

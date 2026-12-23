@@ -22,11 +22,7 @@ type UserHealthQuery = UserMarketQuery & { isFull: boolean }
  * Query to get the user's health in a market.
  * Note this is NOT the health change when repaying debt, use `repayHealth` query for that.
  */
-export const {
-  useQuery: useUserHealth,
-  getQueryOptions: getUserHealthOptions,
-  queryKey: getUserHealthKey,
-} = queryFactory({
+export const { useQuery: useUserHealth, getQueryOptions: getUserHealthOptions } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress, isFull }: UserHealthParams) =>
     ({ name: 'userHealth', chainId, marketId, userAddress, isFull }) as const,
   queryFn: async ({ marketId, userAddress, isFull }: UserHealthQuery) =>

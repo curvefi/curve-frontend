@@ -1,5 +1,5 @@
 import { getLoanImplementation } from '@/llamalend/queries/market/market.query-helpers'
-import { repayExpectedBorrowedQueryKey } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
+import { getRepayExpectedBorrowedOptions } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
 import { useRepayIsApproved } from '@/llamalend/queries/repay/repay-is-approved.query'
 import type { RepayParams, RepayQuery } from '@/llamalend/queries/validation/repay.types'
 import { repayValidationSuite } from '@/llamalend/queries/validation/repay.validation'
@@ -68,7 +68,7 @@ const {
     validateMax: true,
     requireControllerApproval: true,
   }),
-  dependencies: params => notFalsy(isZapV2Repay(params) && repayExpectedBorrowedQueryKey(params)),
+  dependencies: params => notFalsy(isZapV2Repay(params) && getRepayExpectedBorrowedOptions(params)),
 })
 
 const { useQuery: useRepayApproveGasEstimate, invalidate: invalidateRepayApproveGasEstimateQuery } = queryFactory({
@@ -123,7 +123,7 @@ const { useQuery: useRepayApproveGasEstimate, invalidate: invalidateRepayApprove
     validateMax: true,
     requireControllerApproval: true,
   }),
-  dependencies: params => notFalsy(isZapV2Repay(params) && repayExpectedBorrowedQueryKey(params)),
+  dependencies: params => notFalsy(isZapV2Repay(params) && getRepayExpectedBorrowedOptions(params)),
 })
 
 export const useRepayEstimateGas = createApprovedEstimateGasHook<GasEstimateParams, TGas>({

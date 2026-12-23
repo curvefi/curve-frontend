@@ -4,7 +4,7 @@ import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { UserMarketParams, UserMarketQuery } from '@evm-ui/queries/query-types'
 import { queryFactory } from '@ui/features/queries/factory'
 
-export const { useQuery: useResetIsAvailable, queryKey: resetIsAvailableQueryKey } = queryFactory({
+export const { useQuery: useResetIsAvailable, getQueryOptions: getResetIsAvailableOptions } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams<IChainId>) =>
     ({ name: 'resetIsAvailable', chainId, marketId, userAddress }) as const,
   queryFn: async ({ marketId, userAddress }: UserMarketQuery<IChainId>) =>
