@@ -124,26 +124,37 @@ export const HighPriceImpactAlert = ({
 }) => {
   const severity = getPriceImpactSeverity(data)
   const prevSeverity = usePreviousValue(severity)
-  return severity || (prevSeverity && isLoading) ? (
-    <WithSkeleton loading={isLoading}>
-      <Alert severity={severity ?? 'warning'} data-testid="high-price-impact-alert" variant="outlined">
-        <AlertTitle>
-          {t`High price impact:`} -{formatNumber(getPriceImpactPercent(data), 'percent.rate')}
-        </AlertTitle>
-        {t`Consider reducing the amount or waiting for better market conditions.`}
-      </Alert>
-    </WithSkeleton>
-  ) : getPriceImpactSeverity(fullRepayPriceImpact?.data) ? (
-    <Alert severity="warning" variant="outlined" data-testid="full-repay-price-impact-alert">
-      <AlertTitle>{t`Repay price impact`}</AlertTitle>
-      {t`Selling all your collateral now has an estimated ${formatNumber(getPriceImpactPercent(fullRepayPriceImpact?.data), 'percent.rate')} price impact.`}
-    </Alert>
-  ) : (
-    error && (
-      <Alert severity="error" data-testid="high-price-impact-error">
-        <AlertTitle>{t`Cannot determine price impact`}</AlertTitle>
-        {error.message}
-      </Alert>
-    )
+  const { data: fullRepayImpact, error: fullRepayError } = fullRepayPriceImpact ?? {}
+  return (
+    <>
+      {(severity || (prevSeverity && isLoading)) && (
+        <WithSkeleton loading={isLoading}>
+          <Alert severity={severity ?? 'warning'} data-testid="high-price-impact-alert" variant="outlined">
+            <AlertTitle>
+              {t`High price impact:`} -{formatNumber(getPriceImpactPercent(data), 'percent.rate')}
+            </AlertTitle>
+            {t`Consider reducing the amount or waiting for better market conditions.`}
+          </Alert>
+        </WithSkeleton>
+      )}
+      {getPriceImpactSeverity(fullRepayImpact) && (
+        <Alert severity="warning" variant="outlined" data-testid="full-repay-price-impact-alert">
+          <AlertTitle>{t`Repay price impact`}</AlertTitle>
+          {t`Selling all your collateral now has an estimated ${formatNumber(getPriceImpactPercent(fullRepayImpact), 'percent.rate')} price impact.`}
+        </Alert>
+      )}
+      {error && (
+        <Alert severity="error" data-testid="high-price-impact-error">
+          <AlertTitle>{t`Cannot ${data ? t`refresh` : t`determine`} price impact`}</AlertTitle>
+          {error.message}
+        </Alert>
+      )}
+      {fullRepayError && (
+        <Alert severity="error">
+          <AlertTitle>{t`Cannot ${fullRepayImpact ? t`refresh` : t`determine`} repayment price impact`}</AlertTitle>
+          {fullRepayError.message}
+        </Alert>
+      )}
+    </>
   )
 }
