@@ -740,7 +740,7 @@ __metadata:
     "@coinbase/wallet-sdk": "npm:4.4.0"
     "@curvefi/api": "npm:2.72.17"
     "@curvefi/legacy-ui": "workspace:^"
-    "@curvefi/llamalend-api": "npm:2.7.7"
+    "@curvefi/llamalend-api": "npm:2.7.9"
     "@curvefi/ui": "workspace:^"
     "@metamask/connect-evm": "npm:2.1.1"
     "@safe-global/safe-apps-provider": "npm:0.18.6"
@@ -768,15 +768,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@curvefi/llamalend-api@npm:2.7.7":
-  version: 2.7.7
-  resolution: "@curvefi/llamalend-api@npm:2.7.7"
+"@curvefi/llamalend-api@npm:2.7.9":
+  version: 2.7.9
+  resolution: "@curvefi/llamalend-api@npm:2.7.9"
   dependencies:
     "@curvefi/ethcall": "npm:6.0.20"
     bignumber.js: "npm:9.3.1"
     ethers: "npm:6.17.0"
     memoizee: "npm:0.4.17"
-  checksum: 10c0/9cd4b68e32ec8336dd94207358711806f08bdbc2bdca63a98bb1b00a001cfd513f9df3ccebb83ef1555584f71d5b2af868abd2a832f8c7048a7bd8e92b9da4b6
+  checksum: 10c0/53a3d8c35bcb1cef90c8107db2deff19dade9e287eaad0f11ddb046ed07e0dea860c7868ce15f3f351cd76e4df822a8adc32cf3ef5a90d9a5350a8b9dd3334a5
   languageName: node
   linkType: hard
 
