@@ -58,6 +58,14 @@ const convertNumbers = ({
   collateralFromMaxDebt: decimal(collateralFromMaxDebt),
 })
 
+const maxReceiveValidationSuite = createLoanQueryValidationSuite({
+  requireDebt: false,
+  requireCollateral: true,
+  requireMaxDebt: false,
+  requireLeverageEnabled: false,
+  ignoreMaxCollateral: true, // allow users to calculate max receive before they have collateral
+})
+
 const { getQueryOptions: getCreateLoanMaxReceiveOptions, invalidate: invalidateProviderMaxReceive } = queryFactory({
   queryKey: ({
     chainId,
@@ -122,13 +130,7 @@ const { getQueryOptions: getCreateLoanMaxReceiveOptions, invalidate: invalidateP
   },
   category: 'llamalend.createLoan',
   validationSuite: createValidationSuite((params: CreateLoanMaxReceiveQueryParams) => {
-    createLoanQueryValidationSuite({
-      requireDebt: false,
-      requireCollateral: true,
-      requireMaxDebt: false,
-      requireLeverageEnabled: false,
-      ignoreMaxCollateral: true, // allow users to calculate max receive before they have collateral
-    }).run(params)
+    maxReceiveValidationSuite.run(params)
 
     // Unleveraged Lend previews need a wallet because V1 reads the user's position and V2 resolves the signer.
     // Mint and leveraged previews can still run while disconnected.
