@@ -1,11 +1,11 @@
 import { BigNumber } from 'bignumber.js'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
-import type { Call } from '@curvefi/ethcall'
 import type { Decimal } from '@primitives/decimal.utils'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
 import { decimalDiv, decimalMultiply, decimalRound, decimalSum } from '@ui/lib/decimal'
 import type { WithdrawOneCoinQuery, WithdrawParams } from './types'
 
+type Call = Parameters<PoolTemplate['curve']['multicallProvider']['tryAll']>[0][number]
 type CalcWithdrawOneCoin = (...args: (string | bigint | number | boolean)[]) => Call
 
 /** Match curve-js's quote target and arguments for plain pools, lending pools and meta-pool zaps. */

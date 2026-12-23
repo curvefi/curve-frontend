@@ -22,7 +22,14 @@ export const isWalletMatching = <TChainId extends number>(
 ) => compareSignerAddress(wallet, lib) && lib?.chainId == chainId
 
 async function initCurve<
-  T extends { init: (this: T, ...args: Parameters<ReturnType<typeof createLlamalend>['init']>) => Promise<void> },
+  T extends {
+    init: (
+      this: T,
+      providerType: 'Web3' | 'JsonRpc',
+      providerSettings: { externalProvider: Eip1193Provider } | { url: string },
+      options: { chainId: number },
+    ) => Promise<void>
+  },
 >(createApi: () => T, network: NetworkDef, externalProvider: Eip1193Provider | undefined): Promise<T> {
   const { chainId } = network
   const api = createApi()
