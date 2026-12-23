@@ -193,7 +193,7 @@ export const DEPRECATED_LLAMAS: Record<MarketType, PartialRecord<ApiChain, Recor
       // sDOLA-crvUSD 2024-07-17
       '0xCf3DF6C1B4A6b38496661B31170de9508b867C8E': DEFAULT_DEPRECATE,
       // sDOLA-crvUSD
-      '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86': { message: MIGRATE_TO_V2 },
+      '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86': { message: t`This market is deprecated after donation attack.` },
       // sUSDe-crvUSD (2)
       '0xB536FEa3a01c95Dd09932440eC802A75410139D6': { message: MIGRATE_TO_V2 },
       // sfrxUSD-crvUSD
