@@ -2,53 +2,36 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { getFieldError, type RelatedField } from '@ui/features/forms/getFieldError'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
-import type { FieldName, ValidationKey } from '@ui/lib/validation/types'
+import type { FieldName } from '@ui/lib/validation/types'
 import { type AmountSources, getTokenInputValue } from './large-token-input.utils'
 import { LargeTokenInput, type LargeTokenInputProps } from './LargeTokenInput'
 
-type Amount = Decimal | undefined
+export type TokenInputForm = Pick<ValidatedForm<Record<string, unknown>>, 'values' | 'params' | 'formState'>
 
-/** Clearing the input writes undefined, so the field must accept both a decimal and undefined. */
-type WritableAmountKey<T> = { [K in FieldName<T>]: Amount extends T[K] ? K : never }[FieldName<T>]
+/**
+ * Clearing the input writes undefined, so the field must accept both a decimal and undefined.
+ * `Decimal | undefined extends T[K]` checks whether field K accepts every value the input can write.
+ */
+type WritableAmountKey<T> = { [K in FieldName<T>]: Decimal | undefined extends T[K] ? K : never }[FieldName<T>]
 
-/** For a union of field names, every member must accept the update. */
-export type EditableAmountForm<
-  TValues extends object,
-  TContext extends object,
-  TComputed extends object,
-  K extends string,
-> = ValidatedForm<TValues, TContext, TComputed> &
-  AmountSources<NoInfer<K>> & {
-    update: [K] extends [WritableAmountKey<NoInfer<TValues>>]
-      ? (patch: Partial<Record<K, Decimal | undefined>>) => void
-      : never
-  }
-
-/** Context and computed amounts are available when the input is always disabled. */
-export type TokenFieldProps<
-  TValues extends object,
-  TContext extends object,
-  TComputed extends object,
-  K extends string,
-> =
-  | { form: EditableAmountForm<TValues, TContext, TComputed, K>; name: K; disabled?: boolean }
-  | {
-      form: ValidatedForm<TValues, TContext, TComputed> & AmountSources<NoInfer<K>>
-      name: K & FieldName<NoInfer<TValues & TContext & TComputed>>
-      disabled: true
-    }
+/**
+ * Infer the form from `form` and the selected keys from `name`.
+ * For a union of field names, every member must accept the update.
+ * Context and computed amounts are available when the input is always disabled.
+ */
+export type TokenFieldProps<TForm extends TokenInputForm, K extends string> = {
+  form: TForm & AmountSources<NoInfer<K>>
+} & (
+  | { name: K & WritableAmountKey<NoInfer<TForm['values']>>; disabled?: boolean }
+  | { name: K & FieldName<NoInfer<TForm['params']>>; disabled: true }
+)
 
 /**
  * Binds a token input to a form value, using query errors and an optional maximum.
  * Touched-field errors take precedence over query errors, which take precedence over the helper message.
  * Related-field errors appear when either the input or the related field is touched, unless ignoreTouched is set.
  */
-export const FormTokenInput = <
-  TValues extends object,
-  TContext extends object,
-  TComputed extends object,
-  K extends string,
->({
+export const FormTokenInput = <TForm extends TokenInputForm, K extends string>({
   relatedFields,
   max,
   validationError,
@@ -57,9 +40,9 @@ export const FormTokenInput = <
   name,
   disabled,
   ...inputProps
-}: TokenFieldProps<TValues, TContext, TComputed, K> &
+}: TokenFieldProps<TForm, K> &
   Omit<LargeTokenInputProps, 'name' | 'value' | 'maxBalance'> & {
-    relatedFields?: RelatedField<NoInfer<ValidationKey<TValues & TComputed>>>[]
+    relatedFields?: RelatedField<NoInfer<FieldName<TForm['formState']['errors']>>>[]
     max?: Pick<NonNullable<LargeTokenInputProps['maxBalance']>, 'chips' | 'onMax'> & { balance: QueryProp<Decimal> }
   }) => {
   const error = getFieldError(form.formState, name, relatedFields) ?? validationError ?? max?.balance.error ?? null

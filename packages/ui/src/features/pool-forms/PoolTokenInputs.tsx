@@ -9,7 +9,7 @@ import { type PoolToken, type PoolTokenForm, PoolTokenInput } from './PoolTokenI
 
 export type PoolTokenDisabled = boolean | 'first-only'
 
-export const PoolTokenInputs = <TValues extends object, TComputed extends object>({
+export const PoolTokenInputs = ({
   form,
   tokens,
   disabled,
@@ -19,7 +19,7 @@ export const PoolTokenInputs = <TValues extends object, TComputed extends object
   onMax,
   onValueChange,
 }: {
-  form: PoolTokenForm<TValues, TComputed>
+  form: PoolTokenForm
   tokens: QueryProp<PoolToken>[] | undefined
   disabled: PoolTokenDisabled
   maxAmounts?: QueryProp<Decimal>[]
