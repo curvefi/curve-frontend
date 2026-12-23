@@ -1,6 +1,7 @@
 import Stack from '@mui/material/Stack'
 import { Tabs } from '@ui/components/Tabs/Tabs'
 import { usePoolActivity } from '@ui/features/pools/pool-activity/hooks/usePoolActivity'
+import { PoolActivityFilters } from '@ui/features/pools/pool-activity/PoolActivityFilters'
 import { ChartTab } from '@ui/features/pools/pool-ohlc/ChartTab'
 import { useOhlcChart, type UseOhlcChartOptions } from '@ui/features/pools/pool-ohlc/hooks/useOhlcChart'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
@@ -12,12 +13,14 @@ const menu = [
   {
     value: 'activity',
     label: t`Pool activity`,
-    component: ({ activityTable }: { activityTable: ReturnType<typeof usePoolActivity> }) => (
+    component: ({ activityTable: { table, filters } }: { activityTable: ReturnType<typeof usePoolActivity> }) => (
       <ActivityTable
-        table={activityTable}
+        table={table}
         emptyState={{ title: t`No pool activity found.` }}
         errorState={{ title: t`Could not load pool activity.` }}
-      />
+      >
+        <PoolActivityFilters {...filters} />
+      </ActivityTable>
     ),
   },
 ]

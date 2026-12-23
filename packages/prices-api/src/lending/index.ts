@@ -75,15 +75,18 @@ export async function getMarketCollateralEvents(
   return Schema.getMarketCollateralEventsResponse.parse(response)
 }
 
-export type GetMarketActivityParams = GetMarketCollateralEventsParams
+export type GetMarketActivityParams = GetMarketCollateralEventsParams & {
+  kinds?: readonly Schema.MarketActivityEvent['eventData']['kind'][]
+  searchText?: string
+}
 
 export async function getMarketActivity(
-  { endpoint, blockchainId, controller, page, perPage }: GetMarketActivityParams,
+  { endpoint, blockchainId, controller, page, perPage, kinds, searchText }: GetMarketActivityParams,
   options?: Options,
 ) {
   const host = getHost(options)
   Schema.endpoint.parse(endpoint)
-  const query = addQueryString({ page, per_page: perPage })
+  const query = addQueryString({ page, per_page: perPage, kinds, search_text: searchText })
   const response = await fetch(`${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/activity${query}`, {
     signal: options?.signal,
   })

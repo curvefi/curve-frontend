@@ -26,12 +26,10 @@ import { type LegendItem } from '@ui/features/charts/LegendSet'
 import { ToggleBandsChartButton } from '@ui/features/charts/ToggleBandsChartButton'
 import { fallbackQ, mapQuery, q, type Range } from '@ui/features/queries/util'
 import { useBandsChartVisible } from '@ui/features/storage/useLocalStorage'
-import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { getTokenPairUnit } from '@ui/lib/tokens'
-import { useMarketActivity } from '../features/market-activity/hooks/useMarketActivity'
 import { useMarketOraclePrice } from '../queries/market/market-oracle-price.query'
 import { useMarketPrice } from '../queries/market/market-price.query'
 
@@ -96,20 +94,13 @@ const MarketPriceMetrics = () => {
   )
 }
 
-export const MarketActivityCard = () => (
-  <Card size="small" data-testid="market-activity">
-    <CardHeader title={t`Market activity`} />
-    <ActivityTable
-      table={useMarketActivity()}
-      emptyState={{ title: t`No market activity found.` }}
-      errorState={{ title: t`Could not load market activity.` }}
-    />
-  </Card>
-)
-
-type MarketPriceChartLayoutProps = { marketType: MarketType; previewPrices?: Range<Decimal> }
-
-export const MarketPriceChartLayout = ({ marketType, previewPrices }: MarketPriceChartLayoutProps) => {
+export const MarketPriceChart = ({
+  marketType,
+  previewPrices,
+}: {
+  marketType: MarketType
+  previewPrices?: Range<Decimal>
+}) => {
   const tokenPair = useMarketTokenPair()
   const {
     chainId,

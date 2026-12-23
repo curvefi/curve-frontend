@@ -9,8 +9,6 @@ import { getActivityTableMeta } from './table-meta'
 import type { ActivityRow, ActivityTableMeta, ActivityTokenDelta } from './types'
 import { getActivityDeltaKey } from './utils'
 
-type ActivityTableProps = Pick<DataTableProps<ActivityRow>, 'table' | 'emptyState' | 'errorState'>
-
 const getActivityBreakdown = ({
   blockchainId,
   userAddress,
@@ -28,7 +26,12 @@ const getActivityBreakdown = ({
   },
 })
 
-export const ActivityTable = ({ table, emptyState, errorState }: ActivityTableProps) => (
+export const ActivityTable = ({
+  table,
+  emptyState,
+  errorState,
+  children,
+}: Pick<DataTableProps<ActivityRow>, 'table' | 'emptyState' | 'errorState' | 'children'>) => (
   <DataTable
     category="scrollable"
     table={table}
@@ -36,5 +39,7 @@ export const ActivityTable = ({ table, emptyState, errorState }: ActivityTablePr
     errorState={errorState}
     rowBreakdown={getActivityBreakdown(getActivityTableMeta(table))}
     expandedPanel={{ Body: ActivityExpandedPanel }}
-  />
+  >
+    {children}
+  </DataTable>
 )

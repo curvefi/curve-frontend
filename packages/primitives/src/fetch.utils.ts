@@ -1,3 +1,4 @@
+import { toArray } from './array.utils'
 import { type Nullish, notFalsy } from './objects.utils'
 import { anySignal, retry } from './promise.utils'
 
@@ -7,17 +8,16 @@ const REQUEST_TIMEOUT_MS = 30_000
 const EXPONENTIAL_BACKOFF = 2
 const RETRY_STATUSES = [408, 425, 429, 500, 502, 503, 504]
 
+type QueryValue = string | number | boolean
+
 /**
  * Converts a Record of string key-value pairs to a URL query string.
  * Ignores keys with null or undefined values, automatically converting other values to strings.
+ * Repeats the key for each array item.
  */
-export const addQueryString = (params: Record<string, string | number | boolean | Nullish>) => {
+export const addQueryString = (params: Record<string, QueryValue | readonly QueryValue[] | Nullish>) => {
   const query = new URLSearchParams(
-    Object.fromEntries(
-      Object.entries(params)
-        .filter(([_, value]) => value != null)
-        .map(([key, value]) => [key, value!.toString()]),
-    ),
+    Object.entries(params).flatMap(([key, value]) => toArray(value).map(item => [key, item.toString()])),
   ).toString()
   return query && `?${query}`
 }
