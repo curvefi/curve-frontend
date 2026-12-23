@@ -400,6 +400,9 @@ export const LEVERAGE_ALLOWLIST: PartialRecord<number, Record<Address, LeverageA
     '0xB536FEa3a01c95Dd09932440eC802A75410139D6': DEFAULT_LEVERAGE_ALLOWLIST_ENTRY, // sUSDe-crvUSD
     '0x4922995d8CbF9e1f368B2EE521bD2fa2F49eADb1': DEFAULT_LEVERAGE_ALLOWLIST_ENTRY, // reUSD/sfrxUSD LP-crvUSD
     '0x50982EE00a61d52FaAdDaCbF42746DC0f764f9BF': DEFAULT_LEVERAGE_ALLOWLIST_ENTRY, // sUSG-frxUSD v2
+    '0x539187dfB83Ff82e3bA828F8abeaC0a1F620e35D': { providers: ['curve-solver', 'curve'] }, // USD3-frxUSD v2
+    '0x2EB250312917aD28e367C8Ad62d7Cc0C7c19caC1': { providers: ['curve-solver', 'curve'] }, // fxSAVE-fxUSD v2
+    '0x195c8aBf5253bf53ed4476997c7F7069566F2373': { providers: ['curve'] }, // wstGBP-crvUSD v2
     '0x70FBEbFc3E3d2C8eEFcc197747F711c675Bd2360': { providers: ['enso', 'curve'] }, // WOUSD-crvUSD v2, the solver can't wrap OUSD
     // Deprecated ZapV2 markets remain enabled so existing positions can deleverage.
     '0x4f87158350c296955966059C50263F711cE0817C': DEFAULT_LEVERAGE_ALLOWLIST_ENTRY,
