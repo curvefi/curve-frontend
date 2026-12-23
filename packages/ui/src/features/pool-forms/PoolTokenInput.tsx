@@ -4,12 +4,24 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { TokenLabel } from '@ui/components/TokenLabel'
 import { useFormSync } from '@ui/features/forms'
-import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
-import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
+import { FormTokenInput, type EditableAmountForm } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import type { LargeTokenInputProps } from '../forms/controls/LargeTokenInput/LargeTokenInput'
-import { poolAmountField, poolMaxAmountField, type PoolTokenValues } from './pool-form.utils'
+import {
+  poolAmountField,
+  poolMaxAmountField,
+  type PoolAmountField,
+  type PoolTokenComputed,
+  type PoolTokenValues,
+} from './pool-form.utils'
+
+export type PoolTokenForm<TValues extends object, TComputed extends object> = EditableAmountForm<
+  PoolTokenValues & TValues,
+  object,
+  PoolTokenComputed & TComputed,
+  PoolAmountField
+>
 
 export type PoolToken = {
   blockchainId: string | undefined
@@ -19,7 +31,7 @@ export type PoolToken = {
   usdRate: number | undefined
 }
 
-export const PoolTokenInput = ({
+export const PoolTokenInput = <TValues extends object, TComputed extends object>({
   form,
   token: { blockchainId, address, symbol, usdRate },
   index,
@@ -30,7 +42,7 @@ export const PoolTokenInput = ({
   onMax,
   onValueChange,
 }: {
-  form: ValidatedForm<PoolTokenValues, object, Record<string, unknown>>
+  form: PoolTokenForm<TValues, TComputed>
   token: PoolToken
   index: number
   disabled: boolean
@@ -50,7 +62,7 @@ export const PoolTokenInput = ({
   const amount = values[field]
   useFormSync<PoolTokenValues>(form, { [field]: max?.data }, isMaxSelected)
   return (
-    <FormTokenInput
+    <FormTokenInput<PoolTokenValues & TValues, object, PoolTokenComputed & TComputed, PoolAmountField>
       form={form}
       name={field}
       relatedFields={[maxField]}

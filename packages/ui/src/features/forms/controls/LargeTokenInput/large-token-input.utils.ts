@@ -11,3 +11,12 @@ export const VERTICAL_CENTER_TEXT = { '&': { lineHeight: 'normal' } }
 
 /** Converts two decimals to BigNumber for comparison */
 export const bigNumEquals = (a?: Decimal, b?: Decimal) => maybes([a, b], decimalEqual) ?? a == b
+
+export type AmountSources<K extends string> = {
+  values: Partial<Record<K, Decimal | undefined>>
+  params: Record<K, Decimal | undefined>
+}
+
+/** An input cleared to undefined still takes precedence over its debounced value in params. */
+export const getTokenInputValue = <K extends string>({ form, name }: { form: AmountSources<K>; name: K }) =>
+  name in form.values ? form.values[name] : form.params[name]

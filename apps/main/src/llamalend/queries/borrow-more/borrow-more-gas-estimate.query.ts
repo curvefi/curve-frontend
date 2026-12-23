@@ -8,6 +8,7 @@ import { borrowMoreValidationSuite } from '@/llamalend/queries/validation/borrow
 import type { TGas } from '@curvefi/llamalend-api/lib/interfaces'
 import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
 import { queryFactory } from '@ui/features/queries/factory'
+import type { FieldsOrQueries } from '@ui/features/queries/util'
 
 type GasEstimateParams = BorrowMoreParams & { isControllerApproved?: boolean }
 
@@ -112,7 +113,7 @@ const {
   }),
 })
 
-export const useBorrowMoreEstimateGas = createApprovedEstimateGasHook<GasEstimateParams, TGas | null>({
+export const useBorrowMoreEstimateGas = createApprovedEstimateGasHook<FieldsOrQueries<GasEstimateParams>, TGas | null>({
   useIsApproved: useBorrowMoreIsApproved,
   useApproveEstimate: useBorrowMoreApproveGasEstimate,
   useActionEstimate: useBorrowMoreGasEstimate,

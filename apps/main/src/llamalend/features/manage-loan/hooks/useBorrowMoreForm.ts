@@ -153,22 +153,14 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   // kept while the events reload after a transaction, so the form doesn't swap its leverage control
   const isPositionZapLeveraged = usePreviousValue(maybe(collateralEvents.data, events => !!events.isZapLeveraged))
 
-  const isControllerApproved = useBorrowMoreControllerApproval({
-    chainId,
-    marketId,
-    userAddress,
-    leverageEnabled: values.leverageEnabled,
-  })
+  const isControllerApproved = q(
+    useBorrowMoreControllerApproval({ chainId, marketId, userAddress, leverageEnabled: values.leverageEnabled }),
+  )
 
   const { onSubmit, solvencyModal, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    controllerApproval: useControllerApprovalAction({
-      chainId,
-      userAddress,
-      marketId,
-      approval: q(isControllerApproved),
-    }),
+    controllerApproval: useControllerApprovalAction({ chainId, userAddress, marketId, isControllerApproved }),
     onConfirmed: borrowMore,
   })
 
@@ -189,7 +181,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     collateralToken,
     error: formActions.error ?? borrowError ?? form.error,
     isApproved: q(useBorrowMoreIsApproved(params)),
-    isControllerApproved: q(isControllerApproved),
+    isControllerApproved,
     controllerApprovalModal,
     formErrors: formState.visibleErrors,
     disabledAlert,
@@ -209,7 +201,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
         await invalidateBorrowMoreRouteQueries(route, params)
       },
       getRouteGasOptions: (routeId: string | undefined) =>
-        getBorrowMoreGasEstimateQueryOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
+        getBorrowMoreGasEstimateQueryOptions({ ...params, routeId, isControllerApproved }),
       networks,
       zapAddress,
       routeProviders: allowedRouteProviders,

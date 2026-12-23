@@ -34,7 +34,6 @@ export const useLowSolvencyAction = <ChainId extends IChainId>({
     open,
     close,
     isLoading: solvency.isLoading,
-    error: solvency.error,
     disabledAlert: isLowSolvencyActionBlocked(solvencyPercent) ? DEFAULT_ALERT : undefined,
   }
 }
