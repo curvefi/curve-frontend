@@ -23,14 +23,16 @@ export type SwapValues = {
   editedSide: SwapSide
 }
 
-export type SwapComputed = {
+export type SwapQuote = {
   decimals: (number | undefined)[] | undefined
   maxAmount: Decimal | undefined
-  maxOutput: Decimal | undefined
   expectedOutput: Decimal | undefined
-}
+} & (
+  | (Pick<SwapValues, 'outputAmount'> & { maxOutput?: never })
+  | (Pick<SwapValues, 'inputAmount'> & { maxOutput: Decimal | undefined })
+)
 
-export type SwapFormValues = SwapValues & SwapComputed
+export type SwapFormValues = SwapValues & SwapQuote
 
 export type SwapAmountField = 'inputAmount' | 'outputAmount'
 

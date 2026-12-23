@@ -50,8 +50,7 @@ export const DepositActionInfoList = ({
       priceImpact={useDepositPriceImpact(queryParams, expectedLp)}
       seedLock={combineQueries([config, isSeed], ({ seedLock }, isSeed) => (isSeed ? seedLock : null))}
       gas={useGasEstimation(params, simulation)}
-      slippage={slippage}
-      onSlippageChange={slippage => form.update({ slippage }, { mode: 'immediate' })}
+      form={form}
       userAddress={asAddress(account)}
     />
   )

@@ -43,7 +43,7 @@ export const OneCoinWithdrawForm = ({
   userAddress,
   wrapped,
   hasStaked,
-}: Omit<PoolFormProps<OneCoinWithdrawValues>, 'form' | 'formErrors' | 'isDisabled'> & {
+}: PoolFormProps & {
   form: ValidatedForm<OneCoinWithdrawValues, object, OneCoinWithdrawComputed>
   hasStaked: boolean
   wrapped?: Omit<ComponentProps<typeof WrappedWithdrawCheckbox>, 'disabled'>

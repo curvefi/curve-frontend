@@ -5,17 +5,13 @@ import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { FormButton } from '@ui/features/forms/FormButton'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
 import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolTokenInputs } from '@ui/features/pool-forms/PoolTokenInputs'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import type {
-  AdvancedWithdrawComputed,
-  AdvancedWithdrawFormValues,
-  AdvancedWithdrawValues,
-} from './withdraw-form.utils'
+import type { AdvancedWithdrawComputed, AdvancedWithdrawValues } from './withdraw-form.utils'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
 const LP_AMOUNT_RELATED_FIELDS = [
@@ -33,9 +29,7 @@ export const AdvancedWithdrawForm = ({
   wallet,
   isPending,
   isLoading,
-  isDisabled,
   error,
-  formErrors,
   userAddress,
   lpAmountUsd,
   lpBalance,
@@ -46,8 +40,8 @@ export const AdvancedWithdrawForm = ({
   canWithdrawWrapped,
   canWithdrawUnbalanced,
   hasStaked,
-}: Omit<PoolFormProps<AdvancedWithdrawFormValues>, 'form'> & {
-  form: FormControl<AdvancedWithdrawValues>
+}: PoolFormProps & {
+  form: ValidatedForm<AdvancedWithdrawValues, object, AdvancedWithdrawComputed>
   hasStaked: boolean
   canWithdrawWrapped: boolean | undefined
   canWithdrawUnbalanced: boolean
@@ -93,7 +87,7 @@ export const AdvancedWithdrawForm = ({
     {canWithdrawWrapped && (
       <WrappedWithdrawCheckbox
         checked={!!form.values.isWrapped}
-        onChange={isWrapped => form.update({ isWrapped })}
+        onChange={isWrapped => form.update({ isWrapped }, { mode: 'immediate' })}
         disabled={isPending}
       />
     )}
@@ -101,14 +95,14 @@ export const AdvancedWithdrawForm = ({
       {...wallet}
       pending={isPending}
       loading={isLoading}
-      disabled={isDisabled}
+      disabled={form.isDisabled}
       label={t`Withdraw`}
       testId="pool-withdraw-submit"
       connectWalletTestId="pool-withdraw-connect-wallet"
     />
     <FormAlerts
       error={error}
-      formErrors={formErrors}
+      formErrors={form.formState.visibleErrors}
       handledErrors={notFalsyArray(
         form.values.isBalanced && (['lpAmount', ...LP_AMOUNT_RELATED_FIELDS] as const),
         allTokenFields(tokens?.length),

@@ -9,17 +9,14 @@ import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { swapFormValidationSuite } from '@/stellar/queries/validation/swap.validation'
-import type { Decimal } from '@primitives/decimal.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
-import type { SwapValues, SwapComputed } from '@ui/features/pool-forms/swap/swap-form.utils'
+import type { SwapQuote, SwapValues } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { SwapFormContext } from './types'
 import { useSwapLowExchangeRate } from './useSwapLowExchangeRate'
-
-type SwapQuote = SwapComputed & (Pick<SwapValues, 'inputAmount'> | Pick<SwapValues, 'outputAmount'>)
 
 const userDefaultValues = { inputAmount: undefined, outputAmount: undefined, editedSide: 'pay' } as const
 
@@ -41,7 +38,7 @@ export function useSwapForm(poolParams: PoolQuery) {
   const { reset, values } = inputs
   const { fromIndex, toIndex, editedSide } = values
   const { tokens, poolDecimals: decimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses })
-  const reserves = usePoolReserves({ ...inputs.params, decimals: decimals.data }, editedSide === 'receive')
+  const reserves = usePoolReserves({ ...poolParams, decimals: decimals.data }, editedSide === 'receive')
   const max = maxAmounts?.[fromIndex] ?? DISABLED_Q
   const maxOutput = mapQuery(reserves, reserves => reserves[toIndex])
   const params = { ...inputs.params, decimals: decimals.data, maxAmount: max.data, maxOutput: maxOutput.data }
@@ -65,9 +62,8 @@ export function useSwapForm(poolParams: PoolQuery) {
     computed: {
       decimals,
       maxAmount: max,
-      maxOutput,
       expectedOutput,
-      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount } }[editedSide],
+      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount, maxOutput } }[editedSide],
     },
     isSubmitting: isPending,
     disabled: shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error || lowExchangeRate.data === undefined,
@@ -99,15 +95,10 @@ export function useSwapForm(poolParams: PoolQuery) {
       toSymbol,
     },
     isPending,
-    isDisabled: form.isDisabled,
     isLoading: form.isLoading || config.isLoading || priceImpact.isLoading || lowExchangeRate.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
     error: swapError ?? lowExchangeRate.error ?? form.error,
-    formErrors: form.formState.visibleErrors,
-    onSlippageChange: (newSlippage: Decimal) => form.update({ slippage: newSlippage }, { mode: 'immediate' }),
-    // TODO: Remove this callback after DEX migrates; use immediate updates directly in the shared controls.
-    onSettingsChange: (updates: Partial<SwapValues>) => form.update(updates, { mode: 'immediate' }),
     onSubmit,
   }
 }

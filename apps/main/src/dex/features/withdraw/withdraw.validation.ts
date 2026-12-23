@@ -5,7 +5,12 @@ import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-addres
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, range, type Nullish } from '@primitives/objects.utils'
-import { LP_TOKEN_DECIMALS, poolAmountField, type PoolAmountField } from '@ui/features/pool-forms/pool-form.utils'
+import {
+  LP_TOKEN_DECIMALS,
+  poolAmountField,
+  poolMaxAmountField,
+  type PoolAmountField,
+} from '@ui/features/pool-forms/pool-form.utils'
 import {
   type AdvancedWithdrawFormValues,
   getAdvancedWithdrawParams,
@@ -85,7 +90,7 @@ const validateWithdraw = ({ amounts, slippage, ...params }: WithdrawParams, fiel
   test('mode', 'Invalid withdrawal mode', () => {
     enforce(params.mode).inside(['balanced', 'unbalanced', 'one-coin'])
   })
-  skipWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
+  omitWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
     if (params.mode !== 'balanced' && params.mode !== 'one-coin') return // type safety inside skipWhen
     validateLpAmount(params.lpAmount, { allowZero: false })
   })
@@ -115,11 +120,14 @@ const validateWithdrawBalance = ({ maxLpAmount, ...params }: WithdrawParams) => 
   test('maxLpAmount', 'LP balance is unavailable', () => {
     enforce(maxLpAmount).isDecimal().gte(0)
   })
-  skipWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
+  omitWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
     if (params.mode !== 'balanced' && params.mode !== 'one-coin') return
-    test('lpAmount', 'Insufficient LP balance', () => {
-      enforce(params.lpAmount).lte(maxLpAmount!)
-    })
+    const field = ({ balanced: 'maxLpAmount', 'one-coin': 'lpAmount' } as const)[params.mode]
+    omitWhen(params.lpAmount == null || maxLpAmount == null, () =>
+      test(field, 'Insufficient LP balance', () => {
+        enforce(params.lpAmount).lte(maxLpAmount!)
+      }),
+    )
   })
 }
 
@@ -136,8 +144,8 @@ const validateForm = (params: FormParams, field: AmountField = poolAmountField) 
       .isDecimal({ decimal_digits: `0,${LP_TOKEN_DECIMALS}` })
       .gt(0)
   })
-  skipWhen(maximumBurn == null, () => {
-    const fieldName = mode === 'one-coin' ? 'expectedLp' : mode === 'balanced' ? 'lpAmount' : 'root'
+  omitWhen(maximumBurn == null || maxLpAmount == null, () => {
+    const fieldName = ({ 'one-coin': 'expectedLp', balanced: 'maxLpAmount', unbalanced: 'maxLpAmount' } as const)[mode!]
     test(
       fieldName,
       'Maximum LP required exceeds the available LP balance. Reduce the token amounts.',
@@ -147,20 +155,28 @@ const validateForm = (params: FormParams, field: AmountField = poolAmountField) 
       fieldName,
     )
   })
-  skipWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
+  omitWhen(params.mode !== 'balanced' && params.mode !== 'one-coin', () => {
     if (params.mode !== 'balanced' && params.mode !== 'one-coin') return // type safety inside skipWhen
     test('expectedLp', 'LP burn does not match the selected LP amount', () => {
       enforce(maximumBurn).condition(() => decimalEqual(maximumBurn!, params.lpAmount!))
     })
   })
   each(amounts ?? [], (amount, index) => {
-    omitWhen(mode !== 'unbalanced', () => validateMaxAmount(field(index), amount, maxAmounts?.[index]))
+    omitWhen(mode !== 'unbalanced' || !Number(amount), () => {
+      const maxField = poolMaxAmountField(index)
+      const maximum = maxAmounts?.[index]
+      test(maxField, 'Pool reserve is unavailable', () => {
+        enforce(maximum).isDecimal().gte(0)
+      })
+      validateMaxAmount(maxField, amount, maximum)
+    })
   })
 }
 
 export const advancedWithdrawFormValidationSuite = createValidationSuite((values: AdvancedWithdrawFormValues) => {
-  validateHasAmount(getAdvancedWithdrawParams(values))
-  validateForm(getAdvancedWithdrawParams(values))
+  const params = getAdvancedWithdrawParams(values)
+  validateHasAmount(params)
+  validateForm(params)
 })
 
 export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values: OneCoinWithdrawFormValues) => {

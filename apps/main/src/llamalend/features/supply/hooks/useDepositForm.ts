@@ -63,7 +63,7 @@ export const useDepositForm = <ChainId extends LlamaChainId>({ network }: { netw
     onSubmit,
     userAddress,
     borrowToken,
-    error: formActions.error ?? depositError ?? form.error,
+    error: depositError ?? form.error,
     max,
     isApproved: q(useDepositIsApproved(form.params)),
     disabledAlert,
