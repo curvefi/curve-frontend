@@ -41,12 +41,12 @@ type BasePool = { address: Address; coins: PoolCoin[] }
 export type CreatePoolToken = PoolCoin & {
   /** The selected address is the LP token. The base pool has its own contract and underlying coins. */
   basePool?: BasePool
+  stableswap?: StableSwapTokenConfig
 }
-export type CreatePoolAsset = {
-  token: CreatePoolToken
+export type StableSwapTokenConfig = {
   type: QueryProp<PoolAssetType>
   detected: boolean
-  isErc4626: boolean | undefined
+  isErc4626: QueryProp<boolean> | undefined
   rate: QueryProp<Decimal>
   marketRate?: QueryProp<Decimal>
   oracleUnit?: string
@@ -141,7 +141,7 @@ export type CreatePoolTokenSearchProps = {
 }
 
 export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
-  form: CreatePoolValidatedForm
+  tokens: (CreatePoolToken | undefined)[]
   network: CreatePoolNetwork
   availability: QueryProp<number[]>
   blockchainId: string
@@ -150,7 +150,7 @@ export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
   setTokens: (tokens: (CreatePoolToken | undefined)[]) => void
 }
 
-export type CreatePoolLiquidityProps = {
+export type CreatePoolLiquidityProps = Pick<CreatePoolTokensProps, 'tokens'> & {
   form: CreatePoolValidatedForm
   maxAmounts: QueryProp<Decimal>[] | undefined
   totalDepositValueUsd: QueryProp<Decimal>
@@ -158,11 +158,11 @@ export type CreatePoolLiquidityProps = {
   firstLiquidityInputOnly?: boolean
 }
 
-export type CreatePoolOracleProps = Pick<CreatePoolSummaryProps, 'assets' | 'blockchainId'>
+export type CreatePoolOracleProps = Pick<CreatePoolTokensProps, 'tokens' | 'blockchainId'>
 
 export type CreatePoolSummaryProps = Pick<PoolFormProps<CreatePoolFormValues>, 'error' | 'userAddress'> & {
   form: CreatePoolValidatedForm
-  assets?: (CreatePoolAsset | undefined)[]
+  tokens: CreatePoolTokensProps['tokens']
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
   network: CreatePoolNetwork

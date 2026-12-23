@@ -10,7 +10,7 @@ import {
   createPoolOracleAddressField,
   createPoolOracleMethodField,
 } from '@ui/features/create-pool/create-pool.utils'
-import type { CreatePoolAsset, CreatePoolInputs, CreatePoolToken, PoolAssetType } from '@ui/features/create-pool/types'
+import type { CreatePoolInputs, CreatePoolToken, PoolAssetType } from '@ui/features/create-pool/types'
 import type { FormValues } from '@ui/features/forms/useFormValues'
 import { combineQueries, combineQueriesToObject } from '@ui/features/queries/combine'
 import { useQueries } from '@ui/features/queries/query-hooks'
@@ -80,46 +80,50 @@ export function useCreatePoolAssets(
   const base = usePoolParameters({ chainId, poolAddress: basePool_1?.address }, addLiquidity && enabled)
 
   const rows = selections.map(({ token, suggestion, choice }, index) => {
-    if (!enabled || !token) return
-
+    if (!enabled || !token) return { token }
     if (token.basePool) {
       const rate = mapQuery(base, data => decimal(data.virtualPrice))
-      return { token, type: constQ<PoolAssetType>('basePool'), rate, detected: false, isErc4626: undefined }
+      const stableswap = { type: constQ<PoolAssetType>('basePool'), rate, detected: false, isErc4626: undefined }
+      return { token: { ...token, stableswap } }
     }
 
     const probe = probes[token.address]
     const type = choice
       ? constQ<PoolAssetType>(choice)
       : mapQuery(probe, ({ isErc4626 }): PoolAssetType => (isErc4626 ? 'vault' : (suggestion?.type ?? 'standard')))
-    const detected = !choice && !!type.data && type.data !== 'standard'
-    const asset = { token, type, detected, isErc4626: probe.data?.isErc4626 }
-    if (type.data === 'vault') return { ...asset, rate: vaultRates[token.address] }
-    if (type.data === 'oracle') {
-      const query = getOracleQuery(oracleInputs, index)
-      return { ...asset, query, oracle: detected ? suggestion?.oracle : undefined }
+    const config = {
+      type,
+      detected: !choice && !!type.data && type.data !== 'standard',
+      isErc4626: mapQuery(probe, data => data.isErc4626),
     }
-
-    // Standard and rebasing coins use one pool unit per token.
-    return { ...asset, rate: mapQuery(type, (): Decimal => '1') }
+    const oracle = type.data === 'oracle' && {
+      query: getOracleQuery(oracleInputs, index),
+      suggestion: choice ? undefined : suggestion?.oracle,
+    }
+    return { token, config, oracle }
   })
-
-  const oracles = notFalsy(...rows).filter(row => 'query' in row)
-  const rates = useOracleRates(oracles.map(row => row.query))
-  const quotes = notFalsy(...oracles.map(row => row.oracle?.quote))
+  const oracles = notFalsy(...rows.map(r => r.oracle))
+  const rates = useOracleRates(oracles.map(o => o.query))
+  const quotes = notFalsy(...oracles.map(o => o.suggestion?.quote))
   const prices = useTokenUsdRates({ chainId, tokenAddresses: useShallowData([...tokenAddresses, ...quotes]) })
 
-  const assets = rows.map((row): CreatePoolAsset | undefined => {
-    if (!row || !('query' in row)) return row
+  return {
+    prices,
+    oracleInputs,
+    tokens: rows.map(({ token, config, oracle }): CreatePoolToken | undefined => {
+      if (!token || !config) return token
+      if (oracle) {
+        const { query, suggestion } = oracle
+        const rate = mapQuery(rates[oracleKey(query)], value => fromWei(value, DEFAULT_DECIMALS))
+        const price = prices[token.address]
+        const marketRate = suggestion
+          ? combineQueries([price, prices[suggestion.quote]], getRelativePrice)
+          : mapQuery(price, decimal)
+        return { ...token, stableswap: { ...config, rate, marketRate, oracleUnit: suggestion?.unit } }
+      }
 
-    const { query, oracle, ...asset } = row
-    const rate = mapQuery(rates[oracleKey(query)], value => fromWei(value, DEFAULT_DECIMALS))
-    const price = prices[asset.token.address]
-    const marketRate = oracle
-      ? combineQueries([price, prices[oracle.quote]], getRelativePrice)
-      : mapQuery(price, decimal)
-
-    return { ...asset, rate, marketRate, oracleUnit: oracle?.unit }
-  })
-
-  return { assets, prices, oracleInputs }
+      const rate = config.type.data === 'vault' ? vaultRates[token.address] : mapQuery(config.type, (): Decimal => '1')
+      return { ...token, stableswap: { ...config, rate } }
+    }),
+  }
 }

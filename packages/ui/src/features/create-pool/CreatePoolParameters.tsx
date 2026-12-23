@@ -57,7 +57,7 @@ export const CreatePoolParameters = ({
   preset,
   ranges,
   tokenSymbol,
-  assets,
+  tokens,
   blockchainId,
 }: CreatePoolOracleProps & {
   form: CreatePoolValidatedForm
@@ -141,8 +141,8 @@ export const CreatePoolParameters = ({
               <ParameterField key={parameter.name} form={form} {...parameter} ranges={ranges} disabled={disabled} />
             ))}
         </Grid>
-        {poolType.supportsTokenOracles && assets?.some(Boolean) && (
-          <CreatePoolTokenOracles assets={assets} blockchainId={blockchainId} form={form} inputsDisabled={disabled} />
+        {poolType.supportsTokenOracles && tokens.some(token => token?.stableswap) && (
+          <CreatePoolTokenOracles tokens={tokens} blockchainId={blockchainId} form={form} inputsDisabled={disabled} />
         )}
         {requiresInitialPrices && (
           <Grid container spacing={Spacing.sm}>

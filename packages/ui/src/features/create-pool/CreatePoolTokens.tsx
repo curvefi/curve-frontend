@@ -5,7 +5,6 @@ import Typography from '@mui/material/Typography'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { TrashIcon } from '@ui/icons/TrashIcon'
 import { t } from '@ui/lib/i18n'
-import { getCreatePoolTokens } from './create-pool.utils'
 import { CreatePoolTokenAvailability } from './CreatePoolTokenAvailability'
 import { CreatePoolTokenSelector } from './CreatePoolTokenSelector'
 import type { CreatePoolTokensProps } from './types'
@@ -13,7 +12,7 @@ import type { CreatePoolTokensProps } from './types'
 const { Spacing } = SizesAndSpaces
 
 export const CreatePoolTokens = ({
-  form: { values },
+  tokens,
   blockchainId,
   limits: { tokens: tokenCountRange },
   tokenOptions,
@@ -25,9 +24,7 @@ export const CreatePoolTokens = ({
   inputsDisabled,
   availability,
   network,
-}: CreatePoolTokensProps) => {
-  const tokens = getCreatePoolTokens(values, values.tokenCount)
-  return (
+}: CreatePoolTokensProps) => (
     <Stack sx={{ gap: Spacing.xs }}>
       <Stack sx={{ gap: Spacing.sm }}>
         {tokens.map((token, index) => (
@@ -68,11 +65,6 @@ export const CreatePoolTokens = ({
         disabled={inputsDisabled || tokens.length >= tokenCountRange.max}
         onClick={() => setTokens([...tokens, undefined])}
       >{t`Add token +`}</Button>
-      <CreatePoolTokenAvailability
-        availability={availability}
-        networkName={network.name}
-        tokenCount={values.tokenCount}
-      />
+      <CreatePoolTokenAvailability availability={availability} networkName={network.name} tokenCount={tokens.length} />
     </Stack>
   )
-}

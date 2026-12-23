@@ -5,7 +5,6 @@ import { mapQuery } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 import { ASSET_TYPES } from './constants'
 import type {
-  CreatePoolAsset,
   CreatePoolAssetChoiceField,
   CreatePoolAssetTypeField,
   CreatePoolAssetRateField,
@@ -38,7 +37,8 @@ export const getAssetChoiceUpdates = (index: number, choice: PoolAssetChoice) =>
   ...fromEntries([[createPoolOracleAcknowledgedField(index), false]]),
 })
 
-export function getAssetSummary(token: CreatePoolToken | undefined, asset?: CreatePoolAsset) {
+export function getAssetSummary(token: CreatePoolToken | undefined) {
+  const asset = token?.stableswap
   if (!asset) return maybe(token, coin => (coin.basePool ? ASSET_TYPES.basePool.label : ASSET_TYPES.standard.label))
   const rate = asset.rate.data
   return mapQuery(asset.type, type => {

@@ -21,7 +21,7 @@ import {
   getAssetChoiceUpdates,
 } from './create-pool.utils'
 import { CreatePoolField } from './CreatePoolField'
-import type { CreatePoolAsset, CreatePoolFormProps } from './types'
+import type { CreatePoolFormProps, CreatePoolToken, StableSwapTokenConfig } from './types'
 
 const { Spacing } = SizesAndSpaces
 const ORACLE_FIELDS = [
@@ -33,8 +33,13 @@ export const CreatePoolOracleSetup = ({
   form,
   inputsDisabled,
   index,
-  asset: { token, rate, marketRate, oracleUnit },
-}: Pick<CreatePoolFormProps, 'form' | 'inputsDisabled'> & { asset: CreatePoolAsset; index: number }) => {
+  token,
+  config: { rate, marketRate, oracleUnit },
+}: Pick<CreatePoolFormProps, 'form' | 'inputsDisabled'> & {
+  token: CreatePoolToken
+  config: StableSwapTokenConfig
+  index: number
+}) => {
   const acknowledged = createPoolOracleAcknowledgedField(index)
   const fieldProps = { form, disabled: inputsDisabled, additionalUpdates: getAssetChoiceUpdates(index, 'oracle') }
   const format = (value: Decimal) => `1 ${token.symbol} = ${formatNumber(value, 'token.precise')} ${oracleUnit}`

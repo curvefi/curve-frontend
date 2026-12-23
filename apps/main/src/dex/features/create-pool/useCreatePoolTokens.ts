@@ -41,12 +41,12 @@ export function useCreatePoolTokens({
     (!pool || pool.supportsTokenOracles)
   const options = useCreatePoolTokenOptions(network, allowMeta)
 
-  const tokens = getCreatePoolTokens(params, tokenCount)
-  const addresses = tokens.map(token => token?.address)
+  const selectedTokens = getCreatePoolTokens(params, tokenCount)
+  const addresses = selectedTokens.map(token => token?.address)
   const tokenAddresses = useShallowData(notFalsy(...addresses))
-  const { assets, prices, oracleInputs } = useCreatePoolAssets(
+  const { tokens, prices, oracleInputs } = useCreatePoolAssets(
     inputs,
-    tokens,
+    selectedTokens,
     tokenAddresses,
     pool?.supportsTokenOracles,
   )
@@ -75,7 +75,7 @@ export function useCreatePoolTokens({
   return {
     ...options,
     oracleInputs,
-    assets,
+    tokens,
     maxAmounts,
     totalDepositValueUsd: combineQueries(
       tokenAddresses.map(address => prices[address]),

@@ -139,6 +139,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
 
   return {
     form,
+    tokens,
     maxAmounts,
     totalDepositValueUsd: combineQueries(
       coins.map(coin => (coin ? prices[coin] : DISABLED_Q)),

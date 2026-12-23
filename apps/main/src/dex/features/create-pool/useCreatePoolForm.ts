@@ -71,17 +71,25 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
   const { poolAddress } = deployment
   const inputsDisabled = deployment.isPending || !!poolAddress || deployment.isSuccess
-  const { oracleInputs, ...tokens } = useCreatePoolTokens({ network, inputs, inputsDisabled })
-  const { assets, maxAmounts } = tokens
+  const { oracleInputs, ...tokenProps } = useCreatePoolTokens({ network, inputs, inputsDisabled })
+  const { tokens, maxAmounts } = tokenProps
 
-  const liquidity = useInitialLiquidity({ inputs, deployment, assets })
+  const liquidity = useInitialLiquidity({
+    inputs,
+    deployment,
+    rates: tokens.map(token => token?.stableswap?.rate.data),
+  })
   const { decimals, isSeed, expectedLp } = liquidity
   const isPending = deployment.isPending || liquidity.isPending
 
   const balances = addLiquidity && maxAmounts && fromEntries(maxAmounts.map((max, i) => [poolMaxAmountField(i), max]))
   const computed = { ...balances, ...(needsBlueprint && { isTwoCryptoV31: blueprint }) }
-  const assetTypes = assets.map((asset, i) => asset && ([createPoolAssetTypeField(i), asset.type] as const))
-  const assetRates = assets.map((asset, i) => asset && ([createPoolAssetRateField(i), asset.rate] as const))
+  const assetTypes = tokens.map((token, i) =>
+    maybe(token?.stableswap, ({ type }) => [createPoolAssetTypeField(i), type] as const),
+  )
+  const assetRates = tokens.map((token, i) =>
+    maybe(token?.stableswap, ({ rate }) => [createPoolAssetRateField(i), rate] as const),
+  )
   const seeding = poolAddress && addLiquidity && !liquidity.isSuccess
 
   const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
@@ -91,9 +99,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
       ? { ...computed, decimals, isSeed, expectedLp }
       : { ...computed, ...fromEntries(notFalsy(...assetTypes)), ...fromEntries(notFalsy(...assetRates)) },
     isSubmitting: isPending,
-    disabled: poolAddress
-      ? !addLiquidity || liquidity.isSuccess || !liquidity.seedReady
-      : !supported || deployment.isSuccess,
+    disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
   })
 
   const fee = useCreatePoolEstimateGas(
@@ -106,7 +112,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   useOnChangeCallback(poolAddress && !form.isDisabled && liquidity.status === 'idle', onSubmit)
 
   return {
-    ...tokens,
+    ...tokenProps,
     form,
     blockchainId,
     userAddress,
@@ -134,7 +140,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     isPending,
     inputsDisabled,
     isFunded: liquidity.isSuccess,
-    isLoading: form.isLoading || liquidity.isLoading,
+    isLoading: form.isLoading,
     completed: checkStepsCompleted(form, supported),
     error: deployment.error ?? liquidity.error ?? (poolAddress ? null : fee.error) ?? form.error,
     onSubmit,

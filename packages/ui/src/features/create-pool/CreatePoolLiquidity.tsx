@@ -6,7 +6,7 @@ import { poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/poo
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { createPoolTokenDecimalsField, getCreatePoolTokens } from './create-pool.utils'
+import { createPoolTokenDecimalsField } from './create-pool.utils'
 import { CreatePoolField } from './CreatePoolField'
 import type { CreatePoolLiquidityProps } from './types'
 
@@ -14,6 +14,7 @@ const { Spacing } = SizesAndSpaces
 
 export const CreatePoolLiquidity = ({
   form,
+  tokens,
   maxAmounts,
   totalDepositValueUsd,
   inputsDisabled,
@@ -30,7 +31,7 @@ export const CreatePoolLiquidity = ({
     {form.values.addLiquidity && (
       <>
         <Stack sx={{ gap: Spacing.sm }}>
-          {getCreatePoolTokens(form.values, form.values.tokenCount).map((token, index) => (
+          {tokens.map((token, index) => (
             <Stack key={poolAmountField(index)} data-testid="create-pool-liquidity-input">
               <CreatePoolField
                 form={form}

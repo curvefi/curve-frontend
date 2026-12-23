@@ -32,9 +32,8 @@ import {
   getAssetSummary,
   getCreatePoolInitialPriceIndices,
   getCreatePoolLiquidityFields,
-  getCreatePoolTokens,
 } from './create-pool.utils'
-import type { CreatePoolSummaryProps, CreatePoolToken } from './types'
+import type { CreatePoolSummaryProps } from './types'
 
 const { Spacing } = SizesAndSpaces
 
@@ -66,7 +65,6 @@ const SummaryCard = ({
   form: { values, isDisabled },
   formId,
   tokens,
-  assets,
   creationFee,
   poolType,
   preset,
@@ -81,7 +79,7 @@ const SummaryCard = ({
   created,
   isFunded,
   transactions,
-}: CreatePoolSummaryProps & { formId: string; tokens: (CreatePoolToken | undefined)[] }) => (
+}: CreatePoolSummaryProps & { formId: string }) => (
   <Card size="small">
     <CardHeader title={t`Pool summary`} />
     <CardContent>
@@ -106,7 +104,7 @@ const SummaryCard = ({
                   {token?.symbol ?? `${t`Token`} ${index + 1}`}
                 </Stack>
               }
-              value={getAssetSummary(token, assets?.[index])}
+              value={getAssetSummary(token)}
             />
           ))}
         </SummarySection>
@@ -244,14 +242,14 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
       omitFormButton={isFunded || (!!created && !values.addLiquidity)}
     >
       <Stack sx={{ gap: Spacing.md, minWidth: 0 }}>
-        <SummaryCard {...props} tokens={getCreatePoolTokens(values, values.tokenCount)} />
+        <SummaryCard {...props} />
         <FormAlerts
           error={error}
           formErrors={form.formState.visibleErrors}
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
-            props.assets?.flatMap((_, index) => [
+            props.tokens.flatMap((_, index) => [
               createPoolOracleAddressField(index),
               createPoolOracleMethodField(index),
             ]),
