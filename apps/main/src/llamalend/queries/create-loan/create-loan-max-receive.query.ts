@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
-import { getControllerAddress, getMarket, getZapAddress } from '@/llamalend/llama.utils'
+import { getControllerAddress, getMarket, getZapAddress, isLendMarket, tryGetMarket } from '@/llamalend/llama.utils'
 import { getCreateLoanImplementation } from '@/llamalend/queries/create-loan/create-loan-query.helpers'
 import { pickMaxDebtQuery } from '@/llamalend/queries/llamma-query.helpers'
 import { getRouteById } from '@evm-ui/queries/router-api/query'
 import { getExpectedFn } from '@evm-ui/queries/router-api/utils'
+import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { assert } from '@primitives/objects.utils'
@@ -12,6 +13,7 @@ import { pickQuery } from '@ui/features/queries/combine'
 import { queryFactory } from '@ui/features/queries/factory'
 import { useQueries } from '@ui/features/queries/query-hooks'
 import { decimal } from '@ui/lib/decimal'
+import { createValidationSuite } from '@ui/lib/validation/lib'
 import { type FieldsOf } from '@ui/lib/validation/types'
 import type { CreateLoanFormQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
@@ -123,12 +125,22 @@ const {
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({
-    requireDebt: false,
-    requireCollateral: true,
-    requireMaxDebt: false,
-    requireLeverageEnabled: false,
-    ignoreMaxCollateral: true, // allow users to calculate max receive before they have collateral
+  validationSuite: createValidationSuite((params: CreateLoanMaxReceiveQueryParams) => {
+    createLoanQueryValidationSuite({
+      requireDebt: false,
+      requireCollateral: true,
+      requireMaxDebt: false,
+      requireLeverageEnabled: false,
+      ignoreMaxCollateral: true, // allow users to calculate max receive before they have collateral
+    }).run(params)
+
+    // Unleveraged Lend previews need a wallet because V1 reads the user's position and V2 resolves the signer.
+    // Mint and leveraged previews can still run while disconnected.
+    // TODO: Remove this check once @curvefi/llamalend-api supports disconnected createLoanMaxRecv on both versions.
+    userAddressValidationGroup({
+      userAddress: params.userAddress,
+      required: !params.leverageEnabled && isLendMarket(tryGetMarket(params.marketId)),
+    })
   }),
 })
 
