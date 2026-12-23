@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Button, { type ButtonProps } from '@mui/material/Button'
+import { toArray } from '@primitives/array.utils'
 import type { Falsy } from '@primitives/objects.utils'
 import { joinButtonText } from '@primitives/string.utils'
 import { type ConnectionProps, ConnectWalletButton } from '@ui/features/connect-wallet/ConnectWalletButton'
@@ -48,7 +49,7 @@ export const FormButton = ({
         sx={applySxProps(sx, isMobileDrawer && fixedBottomSx)}
         data-testid={testId}
       >
-        {pending ? t`Processing...` : Array.isArray(label) ? joinButtonText(...label) : label}
+        {pending ? t`Processing...` : joinButtonText(...toArray(label))}
       </Button>
     )
   ) : (

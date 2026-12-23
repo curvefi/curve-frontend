@@ -45,8 +45,8 @@ const { useQuery: useBorrowMoreApproveGasEstimate, invalidate: invalidateBorrowM
     },
     category: 'llamalend.borrowMore',
     validationSuite: borrowMoreValidationSuite({
-      leverageRequired: false,
-      maxDebtRequired: true,
+      requireLeverageEnabled: false,
+      requireMaxDebt: true,
       requireControllerApproval: true,
     }),
   })
@@ -106,8 +106,8 @@ const {
   },
   category: 'llamalend.borrowMore',
   validationSuite: borrowMoreValidationSuite({
-    leverageRequired: false,
-    maxDebtRequired: true,
+    requireLeverageEnabled: false,
+    requireMaxDebt: true,
     requireControllerApproval: true,
   }),
 })

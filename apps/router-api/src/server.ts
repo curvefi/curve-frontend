@@ -6,6 +6,7 @@ import { getRoutes } from './routes/routes'
 import { RoutesOpts, ROUTES_PATH, type RoutesQuery } from './routes/routes.schemas'
 import { getTokens } from './tokens/tokens'
 import { TokensOpts, TOKENS_PATH, type TokensQuery } from './tokens/tokens.schemas'
+import { getVotiumEfficiency, VOTIUM_PATH } from './votium'
 
 type CreateRouterApiServerOptions = { env?: typeof process.env; logger?: boolean; pluginTimeout?: number }
 
@@ -17,11 +18,11 @@ export const createRouterApiServer = ({
   createApiServer({ serviceName: 'router-api', env, logger, pluginTimeout })
     .addHook('onSend', async (request, reply, payload) => {
       const cacheable =
-        reply.statusCode === 200 &&
-        (request.routeOptions.url === TOKENS_PATH || request.routeOptions.url === ADDRESSES_PATH)
+        reply.statusCode === 200 && [TOKENS_PATH, ADDRESSES_PATH, VOTIUM_PATH].includes(request.routeOptions.url ?? '')
       reply.header('Cache-Control', cacheable ? PUBLIC_CACHE_CONTROL : 'no-store')
       return payload
     })
     .get<{ Querystring: AddressesQuery }>(ADDRESSES_PATH, AddressesOpts, getPoolAddresses)
     .get<{ Querystring: RoutesQuery }>(ROUTES_PATH, RoutesOpts, getRoutes)
     .get<{ Querystring: TokensQuery }>(TOKENS_PATH, TokensOpts, getTokens)
+    .get(VOTIUM_PATH, getVotiumEfficiency)

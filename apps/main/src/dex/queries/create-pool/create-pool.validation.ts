@@ -7,7 +7,10 @@ import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImp
 import { getLib } from '@evm-ui/features/connect-wallet'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
+import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, type Nullish } from '@primitives/objects.utils'
+import { DEFAULT_DECIMALS } from '@primitives/units.util'
+import { decimalGreaterThan, toWei } from '@ui/lib/decimal'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -16,12 +19,15 @@ import {
   getCryptoLimits,
   getPoolLimits,
   getSupportedTokenCounts,
+  isDefaultTwoCrypto,
   isTriCrypto,
   METAPOOL_NEW_TOKEN_COUNT,
   METAPOOL_TOKEN_COUNT,
   POOL_TOKEN_COUNTS,
   STABLE_NG_LIMITS,
+  TWOCRYPTO_V3_LIMITS,
 } from './create-pool.constants'
+import { getTwoCryptoV31Blueprint } from './two-crypto-blueprint.query'
 import type { CreatePoolAvailabilityParams, CreatePoolParams } from './types'
 
 const encoder = new TextEncoder()
@@ -38,13 +44,22 @@ export const createPoolAvailabilityValidationSuite = createValidationSuite(
   },
 )
 
-export const validateInitialPrice = (price: string | Nullish, { initialPrice }: ReturnType<typeof getCryptoLimits>) =>
-  enforce(price).isDecimal().gte(initialPrice.min).lte(initialPrice.max)
+export const validateInitialPrice = (price: Decimal | Nullish, limits: ReturnType<typeof getCryptoLimits>) => {
+  const { min, max } = limits.initialPrice
+  enforce(price).isDecimal()
+  if (limits === TWOCRYPTO_V3_LIMITS) {
+    enforce(decimalGreaterThan(price!, min)).isTruthy()
+    enforce(decimalGreaterThan(max, price!)).isTruthy()
+  } else enforce(price).gte(min).lte(max)
+}
 
 export const createPoolValidationSuite = createValidationSuite((params: CreatePoolParams) => {
   const { userAddress, coins, poolType } = params
   const triCrypto = isTriCrypto(poolType, coins?.length)
   const isMeta = poolType === 'stableswap' && !!params.basePool
+  const needsBlueprint = poolType === 'cryptoswap' && isDefaultTwoCrypto(coins?.length, params.implementationIndex)
+  const isTwoCryptoV31 = needsBlueprint && getTwoCryptoV31Blueprint({ chainId: params.chainId })
+  const cryptoLimits = getCryptoLimits(poolType, coins?.length, isTwoCryptoV31)
   curveApiWithWalletValidationSuite.run(params)
   createPoolAvailabilityValidationSuite.run(params)
   test('poolType', 'Select a pool type', () => {
@@ -66,7 +81,7 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
       enforce(coin.toLowerCase()).notEquals(ethAddress.toLowerCase())
     })
   })
-  validatePoolParameters(params, coins?.length)
+  validatePoolParameters(params, coins?.length, cryptoLimits)
   skipWhen(poolType !== 'stableswap', () => {
     const { basePool, assetTypes, oracleAddresses, oracleMethods } = params
     skipWhen(basePool == null, () => {
@@ -103,7 +118,11 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   })
   skipWhen(poolType !== 'cryptoswap' && poolType !== 'fxswap', () => {
     const { initialPrices, implementationIndex } = params
-    const cryptoLimits = getCryptoLimits(poolType, coins?.length)
+    skipWhen(!needsBlueprint, () => {
+      test('implementationIndex', 'TwoCrypto pool version is unavailable', () => {
+        enforce(isTwoCryptoV31).isBoolean()
+      })
+    })
     test('initialPrices', 'Enter an initial price for every coin after the first', () => {
       enforce(initialPrices?.length).equals((coins?.length ?? 0) - 1)
       initialPrices?.forEach(price => validateInitialPrice(price, cryptoLimits))
@@ -131,10 +150,14 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
   })
 })
 
-export const validatePoolParameters = (params: CreatePoolParams, tokenCount: number | undefined) => {
+export const validatePoolParameters = (
+  params: CreatePoolParams,
+  tokenCount: number | undefined,
+  cryptoLimits: ReturnType<typeof getCryptoLimits>,
+) => {
   const { poolType, poolName, symbol, amplification } = params
-  const cryptoLimits = getCryptoLimits(poolType, tokenCount)
-  const limits = getPoolLimits(poolType, tokenCount)
+  const isTwoCryptoV31 = cryptoLimits === TWOCRYPTO_V3_LIMITS
+  const limits = getPoolLimits(poolType, cryptoLimits)
   test('poolName', `Enter a pool name of at most ${limits.nameMaxBytes} bytes`, () => {
     enforce(poolName?.trim()).isNotEmpty()
     enforce(encoder.encode(poolName ?? '').length).lte(limits.nameMaxBytes)
@@ -172,33 +195,52 @@ export const validatePoolParameters = (params: CreatePoolParams, tokenCount: num
     test('gamma', 'Enter gamma within the factory limits', () => {
       enforce(gamma).isDecimal().gte(cryptoLimits.gamma.min).lte(cryptoLimits.gamma.max)
     })
+    skipWhen(!isTwoCryptoV31, () => {
+      test('gamma', 'This gamma is reserved for pools that require initialization', () => {
+        enforce(toWei(gamma!, DEFAULT_DECIMALS)).notEquals(TWOCRYPTO_V3_LIMITS.reservedGamma)
+      })
+    })
     test('midFee', 'Enter a mid fee within the factory limits', () => {
       enforce(midFee).isDecimal().gte(cryptoLimits.midFee.min).lte(cryptoLimits.midFee.max)
     })
-    test('outFee', 'Out fee must be at least the mid fee and at most 100%', () => {
+    test('outFee', `Out fee must be at least the mid fee and at most ${cryptoLimits.outFee.max}%`, () => {
       enforce(outFee).isDecimal().gte(midFee!).lte(cryptoLimits.outFee.max)
     })
-    test('allowedExtraProfit', 'Enter allowed extra profit within the factory limits', () => {
-      enforce(allowedExtraProfit)
-        .isDecimal()
-        .gte(cryptoLimits.allowedExtraProfit.min)
-        .lte(cryptoLimits.allowedExtraProfit.max)
+    test('allowedExtraProfit', 'Enter a value within the factory limits', () => {
+      enforce(allowedExtraProfit).isDecimal().gte(cryptoLimits.allowedExtraProfit.min)
+      if (isTwoCryptoV31)
+        enforce(decimalGreaterThan(allowedExtraProfit!, `${TWOCRYPTO_V3_LIMITS.allowedExtraProfit.max}`)).isFalsy()
+      else enforce(allowedExtraProfit).lte(cryptoLimits.allowedExtraProfit.max)
     })
-    test('feeGamma', 'Enter fee gamma between 0 and 1', () => {
-      enforce(feeGamma).isDecimal().gte(cryptoLimits.feeGamma.min).lte(cryptoLimits.feeGamma.max)
+    test('feeGamma', 'Enter fee gamma within the factory limits', () => {
+      const { min, max } = cryptoLimits.feeGamma
+      enforce(feeGamma).isDecimal()
+      if (isTwoCryptoV31) {
+        enforce(feeGamma).gt(min)
+        enforce(decimalGreaterThan(feeGamma!, `${max}`)).isFalsy()
+      } else enforce(feeGamma).gte(min).lte(max)
     })
-    test('adjustmentStep', 'Enter an adjustment step between 0 and 1', () => {
-      enforce(adjustmentStep).isDecimal().gte(cryptoLimits.adjustmentStep.min).lte(cryptoLimits.adjustmentStep.max)
+    test('adjustmentStep', 'Enter an adjustment step within the factory limits', () => {
+      const { min, max } = cryptoLimits.adjustmentStep
+      enforce(adjustmentStep).isDecimal()
+      if (isTwoCryptoV31) {
+        enforce(adjustmentStep).gt(min)
+        enforce(decimalGreaterThan(adjustmentStep!, `${max}`)).isFalsy()
+      } else enforce(adjustmentStep).gte(min).lte(max)
+    })
+    skipWhen(!isTwoCryptoV31, () => {
+      test('adjustmentStep', 'Maximum adjustment step must be at least the minimum step', () => {
+        enforce(decimalGreaterThan(allowedExtraProfit!, adjustmentStep!)).isFalsy()
+      })
     })
     test('movingAverageHalfTime', 'Enter a whole half-life within the factory limits', () => {
       enforce(movingAverageHalfTime).matches(/^\d+$/)
-      enforce(Number(movingAverageHalfTime)).gte(cryptoLimits.minMovingAverageHalfTime)
-      // TwoCrypto receives the converted time constant, whose SDK limit is one week.
-      enforce(
-        isTriCrypto(poolType, tokenCount)
-          ? Number(movingAverageHalfTime)
-          : Math.round(Number(movingAverageHalfTime) / Math.LN2),
-      ).lte(cryptoLimits.maxMovingAverageTime)
+      const seconds = Number(movingAverageHalfTime)
+      enforce(seconds).gte(cryptoLimits.minMovingAverageHalfTime)
+      // FXSwap and older TwoCrypto implementations limit the converted time constant.
+      enforce(isTriCrypto(poolType, tokenCount) || isTwoCryptoV31 ? seconds : Math.round(seconds / Math.LN2)).lte(
+        cryptoLimits.maxMovingAverageTime,
+      )
     })
   })
 }

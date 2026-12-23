@@ -20,7 +20,6 @@ export const QUERY_CATEGORIES = {
   'global.routerApi': urgent,
   'global.snapshots': table,
   'global.networks': table, // not static, includes tvl
-  'global.sanctionedAddresses': table,
   'global.no-persist': { meta: { persist: false } }, // for queries that cannot be serialized
 
   // Bridge
@@ -63,6 +62,8 @@ export const QUERY_CATEGORIES = {
   'dao.proposals': table,
   'dao.stats': marketDetail,
   'dao.gauges': table,
+  // Recheck on each gauge selection because the user's crvUSD allowance may have changed.
+  'dao.gaugeListing': { ...user, staleTime: 0 },
   'dao.user': user,
 
   // Savings (scrvUSD)

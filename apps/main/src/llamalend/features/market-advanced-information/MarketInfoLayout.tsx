@@ -1,6 +1,6 @@
-import { getLendMarketVersion, isLendMarket, tokenMetric } from '@/llamalend/llama.utils'
+import { hasBorrowCap, tokenMetric } from '@/llamalend/llama.utils'
 import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
-import { MarketType, MarketVersion } from '@evm-ui/types/market'
+import { MarketType } from '@evm-ui/types/market'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
@@ -35,7 +35,7 @@ export const MarketInfoLayout = () => {
             valueTooltip={{ title: t`Solvency`, body: <SolvencyTooltip type={MarketType.Lend} /> }}
           />
         )}
-        {isLendMarket(market) && getLendMarketVersion(market) === MarketVersion.v2 && (
+        {hasBorrowCap(market) && (
           <Metric
             category={METRIC_CATEGORY}
             testId="market-borrow-cap"

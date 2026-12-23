@@ -25,7 +25,7 @@ type BorrowMoreOptions = {
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   onReset: () => void
   userAddress: Address | undefined
-  leverageProviders: readonly RouteProvider[] | undefined
+  allowedRouteProviders: readonly RouteProvider[] | undefined
 }
 
 const approveBorrowMore = async (
@@ -66,7 +66,7 @@ export const useBorrowMoreMutation = ({
   network: { chainId },
   marketId,
   userAddress,
-  leverageProviders,
+  allowedRouteProviders,
   ...props
 }: BorrowMoreOptions) => {
   const config = useConfig()
@@ -95,7 +95,7 @@ export const useBorrowMoreMutation = ({
       })
       return { hash: await borrowMore(market, variables) }
     },
-    validationSuite: borrowMoreMutationValidationSuite(leverageProviders),
+    validationSuite: borrowMoreMutationValidationSuite(allowedRouteProviders),
     pendingMessage: (mutation, { market }) => t`Borrowing more... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Borrowed more! ${formatTokenAmounts(market, mutation)}`,
     ...props,

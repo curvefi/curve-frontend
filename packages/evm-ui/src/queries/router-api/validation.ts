@@ -10,7 +10,7 @@ import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
 import type { RoutesQuery } from './types'
 
-const validateRouter = ({
+const validateRouteProviders = ({
   router,
   isRequired,
 }: {
@@ -80,6 +80,6 @@ export const routerApiValidation = createValidationSuite(
       required: ExternalRouteProviders.some(provider => toArray(router).includes(provider)),
     })
     validateSlippage({ slippage, required: false })
-    validateRouter({ router, isRequired: false })
+    validateRouteProviders({ router, isRequired: false })
   },
 )

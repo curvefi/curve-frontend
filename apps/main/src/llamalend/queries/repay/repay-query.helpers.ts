@@ -1,4 +1,4 @@
-import { getMarket, hasDeleverage, hasZapV2, isMintMarket } from '@/llamalend/llama.utils'
+import { getMarket, isRepayFromCollateralSupported, hasZapV2, isMintMarket } from '@/llamalend/llama.utils'
 import { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { RepayQuery } from '@/llamalend/queries/validation/repay.types'
 import type { UserMarketQuery } from '@evm-ui/queries/query-types'
@@ -21,9 +21,10 @@ export const isFullRepayFromDebtToken = (isFull: boolean | undefined, stateColla
 
 /**
  * Determines the appropriate repay implementation and its parameters based on the market type and leverage options.
- * We use ZapV2 for leveraged repayment. Otherwise:
- * - static legacy mint markets use deleverage when stateCollateral > 0 and deleverage is supported
- * - fallback to unleveraged repay from borrowed token
+ * We use ZapV2 to repay from collateral. Otherwise:
+ * - static legacy mint markets use the deleverage zap when stateCollateral > 0 and repay from collateral is supported
+ * - fallback to unleveraged repay from borrowed token. The `unleveraged*` tags mean the repay itself uses wallet
+ *   tokens, even when the position is leveraged.
  */
 export function getRepayImplementation(
   marketId: string | MarketTemplate,
@@ -38,7 +39,7 @@ export function getRepayImplementation(
       const route = (routeMeta as RouteMutationMeta) ?? parseMutationRoute(market, { routeId, slippage, isRepay: true })
       return ['zapV2', market.leverageZapV2, [{ stateCollateral, ...NO_USER_COLLATERAL, ...route }]] as const
     }
-    if (hasStateCollateral && !hasUserBorrowed && hasDeleverage(market))
+    if (hasStateCollateral && !hasUserBorrowed && isRepayFromCollateralSupported(market))
       return ['deleverage', market.deleverage, [stateCollateral]] as const
   } else {
     if (!hasStateCollateral) return ['unleveragedLend', market.loan, [{ debt: userBorrowed }]] as const
@@ -74,7 +75,7 @@ export function getRepayImplementationType(
   return implementationType
 }
 
-export const isRepayLeveraged = ({ marketId, ...fields }: FieldsOf<RepayFormFields & { marketId: string }>) =>
+export const isZapV2Repay = ({ marketId, ...fields }: FieldsOf<RepayFormFields & { marketId: string }>) =>
   !!marketId && getRepayImplementationType(marketId, fields) === 'zapV2'
 
 /**

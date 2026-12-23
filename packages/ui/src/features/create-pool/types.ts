@@ -88,7 +88,7 @@ export type CreatePoolComputed = PoolTokenComputed &
   CreatePoolTokenDecimals &
   AllOrNone<PoolDepositQuote> &
   Record<CreatePoolAssetTypeField, PoolAssetType | undefined> &
-  Record<CreatePoolAssetRateField, Decimal | undefined>
+  Record<CreatePoolAssetRateField, Decimal | undefined> & { isTwoCryptoV31?: boolean }
 
 export type CreatePoolFormValues = CreatePoolInputs & CreatePoolComputed
 

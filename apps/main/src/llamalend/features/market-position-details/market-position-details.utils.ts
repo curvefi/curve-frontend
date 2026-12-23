@@ -69,7 +69,7 @@ export const getLegacyHealthValueColor = ({
   ]
 }
 
-/** `None` when the position history shows a plain borrow, unavailable when it can't tell or the leverage can't be computed */
+/** `None` when the position history shows an unleveraged borrow, unavailable when it can't tell or the leverage can't be computed */
 export const getLeverageFallback = (isZapLeveraged: boolean | Nullish) =>
   isZapLeveraged === false ? t`None` : UNAVAILABLE_NOTATION
 

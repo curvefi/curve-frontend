@@ -74,7 +74,7 @@ const LiquidationMenu = [
 
 export const ManageLoanTabs = (params: LendManageLoanProps) => (
   <FormTabs
-    key={useReleaseChannel()[0]} // remount tabs when zapv2 gets enabled
+    key={useReleaseChannel()[0]} // remount tabs when ZapV2 gets enabled
     params={params}
     menu={params.isLiquidation ? LiquidationMenu : LendManageMenu}
     action={<LeveragedPositionBadge collateralEvents={params.collateralEvents} />}
