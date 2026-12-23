@@ -138,7 +138,10 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
   useEffect(() => void onChangeEffect(selectedRoute), [selectedRoute])
 
   const selectedRouteProvider = selectableChosenRouteProvider || selectedRoute?.router
-  const priceImpact = usePriceImpact({ selectedRoute, tokenIn, tokenOut, chainId }, routesEnabled)
+  const priceImpact = usePriceImpact(
+    { selectedRoute: selectedRouteProvider && queries[selectedRouteProvider], tokenIn, tokenOut, chainId },
+    routesEnabled,
+  )
   const tokenOutUsdRate = q(useTokenUsdRate({ tokenAddress: tokenOut?.address, chainId }, enabled))
 
   return {
