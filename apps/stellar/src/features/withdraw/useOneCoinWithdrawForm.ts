@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { asAddress } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
+import { getMaxWithdrawLp } from '@/stellar/lib/amounts'
 import { STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
 import { useWithdrawMutation } from '@/stellar/mutations/withdraw.mutation'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
@@ -19,11 +20,12 @@ import { useFormValues } from '@ui/features/forms/useFormValues'
 import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
 import { useWithdrawQuoteQueries } from '@ui/features/pool-forms/withdraw/useWithdrawQuoteQueries'
 import {
-  oneCoinWithdrawDefaultValues as userDefaultValues,
   getOneCoinWithdrawParams,
-  type OneCoinWithdrawValues,
   type OneCoinWithdrawComputed,
+  oneCoinWithdrawDefaultValues as userDefaultValues,
+  type OneCoinWithdrawValues,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
+import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalEqual } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
@@ -40,6 +42,9 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const { tokens, decimals, poolDecimals } = usePoolTokens({ ...poolParams, account, tokenAddresses })
   const lpBalance = q(useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS }))
+  const seedLock = mapQuery(config, config => config.seedLock)
+  const maxLpAmount = combineQueries([supply, seedLock, lpBalance], getMaxWithdrawLp)
+
   const inputs = useFormValues<OneCoinWithdrawValues, WithdrawFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0, slippage: STELLAR_DEFAULT_SLIPPAGE },
     context: { network, pool, account },
@@ -53,7 +58,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     isDebouncing,
     decimals,
     supply,
-    lpBalance,
+    lpBalance: maxLpAmount,
     useWithdrawMaxAmount,
     useWithdrawOneCoinQuote,
     useWithdrawPriceImpact,
@@ -74,8 +79,8 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     computed: {
       decimals: poolDecimals,
       supply,
-      seedLock: mapQuery(config, config => config.seedLock),
-      maxLpAmount: lpBalance,
+      seedLock,
+      maxLpAmount,
       poolReserve: mapQuery(reserves, reserves => reserves[index]),
       expectedLp,
       quotedAmount,

@@ -3,6 +3,7 @@ import { AdvancedWithdrawTab } from '@/stellar/features/withdraw/AdvancedWithdra
 import { OneCoinWithdrawTab } from '@/stellar/features/withdraw/OneCoinWithdrawTab'
 import { oneDecimal, oneOf } from '@cy/support/generators'
 import { connectTestWallet, deployTestPool } from '@cy/support/helpers/stellar/connector'
+import { seedTestPool } from '@cy/support/helpers/stellar/deposit.helpers'
 import { mockLitePool } from '@cy/support/helpers/stellar/mock-lite-pool'
 import {
   checkPoolInputError,
@@ -14,11 +15,13 @@ import {
 import { getTestnetConfig, type TestnetConfig } from '@cy/support/helpers/stellar/stellar-testnet.config'
 import { StellarTestWrapper } from '@cy/support/helpers/stellar/StellarTestWrapper'
 import {
+  checkLastExit,
   checkPartialWithdrawQuote,
   checkWithdrawBalances,
   checkWithdrawDetail,
   fetchWithdrawState,
-  seedPoolAndTransferMostLpToIssuer,
+  readWithdrawVirtualPrice,
+  remainingWalletLp,
   selectWithdrawMax,
   submitWithdrawAndCheck,
   withdrawLpInput,
@@ -55,7 +58,6 @@ describe('Stellar testnet withdraw', () => {
       })
       .then(TIMEOUTS['stellar.deployPool'], () => deployTestPool(config))
       .then(deployed => (pool = deployed))
-      .then(refreshState)
   })
 
   it('disables unseeded withdrawals and requires a wallet', () => {
@@ -67,12 +69,7 @@ describe('Stellar testnet withdraw', () => {
   })
 
   describe('Advanced', () => {
-    before(() =>
-      cy
-        .then(TIMEOUTS['stellar.deployPool'], () => deployTestPool(config))
-        .then(deployed => (pool = deployed))
-        .then(TIMEOUTS['stellar.seedPool'], () => seedPoolAndTransferMostLpToIssuer(pool, config)),
-    )
+    before(() => cy.then(TIMEOUTS['stellar.seedPool'], () => seedTestPool(pool, config, '0.2')))
     beforeEach(refreshState)
 
     it('validates and synchronizes balanced amounts, then withdraws independently of slippage', () => {
@@ -124,7 +121,8 @@ describe('Stellar testnet withdraw', () => {
     it('switches to independent outputs, rejects excessive amounts and withdraws corrected amounts', () => {
       mountWithdraw({ advanced: true })
       withdrawLpInput().find('[data-testid="input-chip-Max"]').click()
-      checkWithdrawDetail('projected-lp', '0')
+      checkWithdrawDetail('projected-lp', remainingWalletLp(state))
+      writeWithdrawLp(oneDecimal(+state.lp.balance * 0.1, +state.lp.balance * 0.2, state.lp.decimals))
       readPoolAmounts(state.coins).then(amounts => {
         cy.get('[data-testid="withdraw-unbalanced-checkbox"] input').check(TIMEOUTS['stellar.read'])
         cy.get('[data-testid="pool-withdraw-lp-input"]').should('not.exist')
@@ -145,9 +143,20 @@ describe('Stellar testnet withdraw', () => {
       cy.get('[data-testid="pool-withdraw-lp-input"]').should('not.exist')
       submitWithdrawAndCheck(state)
     })
+
+    it('leaves the LP floor and preserves virtual price on balanced Max', () => {
+      readWithdrawVirtualPrice(state).as('virtualPrice', { type: 'static' })
+      mountWithdraw({ advanced: true })
+      withdrawLpInput().find('[data-testid="input-chip-Max"]').click()
+      checkWithdrawDetail('projected-lp', remainingWalletLp(state))
+      submitWithdrawAndCheck(state)
+      checkLastExit(state, 'balanced')
+    })
   })
 
   describe('One coin', () => {
+    // Top up the same pool by ~0.009 LP so one-coin Max stays within the price-impact limit.
+    before(() => cy.then(TIMEOUTS['stellar.seedPool'], () => seedTestPool(pool, config, '0.0015')))
     beforeEach(refreshState)
 
     it('resets on token changes, rejects invalid amounts and withdraws corrected manual amounts', () => {
@@ -170,8 +179,8 @@ describe('Stellar testnet withdraw', () => {
       submitWithdrawAndCheck(state)
     })
 
-    // Reuse liquidity across tests; the full withdrawal must remain last.
-    it('returns from Max to manual amounts, then withdraws a manually entered maximum without LP dust', () => {
+    it('returns from Max to manual amounts, then preserves the LP floor and virtual price at the manual maximum', () => {
+      readWithdrawVirtualPrice(state).as('virtualPrice', { type: 'static' })
       mountWithdraw()
       const coin = oneOf(...state.coins)
       selectWithdrawMax(state, coin)
@@ -182,11 +191,9 @@ describe('Stellar testnet withdraw', () => {
         writePoolAmount(coin.address, amount)
         poolInput(coin.address).find('input').should('have.value', amount)
       })
-      checkWithdrawDetail('projected-lp', '0')
+      checkWithdrawDetail('projected-lp', remainingWalletLp(state))
       submitWithdrawAndCheck(state)
-      mountWithdraw({ advanced: true })
-      cy.get('[data-testid="withdraw-unbalanced-checkbox"] input').should('not.be.checked')
-      withdrawLpInput().find('[data-testid="balance-value"]').should('have.attr', 'data-value', '0')
+      checkLastExit(state, 'one-coin')
     })
   })
 })
