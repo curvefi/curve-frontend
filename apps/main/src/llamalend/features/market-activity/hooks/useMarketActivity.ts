@@ -54,7 +54,7 @@ const toSwapRow = (
 
   return {
     ...row,
-    action: { label: t`Swap` },
+    action: { label: t`Conversion` },
     deltas: getSwapDeltas(
       { token: withMarketLpCoins(tokenSold), amount: amountSold },
       { token: withMarketLpCoins(tokenBought), amount: amountBought },
