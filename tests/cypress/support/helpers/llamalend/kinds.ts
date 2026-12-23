@@ -3,7 +3,7 @@ import { oneBool, oneOf } from '@cy/support/generators'
 import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import { assert, notFalsy, objectKeys } from '@primitives/objects.utils'
-import type { TestMarket } from './markets.constants'
+import { LOAN_TEST_KINDS, type TestMarket } from './markets.constants'
 
 type ZapSpec = {
   borrowMore: boolean
@@ -81,7 +81,7 @@ const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 export const getRunLoanKinds = (): LoanKind[] =>
   process.env.TEST_LOAN_KINDS
     ? process.env.TEST_LOAN_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
-    : MARKET_TYPES.map(marketType => oneOf(...LOAN_KIND_NAMES.filter(k => LOAN_KINDS[k].marketType === marketType)))
+    : MARKET_TYPES.map(marketType => oneOf(...LOAN_TEST_KINDS.filter(k => LOAN_KINDS[k].marketType === marketType)))
 
 let runLeverageEnabled: boolean | undefined
 
