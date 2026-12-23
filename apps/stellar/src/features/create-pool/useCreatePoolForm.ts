@@ -21,10 +21,10 @@ import {
   getCreatePoolTokens,
 } from '@ui/features/create-pool/create-pool.utils'
 import type {
+  CreatePoolComputed,
   CreatePoolFormProps,
   CreatePoolFormValues,
   CreatePoolInputs,
-  CreatePoolComputed,
   CreatePoolValidatedForm,
 } from '@ui/features/create-pool/types'
 import { useFormSync } from '@ui/features/forms'
@@ -139,6 +139,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
 
   return {
     form,
+    tokens,
     maxAmounts,
     totalDepositValueUsd: combineQueries(
       coins.map(coin => (coin ? prices[coin] : DISABLED_Q)),

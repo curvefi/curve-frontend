@@ -1,9 +1,19 @@
 import { each, skipWhen, test } from 'vest'
 import { validateDepositBalance } from '@/dex/features/deposit/deposit.validation'
 import { getCryptoLimits, TWOCRYPTO_TOKEN_COUNT } from '@/dex/queries/create-pool/create-pool.constants'
-import { validateInitialPrice, validatePoolParameters } from '@/dex/queries/create-pool/create-pool.validation'
 import {
+  ORACLE_METHOD_PATTERN,
+  validateInitialPrice,
+  validatePoolParameters,
+} from '@/dex/queries/create-pool/create-pool.validation'
+import { POOL_TYPES } from '@ui/features/create-pool/constants'
+import {
+  createPoolAssetRateField,
+  createPoolAssetTypeField,
   createPoolInitialPriceField,
+  createPoolOracleAcknowledgedField,
+  createPoolOracleAddressField,
+  createPoolOracleMethodField,
   createPoolTokenField,
   getCreatePoolInitialPriceIndices,
   getCreatePoolTokens,
@@ -12,15 +22,40 @@ import type { CreatePoolFormValues } from '@ui/features/create-pool/types'
 import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
+import { getOracleAddress } from './create-pool.utils'
 
 export const createPoolFormValidationSuite = createValidationSuite((values: CreatePoolFormValues) => {
   const { tokenCount, poolType, addLiquidity, isTwoCryptoV31 } = values
   const limits = getCryptoLimits(poolType, tokenCount, isTwoCryptoV31)
   const tokens = getCreatePoolTokens(values, tokenCount)
+  const checkAssets = poolType && POOL_TYPES[poolType].supportsTokenOracles && !('isSeed' in values)
+
   each(tokens, (token, index) => {
     test(createPoolTokenField(index), 'Select a token', () => {
       enforce(token?.address).isNotEmpty()
     })
+
+    skipWhen(!checkAssets || !token || !!token.basePool, () => {
+      const rate = createPoolAssetRateField(index)
+      test(rate, 'A positive token rate is required', () => {
+        enforce(values[rate]).isDecimal().gt(0)
+      })
+      skipWhen(values[createPoolAssetTypeField(index)] !== 'oracle', () => {
+        const address = createPoolOracleAddressField(index)
+        const method = createPoolOracleMethodField(index)
+        const acknowledged = createPoolOracleAcknowledgedField(index)
+        test(address, 'Enter a non-zero oracle address', () => {
+          enforce(getOracleAddress(values[address])).isNotEmpty()
+        })
+        test(method, 'Enter a no-argument method such as exchangeRate()', () => {
+          enforce(values[method]).matches(ORACLE_METHOD_PATTERN)
+        })
+        test(acknowledged, 'Acknowledge the unverified oracle', () => {
+          enforce(values[acknowledged]).equals(true)
+        })
+      })
+    })
+
     skipWhen(!addLiquidity, () => {
       const field = poolAmountField(index)
       test(field, 'Enter a positive amount within the token precision', () => {

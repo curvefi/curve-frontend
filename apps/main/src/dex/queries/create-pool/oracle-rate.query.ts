@@ -15,11 +15,7 @@ import { ORACLE_METHOD_PATTERN } from './create-pool.validation'
 type OracleRateQuery = ChainQuery & { oracleAddress: Address; oracleMethod: string }
 type OracleRateParams = FieldsOf<OracleRateQuery>
 
-export const {
-  useQuery: useOracleRate,
-  fetchQuery: fetchOracleRate,
-  getQueryOptions: getOracleRateQueryOptions,
-} = queryFactory({
+export const { useQuery: useOracleRate, getQueryOptions: getOracleRateQueryOptions } = queryFactory({
   queryKey: ({ chainId, oracleAddress, oracleMethod }: OracleRateParams) =>
     ({ name: 'oracleRate', chainId, oracleAddress, oracleMethod }) as const,
   queryFn: async ({ chainId, oracleAddress, oracleMethod }: OracleRateQuery) => {
@@ -44,3 +40,5 @@ export const {
   }),
   category: 'dex.createPool',
 })
+
+export type OracleQueryOptions = ReturnType<typeof getOracleRateQueryOptions>

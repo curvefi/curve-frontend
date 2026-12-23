@@ -22,7 +22,6 @@ export type NetworkConfig = {
   swap?: Record<string, string>
   swapCustomRouteRedirect: Record<string, string>
   createQuickList: { address: string; symbol: string }[]
-  createDisabledTokens: string[]
   stableswapFactoryOld: boolean
   stableswapFactory: boolean
   twocryptoFactoryOld: boolean

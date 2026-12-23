@@ -4,6 +4,8 @@ import { SearchField } from '@ui/components/SearchField'
 import { TabsSwitcher, type TabsSwitcherProps } from '@ui/components/Tabs/TabsSwitcher'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 
+const { Spacing } = SizesAndSpaces
+
 type Props<T extends string> = {
   search?: { onSearch: (value: string) => void; value?: string; placeholder?: string; testId?: string }
   beforeTabs?: ReactNode
@@ -12,7 +14,7 @@ type Props<T extends string> = {
 }
 
 export const TokenListLayout = <T extends string>({ search, beforeTabs, tabs, children }: Props<T>) => (
-  <Stack sx={{ gap: SizesAndSpaces.Spacing.sm, overflowY: 'auto' }}>
+  <Stack sx={{ gap: Spacing.sm, overflowY: 'auto' }}>
     {search && (
       <SearchField
         name="tokenName"

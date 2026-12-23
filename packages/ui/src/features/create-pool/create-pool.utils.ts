@@ -1,13 +1,52 @@
-import { fromEntries, maybe, type Nullish, range } from '@primitives/objects.utils'
+import { formatNumber } from '@primitives/number.utils'
+import { fromEntries, maybe, range, type Nullish } from '@primitives/objects.utils'
 import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
+import { mapQuery } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
-import type { CreatePoolInitialPriceField, CreatePoolToken, CreatePoolTokenField, CreatePoolTokenFields } from './types'
+import { ASSET_TYPES } from './constants'
+import type {
+  CreatePoolAssetChoiceField,
+  CreatePoolAssetTypeField,
+  CreatePoolAssetRateField,
+  CreatePoolOracleAddressField,
+  CreatePoolOracleMethodField,
+  CreatePoolOracleAcknowledgedField,
+  PoolAssetChoice,
+  CreatePoolInitialPriceField,
+  CreatePoolToken,
+  CreatePoolTokenField,
+  CreatePoolTokenFields,
+} from './types'
 
 export const createPoolTokenField = (index: number): CreatePoolTokenField => `token_${index}`
 export const createPoolTokenSymbolField = (index: number): `symbol_${number}` => `symbol_${index}`
 export const createPoolTokenDecimalsField = (index: number): `decimals_${number}` => `decimals_${index}`
 export const createPoolBasePoolField = (index: number): `basePool_${number}` => `basePool_${index}`
 export const createPoolInitialPriceField = (index: number): CreatePoolInitialPriceField => `initialPrice_${index}`
+
+export const createPoolAssetChoiceField = (index: number): CreatePoolAssetChoiceField => `assetChoice_${index}`
+export const createPoolAssetTypeField = (index: number): CreatePoolAssetTypeField => `assetType_${index}`
+export const createPoolAssetRateField = (index: number): CreatePoolAssetRateField => `assetRate_${index}`
+export const createPoolOracleAddressField = (index: number): CreatePoolOracleAddressField => `oracleAddress_${index}`
+export const createPoolOracleMethodField = (index: number): CreatePoolOracleMethodField => `oracleMethod_${index}`
+export const createPoolOracleAcknowledgedField = (index: number): CreatePoolOracleAcknowledgedField =>
+  `oracleAcknowledged_${index}`
+
+export const getAssetChoiceUpdates = (index: number, choice: PoolAssetChoice) => ({
+  ...fromEntries([[createPoolAssetChoiceField(index), choice]]),
+  ...fromEntries([[createPoolOracleAcknowledgedField(index), false]]),
+})
+
+export function getAssetSummary(token: CreatePoolToken | undefined) {
+  const asset = token?.stableswap
+  if (!asset) return maybe(token, coin => (coin.basePool ? ASSET_TYPES.basePool.label : ASSET_TYPES.standard.label))
+  const rate = asset.rate.data
+  return mapQuery(asset.type, type => {
+    const { label, variableRate } = ASSET_TYPES[type]
+    if (rate && variableRate) return `${label} · ${formatNumber(rate, 'token.precise')}`
+    return label
+  })
+}
 
 /** Token 0 is the quote unit; only the remaining tokens need an initial price. */
 export const getCreatePoolInitialPriceIndices = (tokenCount: number) => range(tokenCount).slice(1)
