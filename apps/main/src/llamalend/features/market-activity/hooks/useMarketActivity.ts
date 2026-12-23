@@ -74,7 +74,7 @@ const toVaultRow = (
   return {
     ...row,
     address: provider,
-    action: { label: deposit ? t`Deposit` : t`Withdrawal` },
+    action: { label: deposit ? t`Supply` : t`Withdrawal` },
     deltas: [
       { label: t`Assets`, token: borrowToken, amount: assetSign * amounts.assets },
       { label: t`Shares`, token: vaultToken, amount: -assetSign * amounts.shares },
