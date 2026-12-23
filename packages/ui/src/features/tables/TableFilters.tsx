@@ -20,6 +20,8 @@ export const TableFilters = ({
   filterChip,
   sortChip,
   searchText,
+  searchPlaceholder,
+  fullWidthSearch,
   disableSearchAutoFocus,
   onSearch,
 }: {
@@ -31,6 +33,9 @@ export const TableFilters = ({
   filterChip?: ReactNode // buttons responsible for filtering
   sortChip?: ReactNode // buttons responsible for sorting
   searchText: string // text to search for, only used for mobile
+  searchPlaceholder?: string
+  /** Search isn't full width by default, but it looks better if the table is a smaller component inside a bigger page (unlike pools and markets tables) */
+  fullWidthSearch?: boolean
   disableSearchAutoFocus?: boolean
   onSearch: (value: string) => void
 }) => {
@@ -47,7 +52,7 @@ export const TableFilters = ({
         sx={{ padding: Spacing.sm, justifyContent: 'space-between', alignItems: 'center' }}
       >
         <Grid
-          size={{ mobile: 12, tablet: 7 }}
+          size={{ mobile: 12, tablet: fullWidthSearch ? 12 : 7 }}
           sx={{
             display: 'flex',
             // overlap adjacent component to avoid duplicate border width
@@ -59,6 +64,7 @@ export const TableFilters = ({
           <Box className="tableControl" sx={{ flex: 1, minWidth: 0 }}>
             <TableSearchField
               value={searchText}
+              placeholder={searchPlaceholder}
               onChange={onSearch}
               testId={testIdPrefix}
               disableAutoFocus={disableSearchAutoFocus}
