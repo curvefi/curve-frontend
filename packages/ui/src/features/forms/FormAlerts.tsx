@@ -124,12 +124,7 @@ export const HighPriceImpactAlert = ({
 }) => {
   const severity = getPriceImpactSeverity(data)
   const prevSeverity = usePreviousValue(severity)
-  return error ? (
-    <Alert severity="error" data-testid="high-price-impact-error">
-      <AlertTitle>{t`Cannot determine price impact`}</AlertTitle>
-      {error.message}
-    </Alert>
-  ) : severity || (prevSeverity && isLoading) ? (
+  return severity || (prevSeverity && isLoading) ? (
     <WithSkeleton loading={isLoading}>
       <Alert severity={severity ?? 'warning'} data-testid="high-price-impact-alert" variant="outlined">
         <AlertTitle>
@@ -138,11 +133,16 @@ export const HighPriceImpactAlert = ({
         {t`Consider reducing the amount or waiting for better market conditions.`}
       </Alert>
     </WithSkeleton>
+  ) : getPriceImpactSeverity(fullRepayPriceImpact?.data) ? (
+    <Alert severity="warning" variant="outlined" data-testid="full-repay-price-impact-alert">
+      <AlertTitle>{t`Repay price impact`}</AlertTitle>
+      {t`Selling all your collateral now has an estimated ${formatNumber(getPriceImpactPercent(fullRepayPriceImpact?.data), 'percent.rate')} price impact.`}
+    </Alert>
   ) : (
-    getPriceImpactSeverity(fullRepayPriceImpact?.data) && (
-      <Alert severity="warning" variant="outlined" data-testid="full-repay-price-impact-alert">
-        <AlertTitle>{t`Repay price impact`}</AlertTitle>
-        {t`Selling all your collateral now has an estimated ${formatNumber(getPriceImpactPercent(fullRepayPriceImpact?.data), 'percent.rate')} price impact.`}
+    error && (
+      <Alert severity="error" data-testid="high-price-impact-error">
+        <AlertTitle>{t`Cannot determine price impact`}</AlertTitle>
+        {error.message}
       </Alert>
     )
   )
