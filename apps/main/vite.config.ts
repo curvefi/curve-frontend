@@ -58,7 +58,19 @@ export default defineConfig(({ command }) => ({
               { source: '/favicon', destination: '/favicon.ico' },
               { source: '/(.*)', destination: '/index.html', enforce: 'post' },
             ],
-            redirects: [{ source: '/security.txt', destination: '/.well-known/security.txt', statusCode: 308 }],
+            redirects: [
+              { source: '/security.txt', destination: '/.well-known/security.txt', statusCode: 308 },
+              {
+                source: '/bugbounty',
+                destination: 'https://docs.curve.finance/user/security/bug-bounty',
+                statusCode: 308,
+              },
+              {
+                source: '/bug-bounty',
+                destination: 'https://docs.curve.finance/user/security/bug-bounty',
+                statusCode: 308,
+              },
+            ],
           }),
         ]
       : []),
