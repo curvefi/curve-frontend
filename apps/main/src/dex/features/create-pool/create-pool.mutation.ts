@@ -68,7 +68,7 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
       const pool = (await getDeployedPoolAddress(curve, query, transaction)) as Address
       setPoolAddress(pool)
       setCreatedPools(pools => [...new Set([...pools, pool])])
-      await impl.fetchRecentlyDeployedPool(pool).finally(() => invalidateLitePoolList({ chainId }))
+      await Promise.all([impl.fetchRecentlyDeployedPool(pool), invalidateLitePoolList({ chainId })])
     },
   })
 

@@ -1,6 +1,17 @@
 import { dexPages } from '@evm-ui/shared/routes'
+import type { Address } from '@primitives/address.utils'
+import { Chain } from '@primitives/network.utils'
 
 export const GAS_BUFFER = '1.8'
+
+export const CREATE_DISABLED_TOKENS: Partial<Record<number, Address[]>> = {
+  [Chain.Ethereum]: [
+    '0x075b1bb99792c9e1041ba13afef80c91a1e70fb3',
+    '0x051d7e5609917bd9b73f04bac0ded8dd46a74301',
+    '0xfe18be6b3bd88a2d2a7f928d00292e7a9963cfc6',
+  ],
+  [Chain.Polygon]: ['0x0000000000000000000000000000000000001010'],
+}
 
 const MAIN_ROUTE = { ...dexPages, PAGE_LOCKER: '/locker', PAGE_404: '/404' }
 
@@ -15,7 +26,6 @@ export const DEFAULT_NETWORK_CONFIG = {
   poolFilters: ['all', 'usd', 'btc', 'eth', 'crypto', 'crvusd', 'tricrypto', 'stableng', 'others', 'user'],
   swapCustomRouteRedirect: {},
   createQuickList: [],
-  createDisabledTokens: [],
   stableswapFactory: false, // determines support in pool creation and gauge deployment
   stableswapFactoryOld: false, // determines support in pool creation and gauge deployment
   twocryptoFactoryOld: false, // determines support in pool creation and gauge deployment

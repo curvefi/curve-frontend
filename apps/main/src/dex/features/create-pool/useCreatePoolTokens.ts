@@ -39,7 +39,7 @@ export function useCreatePoolTokens({
     tokenCount === METAPOOL_TOKEN_COUNT &&
     !values.basePool_1 &&
     (!pool || pool.supportsTokenOracles)
-  const options = useCreatePoolTokenOptions(network, allowMeta)
+  const options = useCreatePoolTokenOptions({ chainId, blockchainId: network.blockchainId, allowMeta })
 
   const selectedTokens = getCreatePoolTokens(params, tokenCount)
   const addresses = selectedTokens.map(token => token?.address)
