@@ -138,7 +138,7 @@ export const useMarketActivity = () => {
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
   const activity = useMarketActivityQuery({
     blockchainId,
-    endpoint: getMarketEndpoint(marketType),
+    marketType,
     controller: loadingQ(controllerAddress),
     page: apiPage,
     perPage: pagination.pageSize,
