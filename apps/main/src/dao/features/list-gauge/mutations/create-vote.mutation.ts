@@ -1,4 +1,4 @@
-import { encodeFunctionData, isAddressEqual, parseEventLogs, type Address, type Hex } from 'viem'
+import { encodeFunctionData, isAddressEqual, parseEventLogs } from 'viem'
 import { mainnet } from 'viem/chains'
 import { useConfig } from 'wagmi'
 import { abi as abiAgent } from '@/dao/abis/AragonAgent'
@@ -6,10 +6,11 @@ import { abi as abiVoting } from '@/dao/abis/AragonVoting'
 import { abi as abiGaugeControllerAdmin } from '@/dao/abis/GaugeControllerAdmin'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import { ARAGON_OWNERSHIP_AGENT, ARAGON_OWNERSHIP_VOTING, GAUGE_CONTROLLER_ADMIN } from '@evm-ui/utils'
+import type { Address, Hex } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
-import type { CreateVoteMutation } from '../types'
+import type { CreateVoteForm, CreateVoteMutation } from '../types'
 import { createVoteValidationSuite } from '../validation/create-vote.validation'
 
 const buildEvmScript = (gaugeAddress: Address) => {
@@ -66,7 +67,7 @@ export const useCreateVoteMutation = ({ pinataJwt, onReset }: { pinataJwt?: stri
   const { mutate, data, error, isPending, isSuccess } = useEvmMutation<CreateVoteMutation>({
     mutationKey: [{ chainId: mainnet.id, name: 'create-gauge-vote' }] as const,
     mutationFn: async ({ gaugeAddress, description }) => {
-      const evmScript = buildEvmScript(gaugeAddress as Address)
+      const evmScript = buildEvmScript(gaugeAddress)
       const ipfsHash = await uploadDescriptionToIpfs(description, assert(pinataJwt, t`Pinata JWT is required`))
       const hash = await writeContract(config, {
         chainId: mainnet.id,
@@ -89,7 +90,9 @@ export const useCreateVoteMutation = ({ pinataJwt, onReset }: { pinataJwt?: stri
     eventName: 'StartVote',
     logs: data?.receipt.logs.filter(log => isAddressEqual(log.address, ARAGON_OWNERSHIP_VOTING)) ?? [],
   })
-  const voteId = votes.length === 1 ? votes[0].args.voteId : undefined
+  const voteId = votes[0]?.args.voteId
 
-  return { mutate, error, isPending, isSuccess, voteId }
+  const onSubmit = ({ gaugeAddress, description }: CreateVoteForm) =>
+    mutate({ gaugeAddress, description } as CreateVoteMutation)
+  return { onSubmit, error, isPending, isSuccess, voteId }
 }
