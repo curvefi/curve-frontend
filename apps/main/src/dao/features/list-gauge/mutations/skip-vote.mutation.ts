@@ -7,31 +7,27 @@ import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { approve, fetchHasEnoughAllowance } from '@evm-ui/queries/allowance.query'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import { CRVUSD, GAUGE_LISTER, waitForApproval } from '@evm-ui/utils'
-import { assert } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 import { writeContract } from '@wagmi/core'
-import { invalidateGaugeListing } from '../queries/gauge-listing.query'
-import type { SkipVoteForm } from '../types'
+import { invalidateGaugeListing } from '../queries/gauge-listing-eligibility.query'
+import type { SkipVoteForm, SkipVoteMutation } from '../types'
 import { skipVoteValidationSuite } from '../validation/skip-vote.validation'
 
 export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
   const config = useConfig()
   const chainId = mainnet.id
 
-  return useEvmMutation<SkipVoteForm>({
+  const { mutate, isPending, isSuccess } = useEvmMutation<SkipVoteMutation>({
     mutationKey: [{ chainId, name: 'list-gauge' }],
-    mutationFn: async ({ gaugeAddress, listing }, { wallet: { address: userAddress } }) => {
-      const amount = parseUnits(assert(listing, 'Missing gauge listing data').fee, CRVUSD.decimals)
+    mutationFn: async ({ gaugeAddress, fee }, { wallet: { address: userAddress } }) => {
+      const amount = parseUnits(fee, CRVUSD.decimals)
       const approval = { chainId, userAddress, tokenAddress: CRVUSD.address, spenderAddress: GAUGE_LISTER, amount }
-      const approved = await waitForApproval({
+      await waitForApproval({
         config,
         isApproved: () => fetchHasEnoughAllowance(config, approval),
         onApprove: () => approve(config, approval),
         message: t`Approved crvUSD for gauge listing`,
       })
-
-      // If the user rejects the second transaction, the next attempt only needs to list and thus button label needs an update.
-      if (approved) void invalidateGaugeListing({ userAddress }, { partial: true })
 
       const hash = await writeContract(config, {
         chainId,
@@ -48,11 +44,15 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
     pendingMessage: () => t`Listing gauge...`,
     successMessage: () => t`Gauge listed`,
     onReset,
-    syncWithChain: (_data, _receipt, _variables, { wallet: { address: userAddress } }) =>
+    syncWithChain: (_data, _receipt, { gaugeAddress }, { wallet: { address: userAddress } }) =>
       Promise.all([
-        invalidateGaugeListing({}, { partial: true }),
+        invalidateGaugeListing({ gaugeAddress }),
         invalidateGauges({}),
         invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses: [CRVUSD.address] }),
       ]),
   })
+
+  const onSubmit = ({ gaugeAddress, listing, fee }: SkipVoteForm) =>
+    mutate({ gaugeAddress, listing, fee } as SkipVoteMutation)
+  return { onSubmit, isPending, isSuccess }
 }

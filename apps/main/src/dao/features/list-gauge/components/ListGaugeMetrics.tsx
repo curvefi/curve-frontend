@@ -3,6 +3,8 @@ import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { constQ, mapQuery } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
+import { formatToken } from '@ui/lib/tokens'
+import { SKIP_BRIBE_AMOUNT, SKIP_BRIBE_DURATION } from '../constants'
 import { useVotiumEfficiency } from '../queries/votium-efficiency.query'
 
 const ListGaugeMetric = ({ label, value, detail }: { label: string; value: string; detail?: string }) => (
@@ -17,7 +19,11 @@ const ListGaugeMetric = ({ label, value, detail }: { label: string; value: strin
 
 // TODO: Show the split across incentive destinations here and in ListingOptions. For now, all incentives go to Votium.
 const VotiumIncentives = () => (
-  <ListGaugeMetric label={t`Incentives on`} value="Votium" detail={t`2,500 crvUSD a week`} />
+  <ListGaugeMetric
+    label={t`Incentives on`}
+    value="Votium"
+    detail={t`${formatToken(SKIP_BRIBE_AMOUNT / SKIP_BRIBE_DURATION, 'crvUSD', 'amount')} a week`}
+  />
 )
 
 export const SkipPreviewMetrics = () => {
@@ -45,8 +51,16 @@ A value above $1 means that it's cheaper to bribe compared to directly handing o
 export const SkipSuccessMetrics = () => (
   <MetricsGrid variant="fill">
     <VotiumIncentives />
-    <ListGaugeMetric label={t`First tranche`} value={t`Next Thursday`} detail={t`Then weekly, 4 in total`} />
-    <ListGaugeMetric label={t`Left to spend`} value="10,000 crvUSD" detail={t`4 of 4 weeks`} />
+    <ListGaugeMetric
+      label={t`First tranche`}
+      value={t`Next Thursday`}
+      detail={t`Then weekly, ${SKIP_BRIBE_DURATION} in total`}
+    />
+    <ListGaugeMetric
+      label={t`Left to spend`}
+      value={formatToken(SKIP_BRIBE_AMOUNT, 'crvUSD', 'amount')}
+      detail={t`${SKIP_BRIBE_DURATION} of ${SKIP_BRIBE_DURATION} weeks`}
+    />
   </MetricsGrid>
 )
 
