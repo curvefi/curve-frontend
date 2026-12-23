@@ -141,6 +141,7 @@ export const HighPriceImpactAlert = ({
   ) : (
     getPriceImpactSeverity(fullRepayPriceImpact?.data) && (
       <Alert severity="warning" variant="outlined" data-testid="full-repay-price-impact-alert">
+        <AlertTitle>{t`Repay price impact`}</AlertTitle>
         {t`Selling all your collateral now has an estimated ${formatNumber(getPriceImpactPercent(fullRepayPriceImpact?.data), 'percent.rate')} price impact.`}
       </Alert>
     )
