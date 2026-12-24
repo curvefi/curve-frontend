@@ -49,6 +49,7 @@ import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
+import { Tabs } from '@ui/components/Tabs/Tabs'
 import { FormError } from '@ui/features/forms/FormError'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { PAGE_SPACING } from '@ui/features/layout/DetailPageLayout/constants'
@@ -57,7 +58,10 @@ import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { Alerts } from '@ui/features/pools/Alerts'
 import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
-import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
+import { usePoolActivity } from '@ui/features/pools/pool-activity/hooks/usePoolActivity'
+import { PoolActivity } from '@ui/features/pools/pool-activity/PoolActivity'
+import { ChartTab } from '@ui/features/pools/pool-ohlc/ChartTab'
+import { useOhlcChart } from '@ui/features/pools/pool-ohlc/hooks/useOhlcChart'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
 import { PoolInformation } from '@ui/features/pools/PoolInformation'
@@ -245,7 +249,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
 
   const seed = usePoolIsSeed({ chainId, poolAddress })
   const tvl = usePoolTvl({ chainId, poolAddress })
-  const volume = usePoolVolume({ chainId, poolAddress })
+  const volume24h = fallbackQ(
+    mapQuery(usePoolVolume({ chainId, poolAddress }), volume => amount(volume)),
+    mapQuery(apiPool, pool => amount(pool.tradingVolume24h)),
+  )
   const yieldBreakdown = useYieldBreakdown({ chainId, poolAddress })
   const totalApr = mapQuery(yieldBreakdown, data => data.total)
   const netAprTooltip = maybe(yieldBreakdown.data?.tooltipData, data => (
@@ -257,6 +264,22 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
   const { connect } = useWallet()
   const pricesApiChain = getPricesApiBlockchainId(blockchainId)
   const pointsCampaigns = usePointsCampaigns({ chainId, poolAddress })
+  const showChartAndActivity = !isLiteChain(chainId) && !!apiPool.data
+  const chartAndActivityProps = {
+    chainId,
+    blockchainId: pricesApiChain,
+    poolAddress: apiPool.data?.address ?? poolAddress,
+    poolTokens: apiPool.data?.coins ?? [],
+    userAddress,
+  }
+  const chart = useOhlcChart(
+    { ...chartAndActivityProps, nCoins: apiPool.data?.nCoins ?? 0, isConnecting, isConnected, connect },
+    showChartAndActivity,
+  )
+  const activityTable = usePoolActivity(
+    { ...chartAndActivityProps, addressDisplay: evmAddressDisplay },
+    showChartAndActivity,
+  )
 
   useEffect(() => {
     if (seed.data && hasWrapped(pool.data)) setIsWrapped(true)
@@ -309,10 +332,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
                   mapQuery(tvl, tvl => amount(tvl)),
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
                 )}
-                volume24h={fallbackQ(
-                  mapQuery(volume, volume => amount(volume)),
-                  mapQuery(apiPool, pool => amount(pool.tradingVolume24h)),
-                )}
+                volume24h={volume24h}
               />
             }
           />
@@ -334,17 +354,17 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
       >
         <PoolCampaignRewardsBanner />
         <UserPosition {...positionDetails} />
-        {!isLiteChain(chainId) && apiPool.data && (
-          <OhlcAndActivity
-            chainId={chainId}
-            blockchainId={pricesApiChain}
-            pricesApiPoolData={apiPool.data}
-            userAddress={userAddress}
-            isConnecting={isConnecting}
-            isConnected={isConnected}
-            connect={connect}
-            addressDisplay={evmAddressDisplay}
-          />
+        {showChartAndActivity && (
+          <Stack data-testid="pool-ohlc-and-activity">
+            <Tabs
+              menu={[
+                { value: 'chart', label: t`Chart`, component: ChartTab },
+                { value: 'activity', label: t`Pool activity`, component: PoolActivity },
+              ]}
+              params={{ chart, activityTable, volume24h }}
+              variant="contained"
+            />
+          </Stack>
         )}
         <Stack sx={stackedCardHeadersSx}>
           {!isLiteChain(chainId) && (

@@ -7,18 +7,21 @@ import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 
 type BadDebtParams = { type: MarketType }
 
-const { getQueryOptions: getBadDebtMarketsOptionsQuery, reset: resetBadDebtMarketsQuery } = queryFactory({
+const {
+  useQuery: useBadDebtMarkets,
+  getQueryOptions,
+  reset,
+} = queryFactory({
   queryKey: ({ type }: BadDebtParams) => ({ name: 'getBadDebt', version: 1, type }) as const,
   queryFn: ({ type }: BadDebtParams) => getBadDebt({ endpoint: getMarketEndpoint(type) }),
   category: 'llamalend.market',
   validationSuite: EmptyValidationSuite,
 })
 
-export const getBadDebtLendMarketsOptions = (enabled?: boolean) =>
-  getBadDebtMarketsOptionsQuery({ type: MarketType.Lend }, enabled)
+export { useBadDebtMarkets }
 
-export const getBadDebtMintMarketsOptions = (enabled?: boolean) =>
-  getBadDebtMarketsOptionsQuery({ type: MarketType.Mint }, enabled)
+export const getBadDebtLendMarketsOptions = (enabled?: boolean) => getQueryOptions({ type: MarketType.Lend }, enabled)
 
-export const resetBadDebtMarkets = async () =>
-  Promise.all(recordValues(MarketType).map(type => resetBadDebtMarketsQuery({ type })))
+export const getBadDebtMintMarketsOptions = (enabled?: boolean) => getQueryOptions({ type: MarketType.Mint }, enabled)
+
+export const resetBadDebtMarkets = async () => Promise.all(recordValues(MarketType).map(type => reset({ type })))

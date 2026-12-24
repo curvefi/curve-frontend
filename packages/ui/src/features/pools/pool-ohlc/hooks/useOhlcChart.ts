@@ -1,6 +1,5 @@
 import type { Chain } from '@curvefi/prices-api'
-import type { V2PoolDetails } from '@curvefi/prices-api/pools'
-import type { Address } from '@primitives/address.utils'
+import type { Address, Token } from '@primitives/address.utils'
 import { useChartTimeSettings } from '@ui/features/candle-chart/hooks/useChartTimeSettings'
 import { useDexChartList } from '@ui/features/candle-chart/hooks/useDexChartList'
 import { useOhlcQueryAdapter, useStableOhlcAnchorEnd } from '@ui/features/candle-chart/hooks/useOhlcQueries'
@@ -14,23 +13,28 @@ import { t } from '@ui/lib/i18n'
 
 const { Height } = SizesAndSpaces
 
-export type UseOhlcChartOptions = {
+type UseOhlcChartOptions = {
   chainId: number
   blockchainId: Chain | undefined
-  pricesApiPoolData: V2PoolDetails
+  poolAddress: Address
+  poolTokens: Token[]
+  nCoins: number
   userAddress: Address | undefined
 } & ConnectionProps
 
 const selectDexOhlcData = (page: { ohlcData: LpPriceOhlcDataFormatted[] }) => page.ohlcData
 
-export const useOhlcChart = ({ chainId, blockchainId, pricesApiPoolData, ...connection }: UseOhlcChartOptions) => {
+export const useOhlcChart = (
+  { chainId, blockchainId, poolAddress, poolTokens, nCoins, ...connection }: UseOhlcChartOptions,
+  enabled = true,
+) => {
   const { timeOption, setTimeOption, chartInterval, timeUnit } = useChartTimeSettings()
   const { chartCombinations, selectChartList, selectedChart, selectedChartKey, setSelectedChart, flipChart } =
-    useDexChartList({ coins: pricesApiPoolData.coins, nCoins: pricesApiPoolData.nCoins })
+    useDexChartList({ coins: poolTokens, nCoins })
 
   const { anchorEnd, isAnchorEndReady } = useStableOhlcAnchorEnd(
     chainId,
-    pricesApiPoolData.address,
+    poolAddress,
     getDexChartSelectionKey(selectedChart),
     timeOption,
   )
@@ -39,10 +43,10 @@ export const useOhlcChart = ({ chainId, blockchainId, pricesApiPoolData, ...conn
     blockchainId,
     chartSelection: selectedChart,
     interval: chartInterval,
-    poolAddress: pricesApiPoolData.address,
+    poolAddress,
     timeOption,
     units: timeUnit,
-    enabled: isAnchorEndReady,
+    enabled: enabled && isAnchorEndReady,
   })
   const {
     isLoading: isQueryLoading,

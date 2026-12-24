@@ -4,13 +4,16 @@ import { useConnection } from 'wagmi'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
 import { useMarketActivityQuery } from '@/llamalend/queries/market/market-activity.query'
+import { useBadDebtMarkets } from '@/llamalend/queries/market/market-bad-debt.query'
+import { useMarketLiquidations7d } from '@/llamalend/queries/market/market-liquidations.query'
 import type { MarketActivityEvent } from '@curvefi/prices-api/lending'
 import { MarketType } from '@evm-ui/types/market'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import type { IconToken } from '@ui/components/TokenIcon'
-import { loadingQ, mapQuery } from '@ui/features/queries/util'
+import { combineQueries } from '@ui/features/queries/combine'
+import { loadingQ, mapQuery, q } from '@ui/features/queries/util'
 import { ActivityColumnId } from '@ui/features/tables/activity-table/columns/columns.enum'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
 import { useActivityVisibility } from '@ui/features/tables/activity-table/hooks/useActivityVisibility'
@@ -155,10 +158,18 @@ export const useMarketActivity = () => {
   const [searchText, setSearchText] = useState('')
   const kinds = AVAILABLE_KINDS[marketType]
   const kind = kinds.find(value => value === selectedKind)
+  const controller = loadingQ(controllerAddress)
+  const softLiquidationBorrowers = combineQueries(
+    [useBadDebtMarkets({ type: marketType }), controller],
+    (markets, controller) =>
+      markets.find(m => m.chain === blockchainId && isAddressEqual(m.controllerAddress, controller))
+        ?.softLiquidationUsers,
+  )
+  const liquidations7d = q(useMarketLiquidations7d({ blockchainId, marketType, contractAddress: controller }))
   const activity = useMarketActivityQuery({
     blockchainId,
     marketType,
-    controller: loadingQ(controllerAddress),
+    controller,
     page: apiPage,
     perPage: pagination.pageSize,
     kinds: notFalsy(kind),
@@ -188,5 +199,5 @@ export const useMarketActivity = () => {
     },
   }
 
-  return { table, filters }
+  return { table, filters, metrics: { softLiquidationBorrowers, liquidations7d } }
 }
