@@ -38,12 +38,13 @@ export async function getLiqsAggregate(
   endpointParam: Schema.Endpoint,
   blockchainId: Chain,
   marketAddr: string,
-  options?: Options,
+  options?: Options & { start?: number; end?: number },
 ) {
   const host = getHost(options)
   Schema.endpoint.parse(endpointParam)
+  const query = addQueryString({ start: options?.start, end: options?.end })
   const response = await fetch(
-    `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/history/aggregated`,
+    `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/history/aggregated${query}`,
   )
 
   return Schema.getLiqsAggregateResponse.parse(response)
