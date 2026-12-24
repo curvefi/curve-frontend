@@ -3,11 +3,13 @@ import CardHeader from '@mui/material/CardHeader'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
-import { Spacing } from '@ui/features/themes/design/0_primitives'
+import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { borderStyle } from '@ui/lib/mui'
 import { useMarketActivity } from '../features/market-activity/hooks/useMarketActivity'
 import { MarketActivityFilters } from '../features/market-activity/MarketActivityFilters'
+
+const { Padding } = SizesAndSpaces
 
 const METRIC_CATEGORY = 'llamalend.marketActivity'
 
@@ -24,7 +26,7 @@ export const MarketActivityCard = () => {
       >
         <MetricsGrid
           variant="fill"
-          sx={{ padding: Spacing[350], backgroundColor: t => t.design.Layer[1].Fill, borderBottom: borderStyle }}
+          sx={{ padding: Padding.Card.sm, backgroundColor: t => t.design.Layer[1].Fill, borderBottom: borderStyle }}
         >
           <Metric
             category={METRIC_CATEGORY}

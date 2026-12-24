@@ -3,11 +3,13 @@ import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import type { QueryProp } from '@ui/features/queries/util'
 import { ActivityTable } from '@ui/features/tables/activity-table/ActivityTable'
-import { Spacing } from '@ui/features/themes/design/0_primitives'
+import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { borderStyle } from '@ui/lib/mui'
 import type { usePoolActivity } from './hooks/usePoolActivity'
 import { PoolActivityFilters } from './PoolActivityFilters'
+
+const { Padding } = SizesAndSpaces
 
 type PoolActivityProps = { activityTable: ReturnType<typeof usePoolActivity>; volume24h: QueryProp<Amount> }
 
@@ -19,7 +21,7 @@ export const PoolActivity = ({ activityTable: { table, filters }, volume24h }: P
   >
     <MetricsGrid
       variant="fill"
-      sx={{ padding: Spacing[350], backgroundColor: t => t.design.Layer[1].Fill, borderBottom: borderStyle }}
+      sx={{ padding: Padding.Card.sm, backgroundColor: t => t.design.Layer[1].Fill, borderBottom: borderStyle }}
     >
       <Metric
         category="dex.poolActivity"
