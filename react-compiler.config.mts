@@ -1,6 +1,7 @@
-import { type PluginObject, types } from '@babel/core'
+import { type PluginObj, types } from '@babel/core'
 import babel from '@rolldown/plugin-babel'
 import { reactCompilerPreset } from '@vitejs/plugin-react'
+import reactCompilerPlugin from 'babel-plugin-react-compiler'
 
 const compilerOptions = { compilationMode: 'infer' } as const
 
@@ -19,7 +20,7 @@ const compilerOptions = { compilationMode: 'infer' } as const
  * most likely temporary. It was tested by letting the same gippety compare
  * and verify the output of the React compiler before and after the plugin.
  */
-const lowerInterpolatedTranslations = (): PluginObject => ({
+const lowerInterpolatedTranslations = (): PluginObj => ({
   visitor: {
     Program(program) {
       // Go through the file now so React Compiler sees the rewritten messages when it starts.
@@ -57,7 +58,7 @@ export const reactCompiler = () =>
       {
         ...reactCompilerPreset(compilerOptions),
         // Cypress's CommonJS loader cannot resolve the preset's import.meta.resolve call.
-        preset: () => ({ plugins: [lowerInterpolatedTranslations, ['babel-plugin-react-compiler', compilerOptions]] }),
+        preset: { plugins: [lowerInterpolatedTranslations, [reactCompilerPlugin, compilerOptions]] },
       },
     ],
   })
