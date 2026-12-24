@@ -17,6 +17,7 @@ import Alert from '@mui/material/Alert'
 import Stack from '@mui/material/Stack'
 import { maybe } from '@primitives/objects.utils'
 import type { RouterState } from '@ui/components/RouterLink'
+import { Tabs } from '@ui/components/Tabs/Tabs'
 import { CampaignRewardsBanner } from '@ui/features/campaigns/CampaignRewardsBanner'
 import { useCampaignsByAddress } from '@ui/features/campaigns/campaigns.query'
 import { FormError } from '@ui/features/forms/FormError'
@@ -25,7 +26,10 @@ import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPag
 import { PageState } from '@ui/features/layout/PageState'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
-import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
+import { usePoolActivity } from '@ui/features/pools/pool-activity/hooks/usePoolActivity'
+import { PoolActivity } from '@ui/features/pools/pool-activity/PoolActivity'
+import { ChartTab } from '@ui/features/pools/pool-ohlc/ChartTab'
+import { useOhlcChart } from '@ui/features/pools/pool-ohlc/hooks/useOhlcChart'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
 import { PoolInformation } from '@ui/features/pools/PoolInformation'
@@ -106,6 +110,22 @@ export const PoolPage = () => {
   const metrics = getMetrics(apiPool)
   const liquidityDetails = useLiquidityDetails(params, litePool, composition.totalUsd)
   const tokenName = useTokenName({ network, token: pool })
+  const showChartAndActivity = !isLite && !!apiPool.data
+  const chartAndActivityProps = {
+    chainId,
+    blockchainId,
+    poolAddress: apiPool.data?.address ?? poolAddress,
+    poolTokens: apiPool.data?.coins ?? [],
+    userAddress,
+  }
+  const chart = useOhlcChart(
+    { ...chartAndActivityProps, nCoins: apiPool.data?.nCoins ?? 0, isConnecting, isConnected, connect },
+    showChartAndActivity,
+  )
+  const activityTable = usePoolActivity(
+    { ...chartAndActivityProps, addressDisplay: stellarAddressDisplay },
+    showChartAndActivity,
+  )
 
   return (
     <PageState
@@ -158,18 +178,17 @@ export const PoolPage = () => {
           />
         ))}
         <UserPosition {...liquidityDetails} />
-        {!isLite && apiPool.data && (
-          <OhlcAndActivity
-            chainId={chainId}
-            blockchainId={blockchainId}
-            pricesApiPoolData={apiPool.data}
-            volume24h={volume24h}
-            userAddress={userAddress}
-            isConnecting={isConnecting}
-            isConnected={isConnected}
-            connect={connect}
-            addressDisplay={stellarAddressDisplay}
-          />
+        {showChartAndActivity && (
+          <Stack data-testid="pool-ohlc-and-activity">
+            <Tabs
+              menu={[
+                { value: 'chart', label: t`Chart`, component: ChartTab },
+                { value: 'activity', label: t`Pool activity`, component: PoolActivity },
+              ]}
+              params={{ chart, activityTable, volume24h }}
+              variant="contained"
+            />
+          </Stack>
         )}
         <Stack sx={stackedCardHeadersSx}>
           {!isLite && (
