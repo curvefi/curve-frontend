@@ -284,7 +284,7 @@ export const SizesAndSpaces = {
   Height: {
     modal: MappedModalHeight,
     table: {
-      events: '32rem', // 512px
+      events: '37rem', // 592px
       noResults: {
         sm: '8rem', // 128px
         lg: '25rem', // 400px
