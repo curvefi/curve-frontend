@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "26.15.0"
+    "node": "26.15.1"
   },
   "scripts": {
     "dev": "tsx watch src/dev.ts",
@@ -16,9 +16,9 @@
   },
   "dependencies": {
     "@curvefi/api-server": "workspace:^",
-    "fastify": "5.12.8"
+    "fastify": "5.12.10"
   },
   "devDependencies": {
-    "tsx": "4.23.15"
+    "tsx": "4.23.16"
   }
 }
