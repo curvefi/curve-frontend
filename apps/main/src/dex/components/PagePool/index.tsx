@@ -245,7 +245,10 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
 
   const seed = usePoolIsSeed({ chainId, poolAddress })
   const tvl = usePoolTvl({ chainId, poolAddress })
-  const volume = usePoolVolume({ chainId, poolAddress })
+  const volume24h = fallbackQ(
+    mapQuery(usePoolVolume({ chainId, poolAddress }), volume => amount(volume)),
+    mapQuery(apiPool, pool => amount(pool.tradingVolume24h)),
+  )
   const yieldBreakdown = useYieldBreakdown({ chainId, poolAddress })
   const totalApr = mapQuery(yieldBreakdown, data => data.total)
   const netAprTooltip = maybe(yieldBreakdown.data?.tooltipData, data => (
@@ -309,10 +312,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
                   mapQuery(tvl, tvl => amount(tvl)),
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
                 )}
-                volume24h={fallbackQ(
-                  mapQuery(volume, volume => amount(volume)),
-                  mapQuery(apiPool, pool => amount(pool.tradingVolume24h)),
-                )}
+                volume24h={volume24h}
               />
             }
           />
@@ -339,6 +339,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
             chainId={chainId}
             blockchainId={pricesApiChain}
             pricesApiPoolData={apiPool.data}
+            volume24h={volume24h}
             userAddress={userAddress}
             isConnecting={isConnecting}
             isConnected={isConnected}

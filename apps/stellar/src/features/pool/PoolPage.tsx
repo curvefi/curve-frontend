@@ -86,6 +86,7 @@ export const PoolPage = () => {
   const userAddress = asAddress(account)
   const params = { network, pool }
   const apiPool = q(usePoolPricesApi({ chainId, poolAddress }, !isLite))
+  const volume24h = mapQuery(apiPool, pool => amount(pool.tradingVolume24h))
   const campaigns = useCampaignsByAddress(usePoolCampaigns({ network }), {
     address: poolAddress,
     formatAddress: formatCampaignAddress,
@@ -128,7 +129,7 @@ export const PoolPage = () => {
                   composition.totalUsd,
                   mapQuery(apiPool, pool => amount(pool.tvlUsd)),
                 )}
-                volume24h={mapQuery(apiPool, pool => amount(pool.tradingVolume24h))}
+                volume24h={volume24h}
               />
             }
           />
@@ -162,6 +163,7 @@ export const PoolPage = () => {
             chainId={chainId}
             blockchainId={blockchainId}
             pricesApiPoolData={apiPool.data}
+            volume24h={volume24h}
             userAddress={userAddress}
             isConnecting={isConnecting}
             isConnected={isConnected}

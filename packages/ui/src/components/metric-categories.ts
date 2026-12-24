@@ -86,6 +86,7 @@ export const METRIC_CATEGORIES = {
 
   // DEX
   'dex.poolHeader': METRIC_TYPES.primaryStat,
+  'dex.poolActivity': METRIC_TYPES.secondaryStat,
   'dex.poolInformation': METRIC_TYPES.primaryStat,
   'dex.liquidityDensity': METRIC_TYPES.tertiaryStat,
   'dex.userLiquidityDetails': METRIC_TYPES.primaryStat,
