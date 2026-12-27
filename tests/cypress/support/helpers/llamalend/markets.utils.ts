@@ -6,7 +6,7 @@ import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
-import { assert, notFalsy } from '@primitives/objects.utils'
+import { assert, notFalsy, recordValues } from '@primitives/objects.utils'
 import {
   getZapType,
   getAvailableLeverageSpec,
@@ -15,7 +15,6 @@ import {
   isLoanKind,
   LOAN_KIND_NAMES,
   type LoanKind,
-  MARKET_TYPES,
 } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
 import { TEST_MARKETS, type TestMarket } from './markets.constants'
@@ -104,10 +103,7 @@ export const getRunLoanKinds = (): LoanKind[] => {
     ? process.env.TEST_LOAN_KINDS.split(',')
         .map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
         .filter(kind => eligibleKinds.includes(kind))
-    : MARKET_TYPES.flatMap(marketType => {
-        const kinds = eligibleKinds.filter(kind => getMarketType({ kind }) === marketType)
-        return notFalsy(kinds.length && oneOf(...kinds))
-      })
+    : recordValues(Object.groupBy(eligibleKinds, kind => getMarketType({ kind }))).map(kinds => oneOf(...kinds))
 }
 
 /** A market of the kind with loan amounts, so a loan can be opened on a fork */

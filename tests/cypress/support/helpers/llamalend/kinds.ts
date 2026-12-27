@@ -60,7 +60,7 @@ export const LOAN_KIND_NAMES = objectKeys(LOAN_KINDS)
 
 let runMarketType: MarketType | undefined
 
-export const MARKET_TYPES = Object.values(MarketType)
+const MARKET_TYPES = Object.values(MarketType)
 
 /** CI cycles through the market types across its iterations. Other runs draw one from the seed */
 export const getRunMarketType = () => {
