@@ -52,6 +52,12 @@ export const MARKETS_ALERTS: Record<MarketType, Record<number, Record<Address, M
       '0xB536FEa3a01c95Dd09932440eC802A75410139D6': BORROW_CLOSED_ALERT,
       // sfrxUSD/crvUSD, borrowing frozen by the eDAO
       '0x3DE37c38739dFb83b7A902842bF5393040f7BF50': BORROW_CLOSED_ALERT,
+      // WBTC-long, borrowing frozen by the eDAO
+      '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617': BORROW_CLOSED_ALERT,
+      // wstETH-long2, borrowing frozen by the eDAO
+      '0x5756A035F276a8095A922931F224F4ed06149608': BORROW_CLOSED_ALERT,
+      // WETH-long2, borrowing frozen by the eDAO
+      '0x23F5a668A9590130940eF55964ead9787976f2CC': BORROW_CLOSED_ALERT,
       // one-way-market-3 - CRV/crvUSD
       '0xEdA215b7666936DEd834f76f3fBC6F323295110A': DEFAULT_ALERT,
       // one-way-market-8 - UwU/crvUSD
