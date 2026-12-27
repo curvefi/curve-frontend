@@ -2,8 +2,8 @@ import { isLeverageAllowed } from '@/llamalend/llama.utils'
 import { oneBool, oneOf } from '@cy/support/generators'
 import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
-import { assert, notFalsy, objectKeys } from '@primitives/objects.utils'
-import { LOAN_TEST_KINDS, type TestMarket } from './markets.constants'
+import { assert, objectKeys } from '@primitives/objects.utils'
+import type { TestMarket } from './markets.constants'
 
 type ZapSpec = {
   borrowMore: boolean
@@ -63,25 +63,13 @@ let runMarketType: MarketType | undefined
 const MARKET_TYPES = Object.values(MarketType)
 
 /** CI cycles through the market types across its iterations. Other runs draw one from the seed */
-const getRunMarketType = () => {
+export const getRunMarketType = () => {
   const iteration = getTestIteration()
   return (runMarketType ??=
     iteration === undefined ? oneOf(...MARKET_TYPES) : MARKET_TYPES[iteration % MARKET_TYPES.length])
 }
 
-/** The kinds a mocked test row runs on in this run: one random kind of the run's market type among `kinds`, if any */
-export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
-  const runLoanKinds = kinds.filter(kind => LOAN_KINDS[kind].marketType === getRunMarketType())
-  return notFalsy(runLoanKinds.length && oneOf(...runLoanKinds))
-}
-
-const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
-
-/** The kinds a run on real markets covers: if not set, one seeded kind per market type */
-export const getRunLoanKinds = (): LoanKind[] =>
-  process.env.TEST_LOAN_KINDS
-    ? process.env.TEST_LOAN_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
-    : MARKET_TYPES.map(marketType => oneOf(...LOAN_TEST_KINDS.filter(k => LOAN_KINDS[k].marketType === marketType)))
+export const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 
 let runLeverageEnabled: boolean | undefined
 
