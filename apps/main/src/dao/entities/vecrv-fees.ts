@@ -12,8 +12,8 @@ export type VeCrvFee = Omit<Distribution, 'feesUsd'> & { feesUsd: Decimal }
 
 export const { useQuery: useVeCrvFeesQuery } = queryFactory({
   queryKey: ({ weeks }: VeCrvFeesParams) => ({ name: 'vecrv-fees', weeks }) as const,
-  queryFn: async ({ weeks }: VeCrvFeesQuery) => {
-    const distributions = await (weeks ? getDistributionsPage({ per_page: weeks }) : getDistributions())
+  queryFn: async ({ weeks }: VeCrvFeesQuery, options) => {
+    const distributions = await (weeks ? getDistributionsPage({ per_page: weeks }, options) : getDistributions(options))
 
     return distributions.map(({ feesUsd, ...fee }: Distribution): VeCrvFee => ({ ...fee, feesUsd: decimal(feesUsd)! }))
   },

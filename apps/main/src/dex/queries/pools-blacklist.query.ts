@@ -203,7 +203,7 @@ const blacklist: Partial<Record<ChainBlacklist, Address[]>> = {
 
 const { useQuery: usePricesApiBlacklist } = queryFactory({
   queryKey: () => ({ name: 'pools-blacklist' }) as const,
-  queryFn: async () => await getPoolFilters(),
+  queryFn: async (_, options) => await getPoolFilters(options),
   validationSuite: EmptyValidationSuite,
   category: 'dex.poolParams',
 })

@@ -57,14 +57,15 @@ export const shouldRetryQuery = (failureCount: number, error: Error) =>
   failureCount < 3
 
 async function runQuery<TData, TQuery>(
-  queryKey: InternalQueryKey,
-  queryFn: (params: TQuery) => Promise<TData>,
+  context: QueryFunctionContext<InternalQueryKey>,
+  queryFn: (params: TQuery, options: { signal: AbortSignal }) => Promise<TData>,
   disableLog: true | undefined,
 ) {
+  const { queryKey } = context
   try {
     const start = new Date()
     if (!disableLog) logQuery(queryKey)
-    const data = await queryFn(queryKey[0] as TQuery)
+    const data = await queryFn(queryKey[0] as TQuery, context)
     if (!disableLog) logSuccess(queryKey, formatTimeDiff(start), notFalsy(data))
     return data
   } catch (error) {
@@ -96,7 +97,7 @@ export function queryFactory<
 }: {
   queryKey: (params: TParams) => TKey
   validationSuite: Suite<TField, string, TCallback>
-  queryFn: (params: TQuery) => Promise<TData>
+  queryFn: (params: TQuery, options: { signal: AbortSignal }) => Promise<TData>
   category: QueryCategory
   dependencies?: (params: TParams) => readonly QueryKeyObject[]
   refetchOnWindowFocus?: 'always'
@@ -106,8 +107,7 @@ export function queryFactory<
 }) {
   const internalKey = (params: TParams): InternalQueryKey<TKey> => [queryKey(params)]
 
-  const queryFn = async ({ queryKey }: QueryFunctionContext<InternalQueryKey<TKey>>) =>
-    await runQuery(queryKey, query, disableLog)
+  const queryFn = (context: QueryFunctionContext<InternalQueryKey<TKey>>) => runQuery(context, query, disableLog)
 
   const getQueryOptions = (
     params: TParams,

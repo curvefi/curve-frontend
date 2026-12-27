@@ -16,12 +16,15 @@ type RecentRefuelsParams = FieldsOf<RecentRefuelsQuery>
 export const { useQuery: useRecentRefuels } = queryFactory({
   queryKey: ({ blockchainId, poolAddress, page, pageSize }: RecentRefuelsParams) =>
     ({ name: 'getRefuelDonationEvents', blockchainId, poolAddress, page, pageSize }) as const,
-  queryFn: async ({
-    blockchainId,
-    poolAddress,
-    page = DEFAULT_PAGE_START_INDEX,
-    pageSize = RECENT_REFUELS_PAGE_SIZE,
-  }: RecentRefuelsQuery) => getRefuelDonationEvents({ blockchainId, poolAddress, page, pageSize }),
+  queryFn: async (
+    {
+      blockchainId,
+      poolAddress,
+      page = DEFAULT_PAGE_START_INDEX,
+      pageSize = RECENT_REFUELS_PAGE_SIZE,
+    }: RecentRefuelsQuery,
+    options,
+  ) => getRefuelDonationEvents({ blockchainId, poolAddress, page, pageSize }, options),
   validationSuite: createValidationSuite(({ blockchainId, poolAddress }: RecentRefuelsParams) => {
     contractValidationGroup({ blockchainId, contractAddress: poolAddress })
   }),

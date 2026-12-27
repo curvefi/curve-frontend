@@ -10,8 +10,8 @@ type IntegrationTag = { id: string; displayName: string; color: string }
 
 export const { useQuery: useIntegrationsTags } = queryFactory({
   queryKey: () => ({ name: 'integrations-tags' }) as const,
-  queryFn: async () => {
-    const resp = await fetchJson<IntegrationTag[]>(INTEGRATIONS_TAGS_URL)
+  queryFn: async (_, options) => {
+    const resp = await fetchJson<IntegrationTag[]>(INTEGRATIONS_TAGS_URL, options)
     return parseIntegrationsTags(resp)
   },
   validationSuite: EmptyValidationSuite,

@@ -1,5 +1,5 @@
 import type { Address } from '@primitives/address.utils'
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -12,7 +12,7 @@ type GetUsdPriceHistoryRangeParams = { start: number; end: number }
 export async function getUsdPrice(blockchainId: Chain, contractAddress: Address, options?: Options) {
   const host = getHost(options)
   const url = `${host}/v1/usd_price/${blockchainId}/${contractAddress}`
-  const response = await fetch(url)
+  const response = await fetchJson(url, options)
 
   return Schema.getUsdPriceResponse.parse(response)
 }
@@ -37,7 +37,7 @@ export async function getUsdPriceHistoryRange(
   const host = getHost(options)
   const params = { interval: 'day', ...range }
   const url = `${host}/v1/usd_price/${blockchainId}/${contractAddress}/history${addQueryString(params)}`
-  const response = await fetch(url)
+  const response = await fetchJson(url, options)
 
   return Schema.getUsdPriceHistoryResponse.parse(response)
 }

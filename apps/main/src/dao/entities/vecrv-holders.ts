@@ -14,8 +14,8 @@ export type VeCrvHolder = Omit<Locker, 'locked' | 'weight' | 'weightRatio'> & {
 
 export const { useQuery: useVeCrvHoldersQuery } = queryFactory({
   queryKey: () => ({ name: 'vecrv-holders' }) as const,
-  queryFn: async () =>
-    (await getLockers()).map(({ locked, weight, weightRatio, ...holder }): VeCrvHolder => ({
+  queryFn: async (_, options) =>
+    (await getLockers(options)).map(({ locked, weight, weightRatio, ...holder }): VeCrvHolder => ({
       ...holder,
       locked: fromWei(locked.toString(), DEFAULT_DECIMALS),
       weight: fromWei(weight.toString(), DEFAULT_DECIMALS),

@@ -13,7 +13,7 @@ export const {
 } = queryFactory({
   queryKey: ({ chainId, poolAddress }: PoolParams) =>
     ({ name: 'pool-prices-api', chainId, poolAddress, version: 1 }) as const,
-  queryFn: async (params: PoolQuery) => await getPoolV2(params),
+  queryFn: async (params: PoolQuery, options) => await getPoolV2(params, options),
   validationSuite: poolApiValidationSuite,
   category: 'dex.pool',
 })

@@ -1,5 +1,5 @@
 import type { Address } from '@primitives/address.utils'
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import * as Schema from './schema'
 
@@ -15,7 +15,7 @@ export async function getRefuelTimeseries(
 ) {
   const host = getHost(options)
   const query = addQueryString({ start, end, page, page_size: pageSize })
-  const response = await fetch(`${host}/v1/refuel/${blockchainId}/${poolAddress}/timeseries${query}`)
+  const response = await fetchJson(`${host}/v1/refuel/${blockchainId}/${poolAddress}/timeseries${query}`, options)
 
   return Schema.refuelTimeseriesResponse.parse(response)
 }
@@ -33,7 +33,7 @@ export async function getRefuelIlTimeseries(
 ) {
   const host = getHost(options)
   const query = addQueryString({ start, end, initial_lp: initialLp, initial_usd: initialUsd })
-  const response = await fetch(`${host}/v1/refuel/${blockchainId}/${poolAddress}/il_timeseries${query}`)
+  const response = await fetchJson(`${host}/v1/refuel/${blockchainId}/${poolAddress}/il_timeseries${query}`, options)
 
   return Schema.refuelIlTimeseriesResponse.parse(response)
 }
@@ -44,7 +44,7 @@ export async function getRefuelDonationEvents(
 ) {
   const host = getHost(options)
   const query = addQueryString({ start, end, page, page_size: pageSize })
-  const response = await fetch(`${host}/v1/refuel/${blockchainId}/${poolAddress}/donations/events${query}`)
+  const response = await fetchJson(`${host}/v1/refuel/${blockchainId}/${poolAddress}/donations/events${query}`, options)
 
   return Schema.refuelDonationEventsResponse.parse(response)
 }
@@ -55,21 +55,24 @@ export async function getRefuelDonationLeaderboard(
 ) {
   const host = getHost(options)
   const query = addQueryString({ start, end })
-  const response = await fetch(`${host}/v1/refuel/${blockchainId}/${poolAddress}/donations/leaderboard${query}`)
+  const response = await fetchJson(
+    `${host}/v1/refuel/${blockchainId}/${poolAddress}/donations/leaderboard${query}`,
+    options,
+  )
 
   return Schema.refuelDonationLeaderboardResponse.parse(response)
 }
 
 export async function getRefuelChains(options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/refuel/chains`)
+  const response = await fetchJson(`${host}/v1/refuel/chains`, options)
 
   return Schema.refuelChainsResponse.parse(response)
 }
 
 export async function getRefuelPools(blockchainId: Chain, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/refuel/${blockchainId}/pools`)
+  const response = await fetchJson(`${host}/v1/refuel/${blockchainId}/pools`, options)
 
   return Schema.refuelPoolsResponse.parse(response)
 }
@@ -80,7 +83,7 @@ export async function getRefuelDailyDonations(
 ) {
   const host = getHost(options)
   const query = addQueryString({ start, end })
-  const response = await fetch(`${host}/v1/refuel/${blockchainId}/${poolAddress}/donations/daily${query}`)
+  const response = await fetchJson(`${host}/v1/refuel/${blockchainId}/${poolAddress}/donations/daily${query}`, options)
 
   return Schema.refuelDailyDonationsResponse.parse(response)
 }

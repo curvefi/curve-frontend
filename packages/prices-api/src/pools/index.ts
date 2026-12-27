@@ -1,5 +1,5 @@
 import type { Address, Hex } from '@primitives/address.utils'
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -11,14 +11,14 @@ const LITE_POOLS_HOST = 'https://api2.curve.finance'
 
 export async function getPools(blockchainId: string, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/chains/${blockchainId}`)
+  const response = await fetchJson(`${host}/v1/chains/${blockchainId}`, options)
 
   return Schema.getPoolsResponse.parse(response)
 }
 
 export async function getPool(blockchainId: Chain, poolAddr: string, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/pools/${blockchainId}/${poolAddr}`)
+  const response = await fetchJson(`${host}/v1/pools/${blockchainId}/${poolAddr}`, options)
 
   return Schema.getPoolResponse.parse(response)
 }
@@ -28,35 +28,35 @@ export async function getPoolV2(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v2/pools/${chainId}/${poolAddress}`, { signal: options?.signal })
+  const response = await fetchJson(`${host}/v2/pools/${chainId}/${poolAddress}`, options)
 
   return Schema.getPoolV2Response.parse(response)
 }
 
 export async function listPoolChains(options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v2/pools/chains/`)
+  const response = await fetchJson(`${host}/v2/pools/chains/`, options)
 
   return Schema.listPoolChainsResponse.parse(response)
 }
 
 export async function listLitePoolChains(options?: Options) {
   const host = options?.host ?? LITE_POOLS_HOST
-  const response = await fetch(`${host}/get_platforms`, { signal: options?.signal })
+  const response = await fetchJson(`${host}/get_platforms`, options)
 
   return Schema.listLitePoolChainsResponse.parse(response)
 }
 
 export async function listLitePools({ chainId }: { chainId: number }, options?: Options) {
   const host = options?.host ?? LITE_POOLS_HOST
-  const response = await fetch(`${host}/get_pools/${chainId}`, { signal: options?.signal })
+  const response = await fetchJson(`${host}/get_pools/${chainId}`, options)
 
   return Schema.listLitePoolsResponse.parse(response)
 }
 
 export async function getLitePoolDeployment({ chainId }: { chainId: number }, options?: Options) {
   const host = options?.host ?? LITE_POOLS_HOST
-  const response = await fetch(`${host}/get_deployment/${chainId}`, { signal: options?.signal })
+  const response = await fetchJson(`${host}/get_deployment/${chainId}`, options)
 
   return Schema.getLitePoolDeploymentResponse.parse(response)
 }
@@ -117,7 +117,7 @@ export async function listPools(
     sort_by: sortBy,
     sort_direction: sortDirection,
   })
-  const response = await fetch(`${host}/v2/pools/${query}`)
+  const response = await fetchJson(`${host}/v2/pools/${query}`, options)
 
   return Schema.listPoolsResponse.parse(response)
 }
@@ -125,7 +125,7 @@ export async function listPools(
 export async function listPoolRegistries({ chainId }: { chainId: number }, options?: Options) {
   const host = getHost(options)
   const query = addQueryString({ chain_id: chainId })
-  const response = await fetch(`${host}/v2/pools/registries/${query}`)
+  const response = await fetchJson(`${host}/v2/pools/registries/${query}`, options)
 
   return Schema.listPoolRegistriesResponse.parse(response)
 }
@@ -142,9 +142,7 @@ export async function getUserPoolPositions(
 ) {
   const host = getHost(options)
   const query = addQueryString({ new_tx: newTx, page, pagination })
-  const response = await fetch(`${host}/v2/pools/${chainId}/users/${userAddress}/positions${query}`, {
-    signal: options?.signal,
-  })
+  const response = await fetchJson(`${host}/v2/pools/${chainId}/users/${userAddress}/positions${query}`, options)
 
   return Schema.getUserPoolPositionsResponse.parse(response)
 }
@@ -154,8 +152,9 @@ export async function getVolume(blockchainId: Chain, poolAddr: string, options?:
 
   const { start, end } = getTimeRange({ daysRange: 90 })
 
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/volume/usd/${blockchainId}/${poolAddr}?` + `interval=day&` + `start=${start}&` + `end=${end}`,
+    options,
   )
 
   return Schema.getVolumeResponse.parse(response)
@@ -166,8 +165,9 @@ export async function getTvl(blockchainId: Chain, poolAddr: string, options?: Op
 
   const { start, end } = getTimeRange({ daysRange: 90 })
 
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/snapshots/${blockchainId}/${poolAddr}/tvl?` + `interval=day&` + `start=${start}&` + `end=${end}`,
+    options,
   )
 
   return Schema.getTvlResponse.parse(response)
@@ -189,7 +189,7 @@ export async function getPoolTrades(
   const host = getHost(options)
   const query = addQueryString({ main_token: mainToken, reference_token: referenceToken, page, per_page: perPage })
 
-  const response = await fetch(`${host}/v1/trades/${blockchainId}/${poolAddress}${query}`)
+  const response = await fetchJson(`${host}/v1/trades/${blockchainId}/${poolAddress}${query}`, options)
 
   return Schema.getPoolTradesResponse.parse(response)
 }
@@ -209,7 +209,7 @@ export async function getAllPoolTrades(
   const host = getHost(options)
   const query = addQueryString({ page, per_page: perPage, include_state: includeState })
 
-  const response = await fetch(`${host}/v1/trades/all/${blockchainId}/${poolAddress}${query}`)
+  const response = await fetchJson(`${host}/v1/trades/all/${blockchainId}/${poolAddress}${query}`, options)
 
   return Schema.getAllPoolTradesResponse.parse(response)
 }
@@ -228,7 +228,7 @@ export async function getPoolLiquidityEvents(
   const host = getHost(options)
   const query = addQueryString({ page, per_page: perPage })
 
-  const response = await fetch(`${host}/v1/liquidity/${blockchainId}/${poolAddress}${query}`)
+  const response = await fetchJson(`${host}/v1/liquidity/${blockchainId}/${poolAddress}${query}`, options)
 
   return Schema.getPoolLiquidityEventsResponse.parse(response)
 }
@@ -241,9 +241,7 @@ export async function getPoolActivity(
 ) {
   const host = getHost(options)
   const query = addQueryString({ page, per_page: perPage })
-  const response = await fetch(`${host}/v1/activity/${blockchainId}/${poolAddress}${query}`, {
-    signal: options?.signal,
-  })
+  const response = await fetchJson(`${host}/v1/activity/${blockchainId}/${poolAddress}${query}`, options)
 
   return Schema.getPoolActivityResponse.parse(response)
 }
@@ -253,7 +251,7 @@ export type GetPoolMetadataParams = { blockchainId: Chain; poolAddress: Address 
 export async function getPoolMetadata({ blockchainId, poolAddress }: GetPoolMetadataParams, options?: Options) {
   const host = getHost(options)
 
-  const response = await fetch(`${host}/v1/pools/${blockchainId}/${poolAddress}/metadata`)
+  const response = await fetchJson(`${host}/v1/pools/${blockchainId}/${poolAddress}/metadata`, options)
 
   return Schema.getPoolMetadataResponse.parse(response)
 }
@@ -273,7 +271,7 @@ export async function getPoolSnapshots(
   const host = getHost(options)
   const query = addQueryString({ start, end, unit })
 
-  const response = await fetch(`${host}/v1/snapshots/${blockchainId}/${poolAddress}${query}`)
+  const response = await fetchJson(`${host}/v1/snapshots/${blockchainId}/${poolAddress}${query}`, options)
 
   return Schema.getPoolSnapshotsResponse.parse(response)
 }

@@ -95,19 +95,22 @@ const { useQuery: useRouterApi, fetchQuery: fetchApiRoutes } = queryFactory({
       controllerAddress,
       slippage,
     }) as const,
-  queryFn: async ({
-    chainId,
-    tokenIn,
-    tokenOut,
-    amountIn,
-    amountOut,
-    blacklist,
-    router,
-    userAddress,
-    zapAddress,
-    controllerAddress,
-    slippage,
-  }: RoutesQuery): Promise<RouteResponse[]> => {
+  queryFn: async (
+    {
+      chainId,
+      tokenIn,
+      tokenOut,
+      amountIn,
+      amountOut,
+      blacklist,
+      router,
+      userAddress,
+      zapAddress,
+      controllerAddress,
+      slippage,
+    }: RoutesQuery,
+    options,
+  ): Promise<RouteResponse[]> => {
     const query = new URLSearchParams(
       notFalsy(
         ['chainId', `${chainId}`],
@@ -124,7 +127,7 @@ const { useQuery: useRouterApi, fetchQuery: fetchApiRoutes } = queryFactory({
 
     toArray(blacklist).forEach(address => query.append('blacklist', address))
     toArray(router).forEach(router => query.append('router', router))
-    const routes = await fetchJson<RouterRouteResponse[]>(`/api/router/v1/routes?${query}`)
+    const routes = await fetchJson<RouterRouteResponse[]>(`/api/router/v1/routes?${query}`, options)
     return await Promise.all(
       routes.map(async response => {
         const { amountOut, tx, router } = response
