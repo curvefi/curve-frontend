@@ -3,7 +3,7 @@ import { oneBool, oneOf } from '@cy/support/generators'
 import { getTestIteration } from '@cy/support/seed'
 import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import { assert, objectKeys } from '@primitives/objects.utils'
-import { LOAN_TEST_KINDS, type TestMarket } from './markets.constants'
+import type { TestMarket } from './markets.constants'
 
 type ZapSpec = {
   borrowMore: boolean
@@ -60,7 +60,7 @@ export const LOAN_KIND_NAMES = objectKeys(LOAN_KINDS)
 
 let runMarketType: MarketType | undefined
 
-const MARKET_TYPES = Object.values(MarketType)
+export const MARKET_TYPES = Object.values(MarketType)
 
 /** CI cycles through the market types across its iterations. Other runs draw one from the seed */
 export const getRunMarketType = () => {
@@ -69,13 +69,7 @@ export const getRunMarketType = () => {
     iteration === undefined ? oneOf(...MARKET_TYPES) : MARKET_TYPES[iteration % MARKET_TYPES.length])
 }
 
-const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
-
-/** The kinds a run on real markets covers: if not set, one seeded kind per market type */
-export const getRunLoanKinds = (): LoanKind[] =>
-  process.env.TEST_LOAN_KINDS
-    ? process.env.TEST_LOAN_KINDS.split(',').map(kind => assert(isLoanKind(kind) && kind, `Unknown kind ${kind}`))
-    : MARKET_TYPES.map(marketType => oneOf(...LOAN_TEST_KINDS.filter(k => LOAN_KINDS[k].marketType === marketType)))
+export const isLoanKind = (kind: string): kind is LoanKind => kind in LOAN_KINDS
 
 let runLeverageEnabled: boolean | undefined
 

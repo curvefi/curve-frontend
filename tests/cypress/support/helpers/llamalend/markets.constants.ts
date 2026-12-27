@@ -239,6 +239,3 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0x7C76bba79bd81343d60b222263fEAf48f995B9ee',
   ),
 ]
-
-/** Random E2E and RPC loan tests draw from kinds with at least one market configured with loan amounts. */
-export const LOAN_TEST_KINDS = [...new Set(TEST_MARKETS.filter(m => m.loanAmounts).map(m => m.kind))]
