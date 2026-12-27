@@ -38,6 +38,7 @@ const MINT_CLOSED_ALERT: MarketAlert = {
   alertType: 'warning',
   isBorrowDisabled: true,
   message: t`Borrowing is closed in this market. Repay, collateral changes and closing a position still work.`,
+  banner: { title: t`Borrowing is closed`, subtitle: t`Repay, collateral changes and closing a position still work.` },
 }
 
 /**
