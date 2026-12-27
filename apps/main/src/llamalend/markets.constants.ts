@@ -40,6 +40,15 @@ const BORROW_FROZEN_ALERT: MarketAlert = {
   message: t`Borrowing is closed in this market. Repay, collateral changes and withdrawals still work.`,
   banner: { title: t`Borrowing is closed`, subtitle: t`Repay, collateral changes and withdrawals still work.` },
 }
+const MINT_CLOSED_ALERT: MarketAlert = {
+  alertType: 'warning',
+  isBorrowDisabled: true,
+  message: t`Borrowing is closed in this market. Repay, collateral changes and closing a position still work. V2 mint markets are coming soon.`,
+  banner: {
+    title: t`Borrowing is closed`,
+    subtitle: t`Repay, collateral changes and closing a position still work. V2 mint markets are coming soon.`,
+  },
+}
 
 /**
  * Market alerts keep markets visible while surfacing warnings or disabling new borrow/deposit actions.
@@ -187,7 +196,14 @@ export const MARKETS_ALERTS: Record<MarketType, Record<number, Record<Address, M
   },
 
   /** MINT MARKET ALERTS */
-  Mint: {},
+  Mint: {
+    [Chain.Ethereum]: {
+      // tBTC, cbBTC and weETH: the eDAO cut the debt ceiling to current debt
+      '0x1C91da0223c763d2e0173243eAdaA0A2ea47E704': MINT_CLOSED_ALERT,
+      '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3': MINT_CLOSED_ALERT,
+      '0x652aEa6B22310C89DCc506710CaD24d2Dba56B11': MINT_CLOSED_ALERT,
+    },
+  },
 }
 
 export type DeprecatedMarketAlert = { message: string; url?: string; v2MarketUrl?: string }
