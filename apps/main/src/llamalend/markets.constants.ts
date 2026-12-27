@@ -34,6 +34,12 @@ const BORROW_CLOSED_ALERT: MarketAlert = {
   isBorrowDisabled: true,
   message: t`This market is deprecated. Borrowing is disabled.`,
 }
+const BORROW_FROZEN_ALERT: MarketAlert = {
+  alertType: 'warning',
+  isBorrowDisabled: true,
+  message: t`Borrowing is closed in this market. Repay, collateral changes and withdrawals still work.`,
+  banner: { title: t`Borrowing is closed`, subtitle: t`Repay, collateral changes and withdrawals still work.` },
+}
 
 /**
  * Market alerts keep markets visible while surfacing warnings or disabling new borrow/deposit actions.
@@ -53,11 +59,11 @@ export const MARKETS_ALERTS: Record<MarketType, Record<number, Record<Address, M
       // sfrxUSD/crvUSD, borrowing frozen by the eDAO
       '0x3DE37c38739dFb83b7A902842bF5393040f7BF50': BORROW_CLOSED_ALERT,
       // WBTC-long, borrowing frozen by the eDAO
-      '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617': BORROW_CLOSED_ALERT,
+      '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617': BORROW_FROZEN_ALERT,
       // wstETH-long2, borrowing frozen by the eDAO
-      '0x5756A035F276a8095A922931F224F4ed06149608': BORROW_CLOSED_ALERT,
+      '0x5756A035F276a8095A922931F224F4ed06149608': BORROW_FROZEN_ALERT,
       // WETH-long2, borrowing frozen by the eDAO
-      '0x23F5a668A9590130940eF55964ead9787976f2CC': BORROW_CLOSED_ALERT,
+      '0x23F5a668A9590130940eF55964ead9787976f2CC': BORROW_FROZEN_ALERT,
       // one-way-market-3 - CRV/crvUSD
       '0xEdA215b7666936DEd834f76f3fBC6F323295110A': DEFAULT_ALERT,
       // one-way-market-8 - UwU/crvUSD
