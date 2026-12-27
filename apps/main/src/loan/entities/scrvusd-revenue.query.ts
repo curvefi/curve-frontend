@@ -46,15 +46,13 @@ const organizeDataIntoEpochs = (history: Revenue[]): Epoch[] => {
   return epochs
 }
 
-const _getScrvUsdRevenue = async (): Promise<ScrvUsdRevenue> => {
-  const pages = await Promise.all(range(1, 3).map(page => getRevenue(page)))
-  const history = pages.flatMap(p => p.history)
-  return { ...pages[0], history, epochs: organizeDataIntoEpochs(history) }
-}
-
 export const { useQuery: useScrvUsdRevenue } = queryFactory({
   queryKey: () => ({ name: 'scrvUsdRevenue' }) as const,
-  queryFn: _getScrvUsdRevenue,
+  queryFn: async (_, options): Promise<ScrvUsdRevenue> => {
+    const pages = await Promise.all(range(1, 3).map(page => getRevenue(page, undefined, options)))
+    const history = pages.flatMap(p => p.history)
+    return { ...pages[0], history, epochs: organizeDataIntoEpochs(history) }
+  },
   validationSuite: EmptyValidationSuite,
   category: 'savings.stats',
 })

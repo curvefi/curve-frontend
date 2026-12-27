@@ -56,9 +56,11 @@ export const shouldRetryQuery = (failureCount: number, error: Error) =>
   !(error instanceof FetchError && NO_RETRY_STATUSES.includes(error.status)) && // Or such FetchErrors (from @curvefi/primitives)
   failureCount < 3
 
+export type QueryFnOptions = { signal: AbortSignal }
+
 async function runQuery<TData, TQuery>(
   context: QueryFunctionContext<InternalQueryKey>,
-  queryFn: (params: TQuery, options: { signal: AbortSignal }) => Promise<TData>,
+  queryFn: (params: TQuery, options: QueryFnOptions) => Promise<TData>,
   disableLog: true | undefined,
 ) {
   const { queryKey } = context
@@ -97,7 +99,7 @@ export function queryFactory<
 }: {
   queryKey: (params: TParams) => TKey
   validationSuite: Suite<TField, string, TCallback>
-  queryFn: (params: TQuery, options: { signal: AbortSignal }) => Promise<TData>
+  queryFn: (params: TQuery, options: QueryFnOptions) => Promise<TData>
   category: QueryCategory
   dependencies?: (params: TParams) => readonly QueryKeyObject[]
   refetchOnWindowFocus?: 'always'

@@ -1,10 +1,11 @@
 import { capitalize } from 'lodash'
 import { paginate } from '@curvefi/prices-api/paginate'
 import type { Address } from '@primitives/address.utils'
-import { addQueryString, FetchError } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import type { RewardsAction } from '@ui/features/campaigns/external-campaign.types'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
+import type { QueryFnOptions } from '@ui/features/queries/factory'
 
 type MerklAction = 'POOL' | 'BORROW' | 'LEND'
 
@@ -91,22 +92,16 @@ const opportunityToCampaignRewards = (opp: MerklOpportunity) => {
  * Merkl opportunities are a collection of campaigns that target the same thing, like a dex pool.
  * Although there's an NPM package available with Typescript support for their API, our limited use cases
  * does not warrant adding yet another dependency, despite it being small and having no deps itself.
- * We may reconsider this when we have more advanced use cases of using their API. For now `fetch` suffices.
+ * We may reconsider this when we have more advanced use cases of using their API. For now `fetchJson` suffices.
  *
  * API is also available in the browser for testing and experimenting at https://api.merkl.xyz/docs
  */
-export const fetchMerklRewards = async (params: Record<string, string | number | boolean | Nullish>) => {
-  const fetchPage = async (page: number, items: number) => {
-    const url = `/api/merkl/v1/opportunities${addQueryString({ ...params, items, page })}`
-    const resp = await fetch(url, { method: 'GET' })
-
-    if (!resp.ok) {
-      throw new FetchError(resp.status, `Cannot load campaigns (error ${resp.status})`, await resp.text())
-    }
-
-    return (await resp.json()) as MerklOpportunity[]
-  }
-
-  const opportunities = await paginate(fetchPage)
+export const fetchMerklRewards = async (
+  params: Record<string, string | number | boolean | Nullish>,
+  options: QueryFnOptions,
+) => {
+  const opportunities = await paginate((page, items) =>
+    fetchJson<MerklOpportunity[]>(`/api/merkl/v1/opportunities${addQueryString({ ...params, items, page })}`, options),
+  )
   return opportunities.flatMap(opportunityToCampaignRewards)
 }
