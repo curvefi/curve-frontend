@@ -6,8 +6,8 @@ import { crvUsdPages, lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS, requireBlockchainId } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
-import { assert } from '@primitives/objects.utils'
-import { getZapType, getAvailableLeverageSpec, getMarketType, type LoanKind } from './kinds'
+import { assert, notFalsy } from '@primitives/objects.utils'
+import { getZapType, getAvailableLeverageSpec, getMarketType, getRunMarketType, type LoanKind } from './kinds'
 // eslint-disable-next-line no-restricted-imports -- only these getters read the catalog
 import { TEST_MARKETS, type TestMarket } from './markets.constants'
 
@@ -58,11 +58,20 @@ export const getSupplyTestMarkets = () =>
       !!market.supply && isAddressEqual(market.borrowed.address, CRVUSD_ADDRESS) && isActiveMarket(market),
   )
 
+const getActiveMarkets = <M extends TestMarket>(markets: readonly M[], kind: LoanKind) =>
+  markets.filter(m => m.kind === kind && isActiveMarket(m) && (!getZapType(kind) || !!getAvailableLeverageSpec(m)))
+
+/** The kinds a mocked test row runs on in this run: one random eligible kind of the run's market type among `kinds`, if any */
+export const pickLoanKinds = (kinds: readonly LoanKind[]): LoanKind[] => {
+  const runLoanKinds = kinds.filter(
+    kind => getMarketType({ kind }) === getRunMarketType() && getActiveMarkets(TEST_MARKETS, kind).length,
+  )
+  return notFalsy(runLoanKinds.length && oneOf(...runLoanKinds))
+}
+
 /** One random active market of the kind among `markets`, with its leverage allowed when the kind has leverage */
 const oneActiveMarket = <M extends TestMarket>(markets: readonly M[], kind: LoanKind) => {
-  const ofLoanKind = markets.filter(
-    m => m.kind === kind && isActiveMarket(m) && (!getZapType(kind) || !!getAvailableLeverageSpec(m)),
-  )
+  const ofLoanKind = getActiveMarkets(markets, kind)
   assert(ofLoanKind.length, `No active ${kind} market in TEST_MARKETS`)
   return oneOf(...ofLoanKind)
 }

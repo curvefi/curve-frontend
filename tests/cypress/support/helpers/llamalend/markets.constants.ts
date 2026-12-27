@@ -87,7 +87,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     borrowMore: '10',
     repay: '30',
   }),
-  // cbBTC has no borrowing capacity left under its current cap. Keep it for mocked tests.
+  // cbBTC has no borrowing capacity left under its current cap.
   mint('cbbtc', 'MintZap', '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3', cbBTC),
 
   lend(
