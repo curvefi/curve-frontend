@@ -6,7 +6,10 @@ import { getNetworks } from '@/dex/entities/networks'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import { getLib } from '@evm-ui/features/connect-wallet'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
-import { evmAddressValidationGroup, userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
+import {
+  evmAddressValidationGroup,
+  userAddressValidationGroup,
+} from '@evm-ui/queries/validation/evm-address-validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, type Nullish } from '@primitives/objects.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'

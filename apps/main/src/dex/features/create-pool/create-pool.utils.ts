@@ -182,7 +182,8 @@ export function checkStepsCompleted(
 
   const next = steps.findIndex(
     ([step, fields]) =>
-      (step === 'pool-type' && !supported) || fields.some(field => data[field] === undefined || formState.errors[field]),
+      (step === 'pool-type' && !supported) ||
+      fields.some(field => data[field] === undefined || formState.errors[field]),
   )
   return fromEntries(steps.map(([step], index) => [step, next < 0 || index < next]))
 }
