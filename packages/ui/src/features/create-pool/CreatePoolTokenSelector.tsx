@@ -1,15 +1,12 @@
-import { useId } from 'react'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import MenuList from '@mui/material/MenuList'
-import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { maybe, notFalsy } from '@primitives/objects.utils'
-import { SearchField } from '@ui/components/SearchField'
 import { Select } from '@ui/components/Select'
-import { TabsSwitcher } from '@ui/components/Tabs/TabsSwitcher'
 import { TokenLabel } from '@ui/components/TokenLabel'
 import { getErrorMessage } from '@ui/features/errors/errors.util'
+import { TokenListLayout } from '@ui/features/select-token/ui/modal/TokenListLayout'
 import { TokenOption as TokenRow } from '@ui/features/select-token/ui/modal/TokenOption'
 import { TokenSelectorModal } from '@ui/features/select-token/ui/modal/TokenSelectorModal'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
@@ -19,7 +16,6 @@ import { type TabItem, useTabs } from '@ui/hooks/useTabs'
 import { t } from '@ui/lib/i18n'
 import type { CreatePoolToken, CreatePoolTokenOption, CreatePoolTokenSearchProps } from './types'
 
-const { Spacing } = SizesAndSpaces
 type TokenTab = 'tokens' | 'lp' | 'metapools'
 
 const EMPTY_OPTIONS: CreatePoolTokenOption[] = []
@@ -34,29 +30,11 @@ const TOKEN_SEARCH_KEYS = [
   { name: 'underlyingAddresses', getFn: (p: CreatePoolTokenOption) => p.basePool?.coins.map(coin => coin.address) },
 ]
 
-const TAB_CONTENT = {
-  tokens: {
-    placeholder: t`Search tokens`,
-    helperText: t`Paste a token contract address to add an unlisted token.`,
-    emptyMessage: t`No tokens found. Paste a token contract address to look it up.`,
-    filterLocally: false,
-  },
-  lp: {
-    placeholder: t`Search tokens`,
-    helperText: undefined,
-    emptyMessage: t`No LP tokens found.`,
-    filterLocally: true,
-  },
-  metapools: {
-    placeholder: t`Search base pools`,
-    helperText: t`Pair your token with every token in a base pool.`,
-    emptyMessage: t`No base pools found.`,
-    filterLocally: true,
-  },
-} satisfies Record<
-  TokenTab,
-  { placeholder: string; helperText: string | undefined; emptyMessage: string; filterLocally: boolean }
->
+const EMPTY_MESSAGES = {
+  tokens: t`No tokens found.`,
+  lp: t`No LP tokens found.`,
+  metapools: t`No base pools found.`,
+} satisfies Record<TokenTab, string>
 
 type TokenListProps = CreatePoolTokenSearchProps & {
   excluded: (CreatePoolToken | undefined)[]
@@ -74,11 +52,10 @@ const TokenOptionsList = ({
 }: TokenListProps & { category: TokenTab }) => {
   const query = { tokens: tokenOptions, lp: lpTokenOptions, metapools: metapoolOptions }[category]
   const { data: options, error, isLoading } = query ?? tokenOptions
-  const { filterLocally, emptyMessage } = TAB_CONTENT[category]
   // Regular tokens are searched by the caller, including contract lookups.
   const filteredOptions = useFuzzySearch(
     options ?? EMPTY_OPTIONS,
-    filterLocally ? cleanValue(tokenSearch) : '',
+    category === 'tokens' ? '' : cleanValue(tokenSearch),
     TOKEN_SEARCH_KEYS,
   )
 
@@ -88,9 +65,9 @@ const TokenOptionsList = ({
       {isLoading ? (
         <CircularProgress size={SizesAndSpaces.IconSize.md.desktop} />
       ) : (
-        !error && !filteredOptions?.length && <Typography variant="bodySRegular">{emptyMessage}</Typography>
+        !error && !filteredOptions?.length && <Typography variant="bodySRegular">{EMPTY_MESSAGES[category]}</Typography>
       )}
-      <MenuList sx={{ overflowY: 'auto' }}>
+      <MenuList variant="menu" sx={{ paddingBlock: 0 }}>
         {filteredOptions?.map(option => (
           <TokenRow
             key={option.address}
@@ -123,38 +100,26 @@ const TOKEN_TABS: TabItem<TokenTab, TokenListProps>[] = [
 ]
 
 const TokenList = (props: TokenListProps) => {
-  const searchId = useId()
   const { tab, tabs, content, onChange } = useTabs({ menu: TOKEN_TABS, params: props })
-  const { placeholder, helperText } = TAB_CONTENT[tab.value]
+  const isMetapools = tab.value === 'metapools'
 
   return (
-    <Stack sx={{ gap: Spacing.sm, overflow: 'hidden' }}>
-      <Typography
-        component="label"
-        htmlFor={searchId}
-        variant="bodySRegular"
-      >{t`Token symbol or contract address`}</Typography>
-      <SearchField
-        data-testid="create-pool-token-search"
-        autoFocus
-        id={searchId}
-        size="small"
-        placeholder={placeholder}
-        value={props.tokenSearch}
-        onSearch={props.onTokenSearch}
-        helperText={helperText}
-      />
-      {tabs.length > 1 && (
-        <TabsSwitcher
-          value={tab.value}
-          onChange={onChange}
-          options={tabs}
-          size="small"
-          testIdPrefix="create-pool-token-tab"
-        />
+    <TokenListLayout
+      search={{
+        testId: 'create-pool-token-search',
+        placeholder: isMetapools ? t`Search base pools` : undefined,
+        value: props.tokenSearch,
+        onSearch: props.onTokenSearch,
+      }}
+      tabs={{ value: tab.value, onChange, options: tabs, testIdPrefix: 'create-pool-token-tab' }}
+    >
+      {isMetapools && (
+        <Typography variant="bodySRegular" color="textSecondary">
+          {t`Pair your token with every token in a base pool.`}
+        </Typography>
       )}
       {content}
-    </Stack>
+    </TokenListLayout>
   )
 }
 
@@ -206,7 +171,7 @@ export const CreatePoolTokenSelector = ({
           )
         }
       />
-      <TokenSelectorModal isOpen={isOpen} onClose={close} compact>
+      <TokenSelectorModal isOpen={isOpen} onClose={close} compact={false}>
         <TokenList
           tokenOptions={tokenOptions}
           lpTokenOptions={lpTokenOptions}
