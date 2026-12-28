@@ -576,6 +576,7 @@ export const getPoolMetadataResponse = z
     coins: z.array(metadataCoin),
     gauges: z.array(z.string()),
     pool_type: poolType,
+    implementation_address: address.nullable().optional(),
     metapool: z.boolean(),
     base_pool: address.nullable(),
     asset_types: z.array(z.number()).nullable(),

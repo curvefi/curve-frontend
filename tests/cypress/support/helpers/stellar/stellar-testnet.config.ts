@@ -4,7 +4,7 @@ import { TIMEOUTS } from '@cy/support/timeout-categories'
 
 export type TestnetAccount = { address: StellarAddress; secret: StellarSecret }
 
-/** Runtime fixtures: a generated deployer and the existing deployment's contracts. */
+/** Public testnet uses the configured deployer. Standalone generates one per run. */
 export type TestnetConfig = {
   deployer: TestnetAccount
   issuer: { address: StellarAddress }

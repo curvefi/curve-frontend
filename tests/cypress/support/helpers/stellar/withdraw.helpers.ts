@@ -1,18 +1,13 @@
 import type { StellarContract } from '@/stellar/features/connect-wallet/address'
-import { simulateContractCall } from '@/stellar/features/connect-wallet/stellar-wallet-kit/contract'
-import { sendStellarTransaction } from '@/stellar/features/connect-wallet/stellar-wallet-kit/transaction'
 import { fetchPoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
-import { fetchTokenBalance } from '@/stellar/queries/token/token-balance.query'
-import { oneDecimal } from '@cy/support/generators'
-import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
-import { seedTestPool } from '@cy/support/helpers/stellar/deposit.helpers'
+import { getActionDecimal, getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
+import { mountTestnetPoolPage } from '@cy/support/helpers/stellar/mount-pool-page'
 import { fetchPoolState, poolInput, type PoolState, TEST_NETWORK } from '@cy/support/helpers/stellar/pool.helpers'
 import type { TestnetConfig } from '@cy/support/helpers/stellar/stellar-testnet.config'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
-import { decimalMultiply, toWei } from '@ui/lib/decimal'
+import { decimalMax, decimalMinus } from '@ui/lib/decimal'
 
 export const fetchWithdrawState = async (pool: StellarContract, config: TestnetConfig) => {
   const state = await fetchPoolState(pool, config)
@@ -22,25 +17,9 @@ export const fetchWithdrawState = async (pool: StellarContract, config: TestnetC
 
 export type WithdrawState = Awaited<ReturnType<typeof fetchWithdrawState>>
 
-/** Seed the pool and transfer most LP to the issuer to keep one-coin withdrawal price impact acceptable. */
-export const seedPoolAndTransferMostLpToIssuer = async (pool: StellarContract, config: TestnetConfig) => {
-  await seedTestPool(pool, config)
-  const { issuer, deployer } = config
-  const balance = await fetchTokenBalance(
-    { network: TEST_NETWORK, token: pool, account: deployer.address, decimals: LP_TOKEN_DECIMALS },
-    { staleTime: 0 },
-  )
-  const amount = decimalMultiply(balance, oneDecimal(0.9, 0.95))
-  await sendStellarTransaction(
-    await simulateContractCall<void>(
-      TEST_NETWORK,
-      pool,
-      'transfer',
-      [deployer.address, issuer.address, BigInt(toWei(amount, LP_TOKEN_DECIMALS))],
-      deployer.address,
-    ),
-  )
-}
+// These pools have one LP holder. Only the contract seed lock is outside their wallet.
+const remainingSupply = ({ config }: PoolState) => decimalMax('0.1', config.seedLock)!
+export const remainingWalletLp = (state: PoolState) => decimalMinus(remainingSupply(state), state.config.seedLock)
 
 export const withdrawLpInput = () => cy.get('[data-testid="pool-withdraw-lp-input"]', TIMEOUTS['ui.render'])
 export const withdrawSubmit = () => cy.get('[data-testid="pool-withdraw-submit"]', TIMEOUTS['ui.render'])
@@ -70,12 +49,12 @@ export const checkWithdrawBalances = ({ coins, lp }: WithdrawState) => {
   })
 }
 
-export const selectWithdrawMax = ({ lp }: PoolState, coin: PoolState['coins'][number]) => {
+export const selectWithdrawMax = (state: PoolState, coin: PoolState['coins'][number]) => {
   cy.get('[data-testid="withdraw-token-select"]').click()
   cy.get(`[data-testid="token-option-${coin.address.toLowerCase()}"]`).click()
   poolInput(coin.address).find('[data-testid="input-chip-Max"]', TIMEOUTS['stellar.simulation']).click()
-  checkWithdrawDetail('current-lp', lp.balance)
-  checkWithdrawDetail('projected-lp', '0')
+  checkWithdrawDetail('current-lp', state.lp.balance)
+  checkWithdrawDetail('projected-lp', remainingWalletLp(state))
 }
 
 export const checkPartialWithdrawQuote = ({ lp }: PoolState, lpBudget: Decimal) => {
@@ -107,4 +86,26 @@ export const submitWithdrawAndCheck = (state: PoolState) => {
       submitWithdrawForm()
       checkWithdrawResult(projected!)
     })
+}
+
+export const readWithdrawVirtualPrice = ({ lp }: PoolState) => {
+  mountTestnetPoolPage({ pool: lp.address, account: lp.account })
+  cy.get('[data-testid="pool-advanced-details"] [data-testid="view-more"]', TIMEOUTS['stellar.read']).click()
+  return getActionDecimal('pool-virtual-price', 'stellar.read')
+}
+
+export const checkLastExit = (state: PoolState, mode: 'balanced' | 'one-coin') => {
+  cy.get<Decimal>('@virtualPrice').then(before =>
+    readWithdrawVirtualPrice(state).then(after => {
+      const floor = +remainingSupply(state)
+      expect(+before).to.be.greaterThan(0)
+      const rounding = state.coins.reduce((sum, { decimals }) => sum + 10 ** -decimals, 0) / floor + 1e-8
+      // The fixture's maximum off-peg fee is 2 × 0.3% of the withdrawn value.
+      const fees = mode === 'one-coin' ? (+before * 0.006 * (+state.supply - floor)) / floor : 0
+      expect(+after, 'virtual price after Max').to.be.within(+before - rounding, +before + rounding + fees)
+    }),
+  )
+  cy.get('[data-testid="tab-withdraw"]').click()
+  cy.get('[data-testid="tab-withdraw-advanced"]').click()
+  withdrawLpInput().find('[data-testid="balance-value"]').should('have.attr', 'data-value', remainingWalletLp(state))
 }
