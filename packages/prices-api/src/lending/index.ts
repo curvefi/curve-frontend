@@ -18,7 +18,6 @@ export async function getLoanDistribution(
     `${host}/v1/${endpointParam}/markets/${blockchainId}/${controller}/loans/distribution`,
     options,
   )
-
   return Schema.getLoanDistributionResponse.parse(response)
 }
 
@@ -52,7 +51,6 @@ export async function getOracle(
     `${host}/v1/${endpointParam}/oracle_ohlc/${blockchainId}/${controller}?${params}`,
     options,
   )
-
   return Schema.getOracleResponse.parse(response)
 }
 
@@ -75,7 +73,6 @@ export async function getMarketCollateralEvents(
     `${host}/v1/${endpointParam}/collateral_events/${blockchainId}/${controller}?${params}`,
     options,
   )
-
   return Schema.getMarketCollateralEventsResponse.parse(response)
 }
 
@@ -92,7 +89,6 @@ export async function getMarketActivity(
     `${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/activity${query}`,
     options,
   )
-
   return Schema.getMarketActivityResponse.parse(response)
 }
 
@@ -108,13 +104,11 @@ export async function getUserMarketCollateralEvents(
     `${host}/v1/lending/collateral_events/${blockchainId}/${marketController}/${userAddr}${txHash ? `?new_tx=${txHash}` : ''}`,
     options,
   )
-
   return Schema.getUserCollateralEventsResponse.parse(response)
 }
 
 export async function getRateCurve(blockchainId: Chain, controller: string, options?: Options) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/lending/markets/${blockchainId}/${controller}/rate_curve`, options)
-
   return Schema.getRateCurveResponse.parse(response)
 }

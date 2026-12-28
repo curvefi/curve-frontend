@@ -49,7 +49,7 @@ const organizeDataIntoEpochs = (history: Revenue[]): Epoch[] => {
 export const { useQuery: useScrvUsdRevenue } = queryFactory({
   queryKey: () => ({ name: 'scrvUsdRevenue' }) as const,
   queryFn: async (_, options): Promise<ScrvUsdRevenue> => {
-    const pages = await Promise.all(range(1, 3).map(page => getRevenue(page, undefined, options)))
+    const pages = await Promise.all(range(1, 3).map(page => getRevenue({ page }, options)))
     const history = pages.flatMap(p => p.history)
     return { ...pages[0], history, epochs: organizeDataIntoEpochs(history) }
   },

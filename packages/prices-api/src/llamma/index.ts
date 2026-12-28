@@ -26,7 +26,6 @@ export async function getEvents(
     `${host}/v1/${endpointParam}/llamma_events/${blockchainId}/${llamma}?${params}`,
     options,
   )
-
   return Schema.getLlammaEventsResponse.parse(response)
 }
 
@@ -50,7 +49,6 @@ export async function getTrades(
     `${host}/v1/${endpointParam}/llamma_trades/${blockchainId}/${llamma}?${params}`,
     options,
   )
-
   return Schema.getLlammaTradesResponse.parse(response)
 }
 
@@ -84,6 +82,5 @@ export async function getOHLC(
     `${host}/v1/${endpointParam}/llamma_ohlc/${blockchainId}/${llamma}?${params}`,
     options,
   )
-
   return Schema.getLlammaOHLCResponse.parse(response)
 }

@@ -24,7 +24,6 @@ export async function getProposals(
     sort_direction: options?.sortOrder,
   })
   const response = await fetchJson(`${host}/v1/dao/proposals${query}`, options)
-
   return Schema.getProposalsResponse.parse(response)
 }
 
@@ -39,7 +38,6 @@ export async function getProposal(
     `${host}/v1/dao/proposals/details/${proposalType}/${proposalId}${txHash ? `?tx_hash=${txHash}` : ''}`,
     options,
   )
-
   return Schema.getProposalDetailsResponse.parse(response)
 }
 
@@ -49,7 +47,6 @@ export async function getUserProposalVotes(user: string, page = 1, pagination = 
     `${host}/v1/dao/proposals/votes/user/${user}?pagination=${pagination}&page=${page}`,
     options,
   )
-
   return Schema.getUserProposalVotesResponse.parse(response)
 }
 

@@ -22,7 +22,6 @@ export async function getChains(options?: Options): Promise<Chain[]> {
 export async function getAllMarkets(params: { page?: number; per_page?: number } = {}, options?: Options) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/lending/markets${addQueryString(params)}`, options)
-
   return Schema.getAllMarketsResponse.parse(response)
 }
 
@@ -33,7 +32,6 @@ export async function getMarkets(
 ) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/lending/markets/${blockchainId}${addQueryString(params)}`, options)
-
   return Schema.getMarketsResponse.parse(response)
 }
 
@@ -52,7 +50,6 @@ export async function getSnapshots(
     `${host}/v1/lending/markets/${blockchainId}/${marketController}/snapshots${addQueryString(params)}`,
     options,
   )
-
   return Schema.getSnapshotsResponse.parse(response)
 }
 
@@ -63,7 +60,6 @@ export async function getAllUserMarkets(
 ) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/lending/users/all/${userAddr}${addQueryString(params)}`, options)
-
   return Schema.getAllUserMarketsResponse.parse(response)
 }
 
@@ -82,7 +78,6 @@ export async function getUserMarkets(
     `${host}/v1/lending/users/${blockchainId}/${userAddr}${addQueryString({ page, per_page, include_closed })}`,
     options,
   )
-
   return Schema.getUserMarketsResponse.parse(response)
 }
 
@@ -96,7 +91,6 @@ export async function getAllUserLendingPositions(
     `${host}/v1/lending/users/lending_positions/all/${userAddr}${addQueryString(params)}`,
     options,
   )
-
   return Schema.getAllUserLendingPositionsResponse.parse(response)
 }
 
@@ -115,7 +109,6 @@ export async function getUserLendingPositions(
     `${host}/v1/lending/users/lending_positions/${blockchainId}/${userAddr}${addQueryString({ page, per_page, include_closed })}`,
     options,
   )
-
   return Schema.getUserLendingPositionsResponse.parse(response)
 }
 
@@ -130,14 +123,12 @@ export async function getUserMarketStats(
     `${host}/v1/lending/users/${blockchainId}/${userAddr}/${marketController}/stats`,
     options,
   )
-
   return Schema.getUserMarketStatsResponse.parse(response)
 }
 
 export async function getMarketUsers(endpoint: Endpoint, blockchainId: Chain, controller: string, options?: Options) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/${endpoint}/users/${blockchainId}/${controller}/users`, options)
-
   return Schema.getMarketUsersResponse.parse(response)
 }
 
@@ -152,7 +143,6 @@ export async function getUserMarketEarnings(
     `${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/earnings/${userAddr}`,
     options,
   )
-
   return Schema.getUserMarketEarningsResponse.parse(response)
 }
 
@@ -167,7 +157,6 @@ export async function getMarketBorrowers(
     `${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/borrowers${addQueryString({ page, per_page: perPage })}`,
     requestOptions,
   )
-
   return Schema.getMarketBorrowersResponse.parse(response)
 }
 
@@ -178,7 +167,6 @@ export async function getVaultDepositors(blockchainId: Chain, vaultAddress: stri
     `${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/depositors${addQueryString({ page, per_page: perPage })}`,
     requestOptions,
   )
-
   return Schema.getVaultDepositorsResponse.parse(response)
 }
 
@@ -189,7 +177,6 @@ export async function getVaultEvents(blockchainId: Chain, vaultAddress: string, 
     `${host}/v1/lending/vault_events/${blockchainId}/${vaultAddress}${addQueryString({ page, per_page: perPage })}`,
     requestOptions,
   )
-
   return Schema.getVaultEventsResponse.parse(response)
 }
 
@@ -204,7 +191,6 @@ export async function getUserMarketSnapshots(
     `${host}/v1/lending/users/${blockchainId}/${userAddr}/${marketController}/snapshots?page=1&per_page=100`,
     options,
   )
-
   return Schema.getUserMarketSnapshotsResponse.parse(response)
 }
 
@@ -219,7 +205,6 @@ export async function getUserMarketCollateralEvents(
     `${host}/v1/lending/collateral_events/${blockchainId}/${marketController}/${userAddr}`,
     options,
   )
-
   return Schema.getUserCollateralEventsResponse.parse(response)
 }
 

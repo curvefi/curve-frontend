@@ -43,7 +43,6 @@ const getOhlcQuery = ({
 const fetchOhlc = async (url: string, options?: Options) => {
   const host = getHost(options)
   const response = await fetchJson(`${host}${url}`, options)
-
   return Schema.getOHLCResponse.parse(response)
 }
 

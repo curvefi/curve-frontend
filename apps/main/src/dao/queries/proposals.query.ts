@@ -21,9 +21,9 @@ const flipSortOrder = (order: ProposalSortOrder) => (order === 'asc' ? 'desc' : 
 
 export const { useQuery: useProposalsQuery } = queryFactory({
   queryKey: (params: ProposalsParams) => ({ name: 'proposals', ...params }) as const,
-  queryFn: async ({ page, pageSize, search, status, sortBy, sortOrder }: ProposalsParams, options) => {
+  queryFn: async ({ page, pageSize, search, status, sortBy, sortOrder }: ProposalsParams, { signal }) => {
     const { proposals, count } = await getProposals(page, pageSize, search, 'all', status, {
-      signal: options.signal,
+      signal,
       sortBy,
       // Flip the sort order just before sending out the API request when sorting by ending soon.
       // We want the opposite order to happen without the UI or URL having to change. A bit weird but it's better UX.

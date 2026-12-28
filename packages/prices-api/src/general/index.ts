@@ -5,6 +5,5 @@ import * as Schema from './schema'
 export async function getSanctionedAddresses(options?: Options) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/general/sanctioned_addresses`, options)
-
   return Schema.getSanctionedAddressesResponse.parse(response)
 }

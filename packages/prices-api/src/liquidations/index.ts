@@ -16,7 +16,6 @@ export async function getSoftLiqRatios(
     `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/soft_liquidation_ratio`,
     options,
   )
-
   return Schema.getSoftLiqRatiosResponse.parse(response)
 }
 
@@ -32,7 +31,6 @@ export async function getLiqsDetailed(
     `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/history/detailed`,
     options,
   )
-
   return Schema.getLiqsDetailedResponse.parse(response)
 }
 
@@ -48,7 +46,6 @@ export async function getLiqsAggregate(
     `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/history/aggregated`,
     options,
   )
-
   return Schema.getLiqsAggregateResponse.parse(response)
 }
 
@@ -64,7 +61,6 @@ export async function getLiqOverview(
     `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/overview?fetch_on_chain=true`,
     options,
   )
-
   return Schema.getLiqOverviewResponse.parse(response)
 }
 
@@ -80,7 +76,6 @@ export async function getLiqLosses(
     `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/losses/history`,
     options,
   )
-
   return Schema.getLiqLossesResponse.parse(response)
 }
 
@@ -96,7 +91,6 @@ export async function getLiqHealthDeciles(
     `${host}/v1/${endpointParam}/liquidations/${blockchainId}/${marketAddr}/health/distribution`,
     options,
   )
-
   return Schema.getLiqHealthDecilesResponse.parse(response)
 }
 
@@ -112,7 +106,6 @@ export async function getTotalOverview(
     `${host}/v1/${endpointParam}/liquidations/total_overview${addQueryString(params)}`,
     options,
   )
-
   return Schema.getTotalOverviewResponse.parse(response)
 }
 
@@ -128,6 +121,5 @@ export async function getBadDebt(
     `${host}/v1/${endpointParam}/liquidations/bad_debt${addQueryString(params)}`,
     options,
   )
-
   return Schema.getBadDebtResponse.parse(response)
 }

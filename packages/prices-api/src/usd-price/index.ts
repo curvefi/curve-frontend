@@ -13,7 +13,6 @@ export async function getUsdPrice(blockchainId: Chain, contractAddress: Address,
   const host = getHost(options)
   const url = `${host}/v1/usd_price/${blockchainId}/${contractAddress}`
   const response = await fetchJson(url, options)
-
   return Schema.getUsdPriceResponse.parse(response)
 }
 
@@ -38,6 +37,5 @@ export async function getUsdPriceHistoryRange(
   const params = { interval: 'day', ...range }
   const url = `${host}/v1/usd_price/${blockchainId}/${contractAddress}/history${addQueryString(params)}`
   const response = await fetchJson(url, options)
-
   return Schema.getUsdPriceHistoryResponse.parse(response)
 }

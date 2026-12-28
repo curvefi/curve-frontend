@@ -9,6 +9,5 @@ export type * from './schema'
 export async function getToken(blockchainId: Chain, tokenAddress: Address, options?: Options) {
   const host = getHost(options)
   const response = await fetchJson(`${host}/v1/tokens/${blockchainId}/${tokenAddress}`, options)
-
   return Schema.getTokenResponse.parse(response)
 }
