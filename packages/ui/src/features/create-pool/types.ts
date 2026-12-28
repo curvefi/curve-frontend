@@ -2,10 +2,11 @@ import type { ComponentType } from 'react'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { NumberFormatCategory } from '@primitives/number.utils'
+import type { AllOrNone } from '@primitives/objects.utils'
 import type { MutationStatus } from '@tanstack/react-query'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
-import type { PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
+import type { PoolDepositQuote, PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
 import type { CreatePoolSection } from './constants'
@@ -16,7 +17,6 @@ export type CreatePoolInitialPriceField = `initialPrice_${number}`
 type CreatePoolTokenDecimals = Record<`decimals_${number}`, number | undefined>
 export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undefined> &
   Record<`symbol_${number}`, string | undefined> &
-  Record<`decimals_${number}`, number | undefined> &
   CreatePoolTokenDecimals &
   Record<`basePool_${number}`, BasePool | undefined> &
   Record<CreatePoolInitialPriceField, Decimal | undefined>
@@ -50,7 +50,7 @@ export type CryptoPoolParameters = {
 
 export type PoolParameters = StablePoolParameters & CryptoPoolParameters
 
-export type CreatePoolValues = PoolTokenValues &
+export type CreatePoolInputs = PoolTokenValues &
   CreatePoolTokenFields &
   PoolParameters & {
     tokenCount: number
@@ -61,9 +61,13 @@ export type CreatePoolValues = PoolTokenValues &
     addLiquidity: boolean
   }
 
-export type CreatePoolComputed = PoolTokenComputed & Record<`decimals_${number}`, number | undefined>
-export type CreatePoolFormValues = CreatePoolValues & CreatePoolComputed
-export type CreatePoolValidatedForm = ValidatedForm<CreatePoolValues, object, CreatePoolComputed>
+export type CreatePoolComputed = PoolTokenComputed &
+  CreatePoolTokenDecimals &
+  AllOrNone<PoolDepositQuote> & { isTwoCryptoV31?: boolean }
+
+export type CreatePoolFormValues = CreatePoolInputs & CreatePoolComputed
+
+export type CreatePoolValidatedForm = ValidatedForm<CreatePoolInputs, object, CreatePoolComputed>
 
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
@@ -73,7 +77,7 @@ export type PoolParameter = {
   name: keyof PoolParameters
   label: string
   format: NumberFormatCategory
-  helperText: (values: CreatePoolFormValues, ranges: PoolParameterRanges) => string
+  helperText: (values: CreatePoolInputs, ranges: PoolParameterRanges) => string
   unit?: string
   advanced?: boolean
   summaryLabel?: string
@@ -146,7 +150,7 @@ export type CreatePoolSummaryProps = Pick<PoolFormProps<CreatePoolFormValues>, '
   transactions: { label: string; status: MutationStatus }[]
 }
 
-export type CreatePoolFormProps = Pick<PoolFormProps<CreatePoolFormValues>, 'onSubmit'> &
+export type CreatePoolFormProps = Pick<PoolFormProps<CreatePoolInputs>, 'onSubmit'> &
   CreatePoolTokensProps &
   CreatePoolLiquidityProps &
   Omit<CreatePoolSummaryProps, 'poolType' | 'preset'> & {

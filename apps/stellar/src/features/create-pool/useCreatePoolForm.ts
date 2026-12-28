@@ -23,7 +23,7 @@ import {
 import type {
   CreatePoolFormProps,
   CreatePoolFormValues,
-  CreatePoolValues,
+  CreatePoolInputs,
   CreatePoolComputed,
   CreatePoolValidatedForm,
 } from '@ui/features/create-pool/types'
@@ -62,7 +62,7 @@ const userDefaultValues = {
   symbol: undefined,
   addLiquidity: false,
   ...getPoolDefaultValues(STELLAR_POOL_LIMITS.tokens.min),
-} satisfies CreatePoolValues
+} satisfies CreatePoolInputs
 
 function checkStepsCompleted({ values, params, formState }: CreatePoolValidatedForm) {
   const { addLiquidity, tokenCount } = values
@@ -87,7 +87,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   const { address: account, connect, isConnected, isConnecting } = useWallet()
   const [tokenSearch, setTokenSearch] = useState('')
   const tokenOptions = useCreatePoolTokenOptions(networkId, tokenSearch, account)
-  const inputs = useFormValues<CreatePoolValues, CreatePoolFormContext>({
+  const inputs = useFormValues<CreatePoolInputs, CreatePoolFormContext>({
     defaultValues: { ...userDefaultValues, ...getPoolTypeDefaults(poolTypes) },
     context: { network: networkId, account },
   })
@@ -122,7 +122,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
   })
 
   const isPending = deployment.isPending || liquidity.isPending
-  const form = useFormValidation<CreatePoolValues, CreatePoolFormContext, CreatePoolComputed>({
+  const form = useFormValidation<CreatePoolInputs, CreatePoolFormContext, CreatePoolComputed>({
     inputs,
     validation: createPoolFormValidationSuite,
     computed: {
@@ -176,11 +176,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
       update(
         {
           tokenCount: tokens.length,
-          ...getCreatePoolTokenDefaults(
-            values.tokenCount,
-
-            tokens,
-          ),
+          ...getCreatePoolTokenDefaults(values.tokenCount, tokens),
           ...getPoolDefaultValues(values.tokenCount),
         },
         { mode: 'immediate' },

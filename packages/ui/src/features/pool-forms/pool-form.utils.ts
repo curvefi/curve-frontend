@@ -22,12 +22,13 @@ export type PoolDepositValues = PoolTokenValues & {
   tokenIndex: number
   slippage: Decimal
 }
-export type PoolDepositComputed = PoolTokenComputed & {
+export type PoolDepositQuote = {
   decimals: number[] | undefined
   expectedLp: Decimal | undefined
   isSeed: boolean | undefined
 }
 
+export type PoolDepositComputed = PoolTokenComputed & PoolDepositQuote
 export type PoolDepositForm = PoolDepositValues & PoolDepositComputed
 
 export const poolAmountField = (index: number): PoolAmountField => `amount_${index}`

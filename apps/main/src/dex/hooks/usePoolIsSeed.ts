@@ -17,23 +17,23 @@ import { decimalEqual, decimalGreaterThan, fromWei } from '@ui/lib/decimal'
  * Ramps recompute a positive D or revert: legacy while rampEnd > 0, NG while rampEnd > block.timestamp.
  * Queries read latest state and are enabled only when needed.
  */
-export const usePoolIsSeed = (params: PoolParams) => {
-  const pool = usePool(params)
+export const usePoolIsSeed = (params: PoolParams, enabled?: boolean) => {
+  const pool = usePool(params, enabled)
   const { isCrypto, isNg } = pool.data ?? {}
 
   // Wait for the pool type, then fetch supply for StableSwap or D for crypto.
-  const parameters = usePoolParameters(params, isCrypto === false)
-  const invariant = usePoolInvariant(params, isCrypto === true)
+  const parameters = usePoolParameters(params, isCrypto === false && enabled)
+  const invariant = usePoolInvariant(params, isCrypto === true && enabled)
   const isZeroInvariant = maybe(invariant.data, data => !+data)
 
   // Nonzero D already rules out seeding; only zero D needs the ramp check.
-  const rampEnd = usePoolFutureAGammaTime(params, isCrypto === true && isZeroInvariant === true)
+  const rampEnd = usePoolFutureAGammaTime(params, isCrypto === true && isZeroInvariant === true && enabled)
 
   // NG retains completed ramp timestamps, so a nonzero end must be compared with current chain time.
   const needsBlock = isCrypto && isZeroInvariant && Number(rampEnd.data) && isNg
   const block = useBlock({
     chainId: params.chainId ?? undefined,
-    query: { ...QUERY_CATEGORIES['dex.pool'], enabled: !!needsBlock },
+    query: { ...QUERY_CATEGORIES['dex.pool'], enabled: !!needsBlock && enabled },
   })
 
   if (!isCrypto) return mapQuery(parameters, p => decimalEqual(p.lpTokenSupply as Decimal, '0'))
