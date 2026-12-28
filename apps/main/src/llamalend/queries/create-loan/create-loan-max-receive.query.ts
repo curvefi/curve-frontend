@@ -23,9 +23,7 @@ type CreateLoanMaxReceiveQuery = Omit<CreateLoanFormQuery, 'userCollateral' | 'd
 }
 type CreateLoanMaxReceiveQueryParams = FieldsOf<CreateLoanMaxReceiveQuery>
 
-export type CreateLoanMaxReceiveParams = Omit<CreateLoanMaxReceiveQueryParams, 'routeProvider'> & {
-  allowedRouteProviders?: readonly RouteProvider[] | undefined
-}
+export type CreateLoanMaxReceiveParams = Omit<CreateLoanMaxReceiveQueryParams, 'routeProvider'>
 
 type CreateLoanMaxReceiveResult = {
   maxDebt: Decimal

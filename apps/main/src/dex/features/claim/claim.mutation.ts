@@ -1,7 +1,7 @@
 import { useConfig, useConnection } from 'wagmi'
 import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
-import type { PoolQuery } from '@evm-ui/queries/query-types'
+import type { EmptyParams, PoolQuery } from '@evm-ui/queries/query-types'
 import type { Address, Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
 import { poolClaimValidationSuite } from './claim.validation'
@@ -17,7 +17,7 @@ const usePoolClaimMutation = ({
 }: PoolClaimOptions & { action: 'claimCrv' | 'claimRewards'; pendingMessage: () => string }) => {
   const config = useConfig()
   const { address: userAddress } = useConnection()
-  return usePoolMutation<Record<string, never>>({
+  return usePoolMutation<EmptyParams>({
     chainId,
     poolAddress,
     mutationKey: [{ name: action, chainId, poolAddress, userAddress }] as const,

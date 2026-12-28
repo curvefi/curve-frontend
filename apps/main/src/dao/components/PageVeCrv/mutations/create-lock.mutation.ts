@@ -36,7 +36,7 @@ export const useCreateLockMutation = ({
       return { hash: (await curveApi.boosting.createLock(lockedAmount, days)) as Hex }
     },
     validationSuite: createLockQueryValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: ({ lockedAmount }) => t`Creating lock for ${formatToken(lockedAmount, 'CRV', 'amount')}...`,
     successMessage: () => t`CRV locked successfully`,
     syncWithChain,

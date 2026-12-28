@@ -24,7 +24,7 @@ export const useBridgeApproveMutation = ({ chainId, syncWithChain, ...props }: B
         .fastBridge.approve(amount)
         .then(([hash]) => ({ hash: hash as Hex })),
     validationSuite: bridgeFormValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: mutation => t`Approving... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Approved! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     syncWithChain,

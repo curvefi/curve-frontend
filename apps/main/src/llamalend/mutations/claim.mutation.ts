@@ -2,17 +2,16 @@ import { noop } from 'lodash'
 import { useCallback } from 'react'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import {
-  claimValidationSuite,
   claimableRewardsValidationSuite,
+  claimValidationSuite,
   requireGauge,
   requireVault,
 } from '@/llamalend/queries/validation/supply.validation'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { EmptyParams } from '@evm-ui/queries/query-types'
 import { type Address, type Hex } from '@primitives/address.utils'
 import { notFalsy } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
-
-type ClaimMutation = Record<string, never>
 
 type ClaimOptions = {
   marketId: string | undefined
@@ -29,10 +28,10 @@ export const useClaimCrvMutation = ({
   userAddress,
   crvTokenAddress,
 }: ClaimOptions & { crvTokenAddress: Address | undefined }) => {
-  const { mutate, error, isPending } = useMarketMutation<ClaimMutation>({
+  const { mutate, error, isPending } = useMarketMutation<EmptyParams>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'claimCrv' }] as const,
     mutationFn: async (_, { market }) => ({ hash: (await requireVault(market).vault.claimCrv()) as Hex }),
     validationSuite: claimValidationSuite,
@@ -54,10 +53,10 @@ export const useClaimRewardsMutation = ({
   userAddress,
   rewardTokenAddresses,
 }: ClaimOptions & { rewardTokenAddresses: Address[] }) => {
-  const { mutate, error, isPending } = useMarketMutation<ClaimMutation>({
+  const { mutate, error, isPending } = useMarketMutation<EmptyParams>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'claimRewards' }] as const,
     mutationFn: async (_, { market }) => ({ hash: (await requireGauge(market.id).vault.claimRewards()) as Hex }),
     validationSuite: claimableRewardsValidationSuite,

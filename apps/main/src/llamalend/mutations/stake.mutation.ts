@@ -27,7 +27,7 @@ export const useStakeMutation = ({ network, network: { chainId }, marketId, user
   const { mutate, error, isPending } = useMarketMutation<StakeMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'stake' }] as const,
     mutationFn: async ({ stakeShares, isFull }, { market }) => {
       const lendMarket = requireVault(market)

@@ -1,31 +1,30 @@
 import { BigNumber } from 'bignumber.js'
-import { noop, sum } from 'lodash'
+import { sum } from 'lodash'
 import { useConnection } from 'wagmi'
-import { getMarketLeverageSlippage } from '@/llamalend/llama.utils'
-import { type CloseLoanMutation, useClosePositionMutation } from '@/llamalend/mutations/close-position.mutation'
+import { getMarketSlippageType } from '@/llamalend/llama.utils'
+import { useClosePositionMutation } from '@/llamalend/mutations/close-position.mutation'
 import { useCloseLoanIsApproved } from '@/llamalend/queries/close-loan/close-loan-is-approved.query'
 import { type UserBalances, useUserBalances } from '@/llamalend/queries/user/user-balances.query'
 import { type UserState, useUserState } from '@/llamalend/queries/user/user-state.query'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
-import type { UserMarketParams } from '@evm-ui/queries/query-types'
+import type { EmptyParams } from '@evm-ui/queries/query-types'
 import { type TokenUsdRate, useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { maybe, maybes, notFalsy } from '@primitives/objects.utils'
-import { useFormSync } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useCombinedQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { useCurveTable } from '@ui/features/tables/data-table.utils'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { decimal, decimalNegate } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import { createValidationSuite } from '@ui/lib/validation/lib'
+import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 import { useMarketContext } from '../../market-context'
 import { CLOSE_POSITION_COLUMNS, type ClosePositionRow } from '../ui/columns/columns.definitions'
 
 const CLOSE_POSITION_SAFETY_BUFFER = 1.0001 // 0.01% safety margin
 
-const userDefaultValues = {}
-const closePositionValidationSuite = createValidationSuite<CloseLoanMutation>(noop)
+const userDefaultValues: EmptyParams = {}
 
 /** Hook to build state for the close-position form */
 export function useClosePositionForm({
@@ -36,13 +35,14 @@ export function useClosePositionForm({
   const { marketId, controllerAddress, tokens } = useMarketContext<LlamaChainId>()
   const { address: userAddress } = useConnection()
   const { chainId } = network
-  const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
+  const slippageType = getMarketSlippageType(chainId, controllerAddress)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType])
 
   // Token data
   const { borrowToken, collateralToken } = tokens
-  const inputs = useFormValues<CloseLoanMutation, UserMarketParams<LlamaChainId>>({
-    defaultValues: { slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress },
+  const inputs = useFormValues({
+    defaultValues: userDefaultValues,
+    context: { chainId, marketId, slippage, userAddress },
   })
 
   const borrowTokenUsdRateQuery = useTokenUsdRate({ chainId, tokenAddress: borrowToken?.address })
@@ -57,7 +57,7 @@ export function useClosePositionForm({
     onSubmit,
     isPending,
     error: closeError,
-  } = useClosePositionMutation({ network, marketId, onReset: () => inputs.reset(userDefaultValues), userAddress })
+  } = useClosePositionMutation({ network, context: inputs.context, onReset: () => inputs.reset(userDefaultValues) })
 
   const selectTableData = (
     { collateral, debt, convertedBorrowed }: UserState,
@@ -186,18 +186,17 @@ export function useClosePositionForm({
   const missing = closePositionData?.missing
 
   const table = useCurveTable({ columns: CLOSE_POSITION_COLUMNS, query: mapQuery(tableDataQuery, ({ rows }) => rows) })
-  const form = useFormValidation<CloseLoanMutation, UserMarketParams<LlamaChainId>, object>({
+  const form = useFormValidation({
     inputs,
-    validation: closePositionValidationSuite,
+    validation: EmptyValidationSuite,
     computed: {},
     isSubmitting: isPending,
     disabled: !!table.error || Number(missing) > 0,
   })
-  useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
   return {
     form,
-    values: form.values,
+    slippageType,
     isPending,
     isLoading: form.isLoading,
     isDisabled: form.isDisabled,

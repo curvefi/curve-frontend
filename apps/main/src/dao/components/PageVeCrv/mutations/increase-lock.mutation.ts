@@ -36,7 +36,7 @@ export const useIncreaseLockMutation = ({
       return { hash: (await curveApi.boosting.increaseAmount(lockedAmount)) as Hex }
     },
     validationSuite: increaseLockQueryValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: ({ lockedAmount }) => t`Increasing lock amount by ${formatToken(lockedAmount, 'CRV', 'amount')}...`,
     successMessage: () => t`Lock amount updated`,
     syncWithChain,

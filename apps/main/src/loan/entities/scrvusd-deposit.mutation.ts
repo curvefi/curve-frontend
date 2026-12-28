@@ -36,7 +36,7 @@ export const useScrvUsdDepositMutation = ({ chainId, userAddress, syncWithChain,
       return { hash }
     },
     validationSuite: scrvUsdDepositMaxValidationSuite,
-    validationParams: { chainId, userAddress },
+    context: { chainId, userAddress },
     pendingMessage: ({ depositAmount }) => t`Depositing... ${formatToken(depositAmount, 'crvUSD', 'amount')}`,
     successMessage: ({ depositAmount }) => t`Deposit successful! ${formatToken(depositAmount, 'crvUSD', 'amount')}`,
     syncWithChain: async (data, receipt, variables, context) => {

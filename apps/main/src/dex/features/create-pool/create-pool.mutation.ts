@@ -55,7 +55,7 @@ export const useCreatePoolMutation = ({ chainId, networkId }: { chainId: number;
       query: { ...params, chainId, userAddress } as CreatePoolQuery,
     }),
     validationSuite: createPoolValidationSuite,
-    validationParams: { chainId, userAddress },
+    context: { chainId, userAddress },
     mutationFn: async (_, { curve, query }) => {
       const transaction = await deployPool(curve, query)
       return { hash: transaction.hash as Hex, transaction }

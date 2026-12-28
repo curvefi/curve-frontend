@@ -28,7 +28,7 @@ export const useWithdrawMutation = ({
   const { mutate, error, isPending } = useMarketMutation<WithdrawMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'withdraw' }] as const,
     mutationFn: async ({ userVaultShares, withdrawAmount, isFull }, { market }) => {
       const lendMarket = requireVault(market)

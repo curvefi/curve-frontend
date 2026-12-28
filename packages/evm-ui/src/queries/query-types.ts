@@ -2,6 +2,7 @@ import type { Chain } from '@curvefi/prices-api'
 import type { Address } from '@primitives/address.utils'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
+export type EmptyParams = Record<string, never>
 export type ChainQuery<T = number> = { chainId: T }
 export type UserQuery<T = Address> = { userAddress: T }
 export type ChainNameQuery<T = Chain> = { blockchainId: T }

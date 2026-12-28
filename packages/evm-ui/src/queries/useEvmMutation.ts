@@ -43,13 +43,17 @@ function throwIfError(data: unknown) {
 /** Base context provided to EVM transaction mutations. */
 export type TransactionContext = { wallet: NonNullable<ReturnType<typeof useCurve>['wallet']> }
 
-type TransactionResult = { hash: Hex }
+export type TransactionResult = { hash: Hex }
 
 export type EvmMutationOptions<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
   TData extends TransactionResult = TransactionResult,
-> = Omit<TransactionMutationOptions<TVariables, TContext, TData>, 'buildContext' | 'syncWithChain' | 'userAddress'> & {
+  TParams extends object = object,
+> = Omit<
+  TransactionMutationOptions<TVariables, TContext, TData, TParams>,
+  'buildContext' | 'syncWithChain' | 'userAddress'
+> & {
   /** Extend the wallet context. Called twice, so avoid side effects. */
   buildContext?: (variables: TVariables, baseContext: TransactionContext) => TContext
   /** Message to display while waiting for transaction submission. */
@@ -77,6 +81,7 @@ export function useEvmMutation<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
   TData extends TransactionResult = TransactionResult,
+  TParams extends object = object,
 >({
   buildContext,
   mutationFn,
@@ -84,14 +89,14 @@ export function useEvmMutation<
   confirmingMessage,
   syncWithChain,
   ...options
-}: EvmMutationOptions<TVariables, TContext, TData>) {
+}: EvmMutationOptions<TVariables & NoInfer<TParams>, TContext, TData, TParams>) {
   const { wallet } = useCurve()
   const config = useConfig()
 
-  return useTransactionMutation({
+  return useTransactionMutation<TVariables, TContext, { data: TData; receipt: FormattedTransactionReceipt }, TParams>({
     ...options,
     userAddress: wallet?.address,
-    buildContext: (variables: TVariables) => {
+    buildContext: variables => {
       const baseContext: TransactionContext = { wallet: assert(wallet, 'Missing provider') }
       return buildContext ? buildContext(variables, baseContext) : (baseContext as TContext)
     },

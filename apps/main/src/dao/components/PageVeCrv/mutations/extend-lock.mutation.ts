@@ -19,7 +19,7 @@ export const useExtendLockMutation = ({
     mutationKey: [{ chainId, name: 'lockCrv.extend' }] as const,
     mutationFn: async ({ days }) => ({ hash: (await requireLib('curveApi').boosting.increaseUnlockTime(days)) as Hex }),
     validationSuite: extendLockQueryValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: () => t`Extending lock...`,
     successMessage: () => t`Lock date updated`,
     syncWithChain,

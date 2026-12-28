@@ -28,7 +28,7 @@ export const useUnstakeMutation = ({
   const { mutate, error, isPending } = useMarketMutation<UnstakeMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'unstake' }] as const,
     mutationFn: async (variables, { market }) => {
       const lendMarket = requireVault(market)

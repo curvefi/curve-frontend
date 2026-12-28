@@ -23,7 +23,7 @@ export const useWithdrawMutation = ({ onReset, tokens, expectedLp, ...params }: 
     mutationKey: [{ network, pool, account, name: 'withdraw' }] as const,
     buildContext: (_, baseContext) => ({ ...baseContext, ...params, expectedLp, tokens }) as WithdrawMutationContext,
     createTransaction: (values, context) => fetchWithdrawSimulation({ ...values, ...context }, { staleTime: 0 }),
-    validationParams: { ...params, expectedLp },
+    context: { ...params, expectedLp },
     validationSuite: withdrawValidationSuite,
     pendingMessage: () => t`Preparing withdrawal`,
     successMessage: () => t`Withdrawal confirmed`,

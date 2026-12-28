@@ -17,13 +17,13 @@ export type TransactionContext = { account: NonNullable<ReturnType<typeof useWal
 export type StellarMutationOptions<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
+  TParams extends object = object,
 > = Omit<
-  TransactionMutationOptions<TVariables, TContext, StellarTransactionResponse>,
-  'buildContext' | 'mutationFn' | 'userAddress' | 'validationParams'
+  TransactionMutationOptions<TVariables, TContext, StellarTransactionResponse, TParams>,
+  'buildContext' | 'mutationFn' | 'userAddress'
 > & {
   /** Extend the wallet context. Called twice, so avoid side effects. */
   buildContext?: (variables: TVariables, baseContext: TransactionContext) => TContext
-  validationParams?: Record<string, unknown>
   createTransaction: (variables: TVariables, context: TContext) => Promise<StellarTransaction>
   pendingMessage: (variables: TVariables, context: TContext) => string
   confirmingMessage?: (variables: TVariables, context: TContext) => string
@@ -33,20 +33,19 @@ export type StellarMutationOptions<
 export function useStellarMutation<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
+  TParams extends object = object,
 >({
   buildContext,
-  validationParams = {},
   createTransaction,
   pendingMessage,
   confirmingMessage = () => t`Confirm in your wallet and wait for transaction confirmation`,
   ...options
-}: StellarMutationOptions<TVariables, TContext>) {
+}: StellarMutationOptions<TVariables & NoInfer<TParams>, TContext, TParams>) {
   const { address } = useWallet()
-  return useTransactionMutation({
+  return useTransactionMutation<TVariables, TContext, StellarTransactionResponse, TParams>({
     ...options,
-    validationParams,
     userAddress: address,
-    buildContext: (variables: TVariables) => {
+    buildContext: variables => {
       const baseContext: TransactionContext = { account: assert(address, 'Connect a Stellar wallet') }
       return buildContext ? buildContext(variables, baseContext) : (baseContext as TContext)
     },

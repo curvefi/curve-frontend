@@ -1,6 +1,7 @@
 import type { UrlObject } from 'url'
 import { type ComponentType, createElement, type ReactNode, useCallback, useMemo, useState } from 'react'
-import { type Nullish, assert } from '@primitives/objects.utils'
+import type { EmptyParams } from '@curvefi/evm-ui/src/queries/query-types'
+import { assert, type Nullish } from '@primitives/objects.utils'
 import type { TabOption } from '../components/Tabs/TabsSwitcher'
 import { useSearchParams } from './router'
 
@@ -8,7 +9,7 @@ export type TabValue = string | number
 
 type FnOrValue<Props extends object, Result> = ((props: Props) => Result | Nullish) | Result
 
-export type TabItem<Value extends TabValue, Props extends object = Record<string, never>> = {
+export type TabItem<Value extends TabValue, Props extends object = EmptyParams> = {
   /** Unique value of the tab, it might be used in the URL later */
   value: Value
   /** Label of the tab */
@@ -27,7 +28,7 @@ export type TabItem<Value extends TabValue, Props extends object = Record<string
   component?: ComponentType<Props>
 } & Pick<TabOption<Value>, 'icon' | 'sx' | 'suffix' | 'startAdornment' | 'endAdornment'>
 
-export type UseTabsOptions<Value extends TabValue, Props extends object = Record<string, never>> = {
+export type UseTabsOptions<Value extends TabValue, Props extends object = EmptyParams> = {
   menu: readonly TabItem<Value, Props>[]
   params?: Props
 } & (UncontrolledTabsOptions<Value> | ControlledTabsOptions<Value>)

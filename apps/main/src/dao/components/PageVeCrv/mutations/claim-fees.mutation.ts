@@ -33,7 +33,7 @@ export const useClaimFeesMutation = ({
   const { mutate, error, isPending } = useEvmMutation<ClaimFeesMutation, ClaimFeesContext, ClaimFeesResult>({
     mutationKey: [{ chainId, userAddress, name: 'claimFees' }] as const,
     validationSuite: claimFeesValidationSuite,
-    validationParams: { chainId, userAddress },
+    context: { chainId, userAddress },
     buildContext: (_, context) => ({ ...context, chainId, userAddress: context.wallet.address }),
     mutationFn: async ({ token }, { chainId, userAddress }) => {
       const { boosting } = requireLib('curveApi')

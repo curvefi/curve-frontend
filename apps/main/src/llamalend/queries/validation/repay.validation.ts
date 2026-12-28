@@ -79,7 +79,6 @@ const repayValidationGroup = (
   {
     stateCollateral,
     userBorrowed,
-    slippage,
     routeId,
     isFull,
     maxStateCollateral,
@@ -116,7 +115,6 @@ const repayValidationGroup = (
     allowedRouteProviders,
     requireRouteProvider,
   )
-  validateSlippage({ slippage })
   validateLeverageSupported(market, { required: requireLeverageSupported })
   if (requireIsFull) validateIsFull(isFull)
   validateControllerApproval(isControllerApproved, { required: requireControllerApproval })
@@ -147,6 +145,7 @@ export const repayValidationSuite = (options: {
     ({ chainId, marketId, userAddress, ...params }: RepayParams & { isControllerApproved?: boolean }) => {
       const market = tryGetMarket(marketId)
       userMarketValidationSuite.run({ chainId, marketId, userAddress })
+      validateSlippage({ slippage: params.slippage })
       repayValidationGroup(market, params, {
         requireLeverageSupported,
         validateMax,

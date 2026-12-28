@@ -1,6 +1,6 @@
 import { useConnection } from 'wagmi'
 import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
-import type { CloseLoanMutation } from '@/llamalend/mutations/close-position.mutation'
+import type { SlippageParams } from '@/llamalend/llamalend.types'
 import { useCloseEstimateGas } from '@/llamalend/queries/close-loan/close-loan-gas-estimate.query'
 import { useCloseLoanIsApproved } from '@/llamalend/queries/close-loan/close-loan-is-approved.query'
 import { useMarketOraclePrice } from '@/llamalend/queries/market/market-oracle-price.query'
@@ -13,7 +13,7 @@ type ClosePositionInfoListProps = {
   marketId: string | undefined
   tokens: MarketTokensOrEmpty
   chainId: LlamaChainId
-  values: CloseLoanMutation
+  values: SlippageParams
 }
 
 export function ClosePositionInfoList({

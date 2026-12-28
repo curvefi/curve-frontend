@@ -22,7 +22,7 @@ export const useBridgeMutation = ({ chainId, ...props }: BridgeOptions) => {
       return await curve.fastBridge.bridge(amount).then(({ hash }) => ({ hash: hash as Hex }))
     },
     validationSuite: bridgeFormValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: mutation => t`Bridging... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Bridged! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     ...props,

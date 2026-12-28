@@ -1,4 +1,3 @@
-import { noop } from 'lodash'
 import { zeroAddress } from 'viem'
 import type { MarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
 import { LoanActionInfoList } from '@/llamalend/widgets/action-card/LoanActionInfoList'
@@ -59,8 +58,7 @@ allViewports().forEach(([width, height, viewport]) => {
           <ComponentTestWrapper config={mockedWagmiConfig}>
             <>
               <LoanActionSettings
-                slippage="123.4"
-                onSlippageChange={noop}
+                slippageType="leverage"
                 routes={routes}
                 exchangeRate={q({ data: '123.4', ...{ isLoading, error, ...state } })}
                 collateralSymbol="wstETH"
@@ -157,7 +155,7 @@ describe('route provider allowlist', () => {
     cy.mount(
       <ComponentTestWrapper config={mockedWagmiConfig}>
         <LoanActionSettings
-          onSlippageChange={noop}
+          slippageType="leverage"
           routes={{ ...routes, routeProviders: ['enso'], selectedRoute: undefined, selectedRouteProvider: undefined }}
           userAddress={zeroAddress}
         />

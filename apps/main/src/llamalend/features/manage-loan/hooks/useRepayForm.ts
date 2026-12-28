@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import { useMaxRepayTokenValues } from '@/llamalend/features/manage-loan/hooks/useMaxRepayTokenValues'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, isRouteProviderRequired } from '@/llamalend/llama.utils'
-import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
+import { getMarketSlippageType, isRouteProviderRequired } from '@/llamalend/llama.utils'
+import type { LoanFormContext, MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useRepayMutation } from '@/llamalend/mutations/repay.mutation'
 import { useRepayControllerApproval } from '@/llamalend/queries/repay/repay-controller-approval.query'
 import {
@@ -22,14 +22,14 @@ import { repayFormValidationSuite } from '@/llamalend/queries/validation/repay.v
 import { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
-import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import type { RouteResponse } from '@evm-ui/queries/router-api/types'
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, notFalsy, pick } from '@primitives/objects.utils'
-import { useCallbackSync, useFormSync, useOnChangeCallback } from '@ui/features/forms'
+import { useCallbackSync, useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { type AllowUndefined, mapQuery, q, type Range } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { t } from '@ui/lib/i18n'
 import { useMarketContext } from '../../market-context'
 
@@ -61,10 +61,11 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
-  const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
-  const inputs = useFormValues<RepayFormValues, UserMarketParams<ChainId>>({
-    defaultValues: { ...userDefaultValues, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress },
+  const slippageType = getMarketSlippageType(chainId, controllerAddress)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType])
+  const inputs = useFormValues<RepayFormValues, LoanFormContext<ChainId>>({
+    defaultValues: userDefaultValues,
+    context: { chainId, marketId, slippage, userAddress, allowedRouteProviders },
   })
   const { isFull, max } = useMaxRepayTokenValues({ borrowTokenAddress: borrowToken?.address, params: inputs.params })
 
@@ -74,10 +75,8 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     error: repayError,
   } = useRepayMutation({
     network: networks[chainId],
-    marketId,
+    context: inputs.context,
     onReset: () => inputs.reset(userDefaultValues),
-    userAddress,
-    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -91,7 +90,6 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
 
   // some repay queries depend on LL internal cache for expected collateral, reset when new market data arrives
   useOnChangeCallback(market, () => resetRepayExpectedBorrowed(params))
-  useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
   const isControllerApproved = q(useRepayControllerApproval({ chainId, marketId, userAddress, ...values }))
 
@@ -108,6 +106,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     form,
     values,
     params,
+    slippageType,
     isPending,
     isLoading: isLoading || form.isLoading || formActions.isLoading,
     userAddress,

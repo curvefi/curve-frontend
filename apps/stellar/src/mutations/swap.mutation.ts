@@ -15,7 +15,7 @@ export const useSwapMutation = ({ tokens, onReset, ...params }: SwapMutationOpti
     createTransaction: (values, { account }) =>
       fetchSwapSimulation({ ...values, ...params, account }, { staleTime: 0 }),
     validationSuite: swapValidationSuite,
-    validationParams: params,
+    context: params,
     pendingMessage: () => t`Preparing swap`,
     successMessage: () => t`Swap confirmed`,
     onReset,

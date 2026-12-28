@@ -32,7 +32,7 @@ export const useScrvUsdWithdrawMutation = ({
       return { hash: (await st_crvUSD.redeem(shares)) as Hex }
     },
     validationSuite: scrvUsdWithdrawMaxValidationSuite,
-    validationParams: { chainId, userAddress },
+    context: { chainId, userAddress },
     pendingMessage: ({ withdrawAmount }) => t`Withdrawing... ${formatToken(withdrawAmount, 'scrvUSD', 'amount')}`,
     successMessage: ({ withdrawAmount }) => t`Withdraw successful! ${formatToken(withdrawAmount, 'scrvUSD', 'amount')}`,
     syncWithChain: async (data, receipt, variables, context) => {

@@ -23,7 +23,7 @@ export const ClosePositionForm = ({ networks }: { networks: NetworkDict<LlamaCha
   const network = networks[chainId]
   const {
     form,
-    values,
+    slippageType,
     table,
     debtTokenSymbol,
     collateralToRecover,
@@ -43,7 +43,7 @@ export const ClosePositionForm = ({ networks }: { networks: NetworkDict<LlamaCha
   return (
     <Form
       onSubmit={onSubmit}
-      footer={<ClosePositionInfoList marketId={marketId} tokens={tokens} chainId={network.chainId} values={values} />}
+      footer={<ClosePositionInfoList marketId={marketId} tokens={tokens} chainId={network.chainId} values={form.params} />}
     >
       <EvmDataTable
         category="form"
@@ -65,11 +65,7 @@ export const ClosePositionForm = ({ networks }: { networks: NetworkDict<LlamaCha
           )
         }
       />
-      <LoanActionSettings
-        slippage={values.slippage}
-        onSlippageChange={slippage => form.update({ slippage }, { mode: 'immediate' })}
-        userAddress={userAddress}
-      />
+      <LoanActionSettings slippageType={slippageType} userAddress={userAddress} />
       {missing != null && borrowedBalance != null && +missing > 0 ? (
         <AlertAdditionalDebtToken debtTokenSymbol={debtTokenSymbol} missing={missing} balance={borrowedBalance} />
       ) : (

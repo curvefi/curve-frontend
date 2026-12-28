@@ -65,11 +65,11 @@ const SLIPPAGE_KEY_BY_ASSETS_TYPE = {
   [MarketAssetsType.LongTail]: 'leverage',
 } satisfies Record<MarketAssetsType, keyof typeof SLIPPAGE>
 
-/** Returns the leverage slippage for the market's assets type, falling back to the default for unmapped markets. */
+export const getMarketSlippageType = (chainId: number, controllerAddress: Address | undefined) =>
+  maybe(getMarketAssetsType(chainId, controllerAddress), type => SLIPPAGE_KEY_BY_ASSETS_TYPE[type]) ?? 'leverage'
+
 export const getMarketLeverageSlippage = (chainId: number, controllerAddress: Address | undefined) =>
-  SLIPPAGE[
-    maybe(getMarketAssetsType(chainId, controllerAddress), type => SLIPPAGE_KEY_BY_ASSETS_TYPE[type]) ?? 'leverage'
-  ].default
+  SLIPPAGE[getMarketSlippageType(chainId, controllerAddress)].default
 
 export const getLeverageAllowlistEntry = (chainId: number, controllerAddress: Address) =>
   LEVERAGE_ALLOWLIST[chainId]?.[getAddress(controllerAddress)]

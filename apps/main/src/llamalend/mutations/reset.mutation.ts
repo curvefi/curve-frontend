@@ -29,13 +29,12 @@ export const useResetMutation = ({ network, network: { chainId }, marketId, user
   const { mutate, error, isPending } = useMarketMutation<ResetMutation>({
     network,
     isLoanAction: true,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'reset' }] as const,
     mutationFn: async (variables, { market, userAddress }) => {
       const debt = variables.userBorrowed ?? '0' // The reset amount paid from wallet.
       await waitForApproval({
-        isApproved: async () =>
-          await fetchResetIsApproved({ marketId, chainId, userAddress, ...variables }, { staleTime: 0 }),
+        isApproved: async () => await fetchResetIsApproved(variables, { staleTime: 0 }),
         onApprove: async () => (await getResetImplementation(market).repayApprove(debt)) as Hex[],
         message: t`Approved reset`,
         config,

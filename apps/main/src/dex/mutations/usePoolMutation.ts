@@ -12,7 +12,7 @@ type PoolContext = TransactionContext & { pool: PoolTemplate; userAddress: Addre
 
 type PoolMutationOptions<TVariables extends object> = Omit<
   EvmMutationOptions<TVariables, PoolContext>,
-  'buildContext' | 'validationParams'
+  'buildContext' | 'context'
 > &
   PoolQuery
 
@@ -27,7 +27,7 @@ export function usePoolMutation<TVariables extends object>({
 
   return useEvmMutation<TVariables, PoolContext>({
     ...options,
-    validationParams: { chainId, poolAddress, userAddress },
+    context: { chainId, poolAddress, userAddress },
     buildContext: (_variables, baseContext) => ({
       ...baseContext,
       pool: getPool(poolAddress),

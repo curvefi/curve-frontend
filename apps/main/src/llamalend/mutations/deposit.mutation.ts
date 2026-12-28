@@ -43,13 +43,12 @@ export const useDepositMutation = ({
   const { mutate, error, isPending } = useMarketMutation<DepositMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'deposit' }] as const,
     mutationFn: async (variables, { market }) => {
       const lendMarket = requireVault(market)
       await waitForApproval({
-        isApproved: async () =>
-          await fetchDepositIsApproved({ chainId, marketId, userAddress, ...variables }, { staleTime: 0 }),
+        isApproved: async () => await fetchDepositIsApproved(variables, { staleTime: 0 }),
         onApprove: async () => await approveDeposit(lendMarket, variables),
         message: t`Approved deposit`,
         config,

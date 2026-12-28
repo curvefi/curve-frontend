@@ -1,6 +1,6 @@
 import { skipWhen, test } from 'vest'
 import { isRouteProviderRequired, tryGetMarket } from '@/llamalend/llama.utils'
-import type { MarketTemplate } from '@/llamalend/llamalend.types'
+import type { MarketTemplate, SlippageParams } from '@/llamalend/llamalend.types'
 import { getBorrowMoreImplementation } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import {
   validateControllerApproval,
@@ -29,20 +29,20 @@ import { createValidationSuite } from '@ui/lib/validation/lib'
 import { validateSlippage } from '@ui/lib/validation/slippage.validation'
 import { FieldsOf } from '@ui/lib/validation/types'
 
-export type BorrowMoreMutation = {
+export type CompleteBorrowMoreForm = {
   userCollateral: Decimal
   userBorrowed: Decimal
   debt: Decimal
-  slippage: Decimal
   leverageEnabled: boolean | undefined // undefined until we know if the position is leveraged
   routeId: string | undefined
 }
 
 export type BorrowMoreCalculatedValues = { maxDebt: Decimal; maxCollateral: Decimal }
 
-export type BorrowMoreFormValues = AllowUndefined<BorrowMoreMutation, 'userCollateral' | 'userBorrowed' | 'debt'>
+export type BorrowMoreFormValues = AllowUndefined<CompleteBorrowMoreForm, 'userCollateral' | 'userBorrowed' | 'debt'>
 export type BorrowMoreForm = BorrowMoreFormValues & AllowUndefined<BorrowMoreCalculatedValues>
 
+export type BorrowMoreMutation = CompleteBorrowMoreForm & SlippageParams
 export type BorrowMoreQuery<ChainId = number> = UserMarketQuery<ChainId> &
   BorrowMoreMutation &
   Pick<BorrowMoreCalculatedValues, 'maxDebt'>
@@ -82,7 +82,6 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       debt,
       maxCollateral,
       maxDebt,
-      slippage,
       leverageEnabled,
       routeId,
     }: BorrowMoreForm) => {
@@ -91,7 +90,6 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       validateUserBorrowed(userBorrowed)
       validateDebt(debt, { required: true })
       validateMaxDebt(debt, maxDebt, { required: true })
-      validateSlippage({ slippage })
       validateLeverageEnabled(leverageEnabled, { required: false })
       validateBorrowMoreFieldsForMarket({ market, leverageEnabled, routeId, debt, userBorrowed })
     },

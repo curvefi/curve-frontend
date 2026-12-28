@@ -39,12 +39,11 @@ export const useAddCollateralMutation = ({
   const { mutate, error, isPending } = useMarketMutation<AddCollateralMutation>({
     network,
     isLoanAction: true,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'add-collateral' }] as const,
     mutationFn: async (variables, { market }) => {
       await waitForApproval({
-        isApproved: () =>
-          fetchAddCollateralIsApproved({ chainId, marketId, userAddress, ...variables }, { staleTime: 0 }),
+        isApproved: () => fetchAddCollateralIsApproved(variables, { staleTime: 0 }),
         onApprove: () => approve(market, variables),
         message: t`Approved collateral addition`,
         config,
