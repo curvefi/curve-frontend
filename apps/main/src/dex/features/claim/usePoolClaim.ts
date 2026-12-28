@@ -100,21 +100,21 @@ export const usePoolClaim = () => {
     ...combineQueryState(crvTokens, otherTokens, ...rewardUsdValues),
   })
   const rows = q({ data: groups, ...combineQueryState(crvTokens, otherTokens) })
-  const error = claimCrv.error ?? claimRewards.error
+  const submissionErrors = notFalsy(claimCrv.error, claimRewards.error)
 
   return {
     userAddress,
-    error,
+    submissionErrors,
     formErrors: visibleErrors,
     hasClaimableCrv,
     hasClaimableRewards,
-    isVisible: !!rows.error || !!error || groups.length > 0,
+    isVisible: !!(rows.error || submissionErrors.length || groups.length),
     crvGas: q(crvGas),
     rewardsGas: q(rewardsGas),
     rows,
     total,
     claimAll: {
-      isDisabled: rows.isLoading || form.isDisabled,
+      isDisabled: crv.data === undefined || rewards.data === undefined || form.isDisabled,
       isLoading: claimAll.isPending,
       onSubmit: () => claimAll.mutate(),
     },

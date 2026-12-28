@@ -19,7 +19,7 @@ export const PoolRewards = () => {
     rewardsGas,
     isVisible,
     userAddress,
-    error,
+    submissionErrors,
     formErrors,
   } = usePoolClaim()
   if (!isVisible) return null
@@ -28,7 +28,12 @@ export const PoolRewards = () => {
       <Stack sx={{ padding: Spacing.sm, gap: Spacing.xs }}>
         {hasClaimableCrv && <ActionInfoGasEstimate gas={crvGas} label={t`Claim CRV tx cost`} />}
         {hasClaimableRewards && <ActionInfoGasEstimate gas={rewardsGas} label={t`Claim other rewards tx cost`} />}
-        <FormAlerts error={error} formErrors={formErrors} handledErrors={[]} userAddress={userAddress} />
+        <FormAlerts
+          submissionErrors={submissionErrors}
+          formErrors={formErrors}
+          handledErrors={[]}
+          userAddress={userAddress}
+        />
       </Stack>
     </RewardsTable>
   )
