@@ -3,7 +3,7 @@ import { styled } from 'styled-components'
 import { InfoBox } from '@/dex/components/PageCreatePool/components/InfoBox'
 import { Navigation } from '@/dex/components/PageCreatePool/components/Navigation'
 import { ConfirmModal } from '@/dex/components/PageCreatePool/ConfirmModal'
-import { STABLESWAP, CRYPTOSWAP } from '@/dex/components/PageCreatePool/constants'
+import { STABLESWAP, CRYPTOSWAP, isTwoCryptoPool } from '@/dex/components/PageCreatePool/constants'
 import { Parameters } from '@/dex/components/PageCreatePool/Parameters'
 import { PoolInfo } from '@/dex/components/PageCreatePool/PoolInfo'
 import { PoolType } from '@/dex/components/PageCreatePool/PoolType'
@@ -19,12 +19,14 @@ import {
 } from '@/dex/components/PageCreatePool/utils'
 import { useNetworks } from '@/dex/entities/networks'
 import { curveProps } from '@/dex/lib/utils'
+import { useTwoCryptoV31Blueprint } from '@/dex/queries/create-pool/two-crypto-blueprint.query'
 import { useStore } from '@/dex/store/useStore'
 import { CurveApi, ChainId } from '@/dex/types/main.types'
 import { Box } from '@legacy-ui/Box'
 import { Button } from '@legacy-ui/Button'
 import { Spinner } from '@legacy-ui/Spinner'
 import { useLayoutStore } from '@ui/features/layout/store'
+import { q } from '@ui/features/queries/util'
 import { ChevronLeftIcon } from '@ui/icons/ChevronLeftIcon'
 import { ChevronRightIcon } from '@ui/icons/ChevronRightIcon'
 import { t } from '@ui/lib/i18n'
@@ -40,6 +42,8 @@ export const CreatePool = ({ curve }: Props) => {
   const swapType = useStore(state => state.createPool.swapType)
   const poolPresetIndex = useStore(state => state.createPool.poolPresetIndex)
   const tokenAmount = useStore(state => state.createPool.tokensInPool.tokenAmount)
+  const checkBlueprint = isTwoCryptoPool(swapType, tokenAmount) && !!networks[chainId]?.twocryptoFactory
+  const blueprint = useTwoCryptoV31Blueprint({ chainId }, checkBlueprint)
   const tokenA = useStore(state => state.createPool.tokensInPool.tokenA)
   const tokenB = useStore(state => state.createPool.tokensInPool.tokenB)
   const tokenC = useStore(state => state.createPool.tokensInPool.tokenC)
@@ -66,10 +70,7 @@ export const CreatePool = ({ curve }: Props) => {
     if (navigationIndex === 1) {
       return validation.tokensInPool
     }
-    if (navigationIndex === 3) {
-      return validation.parameters
-    }
-    return true
+    return validation.parameters
   }, [navigationIndex, validation.poolType, validation.tokensInPool, validation.parameters])
 
   useEffect(() => {
@@ -131,8 +132,7 @@ export const CreatePool = ({ curve }: Props) => {
     updateParametersValidation(
       checkParameters(
         swapType,
-        parameters.stableSwapFee,
-        parameters.midFee,
+        parameters,
         initialPrice.initialPrice,
         tokenAmount,
         tokenA,
@@ -140,13 +140,14 @@ export const CreatePool = ({ curve }: Props) => {
         tokenC,
         networks[chainId].tricryptoFactory,
         poolPresetIndex,
+        blueprint,
       ),
     )
   }, [
     chainId,
     initialPrice.initialPrice,
-    parameters.midFee,
-    parameters.stableSwapFee,
+    blueprint,
+    parameters,
     poolPresetIndex,
     swapType,
     tokenA,
@@ -190,7 +191,9 @@ export const CreatePool = ({ curve }: Props) => {
                   <CreateFlowContainer>
                     {navigationIndex === 0 && <PoolType chainId={chainId} />}
                     {navigationIndex === 1 && <TokensInPool curve={curve} chainId={chainId} haveSigner={haveSigner} />}
-                    {navigationIndex === 2 && <Parameters curve={curve} chainId={chainId} haveSigner={haveSigner} />}
+                    {navigationIndex === 2 && (
+                      <Parameters curve={curve} chainId={chainId} haveSigner={haveSigner} blueprint={q(blueprint)} />
+                    )}
                     {navigationIndex === 3 && <PoolInfo />}
                   </CreateFlowContainer>
                 )}

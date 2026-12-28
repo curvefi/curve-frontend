@@ -45,7 +45,7 @@ const borrow = {
   loanChangeUsd: 2500,
 } as const
 const repay = { ...collateral, type: 'Repay', loanChange: -500, loanChangeUsd: -500 } as const
-const zap = {
+const zapEvent = {
   user: MOCK_USER,
   userCollateral: 0,
   userBorrowed: 0,
@@ -83,7 +83,7 @@ const events: MarketActivityEvent[] = [
     amountUsd: 2500,
     eventData: {
       ...borrow,
-      leverage: { ...zap, eventType: 'Deposit', userCollateral: 1, debt: 2500, leverageCollateral: 0.5 },
+      leverage: { ...zapEvent, eventType: 'Deposit', userCollateral: 1, debt: 2500, leverageCollateral: 0.5 },
     },
   },
   { ...sharedTx, eventData: { ...swap, buyer: null } },
@@ -93,7 +93,7 @@ const events: MarketActivityEvent[] = [
       ...repay,
       collateralChange: -0.2,
       collateralChangeUsd: -500,
-      leverage: { ...zap, eventType: 'Repay', stateCollateralUsed: 0.2, borrowedFromStateCollateral: 500 },
+      leverage: { ...zapEvent, eventType: 'Repay', stateCollateralUsed: 0.2, borrowedFromStateCollateral: 500 },
     },
   },
   { ...transaction(15, 500), eventData: repay },

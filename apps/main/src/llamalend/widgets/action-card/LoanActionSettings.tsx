@@ -76,7 +76,7 @@ export const LoanActionSettings = ({
             priceImpact={priceImpact}
             value={mapQuery(priceImpact, data => formatNumber(getPriceImpactPercent(data), 'percent.price-impact'))}
             size="small"
-            testId="borrow-price-impact"
+            testId="loan-price-impact"
           />
         )}
         {routes?.selectedRoute && (
@@ -87,7 +87,7 @@ export const LoanActionSettings = ({
             }}
             value={formatNumber(routes.selectedRoute.routerFeePercentage, 'percent.rate')}
             size="small"
-            testId="borrow-router-fee"
+            testId="loan-route-fee"
           />
         )}
       </Stack>

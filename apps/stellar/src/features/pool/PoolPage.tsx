@@ -100,7 +100,7 @@ export const PoolPage = () => {
   const { query: litePool } = useLitePool(params)
   const registration = useIsRegisteredPool(params, config, litePool)
   const tokenAddresses = mapQuery(config, config => config.tokens)
-  const { tokens, symbols, decimals } = usePoolTokens({ network, account, tokenAddresses }) ?? {}
+  const { tokens, symbols, decimals } = usePoolTokens({ network, account, tokenAddresses })
   const composition = usePoolComposition({ ...params, tokenAddresses, symbols, decimals })
   const metrics = getMetrics(apiPool)
   const liquidityDetails = useLiquidityDetails(params, litePool, composition.totalUsd)

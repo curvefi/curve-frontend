@@ -11,19 +11,19 @@ import type { AdvancedWithdrawFormValues } from './withdraw-form.utils'
 
 /** Derive LP value and balanced withdrawal updates while preserving query state for the USD value. */
 export const createBalancedWithdraw = ({
-  values,
+  lpAmount,
+  decimals,
   tokens,
   tokenCount,
   reserves,
   supply,
-}: {
-  values: Pick<AdvancedWithdrawFormValues, 'lpAmount' | 'decimals'>
+}: Pick<AdvancedWithdrawFormValues, 'lpAmount' | 'decimals'> & {
   tokens: QueryProp<PoolToken>[] | undefined
   tokenCount: number | undefined
   reserves: QueryProp<Decimal[]>
   supply: QueryProp<Decimal>
 }) => {
-  const precision = completeArray(values.decimals)
+  const precision = completeArray(decimals)
   const { data: balances } = reserves
   const { data: totalSupply } = supply
   const amountsUsd = combineQueries([reserves, ...(tokens ?? [])], (balances, ...tokens) =>
@@ -33,7 +33,7 @@ export const createBalancedWithdraw = ({
   )
   const lpAmountUsd = combineQueries([supply, amountsUsd], (totalSupply, amountsUsd) =>
     +totalSupply > 0 && isComplete(amountsUsd)
-      ? maybes([values.lpAmount, decimalDiv(decimalSum(...amountsUsd), totalSupply)], decimalMultiply)
+      ? maybes([lpAmount, decimalDiv(decimalSum(...amountsUsd), totalSupply)], decimalMultiply)
       : undefined,
   )
   const canBalance = totalSupply && balances && precision && !!+totalSupply

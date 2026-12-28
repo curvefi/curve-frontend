@@ -10,61 +10,48 @@ import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import type { PoolQuery } from '@/stellar/queries/query-types'
 import { swapFormValidationSuite } from '@/stellar/queries/validation/swap.validation'
 import type { Decimal } from '@primitives/decimal.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
-import type { SwapFormValues } from '@ui/features/pool-forms/swap/swap-form.utils'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import type { SwapValues, SwapComputed } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { SwapFormQuery } from './types'
+import type { SwapFormContext } from './types'
 import { useSwapLowExchangeRate } from './useSwapLowExchangeRate'
 
+type SwapQuote = SwapComputed & (Pick<SwapValues, 'inputAmount'> | Pick<SwapValues, 'outputAmount'>)
+
 const userDefaultValues = { inputAmount: undefined, outputAmount: undefined, editedSide: 'pay' } as const
-const formOptions = {
-  validation: swapFormValidationSuite,
-  defaultValues: {
-    ...userDefaultValues,
-    isWrapped: false,
-    fromIndex: 0,
-    toIndex: 1,
-    decimals: undefined,
-    maxAmount: undefined,
-    maxOutput: undefined,
-    expectedOutput: undefined,
-    slippage: STELLAR_DEFAULT_SLIPPAGE,
-  },
-}
 
 export function useSwapForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
   const { address: account, connect, isConnected, isConnecting } = useWallet()
   const config = usePoolConfig(poolParams)
   const tokenAddresses = mapQuery(config, config => config.tokens)
-  const { tokens, decimalsData, maxAmounts } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
-  const reserves = usePoolReserves({ ...poolParams, decimals: decimalsData })
-  const form = useForm<SwapFormValues>(formOptions)
-  const { formState, reset, values } = form
+  const inputs = useFormValues<SwapValues, SwapFormContext>({
+    defaultValues: {
+      ...userDefaultValues,
+      isWrapped: false,
+      fromIndex: 0,
+      toIndex: 1,
+      slippage: STELLAR_DEFAULT_SLIPPAGE,
+    },
+    context: { network, pool, account },
+  })
+  const { reset, values } = inputs
   const { fromIndex, toIndex, editedSide } = values
+  const { tokens, poolDecimals: decimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses })
+  const reserves = usePoolReserves({ ...inputs.params, decimals: decimals.data }, editedSide === 'receive')
   const max = maxAmounts?.[fromIndex] ?? DISABLED_Q
-  const maxAmount = max.data
-  const maxOutput = reserves.data?.[toIndex]
-
-  const [params, isDebouncing] = useFormDebounce<SwapFormQuery, 'inputAmount' | 'outputAmount' | 'editedSide'>(
-    { ...values, network, pool, account },
-    userDefaultValues,
-  )
-
+  const maxOutput = mapQuery(reserves, reserves => reserves[toIndex])
+  const params = { ...inputs.params, decimals: decimals.data, maxAmount: max.data, maxOutput: maxOutput.data }
   const { inputAmount, expectedOutput, exchangeRate } = useQuoteQueries(params)
   const lowExchangeRate = useSwapLowExchangeRate(params, exchangeRate)
   const priceImpact = useSwapPriceImpact({ ...params, inputAmount: inputAmount.data }, expectedOutput)
-  useFormSync(form, { decimals: decimalsData, maxAmount, maxOutput, expectedOutput: expectedOutput.data })
-
-  useFormSync(form, { inputAmount: inputAmount.data }, editedSide === 'receive')
-  useFormSync(form, { outputAmount: expectedOutput.data }, editedSide === 'pay')
 
   const {
     onSubmit: submit,
-    isPending: isSwapping,
+    isPending,
     error: swapError,
   } = useSwapMutation({
     ...poolParams,
@@ -72,12 +59,24 @@ export function useSwapForm(poolParams: PoolQuery) {
     tokens: tokenAddresses.data ?? [],
     onReset: () => reset(userDefaultValues),
   })
+  const form = useFormValidation<SwapValues, SwapFormContext, SwapQuote>({
+    inputs,
+    validation: swapFormValidationSuite,
+    computed: {
+      decimals,
+      maxAmount: max,
+      maxOutput,
+      expectedOutput,
+      ...{ pay: { outputAmount: expectedOutput }, receive: { inputAmount } }[editedSide],
+    },
+    isSubmitting: isPending,
+    disabled: shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error || lowExchangeRate.data === undefined,
+  })
   const { onSubmit, lowRateModal } = useSwapFormActions({
     handleSubmit: form.handleSubmit,
     lowExchangeRate,
     onConfirmed: submit,
   })
-  const isPending = isSwapping || formState.isSubmitting
   const fromSymbol = tokens?.[fromIndex]?.data?.symbol
   const toSymbol = tokens?.[toIndex]?.data?.symbol
   return {
@@ -85,9 +84,10 @@ export function useSwapForm(poolParams: PoolQuery) {
     tokens,
     fromSymbol,
     toSymbol,
-    params,
     inputAmount,
     expectedOutput,
+    exchangeRate,
+    priceImpact,
     max,
     canSwapWrapped: false,
     lowExchangeRate,
@@ -99,20 +99,15 @@ export function useSwapForm(poolParams: PoolQuery) {
       toSymbol,
     },
     isPending,
-    isDisabled:
-      isPending || isDebouncing || !formState.isValid || shouldBlockTransaction(priceImpact) || !!lowExchangeRate.error,
-    isLoading:
-      isPending ||
-      config.isLoading ||
-      inputAmount.isLoading ||
-      expectedOutput.isLoading ||
-      priceImpact.isLoading ||
-      lowExchangeRate.isLoading,
+    isDisabled: form.isDisabled,
+    isLoading: form.isLoading || config.isLoading || priceImpact.isLoading || lowExchangeRate.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
-    error: swapError ?? lowExchangeRate.error,
-    formErrors: formState.visibleErrors,
-    onSlippageChange: (newSlippage: Decimal) => form.update({ slippage: newSlippage }),
+    error: swapError ?? lowExchangeRate.error ?? form.error,
+    formErrors: form.formState.visibleErrors,
+    onSlippageChange: (newSlippage: Decimal) => form.update({ slippage: newSlippage }, { mode: 'immediate' }),
+    // TODO: Remove this callback after DEX migrates; use immediate updates directly in the shared controls.
+    onSettingsChange: (updates: Partial<SwapValues>) => form.update(updates, { mode: 'immediate' }),
     onSubmit,
   }
 }

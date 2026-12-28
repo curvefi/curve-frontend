@@ -30,6 +30,8 @@ To run Cypress tests in headless mode:
 ```sh
 yarn cy:run:e2e
 yarn cy:run:component
+yarn cy:run:rpc
+yarn cy:run:stellar
 ```
 
 To run a specific Cypress spec (via the `cy` script):
@@ -70,11 +72,3 @@ RUN_ID=<run-id> WORKFLOW=cypress-flake-detection BRANCH=<workflow-ref> \
 ```
 
 Failure evidence is stored under `artifacts/<artifact-branch>/<run-id>`, including a `failed-job-logs` directory. `ARTIFACT_BRANCH` defaults to `BRANCH` when omitted. The workflow must exist on the default branch before GitHub allows manual dispatches.
-
-### Folder Structure
-
-Tests for each DApp are created in the corresponding directory:
-
-- `tests/cypress/{e2e|component}/{app}`
-
-Helper functions can be found in the `tests/cypress/support/helpers` directory.

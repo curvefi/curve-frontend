@@ -2,6 +2,7 @@ import { FastifyBaseLogger } from 'fastify'
 import { getAddress } from 'viem'
 import { createCurve, type default as curveApi } from '@curvefi/api'
 import { getPoolFilters } from '@curvefi/prices-api/chains'
+import { CURVE_REFRESH_INTERVAL } from '../router.utils'
 import { resolveRpc } from './network-metadata'
 
 export type CurveJS = typeof curveApi
@@ -18,8 +19,6 @@ const FACTORIES = [
   'tricryptoFactory',
   'stableNgFactory',
 ] as const
-
-const ONE_MINUTE = 60000
 
 const setsEqual = <T>(a: ReadonlySet<T>, b: ReadonlySet<T>) => a.size === b.size && !a.difference(b).size
 
@@ -53,7 +52,7 @@ async function fetchPools(instance: CurveInstance, log: FastifyBaseLogger) {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Existing violation before enabling this rule.
-    setTimeout(fetchAllPools, ONE_MINUTE).unref() // refresh every minute, unref to avoid keeping the event loop alive
+    setTimeout(fetchAllPools, CURVE_REFRESH_INTERVAL).unref() // refresh every minute, unref to avoid keeping the event loop alive
   }
   await fetchAllPools({ initial: true })
   log.info({ message: 'pools fetched', chainId: curve.chainId })

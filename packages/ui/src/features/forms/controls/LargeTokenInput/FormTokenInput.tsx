@@ -1,11 +1,9 @@
 import type { Decimal } from '@primitives/decimal.utils'
-import { notFalsyArray } from '@primitives/objects.utils'
+import { getFieldError, type RelatedField } from '@ui/features/forms/getFieldError'
 import type { FormControl } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { FieldName } from '@ui/lib/validation/types'
 import { LargeTokenInput, type LargeTokenInputProps } from './LargeTokenInput'
-
-type RelatedField<TFieldName extends string = string> = TFieldName | { field: TFieldName[]; ignoreTouched: boolean }
 
 /**
  * Binds a token input to a form value, using query errors and an optional maximum.
@@ -16,10 +14,7 @@ export const FormTokenInput = <
   TForm extends Pick<FormControl<Record<TFieldName, Decimal | undefined>>, 'values' | 'formState'>,
   TFieldName extends string,
 >({
-  form: {
-    values,
-    formState: { errors, touchedFields },
-  },
+  form: { values, formState },
   name,
   relatedFields,
   max,
@@ -32,19 +27,7 @@ export const FormTokenInput = <
   relatedFields?: RelatedField<FieldName<TForm['formState']['errors']>>[]
   max?: Pick<NonNullable<LargeTokenInputProps['maxBalance']>, 'chips' | 'onMax'> & { balance: QueryProp<Decimal> }
 }) => {
-  const error =
-    notFalsyArray<RelatedField>([name], relatedFields)
-      .map(f =>
-        typeof f === 'string'
-          ? (name in touchedFields || f in touchedFields) && errors[f]
-          : f.field
-              .map(field => (f.ignoreTouched || name in touchedFields || field in touchedFields) && errors[field])
-              .find(Boolean),
-      )
-      .find(error => !!error) ??
-    validationError ??
-    max?.balance.error ??
-    null
+  const error = getFieldError(formState, name, relatedFields) ?? validationError ?? max?.balance.error ?? null
   return (
     <LargeTokenInput
       {...props}

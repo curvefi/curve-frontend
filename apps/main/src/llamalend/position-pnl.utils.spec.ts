@@ -7,7 +7,7 @@ import { getPositionPnlAndRoi, toPositionCapital } from './position-pnl.utils'
 const USER = '0x00000000000000000000000000000000000000aa'
 const LIQUIDATOR = '0x00000000000000000000000000000000000000bb'
 
-type Leverage = NonNullable<UserCollateralEvent['leverage']>
+type ZapEvent = NonNullable<UserCollateralEvent['leverage']>
 type Liquidation = NonNullable<UserCollateralEvent['liquidation']>
 type UsdPrice = NonNullable<UserCollateralEvents['currentBorrowedPrice']>
 
@@ -20,7 +20,7 @@ const event = ({
   isPositionClosed = false,
 }: Partial<Pick<UserCollateralEvent, 'collateralChange' | 'loanChange' | 'isPositionClosed'>> & {
   price: number | null
-  leverage?: Partial<Leverage> & Pick<Leverage, 'eventType'>
+  leverage?: Partial<ZapEvent> & Pick<ZapEvent, 'eventType'>
   liquidation?: Partial<Liquidation> & Pick<Liquidation, 'liquidator'>
 }): UserCollateralEvent => ({
   type: liquidation ? 'Liquidate' : loanChange < 0 ? 'Repay' : 'Borrow',
@@ -94,7 +94,7 @@ const expectPnl = (
   if (expected.roiC != null) expect(Number(pnl?.collateral.roi)).toBeCloseTo(expected.roiC, 2)
 }
 
-describe('plain borrows', () => {
+describe('unleveraged borrows', () => {
   const open = event({ collateralChange: 10, loanChange: 10_000, price: 2000 })
 
   it('gains when the price rises', () =>
@@ -149,12 +149,16 @@ describe('zap borrows with a swap cost', () => {
       { pnl: 6257, roi: 37.02 },
     ))
 
-  it('counts a zap repay paid from the wallet like a plain repay, as own capital', () => {
-    const plainRepay = event({ loanChange: -5000, price: 2000 })
-    const zapRepay = event({ loanChange: -5000, price: 2000, leverage: { eventType: 'Repay', userBorrowed: 5000 } })
+  it('counts a zap repay paid from the wallet like an unleveraged repay, as own capital', () => {
+    const unleveragedRepay = event({ loanChange: -5000, price: 2000 })
+    const zapRepayEvent = event({
+      loanChange: -5000,
+      price: 2000,
+      leverage: { eventType: 'Repay', userBorrowed: 5000 },
+    })
     // invested 20,000 + 5,000, the negative wallet borrow does not reduce it
-    expectPnl(pnlAt([open, zapRepay], { collateral: 19.9, debt: 15_000, price: 2200 }), { pnl: 3780, roi: 15.12 })
-    expect(capitalAt([open, zapRepay])).toEqual(capitalAt([open, plainRepay]))
+    expectPnl(pnlAt([open, zapRepayEvent], { collateral: 19.9, debt: 15_000, price: 2200 }), { pnl: 3780, roi: 15.12 })
+    expect(capitalAt([open, zapRepayEvent])).toEqual(capitalAt([open, unleveragedRepay]))
   })
 })
 

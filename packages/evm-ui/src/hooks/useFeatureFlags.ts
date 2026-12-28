@@ -24,7 +24,10 @@ export const useNewLlamalendHealth = useBetaChannel
 
 export const useNewPoolForms = useBetaChannel
 
-/** LlamaLend leverage as collateral value ÷ equity */
+/**
+ * LlamaLend leverage as collateral value ÷ equity
+ * TODO: on cleanup, remove `isPositionLeveraged` and rename `isZapLeveraged` to `isLeveraged`
+ */
 export const useLlamalendEquityLeverage = useBetaChannel
 
 /** LlamaLend equity and PNL (ROI %) of borrow positions */

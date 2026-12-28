@@ -19,6 +19,7 @@ type ButtonSize = {
 }
 
 export const MUI_BUTTON_SIZE = {
+  extraExtraSmall: { height: 'xxs', fontSize: 'xs', lineHeight: 'xs' },
   extraSmall: { height: 'xs', fontSize: 'sm', lineHeight: 'md' },
   small: { height: 'sm', fontSize: 'sm', lineHeight: 'md' },
   medium: { height: 'md', fontSize: 'md', lineHeight: 'xl' },
@@ -110,6 +111,7 @@ export const defineMuiButton = ({ Button, Text }: DesignSystem): Components['Mui
         textTransform: 'uppercase',
         transition: Transition,
       },
+      sizeExtraExtraSmall: { ...buttonSize(Text.FontWeight, MUI_BUTTON_SIZE.extraExtraSmall), textTransform: 'none' },
       sizeExtraSmall: { ...buttonSize(Text.FontWeight, MUI_BUTTON_SIZE.extraSmall), textTransform: 'none' },
       sizeSmall: buttonSize(Text.FontWeight, MUI_BUTTON_SIZE.small),
       sizeMedium: buttonSize(Text.FontWeight, MUI_BUTTON_SIZE.medium),

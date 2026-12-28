@@ -46,7 +46,7 @@ export function RemoveCollateralInfoList<ChainId extends IChainId>({
 }) {
   const isNewLlamalendHealth = useNewLlamalendHealth()
   const isOpen = form.isTouched('userCollateral')
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
   const collateral = mapQuery(
@@ -81,10 +81,10 @@ export function RemoveCollateralInfoList<ChainId extends IChainId>({
       prices={q(useRemoveCollateralPrices(params, isOpen))}
       oraclePrice={q(useMarketOraclePrice(params, isOpen))}
       {...getLeverageInfoFields({
-        leverageEnabled: false,
-        collateralLeverageValue: useRemoveCollateralFutureLeverage(params, isOpen && !isEquityLeverage),
-        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
-        isEquityLeverage,
+        showLeverageDetails: false,
+        collateralLeverage: useRemoveCollateralFutureLeverage(params, isOpen && !isEquityLeverageFlag),
+        prevCollateralLeverage: useUserCurrentLeverage(params, isOpen && !isEquityLeverageFlag),
+        isEquityLeverageFlag,
         equityLeverage: useRemoveCollateralEquityLeverage(params, isOpen),
         prevCollateral,
         leverageTotalCollateral: collateral,

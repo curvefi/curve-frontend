@@ -1,10 +1,10 @@
 import { group } from 'vest'
 import { getMarket, hasZapV2 } from '@/llamalend/llama.utils'
 import { MarketTemplate } from '@/llamalend/llamalend.types'
-import { useMarketMaxLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
+import { useMaxCollateralLeverage } from '@/llamalend/queries/market/market-max-leverage.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { validateRange } from '@/llamalend/queries/validation/borrow-fields.validation'
-import { marketLeverageValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
+import { leverageAllowedValidationSuite } from '@/llamalend/queries/validation/leverage.validation'
 import type { IChainId } from '@curvefi/api/lib/interfaces'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { MarketParams, MarketQuery } from '@evm-ui/queries/query-types'
@@ -17,7 +17,7 @@ import { type FieldsOf } from '@ui/lib/validation/types'
 type MaxEquityLeverageQuery = MarketQuery<IChainId> & { range: number }
 type MaxEquityLeverageParams = FieldsOf<MaxEquityLeverageQuery>
 
-/** The highest equity leverage the leverage zap can open at `range` bands, null without zap V2 */
+/** The highest equity leverage ZapV2 can open at `range` bands, null without ZapV2 */
 const { useQuery: useMarketMaxEquityLeverage } = queryFactory({
   queryKey: ({ chainId, marketId, range }: MaxEquityLeverageParams) =>
     ({ name: 'maxEquityLeverage', chainId, marketId, range }) as const,
@@ -27,7 +27,7 @@ const { useQuery: useMarketMaxEquityLeverage } = queryFactory({
   },
   category: 'llamalend.market',
   validationSuite: createValidationSuite(({ chainId, marketId, range }: MaxEquityLeverageParams) => {
-    marketLeverageValidationSuite.run({ chainId, marketId })
+    leverageAllowedValidationSuite.run({ chainId, marketId })
     group('rangeValidationGroup', () => validateRange(range))
   }),
 })
@@ -39,12 +39,14 @@ export const useMaxLeverage = ({
   marketQuery,
   apiMarket,
 }: MarketParams & { marketQuery: QueryProp<MarketTemplate | null>; apiMarket: QueryProp<LlamaMarket | null> }) => {
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const params = { chainId, marketId, range: mapQuery(marketQuery, m => m?.minBands) }
-  const maxLegacyLeverage = useMarketMaxLeverage(params, !isEquityLeverage)
-  const maxEquityLeverage = useMarketMaxEquityLeverage(params, isEquityLeverage)
+  const maxCollateralLeverage = useMaxCollateralLeverage(params, !isEquityLeverageFlag)
+  const maxEquityLeverage = useMarketMaxEquityLeverage(params, isEquityLeverageFlag)
   return {
-    onChain: isEquityLeverage ? maxEquityLeverage : maxLegacyLeverage,
-    api: mapQuery(apiMarket, market => (isEquityLeverage ? market?.maxEquityLeverage : market?.maxLegacyLeverage)),
+    onChain: isEquityLeverageFlag ? maxEquityLeverage : maxCollateralLeverage,
+    api: mapQuery(apiMarket, market =>
+      isEquityLeverageFlag ? market?.maxEquityLeverage : market?.maxCollateralLeverage,
+    ),
   }
 }

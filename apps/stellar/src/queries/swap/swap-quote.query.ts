@@ -1,6 +1,7 @@
 import { readContract } from '@/stellar/features/connect-wallet/stellar-wallet-kit/contract'
 import type { SwapQuoteParams, SwapQuoteQuery } from '@/stellar/features/swap/types'
 import { swapQuoteValidationSuite } from '@/stellar/queries/validation/swap.validation'
+import { maybe } from '@primitives/objects.utils'
 import { SWAP_FIELDS } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 import { fromWei, toWei } from '@ui/lib/decimal'
@@ -44,9 +45,7 @@ export const { useQuery: useSwapQuote } = queryFactory({
       toIndex,
       decimals,
       // use only the key fields relevant to the side being quoted
-      inputAmount: editedSide === 'pay' ? inputAmount : undefined,
-      outputAmount: editedSide === 'receive' ? outputAmount : undefined,
-      maxOutput: editedSide === 'receive' ? maxOutput : undefined,
+      ...maybe(editedSide, side => ({ pay: { inputAmount }, receive: { outputAmount, maxOutput } })[side]),
     }) as const,
   queryFn: async ({
     network,

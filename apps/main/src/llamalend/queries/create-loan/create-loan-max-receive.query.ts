@@ -19,17 +19,17 @@ import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
 type CreateLoanMaxReceiveQuery = Omit<CreateLoanFormQuery, 'userCollateral' | 'debt' | 'routeId'> & {
   userCollateral: Decimal
   userAddress: Address
-  router: RouteProvider | null
+  routeProvider: RouteProvider | null
 }
 type CreateLoanMaxReceiveQueryParams = FieldsOf<CreateLoanMaxReceiveQuery>
 
-export type CreateLoanMaxReceiveParams = Omit<CreateLoanMaxReceiveQueryParams, 'router'> & {
-  leverageProviders?: readonly RouteProvider[] | undefined
+export type CreateLoanMaxReceiveParams = Omit<CreateLoanMaxReceiveQueryParams, 'routeProvider'> & {
+  allowedRouteProviders?: readonly RouteProvider[] | undefined
 }
 
 type CreateLoanMaxReceiveResult = {
   maxDebt: Decimal
-  router?: RouteProvider
+  routeProvider?: RouteProvider
   maxTotalCollateral?: Decimal
   maxLeverage?: Decimal
   userCollateral?: Decimal
@@ -70,7 +70,7 @@ const {
     range,
     leverageEnabled,
     slippage,
-    router,
+    routeProvider,
   }: CreateLoanMaxReceiveQueryParams) =>
     ({
       name: 'createLoanMaxRecv',
@@ -82,7 +82,7 @@ const {
       range,
       leverageEnabled,
       slippage,
-      router,
+      routeProvider,
     }) as const,
   queryFn: async ({
     chainId,
@@ -93,26 +93,26 @@ const {
     range,
     leverageEnabled,
     slippage,
-    router: routerProvider,
+    routeProvider: maybeRouteProvider,
   }: CreateLoanMaxReceiveQuery): Promise<CreateLoanMaxReceiveResult> => {
     const market = getMarket(marketId)
     const [type, impl] = getCreateLoanImplementation(market, leverageEnabled)
     switch (type) {
       case 'zapV2': {
-        const router = assert(routerProvider, 'No router enabled')
+        const routeProvider = assert(maybeRouteProvider, 'No router enabled')
         const zapAddress = getZapAddress(market)
         const getExpected = getExpectedFn({
           chainId,
-          router,
+          router: routeProvider,
           userAddress,
           zapAddress,
           controllerAddress: getControllerAddress(market),
           slippage,
         })
         const result = await impl.createLoanMaxRecv({ userCollateral, range, getExpected })
-        return { router, ...convertNumbers(result) }
+        return { routeProvider, ...convertNumbers(result) }
       }
-      case 'V0': {
+      case 'zapV0': {
         assert(!+userBorrowed, `userBorrowed must be 0 for non-leverage mint markets`)
         const result = await impl.createLoanMaxRecv(userCollateral, range)
         const { maxBorrowable, maxCollateral } = result // leverage and routeIdx fields are unused
@@ -124,27 +124,33 @@ const {
   },
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({
-    debtRequired: false,
-    collateralRequired: true,
-    isMaxDebtRequired: false,
-    isLeverageRequired: false,
+    requireDebt: false,
+    requireCollateral: true,
+    requireMaxDebt: false,
+    requireLeverageEnabled: false,
     ignoreMaxCollateral: true, // allow users to calculate max receive before they have collateral
   }),
 })
 
 export const createLoanRouteMaxReceiveKey = (params: CreateLoanMaxReceiveParams & { routeId?: string | null }) =>
-  createLoanProviderMaxReceiveKey({ ...params, router: params.routeId ? getRouteById(params.routeId).router : null })
+  createLoanProviderMaxReceiveKey({
+    ...params,
+    routeProvider: params.routeId ? getRouteById(params.routeId).router : null,
+  })
 
-const getMaxReceiveProviders = ({ marketId, leverageEnabled, leverageProviders }: CreateLoanMaxReceiveParams) => {
+const getMaxReceiveProviders = ({ marketId, leverageEnabled, allowedRouteProviders }: CreateLoanMaxReceiveParams) => {
   if (!marketId || leverageEnabled == null) return []
   const [type] = getCreateLoanImplementation(marketId, leverageEnabled)
-  return type === 'zapV2' ? (leverageProviders ?? []) : [null]
+  return type === 'zapV2' ? (allowedRouteProviders ?? []) : [null]
 }
 
 export const useCreateLoanMaxReceiveQueries = (params: CreateLoanMaxReceiveParams) =>
   useQueries({
     queries: useMemo(
-      () => getMaxReceiveProviders(params).map(router => getCreateLoanMaxReceiveOptions({ ...params, router })),
+      () =>
+        getMaxReceiveProviders(params).map(routeProvider =>
+          getCreateLoanMaxReceiveOptions({ ...params, routeProvider }),
+        ),
       [params],
     ),
     combine: results => pickQuery(results, pickMaxDebtQuery),
@@ -152,5 +158,7 @@ export const useCreateLoanMaxReceiveQueries = (params: CreateLoanMaxReceiveParam
 
 export const invalidateCreateLoanMaxReceive = async (params: CreateLoanMaxReceiveParams) =>
   await Promise.all(
-    getMaxReceiveProviders(params).map(router => invalidateCreateLoanProviderMaxReceive({ ...params, router })),
+    getMaxReceiveProviders(params).map(routeProvider =>
+      invalidateCreateLoanProviderMaxReceive({ ...params, routeProvider }),
+    ),
   )

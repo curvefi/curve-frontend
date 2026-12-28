@@ -3,7 +3,7 @@ import { useConnection } from 'wagmi'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import { useCreateLoanEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, isLeverageAllowed } from '@/llamalend/llama.utils'
+import { getMarketLeverageSlippage, hasZapV2, isLeverageAllowed } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
 import { useCreateLoanControllerApproval } from '@/llamalend/queries/create-loan/create-loan-controller-approval.query'
 import { getCreateLoanEstimateGasOptions } from '@/llamalend/queries/create-loan/create-loan-estimate-gas.query'
@@ -13,7 +13,7 @@ import {
 } from '@/llamalend/queries/create-loan/create-loan-expected-collateral.query'
 import { useCreateLoanPriceImpact } from '@/llamalend/queries/create-loan/create-loan-price-impact.query'
 import { useCreateLoanPrices } from '@/llamalend/queries/create-loan/create-loan-prices.query'
-import { useControllerDelegationAction } from '@/llamalend/widgets/action-card/hooks/useControllerDelegationAction'
+import { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useLowSolvencyAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -55,7 +55,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     controllerAddress,
     tokens: { borrowToken, collateralToken },
     marketType,
-    leverageProviders,
+    allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
@@ -73,9 +73,9 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
 
   const inputs = useFormValues<CreateLoanFormValues>({
     defaultValues: { ...userDefaultValues, leverageEnabled: false, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress, leverageProviders, slippageType: LEVERAGE },
+    context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
   })
-  const isLeverageSupported = isLeverageAllowed(chainId, controllerAddress)
+  const isLeverageAvailable = isLeverageAllowed(chainId, controllerAddress)
 
   const maxTokenValues = useMaxTokenValues({ market, collateralTokenAddress: collateralToken?.address, inputs })
 
@@ -88,7 +88,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     marketId,
     onReset: () => inputs.reset(userDefaultValues),
     userAddress,
-    leverageProviders,
+    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -107,8 +107,8 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
   useOnChangeCallback(market, () => resetCreateLoanExpectedCollateral(params))
   // use the default market slippage, unless the user changed it in this form
   useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
-  // Clear leverage state if the loaded market is not supported by the current provider
-  useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageSupported === false)
+  // Clear leverage state if leverage is not allowed on the loaded market
+  useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageAvailable === false)
 
   const isControllerApproved = useCreateLoanControllerApproval({
     chainId,
@@ -117,15 +117,20 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     leverageEnabled: values.leverageEnabled,
   })
 
-  const { onSubmit, solvencyModal, delegationModal, ...formActions } = marketFormActions({
+  const { onSubmit, solvencyModal, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    controllerApproval: useControllerApprovalAction({
+      chainId,
+      userAddress,
+      marketId,
+      approval: q(isControllerApproved),
+    }),
     onConfirmed: createLoan,
   })
 
   const expectedCollateral = useCreateLoanExpectedCollateral(params, values.leverageEnabled)
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const equityLeverage = useCreateLoanEquityLeverage(params)
 
   useCallbackSync(useCreateLoanPrices(params), onPricesUpdated)
@@ -144,7 +149,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     borrowToken,
     collateralToken,
     error: formActions.error ?? creationError ?? form.error,
-    leverage: isEquityLeverage
+    leverage: isEquityLeverageFlag
       ? equityLeverage.isZapLeveraged.data
         ? futureOrCurrentQ(equityLeverage.future, equityLeverage.current)
         : null
@@ -156,13 +161,13 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     exchangeRate: mapQuery(expectedCollateral, data => data.avgPrice ?? null),
     isApproved: q(useCreateLoanIsApproved(params)),
     isControllerApproved: q(isControllerApproved),
-    delegationModal,
+    controllerApprovalModal,
     isHighLiquidationRisk,
-    isLeverageSupported,
+    isLeverageAvailable,
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
-    priceImpact: q(useCreateLoanPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when zapv2 is enabled
+    priceImpact: q(useCreateLoanPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
       marketAddress: ammAddress,
@@ -171,7 +176,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
       tokenOut: collateralToken,
       amountIn: decimalSum(params.debt, params.userBorrowed),
       ...pick(params, 'slippage'),
-      enabled: params.leverageEnabled && !!zapAddress,
+      enabled: params.leverageEnabled && !!hasZapV2(market),
       onChange: async (route: RouteResponse | undefined) => {
         form.update({ routeId: route?.id }, { mode: 'immediate' })
         await invalidateCreateLoanRouteQueries(route, params)
@@ -180,7 +185,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
         getCreateLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
       networks,
       zapAddress,
-      providers: leverageProviders,
+      routeProviders: allowedRouteProviders,
     }),
   }
 }

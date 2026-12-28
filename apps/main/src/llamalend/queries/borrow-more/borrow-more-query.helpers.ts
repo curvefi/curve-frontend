@@ -11,7 +11,7 @@ export function getBorrowMoreImplementation(marketId: string | MarketTemplate, l
   const market = getMarket(marketId)
   /**
    * leverageEnabled reflects the position's history, so it can be true for soft-liquidated positions in legacy markets
-   * without Zap v2. Keep direct borrow more available unless the market actually supports Zap v2.
+   * without ZapV2. Keep unleveraged borrow more available unless the market actually supports ZapV2.
    */
   return !!leverageEnabled && hasZapV2(market)
     ? (['zapV2', market.leverageZapV2] as const)
@@ -20,8 +20,8 @@ export function getBorrowMoreImplementation(marketId: string | MarketTemplate, l
 
 /**
  * Determines the borrow more implementation and constructs its argument tuple.
- * For unleveraged markets, returns `[type, impl, [userCollateral, debt]]`.
- * For leveraged markets, returns `[type, impl, [{ userCollateral, userBorrowed, debt, ...route }]]`.
+ * For unleveraged borrow more, returns `[type, impl, [userCollateral, debt]]`.
+ * For leveraged borrow more, returns `[type, impl, [{ userCollateral, userBorrowed, debt, ...route }]]`.
  */
 export function getBorrowMoreImplementationArgs(
   marketId: string | MarketTemplate,
@@ -42,14 +42,14 @@ export function getBorrowMoreImplementationArgs(
     return [type, impl, [userCollateral, debt]] as const
   }
   if (type === 'zapV2') {
-    const routerArgs = {
+    const routeArgs = {
       userCollateral,
       userBorrowed,
       dDebt: debt,
       debt,
       ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
     }
-    return [type, impl, [routerArgs]] as const
+    return [type, impl, [routeArgs]] as const
   }
   throw new Error('Unknown borrow more implementation')
 }
@@ -59,5 +59,7 @@ export function getBorrowMoreImplementationArgs(
  * based on the implementation available and whether leverage is enabled.
  * This is used to determine if leverage queries should be enabled and whether to show that information in the UI.
  */
-export const isLeverageBorrowMore = (marketId: string | MarketTemplate | Nullish, leverageEnabled: boolean | Nullish) =>
-  !!marketId && getBorrowMoreImplementation(marketId, leverageEnabled)[0] === 'zapV2'
+export const isLeveragedBorrowMore = (
+  marketId: string | MarketTemplate | Nullish,
+  leverageEnabled: boolean | Nullish,
+) => !!marketId && getBorrowMoreImplementation(marketId, leverageEnabled)[0] === 'zapV2'

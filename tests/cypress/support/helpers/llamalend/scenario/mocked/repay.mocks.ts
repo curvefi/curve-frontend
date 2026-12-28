@@ -5,9 +5,10 @@ import { TEST_ADDRESS, TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import { assert } from '@primitives/objects.utils'
-import { decimalMinus, decimalSum } from '@ui/lib/decimal'
-import { byMarketType, getRepayFromCollateral, type LoanKind } from '../../kinds'
+import { decimalMinus, decimalSum, ZERO } from '@ui/lib/decimal'
+import { byMarketType, getRepayFromCollateralZap, type LoanKind } from '../../kinds'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
+import type { RepayFrom } from '../types'
 import { repayAssert } from './assert/repay'
 import { createMockLlamaApi } from './llama-api.mocks'
 import {
@@ -22,16 +23,13 @@ import {
   routeMutationMeta,
 } from './shared.mocks'
 
-/** Where the repaid debt comes from: the wallet, or the position collateral sold through the kind's zap */
-type RepayFrom = 'wallet' | 'collateral'
-
 /** How the form repays: from the wallet, with the legacy mint deleverage zap, or through a ZapV2 */
 export type RepayImplementation = 'unleveraged' | 'deleverage' | 'zapV2'
 
 const getImplementation = (kind: LoanKind, repayFrom: RepayFrom): RepayImplementation =>
   repayFrom === 'wallet'
     ? 'unleveraged'
-    : assert(getRepayFromCollateral(kind), `${kind} markets can't repay from the position collateral`)
+    : assert(getRepayFromCollateralZap(kind), `${kind} markets can't repay from the position collateral`)
 
 export const createRepayScenario = ({
   kind,
@@ -147,7 +145,7 @@ export const createRepayScenario = ({
       },
     },
     parameters: normalStubs.parameters,
-    userState: createStub({ collateral: positionCollateral, stablecoin: '0', debt: currentDebt }),
+    userState: createStub({ collateral: positionCollateral, stablecoin: ZERO, debt: currentDebt }),
     userHealth: createStub(oneDecimal(20, 80, 2)),
     loanExists: normalStubs.loanExists,
     userPrices: normalStubs.userPrices,
@@ -165,20 +163,18 @@ export const createRepayScenario = ({
         ? { symbol: collateralToken.symbol, tokenAddress: collateralToken.address }
         : { symbol: 'crvUSD', tokenAddress: CRVUSD_ADDRESS }),
       // only kinds that can repay from the position collateral let the user pick the token
-      hasRepayTokenDropdown: !!getRepayFromCollateral(kind),
+      hasRepayTokenDropdown: !!getRepayFromCollateralZap(kind),
     },
     // the amount is in the repay token
     inputs: { amount: fromCollateral ? collateral : borrow, waitForRoutes: routed && !isBlocked },
     details: {
       debt: {
         current: currentDebt,
-        future: full
-          ? ('0' as const)
-          : decimalMinus(currentDebt, fromCollateral ? expectedBorrowed.totalBorrowed : borrow),
+        future: full ? ZERO : decimalMinus(currentDebt, fromCollateral ? expectedBorrowed.totalBorrowed : borrow),
         symbol: 'crvUSD',
       },
       // the legacy mint deleverage has no leverage value, so it shows no leverage details
-      leverageEnabled: routed,
+      showLeverageDetails: routed,
       closesPosition: full,
     },
     market,

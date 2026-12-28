@@ -21,7 +21,6 @@ import {
   type PoolDepositValues,
   poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
-import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { DepositFormContext } from './types'
@@ -45,8 +44,7 @@ export function useDepositForm(poolParams: PoolQuery) {
 
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues])
 
-  const { tokens, decimals: tokenDecimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses }) ?? {}
-  const decimals = combineQueries([config, ...(tokenDecimals ?? [])], (_, ...decimals) => decimals)
+  const { tokens, poolDecimals: decimals, maxAmounts } = usePoolTokens({ ...inputs.params, tokenAddresses })
   const isSeed = usePoolIsSeed(inputs.params)
   const queryParams = {
     ...inputs.params,

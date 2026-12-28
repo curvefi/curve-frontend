@@ -15,22 +15,22 @@
     "cy:open:e2e": "cypress open --e2e",
     "cy:run:e2e": "wait-on http://localhost:3000 --timeout 1m && cypress run --e2e",
     "cy:open:component": "cypress open --component",
-    "cy:run:component": "cypress run --component --spec 'cypress/component/**/!(*.rpc).cy.{ts,tsx}' --config 'excludeSpecPattern=cypress/component/stellar/**'",
-    "cy:run:rpc": "cypress run --component --spec 'cypress/component/**/*.rpc.cy.{ts,tsx}'",
-    "cy:run:stellar": "cypress run --component --spec 'cypress/component/stellar/**/*.cy.{ts,tsx}'",
+    "cy:run:component": "cypress run --component --spec 'cypress/component/**/*.cy.{ts,tsx}'",
+    "cy:run:rpc": "cypress run --component --spec 'cypress/rpc/**/*.cy.{ts,tsx}'",
+    "cy:run:stellar": "cypress run --component --spec 'cypress/stellar/**/*.cy.{ts,tsx}'",
     "download:artifacts": "node --experimental-strip-types scripts/download-artifacts.ts"
   },
   "dependencies": {
     "@curvefi/ui": "workspace:^"
   },
   "devDependencies": {
-    "@cypress/react": "10.0.1",
+    "@cypress/react": "10.0.2",
     "@cypress/vite-dev-server": "8.0.0",
     "@vitejs/plugin-react": "6.3.1",
-    "cypress": "16.5.0",
+    "cypress": "16.6.0",
     "main": "workspace:^",
     "stellar": "workspace:^",
-    "vite": "8.4.1",
+    "vite": "8.4.4",
     "vite-plugin-svgr": "5.2.0",
     "wait-on": "9.5.1"
   }

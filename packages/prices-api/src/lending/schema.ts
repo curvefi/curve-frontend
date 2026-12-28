@@ -1,5 +1,5 @@
 import { z } from 'zod/v4'
-import { address, camelizeKeys, chain, decimal, hex, leverage, timestamp, tokenUsdPrice } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, timestamp, tokenUsdPrice, zapEvent } from '../schemas'
 
 export const endpoint = z.enum(['crvusd', 'lending'])
 export type Endpoint = z.infer<typeof endpoint>
@@ -89,7 +89,7 @@ const marketCollateralChanges = z.object({
   collateral_price_usd: z.number().nullish(),
   borrowed_price_usd: z.number().nullish(),
   liquidation: marketLiquidation.nullish(),
-  leverage: leverage.nullish(),
+  leverage: zapEvent.nullish(),
   n1: z.number().int().nullish(),
   n2: z.number().int().nullish(),
   oracle_price: z.number().nullish(),
@@ -189,7 +189,7 @@ const userCollateralEvent = z
       .transform(value => value ?? 0),
     loan_change_usd: z.number().nullable(),
     liquidation: liquidation.nullable().optional(),
-    leverage: leverage.nullable().optional(),
+    leverage: zapEvent.nullable().optional(),
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),

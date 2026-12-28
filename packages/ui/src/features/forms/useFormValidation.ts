@@ -1,6 +1,6 @@
 import type { BaseSyntheticEvent } from 'react'
 import type { Suite } from 'vest'
-import { mapRecord, recordEntries } from '@primitives/objects.utils'
+import { mapRecord, objectKeys, pick, recordEntries } from '@primitives/objects.utils'
 import { combineQueryState } from '@ui/features/queries/combine'
 import type { AllowUndefined, Query } from '@ui/features/queries/util'
 import { useShallowData } from '@ui/hooks/useShallowData'
@@ -39,6 +39,7 @@ export function useFormValidation<TValues extends object, TContext extends objec
 }: {
   inputs: FormValues<TValues, TContext>
   validation: Suite<ValidationKey<TValues & TComputed>, string>
+  /** Computed fields override matching inputs for display, validation and submission. */
   computed: { [K in keyof TComputed]: Query<TComputed[K]> }
   isSubmitting: boolean
   disabled?: boolean
@@ -59,6 +60,7 @@ export function useFormValidation<TValues extends object, TContext extends objec
 
   return {
     ...inputs,
+    values: useShallowData<TValues>(pick(data, ...objectKeys(values))),
     params: useShallowData({ ...inputParams, ...computedValues }),
     handleSubmit: (onSubmit => async (event?: BaseSyntheticEvent) => {
       event?.preventDefault()
@@ -89,5 +91,5 @@ export type ValidatedForm<
  * Form fields consumed by controls; update only needs the values argument.
  * @deprecated This is only needed in components used by both useForm and this newer useFormValidation hook.
  **/
-export type FormControl<TValues extends object = FieldValues> = Pick<ValidatedForm<TValues>, 'values'> &
+export type FormControl<TValues extends object = FieldValues> = Pick<ValidatedForm<TValues>, 'values' | 'isTouched'> &
   Pick<ValidatedForm<FieldValues> | UseFormReturn, 'formState'> & { update: (values: Partial<TValues>) => void }

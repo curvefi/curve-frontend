@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import { useMaxRepayTokenValues } from '@/llamalend/features/manage-loan/hooks/useMaxRepayTokenValues'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, isRouterRequired } from '@/llamalend/llama.utils'
+import { getMarketLeverageSlippage, isRouteProviderRequired } from '@/llamalend/llama.utils'
 import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useRepayMutation } from '@/llamalend/mutations/repay.mutation'
 import { useRepayControllerApproval } from '@/llamalend/queries/repay/repay-controller-approval.query'
@@ -19,7 +19,7 @@ import { getRepayImplementationType, type RepayFormFields } from '@/llamalend/qu
 import { invalidateRepayRouteQueries } from '@/llamalend/queries/repay/repay-route-invalidation'
 import type { RepayFormValues } from '@/llamalend/queries/validation/repay.types'
 import { repayFormValidationSuite } from '@/llamalend/queries/validation/repay.validation'
-import { useControllerDelegationAction } from '@/llamalend/widgets/action-card/hooks/useControllerDelegationAction'
+import { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
@@ -40,7 +40,7 @@ const userDefaultValues = { stateCollateral: undefined, userBorrowed: undefined,
 const isRepayRouteRequired = (
   market: MarketTemplate | Nullish,
   { stateCollateral = '0', userBorrowed = '0' }: AllowUndefined<RepayFormFields>,
-) => !!market && isRouterRequired(getRepayImplementationType(market, { stateCollateral, userBorrowed }))
+) => !!market && isRouteProviderRequired(getRepayImplementationType(market, { stateCollateral, userBorrowed }))
 
 export const useRepayForm = <ChainId extends LlamaChainId>({
   networks,
@@ -58,7 +58,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     zapAddress,
     controllerAddress,
     tokens: { borrowToken, collateralToken },
-    leverageProviders,
+    allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
   const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
@@ -77,7 +77,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     marketId,
     onReset: () => inputs.reset(userDefaultValues),
     userAddress,
-    leverageProviders,
+    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -95,9 +95,14 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
 
   const isControllerApproved = useRepayControllerApproval({ chainId, marketId, userAddress, ...values })
 
-  const { onSubmit, delegationModal, ...formActions } = marketFormActions({
+  const { onSubmit, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
-    delegation: useControllerDelegationAction({ chainId, userAddress, marketId, approval: q(isControllerApproved) }),
+    controllerApproval: useControllerApprovalAction({
+      chainId,
+      userAddress,
+      marketId,
+      approval: q(isControllerApproved),
+    }),
     onConfirmed: repay,
   })
 
@@ -116,10 +121,10 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
     collateralToken,
     repayError: formActions.error ?? repayError ?? form.error,
     isControllerApproved: q(isControllerApproved),
-    delegationModal,
+    controllerApprovalModal,
     isApproved: q(useRepayIsApproved(params)),
     exchangeRate: mapQuery(useRepayExpectedBorrowed(params), data => data.avgPrice ?? null),
-    priceImpact: q(useRepayPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when zapv2 is enabled
+    priceImpact: q(useRepayPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
       marketAddress: ammAddress,
@@ -137,7 +142,7 @@ export const useRepayForm = <ChainId extends LlamaChainId>({
         getRepayLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
       networks,
       zapAddress,
-      providers: leverageProviders,
+      routeProviders: allowedRouteProviders,
     }),
     formErrors: useMemo(
       // only show the 'not available' warn when there are no other form errors

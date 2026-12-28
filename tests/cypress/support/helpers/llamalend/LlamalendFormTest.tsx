@@ -170,10 +170,6 @@ export const LlamalendTestProviders = ({ scenario, children }: { scenario: Llama
   )
 
 /** Mounts one LlamaLend form, mocked or on a fork depending on the scenario */
-export const LlamalendFormTest = ({
-  scenario,
-  form,
-  onPricesUpdated = noop,
-}: { scenario: LlamalendScenario; form: LlamalendForm } & Partial<FormProps>) => (
-  <LlamalendTestProviders scenario={scenario}>{FORMS[form]({ onPricesUpdated })}</LlamalendTestProviders>
+export const LlamalendFormTest = ({ scenario, form }: { scenario: LlamalendScenario; form: LlamalendForm }) => (
+  <LlamalendTestProviders scenario={scenario}>{FORMS[form]({ onPricesUpdated: noop })}</LlamalendTestProviders>
 )

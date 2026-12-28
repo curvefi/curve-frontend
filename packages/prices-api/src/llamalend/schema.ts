@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, maybe, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, hex, leverage, lpCoins, timestamp } from '../schemas'
+import { address, camelizeKeys, chain, decimal, hex, lpCoins, timestamp, zapEvent } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),
@@ -348,10 +348,7 @@ const marketUser = z
     collateral: parseFloat(collateral ?? '0'),
   }))
 
-const transformLeverageEvent = <T extends { eventType: string }>({ eventType, ...data }: T) => ({
-  ...data,
-  type: eventType,
-})
+const transformZapEvent = <T extends { eventType: string }>({ eventType, ...data }: T) => ({ ...data, type: eventType })
 
 const collateralEvent = z
   .object({
@@ -379,7 +376,7 @@ const collateralEvent = z
       })
       .transform(camelizeKeys)
       .nullable(),
-    leverage: leverage.nullable(),
+    leverage: zapEvent.nullable(),
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),
@@ -392,7 +389,7 @@ const collateralEvent = z
     collateralChangeUsd: collateralChangeUsd ?? undefined,
     loanChangeUsd: loanChangeUsd ?? undefined,
     liquidation: liquidation ?? undefined,
-    leverage: leverage ? transformLeverageEvent(leverage) : undefined,
+    leverage: leverage ? transformZapEvent(leverage) : undefined,
   }))
 
 const rawGetMarketsResponse = z.object({ count: z.number(), data: z.array(market) })

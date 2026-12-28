@@ -11,7 +11,7 @@ import {
   useRepayFuturePosition,
 } from '@/llamalend/hooks/useFuturePosition'
 import { hasZapV2 } from '@/llamalend/llama.utils'
-import { isLeverageBorrowMore } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
+import { isLeveragedBorrowMore } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import { useMarketOraclePrice } from '@/llamalend/queries/market/market-oracle-price.query'
 import { type UserState, useUserState } from '@/llamalend/queries/user/user-state.query'
 import type { BorrowMoreParams } from '@/llamalend/queries/validation/borrow-more.validation'
@@ -39,15 +39,15 @@ export function useEquityLeverage(
   {
     params,
     futurePosition = DISABLED_Q,
-    isZapBorrow = false,
-  }: { params: UserMarketParams; futurePosition?: QueryProp<UserState | null>; isZapBorrow?: boolean },
+    isZapV2Borrow = false,
+  }: { params: UserMarketParams; futurePosition?: QueryProp<UserState | null>; isZapV2Borrow?: boolean },
   enabled?: boolean,
 ): EquityLeverage {
   const { marketType, controllerAddress, chainId, tokens } = useMarketContext()
   const { address: userAddress } = useConnection()
   const collateralEvents = useUserBorrowEvents({ app: marketType, controllerAddress, chainId, userAddress, tokens })
   const oraclePrice = q(useMarketOraclePrice(params, enabled))
-  const isZapLeveraged = isZapBorrow ? constQ(true) : mapQuery(collateralEvents, events => events.isZapLeveraged)
+  const isZapLeveraged = isZapV2Borrow ? constQ(true) : mapQuery(collateralEvents, events => events.isZapLeveraged)
   return {
     isZapLeveraged,
     current: combineQueries(
@@ -67,7 +67,7 @@ export function useCreateLoanEquityLeverage(params: CreateLoanFormQueryParams) {
     {
       params,
       futurePosition: useCreateLoanFuturePosition(params),
-      isZapBorrow: !!params.leverageEnabled && hasZapV2(market),
+      isZapV2Borrow: !!params.leverageEnabled && hasZapV2(market),
     },
     !!params.leverageEnabled,
   )
@@ -78,7 +78,7 @@ export function useBorrowMoreEquityLeverage(params: BorrowMoreParams) {
   return useEquityLeverage({
     params,
     futurePosition: useBorrowMoreFuturePosition(params),
-    isZapBorrow: isLeverageBorrowMore(market, params.leverageEnabled),
+    isZapV2Borrow: isLeveragedBorrowMore(market, params.leverageEnabled),
   })
 }
 

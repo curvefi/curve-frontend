@@ -14,35 +14,23 @@ import { advancedWithdrawFormValidationSuite } from '@/stellar/queries/validatio
 import { useWithdrawExpectedLp } from '@/stellar/queries/withdraw/withdraw-lp.query'
 import type { Decimal } from '@primitives/decimal.utils'
 import { fromEntries, maybe, range } from '@primitives/objects.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import {
   getPoolDefaultValues,
   LP_TOKEN_DECIMALS,
   poolMaxAmountField,
   poolAmountField,
-  type PoolAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
 import { createBalancedWithdraw } from '@ui/features/pool-forms/withdraw/createBalancedWithdraw'
 import {
   getAdvancedWithdrawParams,
-  type AdvancedWithdrawFormValues,
+  type AdvancedWithdrawValues,
+  type AdvancedWithdrawComputed,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { mapQuery, q } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { WithdrawQuoteParams } from './types'
-
-const formOptions = {
-  validation: advancedWithdrawFormValidationSuite,
-  defaultValues: {
-    maxLpAmount: undefined,
-    decimals: undefined,
-    supply: undefined,
-    seedLock: undefined,
-    expectedLp: undefined,
-    slippage: STELLAR_DEFAULT_SLIPPAGE,
-  },
-}
+import type { WithdrawFormContext, WithdrawQuoteParams } from './types'
 
 export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
@@ -54,45 +42,32 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   const tokenAddresses = mapQuery(config, config => config.tokens)
   const tokenCount = tokenAddresses.data?.length
 
-  const { tokens, decimalsData } = usePoolTokens({ ...poolParams, account, tokenAddresses }) ?? {}
+  const { tokens, poolDecimals: decimals } = usePoolTokens({ ...poolParams, account, tokenAddresses })
   const lpBalance = useTokenBalance({ network, token: pool, account, decimals: LP_TOKEN_DECIMALS })
   const userDefaultValues = useShallow((tokenCount: number | undefined) => ({
     ...maybe(tokenCount, getPoolDefaultValues),
     lpAmount: undefined,
     isBalanced: true,
   }))(tokenCount)
-  const form = useForm<AdvancedWithdrawFormValues>({
-    ...formOptions,
-    defaultValues: { ...formOptions.defaultValues, ...userDefaultValues },
+  const inputs = useFormValues<AdvancedWithdrawValues, WithdrawFormContext>({
+    defaultValues: { ...userDefaultValues, isWrapped: false, slippage: STELLAR_DEFAULT_SLIPPAGE },
+    context: { network, pool, account },
   })
-  const { formState, handleSubmit, update, reset, values } = form
-
-  const [debounced, isDebouncing] = useFormDebounce<
-    AdvancedWithdrawFormValues,
-    PoolAmountField | 'lpAmount' | 'isBalanced'
-  >(values, userDefaultValues)
-  const params: WithdrawQuoteParams = { ...getAdvancedWithdrawParams(debounced), ...poolParams, account }
-  const expectedLp = useWithdrawExpectedLp(params)
-  const priceImpact = useWithdrawPriceImpact(params, expectedLp)
-
-  useFormSync(form, {
-    decimals: decimalsData,
+  const { update, reset, values } = inputs
+  const params: WithdrawQuoteParams = getAdvancedWithdrawParams({
+    ...inputs.params,
+    decimals: decimals.data,
     supply: supply.data,
     seedLock: config.data?.seedLock,
     maxLpAmount: lpBalance.data,
-    expectedLp: expectedLp.data,
-    ...maybe(tokenCount, count =>
-      fromEntries(range(count).map(index => [poolMaxAmountField(index), reserves.data?.[index]])),
-    ),
+    ...fromEntries(range(tokenCount ?? 0).map(index => [poolMaxAmountField(index), reserves.data?.[index]])),
   })
+  const expectedLp = useWithdrawExpectedLp(params)
+  const priceImpact = useWithdrawPriceImpact(params, expectedLp)
 
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues, network, pool, account])
 
-  const {
-    onSubmit,
-    isPending: isWithdrawing,
-    error,
-  } = useWithdrawMutation({
+  const { onSubmit, isPending, error } = useWithdrawMutation({
     ...poolParams,
     account,
     tokens: tokenAddresses.data,
@@ -100,41 +75,58 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     onReset: () => reset(userDefaultValues),
   })
 
+  const form = useFormValidation<AdvancedWithdrawValues, WithdrawFormContext, AdvancedWithdrawComputed>({
+    inputs,
+    validation: advancedWithdrawFormValidationSuite,
+    computed: {
+      decimals,
+      supply,
+      seedLock: mapQuery(config, config => config.seedLock),
+      maxLpAmount: q(lpBalance),
+      ...fromEntries(
+        range(tokenCount ?? 0).map(index => [
+          poolMaxAmountField(index),
+          mapQuery(reserves, reserves => reserves[index]),
+        ]),
+      ),
+      expectedLp,
+    },
+    isSubmitting: isPending,
+    disabled: shouldBlockTransaction(priceImpact),
+  })
+
   const { canBalance, lpAmountUsd, getUpdatesFromLpAmount, getUpdatesFromTokenAmount } = createBalancedWithdraw({
-    values,
+    lpAmount: values.lpAmount,
+    decimals: decimals.data,
     tokens,
     tokenCount,
     reserves,
     supply,
   })
 
-  const isPending = formState.isSubmitting || isWithdrawing
-
-  // TODO: Surface reserves and supply loading/errors in the form, including the LP USD value.
   return {
     canBalance,
     lpAmountUsd: lpAmountUsd.data,
     onLpChange: (lpAmount: Decimal | undefined) => update(getUpdatesFromLpAmount(lpAmount)),
     onBalancedChange: (isBalanced: boolean) =>
-      update({ ...(isBalanced && getUpdatesFromLpAmount(values.lpAmount)), isBalanced }),
+      update({ ...(isBalanced && getUpdatesFromLpAmount(values.lpAmount)), isBalanced }, { mode: 'immediate' }),
     onTokenChange: (index: number, amount: Decimal | undefined) =>
       update({ ...(values.isBalanced && getUpdatesFromTokenAmount(index, amount)), [poolAmountField(index)]: amount }),
     form,
     expectedLp,
     priceImpact,
     hasStaked: false,
-    params,
-    network,
+    params: getAdvancedWithdrawParams(form.params),
     lpBalance: q(lpBalance),
-    onSubmit: handleSubmit(onSubmit),
+    onSubmit: form.handleSubmit(onSubmit),
     isPending,
-    isDisabled: isPending || isDebouncing || !formState.isValid || shouldBlockTransaction(priceImpact),
-    isLoading: isPending || config.isLoading || priceImpact.isLoading,
+    isDisabled: form.isDisabled,
+    isLoading: form.isLoading || config.isLoading || priceImpact.isLoading,
     wallet: { connect, isConnected, isConnecting },
     userAddress: asAddress(account),
-    error,
-    formErrors: formState.visibleErrors,
-    onSlippageChange: (newSlippage: Decimal) => update({ slippage: newSlippage }),
+    error: error ?? form.error,
+    formErrors: form.formState.visibleErrors,
+    onSlippageChange: (newSlippage: Decimal) => update({ slippage: newSlippage }, { mode: 'immediate' }),
     tokens,
     canWithdrawWrapped: false,
     canWithdrawUnbalanced: STELLAR_CAN_WITHDRAW_UNBALANCED,

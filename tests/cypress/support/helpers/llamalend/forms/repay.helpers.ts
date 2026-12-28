@@ -1,5 +1,5 @@
 import { getAddress } from 'viem'
-import { waitForRoutesLoaded } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
+import { checkSwapDetails, waitForRoutesLoaded } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import type { Decimal } from '@primitives/decimal.utils'
 import { notFalsy } from '@primitives/objects.utils'
@@ -28,16 +28,24 @@ export function selectRepayToken({
     .should('have.length', 1)
     .click()
   cy.get(`[data-testid="${tokenIconTestId}"]`, TIMEOUTS['ui.render']).should('be.visible')
-  cy.get('[data-testid^="repay-input-"]', TIMEOUTS['ui.render']).contains(symbol).should('be.visible')
+  cy.get('[data-testid^="repay-input-"]', TIMEOUTS['ui.render'])
+    .contains(symbol, { matchCase: false }) // llamalend.js lowercases the mint symbols
+    .should('be.visible')
 }
 
 export function writeRepayLoanForm(
   scenario: FormScenario,
-  { amount, waitForRoutes }: { amount: Decimal; waitForRoutes?: boolean },
+  { amount, waitForRoutes }: { amount: Decimal | 'max'; waitForRoutes?: boolean },
 ) {
   getRepayInput().clear()
-  getRepayInput().type(amount)
-  getRepayInput().blur() // make sure field is touched to open the action info list
+  if (amount === 'max') {
+    cy.get(
+      '[data-testid^="repay-input-"] [data-testid="input-chip-100%"]',
+      TIMEOUTS[getScenarioTimeout(scenario, 'balances')],
+    ).click({ force: true }) // the chips only show on hover
+  } else {
+    getRepayInput().type(amount)
+  }
   if (waitForRoutes) waitForRoutesLoaded(scenario, 'repay-submit-button')
 }
 
@@ -46,18 +54,25 @@ export const touchRepayLoanForm = () => touchInput(getRepayInput)
 export function checkRepayDetailsLoaded(
   scenario: FormScenario,
   {
-    leverageEnabled,
+    showLeverageDetails,
     debt,
     isPriceChanged = true,
     closesPosition = false,
-  }: { debt: DebtCheck; leverageEnabled?: boolean; isPriceChanged?: boolean; closesPosition?: boolean },
+    hasPriceImpact = true,
+  }: {
+    debt: DebtCheck
+    showLeverageDetails?: boolean
+    isPriceChanged?: boolean
+    closesPosition?: boolean
+    hasPriceImpact?: boolean
+  },
 ) {
   const category = getScenarioTimeout(scenario, 'simulation')
-  cy.get('[data-testid="borrow-leverage-info-list"]', TIMEOUTS['ui.render']).should(
-    leverageEnabled ? 'be.visible' : 'not.exist',
+  cy.get('[data-testid="loan-leverage-details"]', TIMEOUTS['ui.render']).should(
+    showLeverageDetails ? 'be.visible' : 'not.exist',
   )
   cy.get('[data-testid="loan-action-settings"]', TIMEOUTS['ui.render']).should(
-    leverageEnabled ? 'be.visible' : 'not.be.visible',
+    showLeverageDetails ? 'be.visible' : 'not.be.visible',
   )
   // a closed position has no price range left
   if (!closesPosition) {
@@ -69,6 +84,7 @@ export function checkRepayDetailsLoaded(
   getActionValue('borrow-apr', category).should('include', '%')
   checkEstimatedTxCost({ hasValue: scenario.hasApi && scenario.controllerApproved !== false, category })
   checkDebt(scenario, debt)
+  if (showLeverageDetails) checkSwapDetails(scenario, { hasPriceImpact })
   cy.get('[data-testid="loan-form-errors"]').should('not.exist')
 }
 
@@ -77,5 +93,5 @@ export const submitRepayForm = (scenario: SubmitScenario) =>
     form: 'repay',
     message: 'Loan repaid!',
     approvalMessage: 'Approved repayment',
-    approveDelegation: scenario.controllerApproved === false,
+    approveController: scenario.controllerApproved === false,
   })

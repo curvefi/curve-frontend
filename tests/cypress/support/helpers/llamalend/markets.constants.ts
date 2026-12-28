@@ -87,13 +87,8 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     borrowMore: '10',
     repay: '30',
   }),
-  // cbBTC - crvUSD
-  mint('cbbtc', 'MintZap', '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3', cbBTC, {
-    collateral: '1',
-    borrow: '100',
-    borrowMore: '10',
-    repay: '30',
-  }),
+  // cbBTC has no borrowing capacity left under its current cap.
+  mint('cbbtc', 'MintZap', '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3', cbBTC),
 
   lend(
     'one-way-market-1',
@@ -101,6 +96,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0xaade9230AA9161880E13a38C83400d3D1995267b', // WETH - crvUSD
     WETH,
     '0x1Cfabd1937e75E40Fa06B650CB0C8CD233D65C20',
+    { collateral: '1', borrow: '100', borrowMore: '10', repay: '30' },
   ),
   lend(
     'one-way-market-2',
@@ -190,7 +186,6 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0xC77d97cF01737EB7aCE46cAb7cd9F60eC51a40c0', // sDOLA - crvUSD
     sDOLA,
     '0x3A55AAb28B4516ceB565a6e0577285C84F53520a',
-    { collateral: '1', borrow: '0.8', borrowMore: '0.02', repay: '0.7' },
   ),
   lend(
     'one-way-market-v2-1',
@@ -212,6 +207,7 @@ export const TEST_MARKETS: readonly TestMarket[] = [
     '0xFd85e847cDd2549f213E276e4B57B0690169F043', // svZCHF - crvUSD
     svZCHF,
     '0x02385a45868ad548C00609701b35fC4488199DD9',
+    { collateral: '1', borrow: '0.8', borrowMore: '0.02', repay: '0.7' },
   ),
   lend(
     'one-way-market-v2-4',

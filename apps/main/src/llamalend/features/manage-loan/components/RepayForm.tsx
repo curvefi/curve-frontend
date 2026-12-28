@@ -4,10 +4,10 @@ import { AlertRepayDebtToIncreaseHealth } from '@/llamalend/features/manage-liqu
 import { RepayTokenList, type RepayTokenListProps } from '@/llamalend/features/manage-loan/components/RepayTokenList'
 import { RepayTokenOption, useRepayTokens } from '@/llamalend/features/manage-loan/hooks/useRepayTokens'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
-import { hasLeverageValue } from '@/llamalend/llama.utils'
+import { hasZapV2 } from '@/llamalend/llama.utils'
 import type { NetworkDict } from '@/llamalend/llamalend.types'
-import { isRepayLeveraged } from '@/llamalend/queries/repay/repay-query.helpers'
-import { LeverageDelegationModal } from '@/llamalend/widgets/action-card/LeverageDelegationModal'
+import { isZapV2Repay } from '@/llamalend/queries/repay/repay-query.helpers'
+import { ControllerApprovalModal } from '@/llamalend/widgets/action-card/ControllerApprovalModal'
 import { LoanActionSettings } from '@/llamalend/widgets/action-card/LoanActionSettings'
 import { LoanFormTokenInput } from '@/llamalend/widgets/action-card/LoanFormTokenInput'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -80,7 +80,7 @@ export const RepayForm = <ChainId extends IChainId>({
     collateralToken,
     repayError,
     isControllerApproved,
-    delegationModal,
+    controllerApprovalModal,
     isApproved,
     userAddress,
     routes,
@@ -100,7 +100,7 @@ export const RepayForm = <ChainId extends IChainId>({
   const selectedToken = selectedField == 'userBorrowed' ? borrowToken : collateralToken
 
   const fromPosition = isFull.data === false && selectedField === 'stateCollateral'
-  const showLeverage = selectedToken !== borrowToken && hasLeverageValue(market)
+  const showLeverageDetails = selectedToken !== borrowToken && hasZapV2(market)
   const { update: updateForm, formState } = form
   const isSelectedDirty = formState.dirtyFields[selectedField]
 
@@ -137,7 +137,7 @@ export const RepayForm = <ChainId extends IChainId>({
           form={form}
           isControllerApproved={isControllerApproved.data}
           tokens={{ collateralToken, borrowToken }}
-          showLeverage={showLeverage}
+          showLeverageDetails={showLeverageDetails}
           isInSoftLiquidation={isInSoftLiquidation}
         />
       }
@@ -178,7 +178,7 @@ export const RepayForm = <ChainId extends IChainId>({
         }
       />
       <LoanActionSettings
-        show={showLeverage}
+        show={showLeverageDetails}
         slippage={values.slippage}
         onSlippageChange={slippage => updateForm({ slippage }, { mode: 'immediate' })}
         routes={routes}
@@ -193,7 +193,7 @@ export const RepayForm = <ChainId extends IChainId>({
       <EvmFormButton
         pending={isPending}
         loading={isLoading}
-        disabled={form.isDisabled || shouldBlockTransaction(priceImpact, isRepayLeveraged(values))}
+        disabled={form.isDisabled || shouldBlockTransaction(priceImpact, isZapV2Repay(values))}
         label={[
           [isControllerApproved.data, isApproved.data].includes(false) && t`Approve`,
           notFalsy(t`Repay`, fromPosition && t`from Position`).join(' '),
@@ -211,7 +211,7 @@ export const RepayForm = <ChainId extends IChainId>({
         handledErrors={notFalsy('userBorrowed', 'stateCollateral', max[selectedField]?.fieldName)}
         userAddress={userAddress}
       />
-      <LeverageDelegationModal {...delegationModal} />
+      <ControllerApprovalModal {...controllerApprovalModal} />
     </Form>
   )
 }

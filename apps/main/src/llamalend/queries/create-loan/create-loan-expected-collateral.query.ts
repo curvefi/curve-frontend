@@ -80,7 +80,7 @@ export const {
     switch (type) {
       case 'zapV2':
         return convertNumbers(await impl.createLoanExpectedCollateral({ userCollateral, debt, ...parseRoute(routeId) }))
-      case 'V0': {
+      case 'zapV0': {
         assert(!+userBorrowed, `userBorrowed must be 0 for non-leverage mint markets`)
         const { collateral, leverage } = await impl.createLoanCollateral(userCollateral, debt)
         return convertNumbers({ userCollateral, leverage, totalCollateral: collateral })
@@ -90,5 +90,5 @@ export const {
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({ debtRequired: true, isLeverageRequired: true }),
+  validationSuite: createLoanQueryValidationSuite({ requireDebt: true, requireLeverageEnabled: true }),
 })

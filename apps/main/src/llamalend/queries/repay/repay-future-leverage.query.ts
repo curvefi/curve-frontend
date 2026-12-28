@@ -45,5 +45,5 @@ export const { useQuery: useRepayFutureLeverage, invalidate: invalidateRepayFutu
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false, requireLeverageValue: true }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false, requireZapV2: true }),
 })

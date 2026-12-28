@@ -80,7 +80,7 @@ export function RepayLoanInfoList({
   marketType,
   isControllerApproved,
   tokens: { collateralToken, borrowToken },
-  showLeverage,
+  showLeverageDetails,
   form: {
     params,
     params: { isFull },
@@ -92,13 +92,13 @@ export function RepayLoanInfoList({
   marketType: MarketType
   isControllerApproved: boolean | undefined
   tokens: { collateralToken: Token | undefined; borrowToken: Token | undefined }
-  showLeverage: boolean | undefined
+  showLeverageDetails: boolean | undefined
   form: ValidatedForm<RepayFormValues, UserMarketParams<IChainId>, RepayCalculatedValues>
   isInSoftLiquidation?: boolean
 }) {
   const isNewLlamalendHealth = useNewLlamalendHealth()
   const isOpen = isTouched('stateCollateral', 'userBorrowed')
-  const isEquityLeverage = useLlamalendEquityLeverage()
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
   const prevLoanState = usePrevLoanState({ params, collateralToken, borrowToken }, isOpen)
   const { prevCollateral, prevDebt } = prevLoanState
   const { debt, debtDelta } = useRepayRemainingDebt({ params, prevDebt }, isOpen)
@@ -137,11 +137,11 @@ export function RepayLoanInfoList({
         isOpen && !!isFull,
       )}
       {...getLeverageInfoFields({
-        // we need to use the leverage implementations to do any swap. deleverage implementation cannot show the expected values
-        leverageEnabled: showLeverage,
-        collateralLeverageValue: useRepayFutureLeverage(params, isOpen && !isEquityLeverage),
-        prevCollateralLeverageValue: useUserCurrentLeverage(params, isOpen && !isEquityLeverage),
-        isEquityLeverage,
+        // we need to use ZapV2 to do any swap. The deleverage zap cannot show the expected values
+        showLeverageDetails,
+        collateralLeverage: useRepayFutureLeverage(params, isOpen && !isEquityLeverageFlag),
+        prevCollateralLeverage: useUserCurrentLeverage(params, isOpen && !isEquityLeverageFlag),
+        isEquityLeverageFlag,
         equityLeverage: useRepayEquityLeverage(params, debt, isOpen),
         prevCollateral,
         collateralDelta,

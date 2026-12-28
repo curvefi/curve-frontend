@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react'
-import { useConnection, useEnsName } from 'wagmi'
+import { normalize } from 'viem/ens'
+import { useConnection, useEnsAddress, useEnsName } from 'wagmi'
 import { useDexAppStats, useDexRoutes } from '@/dex/hooks/useDexAppStats'
 import { networks as lendNetworks } from '@/lend/networks'
 import { useLlamalendAppStats } from '@/llamalend/hooks/useLlamalendAppStats'
@@ -8,17 +9,18 @@ import { useWallet } from '@evm-ui/features/connect-wallet'
 import { WagmiConnectModal } from '@evm-ui/features/connect-wallet/ui/WagmiConnectModal'
 import {
   APP_LINK,
-  Pages,
   AppMenuOption,
   type AppName,
   createChainOption,
   createChainOptions,
   LlamalendApps,
+  Pages,
   routeToPage,
 } from '@evm-ui/shared/routes'
 import { EvmBanners } from '@evm-ui/shared/ui/EvmBanners'
 import { shortenAddress } from '@evm-ui/utils'
 import type { NetworkDef, NetworkMapping } from '@legacy-ui/utils'
+import { type Address, EVM_ADDRESS_HEX_PATTERN } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { mapRecord, maybe } from '@primitives/objects.utils'
 import { useLocation, useMatches } from '@tanstack/react-router'
@@ -30,6 +32,7 @@ import { PageLayout } from '@ui/features/layout/PageLayout'
 import { getNetworkSwitchHref } from '@ui/features/layout/switch-chain/switch-policies'
 import type { Maintenance } from '@ui/features/maintenance/hooks/useMaintenance'
 import { type TvlSource, useNetworksTVL } from '@ui/features/queries/prices-networks.query'
+import { constQ, DISABLED_Q, q } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { EXTERNAL_LINKS } from '@ui/lib/resource.constants'
 
@@ -74,6 +77,25 @@ const resolveLinks = ({ blockchainId, pathname }: { blockchainId: string; pathna
   }))
 
 const EXTERNAL_APPS = [{ href: EXTERNAL_LINKS.curve.labs, label: t`Labs` }]
+
+const tryNormalizeEns = (input: string | undefined) => {
+  try {
+    if (input?.includes('.')) return normalize(input)
+  } catch {
+    /* ignore invalid ens while typing */
+  }
+}
+
+const useAddress = (input: string | undefined) => {
+  const name = tryNormalizeEns(input)
+  const ens = useEnsAddress({ name, chainId: Chain.Ethereum })
+  return name ? q(ens) : input ? constQ(EVM_ADDRESS_HEX_PATTERN.test(input) ? (input as Address) : null) : DISABLED_Q
+}
+
+const useAddressLabel = (address: Address) => {
+  const ens = useEnsName({ address })
+  return ens.data ? q({ data: ens.data, isLoading: ens.isLoading, error: ens.error }) : constQ(shortenAddress(address))
+}
 
 export const GlobalLayout = <TId extends string, TChainId extends number>({
   children,
@@ -138,7 +160,12 @@ export const GlobalLayout = <TId extends string, TChainId extends number>({
       }
       userAddress={address}
       connectModal={<WagmiConnectModal />}
-      footer={<Footer sections={getFooterSections(sectionLinks)} />}
+      footer={
+        <Footer
+          sections={getFooterSections(sectionLinks)}
+          impersonation={{ placeholder: t`0x… or name.eth`, useAddress, useAddressLabel }}
+        />
+      }
     >
       {children}
     </PageLayout>

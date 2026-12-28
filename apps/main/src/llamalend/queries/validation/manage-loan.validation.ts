@@ -1,7 +1,7 @@
 import { group } from 'vest'
 import {
   validateIsFull,
-  validateLeverageValuesSupported,
+  validateZapV2,
   validateMaxCollateral,
   validateUserCollateral,
 } from '@/llamalend/queries/validation/borrow-fields.validation'
@@ -41,18 +41,18 @@ export const collateralValidationSuite = createValidationSuite((params: Collater
   collateralValidationGroup(params),
 )
 
-export const leverageCollateralValidationSuite = createValidationSuite((params: CollateralParams) => {
+export const zapV2CollateralValidationSuite = createValidationSuite((params: CollateralParams) => {
   collateralValidationGroup(params)
-  validateLeverageValuesSupported(params.marketId)
+  validateZapV2(params.marketId)
 })
 
-export const leverageUserMarketValidationSuite = createValidationSuite(
+export const zapV2UserMarketValidationSuite = createValidationSuite(
   ({ chainId, marketId, userAddress }: UserMarketParams) => {
     chainValidationGroup({ chainId })
     llamaApiValidationGroup({ chainId })
     marketIdValidationGroup({ marketId })
     evmAddressValidationGroup({ evmAddress: userAddress })
-    validateLeverageValuesSupported(marketId)
+    validateZapV2(marketId)
   },
 )
 

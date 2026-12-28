@@ -50,13 +50,13 @@ export const { useQuery: useCreateLoanPriceImpact, invalidate: invalidateCreateL
         })
         return decimal(priceImpact) ?? null
       }
-      case 'V0':
+      case 'zapV0':
         return decimal(await impl.priceImpact(userCollateral, debt)) ?? null
       case 'unleveraged':
         return '0' // there is no price impact, user repays debt directly
     }
   },
   category: 'llamalend.createLoan',
-  validationSuite: createLoanQueryValidationSuite({ debtRequired: true, isLeverageRequired: true }),
+  validationSuite: createLoanQueryValidationSuite({ requireDebt: true, requireLeverageEnabled: true }),
   dependencies: params => [createLoanExpectedCollateralQueryKey(params)],
 })

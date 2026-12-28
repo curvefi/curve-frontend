@@ -34,7 +34,7 @@ type RepayOptions = {
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   onReset: () => void
   userAddress: Address | undefined
-  leverageProviders: readonly RouteProvider[] | undefined
+  allowedRouteProviders: readonly RouteProvider[] | undefined
 }
 
 const approveRepay = async (
@@ -85,7 +85,7 @@ export const useRepayMutation = ({
   network: { chainId },
   marketId,
   userAddress,
-  leverageProviders,
+  allowedRouteProviders,
   ...props
 }: RepayOptions) => {
   const config = useConfig()
@@ -120,7 +120,11 @@ export const useRepayMutation = ({
       })
       return { hash: await repay(market, variables) }
     },
-    validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: true, leverageProviders }),
+    validationSuite: repayValidationSuite({
+      requireLeverageSupported: false,
+      validateMax: true,
+      allowedRouteProviders,
+    }),
     pendingMessage: (mutation, { market }) => t`Repaying loan... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Loan repaid! ${formatTokenAmounts(market, mutation)}`,
     ...props,

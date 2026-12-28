@@ -2,6 +2,7 @@ import { STELLAR_NETWORKS_BY_ID } from '@/stellar/lib/networks'
 import type { Address } from '@primitives/address.utils'
 import { assert, maybe, type Nullish } from '@primitives/objects.utils'
 import { shortenString } from '@primitives/string.utils'
+import { isAccountAddress } from './stellar-wallet-kit/wallet'
 
 export type StellarAddress = `G${string}` // todo: rename to StellarUser
 export type StellarContract = `C${string}`
@@ -16,6 +17,9 @@ export const STELLAR_CONTRACT_PATTERN = /^C[A-D][A-Z2-7]{54}$/
  */
 export const asAddress = <T extends StellarAddress | StellarContract | Nullish>(address: T) =>
   maybe(address, a => a as string as Address)
+
+/** Validates Stellar address format and cast as EVM address. */
+export const isValidAddress = (address: string): address is Address => isAccountAddress(address)
 
 /** Restores the Stellar contract type after crossing a shared EVM-address UI boundary. */
 export const asStellarContract = <T extends Address | Nullish>(address: T) =>

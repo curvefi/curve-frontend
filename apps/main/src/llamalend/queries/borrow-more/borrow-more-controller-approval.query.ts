@@ -4,14 +4,14 @@ import { queryFactory } from '@ui/features/queries/factory'
 import type { FieldsOf } from '@ui/lib/validation/types'
 import { getBorrowMoreImplementation } from './borrow-more-query.helpers'
 
-type LeverageParams = FieldsOf<UserMarketQuery & { leverageEnabled: boolean }>
-type LeverageQuery = UserMarketQuery & { leverageEnabled: boolean }
+type LeverageEnabledParams = FieldsOf<UserMarketQuery & { leverageEnabled: boolean }>
+type LeverageEnabledQuery = UserMarketQuery & { leverageEnabled: boolean }
 
 export const { useQuery: useBorrowMoreControllerApproval, fetchQuery: fetchBorrowMoreControllerApproval } =
   queryFactory({
-    queryKey: ({ chainId, marketId, userAddress, leverageEnabled = false }: LeverageParams) =>
+    queryKey: ({ chainId, marketId, userAddress, leverageEnabled = false }: LeverageEnabledParams) =>
       ({ name: 'borrowMoreIsControllerApproved', chainId, marketId, userAddress, leverageEnabled }) as const,
-    queryFn: async ({ marketId, userAddress, leverageEnabled }: LeverageQuery) => {
+    queryFn: async ({ marketId, userAddress, leverageEnabled }: LeverageEnabledQuery) => {
       const [type, impl] = getBorrowMoreImplementation(marketId, leverageEnabled)
       return type !== 'zapV2' || (await impl.isControllerApproved(userAddress))
     },

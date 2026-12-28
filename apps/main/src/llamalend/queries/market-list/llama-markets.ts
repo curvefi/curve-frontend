@@ -8,7 +8,7 @@ import {
   calculateMarketSolvency,
   calculateMintMarketTvlUsd,
   createGetBadDebtMarket,
-  getMarketLeverageConfig,
+  getLeverageAllowlistEntry,
   isLeverageAllowed,
   lowSolvencyDeprecatedMessage,
 } from '@/llamalend/llama.utils'
@@ -107,7 +107,7 @@ export type LlamaMarket = {
   rewards: CampaignRewards[]
   isFavorite: boolean
   /** The theoretical max leverage from the Max LTV, 1 / (1 - Max LTV) */
-  maxLegacyLeverage: number | null
+  maxCollateralLeverage: number | null
   /** The highest equity leverage a user can open, collateral value ÷ equity */
   maxEquityLeverage: number | null
   deprecatedMessage: string | null
@@ -125,16 +125,16 @@ const toMarketVersion = (version: number): MarketVersion =>
 export const scaledFractionToPercent = (value: number): Decimal =>
   decimalDiv(assert(decimal(value), `Invalid scaled discount: ${value}`), '10000000000000000')
 
-/** Max equity leverage needs the zap V2, so the V0 zap mint markets have none */
+/** Max equity leverage needs ZapV2, so the ZapV0 mint markets have none */
 const getAllowedLeverage = (
   blockchainId: Chain,
   controllerAddress: Address,
   { leverage, maxEquityLeverage }: { leverage: number | null; maxEquityLeverage: number | null },
-): Pick<LlamaMarket, 'maxLegacyLeverage' | 'maxEquityLeverage'> => {
+): Pick<LlamaMarket, 'maxCollateralLeverage' | 'maxEquityLeverage'> => {
   const chainId = requireChainId(blockchainId)
   return {
-    maxLegacyLeverage: isLeverageAllowed(chainId, controllerAddress) ? leverage : null,
-    maxEquityLeverage: getMarketLeverageConfig(chainId, controllerAddress) ? maxEquityLeverage : null,
+    maxCollateralLeverage: isLeverageAllowed(chainId, controllerAddress) ? leverage : null,
+    maxEquityLeverage: getLeverageAllowlistEntry(chainId, controllerAddress) ? maxEquityLeverage : null,
   }
 }
 

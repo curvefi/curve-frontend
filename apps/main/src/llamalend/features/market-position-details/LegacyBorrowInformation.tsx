@@ -38,11 +38,11 @@ export const LegacyBorrowInformation = ({
 }: LegacyBorrowInformationProps) => {
   const userState = useUserState(params)
   const { data: userStateValue } = userState
-  const isEquityLeverage = useLlamalendEquityLeverage()
-  const collateralLeverage = useUserCurrentLeverage(params, !isEquityLeverage)
+  const isEquityLeverageFlag = useLlamalendEquityLeverage()
+  const collateralLeverage = useUserCurrentLeverage(params, !isEquityLeverageFlag)
   const equityLeverage = useEquityLeverage({ params })
   const carryApr = useCarryApr({ params })
-  const leverage = isEquityLeverage
+  const leverage = isEquityLeverageFlag
     ? equityLeverage.isZapLeveraged.data && equityLeverage.current
     : isPositionLeveraged(collateralLeverage.data) && q(collateralLeverage)
   const oraclePrice = useMarketOraclePrice(params)
@@ -126,7 +126,7 @@ export const LegacyBorrowInformation = ({
             color: getLeverageValueColor(leverage.data),
           }}
           valueTooltip={
-            isEquityLeverage
+            isEquityLeverageFlag
               ? {
                   title: t`Leverage`,
                   body: <LeverageTooltipContent equityLeverage={equityLeverage} />,

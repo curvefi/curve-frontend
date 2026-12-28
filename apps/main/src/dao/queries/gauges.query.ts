@@ -39,6 +39,7 @@ const formatGaugeTitle = (poolName: string | undefined, marketName: string | und
 export const {
   useQuery: useGauges,
   getQueryData: getGauges,
+  invalidate: invalidateGauges,
   refetchQuery: refetchGauges,
 } = queryFactory({
   queryKey: () => ({ name: 'gauges', version: 4 }) as const,

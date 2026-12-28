@@ -9,10 +9,12 @@ declare module '@mui/material/Button' {
   export interface ButtonPropsColorOverrides extends ButtonColors {}
 
   export interface ButtonPropsSizeOverrides {
+    extraExtraSmall: true
     extraSmall: true
   }
 
   export interface ButtonClasses {
+    sizeExtraExtraSmall: string
     sizeExtraSmall: string
   }
 

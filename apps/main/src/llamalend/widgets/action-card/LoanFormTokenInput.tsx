@@ -19,7 +19,7 @@ import type { FieldName } from '@ui/lib/validation/types'
 type WalletBalanceProps = NonNullable<LargeTokenInputProps['walletBalance']>
 
 export type LoanFormTokenInputProps<
-  TForm extends FormControl<Record<TFieldName, Decimal | undefined>>,
+  TForm extends Pick<FormControl<Record<TFieldName, Decimal | undefined>>, 'values' | 'update' | 'formState'>,
   TFieldName extends string,
   TMaxFieldName extends FieldName<TForm['formState']['errors']>,
 > = {
@@ -58,7 +58,7 @@ export type LoanFormTokenInputProps<
  * A large token input field for loan forms, with balance and max handling.
  */
 export const LoanFormTokenInput = <
-  TForm extends FormControl<Record<TFieldName, Decimal | undefined>>,
+  TForm extends Pick<FormControl<Record<TFieldName, Decimal | undefined>>, 'values' | 'update' | 'formState'>,
   TFieldName extends string,
   TMaxFieldName extends FieldName<TForm['formState']['errors']>,
 >({

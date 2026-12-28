@@ -17,7 +17,7 @@ import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useWithdrawQuoteQueries } from '@ui/features/pool-forms/withdraw/useWithdrawQuoteQueries'
 import { oneCoinWithdrawDefaultValues as userDefaultValues } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
-import { mapQuery } from '@ui/features/queries/util'
+import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { decimalEqual } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useWithdrawMutation } from '../withdraw.mutation'
@@ -56,12 +56,13 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
 
   // curve-js has no wrapped one-coin quote or withdrawal for lending pools with a zap.
   const canWithdrawWrapped = !!hasWrapped(pool) && !(pool?.isLending && pool.zap)
-  const { max, expectedLp, quotedAmount, minimumReceived, params, priceImpact } = useWithdrawQuoteQueries({
+  const { max, expectedLp, quotedAmount, params, priceImpact } = useWithdrawQuoteQueries({
     poolParams,
-    values: { ...values, supply: supply.data },
+    values,
     debounced: inputs.params,
     isDebouncing,
     decimals,
+    supply,
     lpBalance: lpTokenBalance,
     enabled: !isWrapped || canWithdrawWrapped,
     useWithdrawMaxAmount,
@@ -81,6 +82,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       supply,
+      seedLock: DISABLED_Q,
       maxLpAmount: lpTokenBalance,
       poolReserve: mapQuery(reserves, reserves => reserves[index]),
       expectedLp,
@@ -101,12 +103,11 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
 
   useEffect(() => reset({ ...userDefaultValues, tokenIndex: 0 }), [reset, isWrapped, chainId, poolAddress, userAddress])
 
-  const onMax = () => update({ amount: max.data, isMax: true })
+  const onMax = () => update({ amount: max.data, isMax: true }, { mode: 'immediate' })
 
   return {
     form,
     params,
-    minimumReceived,
     tokens,
     index,
     max,
@@ -114,7 +115,6 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     expectedLp,
     priceImpact,
     hasStaked: Number(gaugeTokenBalance.data) > 0,
-    toSymbol: tokens?.[index]?.data?.symbol,
     inputDisabled: isPending || !tokens?.[index]?.data || !supply.data || !+supply.data,
     wrapped: canWithdrawWrapped
       ? { checked: isWrapped, onChange: (isWrapped: boolean) => update({ isWrapped }, { mode: 'immediate' }) }
@@ -129,8 +129,6 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     onSubmit: form.handleSubmit(onSubmit),
     isPending,
     isLoading: isPoolLoading || form.isLoading || priceImpact.isLoading,
-    isDisabled: form.isDisabled,
     error: error ?? form.error,
-    formErrors: form.formState.visibleErrors,
   }
 }

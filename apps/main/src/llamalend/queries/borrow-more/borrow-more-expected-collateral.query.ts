@@ -1,6 +1,6 @@
 import { getBorrowMoreImplementationArgs } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import type { BorrowMoreParams, BorrowMoreQuery } from '@/llamalend/queries/validation/borrow-more.validation'
-import { borrowMoreLeverageValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
+import { leveragedBorrowMoreValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { queryFactory } from '@ui/features/queries/factory'
 
@@ -76,5 +76,5 @@ export const {
     return castFieldsToDecimal(await impl.borrowMoreExpectedCollateral(...args))
   },
   category: 'llamalend.borrowMore',
-  validationSuite: borrowMoreLeverageValidationSuite,
+  validationSuite: leveragedBorrowMoreValidationSuite,
 })

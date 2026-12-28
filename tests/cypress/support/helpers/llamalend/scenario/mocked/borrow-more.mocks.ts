@@ -3,8 +3,8 @@ import { isLendMarket } from '@/llamalend/llama.utils'
 import { oneDecimal, oneInt } from '@cy/support/generators'
 import { TEST_TX_HASH } from '@cy/support/helpers/test-account'
 import { decimalSum } from '@ui/lib/decimal'
-import { getLeverageToggle } from '../../forms/create-loan.helpers'
-import { hasLeveragedBorrowMore, type LoanKind } from '../../kinds'
+import { getLeverageMode } from '../../forms/create-loan.helpers'
+import { isLeveragedBorrowMoreAvailable, type LoanKind } from '../../kinds'
 import { seedLendMarketSolvencyQueries } from '../../query-cache.helpers'
 import { createIsApprovedStub, createStub, createSyncStub, createTransactionStub } from '../../test-stub.utils'
 import { borrowMoreAssert } from './assert/borrow-more'
@@ -22,7 +22,7 @@ import {
 
 export const createBorrowMoreScenario = ({
   kind,
-  withLeverage = false,
+  leverageEnabled = false,
   approved = true,
   withCollateral = false,
   routeCalldata,
@@ -31,7 +31,7 @@ export const createBorrowMoreScenario = ({
 }: {
   kind: LoanKind
   /** Whether the test case turns leverage on, only kinds with leveraged borrow more support it */
-  withLeverage?: boolean
+  leverageEnabled?: boolean
   approved?: boolean
   /** Whether the test case also adds collateral from the wallet */
   withCollateral?: boolean
@@ -58,10 +58,6 @@ export const createBorrowMoreScenario = ({
     borrowMore: createTransactionStub(TEST_TX_HASH),
     borrowMoreApprove,
     borrowMorePrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
-    borrowMoreExpectedCollateral: createStub(leverageMetrics()),
-    borrowMoreFutureLeverage: createStub(oneDecimal(1.1, 6, 2)),
-    borrowMorePriceImpact: createStub(oneDecimal(0.01, 1, 3)),
-    maxLeverage: createStub(oneDecimal(1.5, 10, 2)),
     loanExists: createStub(true),
     userPrices: createStub([oneDecimal(2500, 4200, 2), oneDecimal(2200, 3900, 2)]),
   } as const
@@ -93,7 +89,7 @@ export const createBorrowMoreScenario = ({
     userPrices: normalStubs.userPrices,
   } as const
 
-  if (withLeverage) mockRouterRoutes(routeCalldata)
+  if (leverageEnabled) mockRouterRoutes(routeCalldata)
 
   const leverageZapV2 = {
     hasLeverage: () => true,
@@ -164,7 +160,7 @@ export const createBorrowMoreScenario = ({
     borrowMore: normalStubs.borrowMore,
     borrowMorePrices: normalStubs.borrowMorePrices,
   }
-  const { market, rates } = createMockLoanMarket({
+  const { market, testMarket, rates } = createMockLoanMarket({
     kind,
     loan,
     leverageZapV2,
@@ -177,15 +173,15 @@ export const createBorrowMoreScenario = ({
 
   if (isLendMarket(market)) seedLendMarketSolvencyQueries({ chainId: MOCK_CHAIN_ID, market, solvencyPercent: 100 })
 
-  const leverage = getLeverageToggle(hasLeveragedBorrowMore(kind), withLeverage)
+  const leverageMode = getLeverageMode(isLeveragedBorrowMoreAvailable(testMarket), leverageEnabled)
   return {
-    inputs: { debt: borrow, userCollateral, leverage, waitForRoutes: withLeverage && !isBlocked },
-    details: { expectedCurrentDebt, expectedFutureDebt, leverage, borrowedSymbol: 'crvUSD' },
+    inputs: { debt: borrow, userCollateral, leverageMode, waitForRoutes: leverageEnabled && !isBlocked },
+    details: { expectedCurrentDebt, expectedFutureDebt, leverageMode, borrowedSymbol: 'crvUSD' },
     market,
     llamaApi: createMockLlamaApi(market),
     controllerApproved,
     assert: borrowMoreAssert({
-      withLeverage,
+      leverageEnabled,
       approved,
       controllerApproved,
       controllerApproval,

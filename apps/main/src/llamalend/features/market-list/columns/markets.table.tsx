@@ -89,7 +89,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
       }),
     ]),
     ...inGroup(t`Markets`, [
-      columnHelper.accessor(row => row.maxLegacyLeverage ?? undefined, {
+      columnHelper.accessor(row => row.maxCollateralLeverage ?? undefined, {
         id: MarketColumnId.MaxLeverage,
         header: MARKET_TITLES[MarketColumnId.MaxLeverage],
         cell: MaxLeverageCell,

@@ -54,16 +54,16 @@ export const CreateLoanInfoList = <ChainId extends IChainId>({
       prevLoanToValue={constQ('0')}
       oraclePrice={q(useMarketOraclePrice(params, isOpen))}
       gas={q(useCreateLoanEstimateGas({ ...params, isControllerApproved }, isOpen))}
-      leverageEnabled={leverageEnabled}
+      showLeverageDetails={leverageEnabled}
       prevCollateral={constQ('0')}
       debt={constQ(debt)}
       prevDebt={constQ('0')}
       {...getLeverageInfoFields({
-        leverageEnabled,
+        showLeverageDetails: leverageEnabled,
         collateralDelta: userCollateral,
-        collateralLeverageValue: mapQuery(expectedCollateral, data => data.leverage),
-        prevCollateralLeverageValue: constQ('0'),
-        isEquityLeverage: useLlamalendEquityLeverage(),
+        collateralLeverage: mapQuery(expectedCollateral, data => data.leverage),
+        prevCollateralLeverage: constQ('0'),
+        isEquityLeverageFlag: useLlamalendEquityLeverage(),
         equityLeverage: useCreateLoanEquityLeverage(params),
         prevCollateral: constQ('0'),
         leverageTotalCollateral: mapQuery(expectedCollateral, data => data.totalCollateral),

@@ -1,7 +1,7 @@
 import { getBorrowMoreExpectedCollateralKey } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
 import { getBorrowMoreImplementationArgs } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import type { BorrowMoreParams, BorrowMoreQuery } from '@/llamalend/queries/validation/borrow-more.validation'
-import { borrowMoreLeverageValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
+import { leveragedBorrowMoreValidationSuite } from '@/llamalend/queries/validation/borrow-more.validation'
 import { queryFactory } from '@ui/features/queries/factory'
 import { decimal } from '@ui/lib/decimal'
 
@@ -51,6 +51,6 @@ export const { useQuery: useBorrowMorePriceImpact, invalidate: invalidateBorrowM
     return decimal(priceImpact) ?? null
   },
   category: 'llamalend.borrowMore',
-  validationSuite: borrowMoreLeverageValidationSuite,
+  validationSuite: leveragedBorrowMoreValidationSuite,
   dependencies: params => [getBorrowMoreExpectedCollateralKey(params)],
 })

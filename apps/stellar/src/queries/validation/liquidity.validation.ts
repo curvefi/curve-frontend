@@ -73,12 +73,15 @@ export const validateLiquidityInputs = ({
   })
 }
 
-export const validateMaxAmounts = ({ amounts, maxAmounts }: Pick<ExpectedLpParams, 'amounts' | 'maxAmounts'>) => {
+export const validateMaxAmounts = (
+  { amounts, maxAmounts }: Pick<ExpectedLpParams, 'amounts' | 'maxAmounts'>,
+  field: typeof poolAmountField | typeof poolMaxAmountField = poolAmountField,
+) => {
   each(notFalsyArray(amounts), (amount, index) => {
     test(poolMaxAmountField(index), 'Maximum withdrawal is unavailable', () => {
       enforce(maxAmounts?.[index]).isDecimal().gte(0)
     })
-    test(poolAmountField(index), 'Amount exceeds the maximum withdrawal', () => {
+    test(field(index), 'Amount exceeds the maximum withdrawal', () => {
       enforce(+(amount || '0')).lte(maybe(maxAmounts?.[index], amount => +amount)!)
     })
   })

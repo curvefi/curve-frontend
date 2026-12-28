@@ -56,6 +56,6 @@ export const { useQuery: useRepayPriceImpact, invalidate: invalidateRepayPriceIm
   },
   category: 'llamalend.repay',
   // the deleverage of legacy mint markets has a price impact but no leverage value
-  validationSuite: repayValidationSuite({ leverageRequired: true, validateMax: false, requireLeverageValue: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: true, validateMax: false, requireZapV2: false }),
   dependencies: params => [repayExpectedBorrowedQueryKey(params)],
 })

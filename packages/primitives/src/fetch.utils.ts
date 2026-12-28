@@ -32,9 +32,17 @@ export class FetchError extends Error {
   }
 }
 
-type RequestOptions = { body?: Record<string, unknown>; headers?: Record<string, unknown>; signal?: AbortSignal }
+type RequestOptions = {
+  body?: Record<string, unknown>
+  headers?: Record<string, unknown>
+  signal?: AbortSignal
+  timeout?: number
+}
 
-async function requestJson<T>(url: string, { body, headers, signal }: RequestOptions): Promise<T> {
+async function requestJson<T>(
+  url: string,
+  { body, headers, signal, timeout = REQUEST_TIMEOUT_MS }: RequestOptions = {},
+): Promise<T> {
   const resp = await fetch(url, {
     method: body ? 'POST' : 'GET',
     ...{
@@ -42,7 +50,7 @@ async function requestJson<T>(url: string, { body, headers, signal }: RequestOpt
       body: JSON.stringify(body),
     },
     ...(body && { body: JSON.stringify(body) }),
-    signal: anySignal(notFalsy(signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS))),
+    signal: anySignal(notFalsy(signal, AbortSignal.timeout(timeout))),
   }).catch(error => {
     const { message } = error as Error
     if (message == 'Failed to fetch') throw new FetchError(0, `Cannot fetch ${url}`, message)
@@ -65,10 +73,10 @@ const isRetryable = (error: unknown) =>
  * @returns A Promise that resolves to the parsed JSON data of type T.
  * @throws Error if the fetch fails or returns a non-2xx status code.
  */
-export const fetchJson = async <T>(url: string, options: RequestOptions = {}): Promise<T> =>
+export const fetchJson = async <T>(url: string, options?: RequestOptions): Promise<T> =>
   retry(() => requestJson<T>(url, options), {
     retries: RETRIES,
     delay: attempt => RETRY_DELAY_MS * EXPONENTIAL_BACKOFF ** attempt,
-    signal: options.signal,
-    shouldRetry: error => !options.body && !options.signal?.aborted && isRetryable(error),
+    signal: options?.signal,
+    shouldRetry: error => !options?.body && !options?.signal?.aborted && isRetryable(error),
   })

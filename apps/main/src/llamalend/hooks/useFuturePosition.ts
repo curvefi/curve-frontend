@@ -1,7 +1,7 @@
 import type { CreateLoanFormQueryParams } from '@/llamalend/features/borrow/types'
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useBorrowMoreExpectedCollateral } from '@/llamalend/queries/borrow-more/borrow-more-expected-collateral.query'
-import { isLeverageBorrowMore } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
+import { isLeveragedBorrowMore } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import { useCreateLoanExpectedCollateral } from '@/llamalend/queries/create-loan/create-loan-expected-collateral.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
 import type { BorrowMoreParams } from '@/llamalend/queries/validation/borrow-more.validation'
@@ -29,7 +29,7 @@ export function useBorrowMoreFuturePosition(params: BorrowMoreParams, enabled?: 
   return combineQueries(
     [
       q(useUserState(params, enabled)),
-      isLeverageBorrowMore(market, params.leverageEnabled) ? expectedCollateral : constQ(null),
+      isLeveragedBorrowMore(market, params.leverageEnabled) ? expectedCollateral : constQ(null),
     ],
     (position, expected) => ({
       ...position,

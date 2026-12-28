@@ -10,7 +10,6 @@ export type UrlParams = NetworkUrlParams & Partial<MarketUrlParams>
 
 export type NetworkConfig<TId extends string = string, TChainId extends number = number> = {
   hideMarketsInUI: Record<string, boolean>
-  marketListFilter: string[]
   marketListFilterType: string[]
   pricesData: boolean
 } & NetworkDef<TId, TChainId>

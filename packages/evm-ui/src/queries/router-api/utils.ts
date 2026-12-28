@@ -5,10 +5,31 @@ import type { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import type { Address } from '@primitives/address.utils'
 import { toArray } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { type Nullish, assert } from '@primitives/objects.utils'
-import type { RouteProvider } from '@primitives/router.utils'
+import { type Falsy, type Nullish, assert, notFalsy } from '@primitives/objects.utils'
+import type { RouteProvider, RouterRouteResponse } from '@primitives/router.utils'
+import { decimalCompare, decimalMax, decimalMinus, decimalPercent } from '@ui/lib/decimal'
 import { fetchApiRoutes, getRouteById } from './query'
 import type { RouteMeta, RouteMutationMeta, RoutesQuery } from './types'
+
+/**
+ * The single place that defines which route is better: the highest amountOut, then the lowest price impact.
+ */
+const compareRoutes = (a: RouterRouteResponse, b: RouterRouteResponse) =>
+  decimalCompare(decimalMax(...b.amountOut) ?? '0', decimalMax(...a.amountOut) ?? '0') ||
+  (a.priceImpact ?? 100) - (b.priceImpact ?? 100)
+
+const isBetterRoute = (route: RouterRouteResponse, than: RouterRouteResponse) => compareRoutes(route, than) < 0
+
+/** The difference of an output amount relative to a reference one, as a percentage. Negative when it is lower. */
+export const getRelativeDifference = (amountOut: Decimal, reference: Decimal) =>
+  decimalPercent(decimalMinus(amountOut, reference), reference)
+
+/** The best of the given routes, skipping the missing ones. */
+export const getBestRoute = <T extends RouterRouteResponse>(routes: readonly (T | Falsy)[]) =>
+  notFalsy(...routes).reduce<T | undefined>(
+    (best, route) => (!best || isBetterRoute(route, best) ? route : best),
+    undefined,
+  )
 
 /**
  * Maximum router calldata accepted by ZapV2. Larger payloads exceed its fixed 9,600-byte buffer and deterministically

@@ -63,8 +63,11 @@ export const PoolAdvancedDetails = () => {
     outFee,
   } = snapshots.data?.[0] ?? {}
   const { priceOracle, priceScale, A, initial_A, initial_A_time, future_A, future_A_time } = parameters.data ?? {}
-  const { assetTypes, basePool, coins, hasDonations, metapool, oracles, registry, vyperVersion } = metadata.data ?? {}
-  const isFxSwap = hasDonations ?? false
+  const { assetTypes, basePool, coins, implementationAddress, poolType, metapool, oracles, registry, vyperVersion } =
+    metadata.data ?? {}
+  // TwoCrypto v3.1 uses the same blueprint address across chains. The Prices API currently labels it FXSwap.
+  const isTwoCryptoV31 = implementationAddress === '0xC3004A797Bc575c996119877AAB4E53592800A60'
+  const isFxSwap = poolType === 'fxswap' && !isTwoCryptoV31
 
   return (
     <AdvancedDetails
@@ -73,7 +76,7 @@ export const PoolAdvancedDetails = () => {
       info={{
         poolType: notFalsy(
           maybes([pool, tokens], (pool, tokens) =>
-            getPoolType({ pool, isFxSwap: hasDonations ?? false, tokenCount: coins?.length ?? tokens.length }),
+            getPoolType({ pool, isFxSwap, tokenCount: coins?.length ?? tokens.length }),
           ) ?? '-',
           metapool && t`Metapool`,
           poolAddress &&
@@ -112,8 +115,12 @@ export const PoolAdvancedDetails = () => {
       }}
       parameters={{
         a,
-        adjustmentStep,
-        allowedExtraProfit,
+        // Legacy snapshots put the v3.1 minimum in allowedExtraProfit and the maximum in adjustmentStep.
+        adjustmentStep:
+          isTwoCryptoV31 && typeof adjustmentStep === 'number'
+            ? (maybe(allowedExtraProfit, (min): [number, number] => [min, adjustmentStep]) ?? adjustmentStep)
+            : adjustmentStep,
+        allowedExtraProfit: isTwoCryptoV31 || Array.isArray(adjustmentStep) ? undefined : allowedExtraProfit,
         feeGamma,
         maHalfTime,
         midFee,

@@ -6,7 +6,7 @@ import { assert } from '@primitives/objects.utils'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 
 /** Requires a market where leverage can be opened */
-export const marketLeverageValidationSuite = createValidationSuite(({ chainId, marketId }: MarketParams) => {
+export const leverageAllowedValidationSuite = createValidationSuite(({ chainId, marketId }: MarketParams) => {
   marketIdValidationSuite.run({ chainId, marketId })
   test('marketId', 'Market does not allow leverage', () => {
     const market = getMarket(assert(marketId, 'Market ID is required'))

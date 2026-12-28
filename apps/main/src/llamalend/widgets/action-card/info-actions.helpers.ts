@@ -15,12 +15,15 @@ export const formatLeverage = (value: Amount | Nullish) =>
   value == null ? '-' : formatNumber(value, { abbreviate: false, decimals: 2, unit: 'multiplier' })
 
 /** @deprecated Expects the collateral leverage. With the equity leverage it gives the debt in collateral, not the collateral bought with leverage. */
-export const calculateLeverageCollateral = (totalCollateral: Decimal | Nullish, leverage: Decimal | Nullish) =>
+export const calculateLeverageCollateral = (
+  totalCollateral: Decimal | Nullish,
+  collateralLeverage: Decimal | Nullish,
+) =>
   totalCollateral &&
-  leverage &&
-  (new BigNumber(leverage).isZero()
+  collateralLeverage &&
+  (new BigNumber(collateralLeverage).isZero()
     ? '0' // when leverage is 0, e.g. full repay, the collateral needed is 0
-    : decimal(new BigNumber(totalCollateral).minus(new BigNumber(totalCollateral).div(leverage))))
+    : decimal(new BigNumber(totalCollateral).minus(new BigNumber(totalCollateral).div(collateralLeverage))))
 
 export const ACTION_INFO_GROUP_SX = { gap: Spacing.sm }
 

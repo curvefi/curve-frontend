@@ -72,21 +72,23 @@ export const readContract = async <T>(
 
 export const isContractAddress = (address: string): address is StellarContract => StrKey.isValidContract(address)
 
+export class StellarContractError extends NoRetryError {
+  constructor(readonly code: number) {
+    const error = STABLE_SWAP_ERRORS[code as keyof typeof STABLE_SWAP_ERRORS]
+    super(error ? `${error.title}(${code}): ${error.description}` : `Stellar contract error #${code}`)
+  }
+}
+
 export const convertStellarError = (events: DiagnosticEvent[] | undefined, contract: StellarContract) =>
   maybe(events, events =>
     maybe(
       humanizeEvents(events)
-        .map(
-          ({ type, topics, contractId }) =>
-            contractId === contract &&
-            type === 'diagnostic' &&
-            (topics as ['error', { type: 'contract'; code: number }])?.[1].code,
+        .filter(
+          ({ type, contractId, topics: [topic] }) =>
+            contractId === contract && type === 'diagnostic' && topic === 'error',
         )
-        .findLast(Boolean),
-      code =>
-        maybe(
-          STABLE_SWAP_ERRORS[code as keyof typeof STABLE_SWAP_ERRORS],
-          ({ title, description }) => new NoRetryError(`${title}(${code}): ${description}`),
-        ),
+        .map(({ topics: [, error] }) => error as { type: 'contract' | 'system'; code: number } | undefined)
+        .findLast(error => error?.type === 'contract')?.code,
+      code => new StellarContractError(code),
     ),
   )

@@ -13,10 +13,11 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
 const { Spacing } = SizesAndSpaces
+const ADJUSTMENT_STEP_SCALE = 10 ** 18
 
 export type ParametersProps = {
   a?: number | Nullish
-  adjustmentStep?: number | null
+  adjustmentStep?: number | [number, number] | null
   allowedExtraProfit?: number | null
   feeGamma?: number | null
   maHalfTime?: number | null
@@ -154,9 +155,25 @@ export const Parameters = ({
       </SectionContentCard>
 
       <SectionContentCard>
-        {maybe(adjustmentStep, x => (
-          <ActionInfo label={t`Adjustment step`} value={formatNumber(x / 10 ** 18, 'pool.parameter')} />
-        ))}
+        {maybe(adjustmentStep, step =>
+          Array.isArray(step) ? (
+            <>
+              <ActionInfo
+                label={t`Min adjustment step`}
+                value={formatNumber(step[0] / ADJUSTMENT_STEP_SCALE, 'pool.parameter')}
+              />
+              <ActionInfo
+                label={t`Max adjustment step`}
+                value={formatNumber(step[1] / ADJUSTMENT_STEP_SCALE, 'pool.parameter')}
+              />
+            </>
+          ) : (
+            <ActionInfo
+              label={t`Adjustment step`}
+              value={formatNumber(step / ADJUSTMENT_STEP_SCALE, 'pool.parameter')}
+            />
+          ),
+        )}
 
         {maybe(maHalfTime, x => (
           <ActionInfo

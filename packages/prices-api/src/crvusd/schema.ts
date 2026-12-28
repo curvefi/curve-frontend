@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 import { fromEntries, recordEntries } from '@primitives/objects.utils'
 import type { Chain } from '..'
-import { address, camelizeKeys, chain, decimal, leverage, lpCoins, timestamp, tokenUsdPrice } from '../schemas'
+import { address, camelizeKeys, chain, decimal, lpCoins, timestamp, tokenUsdPrice, zapEvent } from '../schemas'
 
 const tokenFields = z.object({
   symbol: z.string(),
@@ -189,7 +189,7 @@ const collateralEvent = z
       })
       .transform(camelizeKeys)
       .nullable(),
-    leverage: leverage.nullable().optional(),
+    leverage: zapEvent.nullable().optional(),
     n1: z.number(),
     n2: z.number(),
     oracle_price: z.number(),

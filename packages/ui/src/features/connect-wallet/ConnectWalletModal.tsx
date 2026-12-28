@@ -66,7 +66,16 @@ export const ConnectWalletModal = <T extends WalletConnector>({
       <Alert
         variant="filled"
         severity="error"
-        action={<Button color="inherit" onClick={() => window.location.reload()}>{t`Refresh page`}</Button>}
+        action={
+          <Button
+            color="ghost"
+            size="extraSmall"
+            sx={{ whiteSpace: 'nowrap' }}
+            onClick={() => window.location.reload()}
+          >
+            {t`Refresh page`}
+          </Button>
+        }
       >
         <AlertTitle>{t`Error connecting wallet`}</AlertTitle>
         {error.message}

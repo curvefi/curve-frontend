@@ -3,18 +3,21 @@ import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { NumberFormatCategory } from '@primitives/number.utils'
 import type { MutationStatus } from '@tanstack/react-query'
-import type { UseFormReturn } from '@ui/features/forms'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
-import type { PoolTokenFields } from '@ui/features/pool-forms/pool-form.utils'
+import type { PoolTokenComputed, PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { TokenOption } from '@ui/features/select-token/types'
 import type { CreatePoolSection } from './constants'
 
 export type CreatePoolTokenField = `token_${number}`
 export type CreatePoolInitialPriceField = `initialPrice_${number}`
+// EVM supplies decimals on selection. Stellar resolves them during liquidity validation.
+type CreatePoolTokenDecimals = Record<`decimals_${number}`, number | undefined>
 export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undefined> &
   Record<`symbol_${number}`, string | undefined> &
   Record<`decimals_${number}`, number | undefined> &
+  CreatePoolTokenDecimals &
   Record<`basePool_${number}`, BasePool | undefined> &
   Record<CreatePoolInitialPriceField, Decimal | undefined>
 
@@ -47,7 +50,7 @@ export type CryptoPoolParameters = {
 
 export type PoolParameters = StablePoolParameters & CryptoPoolParameters
 
-export type CreatePoolFormValues = PoolTokenFields &
+export type CreatePoolValues = PoolTokenValues &
   CreatePoolTokenFields &
   PoolParameters & {
     tokenCount: number
@@ -55,9 +58,12 @@ export type CreatePoolFormValues = PoolTokenFields &
     preset: string
     poolName: string | undefined
     symbol: string | undefined
-    maxAmounts: (Decimal | undefined)[] | undefined
     addLiquidity: boolean
   }
+
+export type CreatePoolComputed = PoolTokenComputed & Record<`decimals_${number}`, number | undefined>
+export type CreatePoolFormValues = CreatePoolValues & CreatePoolComputed
+export type CreatePoolValidatedForm = ValidatedForm<CreatePoolValues, object, CreatePoolComputed>
 
 export type PoolParameterRanges = Record<'amplification' | 'fee', { min: number; max: number }>
 
@@ -105,7 +111,7 @@ export type CreatePoolTokenSearchProps = {
 }
 
 export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
-  form: UseFormReturn<CreatePoolFormValues>
+  form: CreatePoolValidatedForm
   network: CreatePoolNetwork
   availability: QueryProp<number[]>
   blockchainId: string
@@ -115,18 +121,15 @@ export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
 }
 
 export type CreatePoolLiquidityProps = {
-  form: UseFormReturn<CreatePoolFormValues>
+  form: CreatePoolValidatedForm
   maxAmounts: QueryProp<Decimal>[] | undefined
   totalDepositValueUsd: QueryProp<Decimal>
   inputsDisabled: boolean
   firstLiquidityInputOnly?: boolean
 }
 
-export type CreatePoolSummaryProps = Pick<
-  PoolFormProps<CreatePoolFormValues>,
-  'error' | 'formErrors' | 'userAddress'
-> & {
-  form: UseFormReturn<CreatePoolFormValues>
+export type CreatePoolSummaryProps = Pick<PoolFormProps<CreatePoolFormValues>, 'error' | 'userAddress'> & {
+  form: CreatePoolValidatedForm
   poolType: PoolTypeOption | undefined
   preset: PoolPreset | undefined
   network: CreatePoolNetwork
@@ -139,12 +142,11 @@ export type CreatePoolSummaryProps = Pick<
   wallet: PoolFormProps<CreatePoolFormValues>['wallet']
   isPending: boolean
   isLoading: boolean
-  isDisabled: boolean
   isFunded: boolean
   transactions: { label: string; status: MutationStatus }[]
 }
 
-export type CreatePoolFormProps = Omit<PoolFormProps<CreatePoolFormValues>, 'footer' | 'tokens'> &
+export type CreatePoolFormProps = Pick<PoolFormProps<CreatePoolFormValues>, 'onSubmit'> &
   CreatePoolTokensProps &
   CreatePoolLiquidityProps &
   Omit<CreatePoolSummaryProps, 'poolType' | 'preset'> & {

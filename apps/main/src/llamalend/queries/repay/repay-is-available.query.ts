@@ -41,11 +41,11 @@ export const { useQuery: useRepayIsAvailable, invalidate: invalidateRepayIsAvail
         return await impl.isAvailable(...args, userAddress)
       case 'unleveragedMint':
       case 'unleveragedLend':
-        // For unleveraged markets, repayment is available when user has debt
+        // For unleveraged repay, repayment is available when user has debt
         return !!getUserDebtFromQueryCache({ chainId, marketId, userAddress })
     }
   },
   category: 'llamalend.repay',
-  validationSuite: repayValidationSuite({ leverageRequired: false, validateMax: false }),
+  validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false }),
   dependencies: params => [getUserStateKey(params)],
 })

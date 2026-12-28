@@ -31,15 +31,15 @@ const { useQuery: useCreateLoanApproveEstimateGas, invalidate: invalidateCreateL
       switch (type) {
         case 'zapV2':
           return await impl.estimateGas.createLoanApprove({ userCollateral })
-        case 'V0':
+        case 'zapV0':
         case 'unleveraged':
           return await impl.estimateGas.createLoanApprove(userCollateral)
       }
     },
     category: 'llamalend.createLoan',
     validationSuite: createLoanQueryValidationSuite({
-      debtRequired: false,
-      collateralRequired: true,
+      requireDebt: false,
+      requireCollateral: true,
       requireControllerApproval: true,
     }),
     dependencies: params => [createLoanRouteMaxReceiveKey(params)],
@@ -92,7 +92,7 @@ const {
           range,
           ...parseMutationRoute(market, { routeId, slippage, isRepay: false }),
         })
-      case 'V0':
+      case 'zapV0':
         return await impl.estimateGas.createLoan(userCollateral, debt, range, +slippage)
       case 'unleveraged':
         return await impl.estimateGas.createLoan(userCollateral, debt, range)
@@ -100,8 +100,8 @@ const {
   },
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({
-    debtRequired: true,
-    collateralRequired: true,
+    requireDebt: true,
+    requireCollateral: true,
     requireControllerApproval: true,
   }),
   dependencies: params => [

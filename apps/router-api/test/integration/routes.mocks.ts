@@ -8,7 +8,12 @@ export const CRVUSD = '0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E'
 export const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'
 export const ZAP = '0x0000000000000000000000000000000000000001'
 export const USER = '0x0000000000000000000000000000000000000002'
+export const SANCTIONED_USER = '0x000000000000000000000000000000000000aBcD'
 export const AMOUNT_IN = '1000000000'
+
+vi.mock('@curvefi/prices-api/general', () => ({
+  getSanctionedAddresses: vi.fn().mockResolvedValue([SANCTIONED_USER.toLowerCase()]),
+}))
 
 /** Ethereum controllers covering each market assets type, with the router fee they should apply */
 export const CONTROLLERS = {

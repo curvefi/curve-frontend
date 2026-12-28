@@ -98,9 +98,9 @@ const validateHasGauge = (marketId: string | Nullish) => {
 
 const validateDepositAmount = (
   amount: Decimal | Nullish,
-  { depositRequired = false }: { depositRequired?: boolean } = {},
+  { requireDeposit = false }: { requireDeposit?: boolean } = {},
 ) => {
-  skipWhen(!depositRequired, () => {
+  skipWhen(!requireDeposit, () => {
     test('depositAmount', 'Deposit amount is required', () => {
       enforce(amount).isNotEmpty()
     })
@@ -158,7 +158,7 @@ export const supplyUserValidationSuite = createValidationSuite<UserMarketParams>
 
 export const depositValidationSuite = createValidationSuite((params: DepositParams) => {
   supplyUserValidationGroup(params)
-  validateDepositAmount(params.depositAmount, { depositRequired: true })
+  validateDepositAmount(params.depositAmount, { requireDeposit: true })
 })
 
 export const claimableRewardsValidationSuite = createValidationSuite((params: UserMarketParams) => {
