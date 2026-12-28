@@ -6,7 +6,7 @@ import { getNetworks } from '@/dex/entities/networks'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
 import { getLib } from '@evm-ui/features/connect-wallet'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
-import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
+import { evmAddressValidationGroup, userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, type Nullish } from '@primitives/objects.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
@@ -107,8 +107,9 @@ export const createPoolValidationSuite = createValidationSuite((params: CreatePo
     })
     each(assetTypes ?? [], (type, index) => {
       skipWhen(type !== NG_ASSET_TYPE.ORACLE, () => {
+        evmAddressValidationGroup({ evmAddress: oracleAddresses?.[index], fieldName: 'oracleAddresses' })
         test('oracleAddresses', 'Specify an oracle address for each oracle coin', () => {
-          enforce(oracleAddresses?.[index]).isAddress().isNotZeroAddress()
+          enforce(oracleAddresses?.[index]).isNotZeroAddress()
         })
         test('oracleMethods', 'Specify a no-argument function signature for each oracle coin', () => {
           enforce(oracleMethods?.[index]).matches(ORACLE_METHOD_PATTERN)

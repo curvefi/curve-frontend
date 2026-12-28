@@ -1,5 +1,5 @@
-import { ethAddress, getAddress, zeroAddress, type Address } from 'viem'
-import { CREATE_DISABLED_TOKENS } from '@/dex/constants'
+import { type Address, ethAddress, getAddress, zeroAddress } from 'viem'
+import { CREATE_DISABLED_TOKENS, CREATE_NATIVE_TOKEN_ALIASES } from '@/dex/constants'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { blacklist } from '@evm-ui/features/select-token/blacklist'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
@@ -24,15 +24,15 @@ export const { useQuery: useCreatePoolExcludedTokens } = hydratedQueryFactory({
       return lpTokens.length ? includeLpTokens([...addresses, ...lpTokens.map(t => t.lpToken)]) : addresses
     }
 
-    return new Set(
-      includeLpTokens(
+    return new Set([
+      ...includeLpTokens(
         notFalsyArray(
-          [ethAddress, zeroAddress],
           CREATE_DISABLED_TOKENS[chainId],
           blacklist.map(token => token.address),
-        ).map(address => getAddress(address)),
+        ),
       ),
-    )
+      ...notFalsyArray([getAddress(ethAddress), zeroAddress], CREATE_NATIVE_TOKEN_ALIASES[chainId]),
+    ])
   },
   validationSuite: curveApiValidationSuite,
   category: 'global.no-persist',

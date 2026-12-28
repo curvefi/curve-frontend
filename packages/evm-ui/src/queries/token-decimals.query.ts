@@ -10,7 +10,11 @@ import { readContract } from '@wagmi/core'
 type TokenDecimalsQuery = ChainQuery & { tokenAddress: Address }
 
 /** Fetch ERC-20 token decimals for a token on a specific chain. */
-export const { useQuery: useTokenDecimals, fetchQuery: fetchTokenDecimals } = queryFactory({
+export const {
+  useQuery: useTokenDecimals,
+  fetchQuery: fetchTokenDecimals,
+  getQueryOptions: fetchTokenDecimalsOptions,
+} = queryFactory({
   queryKey: ({ chainId, tokenAddress }: FieldsOf<TokenDecimalsQuery>) =>
     ({ name: 'tokenDecimals', chainId, tokenAddress }) as const,
   queryFn: ({ chainId, tokenAddress }: TokenDecimalsQuery) =>

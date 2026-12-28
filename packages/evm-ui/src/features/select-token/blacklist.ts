@@ -27,7 +27,7 @@ export const blacklist: BlacklistEntry[] = [
     reason: 'Adverse media detected',
   },
   {
-    address: '0xe58ddc61c0e8ee1729d235b82c64896dbe390be9', // USAD token
+    address: '0xE58ddC61C0E8Ee1729d235B82c64896dBe390BE9', // USAD token
     reason: 'Deprecated token, no longer in use. Use USAD (0x7ec90ed9297dbc5702b1e616a938235afd20a1de) instead.',
   },
 ]

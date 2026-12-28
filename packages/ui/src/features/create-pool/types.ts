@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { NumberFormatCategory } from '@primitives/number.utils'
-import type { AllOrNone } from '@primitives/objects.utils'
+import type { AllOrNone, Nullish } from '@primitives/objects.utils'
 import type { MutationStatus } from '@tanstack/react-query'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { PoolFormProps } from '@ui/features/pool-forms/pool-form.types'
@@ -18,6 +18,7 @@ export type CreatePoolAssetTypeField = `assetType_${number}`
 export type CreatePoolAssetRateField = `assetRate_${number}`
 export type CreatePoolOracleAddressField = `oracleAddress_${number}`
 export type CreatePoolOracleMethodField = `oracleMethod_${number}`
+export type CreatePoolOracleDecimalsField = `oracleDecimals_${number}`
 export type CreatePoolOracleAcknowledgedField = `oracleAcknowledged_${number}`
 
 export type PoolAssetChoice = keyof typeof ASSET_CHOICES
@@ -31,7 +32,7 @@ export type CreatePoolTokenFields = Record<CreatePoolTokenField, Address | undef
   Record<`basePool_${number}`, BasePool | undefined> &
   Record<CreatePoolInitialPriceField, Decimal | undefined> &
   Record<CreatePoolAssetChoiceField, PoolAssetChoice | undefined> &
-  Record<CreatePoolOracleAddressField, string | undefined> &
+  Record<CreatePoolOracleAddressField, Address | undefined> &
   Record<CreatePoolOracleMethodField, string | undefined> &
   Record<CreatePoolOracleAcknowledgedField, boolean>
 
@@ -43,14 +44,17 @@ export type CreatePoolToken = PoolCoin & {
   basePool?: BasePool
   stableswap?: StableSwapTokenConfig
 }
+
 export type StableSwapTokenConfig = {
   type: QueryProp<PoolAssetType>
   detected: boolean
   isErc4626: QueryProp<boolean> | undefined
+  oracleDecimals: QueryProp<number | null> | undefined
   rate: QueryProp<Decimal>
   marketRate?: QueryProp<Decimal>
   oracleUnit?: string
 }
+
 export type PoolType = 'stableswap' | 'cryptoswap' | 'fxswap'
 
 export type StablePoolParameters = {
@@ -87,6 +91,7 @@ export type CreatePoolInputs = PoolTokenValues &
 export type CreatePoolComputed = PoolTokenComputed &
   CreatePoolTokenDecimals &
   AllOrNone<PoolDepositQuote> &
+  Record<CreatePoolOracleDecimalsField, number | Nullish> &
   Record<CreatePoolAssetTypeField, PoolAssetType | undefined> &
   Record<CreatePoolAssetRateField, Decimal | undefined> & { isTwoCryptoV31?: boolean }
 

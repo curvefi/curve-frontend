@@ -17,7 +17,11 @@ import { useWallet } from '@evm-ui/features/connect-wallet'
 import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { scanAddressPath } from '@legacy-ui/utils'
 import { fromEntries, maybe, notFalsy } from '@primitives/objects.utils'
-import { createPoolAssetRateField, createPoolAssetTypeField } from '@ui/features/create-pool/create-pool.utils'
+import {
+  createPoolAssetRateField,
+  createPoolAssetTypeField,
+  createPoolOracleDecimalsField,
+} from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolComputed, CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
 import { useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
@@ -71,7 +75,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
   const { poolAddress } = deployment
   const inputsDisabled = deployment.isPending || !!poolAddress || deployment.isSuccess
-  const { oracleInputs, ...tokenProps } = useCreatePoolTokens({ network, inputs, inputsDisabled })
+  const tokenProps = useCreatePoolTokens({ network, inputs, inputsDisabled })
   const { tokens, maxAmounts } = tokenProps
 
   const liquidity = useInitialLiquidity({
@@ -84,20 +88,38 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
 
   const balances = addLiquidity && maxAmounts && fromEntries(maxAmounts.map((max, i) => [poolMaxAmountField(i), max]))
   const computed = { ...balances, ...(needsBlueprint && { isTwoCryptoV31: blueprint }) }
-  const assetTypes = tokens.map((token, i) =>
-    maybe(token?.stableswap, ({ type }) => [createPoolAssetTypeField(i), type] as const),
-  )
-  const assetRates = tokens.map((token, i) =>
-    maybe(token?.stableswap, ({ rate }) => [createPoolAssetRateField(i), rate] as const),
-  )
+
   const seeding = poolAddress && addLiquidity && !liquidity.isSuccess
 
   const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
-    inputs: oracleInputs,
+    inputs,
     validation: createPoolFormValidationSuite,
     computed: seeding
       ? { ...computed, decimals, isSeed, expectedLp }
-      : { ...computed, ...fromEntries(notFalsy(...assetTypes)), ...fromEntries(notFalsy(...assetRates)) },
+      : {
+          ...computed,
+          ...fromEntries(
+            notFalsy(
+              ...tokens.map((token, i) =>
+                maybe(token?.stableswap, ({ type }) => [createPoolAssetTypeField(i), type] as const),
+              ),
+            ),
+          ),
+          ...fromEntries(
+            notFalsy(
+              ...tokens.map((token, i) =>
+                maybe(token?.stableswap, ({ rate }) => [createPoolAssetRateField(i), rate] as const),
+              ),
+            ),
+          ),
+          ...fromEntries(
+            notFalsy(
+              ...tokens.map((token, i) =>
+                maybe(token?.stableswap?.oracleDecimals, query => [createPoolOracleDecimalsField(i), query] as const),
+              ),
+            ),
+          ),
+        },
     isSubmitting: isPending,
     disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
   })
@@ -141,8 +163,8 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     inputsDisabled,
     isFunded: liquidity.isSuccess,
     isLoading: form.isLoading,
-    completed: checkStepsCompleted(form, supported),
-    error: deployment.error ?? liquidity.error ?? (poolAddress ? null : fee.error) ?? form.error,
+    completed: checkStepsCompleted(form, { supported }),
+    error: deployment.error ?? liquidity.error,
     onSubmit,
   }
 }

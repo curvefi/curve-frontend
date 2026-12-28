@@ -2,7 +2,7 @@ import { METAPOOL_TOKEN_COUNT } from '@/dex/queries/create-pool/create-pool.cons
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { useTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { completeArray, zip } from '@primitives/array.utils'
-import { fromEntries, notFalsy } from '@primitives/objects.utils'
+import { fromEntries, notFalsy, notFalsyArray } from '@primitives/objects.utils'
 import { POOL_TYPES } from '@ui/features/create-pool/constants'
 import {
   createPoolInitialPriceField,
@@ -44,12 +44,7 @@ export function useCreatePoolTokens({
   const selectedTokens = getCreatePoolTokens(params, tokenCount)
   const addresses = selectedTokens.map(token => token?.address)
   const tokenAddresses = useShallowData(notFalsy(...addresses))
-  const { tokens, prices, oracleInputs } = useCreatePoolAssets(
-    inputs,
-    selectedTokens,
-    tokenAddresses,
-    pool?.supportsTokenOracles,
-  )
+  const { tokens, prices } = useCreatePoolAssets(inputs, selectedTokens, tokenAddresses, pool?.supportsTokenOracles)
   const balances = useTokenBalances({ chainId, userAddress, tokenAddresses }, addLiquidity)
   const maxAmounts = completeArray(addresses)?.map(address => balances[address])
 
@@ -65,8 +60,7 @@ export function useCreatePoolTokens({
     if (values[field]) return []
     const address = addresses[index]
     const price = getRelativePrice(address && prices[address].data, quote)
-    if (!price) return []
-    return [[field, price] as const]
+    return notFalsyArray(price && [[field, price] as const])
   })
   useFormSync(inputs, fromEntries(initialPrices), !!pool?.requiresInitialPrices && !inputsDisabled)
 
@@ -74,7 +68,6 @@ export function useCreatePoolTokens({
 
   return {
     ...options,
-    oracleInputs,
     tokens,
     maxAmounts,
     totalDepositValueUsd: combineQueries(

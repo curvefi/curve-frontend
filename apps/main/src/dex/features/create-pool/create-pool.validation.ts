@@ -1,4 +1,5 @@
-import { each, skipWhen, test } from 'vest'
+import { each, omitWhen, skipWhen, test } from 'vest'
+import { ORACLE_DECIMALS } from '@/dex/components/PageCreatePool/constants'
 import { validateDepositBalance } from '@/dex/features/deposit/deposit.validation'
 import { getCryptoLimits, TWOCRYPTO_TOKEN_COUNT } from '@/dex/queries/create-pool/create-pool.constants'
 import {
@@ -6,6 +7,7 @@ import {
   validateInitialPrice,
   validatePoolParameters,
 } from '@/dex/queries/create-pool/create-pool.validation'
+import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { POOL_TYPES } from '@ui/features/create-pool/constants'
 import {
   createPoolAssetRateField,
@@ -13,6 +15,7 @@ import {
   createPoolInitialPriceField,
   createPoolOracleAcknowledgedField,
   createPoolOracleAddressField,
+  createPoolOracleDecimalsField,
   createPoolOracleMethodField,
   createPoolTokenField,
   getCreatePoolInitialPriceIndices,
@@ -22,7 +25,6 @@ import type { CreatePoolFormValues } from '@ui/features/create-pool/types'
 import { poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
-import { getOracleAddress } from './create-pool.utils'
 
 export const createPoolFormValidationSuite = createValidationSuite((values: CreatePoolFormValues) => {
   const { tokenCount, poolType, addLiquidity, isTwoCryptoV31 } = values
@@ -43,12 +45,20 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
       skipWhen(values[createPoolAssetTypeField(index)] !== 'oracle', () => {
         const address = createPoolOracleAddressField(index)
         const method = createPoolOracleMethodField(index)
+        const decimals = createPoolOracleDecimalsField(index)
         const acknowledged = createPoolOracleAcknowledgedField(index)
+        evmAddressValidationGroup({ fieldName: address, evmAddress: values[address] })
         test(address, 'Enter a non-zero oracle address', () => {
-          enforce(getOracleAddress(values[address])).isNotEmpty()
+          enforce(values[address]).isNotZeroAddress()
         })
         test(method, 'Enter a no-argument method such as exchangeRate()', () => {
           enforce(values[method]).matches(ORACLE_METHOD_PATTERN)
+        })
+        const precision = values[decimals]
+        omitWhen(precision === null, () => {
+          test(decimals, `The oracle must report ${ORACLE_DECIMALS} decimals (reported ${precision})`, () => {
+            enforce(precision).equals(ORACLE_DECIMALS)
+          })
         })
         test(acknowledged, 'Acknowledge the unverified oracle', () => {
           enforce(values[acknowledged]).equals(true)

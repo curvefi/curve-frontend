@@ -12,23 +12,24 @@ import {
 } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolInputs, CreatePoolToken, CreatePoolTokenFields } from '@ui/features/create-pool/types'
 
-type Oracle = { address: Address; method: string; unit: string; quote: string; compatible: string[] }
-type Suggestion = { type: 'rebasing'; oracle?: never } | { type: 'oracle'; oracle: Oracle }
-type TokenField = keyof CreatePoolTokenFields
-type TokenEntry = { [K in TokenField]: [K, CreatePoolTokenFields[K]] }[TokenField]
+type Oracle = { address: Address; method: string; unit: string; quote: Address; compatible: Address[] }
+type AssetSuggestion = { type: 'rebasing'; oracle?: never } | { type: 'oracle'; oracle: Oracle }
+type TokenEntry = { [K in keyof CreatePoolTokenFields]: [K, CreatePoolTokenFields[K]] }[keyof CreatePoolTokenFields]
 
-// Pool creation is permissionless. Only suggest reviewed contracts by chain and lowercase address.
-const SUGGESTIONS: PartialRecord<Chain, Record<string, Suggestion>> = {
+const { wsteth: WSTETH, steth: STETH, weth: WETH } = COINS_ETHEREUM
+
+/** Pool creation is permissionless. Only suggest asset types for reviewed contracts. **/
+const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
   [Chain.Ethereum]: {
-    [COINS_ETHEREUM.steth]: { type: 'rebasing' },
-    [COINS_ETHEREUM.wsteth]: {
+    [getAddress(STETH)]: { type: 'rebasing' },
+    [getAddress(WSTETH)]: {
       type: 'oracle',
       oracle: {
-        address: getAddress(COINS_ETHEREUM.wsteth),
+        address: getAddress(WSTETH),
         method: 'stEthPerToken()',
         unit: 'stETH',
-        quote: COINS_ETHEREUM.steth,
-        compatible: [COINS_ETHEREUM.steth, COINS_ETHEREUM.weth],
+        quote: getAddress(STETH),
+        compatible: [getAddress(STETH), getAddress(WETH)],
       },
     },
   },
@@ -37,10 +38,9 @@ const SUGGESTIONS: PartialRecord<Chain, Record<string, Suggestion>> = {
 export const getAssetSuggestion = (chainId: Chain, tokens: (CreatePoolToken | undefined)[], index: number) => {
   const token = tokens[index]
   if (!token || token.basePool) return
-
-  const suggestion = SUGGESTIONS[chainId]?.[token.address.toLowerCase()]
+  const suggestion = SUGGESTIONS[chainId]?.[token.address]
   const allowed = suggestion?.oracle?.compatible
-  if (!allowed || tokens.every((coin, i) => i === index || (coin && allowed.includes(coin.address.toLowerCase())))) {
+  if (!allowed || tokens.every((coin, i) => i === index || (coin && allowed.includes(coin.address)))) {
     return suggestion
   }
 }
@@ -52,14 +52,14 @@ export function getAssetUpdates(values: CreatePoolInputs, tokens: (CreatePoolTok
     range(Math.max(previous.length, tokens.length)).flatMap((index): TokenEntry[] => {
       const old = previous.findIndex(coin => coin && isAddressEqual(coin.address, tokens[index]?.address))
       const choice = values[createPoolAssetChoiceField(old)]
+      const oracle = getAssetSuggestion(chainId, tokens, index)?.oracle
       return [
         [createPoolAssetChoiceField(index), choice],
-        [createPoolOracleAddressField(index), values[createPoolOracleAddressField(old)]],
-        [createPoolOracleMethodField(index), values[createPoolOracleMethodField(old)]],
+        [createPoolOracleAddressField(index), values[createPoolOracleAddressField(old)] ?? oracle?.address],
+        [createPoolOracleMethodField(index), values[createPoolOracleMethodField(old)] ?? oracle?.method],
         [
           createPoolOracleAcknowledgedField(index),
-          values[createPoolOracleAcknowledgedField(old)] &&
-            (choice === 'oracle' || !!getAssetSuggestion(chainId, tokens, index)?.oracle),
+          !!values[createPoolOracleAcknowledgedField(old)] && (choice === 'oracle' || !!oracle),
         ],
       ]
     }),

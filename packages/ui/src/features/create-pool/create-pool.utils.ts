@@ -9,6 +9,7 @@ import type {
   CreatePoolAssetTypeField,
   CreatePoolAssetRateField,
   CreatePoolOracleAddressField,
+  CreatePoolOracleDecimalsField,
   CreatePoolOracleMethodField,
   CreatePoolOracleAcknowledgedField,
   PoolAssetChoice,
@@ -28,6 +29,7 @@ export const createPoolAssetChoiceField = (index: number): CreatePoolAssetChoice
 export const createPoolAssetTypeField = (index: number): CreatePoolAssetTypeField => `assetType_${index}`
 export const createPoolAssetRateField = (index: number): CreatePoolAssetRateField => `assetRate_${index}`
 export const createPoolOracleAddressField = (index: number): CreatePoolOracleAddressField => `oracleAddress_${index}`
+export const createPoolOracleDecimalsField = (index: number): CreatePoolOracleDecimalsField => `oracleDecimals_${index}`
 export const createPoolOracleMethodField = (index: number): CreatePoolOracleMethodField => `oracleMethod_${index}`
 export const createPoolOracleAcknowledgedField = (index: number): CreatePoolOracleAcknowledgedField =>
   `oracleAcknowledged_${index}`

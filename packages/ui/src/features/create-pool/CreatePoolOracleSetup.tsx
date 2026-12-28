@@ -8,15 +8,18 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import { Accordion } from '@ui/components/Accordion'
+import { ErrorIconButton } from '@ui/components/ErrorIconButton'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import { mapQuery } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { CURVE_SOCIALS } from '@ui/lib/resource.constants'
+import { formatToken } from '@ui/lib/tokens'
 import {
   createPoolOracleAcknowledgedField,
   createPoolOracleAddressField,
+  createPoolOracleDecimalsField,
   createPoolOracleMethodField,
   getAssetChoiceUpdates,
 } from './create-pool.utils'
@@ -34,15 +37,17 @@ export const CreatePoolOracleSetup = ({
   inputsDisabled,
   index,
   token,
-  config: { rate, marketRate, oracleUnit },
+  config: { rate, marketRate, oracleUnit, oracleDecimals },
 }: Pick<CreatePoolFormProps, 'form' | 'inputsDisabled'> & {
   token: CreatePoolToken
   config: StableSwapTokenConfig
   index: number
 }) => {
   const acknowledged = createPoolOracleAcknowledgedField(index)
+  const decimals = createPoolOracleDecimalsField(index)
   const fieldProps = { form, disabled: inputsDisabled, additionalUpdates: getAssetChoiceUpdates(index, 'oracle') }
-  const format = (value: Decimal) => `1 ${token.symbol} = ${formatNumber(value, 'token.precise')} ${oracleUnit}`
+  const format = (value: Decimal) =>
+    [formatToken(1, token.symbol), formatToken(value, oracleUnit, 'precise')].join(' = ')
 
   return (
     <Accordion title={t`Oracle setup`} defaultExpanded>
@@ -69,6 +74,14 @@ export const CreatePoolOracleSetup = ({
             }
           />
         </Stack>
+        {oracleDecimals?.data != null && form.formState.errors[decimals] && (
+          <Alert severity="error">{form.formState.errors[decimals].message}</Alert>
+        )}
+        {oracleDecimals?.data == null && oracleDecimals?.error && (
+          <Alert severity="warning" action={<ErrorIconButton error={oracleDecimals.error} size="extraSmall" />}>
+            {t`Could not verify oracle precision. Confirm the rate uses 18 decimals before deploying.`}
+          </Alert>
+        )}
         <Typography variant="bodyXsRegular" color="warning.main">
           {t`The rate must use 18 decimals. You cannot replace the oracle after deployment. If it stops responding, swaps and withdrawals may fail.`}
         </Typography>
@@ -80,7 +93,7 @@ export const CreatePoolOracleSetup = ({
         />
         <Alert severity="warning" variant="outlined">
           <AlertTitle>{t`Oracle not verified by Curve`}</AlertTitle>
-          {t`The pool stays hidden on curve.finance until Curve verifies this oracle. You can still deploy it.`}{' '}
+          {t`The pool stays hidden on curve.finance until Curve verifies this oracle.`}{' '}
           <Link href={CURVE_SOCIALS.telegram.en} target="_blank" rel="noreferrer">{t`Contact us`}</Link>
         </Alert>
       </Stack>

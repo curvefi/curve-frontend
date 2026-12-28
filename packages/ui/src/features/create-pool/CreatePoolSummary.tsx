@@ -27,6 +27,7 @@ import { EMPTY_POOL_PARAMETERS } from './constants'
 import {
   createPoolInitialPriceField,
   createPoolOracleAddressField,
+  createPoolOracleDecimalsField,
   createPoolOracleMethodField,
   createPoolTokenSymbolField,
   getAssetSummary,
@@ -251,6 +252,7 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
             ['poolName', 'symbol'],
             props.tokens.flatMap((_, index) => [
               createPoolOracleAddressField(index),
+              createPoolOracleDecimalsField(index),
               createPoolOracleMethodField(index),
             ]),
             values.addLiquidity && getCreatePoolLiquidityFields(values.tokenCount),

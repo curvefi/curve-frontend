@@ -34,11 +34,12 @@ export const { useQuery: useOracleRate, getQueryOptions: getOracleRateQueryOptio
   validationSuite: createValidationSuite((params: OracleRateParams) => {
     chainValidationGroup(params)
     evmAddressValidationGroup({ evmAddress: params.oracleAddress, fieldName: 'oracleAddress' })
+    test('oracleAddress', 'Enter a non-zero oracle address', () => {
+      enforce(params.oracleAddress).isNotZeroAddress()
+    })
     test('oracleMethod', 'Enter a no-argument function signature', () => {
       enforce(params.oracleMethod).matches(ORACLE_METHOD_PATTERN)
     })
   }),
   category: 'dex.createPool',
 })
-
-export type OracleQueryOptions = ReturnType<typeof getOracleRateQueryOptions>

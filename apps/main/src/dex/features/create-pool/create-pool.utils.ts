@@ -1,8 +1,7 @@
-import { getAddress, zeroAddress } from 'viem'
+import { zeroAddress } from 'viem'
 import { NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import { getSupportedTokenCounts, isTriCrypto } from '@/dex/queries/create-pool/create-pool.constants'
 import type { NetworkConfig } from '@/dex/types/main.types'
-import { isValidAddress } from '@evm-ui/utils'
 import { completeArray } from '@primitives/array.utils'
 import {
   DEFAULT_DECIMALS,
@@ -20,6 +19,7 @@ import {
   createPoolInitialPriceField,
   createPoolOracleAcknowledgedField,
   createPoolOracleAddressField,
+  createPoolOracleDecimalsField,
   createPoolOracleMethodField,
   createPoolTokenDecimalsField,
   createPoolTokenField,
@@ -61,9 +61,6 @@ export const getTokenDefaults = (count: number, tokens: (CreatePoolToken | undef
   ...getPoolDefaultValues(count),
 })
 
-export const getOracleAddress = (address: string | undefined) =>
-  address && isValidAddress(address) ? getAddress(address) : undefined
-
 export function getRelativePrice(usd: number | undefined, quoteUsd: number | undefined) {
   const price = decimal(usd)
   const quote = decimal(quoteUsd)
@@ -100,7 +97,7 @@ function getDeploymentAsset(values: CreatePoolFormValues, index: number) {
   if (asset === 'oracle')
     return {
       type: NG_ASSET_TYPES.oracle,
-      address: getOracleAddress(values[createPoolOracleAddressField(index)]),
+      address: values[createPoolOracleAddressField(index)],
       method: values[createPoolOracleMethodField(index)],
     }
 
@@ -148,20 +145,22 @@ export function getDeploymentParams(values: CreatePoolFormValues): DeploymentPar
 /** Retrieves a list of create pool fields that are dependent on the selected assetType **/
 const getAssetParameterFields = (values: CreatePoolFormValues, index: number) => {
   const type = createPoolAssetTypeField(index)
-  if (values[type] === 'basePool') return []
-  return notFalsyArray(
-    [type, createPoolAssetRateField(index)],
-    values[type] === 'oracle' && [
-      createPoolOracleAddressField(index),
-      createPoolOracleMethodField(index),
-      createPoolOracleAcknowledgedField(index),
-    ],
-  )
+  return values[type] === 'basePool'
+    ? []
+    : notFalsyArray(
+        [type, createPoolAssetRateField(index)],
+        values[type] === 'oracle' && [
+          createPoolOracleAddressField(index),
+          createPoolOracleDecimalsField(index),
+          createPoolOracleMethodField(index),
+          createPoolOracleAcknowledgedField(index),
+        ],
+      )
 }
 
 export function checkStepsCompleted(
   { values, params, formState }: ValidatedForm<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>,
-  supported: boolean,
+  { supported }: { supported: boolean },
 ) {
   const { poolType, tokenCount, addLiquidity } = values
   const data: CreatePoolFormValues = { ...params, ...values }
@@ -183,7 +182,7 @@ export function checkStepsCompleted(
 
   const next = steps.findIndex(
     ([step, fields]) =>
-      (step === 'pool-type' && !supported) || fields.some(field => data[field] == null || formState.errors[field]),
+      (step === 'pool-type' && !supported) || fields.some(field => data[field] === undefined || formState.errors[field]),
   )
   return fromEntries(steps.map(([step], index) => [step, next < 0 || index < next]))
 }

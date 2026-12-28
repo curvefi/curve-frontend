@@ -50,7 +50,7 @@ export function useCreatePoolTokenOptions({
     metapoolOptions: allowMeta
       ? combineQueries([pools, exclusions], (items, excluded) =>
           items
-            .filter(({ token, coins }) => [token, ...coins].every(address => !excluded.has(getAddress(address))))
+            .filter(i => !excluded.has(getAddress(i.token)))
             .map(({ token, pool, name, coins }) => ({
               address: getAddress(token),
               chain,

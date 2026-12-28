@@ -6,10 +6,13 @@ export const GAS_BUFFER = '1.8'
 
 export const CREATE_DISABLED_TOKENS: Partial<Record<number, Address[]>> = {
   [Chain.Ethereum]: [
-    '0x075b1bb99792c9e1041ba13afef80c91a1e70fb3',
-    '0x051d7e5609917bd9b73f04bac0ded8dd46a74301',
-    '0xfe18be6b3bd88a2d2a7f928d00292e7a9963cfc6',
+    '0x075b1bb99792c9E1041bA13afEf80C91a1e70fB3',
+    '0x051d7e5609917Bd9b73f04BAc0DED8Dd46a74301',
+    '0xfE18be6b3Bd88A2D2A7f928d00292E7a9963CfC6',
   ],
+}
+
+export const CREATE_NATIVE_TOKEN_ALIASES: Partial<Record<number, Address[]>> = {
   [Chain.Polygon]: ['0x0000000000000000000000000000000000001010'],
 }
 

@@ -21,7 +21,7 @@ import { SelectToken } from '@/dex/components/PageCreatePool/TokensInPool/Select
 import { SetOracle } from '@/dex/components/PageCreatePool/TokensInPool/SetOracle'
 import { CreateToken, TokenId, TokensInPoolState, type TokenState } from '@/dex/components/PageCreatePool/types'
 import { containsOracle } from '@/dex/components/PageCreatePool/utils'
-import { CREATE_DISABLED_TOKENS } from '@/dex/constants'
+import { CREATE_DISABLED_TOKENS, CREATE_NATIVE_TOKEN_ALIASES } from '@/dex/constants'
 import { useNetworkByChain } from '@/dex/entities/networks'
 import { useBasePools, type BasePool } from '@/dex/queries/base-pools.query'
 import { getToken, useTokens } from '@/dex/queries/tokens.query'
@@ -76,7 +76,12 @@ export const TokensInPool = ({ curve, chainId, haveSigner }: Props) => {
   } = useNetworkByChain({ chainId })
 
   const NATIVE_TOKENS = useMemo(
-    () => notFalsyArray(nativeToken?.address && [nativeToken.address], CREATE_DISABLED_TOKENS[chainId]),
+    () =>
+      notFalsyArray(
+        nativeToken?.address && [nativeToken.address],
+        CREATE_NATIVE_TOKEN_ALIASES[chainId],
+        CREATE_DISABLED_TOKENS[chainId]?.map(address => address.toLowerCase()),
+      ),
     [nativeToken, chainId],
   )
 
