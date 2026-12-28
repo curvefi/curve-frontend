@@ -108,13 +108,14 @@ export const usePoolClaim = () => {
     formErrors: visibleErrors,
     hasClaimableCrv,
     hasClaimableRewards,
-    isVisible: !!(rows.error || submissionErrors.length || groups.length),
+    isVisible: !!rows.error || submissionErrors.length > 0 || groups.length > 0,
     crvGas: q(crvGas),
     rewardsGas: q(rewardsGas),
     rows,
     total,
     claimAll: {
-      isDisabled: crv.data === undefined || rewards.data === undefined || form.isDisabled,
+      // disable claim all if any data is unset, the user can use the individual buttons
+      isDisabled: [crv, rewards].some(q => q.data === undefined) || form.isDisabled,
       isLoading: claimAll.isPending,
       onSubmit: () => claimAll.mutate(),
     },
