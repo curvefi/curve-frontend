@@ -141,7 +141,7 @@ jobs:
   cypress-component-rpc:
     name: Cypress component tests with RPC
     if: github.ref_name == 'main'
-    timeout-minutes: 20
+    timeout-minutes: 25 # they should never take this long, but in case of slow network, let's not give up too early.
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
@@ -173,7 +173,7 @@ jobs:
           yarn run cy:run:rpc --browser chromium 2>&1 | \
             tee ../rpc-cypress.log >(grep --line-buffered --invert-match --fixed-strings 'INFO:CONSOLE' >&1) > /dev/null
         working-directory: tests
-        timeout-minutes: 15 # lower timeout than the whole job, so we can get screenshots on timeout
+        timeout-minutes: 20 # lower timeout than the whole job, so we can get screenshots on timeout
         env:
           DEBUG: vite:deps,vite:optimize-deps # Diagnose dependency rebuilds behind intermittent module-load failures.
           NODE_ENV: test
@@ -225,7 +225,7 @@ jobs:
       - name: Start Stellar standalone
         uses: stellar/quickstart@main # Upstream publishes no Git tags for the action; tag below versions the Docker image
         with:
-          tag: v690-b1601.1-testing
+          tag: v697-b1725.1-testing
       - name: Optimize dependencies # fix 'Failed to fetch dynamically imported module' when vite optimizes during tests
         run: yarn vite optimize --config vite.config.mts
         working-directory: tests

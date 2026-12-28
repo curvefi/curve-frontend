@@ -1,12 +1,8 @@
 import { oneBool } from '@cy/support/generators'
 import { getLeverageMode } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
-import {
-  getRunLoanKinds,
-  isCreateLoanLeverageAvailable,
-  isRunLeverageEnabled,
-} from '@cy/support/helpers/llamalend/kinds'
+import { isCreateLoanLeverageAvailable, isRunLeverageEnabled } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
-import { getMarketTitle, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+import { getMarketTitle, getRunLoanKinds, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupRpcScenario } from '@cy/support/helpers/llamalend/scenario/rpc'
 import { getLoanFlowSteps } from '@cy/support/helpers/llamalend/scenario/rpc/loan-flow'
 import { skipTestsAfterFailure } from '@cy/support/ui'
