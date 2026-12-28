@@ -18,9 +18,12 @@ import { decimalMinus, decimalMultiply, toWei } from '@ui/lib/decimal'
 export const allCoinDeposit = (coins: PoolState['coins'], unit = oneDecimal(0.01, 0.05)): PoolAmounts =>
   fromEntries(coins.map((coin, index) => [coin.symbol, decimalMultiply(unit, index + 1)]))
 
-/** Seed a fresh test pool without mounting a deposit form. */
-export const seedTestPool = async (pool: StellarContract, { coins, deployer: { address: account } }: TestnetConfig) => {
-  const unit = oneDecimal(0.01, 0.05)
+/** Add test liquidity without mounting a deposit form. */
+export const seedTestPool = async (
+  pool: StellarContract,
+  { coins, deployer: { address: account } }: TestnetConfig,
+  unit = oneDecimal(0.01, 0.05),
+) => {
   const amounts = await Promise.all(
     coins.map(async (token, index) => {
       const decimals = await fetchTokenDecimals({ network: TEST_NETWORK, token })

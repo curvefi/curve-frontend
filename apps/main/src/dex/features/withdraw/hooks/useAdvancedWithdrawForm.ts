@@ -113,6 +113,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     params,
     tokens,
     lpBalance: lpTokenBalance,
+    maxLpAmount: lpTokenBalance,
     expectedLp,
     priceImpact,
     hasStaked: Number(gaugeTokenBalance.data) > 0,
