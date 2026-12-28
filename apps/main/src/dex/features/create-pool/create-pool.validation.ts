@@ -1,4 +1,4 @@
-import { each, omitWhen, skipWhen, test } from 'vest'
+import { each, omitWhen, test } from 'vest'
 import { ORACLE_DECIMALS } from '@/dex/components/PageCreatePool/constants'
 import { validateDepositBalance } from '@/dex/features/deposit/deposit.validation'
 import { getCryptoLimits, TWOCRYPTO_TOKEN_COUNT } from '@/dex/queries/create-pool/create-pool.constants'
@@ -37,12 +37,12 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
       enforce(token?.address).isNotEmpty()
     })
 
-    skipWhen(!checkAssets || !token || !!token.basePool, () => {
+    omitWhen(!checkAssets || !token || !!token.basePool, () => {
       const rate = createPoolAssetRateField(index)
       test(rate, 'A positive token rate is required', () => {
         enforce(values[rate]).isDecimal().gt(0)
       })
-      skipWhen(values[createPoolAssetTypeField(index)] !== 'oracle', () => {
+      omitWhen(values[createPoolAssetTypeField(index)] !== 'oracle', () => {
         const address = createPoolOracleAddressField(index)
         const method = createPoolOracleMethodField(index)
         const decimals = createPoolOracleDecimalsField(index)
@@ -66,7 +66,7 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
       })
     })
 
-    skipWhen(!addLiquidity, () => {
+    omitWhen(!addLiquidity, () => {
       const field = poolAmountField(index)
       test(field, 'Enter a positive amount within the token precision', () => {
         enforce(values[field])
@@ -76,7 +76,7 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
       validateDepositBalance(values, values[field], index)
     })
   })
-  skipWhen(!('isSeed' in values), () => {
+  omitWhen(!('isSeed' in values), () => {
     test('decimals', 'Token decimals are required', () => {
       enforce(values.decimals?.length).equals(tokenCount)
     })
@@ -90,17 +90,17 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
   test('poolType', 'Select a pool type', () => {
     enforce(poolType).isNotEmpty()
   })
-  skipWhen(!values.basePool_1, () => {
+  omitWhen(!values.basePool_1, () => {
     test('poolType', 'Metapools require Stableswap', () => {
       enforce(poolType).equals('stableswap')
     })
   })
-  skipWhen(poolType !== 'cryptoswap' || tokenCount !== TWOCRYPTO_TOKEN_COUNT, () => {
+  omitWhen(poolType !== 'cryptoswap' || tokenCount !== TWOCRYPTO_TOKEN_COUNT, () => {
     test('isTwoCryptoV31', 'TwoCrypto pool version is unavailable', () => {
       enforce(isTwoCryptoV31).isBoolean()
     })
   })
-  skipWhen(poolType !== 'cryptoswap' && poolType !== 'fxswap', () => {
+  omitWhen(poolType !== 'cryptoswap' && poolType !== 'fxswap', () => {
     each(getCreatePoolInitialPriceIndices(tokenCount), index => {
       const field = createPoolInitialPriceField(index)
       test(field, 'Enter an initial price within the factory limits', () => {

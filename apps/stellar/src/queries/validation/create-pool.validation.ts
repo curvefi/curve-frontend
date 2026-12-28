@@ -1,4 +1,4 @@
-import { each, skipWhen, test } from 'vest'
+import { each, omitWhen, test } from 'vest'
 import { isContractAddress } from '@/stellar/features/connect-wallet/stellar-wallet-kit/contract'
 import { STELLAR_POOL_LIMITS as limits } from '@/stellar/features/create-pool/constants'
 import type { CreatePoolParams, FactoryImplementationParams } from '@/stellar/features/create-pool/types'
@@ -87,7 +87,7 @@ const validateForm = (values: FieldsOf<CreatePoolFormValues>) => {
     enforce(poolType).isNotEmpty()
   })
   validateParameters(values)
-  skipWhen(!addLiquidity, () => {
+  omitWhen(!addLiquidity, () => {
     each(notFalsyArray(tokens), (token, index) => {
       test(createPoolTokenDecimalsField(index), 'Token decimals are unavailable', () => {
         enforce(token?.decimals).isNumber()
@@ -102,7 +102,7 @@ const validateForm = (values: FieldsOf<CreatePoolFormValues>) => {
       test(poolMaxAmountField(index), 'Wallet balance is unavailable', () => {
         enforce(balance).isDecimal()
       })
-      skipWhen(balance == null, () =>
+      omitWhen(balance == null, () =>
         test(poolMaxAmountField(index), 'Insufficient token balance', () => {
           enforce(values[poolAmountField(index)]).lte(balance!)
         }),

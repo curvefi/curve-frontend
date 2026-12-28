@@ -164,7 +164,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     isFunded: liquidity.isSuccess,
     isLoading: form.isLoading,
     completed: checkStepsCompleted(form, { supported }),
-    error: deployment.error ?? liquidity.error,
+    error: form.error ?? deployment.error ?? liquidity.error,
     onSubmit,
   }
 }

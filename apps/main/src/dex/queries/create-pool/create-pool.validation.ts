@@ -1,4 +1,4 @@
-import { each, skipWhen, test } from 'vest'
+import { each, omitWhen, skipWhen, test } from 'vest'
 import { ethAddress } from 'viem'
 import { NG_ASSET_TYPE } from '@/dex/components/PageCreatePool/constants'
 import { INVALID_POOLS_NAME_CHARACTERS } from '@/dex/constants'
@@ -178,7 +178,7 @@ export const validatePoolParameters = (
     enforce(Number(amplification)).gte(limits.amplification.min).lte(limits.amplification.max)
   })
 
-  skipWhen(poolType !== 'stableswap', () => {
+  omitWhen(poolType !== 'stableswap', () => {
     const { fee, feeMultiplier, priceOracleAveragingWindow } = params
     test('fee', 'Enter a swap fee between 0% and 1%', () => {
       enforce(fee).isDecimal().gte(STABLE_NG_LIMITS.fee.min).lte(STABLE_NG_LIMITS.fee.max)
@@ -194,12 +194,12 @@ export const validatePoolParameters = (
         .lte(STABLE_NG_LIMITS.priceOracleAveragingWindow.max)
     })
   })
-  skipWhen(poolType !== 'cryptoswap' && poolType !== 'fxswap', () => {
+  omitWhen(poolType !== 'cryptoswap' && poolType !== 'fxswap', () => {
     const { gamma, midFee, outFee, allowedExtraProfit, feeGamma, adjustmentStep, movingAverageHalfTime } = params
     test('gamma', 'Enter gamma within the factory limits', () => {
       enforce(gamma).isDecimal().gte(cryptoLimits.gamma.min).lte(cryptoLimits.gamma.max)
     })
-    skipWhen(!isTwoCryptoV31, () => {
+    omitWhen(!isTwoCryptoV31, () => {
       test('gamma', 'This gamma is reserved for pools that require initialization', () => {
         enforce(toWei(gamma!, DEFAULT_DECIMALS)).notEquals(TWOCRYPTO_V3_LIMITS.reservedGamma)
       })
@@ -232,7 +232,7 @@ export const validatePoolParameters = (
         enforce(decimalGreaterThan(adjustmentStep!, `${max}`)).isFalsy()
       } else enforce(adjustmentStep).gte(min).lte(max)
     })
-    skipWhen(!isTwoCryptoV31, () => {
+    omitWhen(!isTwoCryptoV31, () => {
       test('adjustmentStep', 'Maximum adjustment step must be at least the minimum step', () => {
         enforce(decimalGreaterThan(allowedExtraProfit!, adjustmentStep!)).isFalsy()
       })
