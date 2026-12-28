@@ -1,13 +1,7 @@
-import { fromEntries, maybe, range, type Nullish } from '@primitives/objects.utils'
+import { fromEntries, maybe, type Nullish, range } from '@primitives/objects.utils'
 import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import type { FieldsOf } from '@ui/lib/validation/types'
-import type {
-  CreatePoolInitialPriceField,
-  CreatePoolToken,
-  CreatePoolTokenField,
-  CreatePoolTokenFields,
-  CreatePoolComputed,
-} from './types'
+import type { CreatePoolInitialPriceField, CreatePoolToken, CreatePoolTokenField, CreatePoolTokenFields } from './types'
 
 export const createPoolTokenField = (index: number): CreatePoolTokenField => `token_${index}`
 export const createPoolTokenSymbolField = (index: number): `symbol_${number}` => `symbol_${index}`
@@ -32,7 +26,7 @@ export const getCreatePoolLiquidityFields = (count: number) => [
 ]
 
 export const getCreatePoolTokens = <Count extends number | Nullish>(
-  values: FieldsOf<CreatePoolTokenFields & CreatePoolComputed>,
+  values: FieldsOf<CreatePoolTokenFields>,
   tokenCount: Count,
 ) =>
   maybe(tokenCount, count =>
@@ -47,7 +41,7 @@ export const getCreatePoolTokens = <Count extends number | Nullish>(
   )
 
 export const getCreatePoolDecimals = <Count extends number | Nullish>(
-  values: FieldsOf<CreatePoolTokenFields & CreatePoolComputed>,
+  values: FieldsOf<CreatePoolTokenFields>,
   tokenCount: Count,
 ) => maybe(tokenCount, count => range(count).map(index => values[createPoolTokenDecimalsField(index)] ?? undefined))
 

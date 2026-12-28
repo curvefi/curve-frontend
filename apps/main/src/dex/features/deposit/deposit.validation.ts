@@ -3,10 +3,12 @@ import type { DepositParams, UserDepositParams } from '@/dex/features/deposit/ty
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
+import type { Nullish } from '@primitives/objects.utils'
 import {
   getPoolAmounts,
   poolAmountField,
   type PoolDepositComputed,
+  type PoolTokenComputed,
   type PoolDepositForm,
   poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
@@ -38,6 +40,20 @@ const validateAmounts = ({
   })
 }
 
+export function validateDepositBalance(values: PoolTokenComputed, amount: string | Nullish, index: number) {
+  const maxAmount = values[poolMaxAmountField(index)]
+  skipWhen(!Number(amount), () => {
+    test(poolMaxAmountField(index), 'Token balance is required', () => {
+      enforce(maxAmount).isDecimal().gte(0)
+    })
+    skipWhen(maxAmount == null, () => {
+      test(poolMaxAmountField(index), 'Insufficient token balance', () => {
+        enforce(amount).lte(maxAmount!)
+      })
+    })
+  })
+}
+
 export const depositFormValidationSuite = createValidationSuite(
   ({ decimals, slippage, expectedLp, isSeed, ...values }: PoolDepositForm) => {
     const amounts = getPoolAmounts(values, decimals?.length)
@@ -55,17 +71,7 @@ export const depositFormValidationSuite = createValidationSuite(
       enforce(expectedLp).isDecimal().gt(0)
     })
     each(amounts ?? [], (amount, index) => {
-      const maxAmount = values[poolMaxAmountField(index)]
-      skipWhen(!Number(amount), () => {
-        test(poolMaxAmountField(index), 'Token balance is required', () => {
-          enforce(maxAmount).isDecimal().gte(0)
-        })
-        skipWhen(maxAmount == null, () => {
-          test(poolMaxAmountField(index), 'Insufficient token balance', () => {
-            enforce(amount).lte(maxAmount!)
-          })
-        })
-      })
+      validateDepositBalance(values, amount, index)
     })
   },
 )

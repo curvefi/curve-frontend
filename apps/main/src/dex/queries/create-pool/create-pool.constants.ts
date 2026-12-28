@@ -1,5 +1,7 @@
+import type { NetworkConfig } from '@/dex/types/main.types'
 import { TwoCryptoImplementation } from '@curvefi/api/lib/constants/twoCryptoImplementations'
-import type { Nullish } from '@primitives/objects.utils'
+import { notFalsy, type Nullish } from '@primitives/objects.utils'
+import type { PoolType } from '@ui/features/create-pool/types'
 import { SECONDS_PER_MINUTE, SECONDS_PER_WEEK } from '@ui/lib/time'
 
 export const TWOCRYPTO_TOKEN_COUNT = 2
@@ -19,6 +21,22 @@ export const POOL_TOKEN_COUNTS = {
   cryptoswap: [TWOCRYPTO_TOKEN_COUNT, TRICRYPTO_TOKEN_COUNT],
   fxswap: [TWOCRYPTO_TOKEN_COUNT],
 }
+
+export const MIN_POOL_TOKENS = Math.min(...POOL_TOKEN_COUNTS.stableswap)
+export const MAX_POOL_TOKENS = Math.max(...POOL_TOKEN_COUNTS.stableswap)
+export const METAPOOL_TOKEN_COUNT = METAPOOL_NEW_TOKEN_COUNT + 1
+
+export const getSupportedTokenCounts = (network: NetworkConfig | undefined): Record<PoolType, number[]> => ({
+  stableswap: network?.stableswapFactory ? POOL_TOKEN_COUNTS.stableswap : [],
+  cryptoswap: notFalsy(
+    network?.twocryptoFactory && TWOCRYPTO_TOKEN_COUNT,
+    network?.tricryptoFactory && TRICRYPTO_TOKEN_COUNT,
+  ),
+  fxswap: network?.fxswapFactory && network.twocryptoFactory ? POOL_TOKEN_COUNTS.fxswap : [],
+})
+
+export const isTriCrypto = (type: PoolType | Nullish, count: number | undefined) =>
+  type === 'cryptoswap' && count === TRICRYPTO_TOKEN_COUNT
 
 // SDK deployment limits; the legacy form's suggested ranges are narrower.
 export const STABLE_NG_LIMITS = {
@@ -78,3 +96,19 @@ export const TRICRYPTO_LIMITS = {
   allowedExtraProfit: { min: 0, max: 1 },
   minMovingAverageHalfTime: SECONDS_PER_MINUTE,
 }
+
+export const getCryptoLimits = (
+  type: PoolType | Nullish,
+  count: number | undefined,
+  isTwoCryptoV31: boolean | undefined,
+) =>
+  type === 'fxswap'
+    ? FXSWAP_LIMITS
+    : isTriCrypto(type, count)
+      ? TRICRYPTO_LIMITS
+      : isTwoCryptoV31
+        ? TWOCRYPTO_V3_LIMITS
+        : CRYPTO_LIMITS
+
+export const getPoolLimits = (type: PoolType | Nullish, cryptoLimits: ReturnType<typeof getCryptoLimits>) =>
+  !type || type === 'stableswap' ? STABLE_NG_LIMITS : cryptoLimits
