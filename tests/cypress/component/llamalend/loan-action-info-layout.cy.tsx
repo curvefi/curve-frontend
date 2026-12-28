@@ -7,11 +7,11 @@ import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
 import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
 import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'
 import { allViewports } from '@cy/support/ui'
-import { mockRoutes } from '@evm-ui/widgets/RouteProvider/route.mock'
+import { mockRouteQueries, mockRoutes, mockThirdPartyRoutes } from '@evm-ui/widgets/RouteProvider/route.mock'
 import type { NetworkDef } from '@legacy-ui/utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
-import { fromEntries, notFalsy } from '@primitives/objects.utils'
+import { notFalsy } from '@primitives/objects.utils'
 import { RouteProviders } from '@primitives/router.utils'
 import { SLIPPAGE } from '@ui/features/forms/slippage/slippage.utils'
 import { SlippageToleranceActionInfo } from '@ui/features/forms/slippage/SlippageToleranceActionInfo'
@@ -25,16 +25,7 @@ const getHeight = (testId: string, subelement?: string) =>
 
 const routes: MarketRoutes = {
   routeProviders: RouteProviders,
-  queries: fromEntries(
-    RouteProviders.map(router => [
-      router,
-      {
-        ...q({ data: mockRoutes.find(route => route.router === router) ?? null, isLoading: false, error: null }),
-        isFetching: false,
-        enabled: true,
-      },
-    ]),
-  ),
+  queries: mockRouteQueries(mockRoutes),
   networks: { 1: {} as NetworkDef },
   chainId: 1,
   selectedRoute: mockRoutes[0],
@@ -42,6 +33,7 @@ const routes: MarketRoutes = {
   enabled: true,
   onChange: () => undefined,
   onRefresh: () => Promise.resolve(),
+  thirdPartyRoutes: mockThirdPartyRoutes,
   tokenOut: { symbol: 'crvUSD', decimals: 18, usdRate: q({ data: 1, error: null, isLoading: false }) },
 }
 

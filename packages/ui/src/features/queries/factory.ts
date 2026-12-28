@@ -49,9 +49,11 @@ export class NoRetryError extends Error {
   }
 }
 
+const NO_RETRY_STATUSES = [401, 403, 404]
+
 export const shouldRetryQuery = (failureCount: number, error: Error) =>
   !(error instanceof NoRetryError) && // Don't retry queries specifically marked as such
-  !(error instanceof FetchError && error.status === 404) && // Or 404 FetchErrors (from @curvefi/primitives)
+  !(error instanceof FetchError && NO_RETRY_STATUSES.includes(error.status)) && // Or such FetchErrors (from @curvefi/primitives)
   failureCount < 3
 
 async function runQuery<TData, TQuery>(

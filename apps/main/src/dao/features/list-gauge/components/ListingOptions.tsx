@@ -3,6 +3,8 @@ import Typography from '@mui/material/Typography'
 import { SelectableCard } from '@ui/components/SelectableCard'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
+import { formatToken } from '@ui/lib/tokens'
+import { SKIP_BRIBE_AMOUNT, SKIP_BRIBE_DURATION, VOTE_VECRV_AMOUNT } from '../constants'
 
 const { Spacing } = SizesAndSpaces
 
@@ -10,12 +12,18 @@ const OPTIONS = [
   {
     id: 'vote',
     title: t`Create a DAO vote`,
-    description: t`Requires 2,500 veCRV. Listed after a 7-day vote, if it passes.`,
+    description: t`Requires ${formatToken(VOTE_VECRV_AMOUNT, 'veCRV', 'amount')}. Listed after a 7-day vote, if it passes.`,
   },
   {
     id: 'skip',
     title: t`Skip the vote`,
-    description: t`List immediately. Your 10,000 crvUSD goes to Votium as vote incentives, 2,500 a week for 4 weeks.`,
+    description: (
+      <>
+        {t`List immediately. Your ${formatToken(SKIP_BRIBE_AMOUNT, 'crvUSD', 'amount')} goes to Votium as vote incentives.`}
+        <br />
+        {t`${formatToken(SKIP_BRIBE_AMOUNT / SKIP_BRIBE_DURATION, '', 'amount')} a week for ${SKIP_BRIBE_DURATION} weeks.`}
+      </>
+    ),
   },
 ] as const
 

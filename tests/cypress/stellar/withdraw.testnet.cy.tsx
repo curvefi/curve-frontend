@@ -175,7 +175,11 @@ describe('Stellar testnet withdraw', () => {
       mountWithdraw()
       const coin = oneOf(...state.coins)
       selectWithdrawMax(state, coin)
-      poolInput(coin.address).find('input').invoke('val').as('maximumWithdrawal', { type: 'static' })
+      poolInput(coin.address)
+        .find('input[name="amount"]')
+        .invoke('val')
+        .should('not.be.empty')
+        .as('maximumWithdrawal', { type: 'static' })
       writePoolAmount(coin.address, oneDecimal(+state.lp.balance * 0.01, +state.lp.balance * 0.02, coin.decimals))
       checkPartialWithdrawQuote(state, state.lp.balance)
       cy.get<Decimal>('@maximumWithdrawal').then(amount => {

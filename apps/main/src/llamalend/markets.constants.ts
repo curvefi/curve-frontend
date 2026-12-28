@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { type Chain as ApiChain } from '@curvefi/prices-api'
+import { lendPages } from '@evm-ui/shared/routes'
 import { MarketType } from '@evm-ui/types/market'
 import { AlertType } from '@legacy-ui/AlertBox/types'
 import type { TooltipProps } from '@legacy-ui/Tooltip/types'
@@ -27,6 +28,27 @@ export const DEFAULT_ALERT: MarketAlert = {
   isDepositDisabled: true,
   message: t`This market is deprecated. New borrow positions and deposits are disabled.`,
 }
+const MIGRATE_TO_V2 = t`Borrowing is closed. Repay, collateral changes and withdrawals still work. Move to the v2 market when you can.`
+const BORROW_CLOSED_ALERT: MarketAlert = {
+  alertType: 'warning',
+  isBorrowDisabled: true,
+  message: t`This market is deprecated. Borrowing is disabled.`,
+}
+const BORROW_FROZEN_ALERT: MarketAlert = {
+  alertType: 'warning',
+  isBorrowDisabled: true,
+  message: t`Borrowing is closed in this market. Repay, collateral changes and withdrawals still work.`,
+  banner: { title: t`Borrowing is closed`, subtitle: t`Repay, collateral changes and withdrawals still work.` },
+}
+const MINT_CLOSED_ALERT: MarketAlert = {
+  alertType: 'warning',
+  isBorrowDisabled: true,
+  message: t`Borrowing is closed in this market. Repay, collateral changes and closing a position still work. V2 mint markets are coming soon.`,
+  banner: {
+    title: t`Borrowing is closed`,
+    subtitle: t`Repay, collateral changes and closing a position still work. V2 mint markets are coming soon.`,
+  },
+}
 
 /**
  * Market alerts keep markets visible while surfacing warnings or disabling new borrow/deposit actions.
@@ -41,6 +63,16 @@ export const MARKETS_ALERTS: Record<MarketType, Record<number, Record<Address, M
         ...DEFAULT_ALERT,
         message: t`This market is deprecated after a donation attack. New borrow positions and deposits are disabled.`,
       },
+      // sUSDe/crvUSD, borrowing frozen by the eDAO
+      '0xB536FEa3a01c95Dd09932440eC802A75410139D6': BORROW_CLOSED_ALERT,
+      // sfrxUSD/crvUSD, borrowing frozen by the eDAO
+      '0x3DE37c38739dFb83b7A902842bF5393040f7BF50': BORROW_CLOSED_ALERT,
+      // WBTC-long, borrowing frozen by the eDAO
+      '0xcaD85b7fe52B1939DCEebEe9bCf0b2a5Aa0cE617': BORROW_FROZEN_ALERT,
+      // wstETH-long2, borrowing frozen by the eDAO
+      '0x5756A035F276a8095A922931F224F4ed06149608': BORROW_FROZEN_ALERT,
+      // WETH-long2, borrowing frozen by the eDAO
+      '0x23F5a668A9590130940eF55964ead9787976f2CC': BORROW_FROZEN_ALERT,
       // one-way-market-3 - CRV/crvUSD
       '0xEdA215b7666936DEd834f76f3fBC6F323295110A': DEFAULT_ALERT,
       // one-way-market-8 - UwU/crvUSD
@@ -164,10 +196,17 @@ export const MARKETS_ALERTS: Record<MarketType, Record<number, Record<Address, M
   },
 
   /** MINT MARKET ALERTS */
-  Mint: {},
+  Mint: {
+    [Chain.Ethereum]: {
+      // tBTC, cbBTC and weETH: the eDAO cut the debt ceiling to current debt
+      '0x1C91da0223c763d2e0173243eAdaA0A2ea47E704': MINT_CLOSED_ALERT,
+      '0xf8C786b1064889fFd3c8A08B48D5e0c159F4cBe3': MINT_CLOSED_ALERT,
+      '0x652aEa6B22310C89DCc506710CaD24d2Dba56B11': MINT_CLOSED_ALERT,
+    },
+  },
 }
 
-export type DeprecatedMarketAlert = { message: string; url?: string }
+export type DeprecatedMarketAlert = { message: string; url?: string; v2MarketUrl?: string }
 
 // Deprecated markets are hidden from market list for new users but remain accessible to users with existing positions.
 export const DEPRECATED_LLAMAS: Record<MarketType, PartialRecord<ApiChain, Record<Address, DeprecatedMarketAlert>>> = {
@@ -184,6 +223,18 @@ export const DEPRECATED_LLAMAS: Record<MarketType, PartialRecord<ApiChain, Recor
       '0xCf3DF6C1B4A6b38496661B31170de9508b867C8E': DEFAULT_DEPRECATE,
       // sDOLA-crvUSD
       '0xaD444663c6C92B497225c6cE65feE2E7F78BFb86': { message: t`This market is deprecated after donation attack.` },
+      // sUSDe-crvUSD (2)
+      '0xB536FEa3a01c95Dd09932440eC802A75410139D6': {
+        message: t`Borrowing is closed. Repay, collateral changes and withdrawals still work. Move to a v2 market when you can.`,
+      },
+      // sfrxUSD-crvUSD
+      '0x3DE37c38739dFb83b7A902842bF5393040f7BF50': {
+        message: MIGRATE_TO_V2,
+        v2MarketUrl: lendPages.market({
+          blockchainId: 'ethereum',
+          marketId: '0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe',
+        }),
+      },
       // crvUSD-WETH old
       '0xa5D9137d2A1Ee912469d911A8E74B6c77503bac8': DEFAULT_DEPRECATE,
       // crvUSD-tBTC old

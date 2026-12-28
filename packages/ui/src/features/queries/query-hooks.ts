@@ -1,16 +1,21 @@
+import { noop } from 'lodash'
+import { useSyncExternalStore } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { zip } from '@primitives/array.utils'
-import { fromEntries } from '@primitives/objects.utils'
 import {
   type DefaultError,
   hashKey,
+  notifyManager,
   type QueriesOptions as TanstackQueriesOptions,
   type QueriesResults,
   type QueryKey,
   useQueries as useTanstackQueries,
   useQuery as useTanstackQuery,
+  useQueryClient,
   type UseQueryOptions as TanstackQueryOptions,
 } from '@tanstack/react-query'
 import type { QueryKeyObject } from '@ui/features/queries/factory'
+import { useShallowData } from '@ui/hooks/useShallowData'
 
 export type QueryOptions<
   TQueryFnData = unknown,
@@ -23,17 +28,33 @@ type QueriesOptions<T extends unknown[], TCombinedResult = QueriesResults<T>> = 
   typeof useTanstackQueries<T, TCombinedResult>
 >[0]
 
-/** Observe prerequisites so dependency readiness stays reactive even when options are memoized. */
+/** Read the cache directly. A disabled observer without a queryFn can overwrite the function used by retries. */
+function useDependencyReadiness(dependencies: (readonly QueryKeyObject[] | undefined)[]) {
+  const cache = useQueryClient().getQueryCache()
+  const groups = dependencies.map(keys => keys?.map(key => hashKey([key])) ?? [])
+  const hashes = useShallowData(new Set(groups.flat()))
+  return useSyncExternalStore(
+    (onChange: () => void) => {
+      if (!hashes.size) return noop
+      const notify = notifyManager.batchCalls(onChange)
+      return cache.subscribe(
+        ({ type, query }) =>
+          (type === 'added' || type === 'updated' || type === 'removed') && hashes.has(query.queryHash) && notify(),
+      )
+    },
+    useShallow<void, boolean[]>(() =>
+      groups.map(group => group.every(hash => cache.get(hash)?.state.data !== undefined)),
+    ),
+  )
+}
+
 export function useQuery<
   TQueryFnData = unknown,
   TError = DefaultError,
   TData = TQueryFnData,
   TKey extends QueryKey = QueryKey,
 >({ dependencies, enabled, ...options }: QueryOptions<TQueryFnData, TError, TData, TKey>) {
-  const ready = useTanstackQueries({
-    queries: dependencies?.().map(key => ({ queryKey: [key], enabled: false })) ?? [],
-    combine: results => results.every(q => q.data !== undefined),
-  })
+  const [ready] = useDependencyReadiness([dependencies?.()])
   return useTanstackQuery({ ...options, enabled: ready && enabled })
 }
 
@@ -43,17 +64,12 @@ export function useQueries<T extends unknown[], TCombinedResult = QueriesResults
   ...options
 }: QueriesOptions<T, TCombinedResult>) {
   const queryOptions = queries as readonly QueryOptions[]
-  const dependencies = queryOptions.map(({ dependencies }) => dependencies?.())
-  const keys = dependencies.flatMap(keys => keys ?? []) // Observe a flat list, but check each query's prerequisites separately.
-  const ready = useTanstackQueries({
-    queries: keys.map(key => ({ queryKey: [key], enabled: false })),
-    combine: results => fromEntries(zip(keys, results).map(([key, q]) => [hashKey([key]), q.data !== undefined])),
-  })
+  const ready = useDependencyReadiness(queryOptions.map(({ dependencies }) => dependencies?.()))
   return useTanstackQueries<T, TCombinedResult>({
     ...options,
-    queries: zip(queryOptions, dependencies).map(([{ enabled, ...options }, deps]) => ({
+    queries: zip(queryOptions, ready).map(([{ enabled, ...options }, isReady]) => ({
       ...options,
-      enabled: (deps?.every(key => ready[hashKey([key])]) ?? true) && enabled,
+      enabled: isReady && enabled,
     })) as TanstackQueriesOptions<T>,
   })
 }
