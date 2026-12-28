@@ -28,34 +28,34 @@ export type LoanFormTokenInputProps<TForm extends TokenInputForm, K extends stri
     | { disabled: true }
     | { disabled?: boolean; form: Pick<ValidatedForm<Record<NoInfer<K>, Decimal | undefined>>, 'update'> }
   ) & {
-  label: string
-  token: IconToken | undefined
-  blockchainId: INetworkName | undefined
-  /**
-   * Optional max-value query for this field, including loading and error state.
-   * When present, it also carries an optional related max-field name whose errors should be reflected here.
-   */
-  max?: QueryProp<Decimal> & { fieldName: NoInfer<FieldName<TForm['formState']['errors']>>; onMax?: () => void }
-  relatedFields?: NoInfer<FieldName<TForm['formState']['errors']>>[]
-  testId: string
-  message?: LargeTokenInputProps['message']
-  maxMessage?: ReactNode
-  /**
-   * Optional, displays the position balance instead of the wallet balance.
-   */
-  positionBalance?: { position: QueryProp<Decimal>; tooltip?: WalletBalanceProps['tooltip'] }
-  /**
-   * The network of the token.
-   */
-  network: LlamaNetwork
-  tokenSelector?: ReactNode
-  hideBalance?: boolean
-  /**
-   * Optional callback when the value changes (from user typing or clicking chips).
-   * Called after the form value is set.
-   */
-  onValueChange?: (value: Decimal | undefined) => void
-}
+    label: string
+    token: IconToken | undefined
+    blockchainId: INetworkName | undefined
+    /**
+     * Optional max-value query for this field, including loading and error state.
+     * When present, it also carries an optional related max-field name whose errors should be reflected here.
+     */
+    max?: QueryProp<Decimal> & { fieldName: NoInfer<FieldName<TForm['formState']['errors']>>; onMax?: () => void }
+    relatedFields?: NoInfer<FieldName<TForm['formState']['errors']>>[]
+    testId: string
+    message?: LargeTokenInputProps['message']
+    maxMessage?: ReactNode
+    /**
+     * Optional, displays the position balance instead of the wallet balance.
+     */
+    positionBalance?: { position: QueryProp<Decimal>; tooltip?: WalletBalanceProps['tooltip'] }
+    /**
+     * The network of the token.
+     */
+    network: LlamaNetwork
+    tokenSelector?: ReactNode
+    hideBalance?: boolean
+    /**
+     * Optional callback when the value changes (from user typing or clicking chips).
+     * Called after the form value is set.
+     */
+    onValueChange?: (value: Decimal | undefined) => void
+  }
 
 /**
  * A large token input field for loan forms, with balance and max handling.
