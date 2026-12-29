@@ -1,3 +1,4 @@
+import { sum } from 'lodash'
 import { getMarketEndpoint } from '@/llamalend/llama.utils'
 import { getLiqsAggregate } from '@curvefi/prices-api/liquidations'
 import type { ContractQuery } from '@evm-ui/queries/query-types'
@@ -20,7 +21,7 @@ export const { useQuery: useMarketLiquidations7d } = queryFactory({
       contractAddress,
       getTimeRange(DAYS_PER_WEEK),
     )
-    return rows.reduce((total, row) => total + row.hardValue, 0)
+    return sum(rows.map(r => r.hardValue))
   },
   category: 'llamalend.market',
   validationSuite: contractValidationSuite,
