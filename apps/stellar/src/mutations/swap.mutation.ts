@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import type { SwapMutationOptions } from '@/stellar/features/swap/types'
 import { fetchSwapSimulation, invalidateSwapSimulation } from '@/stellar/queries/swap/swap-simulation.query'
 import { swapValidationSuite } from '@/stellar/queries/validation/swap.validation'
@@ -8,7 +7,7 @@ import { t } from '@ui/lib/i18n'
 import { invalidatePoolLiquidity } from './invalidatePoolLiquidity'
 import { type TransactionContext, useStellarMutation } from './useStellarMutation'
 
-export const useSwapMutation = ({ onReset, context }: SwapMutationOptions) => {
+export const useSwapMutation = ({ onReset, context, tokens }: SwapMutationOptions) => {
   const { network, pool, account } = context
   const { mutate, error, isPending } = useStellarMutation<
     SwapMutation,
@@ -25,7 +24,7 @@ export const useSwapMutation = ({ onReset, context }: SwapMutationOptions) => {
     syncWithChain: async (_, values, { account }) => {
       const submitted = { ...values, account }
       await Promise.allSettled([
-        invalidatePoolLiquidity(submitted),
+        invalidatePoolLiquidity({ ...submitted, tokens }),
         // Both quote directions and small reference trades depend on the changed reserves.
         queryClient.invalidateQueries({
           queryKey: [{ name: 'swap-quote', network: submitted.network, pool: submitted.pool }],
@@ -34,6 +33,6 @@ export const useSwapMutation = ({ onReset, context }: SwapMutationOptions) => {
       ])
     },
   })
-  const onSubmit = useCallback((values: SwapFormValues) => mutate(values as SwapMutation), [mutate])
+  const onSubmit = (values: SwapFormValues) => mutate(values as SwapMutation)
   return { onSubmit, mutate, error, isPending }
 }

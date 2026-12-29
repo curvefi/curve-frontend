@@ -1,3 +1,4 @@
+import type { StellarContract } from '@/stellar/features/connect-wallet/address'
 import type { PoolFormContext, PoolQuery, UserParams, UserQuery } from '@/stellar/queries/query-types'
 import type { QuoteQuery } from '@/stellar/queries/validation/liquidity.validation'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -15,7 +16,11 @@ export type WithdrawSimulationParams = FieldsOf<DeepPartial<WithdrawSimulationQu
 export type WithdrawQuoteParams = WithdrawSimulationParams &
   PoolQuery &
   UserParams & { mode: WithdrawMode; slippage: Decimal }
-export type WithdrawMutationOptions = { context: PoolFormContext; onReset: () => void }
+export type WithdrawMutationOptions = {
+  context: PoolFormContext
+  tokens: StellarContract[] | undefined
+  onReset: () => void
+}
 
 export type WithdrawOneCoinQuery = PoolQuery & OneCoinWithdrawQuoteQuery
 export type WithdrawOneCoinParams = FieldsOf<DeepPartial<WithdrawOneCoinQuery>>

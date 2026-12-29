@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import type { WithdrawMutationOptions } from '@/stellar/features/withdraw/types'
 import { invalidateExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { withdrawValidationSuite } from '@/stellar/queries/validation/withdraw.validation'
@@ -17,7 +16,7 @@ import { t } from '@ui/lib/i18n'
 import { invalidatePoolLiquidity } from './invalidatePoolLiquidity'
 import { type TransactionContext, useStellarMutation } from './useStellarMutation'
 
-export const useWithdrawMutation = ({ onReset, context }: WithdrawMutationOptions) => {
+export const useWithdrawMutation = ({ onReset, context, tokens }: WithdrawMutationOptions) => {
   const { network, pool, account } = context
   const { mutate, error, isPending } = useStellarMutation<
     WithdrawMutation,
@@ -34,7 +33,7 @@ export const useWithdrawMutation = ({ onReset, context }: WithdrawMutationOption
     syncWithChain: async (_, values, context) => {
       const submitted = { ...values, ...context }
       await Promise.allSettled([
-        invalidatePoolLiquidity(submitted),
+        invalidatePoolLiquidity({ ...submitted, tokens }),
         invalidateExpectedLp({
           ...submitted,
           isDeposit: false,
@@ -45,14 +44,11 @@ export const useWithdrawMutation = ({ onReset, context }: WithdrawMutationOption
       ])
     },
   })
-  const onSubmit = useCallback(
-    (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) =>
-      mutate(
-        ('tokenIndex' in values
-          ? getOneCoinWithdrawParams(values)
-          : getAdvancedWithdrawParams(values)) as WithdrawMutation,
-      ),
-    [mutate],
-  )
+  const onSubmit = (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) =>
+    mutate(
+      ('tokenIndex' in values
+        ? getOneCoinWithdrawParams(values)
+        : getAdvancedWithdrawParams(values)) as WithdrawMutation,
+    )
   return { onSubmit, mutate, error, isPending }
 }

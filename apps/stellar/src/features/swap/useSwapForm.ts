@@ -28,7 +28,7 @@ export function useSwapForm(poolParams: PoolQuery) {
   const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
   const inputs = useFormValues<SwapValues, PoolFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, fromIndex: 0, toIndex: 1 },
-    context: { network, pool, account, slippage, tokens: tokenAddresses.data ?? [] },
+    context: { network, pool, account, slippage },
   })
   const { reset, values } = inputs
   const { fromIndex, toIndex, editedSide } = values
@@ -45,7 +45,11 @@ export function useSwapForm(poolParams: PoolQuery) {
     onSubmit: submit,
     isPending,
     error: swapError,
-  } = useSwapMutation({ context: inputs.context, onReset: () => reset(userDefaultValues) })
+  } = useSwapMutation({
+    context: inputs.context,
+    tokens: tokenAddresses.data,
+    onReset: () => reset(userDefaultValues),
+  })
   const form = useFormValidation<SwapValues, PoolFormContext, SwapQuote>({
     inputs,
     validation: swapFormValidationSuite(slippage),

@@ -1,4 +1,5 @@
 import type { StellarContract } from '@/stellar/features/connect-wallet/address'
+import type { CreatePoolFormContext } from '@/stellar/features/create-pool/types'
 import type { PoolFormContext, UserQuery } from '@/stellar/queries/query-types'
 import type { QuoteQuery } from '@/stellar/queries/validation/liquidity.validation'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -24,4 +25,8 @@ export type DepositMutationContext = Pick<DepositQuery, 'network' | 'pool' | 'ac
   tokens: StellarContract[]
 }
 export type DepositMutationParams = FieldsOf<DeepPartial<DepositMutationContext & DepositQuery>>
-export type DepositMutationOptions = { context: FieldsOf<DepositMutationContext>; onReset?: () => void }
+export type DepositMutationOptions = {
+  context: PoolFormContext | CreatePoolFormContext
+  tokens: DepositMutationParams['tokens']
+  onReset?: () => void
+}

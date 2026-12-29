@@ -48,7 +48,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
   const inputs = useFormValues<OneCoinWithdrawValues, PoolFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0 },
-    context: { network, pool, account, slippage, tokens: tokenAddresses.data ?? [] },
+    context: { network, pool, account, slippage },
   })
   const { values, reset, update, isDebouncing } = inputs
   const index = values.tokenIndex
@@ -69,6 +69,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
 
   const { onSubmit, isPending, error } = useWithdrawMutation({
     context: inputs.context,
+    tokens: tokenAddresses.data,
     onReset: () => reset(userDefaultValues),
   })
   const form = useFormValidation<OneCoinWithdrawValues, PoolFormContext, OneCoinWithdrawComputed>({

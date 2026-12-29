@@ -39,7 +39,7 @@ export function useDepositForm(poolParams: PoolQuery) {
   const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
   const inputs = useFormValues<PoolDepositValues, PoolFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0 },
-    context: { network, pool, account, slippage, tokens: tokenAddresses.data ?? [] },
+    context: { network, pool, account, slippage },
   })
   const { reset } = inputs
 
@@ -60,7 +60,11 @@ export function useDepositForm(poolParams: PoolQuery) {
     onSubmit,
     isPending,
     error: depositError,
-  } = useDepositMutation({ context: inputs.context, onReset: () => reset(userDefaultValues) })
+  } = useDepositMutation({
+    context: inputs.context,
+    tokens: tokenAddresses.data,
+    onReset: () => reset(userDefaultValues),
+  })
 
   const form = useFormValidation<PoolDepositValues, PoolFormContext, PoolDepositComputed>({
     inputs,

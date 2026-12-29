@@ -57,7 +57,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
   const inputs = useFormValues<AdvancedWithdrawValues, PoolFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false },
-    context: { network, pool, account, slippage, tokens: tokenAddresses.data ?? [] },
+    context: { network, pool, account, slippage },
   })
   const { update, reset, values } = inputs
   const params: WithdrawQuoteParams = getAdvancedWithdrawParams({
@@ -75,6 +75,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
 
   const { onSubmit, isPending, error } = useWithdrawMutation({
     context: inputs.context,
+    tokens: tokenAddresses.data,
     onReset: () => reset(userDefaultValues),
   })
 
