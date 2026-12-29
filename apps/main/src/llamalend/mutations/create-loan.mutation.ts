@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import type { LoanFormContext, MarketTemplate } from '@/llamalend/llamalend.types'
@@ -79,7 +78,7 @@ export const useCreateLoanMutation = (options: CreateLoanOptions) => {
     successMessage: (mutation, { market }) => t`Loan created! ${formatTokenAmounts(market, mutation)}`,
   })
 
-  const onSubmit = useCallback((data: CreateLoanForm) => mutate(data as CompleteCreateLoanForm), [mutate])
+  const onSubmit = (data: CreateLoanForm) => mutate(data as CompleteCreateLoanForm)
 
   return { onSubmit, error, isPending }
 }

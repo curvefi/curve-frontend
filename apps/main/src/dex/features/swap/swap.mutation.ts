@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { type PoolFormContext, usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchSwapIsApproved } from '@/dex/queries/swap/swap-approved.query'
@@ -35,6 +34,6 @@ export const useSwapMutation = ({ context, onReset }: { context: PoolFormContext
     validationSuite: swapMutationValidationSuite,
     onReset,
   })
-  const onSubmit = useCallback((values: SwapFormValues) => mutate(values as SwapMutation), [mutate])
+  const onSubmit = (values: SwapFormValues) => mutate(values as SwapMutation)
   return { onSubmit, mutate, error, isPending }
 }

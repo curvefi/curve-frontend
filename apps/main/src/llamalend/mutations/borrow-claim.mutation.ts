@@ -1,5 +1,4 @@
 import { noop } from 'lodash'
-import { useCallback } from 'react'
 import {
   borrowClaimValidationSuite,
   requireCollateralRewards,
@@ -42,7 +41,7 @@ export const useBorrowClaimCrvMutation = ({
     ...noFormFieldOptions,
   })
 
-  const onSubmit = useCallback(() => mutate({}), [mutate])
+  const onSubmit = () => mutate({})
 
   return { onSubmit, mutate, error, isPending }
 }

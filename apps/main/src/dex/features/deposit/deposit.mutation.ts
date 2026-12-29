@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchDepositIsApproved } from '@/dex/queries/deposit/deposit-approved.query'
@@ -39,10 +38,7 @@ export const useDepositMutation = ({
     onReset,
   })
 
-  const onSubmit = useCallback(
-    (values: PoolDepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) }),
-    [mutate, tokenCount],
-  )
+  const onSubmit = (values: PoolDepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) })
 
   return { error, isPending, isSuccess, status, onSubmit, mutate }
 }

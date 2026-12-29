@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { fetchStakeIsApproved } from '@/llamalend/queries/supply/supply-stake-approved.query'
@@ -47,10 +46,7 @@ export const useStakeMutation = ({ network, network: { chainId }, marketId, user
     ...props,
   })
 
-  const onSubmit = useCallback(
-    ({ isFull = false, stakeShares = '0' }: StakeForm) => mutate({ isFull, stakeShares }),
-    [mutate],
-  )
+  const onSubmit = ({ isFull = false, stakeShares = '0' }: StakeForm) => mutate({ isFull, stakeShares })
 
   return { onSubmit, mutate, error, isPending }
 }

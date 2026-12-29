@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
@@ -56,7 +55,7 @@ export const useAddCollateralMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback((form: CollateralForm) => mutate(form as AddCollateralMutation), [mutate])
+  const onSubmit = (form: CollateralForm) => mutate(form as AddCollateralMutation)
 
   return { onSubmit, error, isPending }
 }

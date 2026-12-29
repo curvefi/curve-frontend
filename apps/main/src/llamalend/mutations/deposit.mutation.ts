@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { fetchDepositIsApproved } from '@/llamalend/queries/supply/supply-deposit-approved.query'
@@ -69,7 +68,7 @@ export const useDepositMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback((form: DepositForm) => mutate(form as DepositMutation), [mutate])
+  const onSubmit = (form: DepositForm) => mutate(form as DepositMutation)
 
   return { onSubmit, mutate, error, isPending }
 }

@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import type { LoanFormContext, MarketTemplate } from '@/llamalend/llamalend.types'
@@ -99,12 +98,8 @@ export const useRepayMutation = (options: RepayOptions) => {
     successMessage: (mutation, { market }) => t`Loan repaid! ${formatTokenAmounts(market, mutation)}`,
   })
 
-  const onSubmit = useCallback(
-    // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-    async ({ userBorrowed = '0', isFull, ...form }: RepayFormData) =>
-      mutate({ ...form, isFull, userBorrowed } as RepaySubmission),
-    [mutate],
-  )
+  const onSubmit = async ({ userBorrowed = '0', isFull, ...form }: RepayFormData) =>
+    mutate({ ...form, isFull, userBorrowed } as RepaySubmission)
 
   return { onSubmit, mutate, error, isPending }
 }

@@ -1,5 +1,4 @@
 import { noop } from 'lodash'
-import { useCallback } from 'react'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import {
   claimableRewardsValidationSuite,
@@ -41,7 +40,7 @@ export const useClaimCrvMutation = ({
     ...noFormFieldOptions, // no form fields
   })
 
-  const onSubmit = useCallback(() => mutate({}), [mutate])
+  const onSubmit = () => mutate({})
 
   return { onSubmit, mutate, error, isPending }
 }
@@ -66,7 +65,7 @@ export const useClaimRewardsMutation = ({
     ...noFormFieldOptions, // no form fields
   })
 
-  const onSubmit = useCallback(() => mutate({}), [mutate])
+  const onSubmit = () => mutate({})
 
   return { onSubmit, mutate, error, isPending }
 }

@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { type PoolFormContext, usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchWithdrawIsApproved } from '@/dex/queries/withdraw/withdraw-approved.query'
@@ -70,21 +69,18 @@ export const useWithdrawMutation = ({ context, onReset }: { context: PoolFormCon
     onReset,
   })
 
-  const onSubmit = useCallback(
-    (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) => {
-      const { mode, amounts, decimals, isWrapped, maxLpAmount, lpAmount, tokenIndex } =
-        'tokenIndex' in values ? getOneCoinWithdrawParams(values) : getAdvancedWithdrawParams(values)
-      mutate({
-        mode,
-        amounts,
-        decimals,
-        isWrapped,
-        maxLpAmount,
-        ...{ balanced: { lpAmount }, unbalanced: {}, 'one-coin': { lpAmount, tokenIndex } }[mode],
-      } as WithdrawMutation)
-    },
-    [mutate],
-  )
+  const onSubmit = (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) => {
+    const { mode, amounts, decimals, isWrapped, maxLpAmount, lpAmount, tokenIndex } =
+      'tokenIndex' in values ? getOneCoinWithdrawParams(values) : getAdvancedWithdrawParams(values)
+    mutate({
+      mode,
+      amounts,
+      decimals,
+      isWrapped,
+      maxLpAmount,
+      ...{ balanced: { lpAmount }, unbalanced: {}, 'one-coin': { lpAmount, tokenIndex } }[mode],
+    } as WithdrawMutation)
+  }
 
   return { error, isPending, onSubmit, mutate }
 }

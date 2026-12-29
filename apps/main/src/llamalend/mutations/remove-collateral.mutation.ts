@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { getLoanImplementation } from '@/llamalend/queries/market/market.query-helpers'
@@ -39,7 +38,7 @@ export const useRemoveCollateralMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback((form: CollateralForm) => mutate(form as RemoveCollateralMutation), [mutate])
+  const onSubmit = (form: CollateralForm) => mutate(form as RemoveCollateralMutation)
 
   return { onSubmit, error, isPending }
 }

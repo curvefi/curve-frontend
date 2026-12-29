@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
@@ -47,11 +46,8 @@ export const useResetMutation = ({ network, network: { chainId }, marketId, user
     ...props,
   })
 
-  const onSubmit = useCallback(
-    ({ convertedBorrowed = '0', userBorrowed = '0', ...values }: ResetForm) =>
-      mutate({ ...values, convertedBorrowed, userBorrowed }),
-    [mutate],
-  )
+  const onSubmit = ({ convertedBorrowed = '0', userBorrowed = '0', ...values }: ResetForm) =>
+    mutate({ ...values, convertedBorrowed, userBorrowed })
 
   return { onSubmit, mutate, error, isPending }
 }
