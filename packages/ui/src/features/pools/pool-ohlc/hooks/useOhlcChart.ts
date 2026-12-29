@@ -17,8 +17,8 @@ type UseOhlcChartOptions = {
   chainId: number
   blockchainId: Chain | undefined
   poolAddress: Address
-  poolTokens: Token[]
-  nCoins: number
+  poolTokens: Token[] | undefined
+  nCoins: number | undefined
   userAddress: Address | undefined
 } & ConnectionProps
 
@@ -46,7 +46,7 @@ export const useOhlcChart = (
     poolAddress,
     timeOption,
     units: timeUnit,
-    enabled: enabled && isAnchorEndReady,
+    enabled: enabled && isAnchorEndReady && chartCombinations != null,
   })
   const {
     isLoading: isQueryLoading,
@@ -55,7 +55,7 @@ export const useOhlcChart = (
     refetch,
     fetchMore,
   } = useOhlcQueryAdapter({ query: chartQuery, selectItems: selectDexOhlcData })
-  const isLoading = !isAnchorEndReady || isQueryLoading
+  const isLoading = !isAnchorEndReady || chartCombinations == null || isQueryLoading
 
   const ohlcChartProps: OhlcChartProps = {
     ...connection,

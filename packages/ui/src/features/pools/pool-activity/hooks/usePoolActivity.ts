@@ -82,7 +82,7 @@ export const usePoolActivity = (
     chainId: number
     blockchainId: Chain | undefined
     poolAddress: Address
-    poolTokens: PoolTokens
+    poolTokens: PoolTokens | undefined
     addressDisplay: ActivityDisplay
     userAddress?: Address
   },
@@ -93,12 +93,14 @@ export const usePoolActivity = (
   const columnVisibility = useActivityVisibility({ hasValue: true })
   const activity = usePoolActivityQuery(
     { blockchainId, poolAddress, page: apiPage, perPage: pagination.pageSize, kinds: notFalsy(kind) },
-    enabled,
+    enabled && poolTokens != null,
   )
 
   const table = useActivityTable({
     meta: { chainId, blockchainId, addressDisplay, userAddress },
-    query: mapQuery(activity, ({ events }) => events.map(event => toActivityRow(event, poolTokens))),
+    query: mapQuery(activity, ({ events }) =>
+      maybe(poolTokens, tokens => events.map(event => toActivityRow(event, tokens))),
+    ),
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount: getPageCount(activity.data?.count, pagination.pageSize),

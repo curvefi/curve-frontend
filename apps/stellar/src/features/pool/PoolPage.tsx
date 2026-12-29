@@ -115,11 +115,11 @@ export const PoolPage = () => {
     chainId,
     blockchainId,
     poolAddress: apiPool.data?.address ?? poolAddress,
-    poolTokens: apiPool.data?.coins ?? [],
+    poolTokens: apiPool.data?.coins,
     userAddress,
   }
   const chart = useOhlcChart(
-    { ...chartAndActivityProps, nCoins: apiPool.data?.nCoins ?? 0, isConnecting, isConnected, connect },
+    { ...chartAndActivityProps, nCoins: apiPool.data?.nCoins, isConnecting, isConnected, connect },
     showChartAndActivity,
   )
   const activityTable = usePoolActivity(
