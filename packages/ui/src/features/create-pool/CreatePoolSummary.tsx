@@ -243,7 +243,7 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
         <SummaryCard {...props} tokens={getCreatePoolTokens(values, values.tokenCount)} />
         <FormAlerts
           error={error}
-          formErrors={props.form.formState.visibleErrors}
+          formErrors={form.formState.visibleErrors}
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],

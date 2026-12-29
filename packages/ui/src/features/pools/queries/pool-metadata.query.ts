@@ -8,7 +8,7 @@ type PoolMetadataParams = FieldsOf<GetPoolMetadataParams>
 
 export const { useQuery: usePoolMetadata } = queryFactory({
   queryKey: ({ blockchainId, poolAddress }: PoolMetadataParams) =>
-    ({ name: 'pool-metadata', blockchainId, poolAddress }) as const,
+    ({ name: 'pool-metadata', blockchainId, poolAddress, version: 1 }) as const,
   queryFn: async ({ blockchainId, poolAddress }: GetPoolMetadataParams) =>
     getPoolMetadata({ blockchainId, poolAddress }),
   validationSuite: createValidationSuite(({ blockchainId, poolAddress }: PoolMetadataParams) => {
