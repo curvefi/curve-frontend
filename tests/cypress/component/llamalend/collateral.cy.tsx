@@ -5,8 +5,9 @@ import {
   submitCollateralRemoveForm,
 } from '@cy/support/helpers/llamalend/forms/collateral.helpers'
 import { checkLoanSubmitButton } from '@cy/support/helpers/llamalend/forms/loan-form.helpers'
-import { LOAN_KIND_NAMES, pickLoanKinds } from '@cy/support/helpers/llamalend/kinds'
+import { LOAN_KIND_NAMES } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { pickLoanKinds } from '@cy/support/helpers/llamalend/markets.utils'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 

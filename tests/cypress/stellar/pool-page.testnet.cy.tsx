@@ -1,20 +1,14 @@
 import type { StellarContract } from '@/stellar/features/connect-wallet/address'
-import { PoolPage } from '@/stellar/features/pool/PoolPage'
 import { STELLAR_NETWORKS } from '@/stellar/lib/networks'
-import { StellarPages } from '@/stellar/routes/routes'
 import { mockPoolCampaigns } from '@cy/support/helpers/campaign-mocks'
 import { connectTestWallet, deployTestPool } from '@cy/support/helpers/stellar/connector'
 import { checkDepositBalances, seedTestPool } from '@cy/support/helpers/stellar/deposit.helpers'
-import { mockLitePool } from '@cy/support/helpers/stellar/mock-lite-pool'
+import { mountTestnetPoolPage } from '@cy/support/helpers/stellar/mount-pool-page'
 import { fetchPoolState, poolInput, type PoolState, TEST_NETWORK } from '@cy/support/helpers/stellar/pool.helpers'
 import { getTestnetConfig, type TestnetConfig } from '@cy/support/helpers/stellar/stellar-testnet.config'
-import { StellarTestWrapper } from '@cy/support/helpers/stellar/StellarTestWrapper'
 import { withdrawLpInput, withdrawSubmit } from '@cy/support/helpers/stellar/withdraw.helpers'
-import { createComponentTestRouter } from '@cy/support/routes'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport, skipTestsAfterFailure } from '@cy/support/ui'
-import { RouterProvider } from '@tanstack/react-router'
-import { queryClient } from '@ui/features/queries/query-client'
 
 describe('Stellar testnet pool page', () => {
   skipTestsAfterFailure()
@@ -25,19 +19,7 @@ describe('Stellar testnet pool page', () => {
   const [width, height, breakpoint] = oneViewport()
 
   const mountPoolPage = ({ isMissing = false } = {}) => {
-    if (!isMissing) mockLitePool(pool)
-    queryClient.clear()
-    cy.mount(
-      <StellarTestWrapper address={testnetConfig.deployer.address}>
-        <RouterProvider
-          router={createComponentTestRouter({
-            component: PoolPage,
-            path: 'dex/$network/pools/$pool',
-            initialEntry: StellarPages.pool({ network: TEST_NETWORK, pool }),
-          })}
-        />
-      </StellarTestWrapper>,
-    )
+    mountTestnetPoolPage({ pool, account: testnetConfig.deployer.address, isMissing })
     cy.viewport(width, height)
   }
 

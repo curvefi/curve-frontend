@@ -49,19 +49,18 @@ export type BorrowMoreQuery<ChainId = number> = UserMarketQuery<ChainId> &
 export type BorrowMoreParams<ChainId = number> = FieldsOf<BorrowMoreQuery<ChainId>>
 
 const validateBorrowMoreFieldsForMarket = ({
-  marketId,
+  market,
   leverageEnabled,
   routeId,
   debt,
   userBorrowed,
 }: {
-  marketId: string | Nullish
+  market: MarketTemplate | Nullish
   leverageEnabled: boolean | Nullish
   routeId: string | Nullish
   debt: Decimal | Nullish
   userBorrowed: Decimal | Nullish
 }) => {
-  const market = tryGetMarket(marketId)
   skipWhen(!market, () => {
     const [type] = market ? getBorrowMoreImplementation(market, leverageEnabled) : []
     validateRoute(routeId, !!(debt && leverageEnabled && type && isRouteProviderRequired(type)))
@@ -71,6 +70,7 @@ const validateBorrowMoreFieldsForMarket = ({
       })
     })
   })
+  validateRouteCalldata(routeId, market)
 }
 
 // Form validation suite (for real-time form validation)
@@ -93,7 +93,7 @@ export const borrowMoreFormValidationSuite = (market: MarketTemplate | Nullish) 
       validateMaxDebt(debt, maxDebt, { required: true })
       validateSlippage({ slippage })
       validateLeverageEnabled(leverageEnabled, { required: false })
-      validateRouteCalldata(routeId, market)
+      validateBorrowMoreFieldsForMarket({ market, leverageEnabled, routeId, debt, userBorrowed })
     },
   )
 
@@ -134,8 +134,7 @@ export const borrowMoreValidationGroup = <IChainId extends number>(
   validateUserBorrowed(userBorrowed)
   validateDebt(debt, { required: requireDebt })
   if (!ignoreMaxDebt) validateMaxDebt(debt, maxDebt, { required: requireMaxDebt })
-  validateBorrowMoreFieldsForMarket({ marketId, leverageEnabled, routeId, debt, userBorrowed })
-  validateRouteCalldata(routeId, tryGetMarket(marketId))
+  validateBorrowMoreFieldsForMarket({ market: tryGetMarket(marketId), leverageEnabled, routeId, debt, userBorrowed })
   validateSlippage({ slippage })
   validateLeverageEnabled(leverageEnabled, { required: requireLeverageEnabled })
   validateLeverageSupported(marketId, { required: requireLeverageEnabled })

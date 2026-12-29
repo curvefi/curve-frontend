@@ -15,16 +15,16 @@
     "@curvefi/evm-ui": "workspace:^",
     "@curvefi/tests": "workspace:^",
     "@curvefi/ui": "workspace:^",
-    "@storybook/addon-a11y": "11.0.2",
-    "@storybook/addon-docs": "11.0.2",
-    "@storybook/addon-themes": "11.0.2",
-    "@storybook/react-vite": "11.0.2",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/addon-themes": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
     "@vitejs/plugin-react": "6.3.1",
     "main": "workspace:^",
     "stellar": "workspace:^",
-    "storybook": "11.0.2",
-    "vite": "8.4.1",
+    "storybook": "11.0.7",
+    "vite": "8.4.4",
     "vite-plugin-svgr": "5.2.0",
-    "wrangler": "4.171.0"
+    "wrangler": "4.176.0"
   }
 }
