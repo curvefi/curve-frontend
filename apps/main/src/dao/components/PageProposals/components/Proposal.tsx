@@ -1,25 +1,15 @@
-import { useCallback } from 'react'
 import { styled } from 'styled-components'
 import { Countdown } from '@/dao/components/Countdown'
 import { ProposalVoteStatusBox } from '@/dao/components/ProposalVoteStatusBox'
 import { SmallLabel } from '@/dao/components/SmallLabel'
 import type { ProposalData } from '@/dao/utils/proposal'
+import { truncateText } from '@primitives/string.utils'
 import { t } from '@ui/lib/i18n'
 
 type Props = { proposalData: ProposalData; handleClick: (rProposalId: string) => void }
 
 export const Proposal = ({ proposalData, handleClick }: Props) => {
   const { id, type, timestamp, metadata, status, executed } = proposalData
-
-  const truncateMetadata = useCallback((metadata: string | null, maxLength: number) => {
-    if (!metadata) {
-      return ''
-    }
-    if (metadata.length <= maxLength) {
-      return metadata
-    }
-    return metadata.slice(0, maxLength) + '...'
-  }, [])
 
   return (
     <ProposalContainer onClick={() => handleClick(`${id}-${type}`)}>
@@ -44,7 +34,7 @@ export const Proposal = ({ proposalData, handleClick }: Props) => {
           <ProposalType>{type}</ProposalType>
           <Countdown startDate={timestamp} />
         </ProposalDetailsRow>
-        <ProposalMetadata>{truncateMetadata(metadata, 300)}</ProposalMetadata>
+        <ProposalMetadata>{truncateText(metadata, 300)}</ProposalMetadata>
       </InformationWrapper>
       <VoteWrapper>
         <StyledProposalVoteStatusBox proposalData={proposalData} />

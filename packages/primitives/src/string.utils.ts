@@ -1,5 +1,12 @@
 import { Falsy, notFalsy } from './objects.utils'
 
+export const truncateText = (text: string | null, maxLength: number) => {
+  if (!text) return ''
+
+  const characters = Array.from(text)
+  return characters.length <= maxLength ? text : `${characters.slice(0, maxLength).join('')}...`
+}
+
 /**
  * Shortens a string by displaying first and last few characters
  *
