@@ -11,9 +11,9 @@ import {
   LOAN_KIND_NAMES,
   type LoanKind,
   needsControllerApproval,
-  pickLoanKinds,
 } from '@cy/support/helpers/llamalend/kinds'
 import { LlamalendFormTest } from '@cy/support/helpers/llamalend/LlamalendFormTest'
+import { pickLoanKinds } from '@cy/support/helpers/llamalend/markets.utils'
 import { type MockedTestCase, setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import {
   ZAP_V2_NON_DELEGATED_LIMIT_CALLDATA,

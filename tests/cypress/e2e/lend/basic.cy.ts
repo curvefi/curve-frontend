@@ -9,8 +9,7 @@ import { mockLlamalendChartApis } from '@cy/support/helpers/llamalend/scenario/m
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneViewport } from '@cy/support/ui'
 
-const LEND_MARKET = getTestMarket('0x23F5a668A9590130940eF55964ead9787976f2CC') // WETH - crvUSD
-
+const LEND_MARKET = getTestMarket('0x3cD4d86a2c65e57ce4b4121b67E2D2224BA41bbe') // sfrxUSD • crvUSD
 const [WIDTH, HEIGHT, BREAKPOINT] = oneViewport()
 
 describe('Lend app', () => {
