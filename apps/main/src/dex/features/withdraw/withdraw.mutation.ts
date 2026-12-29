@@ -1,20 +1,20 @@
-import { useCallback } from 'react'
 import { useConfig, useConnection } from 'wagmi'
 import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchWithdrawIsApproved } from '@/dex/queries/withdraw/withdraw-approved.query'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
+import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Address, Hex } from '@primitives/address.utils'
+import type { Decimal } from '@primitives/decimal.utils'
+import { maybes } from '@primitives/objects.utils'
 import { wrappedMethod } from '@ui/features/pool-forms/pool-form.utils'
-import {
-  type AdvancedWithdrawFormValues,
-  getAdvancedWithdrawParams,
-  getOneCoinWithdrawParams,
-  type OneCoinWithdrawFormValues,
-} from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
+import { useChainedMutation } from '@ui/features/queries/mutations/useChainedMutation'
+import { type FieldsOrQueries, toValue } from '@ui/features/queries/util'
+import { decimalGreaterThan, decimalMinus } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import type { WithdrawMutation } from './types'
-import { userWithdrawParamsValidationSuite } from './withdraw.validation'
+import type { UserWithdrawParams, WithdrawMutation, WithdrawQuoteParams } from './types'
+import { getMaximumWithdrawBurn } from './withdraw.utils'
+import { unstakeValidationSuite, userWithdrawParamsValidationSuite } from './withdraw.validation'
 
 const approveWithdraw = async (
   pool: PoolTemplate,
@@ -49,17 +49,34 @@ const withdraw = async (
 }
 
 export const useWithdrawMutation = ({
-  chainId,
-  poolAddress,
+  params,
+  unstake,
+  expectedLp,
+  walletBalance,
   onReset,
 }: {
-  chainId: number
-  poolAddress: Address
+  params: FieldsOrQueries<UserWithdrawParams> &
+    Pick<WithdrawQuoteParams, 'chainId' | 'poolAddress' | 'mode' | 'isWrapped' | 'slippage'>
+  unstake: boolean
+  expectedLp: Decimal | undefined
+  walletBalance: Decimal | undefined
   onReset: () => void
 }) => {
   const { address: userAddress } = useConnection()
+  const { chainId, poolAddress, mode, isWrapped, slippage } = params
   const config = useConfig()
-  const { mutate, error, isPending } = usePoolMutation<WithdrawMutation>({
+  const { mutate: unstakeLp } = usePoolMutation<{ lpAmount: Decimal }>({
+    chainId,
+    poolAddress,
+    mutationKey: [{ name: 'unstake', chainId, poolAddress, userAddress }] as const,
+    mutationFn: async ({ lpAmount }, { pool }) => ({ hash: (await pool.unstake(lpAmount)) as Hex }),
+    pendingMessage: () => t`Unstaking LP tokens...`,
+    successMessage: () => t`LP tokens unstaked`,
+    validationSuite: unstakeValidationSuite,
+    syncWithChain: (_, __, ___, { pool, userAddress }) =>
+      invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses: [pool.gauge.address as Address] }),
+  })
+  const { mutate: withdrawLp } = usePoolMutation<WithdrawMutation>({
     chainId,
     poolAddress,
     mutationKey: [{ name: 'withdraw', chainId, poolAddress, userAddress }] as const,
@@ -79,22 +96,26 @@ export const useWithdrawMutation = ({
     onReset,
   })
 
-  const onSubmit = useCallback(
-    (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) => {
-      const { mode, amounts, decimals, isWrapped, maxLpAmount, slippage, lpAmount, tokenIndex } =
-        'tokenIndex' in values ? getOneCoinWithdrawParams(values) : getAdvancedWithdrawParams(values)
-      mutate({
-        mode,
-        amounts,
-        decimals,
-        isWrapped,
-        maxLpAmount,
-        slippage,
-        ...{ balanced: { lpAmount }, unbalanced: {}, 'one-coin': { lpAmount, tokenIndex } }[mode],
-      } as WithdrawMutation)
-    },
-    [mutate],
-  )
+  const withdrawal = {
+    mode,
+    amounts: toValue(params.amounts),
+    decimals: toValue(params.decimals),
+    isWrapped,
+    maxLpAmount: toValue(params.maxLpAmount),
+    slippage,
+    ...('lpAmount' in params && { lpAmount: toValue(params.lpAmount) }),
+    ...('tokenIndex' in params && { tokenIndex: toValue(params.tokenIndex) }),
+  } as WithdrawMutation
+  const unstakeAmount = unstake
+    ? maybes([expectedLp, walletBalance], (expectedLp, balance) => {
+        const burn = getMaximumWithdrawBurn(expectedLp, { mode, slippage })
+        return decimalGreaterThan(burn, balance) ? decimalMinus(burn, balance) : undefined
+      })
+    : undefined
+  const { mutate, error, isPending } = useChainedMutation(unstakeAmount && [unstakeLp, { lpAmount: unstakeAmount }], [
+    withdrawLp,
+    withdrawal,
+  ])
 
-  return { error, isPending, onSubmit, mutate }
+  return { onSubmit: () => mutate(), error, isPending, unstakeAmount }
 }

@@ -19,6 +19,7 @@ export const WithdrawActionInfoList = ({
   userAddress,
   expectedLp,
   lpBalance,
+  unstakeAmount,
   priceImpact,
   form,
 }: {
@@ -27,6 +28,7 @@ export const WithdrawActionInfoList = ({
   userAddress: Address | undefined
   expectedLp: QueryProp<Decimal>
   lpBalance: QueryProp<Decimal>
+  unstakeAmount: Decimal | undefined
   priceImpact: QueryProp<Decimal | null>
   form: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['form']
 }) => {
@@ -41,7 +43,7 @@ export const WithdrawActionInfoList = ({
       currentLpTestId="pool-withdraw-current-lp"
       projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
       priceImpact={priceImpact}
-      gas={useWithdrawEstimateGas(params)}
+      gas={useWithdrawEstimateGas({ ...params, unstakeAmount })}
       form={form}
       userAddress={userAddress}
       slippageType={getSlippageType(pool)}

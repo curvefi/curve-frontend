@@ -16,7 +16,7 @@ import { calculateMinimumReceived } from '../swap/swap.utils'
 
 export type WithdrawMode = 'balanced' | 'unbalanced' | 'one-coin'
 
-export const oneCoinWithdrawDefaultValues = { amount: decimal(undefined), isMax: false }
+export const oneCoinWithdrawDefaultValues = { amount: decimal(undefined), isMax: false, unstake: false }
 
 export type WithdrawMutation = {
   amounts: (Decimal | undefined)[]
@@ -41,11 +41,9 @@ type WithdrawQuoteFields = {
   slippage: Decimal
 }
 
-export type OneCoinWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
-  amount: Decimal | undefined
-  isMax: boolean
-  tokenIndex: number
-}
+type WithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & { unstake: boolean }
+
+export type OneCoinWithdrawValues = WithdrawValues & { amount: Decimal | undefined; isMax: boolean; tokenIndex: number }
 
 export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
   quotedAmount: Decimal | undefined
@@ -54,7 +52,7 @@ export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 's
 
 export type OneCoinWithdrawFormValues = OneCoinWithdrawValues & AllowUndefined<OneCoinWithdrawComputed>
 
-export type AdvancedWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> &
+export type AdvancedWithdrawValues = WithdrawValues &
   PoolTokenValues & { lpAmount: Decimal | undefined; isBalanced: boolean }
 
 export type AdvancedWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & PoolTokenComputed

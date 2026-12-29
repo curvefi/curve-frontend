@@ -17,8 +17,9 @@ import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useWithdrawQuoteQueries } from '@ui/features/pool-forms/withdraw/useWithdrawQuoteQueries'
 import { oneCoinWithdrawDefaultValues as userDefaultValues } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
+import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
-import { decimalEqual } from '@ui/lib/decimal'
+import { decimalEqual, decimalSum } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useWithdrawMutation } from '../withdraw.mutation'
 import { oneCoinWithdrawFormValidationSuite } from '../withdraw.validation'
@@ -51,6 +52,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     userAddress,
     ...getPoolDepositTokenAddresses(pool),
   })
+  const lpBalance = values.unstake ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
   const reserves = mapQuery(usePoolCurrencyReserves(poolParams), data => data.tokens.map(token => token.balance))
   const supply = mapQuery(usePoolParameters(poolParams), data => data.lpTokenSupply as Decimal)
 
@@ -63,16 +65,18 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     isDebouncing,
     decimals,
     supply,
-    lpBalance: lpTokenBalance,
+    lpBalance,
     enabled: !isWrapped || canWithdrawWrapped,
     useWithdrawMaxAmount,
     useWithdrawOneCoinQuote,
     useWithdrawPriceImpact,
   })
 
-  const { onSubmit, isPending, error } = useWithdrawMutation({
-    chainId,
-    poolAddress,
+  const { onSubmit, isPending, error, unstakeAmount } = useWithdrawMutation({
+    params,
+    unstake: values.unstake,
+    expectedLp: expectedLp.data,
+    walletBalance: lpTokenBalance.data,
     onReset: () => reset(userDefaultValues),
   })
 
@@ -83,7 +87,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
       decimals: mapQuery(poolQuery, () => decimals),
       supply,
       seedLock: DISABLED_Q,
-      maxLpAmount: lpTokenBalance,
+      maxLpAmount: lpBalance,
       poolReserve: mapQuery(reserves, reserves => reserves[index]),
       expectedLp,
       quotedAmount,
@@ -111,9 +115,10 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     tokens,
     index,
     max,
-    lpBalance: lpTokenBalance,
+    lpBalance,
     expectedLp,
     priceImpact,
+    unstakeAmount,
     hasStaked: Number(gaugeTokenBalance.data) > 0,
     inputDisabled: isPending || !tokens?.[index]?.data || !supply.data || !+supply.data,
     wrapped: canWithdrawWrapped

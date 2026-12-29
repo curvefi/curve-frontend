@@ -1,8 +1,10 @@
 import { each, omitWhen, skipWhen, test } from 'vest'
 import { tryGetPool } from '@/dex/pool.utils'
+import type { UserPoolParams } from '@evm-ui/queries/query-types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
+import { userPoolValidationSuite } from '@evm-ui/queries/validation/user-pool-validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, range, type Nullish } from '@primitives/objects.utils'
 import {
@@ -50,6 +52,14 @@ const validateHasAmount = ({ amounts }: WithdrawParams) =>
       .isArray()
       .condition(() => amounts!.some(amount => amount && +amount))
   })
+
+export const unstakeValidationSuite = createValidationSuite(
+  (params: UserPoolParams & Pick<WithdrawLpParams, 'lpAmount'>) => {
+    userPoolValidationSuite.run(params)
+    curveApiValidationGroup(params, { requireRpc: true })
+    validateLpAmount(params.lpAmount, { allowZero: false })
+  },
+)
 
 const validateAmountPrecision = (field: string, amount: Decimal | Nullish, decimals: number | Nullish) =>
   skipWhen(amount == null || decimals == null, () => {

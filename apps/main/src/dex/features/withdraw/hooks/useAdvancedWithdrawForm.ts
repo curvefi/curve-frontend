@@ -22,7 +22,9 @@ import {
   type AdvancedWithdrawValues,
   type AdvancedWithdrawComputed,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
+import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery, q } from '@ui/features/queries/util'
+import { decimalSum } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { WithdrawQuoteParams } from '../types'
 import { useWithdrawMutation } from '../withdraw.mutation'
@@ -46,6 +48,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     ...getPoolDefaultValues(tokenCount),
     lpAmount: undefined,
     isBalanced: true,
+    unstake: false,
   }))(initialTokenCount)
   const context = { chainId, poolAddress, userAddress }
   const inputs = useFormValues<Required<AdvancedWithdrawValues>, typeof context>({
@@ -60,13 +63,14 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     userAddress,
     ...getPoolDepositTokenAddresses(pool),
   })
+  const lpBalance = values.unstake ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
   const reserves = mapQuery(usePoolCurrencyReserves(inputs.params), data => data.tokens.map(token => token.balance))
   const supply = mapQuery(usePoolParameters(inputs.params), data => data.lpTokenSupply as Decimal)
 
   const params: WithdrawQuoteParams = getAdvancedWithdrawParams({
     ...inputs.params,
     decimals,
-    maxLpAmount: lpTokenBalance.data,
+    maxLpAmount: lpBalance.data,
   })
   const expectedLp = q(useWithdrawExpectedLp(params))
   const priceImpact = useWithdrawPriceImpact(params)
@@ -78,9 +82,11 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
 
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues, isWrapped, chainId, poolAddress, userAddress])
 
-  const { onSubmit, isPending, error } = useWithdrawMutation({
-    chainId,
-    poolAddress,
+  const { onSubmit, isPending, error, unstakeAmount } = useWithdrawMutation({
+    params,
+    unstake: values.unstake,
+    expectedLp: expectedLp.data,
+    walletBalance: lpTokenBalance.data,
     onReset: () => reset(userDefaultValues),
   })
 
@@ -98,7 +104,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     validation: advancedWithdrawFormValidationSuite,
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
-      maxLpAmount: lpTokenBalance,
+      maxLpAmount: lpBalance,
       expectedLp,
       supply,
       seedLock: DISABLED_Q,
@@ -114,10 +120,11 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     form,
     params,
     tokens,
-    lpBalance: lpTokenBalance,
-    maxLpAmount: lpTokenBalance,
+    lpBalance,
+    maxLpAmount: lpBalance,
     expectedLp,
     priceImpact,
+    unstakeAmount,
     hasStaked: Number(gaugeTokenBalance.data) > 0,
     canBalance,
     lpAmountUsd: lpAmountUsd.data,
