@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { asStellarContract, type StellarContract } from '@/stellar/features/connect-wallet/address'
 import { useDepositMutation } from '@/stellar/mutations/deposit.mutation'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
@@ -41,19 +41,22 @@ export const useInitialLiquidity = ({
     context: inputs.context,
     tokens: getCreatePoolTokens(params, tokenCount).map(token => asStellarContract(token?.address)),
   })
-  const onSubmit = (values: InitialLiquidityForm) => {
-    depositStartedRef.current = true // Manual retries also prevent automatic resubmission when queries recover.
-    mutate({
-      pool,
-      expectedLp: expectedLp.data,
-      slippage: '0', // Initial liquidity must receive the full quoted LP amount.
-      maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
-      isSeed: isSeed.data,
-      seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false
-      decimals: getCreatePoolDecimals(values, values.tokenCount),
-      amounts: getPoolAmounts(values, values.tokenCount),
-    })
-  }
+  const onSubmit = useCallback(
+    (values: InitialLiquidityForm) => {
+      depositStartedRef.current = true // Manual retries also prevent automatic resubmission when queries recover.
+      mutate({
+        pool,
+        expectedLp: expectedLp.data,
+        slippage: '0', // Initial liquidity must receive the full quoted LP amount.
+        maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
+        isSeed: isSeed.data,
+        seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false
+        decimals: getCreatePoolDecimals(values, values.tokenCount),
+        amounts: getPoolAmounts(values, values.tokenCount),
+      })
+    },
+    [mutate, pool, expectedLp.data, isSeed.data],
+  )
 
   const preparationError = isSeed.error ?? expectedLp.error
   useEffect(() => {

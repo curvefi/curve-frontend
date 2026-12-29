@@ -98,7 +98,7 @@ export const useRepayMutation = (options: RepayOptions) => {
     successMessage: (mutation, { market }) => t`Loan repaid! ${formatTokenAmounts(market, mutation)}`,
   })
 
-  const onSubmit = async ({ userBorrowed = '0', isFull, ...form }: RepayFormData) =>
+  const onSubmit = ({ userBorrowed = '0', isFull, ...form }: RepayFormData) =>
     mutate({ ...form, isFull, userBorrowed } as RepaySubmission)
 
   return { onSubmit, mutate, error, isPending }

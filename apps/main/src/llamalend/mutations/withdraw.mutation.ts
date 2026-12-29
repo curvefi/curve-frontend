@@ -49,7 +49,7 @@ export const useWithdrawMutation = ({
     ...props,
   })
 
-  const onSubmit = async ({ withdrawAmount = '0', userVaultShares = '0', isFull, ...form }: WithdrawForm) =>
+  const onSubmit = ({ withdrawAmount = '0', userVaultShares = '0', isFull, ...form }: WithdrawForm) =>
     mutate({ ...form, userVaultShares, withdrawAmount, isFull } as WithdrawMutation)
 
   return { onSubmit, mutate, error, isPending }
