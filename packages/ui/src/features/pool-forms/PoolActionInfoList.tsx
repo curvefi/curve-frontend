@@ -29,6 +29,7 @@ type PoolActionInfoListProps = {
   currentLp?: QueryProp<Decimal>
   currentLpTestId?: string
   projectedLp?: QueryProp<Decimal>
+  boost?: QueryProp<Decimal | null>
   seedLock?: QueryProp<Decimal | null>
   exchangeRate?: QueryProp<Decimal>
   minimumReceived?: QueryProp<{ amount: Decimal | undefined; symbol: string | undefined; isApproximate: boolean }>[]
@@ -50,6 +51,7 @@ export const PoolActionInfoList = ({
   currentLp,
   currentLpTestId,
   projectedLp,
+  boost,
   seedLock,
   exchangeRate,
   minimumReceived,
@@ -58,6 +60,14 @@ export const PoolActionInfoList = ({
 }: PoolActionInfoListProps) => (
   <Stack>
     <HighPriceImpactAlert priceImpact={priceImpact} />
+    {boost && (
+      <ActionInfo
+        testId="pool-deposit-boost"
+        label={t`veCRV boost`}
+        value={mapQuery(boost, value => formatNumber(value, 'multiplier'))}
+        size="small"
+      />
+    )}
     {expectedLp && expectedLpLabel && expectedLpTestId && (
       <ActionInfo
         testId={expectedLpTestId}
@@ -109,7 +119,7 @@ export const PoolActionInfoList = ({
     {minimumLp && (
       <ActionInfo
         testId="pool-deposit-minimum-lp"
-        label={t`Minimum LP received`}
+        label={t`Minimum LP tokens`}
         value={mapQuery(minimumLp, value => formatNumber(value, 'token.balance'))}
         size="small"
       />

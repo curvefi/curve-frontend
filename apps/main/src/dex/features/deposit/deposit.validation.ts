@@ -8,8 +8,8 @@ import {
   getPoolAmounts,
   poolAmountField,
   type PoolDepositComputed,
-  type PoolTokenComputed,
   type PoolDepositForm,
+  type PoolTokenComputed,
   poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
@@ -88,6 +88,9 @@ export const depositQueryValidationSuite = createValidationSuite(
 export const userDepositParamsValidationSuite = createValidationSuite(
   ({ userAddress, ...params }: UserDepositParams) => {
     depositQueryValidationSuite.run(params)
+    test('stake', 'Choose a deposit option', () => {
+      enforce(params.stake).isBoolean()
+    })
     evmAddressValidationGroup({ evmAddress: userAddress })
   },
 )

@@ -3,23 +3,27 @@ import type { DepositParams, DepositQuery, UserDepositParams } from '@/dex/featu
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
-import { depositMethod } from '@ui/features/pool-forms/pool-form.utils'
+import { depositAction } from '@ui/features/pool-forms/pool-form.utils'
 import { useDepositIsApproved } from './deposit-approved.query'
 
 const { useQuery: useDepositApproveEstimate } = hydratedQueryFactory({
-  queryKey: ({ chainId, poolAddress, userAddress, isWrapped, amounts }: UserDepositParams) =>
-    ({ name: 'estimateGas.depositApprove', chainId, poolAddress, userAddress, isWrapped, amounts }) as const,
-  queryFn: async ({ poolAddress, isWrapped, amounts }: DepositQuery) =>
-    await requireLib('curveApi').getPool(poolAddress).estimateGas[`${depositMethod(isWrapped)}Approve`](amounts),
+  queryKey: ({ chainId, poolAddress, userAddress, stake, isWrapped, amounts }: UserDepositParams) =>
+    ({ name: 'estimateGas.depositApprove', chainId, poolAddress, userAddress, stake, isWrapped, amounts }) as const,
+  queryFn: async (params: DepositQuery) =>
+    await requireLib('curveApi')
+      .getPool(params.poolAddress)
+      .estimateGas[`${depositAction(params)}Approve`](params.amounts),
   category: 'dex.pool',
   validationSuite: userDepositParamsValidationSuite,
 })
 
 const { useQuery: useDepositEstimate } = hydratedQueryFactory({
-  queryKey: ({ chainId, poolAddress, userAddress, isWrapped, slippage, amounts }: UserDepositParams) =>
-    ({ name: 'estimateGas.deposit', chainId, poolAddress, userAddress, isWrapped, slippage, amounts }) as const,
-  queryFn: async ({ poolAddress, isWrapped, slippage, amounts }: DepositQuery) =>
-    await requireLib('curveApi').getPool(poolAddress).estimateGas[depositMethod(isWrapped)](amounts, +slippage),
+  queryKey: ({ chainId, poolAddress, userAddress, stake, isWrapped, slippage, amounts }: UserDepositParams) =>
+    ({ name: 'estimateGas.deposit', chainId, poolAddress, userAddress, stake, isWrapped, slippage, amounts }) as const,
+  queryFn: async (params: DepositQuery) =>
+    await requireLib('curveApi')
+      .getPool(params.poolAddress)
+      .estimateGas[depositAction(params)](params.amounts, +params.slippage),
   category: 'dex.pool',
   validationSuite: userDepositParamsValidationSuite,
 })

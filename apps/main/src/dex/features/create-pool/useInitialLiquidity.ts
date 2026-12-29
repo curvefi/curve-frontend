@@ -76,7 +76,8 @@ export function useInitialLiquidity({
     preview,
   )
 
-  const onSubmit = () => deposit.mutate({ amounts, decimals: decimals.data, isWrapped, slippage } as DepositMutation)
+  const onSubmit = () =>
+    deposit.mutate({ amounts, decimals: decimals.data, isWrapped, slippage, stake: false } as DepositMutation)
 
   return {
     ...deposit,
