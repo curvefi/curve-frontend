@@ -109,7 +109,7 @@ export const useActiveSection = <T extends string>(
       if (section && section !== hash) {
         scrollSpyHashRef.current = section
         // Replace keeps scrolling out of browser history; disabling hash scrolling prevents a feedback loop.
-        navigate(`#${section}`, { replace: true, resetScroll: false, hashScrollIntoView: false })
+        navigate('.', { replace: true, resetScroll: false, hashScrollIntoView: false, hash: section })
       }
     }
 
