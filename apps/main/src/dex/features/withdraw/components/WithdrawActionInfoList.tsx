@@ -31,18 +31,18 @@ export const WithdrawActionInfoList = ({
   priceImpact: QueryProp<Decimal | null>
   form: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['form']
 }) => (
-    <PoolActionInfoList
-      {...(params.mode === 'unbalanced' && {
-        maximumLp: mapQuery(expectedLp, value => getMaximumWithdrawBurn(value, params)), // Other modes burn a fixed LP amount.
-      })}
-      currentLp={lpBalance}
-      currentLpTestId="pool-withdraw-current-lp"
-      projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
-      priceImpact={priceImpact}
-      gas={useWithdrawEstimateGas(params)}
-      form={form}
-      userAddress={userAddress}
-      slippageType={slippageType}
-      minimumReceived={getWithdrawMinimumAmounts({ ...params, isApproximate: true }, tokens, expectedLp)}
-    />
-  )
+  <PoolActionInfoList
+    {...(params.mode === 'unbalanced' && {
+      maximumLp: mapQuery(expectedLp, value => getMaximumWithdrawBurn(value, params)), // Other modes burn a fixed LP amount.
+    })}
+    currentLp={lpBalance}
+    currentLpTestId="pool-withdraw-current-lp"
+    projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
+    priceImpact={priceImpact}
+    gas={useWithdrawEstimateGas(params)}
+    form={form}
+    userAddress={userAddress}
+    slippageType={slippageType}
+    minimumReceived={getWithdrawMinimumAmounts({ ...params, isApproximate: true }, tokens, expectedLp)}
+  />
+)

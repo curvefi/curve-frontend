@@ -45,11 +45,7 @@ export function useSwapForm(poolParams: PoolQuery) {
     onSubmit: submit,
     isPending,
     error: swapError,
-  } = useSwapMutation({
-    context: inputs.context,
-    tokens: tokenAddresses.data,
-    onReset: () => reset(userDefaultValues),
-  })
+  } = useSwapMutation({ context: inputs.context, tokens: tokenAddresses.data, onReset: () => reset(userDefaultValues) })
   const form = useFormValidation<SwapValues, PoolFormContext, SwapQuote>({
     inputs,
     validation: swapFormValidationSuite(slippage),
