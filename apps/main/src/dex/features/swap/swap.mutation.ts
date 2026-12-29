@@ -1,8 +1,7 @@
 import { useCallback } from 'react'
-import { useConfig, useConnection } from 'wagmi'
-import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
+import { useConfig } from 'wagmi'
+import { type PoolFormContext, usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchSwapIsApproved } from '@/dex/queries/swap/swap-approved.query'
-import type { PoolQuery } from '@evm-ui/queries/query-types'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Hex } from '@primitives/address.utils'
 import { wrappedMethod } from '@ui/features/pool-forms/pool-form.utils'
@@ -11,12 +10,11 @@ import { t } from '@ui/lib/i18n'
 import { swapMutationValidationSuite } from './swap.validation'
 import type { SwapMutation } from './types'
 
-export const useSwapMutation = ({ chainId, poolAddress, onReset }: PoolQuery & { onReset: () => void }) => {
-  const { address: userAddress } = useConnection()
+export const useSwapMutation = ({ context, onReset }: { context: PoolFormContext } & { onReset: () => void }) => {
+  const { chainId, poolAddress, userAddress } = context
   const config = useConfig()
-  const { mutate, error, isPending } = usePoolMutation<SwapMutation>({
-    chainId,
-    poolAddress,
+  const { mutate, error, isPending } = usePoolMutation<SwapMutation, PoolFormContext>({
+    context,
     mutationKey: [{ name: 'swap', chainId, poolAddress, userAddress }] as const,
     mutationFn: async (values, { pool, userAddress }) => {
       const { isWrapped, fromIndex, toIndex, inputAmount, slippage } = values

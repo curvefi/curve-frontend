@@ -173,21 +173,23 @@ const validateForm = (params: FormParams, field: AmountField = poolAmountField) 
   })
 }
 
-export const advancedWithdrawFormValidationSuite = createValidationSuite((values: AdvancedWithdrawFormValues) => {
-  const params = getAdvancedWithdrawParams(values)
-  validateHasAmount(params)
-  validateForm(params)
-})
-
-export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values: OneCoinWithdrawFormValues) => {
-  const { amount, tokenIndex, decimals, poolReserve } = values
-  validateForm(getOneCoinWithdrawParams(values), () => 'quotedAmount')
-  test('amount', 'Enter an amount to withdraw', () => {
-    enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
+export const advancedWithdrawFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite((values: AdvancedWithdrawFormValues) => {
+    const params = getAdvancedWithdrawParams({ ...values, slippage })
+    validateHasAmount(params)
+    validateForm(params)
   })
-  validateAmountPrecision('decimals', amount, decimals?.[tokenIndex])
-  validateMaxAmount('poolReserve', amount, poolReserve)
-})
+
+export const oneCoinWithdrawFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite((values: OneCoinWithdrawFormValues) => {
+    const { amount, tokenIndex, decimals, poolReserve } = values
+    validateForm(getOneCoinWithdrawParams({ ...values, slippage }), () => 'quotedAmount')
+    test('amount', 'Enter an amount to withdraw', () => {
+      enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
+    })
+    validateAmountPrecision('decimals', amount, decimals?.[tokenIndex])
+    validateMaxAmount('poolReserve', amount, poolReserve)
+  })
 
 export const withdrawQueryValidationSuite = createValidationSuite((params: WithdrawParams) => {
   poolValidationGroup(params)

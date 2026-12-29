@@ -1,19 +1,19 @@
 import { useEffect } from 'react'
 import { useConnection } from 'wagmi'
+import { getSlippageType } from '@/dex/components/PagePool/utils'
 import { usePoolTokens } from '@/dex/features/pool/usePoolTokens'
 import { usePoolContext } from '@/dex/features/pool-context'
+import type { PoolFormContext } from '@/dex/mutations/usePoolMutation'
 import { hasWrapped } from '@/dex/pool.utils'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { useSwapPriceImpact } from '@/dex/queries/swap/swap-price-impact.query'
 import { isLoading, useWallet } from '@evm-ui/features/connect-wallet'
-import type { UserPoolParams } from '@evm-ui/queries/query-types'
-import type { Decimal } from '@primitives/decimal.utils'
-import { useFormSync } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import type { SwapQuote, SwapValues } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
 import { DISABLED_Q, mapQuery, q } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useSwapMutation } from '../swap.mutation'
 import { swapFormValidationSuite } from '../swap.validation'
@@ -23,7 +23,7 @@ import { useSwapMaxAmount } from './useSwapMaxAmount'
 
 const userDefaultValues = { inputAmount: undefined, outputAmount: undefined, editedSide: 'pay' } as const
 
-export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
+export const useSwapForm = () => {
   const {
     chainId,
     blockchainId,
@@ -35,9 +35,11 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
   const { address: userAddress } = useConnection()
   const { connect, connectState, wallet } = useWallet()
   const { data: pool } = poolQuery
-  const inputs = useFormValues<SwapValues, UserPoolParams>({
-    context: { chainId, poolAddress, userAddress },
-    defaultValues: { ...userDefaultValues, fromIndex: 0, toIndex: 1, isWrapped: initialWrapped, slippage: maxSlippage },
+  const slippageType = getSlippageType(pool)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType ?? 'stable'])
+  const inputs = useFormValues<SwapValues, PoolFormContext>({
+    context: { chainId, poolAddress, userAddress, slippage },
+    defaultValues: { ...userDefaultValues, fromIndex: 0, toIndex: 1, isWrapped: initialWrapped },
   })
   const { values, reset } = inputs
   const { isWrapped, fromIndex, toIndex, editedSide } = values
@@ -62,8 +64,6 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     balance: balances[tokenAddresses[fromIndex]] ?? DISABLED_Q,
   })
 
-  useFormSync(inputs, { slippage: maxSlippage }, pool != null && !inputs.isTouched('slippage'))
-
   useEffect(() => setIsWrapped(isWrapped), [isWrapped, setIsWrapped])
   useEffect(
     () => reset({ ...userDefaultValues, fromIndex: 0, toIndex: 1 }),
@@ -74,10 +74,10 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
     onSubmit: submit,
     isPending,
     error,
-  } = useSwapMutation({ chainId, poolAddress, onReset: () => reset(userDefaultValues) })
-  const form = useFormValidation<SwapValues, UserPoolParams, SwapQuote>({
+  } = useSwapMutation({ context: inputs.context, onReset: () => reset(userDefaultValues) })
+  const form = useFormValidation<SwapValues, PoolFormContext, SwapQuote>({
     inputs,
-    validation: swapFormValidationSuite,
+    validation: swapFormValidationSuite(slippage),
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       maxAmount: max,
@@ -97,6 +97,7 @@ export const useSwapForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
   const [fromSymbol, toSymbol] = [fromIndex, toIndex].map(i => tokens?.[i]?.data?.symbol)
   return {
     form,
+    slippageType,
     tokens,
     expectedOutput,
     exchangeRate,

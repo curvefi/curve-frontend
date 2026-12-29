@@ -115,7 +115,7 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
     !isDebouncing,
   )
   const liquidity = useInitialLiquidity({
-    params: inputs.params,
+    inputs,
     pool: created?.pool,
     autoDeposit: created?.values.addLiquidity && created.values,
     decimals: decimalsData,

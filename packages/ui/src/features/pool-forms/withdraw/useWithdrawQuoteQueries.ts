@@ -1,4 +1,5 @@
 import type { Decimal } from '@primitives/decimal.utils'
+import type { SlippageParams } from '@ui/features/forms/slippage/slippage.utils'
 import { getPoolAmounts, poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import {
@@ -28,7 +29,7 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
   useWithdrawOneCoinQuote,
   useWithdrawPriceImpact,
 }: {
-  poolParams: TPoolParams
+  poolParams: TPoolParams & SlippageParams
   values: OneCoinWithdrawValues
   debounced: OneCoinWithdrawValues
   isDebouncing: boolean
@@ -56,7 +57,6 @@ export const useWithdrawQuoteQueries = <TPoolParams extends object>({
       supply,
       decimals: poolDecimals,
       index,
-      slippage: values.slippage,
     },
     enabled,
   )

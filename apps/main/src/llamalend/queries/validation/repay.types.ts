@@ -5,11 +5,7 @@ import type { Decimal } from '@primitives/decimal.utils'
 import type { AllowUndefined } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
-type CompleteRepayForm = {
-  stateCollateral: Decimal
-  userBorrowed: Decimal
-  routeId: string | undefined
-}
+type CompleteRepayForm = { stateCollateral: Decimal; userBorrowed: Decimal; routeId: string | undefined }
 
 export type RepayCalculatedValues = { maxBorrowed: Decimal; maxStateCollateral: Decimal; isFull: boolean }
 

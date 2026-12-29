@@ -1,6 +1,6 @@
 import { disconnect, getConnection } from 'wagmi/actions'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
-import { TEST_SLIPPAGE } from '@cy/support/helpers/dex/curve.helpers'
+import { setTestPoolSlippage, TEST_SLIPPAGE } from '@cy/support/helpers/dex/curve.helpers'
 import { MockPoolTestWrapper } from '@cy/support/helpers/dex/MockPoolTestWrapper'
 import { createSwapScenario, SWAP_TEST } from '@cy/support/helpers/dex/mocks/swap.mocks'
 import {
@@ -17,25 +17,19 @@ import { setupMockedComponentTest } from '@cy/support/helpers/llamalend/test-con
 import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'
 import { submitAndExpectToast } from '@cy/support/helpers/toast.helpers'
 import { checkNoValidationErrors } from '@cy/support/ui'
-import type { Address } from '@primitives/address.utils'
-import { constQ } from '@ui/features/queries/util'
 import { formatToken } from '@ui/lib/tokens'
 
 const mountSwap = ({ curve, pool }: ReturnType<typeof createSwapScenario>) => {
   if (!curve.signerAddress) cy.then(() => disconnect(mockedWagmiConfig))
   return cy.mount(
     <MockPoolTestWrapper curve={curve} pool={pool}>
-      <SwapTab
-        maxSlippage={TEST_SLIPPAGE}
-        poolAlert={null}
-        seed={constQ(false)}
-        params={{ network: 'ethereum', poolAddress: pool.address as Address }}
-      />
+      <SwapTab poolAlert={null} />
     </MockPoolTestWrapper>,
   )
 }
 
 describe('Pool Swap (mocked)', () => {
+  beforeEach(setTestPoolSlippage)
   beforeEach(setupMockedComponentTest)
 
   ;[false, true].forEach(wrapped => {

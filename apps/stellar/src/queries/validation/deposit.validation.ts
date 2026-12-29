@@ -1,6 +1,7 @@
 import { each, skipWhen, test } from 'vest'
 import type { DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
 import { validateAccount, validatePool } from '@/stellar/queries/validation/pool.validation'
+import type { Decimal } from '@primitives/decimal.utils'
 import { poolMaxAmountField, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -42,15 +43,14 @@ const validateFundedInputs = ({ amounts, maxAmounts }: DepositInputs) => {
   })
 }
 
-const validateForm = ({ decimals, isSeed, slippage, expectedLp, ...values }: PoolDepositForm) => {
-  const amounts = getPoolAmounts(values, decimals?.length)
-  validateSlippage({ slippage })
-  validateExpectedLp(expectedLp)
-  validateLiquidityInputs({ amounts, decimals, isSeed, isDeposit: true })
-  validateFundedInputs({ amounts, maxAmounts: decimals?.map((_, index) => values[poolMaxAmountField(index)]) })
-}
-
-export const depositFormValidationSuite = createValidationSuite(validateForm)
+export const depositFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite(({ decimals, isSeed, expectedLp, ...values }: PoolDepositForm) => {
+    const amounts = getPoolAmounts(values, decimals?.length)
+    validateSlippage({ slippage })
+    validateExpectedLp(expectedLp)
+    validateLiquidityInputs({ amounts, decimals, isSeed, isDeposit: true })
+    validateFundedInputs({ amounts, maxAmounts: decimals?.map((_, index) => values[poolMaxAmountField(index)]) })
+  })
 
 const validateTokens = ({ tokens }: Pick<DepositMutationParams, 'tokens'>) => {
   enforce(tokens?.length).isNumber().gt(0)

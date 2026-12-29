@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useConnection } from 'wagmi'
+import { getSlippageType } from '@/dex/components/PagePool/utils'
 import { usePoolTokens } from '@/dex/features/pool/usePoolTokens'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
@@ -18,12 +19,13 @@ import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useWithdrawQuoteQueries } from '@ui/features/pool-forms/withdraw/useWithdrawQuoteQueries'
 import { oneCoinWithdrawDefaultValues as userDefaultValues } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { decimalEqual } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useWithdrawMutation } from '../withdraw.mutation'
 import { oneCoinWithdrawFormValidationSuite } from '../withdraw.validation'
 
-export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
+export const useOneCoinWithdrawForm = () => {
   const {
     chainId,
     poolAddress,
@@ -36,15 +38,17 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
   const { connect, connectState, wallet } = useWallet()
   const { data: pool, isLoading: isPoolLoading } = poolQuery
 
+  const slippageType = getSlippageType(pool)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType ?? 'stable'])
   const inputs = useFormValues({
-    defaultValues: { ...userDefaultValues, isWrapped: initialWrapped, tokenIndex: 0, slippage: maxSlippage },
-    context: { chainId, poolAddress, userAddress },
+    defaultValues: { ...userDefaultValues, isWrapped: initialWrapped, tokenIndex: 0 },
+    context: { chainId, poolAddress, userAddress, slippage },
   })
   const { update, reset, values, isDebouncing } = inputs
 
   const isWrapped = values.isWrapped // isWrapped is optional but always passed in this app.
   const index = values.tokenIndex
-  const poolParams = { chainId, poolAddress, isWrapped, userAddress }
+  const poolParams = { ...inputs.context, isWrapped }
   const { tokens, decimals } = usePoolTokens({ chainId, blockchainId, pool, userAddress, isWrapped })
   const { lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
     chainId,
@@ -71,14 +75,13 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
   })
 
   const { onSubmit, isPending, error } = useWithdrawMutation({
-    chainId,
-    poolAddress,
+    context: inputs.context,
     onReset: () => reset(userDefaultValues),
   })
 
   const form = useFormValidation({
     inputs,
-    validation: oneCoinWithdrawFormValidationSuite,
+    validation: useMemo(() => oneCoinWithdrawFormValidationSuite(slippage), [slippage]), // useMemo needed due to calculated keys
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       supply,
@@ -95,8 +98,6 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
   // Keep Max selected as the quote changes, including while its amount is unavailable.
   useFormSync(form, { amount: max.data }, values.isMax)
 
-  // Apply the resolved pool's default without replacing a user's slippage choice.
-  useFormSync(form, { slippage: maxSlippage }, pool != null && !form.isTouched('slippage'))
   useFormSync(form, { isWrapped: false }, pool != null && !canWithdrawWrapped)
 
   useEffect(() => setIsWrapped(isWrapped), [isWrapped, setIsWrapped])
@@ -107,6 +108,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
 
   return {
     form,
+    slippageType,
     params,
     tokens,
     index,

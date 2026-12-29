@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { WithdrawMutationContext, WithdrawMutationOptions } from '@/stellar/features/withdraw/types'
+import type { WithdrawMutationOptions } from '@/stellar/features/withdraw/types'
 import { invalidateExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { withdrawValidationSuite } from '@/stellar/queries/validation/withdraw.validation'
 import {
@@ -15,15 +15,18 @@ import {
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { t } from '@ui/lib/i18n'
 import { invalidatePoolLiquidity } from './invalidatePoolLiquidity'
-import { useStellarMutation } from './useStellarMutation'
+import { type TransactionContext, useStellarMutation } from './useStellarMutation'
 
-export const useWithdrawMutation = ({ onReset, tokens, expectedLp, ...params }: WithdrawMutationOptions) => {
-  const { network, pool, account } = params
-  const { mutate, error, isPending } = useStellarMutation<WithdrawMutation, WithdrawMutationContext>({
+export const useWithdrawMutation = ({ onReset, context }: WithdrawMutationOptions) => {
+  const { network, pool, account } = context
+  const { mutate, error, isPending } = useStellarMutation<
+    WithdrawMutation,
+    TransactionContext,
+    WithdrawMutationOptions['context']
+  >({
     mutationKey: [{ network, pool, account, name: 'withdraw' }] as const,
-    buildContext: (_, baseContext) => ({ ...baseContext, ...params, expectedLp, tokens }) as WithdrawMutationContext,
     createTransaction: (values, context) => fetchWithdrawSimulation({ ...values, ...context }, { staleTime: 0 }),
-    context: { ...params, expectedLp },
+    context,
     validationSuite: withdrawValidationSuite,
     pendingMessage: () => t`Preparing withdrawal`,
     successMessage: () => t`Withdrawal confirmed`,

@@ -1,9 +1,8 @@
-import { getSlippageType } from '@/dex/components/PagePool/utils'
-import { usePoolContext } from '@/dex/features/pool-context'
+import type { PoolFormContext } from '@/dex/mutations/usePoolMutation'
 import { useDepositPriceImpact } from '@/dex/queries/deposit/deposit-bonus.query'
 import { useDepositEstimateGas } from '@/dex/queries/deposit/deposit-estimate-gas.query'
 import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
-import type { UserPoolParams } from '@evm-ui/queries/query-types'
+import type { SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import {
   LP_TOKEN_DECIMALS,
@@ -16,12 +15,13 @@ import { mapQuery, q } from '@ui/features/queries/util'
 import type { UserDepositParams } from '../types'
 
 type DepositActionInfoListProps = {
-  form: ValidatedForm<PoolDepositValues, UserPoolParams, PoolDepositComputed>
+  form: ValidatedForm<PoolDepositValues, PoolFormContext, PoolDepositComputed>
   params: UserDepositParams
+  slippageType: SlippageType | undefined
 }
 
-export const DepositActionInfoList = ({ form, params }: DepositActionInfoListProps) => {
-  const slippage = form.values.slippage
+export const DepositActionInfoList = ({ form, params, slippageType }: DepositActionInfoListProps) => {
+  const slippage = form.context.slippage
   const expectedLp = q(useDepositExpectedLp(params))
   return (
     <PoolActionInfoList
@@ -33,7 +33,7 @@ export const DepositActionInfoList = ({ form, params }: DepositActionInfoListPro
       gas={useDepositEstimateGas(params)}
       form={form}
       userAddress={params.userAddress}
-      slippageType={getSlippageType(usePoolContext().pool.data)}
+      slippageType={slippageType}
     />
   )
 }

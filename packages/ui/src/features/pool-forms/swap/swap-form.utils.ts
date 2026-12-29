@@ -10,7 +10,6 @@ export type SwapMutation = {
   decimals: number[]
   maxAmount: Decimal
   expectedOutput: Decimal
-  slippage: Decimal
 }
 
 export type SwapValues = {
@@ -18,7 +17,6 @@ export type SwapValues = {
   toIndex: number
   inputAmount: Decimal | undefined
   outputAmount: Decimal | undefined
-  slippage: Decimal
   isWrapped: boolean
   editedSide: SwapSide
 }

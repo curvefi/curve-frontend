@@ -1,40 +1,45 @@
-import { useConfig, useConnection } from 'wagmi'
+import { useConfig } from 'wagmi'
 import { getPool } from '@/dex/pool.utils'
 import { invalidatePoolInfo, invalidateUserPoolInfo } from '@/dex/queries/invalidation'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
-import type { PoolQuery } from '@evm-ui/queries/query-types'
-import { type EvmMutationOptions, type TransactionContext, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import type { PoolParams, UserChainQuery, UserPoolQuery } from '@evm-ui/queries/query-types'
+import {
+  type EvmMutationOptions,
+  type TransactionContext,
+  type TransactionResult,
+  useEvmMutation,
+} from '@evm-ui/queries/useEvmMutation'
 import type { Address } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
+import type { SlippageParams } from '@ui/features/forms/slippage/slippage.utils'
 
 type PoolContext = TransactionContext & { pool: PoolTemplate; userAddress: Address }
 
-type PoolMutationOptions<TVariables extends object> = Omit<
-  EvmMutationOptions<TVariables, PoolContext>,
-  'buildContext' | 'context'
-> &
-  PoolQuery
+export type PoolMutationContext = UserChainQuery<number, Address | undefined> & PoolParams
+export type PoolFormContext = UserPoolQuery<number, Address | undefined> & SlippageParams
 
-export function usePoolMutation<TVariables extends object>({
-  chainId,
-  poolAddress,
+type PoolMutationOptions<TVariables extends object, TParams extends PoolMutationContext> = Omit<
+  EvmMutationOptions<TVariables & TParams, PoolContext, TransactionResult, TParams>,
+  'buildContext'
+>
+
+export function usePoolMutation<TVariables extends object, TParams extends PoolMutationContext = PoolMutationContext>({
   syncWithChain,
   ...options
-}: PoolMutationOptions<TVariables>) {
-  const { address: userAddress } = useConnection()
+}: PoolMutationOptions<TVariables, TParams>) {
   const config = useConfig()
 
-  return useEvmMutation<TVariables, PoolContext>({
+  return useEvmMutation<TVariables, PoolContext, TransactionResult, TParams>({
     ...options,
-    context: { chainId, poolAddress, userAddress },
-    buildContext: (_variables, baseContext) => ({
+    buildContext: ({ poolAddress, userAddress }, baseContext) => ({
       ...baseContext,
-      pool: getPool(poolAddress),
+      pool: getPool(assert(poolAddress, 'Missing pool address')),
       userAddress: assert(userAddress, 'Missing userAddress'),
     }),
     syncWithChain: async (data, receipt, variables, context) => {
       const { userAddress, pool } = context
+      const { chainId, poolAddress } = variables
       await Promise.allSettled([
         invalidatePoolInfo({ chainId, poolAddress }),
         invalidateUserPoolInfo({ chainId, poolAddress, userAddress }),

@@ -6,6 +6,7 @@ import { useDepositSimulation } from '@/stellar/queries/deposit/deposit-simulati
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
+import type { PoolFormContext } from '@/stellar/queries/query-types'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { useTokenDecimals } from '@/stellar/queries/token/token-decimals.query'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
@@ -19,7 +20,7 @@ import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import type { DepositFormContext, DepositFormQuery } from './types'
+import type { DepositFormQuery } from './types'
 import { useDepositPriceImpact } from './useDepositPriceImpact'
 
 export const DepositActionInfoList = ({
@@ -27,7 +28,7 @@ export const DepositActionInfoList = ({
   form,
 }: {
   params: DepositFormQuery
-  form: ValidatedForm<PoolDepositValues, DepositFormContext, PoolDepositComputed>
+  form: ValidatedForm<PoolDepositValues, PoolFormContext, PoolDepositComputed>
 }) => {
   const { account, pool, slippage, tokenCount } = params
   const queryParams = { ...params, amounts: getPoolAmounts(params, tokenCount) }

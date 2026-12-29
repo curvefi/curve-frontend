@@ -7,6 +7,7 @@ import type {
 } from '@/stellar/features/withdraw/types'
 import { calculateMaximumBurn, getMaxWithdrawLp } from '@/stellar/lib/amounts'
 import { isComplete } from '@primitives/array.utils'
+import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { LP_TOKEN_DECIMALS, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import {
@@ -123,43 +124,45 @@ const validateWithdrawAmounts = (params: WithdrawSimulationParams) => {
   validateOutputs(params)
 }
 
-export const advancedWithdrawFormValidationSuite = createValidationSuite((values: AdvancedWithdrawFormValues) => {
-  const params = getAdvancedWithdrawParams(values)
-  validateWithdrawAmounts(params)
-  validateWithdrawBudget(params)
-})
+export const advancedWithdrawFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite((values: AdvancedWithdrawFormValues) => {
+    const params = getAdvancedWithdrawParams({ ...values, slippage })
+    validateWithdrawAmounts(params)
+    validateWithdrawBudget(params)
+  })
 
-export const oneCoinWithdrawFormValidationSuite = createValidationSuite((values: OneCoinWithdrawFormValues) => {
-  const { amount, poolReserve, slippage, decimals, tokenIndex } = values
-  const precision = decimals?.[tokenIndex]
-  const params = getOneCoinWithdrawParams(values)
-  validateSlippage({ slippage })
-  test('decimals', 'Token precision is unavailable', () => {
-    enforce(precision).isNumber().condition(Number.isInteger).gte(0)
-  })
-  test('quotedAmount', 'Withdrawal quote is unavailable', () => {
-    enforce(values.quotedAmount).isDecimal().gt(0)
-  })
-  validateAmount('amount', amount, true)
-  test('amount', 'Enter an amount to withdraw', () => {
-    enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
-  })
-  omitWhen(amount == null || precision == null, () => {
-    test('decimals', 'Amount exceeds token decimal precision', () => {
-      enforce(amount).isDecimal({ decimal_digits: `0,${precision}` })
+export const oneCoinWithdrawFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite((values: OneCoinWithdrawFormValues) => {
+    const { amount, poolReserve, decimals, tokenIndex } = values
+    const precision = decimals?.[tokenIndex]
+    const params = getOneCoinWithdrawParams({ ...values, slippage })
+    validateSlippage({ slippage })
+    test('decimals', 'Token precision is unavailable', () => {
+      enforce(precision).isNumber().condition(Number.isInteger).gte(0)
     })
-  })
-  test('poolReserve', 'Pool reserve is unavailable', () => {
-    enforce(poolReserve).isDecimal().gte(0)
-  })
-  omitWhen(amount == null || poolReserve == null, () => {
-    test('poolReserve', 'Amount exceeds the maximum withdrawal', () => {
-      enforce(new BigNumber(amount!).lte(poolReserve!)).isTruthy()
+    test('quotedAmount', 'Withdrawal quote is unavailable', () => {
+      enforce(values.quotedAmount).isDecimal().gt(0)
     })
+    validateAmount('amount', amount, true)
+    test('amount', 'Enter an amount to withdraw', () => {
+      enforce(amount).isDecimal({ decimal_digits: '0,' }).gt(0)
+    })
+    omitWhen(amount == null || precision == null, () => {
+      test('decimals', 'Amount exceeds token decimal precision', () => {
+        enforce(amount).isDecimal({ decimal_digits: `0,${precision}` })
+      })
+    })
+    test('poolReserve', 'Pool reserve is unavailable', () => {
+      enforce(poolReserve).isDecimal().gte(0)
+    })
+    omitWhen(amount == null || poolReserve == null, () => {
+      test('poolReserve', 'Amount exceeds the maximum withdrawal', () => {
+        enforce(new BigNumber(amount!).lte(poolReserve!)).isTruthy()
+      })
+    })
+    validateWithdrawBudget(params)
+    test('quotedAmount', ONE_COIN_SELECTION_ERROR, () => enforceOneCoinSelection(params))
   })
-  validateWithdrawBudget(params)
-  test('quotedAmount', ONE_COIN_SELECTION_ERROR, () => enforceOneCoinSelection(params))
-})
 
 const validateWithdrawQuote = (params: WithdrawSimulationQuery) => {
   validateWithdrawBudget(params)

@@ -1,9 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import { useShallow } from 'zustand/react/shallow'
+import { getSlippageType } from '@/dex/components/PagePool/utils'
 import { usePoolTokens } from '@/dex/features/pool/usePoolTokens'
 import { usePoolContext } from '@/dex/features/pool-context'
 import { getPoolDepositTokenAddresses, usePoolTokenDepositBalances } from '@/dex/hooks/usePoolTokenDepositBalances'
+import type { PoolFormContext } from '@/dex/mutations/usePoolMutation'
 import { hasWrapped } from '@/dex/pool.utils'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
@@ -12,23 +14,23 @@ import { useWithdrawExpectedLp } from '@/dex/queries/withdraw/withdraw-expected.
 import { isLoading, useWallet } from '@evm-ui/features/connect-wallet'
 import type { Decimal } from '@primitives/decimal.utils'
 import { fromEntries, range } from '@primitives/objects.utils'
-import { useFormSync } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { getPoolDefaultValues, poolAmountField, poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { createBalancedWithdraw } from '@ui/features/pool-forms/withdraw/createBalancedWithdraw'
 import {
   getAdvancedWithdrawParams,
-  type AdvancedWithdrawValues,
   type AdvancedWithdrawComputed,
+  type AdvancedWithdrawValues,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { DISABLED_Q, mapQuery, q } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { WithdrawQuoteParams } from '../types'
 import { useWithdrawMutation } from '../withdraw.mutation'
 import { advancedWithdrawFormValidationSuite } from '../withdraw.validation'
 
-export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
+export const useAdvancedWithdrawForm = () => {
   const {
     chainId,
     poolAddress,
@@ -47,10 +49,11 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     lpAmount: undefined,
     isBalanced: true,
   }))(initialTokenCount)
-  const context = { chainId, poolAddress, userAddress }
-  const inputs = useFormValues<Required<AdvancedWithdrawValues>, typeof context>({
-    defaultValues: { ...userDefaultValues, isWrapped: initialWrapped, slippage: maxSlippage },
-    context,
+  const slippageType = getSlippageType(pool)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType ?? 'stable'])
+  const inputs = useFormValues<Required<AdvancedWithdrawValues>, PoolFormContext>({
+    defaultValues: { ...userDefaultValues, isWrapped: initialWrapped },
+    context: { chainId, poolAddress, userAddress, slippage },
   })
   const { update, reset, values } = inputs
   const { isWrapped } = values
@@ -71,16 +74,12 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
   const expectedLp = q(useWithdrawExpectedLp(params))
   const priceImpact = useWithdrawPriceImpact(params)
 
-  // Apply the resolved pool's default without replacing a user's slippage choice.
-  useFormSync(inputs, { slippage: maxSlippage }, pool != null && !inputs.isTouched('slippage'))
-
   useEffect(() => setIsWrapped(isWrapped), [isWrapped, setIsWrapped])
 
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues, isWrapped, chainId, poolAddress, userAddress])
 
   const { onSubmit, isPending, error } = useWithdrawMutation({
-    chainId,
-    poolAddress,
+    context: inputs.context,
     onReset: () => reset(userDefaultValues),
   })
 
@@ -93,9 +92,9 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     supply,
   })
 
-  const form = useFormValidation<Required<AdvancedWithdrawValues>, typeof context, AdvancedWithdrawComputed>({
+  const form = useFormValidation<Required<AdvancedWithdrawValues>, PoolFormContext, AdvancedWithdrawComputed>({
     inputs,
-    validation: advancedWithdrawFormValidationSuite,
+    validation: useMemo(() => advancedWithdrawFormValidationSuite(slippage), [slippage]), // useMemo needed due to calculated keys
     computed: {
       decimals: mapQuery(poolQuery, () => decimals),
       maxLpAmount: lpTokenBalance,
@@ -112,6 +111,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
 
   return {
     form,
+    slippageType,
     params,
     tokens,
     lpBalance: lpTokenBalance,

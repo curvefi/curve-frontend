@@ -1,10 +1,10 @@
 import { useCallback } from 'react'
-import { useConfig, useConnection } from 'wagmi'
-import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
+import { useConfig } from 'wagmi'
+import { type PoolFormContext, usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchWithdrawIsApproved } from '@/dex/queries/withdraw/withdraw-approved.query'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import { waitForApproval } from '@evm-ui/utils'
-import type { Address, Hex } from '@primitives/address.utils'
+import type { Hex } from '@primitives/address.utils'
 import { wrappedMethod } from '@ui/features/pool-forms/pool-form.utils'
 import {
   type AdvancedWithdrawFormValues,
@@ -13,7 +13,7 @@ import {
   type OneCoinWithdrawFormValues,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { t } from '@ui/lib/i18n'
-import type { WithdrawMutation } from './types'
+import type { WithdrawMutation, WithdrawQuery } from './types'
 import { userWithdrawParamsValidationSuite } from './withdraw.validation'
 
 const approveWithdraw = async (
@@ -33,7 +33,7 @@ const approveWithdraw = async (
 
 const withdraw = async (
   pool: PoolTemplate,
-  { isWrapped, slippage, amounts, ...params }: WithdrawMutation,
+  { isWrapped, slippage, amounts, ...params }: WithdrawQuery,
 ): Promise<Hex> => {
   switch (params.mode) {
     case 'balanced':
@@ -48,20 +48,11 @@ const withdraw = async (
   }
 }
 
-export const useWithdrawMutation = ({
-  chainId,
-  poolAddress,
-  onReset,
-}: {
-  chainId: number
-  poolAddress: Address
-  onReset: () => void
-}) => {
-  const { address: userAddress } = useConnection()
+export const useWithdrawMutation = ({ context, onReset }: { context: PoolFormContext; onReset: () => void }) => {
+  const { chainId, poolAddress, userAddress } = context
   const config = useConfig()
-  const { mutate, error, isPending } = usePoolMutation<WithdrawMutation>({
-    chainId,
-    poolAddress,
+  const { mutate, error, isPending } = usePoolMutation<WithdrawMutation, PoolFormContext>({
+    context,
     mutationKey: [{ name: 'withdraw', chainId, poolAddress, userAddress }] as const,
     mutationFn: async (values, { pool, userAddress }) => {
       const params = { ...values, chainId, poolAddress, userAddress }
@@ -81,7 +72,7 @@ export const useWithdrawMutation = ({
 
   const onSubmit = useCallback(
     (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) => {
-      const { mode, amounts, decimals, isWrapped, maxLpAmount, slippage, lpAmount, tokenIndex } =
+      const { mode, amounts, decimals, isWrapped, maxLpAmount, lpAmount, tokenIndex } =
         'tokenIndex' in values ? getOneCoinWithdrawParams(values) : getAdvancedWithdrawParams(values)
       mutate({
         mode,
@@ -89,7 +80,6 @@ export const useWithdrawMutation = ({
         decimals,
         isWrapped,
         maxLpAmount,
-        slippage,
         ...{ balanced: { lpAmount }, unbalanced: {}, 'one-coin': { lpAmount, tokenIndex } }[mode],
       } as WithdrawMutation)
     },

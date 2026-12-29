@@ -1,4 +1,5 @@
 import { useConnection } from 'wagmi'
+import { getSlippageType } from '@/dex/components/PagePool/utils'
 import { ROUTE } from '@/dex/constants'
 import { useCreatePoolAvailability } from '@/dex/queries/create-pool/create-pool-availability.query'
 import { useCreatePoolEstimateGas } from '@/dex/queries/create-pool/create-pool-estimate-gas.query'
@@ -12,6 +13,7 @@ import {
   TWOCRYPTO_TOKEN_COUNT,
 } from '@/dex/queries/create-pool/create-pool.constants'
 import { useTwoCryptoV31Blueprint } from '@/dex/queries/create-pool/two-crypto-blueprint.query'
+import { usePool } from '@/dex/queries/pool.query'
 import type { NetworkConfig } from '@/dex/types/main.types'
 import { useWallet } from '@evm-ui/features/connect-wallet'
 import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
@@ -23,6 +25,7 @@ import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery, q } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { t } from '@ui/lib/i18n'
 import { useCreatePoolMutation } from './create-pool.mutation'
 import { checkStepsCompleted, getCreatePoolTypes, getDeploymentParams, getTokenDefaults } from './create-pool.utils'
@@ -56,7 +59,11 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const { chainId, blockchainId } = network
   const { address: userAddress, isConnected, isConnecting } = useConnection()
   const { connect } = useWallet()
-  const inputs = useFormValues({ defaultValues, context: { chainId, userAddress } })
+  const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
+  const { poolAddress } = deployment
+  const pool = usePool({ chainId, poolAddress }, deployment.isSuccess)
+  const slippage = useUserProfileStore(state => state.maxSlippage[maybe(pool.data, getSlippageType) ?? 'stable'])
+  const inputs = useFormValues({ defaultValues, context: { chainId, userAddress, poolAddress, slippage } })
   const { params, isDebouncing } = inputs
   const { tokenCount, poolType, addLiquidity, basePool_1 } = params
   const availability = useCreatePoolAvailability({ chainId, poolType })
@@ -64,9 +71,7 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const supported = poolTypes.some(type => type.id === poolType && !type.disabled)
   const needsBlueprint = supported && poolType === 'cryptoswap' && tokenCount === TWOCRYPTO_TOKEN_COUNT
   const blueprint = useTwoCryptoV31Blueprint({ chainId }, needsBlueprint)
-  const deployment = useCreatePoolMutation({ chainId, networkId: blockchainId })
-  const { poolAddress } = deployment
-  const liquidity = useInitialLiquidity({ inputs, deployment })
+  const liquidity = useInitialLiquidity({ inputs, deployment, pool })
   const { decimals, isSeed, expectedLp } = liquidity
   const isPending = deployment.isPending || liquidity.isPending
   const inputsDisabled = isPending || !!poolAddress || deployment.isSuccess

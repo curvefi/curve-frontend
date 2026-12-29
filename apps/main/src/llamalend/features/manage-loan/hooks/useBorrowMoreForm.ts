@@ -5,12 +5,7 @@ import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarket
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { useBorrowMoreEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import {
-  getMarketSlippageType,
-  hasZapV2,
-  isPositionLeveraged,
-  isRouteProviderRequired,
-} from '@/llamalend/llama.utils'
+import { getMarketSlippageType, hasZapV2, isPositionLeveraged, isRouteProviderRequired } from '@/llamalend/llama.utils'
 import type { LoanFormContext, MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useBorrowMoreMutation } from '@/llamalend/mutations/borrow-more.mutation'
 import { useBorrowMoreControllerApproval } from '@/llamalend/queries/borrow-more/borrow-more-controller-approval.query'

@@ -19,7 +19,7 @@ import { ValueCellDisplay } from '../cells/ValueCell'
 const { Spacing } = SizesAndSpaces
 
 export const ClosePositionForm = ({ networks }: { networks: NetworkDict<LlamaChainId> }) => {
-  const { chainId, marketId, tokens } = useMarketContext<LlamaChainId>()
+  const { chainId, tokens } = useMarketContext<LlamaChainId>()
   const network = networks[chainId]
   const {
     form,
@@ -41,10 +41,7 @@ export const ClosePositionForm = ({ networks }: { networks: NetworkDict<LlamaCha
   } = useClosePositionForm({ network })
 
   return (
-    <Form
-      onSubmit={onSubmit}
-      footer={<ClosePositionInfoList marketId={marketId} tokens={tokens} chainId={network.chainId} values={form.params} />}
-    >
+    <Form onSubmit={onSubmit} footer={<ClosePositionInfoList params={form.params} tokens={tokens} />}>
       <EvmDataTable
         category="form"
         table={table}

@@ -1,6 +1,7 @@
 import { disconnect, getConnection } from 'wagmi/actions'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
 import { OneCoinWithdrawTab } from '@/dex/features/withdraw/components/OneCoinWithdrawTab'
+import { setTestPoolSlippage } from '@cy/support/helpers/dex/curve.helpers'
 import { MockPoolTestWrapper } from '@cy/support/helpers/dex/MockPoolTestWrapper'
 import { createWithdrawScenario } from '@cy/support/helpers/dex/mocks/withdraw.mocks'
 import {
@@ -25,7 +26,7 @@ const mountWithdraw = ({ curve, pool }: ReturnType<typeof createWithdrawScenario
   const Tab = advanced ? AdvancedWithdrawTab : OneCoinWithdrawTab
   return cy.mount(
     <MockPoolTestWrapper curve={curve} pool={pool}>
-      <Tab maxSlippage="0.5" />
+      <Tab />
     </MockPoolTestWrapper>,
   )
 }
@@ -37,6 +38,7 @@ const checkNoValidationErrors = () =>
   cy.get('[data-testid="helper-message-error"], [data-testid="loan-form-errors"]').should('not.exist')
 
 describe('Pool Withdraw (mocked)', () => {
+  beforeEach(setTestPoolSlippage)
   beforeEach(setupMockedComponentTest)
 
   ;[true, false].forEach(approved => {

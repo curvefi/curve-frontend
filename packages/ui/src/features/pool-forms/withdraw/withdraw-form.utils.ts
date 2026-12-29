@@ -1,5 +1,6 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes, notFalsy, type Nullish } from '@primitives/objects.utils'
+import type { SlippageParams } from '@ui/features/forms/slippage/slippage.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { type AllowUndefined, type QueryOrValue, type QueryProp, toQuery } from '@ui/features/queries/util'
 import { decimal } from '@ui/lib/decimal'
@@ -26,7 +27,6 @@ export type WithdrawMutation = {
   decimals: number[]
   lpAmount: Decimal | undefined
   maxLpAmount: Decimal
-  slippage: Decimal
   supply: Decimal
   seedLock: Decimal | undefined // stellar only, undefined in evm
 }
@@ -38,26 +38,25 @@ type WithdrawQuoteFields = {
   supply: Decimal | undefined
   seedLock: Decimal | undefined // stellar only, undefined in evm
   expectedLp: Decimal | undefined
-  slippage: Decimal
 }
 
-export type OneCoinWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
+export type OneCoinWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped'> & {
   amount: Decimal | undefined
   isMax: boolean
   tokenIndex: number
 }
 
-export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & {
+export type OneCoinWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped'> & {
   quotedAmount: Decimal | undefined
   poolReserve: Decimal | undefined
 }
 
 export type OneCoinWithdrawFormValues = OneCoinWithdrawValues & AllowUndefined<OneCoinWithdrawComputed>
 
-export type AdvancedWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> &
+export type AdvancedWithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped'> &
   PoolTokenValues & { lpAmount: Decimal | undefined; isBalanced: boolean }
 
-export type AdvancedWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & PoolTokenComputed
+export type AdvancedWithdrawComputed = Omit<WithdrawQuoteFields, 'isWrapped'> & PoolTokenComputed
 
 export type AdvancedWithdrawFormValues = AdvancedWithdrawValues & AdvancedWithdrawComputed
 
@@ -96,12 +95,13 @@ export const getWithdrawMinimumAmounts = (
     slippage,
     tokenIndex,
     isApproximate,
-  }: Pick<WithdrawMutation, 'mode' | 'slippage'> & {
-    amounts?: QueryOrValue<(Decimal | undefined)[]> | Nullish
-    decimals?: QueryOrValue<(number | undefined)[]> | Nullish
-    tokenIndex?: number | Nullish
-    isApproximate: boolean
-  },
+  }: Pick<WithdrawMutation, 'mode'> &
+    SlippageParams & {
+      amounts?: QueryOrValue<(Decimal | undefined)[]> | Nullish
+      decimals?: QueryOrValue<(number | undefined)[]> | Nullish
+      tokenIndex?: number | Nullish
+      isApproximate: boolean
+    },
   tokens: QueryProp<PoolToken>[] | undefined,
   expectedLp: QueryProp<Decimal>,
 ) =>

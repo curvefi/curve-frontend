@@ -3,6 +3,7 @@ import type { DepositParams, UserDepositParams } from '@/dex/features/deposit/ty
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
 import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
+import type { Decimal } from '@primitives/decimal.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import {
   getPoolAmounts,
@@ -54,8 +55,8 @@ export function validateDepositBalance(values: PoolTokenComputed, amount: string
   })
 }
 
-export const depositFormValidationSuite = createValidationSuite(
-  ({ decimals, slippage, expectedLp, isSeed, ...values }: PoolDepositForm) => {
+export const depositFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite(({ decimals, expectedLp, isSeed, ...values }: PoolDepositForm) => {
     const amounts = getPoolAmounts(values, decimals?.length)
     validateAmounts({ amounts, decimals })
     validateSlippage({ slippage })
@@ -73,8 +74,7 @@ export const depositFormValidationSuite = createValidationSuite(
     each(amounts ?? [], (amount, index) => {
       validateDepositBalance(values, amount, index)
     })
-  },
-)
+  })
 
 export const depositQueryValidationSuite = createValidationSuite(
   ({ chainId, decimals, slippage, poolAddress, amounts }: DepositParams) => {

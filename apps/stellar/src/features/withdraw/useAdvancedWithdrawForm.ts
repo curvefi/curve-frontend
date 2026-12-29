@@ -1,15 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { asAddress } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
 import { useWithdrawPriceImpact } from '@/stellar/features/withdraw/useWithdrawPriceImpact'
 import { getMaxWithdrawLp } from '@/stellar/lib/amounts'
-import { STELLAR_CAN_WITHDRAW_UNBALANCED, STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
+import { STELLAR_CAN_WITHDRAW_UNBALANCED, STELLAR_SLIPPAGE_TYPE } from '@/stellar/lib/pool.constants'
 import { useWithdrawMutation } from '@/stellar/mutations/withdraw.mutation'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolSnapshot } from '@/stellar/queries/pool/pool-snapshot.query'
-import type { PoolQuery } from '@/stellar/queries/query-types'
+import type { PoolFormContext, PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { advancedWithdrawFormValidationSuite } from '@/stellar/queries/validation/withdraw.validation'
 import { useWithdrawExpectedLp } from '@/stellar/queries/withdraw/withdraw-lp.query'
@@ -26,13 +26,14 @@ import {
 import { createBalancedWithdraw } from '@ui/features/pool-forms/withdraw/createBalancedWithdraw'
 import {
   getAdvancedWithdrawParams,
-  type AdvancedWithdrawValues,
   type AdvancedWithdrawComputed,
+  type AdvancedWithdrawValues,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { WithdrawFormContext, WithdrawQuoteParams } from './types'
+import type { WithdrawQuoteParams } from './types'
 
 export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   const { network, pool } = poolParams
@@ -53,9 +54,10 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     lpAmount: undefined,
     isBalanced: true,
   }))(tokenCount)
-  const inputs = useFormValues<AdvancedWithdrawValues, WithdrawFormContext>({
-    defaultValues: { ...userDefaultValues, isWrapped: false, slippage: STELLAR_DEFAULT_SLIPPAGE },
-    context: { network, pool, account },
+  const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
+  const inputs = useFormValues<AdvancedWithdrawValues, PoolFormContext>({
+    defaultValues: { ...userDefaultValues, isWrapped: false },
+    context: { network, pool, account, slippage, tokens: tokenAddresses.data ?? [] },
   })
   const { update, reset, values } = inputs
   const params: WithdrawQuoteParams = getAdvancedWithdrawParams({
@@ -72,16 +74,13 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues, network, pool, account])
 
   const { onSubmit, isPending, error } = useWithdrawMutation({
-    ...poolParams,
-    account,
-    tokens: tokenAddresses.data,
-    expectedLp: expectedLp.data,
+    context: inputs.context,
     onReset: () => reset(userDefaultValues),
   })
 
-  const form = useFormValidation<AdvancedWithdrawValues, WithdrawFormContext, AdvancedWithdrawComputed>({
+  const form = useFormValidation<AdvancedWithdrawValues, PoolFormContext, AdvancedWithdrawComputed>({
     inputs,
-    validation: advancedWithdrawFormValidationSuite,
+    validation: useMemo(() => advancedWithdrawFormValidationSuite(slippage), [slippage]), // useMemo needed due to calculated keys
     computed: {
       decimals,
       supply,
