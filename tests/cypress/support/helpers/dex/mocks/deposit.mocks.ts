@@ -108,6 +108,7 @@ export const createDepositScenario = ({
     chainId,
     signerAddress: TEST_ADDRESS,
     isNoRPC: false,
+    boosting: { getUserBoosts: createStub({ [address]: null }) },
     getPool: createSyncStub(pool),
     getNetworkConstants: createSyncStub({ NATIVE_TOKEN: { address: ethAddress } }),
     getUsdRate: createStub(1),
