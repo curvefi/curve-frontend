@@ -69,10 +69,10 @@ export const useWithdrawMutation = ({ context, onReset }: { context: PoolFormCon
     onReset,
   })
 
-  const onSubmit = (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) => {
+  const onSubmit = async (values: OneCoinWithdrawFormValues | AdvancedWithdrawFormValues) => {
     const { mode, amounts, decimals, isWrapped, maxLpAmount, lpAmount, tokenIndex } =
       'tokenIndex' in values ? getOneCoinWithdrawParams(values) : getAdvancedWithdrawParams(values)
-    mutate({
+    return await mutate({
       mode,
       amounts,
       decimals,
