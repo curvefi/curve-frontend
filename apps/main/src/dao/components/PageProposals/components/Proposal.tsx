@@ -1,193 +1,102 @@
-import { useCallback } from 'react'
-import { styled } from 'styled-components'
-import { Countdown } from '@/dao/components/Countdown'
+import { constant, truncate } from 'lodash'
 import { ProposalVoteStatusBox } from '@/dao/components/ProposalVoteStatusBox'
-import { SmallLabel } from '@/dao/components/SmallLabel'
+import { useVotingTimeLeft } from '@/dao/hooks/useVotingTimeLeft'
 import type { ProposalData } from '@/dao/utils/proposal'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Grid from '@mui/material/Grid'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { Badge, type BadgeProps } from '@ui/components/Badge'
+import { Metric } from '@ui/components/Metric'
+import { MetricsGrid } from '@ui/components/MetricsGrid'
+import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 
-type Props = { proposalData: ProposalData; handleClick: (rProposalId: string) => void }
+const { Spacing } = SizesAndSpaces
 
-export const Proposal = ({ proposalData, handleClick }: Props) => {
-  const { id, type, timestamp, metadata, status, executed } = proposalData
+const MAX_METADATA_LENGTH = 300
+const MAX_METADATA_SEPARATOR = ' '
 
-  const truncateMetadata = useCallback((metadata: string | null, maxLength: number) => {
-    if (!metadata) {
-      return ''
-    }
-    if (metadata.length <= maxLength) {
-      return metadata
-    }
-    return metadata.slice(0, maxLength) + '...'
-  }, [])
-
-  return (
-    <ProposalContainer onClick={() => handleClick(`${id}-${type}`)}>
-      <InformationWrapper>
-        <ProposalDetailsRow>
-          <SmallLabel
-            className={`${status === 'Active' && 'active'} ${status === 'Denied' && 'denied'} ${
-              status === 'Passed' && 'passed'
-            }`}
-            description={<ProposalStatus className={status}>{status}</ProposalStatus>}
-          />
-          {status === 'Passed' && (
-            <SmallLabel
-              description={
-                <ExecutedStatus className={executed ? 'executed' : 'executable'}>
-                  {executed ? t`Executed` : t`Executable`}
-                </ExecutedStatus>
-              }
-            />
-          )}
-          <ProposalId>#{id}</ProposalId>
-          <ProposalType>{type}</ProposalType>
-          <Countdown startDate={timestamp} />
-        </ProposalDetailsRow>
-        <ProposalMetadata>{truncateMetadata(metadata, 300)}</ProposalMetadata>
-      </InformationWrapper>
-      <VoteWrapper>
-        <StyledProposalVoteStatusBox proposalData={proposalData} />
-      </VoteWrapper>
-    </ProposalContainer>
-  )
+const BADGE_LABELS: Record<ProposalData['status'] | ProposalData['type'], string> = {
+  ownership: t`Ownership`,
+  parameter: t`Parameter`,
+  Active: t`Active`,
+  Passed: t`Passed`,
+  Denied: t`Denied`,
 }
 
-const ProposalContainer = styled.div`
-  display: grid;
-  grid-template-columns: auto;
-  grid-template-rows: auto auto;
-  background-color: var(--summary_content--background-color);
-  @media (min-width: 56.25rem) {
-    grid-template-columns: auto 19.375rem;
-  }
-  &:hover {
-    cursor: pointer;
-  }
-`
+const BADGE_STATUS_COLOR: Record<ProposalData['status'], BadgeProps['color']> = {
+  Active: 'highlight',
+  Passed: 'active',
+  Denied: 'alert',
+}
 
-const InformationWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding: var(--spacing-3) var(--spacing-3) var(--spacing-1);
-  min-width: 100%;
-  @media (min-width: 46.875rem) {
-    padding: var(--spacing-3);
-  }
-`
+const BADGE_EXECUTED: Record<`${boolean}`, { label: string; color: BadgeProps['color'] }> = {
+  true: { label: t`Executed`, color: 'active' },
+  false: { label: t`Executable`, color: 'accent' },
+}
 
-const ProposalDetailsRow = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--spacing-2);
-`
+export const Proposal = ({
+  proposalData,
+  proposalData: { id, type, timestamp, metadata, status, executed },
+  handleClick,
+}: {
+  proposalData: ProposalData
+  handleClick: (rProposalId: string) => void
+}) => (
+  <Card size="small" onClick={() => handleClick(`${id}-${type}`)} sx={{ cursor: 'pointer' }}>
+    <CardContent
+      sx={{
+        backgroundColor: t => t.design.Table.Row.Default,
+        '&:hover': { backgroundColor: t => t.design.Table.Row.Hover },
+      }}
+    >
+      <Grid container spacing={Spacing.lg}>
+        <Grid size={8}>
+          <Stack sx={{ gap: Spacing.md }}>
+            <MetricsGrid>
+              <Stack direction="row" sx={{ gap: Spacing.sm, flexWrap: 'wrap' }}>
+                <Badge size="extraSmall" label={BADGE_LABELS[status]} color={BADGE_STATUS_COLOR[status]} />
+                {status === 'Passed' && <Badge size="extraSmall" {...BADGE_EXECUTED[`${executed}`]} />}
+                <Badge size="extraSmall" label={BADGE_LABELS[type]} />
+              </Stack>
 
-const ProposalId = styled.h4`
-  font-size: var(--font-size-2);
-  font-weight: var(--bold);
-  padding-right: var(--spacing-2);
-  padding-left: var(--spacing-1);
-  border-right: 2px solid var(--gray-500);
-`
+              <Metric
+                category="dao.proposal"
+                label={t`Vote`}
+                value={id}
+                valueOptions={{ abbreviate: false, formatter: x => t`#${x}`, disableTooltip: true }}
+              />
 
-const ProposalStatus = styled.h4`
-  font-size: var(--font-size-1);
-  text-transform: uppercase;
-  &.Passed {
-    &:before {
-      display: inline-block;
-      content: '';
-      margin: auto 0.3rem auto 0;
-      width: 0.5rem;
-      height: 0.5rem;
-      background: var(--chart-green);
-      border-radius: 50%;
-    }
-  }
-  &.Denied {
-    &:before {
-      display: inline-block;
-      content: '';
-      margin: auto 0.3rem auto 0;
-      width: 0.5rem;
-      height: 0.5rem;
-      background: var(--chart-red);
-      border-radius: 50%;
-    }
-  }
-  &.Active {
-    &:before {
-      display: inline-block;
-      content: '';
-      margin: auto 0.3rem auto 0;
-      width: 0.5rem;
-      height: 0.5rem;
-      background: var(--chart-liq-range);
-      border-radius: 50%;
-    }
-  }
-`
+              <Metric
+                category="dao.proposal"
+                label={t`Time Left`}
+                value={timestamp}
+                valueOptions={{
+                  abbreviate: false,
+                  // The actual voting time is a string updated by a timer in a hook, and isn't a number that Metric requires.
+                  // Also using `constant` to avoid violating the rules of React; a lambda like () => useHook would be bad.
+                  formatter: constant(useVotingTimeLeft({ startDate: timestamp })),
+                }}
+              />
+            </MetricsGrid>
 
-const ProposalType = styled.p`
-  font-size: var(--font-size-2);
-  font-weight: var(--bold);
-  border-right: 2px solid var(--gray-500);
-  padding-right: var(--spacing-2);
-  text-transform: capitalize;
-  @media (max-width: 28.125rem) {
-    display: none;
-  }
-`
+            <Stack>
+              <Typography variant="headingXsMedium" color="textTertiary">
+                {t`Metadata`}
+              </Typography>
 
-const ProposalMetadata = styled.p`
-  padding-top: var(--spacing-3);
-  font-size: var(--font-size-2);
-  font-weight: var(--semi-bold);
-  max-width: 34.375rem;
-  line-height: 1.5;
-  white-space: pre-line;
-  word-break: break-word;
-  @media (min-width: 46.875rem) {
-    padding: var(--spacing-4) 0;
-    margin: auto var(--spacing-3) auto 0;
-  }
-`
-
-const VoteWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin: auto 0;
-  padding: var(--spacing-3);
-`
-
-const ExecutedStatus = styled.h4`
-  font-size: var(--font-size-1);
-  text-transform: uppercase;
-  &.executed {
-    &:before {
-      display: inline-block;
-      content: '';
-      margin: auto 0.3rem auto 0;
-      width: 0.5rem;
-      height: 0.5rem;
-      background: var(--chart-green);
-      border-radius: 50%;
-    }
-  }
-  &.executable {
-    &:before {
-      display: inline-block;
-      content: '';
-      margin: auto 0.3rem auto 0;
-      width: 0.5rem;
-      height: 0.5rem;
-      background: var(--chart-liq-range);
-      border-radius: 50%;
-    }
-  }
-`
-
-const StyledProposalVoteStatusBox = styled(ProposalVoteStatusBox)`
-  margin: var(--spacing-1) 0;
-`
+              <Typography variant="bodyMRegular">
+                {truncate(metadata, { length: MAX_METADATA_LENGTH, separator: MAX_METADATA_SEPARATOR })}
+              </Typography>
+            </Stack>
+          </Stack>
+        </Grid>
+        <Grid size={4}>
+          <ProposalVoteStatusBox proposalData={proposalData} />
+        </Grid>
+      </Grid>
+    </CardContent>
+  </Card>
+)
