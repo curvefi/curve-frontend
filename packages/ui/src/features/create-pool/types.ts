@@ -153,6 +153,7 @@ export type CreatePoolTokensProps = CreatePoolTokenSearchProps & {
   limits: PoolParameterRanges & { tokens: { min: number; max: number }; nameMaxBytes: number; symbolMaxBytes: number }
   inputsDisabled: boolean
   setTokens: (tokens: (CreatePoolToken | undefined)[]) => void
+  swapTokens: (indexFrom: number) => void
 }
 
 export type CreatePoolLiquidityProps = Pick<CreatePoolTokensProps, 'tokens'> & {
