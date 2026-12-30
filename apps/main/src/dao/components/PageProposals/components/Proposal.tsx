@@ -78,6 +78,7 @@ export const Proposal = ({
                   // The actual voting time is a string updated by a timer in a hook, and isn't a number that Metric requires.
                   // Also using `constant` to avoid violating the rules of React; a lambda like () => useHook would be bad.
                   formatter: constant(useVotingTimeLeft({ startDate: timestamp })),
+                  disableTooltip: true,
                 }}
               />
             </MetricsGrid>
