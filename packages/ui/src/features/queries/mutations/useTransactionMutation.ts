@@ -1,3 +1,4 @@
+import { noop } from 'lodash'
 import { useCallback, useState } from 'react'
 import { notFalsy } from '@primitives/objects.utils'
 import { useMutation } from '@tanstack/react-query'
@@ -63,7 +64,7 @@ export function useTransactionMutation<
   // Track our own error state because errors thrown in onMutate don't populate React Query's error.
   const [error, setError] = useState<Error | null>(null)
 
-  const { mutate, mutateAsync, data, isPending, isSuccess, status } = useMutation({
+  const { mutateAsync, data, isPending, isSuccess, status } = useMutation({
     mutationKey,
     onMutate: (variables: TVariables & TParams) => {
       setError(null) // Clear local error at the start of a new mutation attempt.
@@ -105,13 +106,13 @@ export function useTransactionMutation<
     },
   })
 
-  const submit = useCallback(
-    (values: TVariables) => mutate({ userAddress, ...values, ...params }),
-    [mutate, params, userAddress],
-  )
-  const submitAsync = useCallback(
-    (values: TVariables) => mutateAsync({ userAddress, ...values, ...params }),
+  const mutate = useCallback(
+    (values: TVariables) => {
+      const promise = mutateAsync({ userAddress, ...values, ...params })
+      promise.catch(noop) // onError reports failures for buttons that ignore the promise. Awaiters still receive the rejection.
+      return promise
+    },
     [mutateAsync, params, userAddress],
   )
-  return { mutate: submit, mutateAsync: submitAsync, data, error, isPending, isSuccess, status }
+  return { mutate, data, error, isPending, isSuccess, status }
 }

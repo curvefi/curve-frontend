@@ -44,8 +44,8 @@ export const usePoolClaim = () => {
   const hasClaimableCrv = maybe(crvTokens.data, tokens => tokens.length > 0)
   const hasClaimableRewards = maybe(otherTokens.data, tokens => tokens.length > 0)
   const claimAll = useChainedMutation(
-    hasClaimableCrv && crvParams && [claimCrv.mutateAsync, crvParams],
-    hasClaimableRewards && rewardParams && [claimRewards.mutateAsync, rewardParams],
+    hasClaimableCrv && crvParams && [claimCrv.mutate, crvParams],
+    hasClaimableRewards && rewardParams && [claimRewards.mutate, rewardParams],
   )
 
   const form = useFormValidation<object, UserPoolParams, PoolClaimComputed>({

@@ -2,7 +2,7 @@ import { type Falsy, notFalsy } from '@primitives/objects.utils'
 import { useMutation } from '@tanstack/react-query'
 
 type MutationStep<TVariables> = readonly [
-  mutateAsync: (variables: TVariables) => Promise<unknown>,
+  mutate: (variables: TVariables) => Promise<unknown>,
   variables: NoInfer<TVariables>,
 ]
 
@@ -12,6 +12,6 @@ export const useChainedMutation = <TVariables extends unknown[]>(
 ) =>
   useMutation({
     mutationFn: async () => {
-      for (const [mutateAsync, variables] of notFalsy(...steps)) await mutateAsync(variables)
+      for (const [mutate, variables] of notFalsy(...steps)) await mutate(variables)
     },
   })
