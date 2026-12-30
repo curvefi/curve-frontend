@@ -1,59 +1,15 @@
-import { useEffect, useState } from 'react'
 import { styled } from 'styled-components'
-import { setTimeoutInterval } from '@ui/lib/timers'
+import { useVotingTimeLeft } from '../hooks/useVotingTimeLeft'
 
-type CountdownProps = {
-  /** startDate adds 7 days to the current date to mimic a DAO proposal voting period */
-  startDate?: number | null
-  /** endDate is the specific date to count down to. Takes precedence over startDate. */
-  endDate?: number | null
-  className?: string
-}
-
-export const Countdown = ({ startDate, endDate, className }: CountdownProps) => {
-  const [timeRemaining, setTimeRemaining] = useState('')
-
-  useEffect(() => {
-    const updateTimeRemaining = () => {
-      let effectiveEndDate: number | null = null
-
-      if (endDate) {
-        effectiveEndDate = endDate
-      } else if (startDate) {
-        effectiveEndDate = startDate + 604800 // 7 days in seconds
-      }
-
-      if (!effectiveEndDate) {
-        setTimeRemaining('')
-        return
-      }
-
-      const now = Math.floor(Date.now() / 1000)
-      const remainingSeconds = effectiveEndDate - now
-
-      if (remainingSeconds <= 0) {
-        setTimeRemaining('Voting has ended')
-      } else {
-        const days = Math.floor(remainingSeconds / 86400)
-        const hours = Math.floor((remainingSeconds % 86400) / 3600)
-        const minutes = Math.floor((remainingSeconds % 3600) / 60)
-        const seconds = remainingSeconds % 60
-
-        setTimeRemaining(`${days}d ${hours}h ${minutes}m ${seconds}s`)
-      }
-    }
-
-    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Existing violation before enabling this rule.
-    updateTimeRemaining()
-    return setTimeoutInterval(updateTimeRemaining, 1000)
-  }, [startDate, endDate])
-
-  return (
-    <CountdownContainer className={className}>
-      <p>{timeRemaining || '-'}</p>
-    </CountdownContainer>
-  )
-}
+export const Countdown = ({
+  startDate,
+  endDate,
+  className,
+}: Parameters<typeof useVotingTimeLeft>[0] & { className?: string }) => (
+  <CountdownContainer className={className}>
+    <p>{useVotingTimeLeft({ startDate, endDate }) || '-'}</p>
+  </CountdownContainer>
+)
 
 const CountdownContainer = styled.div`
   display: flex;
