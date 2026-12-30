@@ -36,7 +36,7 @@ import { useTableRowLimit } from './useTableRowLimit'
 
 const TABLE_FILTERS_TEST_ID = 'table-filters'
 
-const { Height } = SizesAndSpaces
+const { Spacing, Height } = SizesAndSpaces
 
 type TableEmptyState = { testId?: string } & Pick<
   EmptyStateCardProps,
@@ -223,7 +223,7 @@ export const DataTable = <TData extends RowData>({
                 )}
                 {showPagination && (
                   <TableRow>
-                    <TableCell colSpan={columnCount}>
+                    <TableCell colSpan={columnCount} sx={{ paddingBlock: Spacing.sm }}>
                       <TablePagination table={table} />
                     </TableCell>
                   </TableRow>
