@@ -14,7 +14,8 @@ type QueryParams = FieldsOf<Query>
 export const { useQuery: useGaugeWeightHistoryQuery } = queryFactory({
   queryKey: ({ gaugeAddress }: QueryParams) =>
     ({ name: 'gauge-getWeightHistory', gaugeAddress: gaugeAddress?.toLowerCase() }) as const,
-  queryFn: async ({ gaugeAddress }: Query) => sortBy(await getWeightHistory(gaugeAddress), 'timestamp'),
+  queryFn: async ({ gaugeAddress }: Query, options) =>
+    sortBy(await getWeightHistory(gaugeAddress, options), 'timestamp'),
   category: 'dao.gauges',
   validationSuite: createValidationSuite(({ gaugeAddress }: QueryParams) => {
     evmAddressValidationGroup({ evmAddress: gaugeAddress })

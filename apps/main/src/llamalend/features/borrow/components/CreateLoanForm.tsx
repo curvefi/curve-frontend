@@ -69,6 +69,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
     leverage,
     exchangeRate,
     priceImpact,
+    fullRepayPriceImpact,
     solvencyModal,
     isHighLiquidationRisk,
     isLeverageAvailable,
@@ -163,7 +164,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
           />
         </Collapse>
       </LoanPresetSelector>
-      <HighPriceImpactAlert priceImpact={priceImpact} />
+      <HighPriceImpactAlert priceImpact={priceImpact} fullRepayPriceImpact={fullRepayPriceImpact} />
       <HighLiquidationRiskAlert isHighLiquidationRisk={isHighLiquidationRisk} />
       <EvmFormButton
         pending={isPending}

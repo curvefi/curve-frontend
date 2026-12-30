@@ -43,8 +43,8 @@ export const {
   refetchQuery: refetchGauges,
 } = queryFactory({
   queryKey: () => ({ name: 'gauges', version: 4 }) as const,
-  queryFn: async () => {
-    const gauges = await getPricesGauges()
+  queryFn: async (_, options) => {
+    const gauges = await getPricesGauges(options)
 
     return fromEntries(
       gauges.map(gauge => [

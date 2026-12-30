@@ -37,9 +37,9 @@ const {
 } = queryFactory({
   queryKey: ({ userAddress, blockchainId }: UserChainNameParams) =>
     ({ name: 'user-lending-vaults', version: 3, blockchainId, userAddress }) as const,
-  queryFn: async ({ userAddress, blockchainId }: UserChainNameQuery): Promise<Address[]> =>
+  queryFn: async ({ userAddress, blockchainId }: UserChainNameQuery, options): Promise<Address[]> =>
     (
-      await paginate((page, per_page) => getUserMarkets(userAddress, blockchainId, { page, per_page }), {
+      await paginate((page, per_page) => getUserMarkets(userAddress, blockchainId, { page, per_page }, options), {
         page: USER_MARKETS_FIRST_PAGE,
       })
     ).map(market => market.controller),
@@ -54,8 +54,10 @@ const {
 } = queryFactory({
   queryKey: ({ userAddress, contractAddress, blockchainId }: UserContractParams) =>
     ({ name: 'getUserMarketStats', version: 2, blockchainId, contractAddress, userAddress }) as const,
-  queryFn: async ({ userAddress, contractAddress, blockchainId }: UserContractQuery): Promise<UserMarketStats> =>
-    getUserMarketStats(userAddress, blockchainId, contractAddress),
+  queryFn: async (
+    { userAddress, contractAddress, blockchainId }: UserContractQuery,
+    options,
+  ): Promise<UserMarketStats> => getUserMarketStats(userAddress, blockchainId, contractAddress, options),
   category: 'llamalend.user',
   validationSuite: userContractValidationSuite,
 })
@@ -97,9 +99,9 @@ const {
   queryKey: ({ userAddress, blockchainId }: UserChainNameParams) =>
     ({ name: 'user-lending-supplies', version: 6, blockchainId, userAddress }) as const,
   category: 'llamalend.user',
-  queryFn: async ({ userAddress, blockchainId }: UserChainNameQuery): Promise<UserLendingSupplies> => {
+  queryFn: async ({ userAddress, blockchainId }: UserChainNameQuery, options): Promise<UserLendingSupplies> => {
     const positions = await paginate(
-      (page, per_page) => getUserLendingPositions(userAddress, blockchainId, { page, per_page }),
+      (page, per_page) => getUserLendingPositions(userAddress, blockchainId, { page, per_page }, options),
       { page: USER_MARKETS_FIRST_PAGE },
     )
     return fromEntries(

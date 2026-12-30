@@ -34,6 +34,7 @@ import { invalidateCreateLoanRouteQueries } from '../../../queries/create-loan/c
 import { createLoanFormValidationSuite } from '../../../queries/validation/borrow.validation'
 import { useMarketContext } from '../../market-context'
 import type { CreateLoanFormValues } from '../types'
+import { useFullRepayPriceImpact } from './useFullRepayPriceImpact'
 import { useIsHighLiquidationRisk } from './useIsHighLiquidationRisk'
 import { useMaxTokenValues } from './useMaxTokenValues'
 
@@ -157,6 +158,11 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
+    fullRepayPriceImpact: useFullRepayPriceImpact({
+      ...params,
+      userAddress,
+      totalCollateral: mapQuery(expectedCollateral, data => data.totalCollateral),
+    }),
     priceImpact: q(useCreateLoanPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,

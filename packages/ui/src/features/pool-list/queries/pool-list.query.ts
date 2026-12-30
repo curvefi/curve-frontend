@@ -77,11 +77,11 @@ export const { useQuery: usePoolList } = queryFactory({
       sortBy,
       sortDirection,
     }) as const,
-  queryFn: async ({ pageSize, activePoolsFilter, ...params }: PoolListQuery) => {
-    const poolList = await listPools({
-      ...(activePoolsFilter ? applyActivePoolsFilter(params) : params),
-      pagination: pageSize,
-    })
+  queryFn: async ({ pageSize, activePoolsFilter, ...params }: PoolListQuery, options) => {
+    const poolList = await listPools(
+      { ...(activePoolsFilter ? applyActivePoolsFilter(params) : params), pagination: pageSize },
+      options,
+    )
 
     return { ...poolList, pageCount: getPageCount(poolList.count, poolList.pagination) }
   },
@@ -93,14 +93,14 @@ export const { useQuery: usePoolList } = queryFactory({
 
 export const { useQuery: usePoolChains, reset: resetPoolChains } = queryFactory({
   queryKey: () => ({ name: 'listPoolChains' }) as const,
-  queryFn: () => listPoolChains(),
+  queryFn: (_, options) => listPoolChains(options),
   validationSuite: EmptyValidationSuite,
   category: 'dex.network',
 })
 
 export const { useQuery: useLitePoolChains, reset: resetLitePoolChains } = queryFactory({
   queryKey: () => ({ name: 'listLitePoolChains', version: 2 }) as const,
-  queryFn: () => listLitePoolChains(),
+  queryFn: (_, options) => listLitePoolChains(options),
   validationSuite: EmptyValidationSuite,
   category: 'dex.network',
 })

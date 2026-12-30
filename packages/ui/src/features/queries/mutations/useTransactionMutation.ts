@@ -63,8 +63,7 @@ export function useTransactionMutation<
   // Track our own error state because errors thrown in onMutate don't populate React Query's error.
   const [error, setError] = useState<Error | null>(null)
 
-  // we use `mutate` instead of `mutateAsync` so that `onSuccess`/`onError` can be handled here
-  const { mutate, data, isPending, isSuccess, status } = useMutation({
+  const { mutate, mutateAsync, data, isPending, isSuccess, status } = useMutation({
     mutationKey,
     onMutate: (variables: TVariables & TParams) => {
       setError(null) // Clear local error at the start of a new mutation attempt.
@@ -110,5 +109,9 @@ export function useTransactionMutation<
     (values: TVariables) => mutate({ userAddress, ...values, ...params }),
     [mutate, params, userAddress],
   )
-  return { mutate: submit, data, error, isPending, isSuccess, status }
+  const submitAsync = useCallback(
+    (values: TVariables) => mutateAsync({ userAddress, ...values, ...params }),
+    [mutateAsync, params, userAddress],
+  )
+  return { mutate: submit, mutateAsync: submitAsync, data, error, isPending, isSuccess, status }
 }

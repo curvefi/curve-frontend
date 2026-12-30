@@ -1,5 +1,5 @@
 import type { Address } from '@primitives/address.utils'
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -18,16 +18,14 @@ export async function getMarkets(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/crvusd/markets/${blockchainId}${addQueryString(params)}`)
-
+  const response = await fetchJson(`${host}/v1/crvusd/markets/${blockchainId}${addQueryString(params)}`, options)
   return Schema.getMarketsResponse.parse(response)
 }
 
 /** Retrieve all markets across all chains, sorted by date of creation descending. */
 export async function getAllMarkets(params: { page?: number; per_page?: number } = {}, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/crvusd/markets${addQueryString(params)}`)
-
+  const response = await fetchJson(`${host}/v1/crvusd/markets${addQueryString(params)}`, options)
   return Schema.getAllMarketsResponse.parse(response)
 }
 
@@ -42,25 +40,23 @@ export async function getSnapshots(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/crvusd/markets/${blockchainId}/${marketAddr}/snapshots${addQueryString(params)}`,
+    options,
   )
-
   return Schema.getSnapshotsResponse.parse(response)
 }
 
 export async function getCrvUsdSupply(blockchainId: Chain, days?: number, options?: Options) {
   const host = getHost(options)
   const range = getTimeRange({ daysRange: days })
-  const response = await fetch(`${host}/v1/crvusd/markets/${blockchainId}/supply${addQueryString(range)}`)
-
+  const response = await fetchJson(`${host}/v1/crvusd/markets/${blockchainId}/supply${addQueryString(range)}`, options)
   return Schema.getSupplyResponse.parse(response)
 }
 
 export async function getKeepers(blockchainId: Chain, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/crvusd/pegkeepers/${blockchainId}`)
-
+  const response = await fetchJson(`${host}/v1/crvusd/pegkeepers/${blockchainId}`, options)
   return Schema.getKeepersResponse.parse(response)
 }
 
@@ -75,10 +71,10 @@ export async function getUserMarkets(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/crvusd/users/${blockchainId}/${userAddr}${addQueryString({ page, per_page, include_closed })}`,
+    options,
   )
-
   return Schema.getUserMarketsResponse.parse(response)
 }
 
@@ -88,8 +84,7 @@ export async function getAllUserMarkets(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/crvusd/users/all/${userAddr}${addQueryString(params)}`)
-
+  const response = await fetchJson(`${host}/v1/crvusd/users/all/${userAddr}${addQueryString(params)}`, options)
   return Schema.getAllUserMarketsResponse.parse(response)
 }
 
@@ -100,8 +95,10 @@ export async function getUserMarketStats(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/crvusd/users/${blockchainId}/${userAddr}/${marketController}/stats`)
-
+  const response = await fetchJson(
+    `${host}/v1/crvusd/users/${blockchainId}/${userAddr}/${marketController}/stats`,
+    options,
+  )
   return Schema.getUserMarketStatsResponse.parse(response)
 }
 
@@ -112,10 +109,10 @@ export async function getUserMarketSnapshots(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/crvusd/users/${blockchainId}/${userAddr}/${marketController}/snapshots?page=1&per_page=100`,
+    options,
   )
-
   return Schema.getUserMarketSnapshotsResponse.parse(response)
 }
 
@@ -127,16 +124,15 @@ export async function getUserMarketCollateralEvents(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/crvusd/collateral_events/${blockchainId}/${marketController}/${userAddr}${txHash ? `?new_tx=${txHash}` : ''}`,
+    options,
   )
-
   return Schema.getUserCollateralEventsResponse.parse(response)
 }
 
 export async function getCrvUsdTvl(blockchainId: Chain, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/crvusd/markets/${blockchainId}/tvl`)
-
+  const response = await fetchJson(`${host}/v1/crvusd/markets/${blockchainId}/tvl`, options)
   return Schema.getCrvUsdTvlResponse.parse(response)
 }
