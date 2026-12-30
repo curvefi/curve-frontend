@@ -1,3 +1,5 @@
+import IconButton from '@mui/material/IconButton'
+import Typography from '@mui/material/Typography'
 import type { Address } from '@primitives/address.utils'
 import { maybe } from '@primitives/objects.utils'
 import { ChartSelect } from '@ui/features/charts/ChartSelect'
@@ -9,6 +11,7 @@ import { valueLiquidityProfile } from '@ui/features/pools/liquidity-density/prof
 import type { LiquidityPair } from '@ui/features/pools/liquidity-density/types'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { ArrowsHorizontalIcon } from '@ui/icons/ArrowsHorizontalIcon'
 import { t } from '@ui/lib/i18n'
 
 export const PoolLiquidityDensityChart = ({
@@ -47,21 +50,36 @@ export const PoolLiquidityDensityChart = ({
         (price, usdRate) => price * usdRate,
       )}
       action={
-        <ChartSelect
-          options={pairs.map(({ key, inputSymbol, outputSymbol }) => ({
-            value: key,
-            label: `${inputSymbol} / ${outputSymbol}`,
-          }))}
-          activeOption={pairs.find(({ key }) => key === pair.join(':'))?.key}
-          setActiveOption={key =>
-            maybe(
-              pairs.find(p => p.key === key),
-              p => setPair(p.pair),
-            )
-          }
-          isLoading={isLoading}
-          inputProps={{ 'aria-label': t`Liquidity pair` }}
-        />
+        coins?.length === 2 ? (
+          <>
+            <Typography variant="bodySBold">{`${inputSymbol} / ${outputSymbol}`}</Typography>
+            <IconButton
+              color="ghost"
+              size="extraSmall"
+              aria-label={t`Swap display`}
+              disabled={isLoading}
+              onClick={() => setPair([pair[1], pair[0]])}
+            >
+              <ArrowsHorizontalIcon />
+            </IconButton>
+          </>
+        ) : (
+          <ChartSelect
+            options={pairs.map(({ key, inputSymbol, outputSymbol }) => ({
+              value: key,
+              label: `${inputSymbol} / ${outputSymbol}`,
+            }))}
+            activeOption={pairs.find(({ key }) => key === pair.join(':'))?.key}
+            setActiveOption={key =>
+              maybe(
+                pairs.find(p => p.key === key),
+                p => setPair(p.pair),
+              )
+            }
+            isLoading={isLoading}
+            inputProps={{ 'aria-label': t`Liquidity pair` }}
+          />
+        )
       }
     />
   )
