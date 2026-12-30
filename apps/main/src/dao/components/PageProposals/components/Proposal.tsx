@@ -87,7 +87,7 @@ export const Proposal = ({
                 {t`Metadata`}
               </Typography>
 
-              <Typography variant="bodyMRegular">
+              <Typography variant="bodyMRegular" sx={{ whiteSpace: 'pre-line', wordBreak: 'break-word' }}>
                 {truncate(metadata, { length: MAX_METADATA_LENGTH, separator: MAX_METADATA_SEPARATOR })}
               </Typography>
             </Stack>
