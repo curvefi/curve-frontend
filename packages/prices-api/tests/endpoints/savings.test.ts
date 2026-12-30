@@ -8,6 +8,6 @@ runEndpointCases('savings', [
   endpointCase('getStatistics', () => savings.getStatistics(requestOptions)),
   endpointCase('getEvents', () => savings.getEvents(1, requestOptions)),
   endpointCase('getYield', () => savings.getYield(1, 'hour', undefined, undefined, requestOptions)),
-  endpointCase('getRevenue', () => savings.getRevenue(1, 10, requestOptions)),
+  endpointCase('getRevenue', () => savings.getRevenue({ page: 1, perPage: 10 }, requestOptions)),
   endpointCase('getUserStats', () => savings.getUserStats(savingsUserSeed(), requestOptions)),
 ])

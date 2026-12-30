@@ -7,8 +7,8 @@ import { userCollateralEventsValidationSuite } from './validation/user-collatera
 export const { useQuery: useUserVaultEventsQuery, invalidate: invalidateUserVaultEventsQuery } = queryFactory({
   queryKey: ({ blockchainId, userAddress, contractAddress }: FieldsOf<UserContractQuery>) =>
     ({ name: 'userVaultEvents', blockchainId, userAddress, contractAddress }) as const,
-  queryFn: ({ blockchainId, userAddress, contractAddress }: UserContractQuery) =>
-    getUserVaultEvents(userAddress, blockchainId, contractAddress),
+  queryFn: ({ blockchainId, userAddress, contractAddress }: UserContractQuery, options) =>
+    getUserVaultEvents(userAddress, blockchainId, contractAddress, options),
   category: 'llamalend.user',
   validationSuite: userCollateralEventsValidationSuite,
 })

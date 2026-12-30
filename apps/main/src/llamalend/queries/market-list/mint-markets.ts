@@ -37,8 +37,10 @@ export const {
   reset: resetMintMarkets,
 } = queryFactory({
   queryKey: () => ({ name: 'mint-markets', version: 5 }) as const,
-  queryFn: async (): Promise<MintMarket[]> =>
-    recordEntries(await getAllMarkets()).flatMap(([chain, markets]) => markets.map(market => ({ ...market, chain }))),
+  queryFn: async (_, options): Promise<MintMarket[]> =>
+    recordEntries(await getAllMarkets(undefined, options)).flatMap(([chain, markets]) =>
+      markets.map(market => ({ ...market, chain })),
+    ),
   category: 'llamalend.marketList',
   validationSuite: EmptyValidationSuite,
 })
@@ -51,9 +53,9 @@ const {
 } = queryFactory({
   queryKey: ({ userAddress, blockchainId }: UserChainNameParams) =>
     ({ name: 'user-mint-markets', version: 2, blockchainId, userAddress }) as const,
-  queryFn: async ({ userAddress, blockchainId }: UserChainNameQuery): Promise<Address[]> =>
+  queryFn: async ({ userAddress, blockchainId }: UserChainNameQuery, options): Promise<Address[]> =>
     (
-      await paginate((page, per_page) => getUserMarkets(userAddress, blockchainId, { page, per_page }), {
+      await paginate((page, per_page) => getUserMarkets(userAddress, blockchainId, { page, per_page }, options), {
         page: USER_MARKETS_FIRST_PAGE,
       })
     ).map(market => market.controller),
@@ -70,8 +72,8 @@ const {
 } = queryFactory({
   queryKey: ({ userAddress, blockchainId, contractAddress }: UserContractParams) =>
     ({ name: 'getUserMarketStats', version: 2, blockchainId, contractAddress, userAddress }) as const,
-  queryFn: ({ userAddress, blockchainId, contractAddress }: UserContractQuery) =>
-    getUserMarketStats(userAddress, blockchainId, contractAddress),
+  queryFn: ({ userAddress, blockchainId, contractAddress }: UserContractQuery, options) =>
+    getUserMarketStats(userAddress, blockchainId, contractAddress, options),
   category: 'llamalend.user',
   validationSuite: userContractValidationSuite,
 })

@@ -13,8 +13,13 @@ type MarketBorrowersQuery = MarketParticipantsQuery & { marketType: MarketType }
 export const { useQuery: useMarketBorrowers } = queryFactory({
   queryKey: ({ blockchainId, contractAddress, page, perPage, marketType }: FieldsOf<MarketBorrowersQuery>) =>
     ({ name: 'getMarketBorrowers', blockchainId, contractAddress, page, perPage, marketType, version: 2 }) as const,
-  queryFn: ({ blockchainId, contractAddress, marketType, page, perPage }: MarketBorrowersQuery) =>
-    getMarketBorrowers(blockchainId, contractAddress, { endpoint: getMarketEndpoint(marketType), page, perPage }),
+  queryFn: ({ blockchainId, contractAddress, marketType, page, perPage }: MarketBorrowersQuery, { signal }) =>
+    getMarketBorrowers(blockchainId, contractAddress, {
+      signal,
+      endpoint: getMarketEndpoint(marketType),
+      page,
+      perPage,
+    }),
 
   category: 'llamalend.market',
   validationSuite: contractValidationSuite,
@@ -23,8 +28,8 @@ export const { useQuery: useMarketBorrowers } = queryFactory({
 export const { useQuery: useMarketSuppliers } = queryFactory({
   queryKey: ({ blockchainId, contractAddress, page, perPage }: MarketParticipantsParams) =>
     ({ name: 'getVaultDepositors', blockchainId, contractAddress, page, perPage }) as const,
-  queryFn: ({ blockchainId, contractAddress, page, perPage }: MarketParticipantsQuery) =>
-    getVaultDepositors(blockchainId, contractAddress, { page, perPage }),
+  queryFn: ({ blockchainId, contractAddress, page, perPage }: MarketParticipantsQuery, { signal }) =>
+    getVaultDepositors(blockchainId, contractAddress, { signal, page, perPage }),
   category: 'llamalend.market',
   validationSuite: contractValidationSuite,
 })

@@ -14,7 +14,8 @@ export type TokenMapper = Record<Address, TokenMetadata>
 
 export const { useQuery: useTokens } = queryFactory({
   queryKey: ({ chainId }: ChainParams) => ({ name: 'tokens', chainId }) as const,
-  queryFn: ({ chainId }: ChainQuery) => fetchJson<TokenMapper>(`/api/router/v1/tokens${addQueryString({ chainId })}`),
+  queryFn: ({ chainId }: ChainQuery, options) =>
+    fetchJson<TokenMapper>(`/api/router/v1/tokens${addQueryString({ chainId })}`, options),
   validationSuite: chainValidationSuite,
   category: 'dex.pools',
 })

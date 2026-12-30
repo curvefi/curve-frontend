@@ -8,8 +8,8 @@ export const {
   reset: resetCampaignsPoolsMerkl,
 } = queryFactory({
   queryKey: () => ({ name: 'campaigns-pools-merkl', version: 2 }) as const,
-  queryFn: async () =>
-    await fetchMerklRewards({ mainProtocolId: 'curve', test: false, status: 'LIVE', action: 'POOL' }),
+  queryFn: (_, options) =>
+    fetchMerklRewards({ mainProtocolId: 'curve', test: false, status: 'LIVE', action: 'POOL' }, options),
   validationSuite: EmptyValidationSuite,
   category: 'global.campaigns',
 })

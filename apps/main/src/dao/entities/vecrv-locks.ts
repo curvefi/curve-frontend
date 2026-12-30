@@ -13,8 +13,8 @@ export type VeCrvLock = Omit<LocksDaily, 'amount'> & { amount: Decimal }
 
 export const { useQuery: useVeCrvLocksQuery } = queryFactory({
   queryKey: ({ days }: VeCrvLocksParams) => ({ name: 'vecrv-locks', days }) as const,
-  queryFn: async ({ days }: VeCrvLocksQuery) =>
-    (await getLocksDaily(days)).map(({ amount, ...lock }): VeCrvLock => ({
+  queryFn: async ({ days }: VeCrvLocksQuery, options) =>
+    (await getLocksDaily(days, options)).map(({ amount, ...lock }): VeCrvLock => ({
       ...lock,
       amount: fromWei(amount.toString(), DEFAULT_DECIMALS),
     })),

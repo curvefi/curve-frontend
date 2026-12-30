@@ -17,9 +17,9 @@ type RefuelTimeseriesParams = FieldsOf<RefuelTimeseriesQuery>
 export const { useQuery: useRefuelTimeseries } = queryFactory({
   queryKey: ({ blockchainId, poolAddress, start, end }: RefuelTimeseriesParams) =>
     ({ name: 'getRefuelTimeseries', blockchainId, poolAddress, start, end }) as const,
-  queryFn: async ({ blockchainId, poolAddress, start, end }: RefuelTimeseriesQuery) => {
+  queryFn: async ({ blockchainId, poolAddress, start, end }: RefuelTimeseriesQuery, options) => {
     const getTimeseries = async (page = DEFAULT_PAGE_START_INDEX) =>
-      await getRefuelTimeseries({ blockchainId, poolAddress, start, end, page, pageSize: PAGE_SIZE })
+      await getRefuelTimeseries({ blockchainId, poolAddress, start, end, page, pageSize: PAGE_SIZE }, options)
     const first = await getTimeseries()
     const data = await paginate(async nextPage => (await getTimeseries(nextPage)).data, {
       page: 2,
