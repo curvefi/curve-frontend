@@ -2,6 +2,8 @@ import { type ComponentProps, useCallback, useEffect, useMemo, useRef } from 're
 import { ethAddress } from 'viem'
 import { WagmiProvider } from 'wagmi'
 import { createImpersonationConfig } from '@evm-ui/features/connect-wallet/impersonation/impersonation-config.ts'
+import { getGasInfoOptions } from '@evm-ui/queries/gas-info.query'
+import { getTokenUsdRateQueryOptions } from '@evm-ui/queries/token-usd-rate.query'
 import { mockRouteQueries, mockRoutes, mockThirdPartyRoutes } from '@evm-ui/widgets/RouteProvider/route.mock'
 import Box from '@mui/material/Box'
 import { fromEntries, mapRecord } from '@primitives/objects.utils'
@@ -123,9 +125,9 @@ export const GasEstimate: Story = {
   args: {
     isExpanded: true,
     queryData: [
-      [{ name: 'usdRate', chainId: 1, tokenAddress: ethAddress }, 3_000],
+      [getTokenUsdRateQueryOptions({ chainId: 1, tokenAddress: ethAddress }), 3_000],
       [
-        { name: 'gasInfo', chainId: 1, gasPricesUrl: 'https://prices.curve.finance/v1/gas', gasPricesUrlL2: undefined },
+        getGasInfoOptions({ chainId: 1 }),
         { gasPrice: null, max: [], priority: [], basePlusPriority: [30_000_000_000] },
       ],
     ],

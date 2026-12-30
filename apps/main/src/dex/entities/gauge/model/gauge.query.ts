@@ -14,7 +14,7 @@ import { gaugeDepositRewardApproveValidationSuite, gaugeDistributorsValidationSu
 export const {
   useQuery: useIsDepositRewardAvailable,
   invalidate: invalidateDepositRewardAvailable,
-  queryKey: getDepositRewardAvailableQueryKey,
+  getQueryOptions: getDepositRewardAvailableOptions,
 } = hydratedQueryFactory({
   queryKey: ({ chainId, poolAddress }: GaugeParams) =>
     ({ name: 'isDepositRewardAvailable', chainId, poolAddress }) as const,
@@ -45,7 +45,7 @@ export const { useQuery: useGaugeRewardsDistributors, invalidate: invalidateGaug
 export const {
   useQuery: useGaugeDepositRewardIsApproved,
   fetchQuery: fetchDepositRewardIsApproved,
-  queryKey: getDepositRewardIsApprovedQueryKey,
+  getQueryOptions: getDepositRewardIsApprovedOptions,
 } = hydratedQueryFactory({
   queryKey: ({ chainId, poolAddress, rewardTokenId, amount }: DepositRewardApproveParams) =>
     ({ name: 'depositRewardIsApproved', chainId, poolAddress, rewardTokenId, amount }) as const,

@@ -41,7 +41,7 @@ const convertNumbers = ({
 
 export const {
   useQuery: useCreateLoanExpectedCollateral,
-  queryKey: createLoanExpectedCollateralQueryKey,
+  getQueryOptions: getCreateLoanExpectedCollateralOptions,
   invalidate: invalidateCreateLoanExpectedCollateral,
   reset: resetCreateLoanExpectedCollateral,
 } = queryFactory({

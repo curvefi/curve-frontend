@@ -5,7 +5,7 @@ import { queryFactory } from '@ui/features/queries/factory'
 import { decimal } from '@ui/lib/decimal'
 import type { CreateLoanDebtParams, CreateLoanDebtQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
-import { createLoanExpectedCollateralQueryKey } from './create-loan-expected-collateral.query'
+import { getCreateLoanExpectedCollateralOptions } from './create-loan-expected-collateral.query'
 
 export const { useQuery: useCreateLoanPriceImpact, invalidate: invalidateCreateLoanPriceImpact } = queryFactory({
   queryKey: ({
@@ -58,5 +58,5 @@ export const { useQuery: useCreateLoanPriceImpact, invalidate: invalidateCreateL
   },
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({ requireDebt: true, requireLeverageEnabled: true }),
-  dependencies: params => [createLoanExpectedCollateralQueryKey(params)],
+  dependencies: params => [getCreateLoanExpectedCollateralOptions(params)],
 })

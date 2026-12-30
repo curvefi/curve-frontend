@@ -18,21 +18,14 @@ type CustomError = { data?: { message: string }; code?: string } & Error
  * A future PR will need to properly get error messages and dedupe the whole AlertFormError.tsx shebang.
  */
 export function getErrorMessage(e: unknown, defaultErrorMessage?: string): string {
-  let errorMessage = defaultErrorMessage ?? ''
-
   const error = e as CustomError
-  if (error?.message) {
-    if (error.message.toLocaleLowerCase().includes('user rejected') || error?.code === 'ACTION_REJECTED') {
-      errorMessage = t`User rejected transaction`
-    } else if (error.message.toLocaleLowerCase().includes('bad swap type')) {
-      errorMessage = t`Swap route is not available on Curve. Try an aggregator.`
-    } else if ('data' in error && typeof error.data?.message === 'string') {
-      errorMessage = error.data.message
-    } else {
-      errorMessage = error.message
-    }
-  }
-  return errorMessage
+  if (!error?.message) return defaultErrorMessage ?? t`Unknown error`
+  if (error.message.toLocaleLowerCase().includes('user rejected') || error?.code === 'ACTION_REJECTED')
+    return t`User rejected transaction`
+  if (error.message.toLocaleLowerCase().includes('bad swap type'))
+    return t`Swap route is not available on Curve. Try an aggregator.`
+  if ('data' in error && typeof error.data?.message === 'string') return error.data.message
+  return error.message
 }
 
 /**

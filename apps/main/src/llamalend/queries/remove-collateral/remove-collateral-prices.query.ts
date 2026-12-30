@@ -4,7 +4,7 @@ import { queryFactory } from '@ui/features/queries/factory'
 import type { Range } from '@ui/features/queries/util'
 import { type CollateralParams, type CollateralQuery } from '../validation/manage-loan.types'
 import { collateralValidationSuite } from '../validation/manage-loan.validation'
-import { maxRemovableCollateralKey } from './remove-collateral-max-removable.query'
+import { getMaxRemovableCollateralOptions } from './remove-collateral-max-removable.query'
 
 export const { useQuery: useRemoveCollateralPrices } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress, userCollateral }: CollateralParams) =>
@@ -13,5 +13,5 @@ export const { useQuery: useRemoveCollateralPrices } = queryFactory({
     (await getLoanImplementation(marketId).removeCollateralPrices(userCollateral)) as Range<Decimal>,
   category: 'llamalend.removeCollateral',
   validationSuite: collateralValidationSuite,
-  dependencies: params => [maxRemovableCollateralKey(params)],
+  dependencies: params => [getMaxRemovableCollateralOptions(params)],
 })

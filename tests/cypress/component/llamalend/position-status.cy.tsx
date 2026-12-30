@@ -4,22 +4,22 @@ import type { PositionStatus } from '@/llamalend/health.utils'
 import { getIsUserCloseToSoftLiquidation, getLegacyLiquidationStatus } from '@/llamalend/llama.utils'
 import type { MarketTemplate, UserPositionStatusKey } from '@/llamalend/llamalend.types'
 import { getPositionStatusContent } from '@/llamalend/position-status-content'
-import { getMarketOraclePriceBandKey } from '@/llamalend/queries/market/market-oracle-price-band.query'
-import { getMarketOraclePriceKey } from '@/llamalend/queries/market/market-oracle-price.query'
+import { getMarketOraclePriceBandOptions } from '@/llamalend/queries/market/market-oracle-price-band.query'
+import { getMarketOraclePriceOptions } from '@/llamalend/queries/market/market-oracle-price.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { getUserBandsKey } from '@/llamalend/queries/user/user-bands.query'
-import { getUserCurrentLeverageKey } from '@/llamalend/queries/user/user-current-leverage.query'
-import { getUserDiscountsKey } from '@/llamalend/queries/user/user-discounts.query'
-import { getUserHealthKey } from '@/llamalend/queries/user/user-health.query'
-import { getLoanExistsKey } from '@/llamalend/queries/user/user-loan-exists.query'
-import { getUserPricesKey } from '@/llamalend/queries/user/user-prices.query'
-import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
+import { getUserBandsOptions } from '@/llamalend/queries/user/user-bands.query'
+import { getUserCurrentLeverageOptions } from '@/llamalend/queries/user/user-current-leverage.query'
+import { getUserDiscountsOptions } from '@/llamalend/queries/user/user-discounts.query'
+import { getUserHealthOptions } from '@/llamalend/queries/user/user-health.query'
+import { getLoanExistsOptions } from '@/llamalend/queries/user/user-loan-exists.query'
+import { getUserPricesOptions } from '@/llamalend/queries/user/user-prices.query'
+import { getUserStateOptions } from '@/llamalend/queries/user/user-state.query'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
 import { mockedWagmiConfig } from '@cy/support/helpers/llamalend/test-wagmi.helpers'
 import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { oneViewport, openTooltip } from '@cy/support/ui'
-import { getTokenUsdRateKey } from '@evm-ui/queries/token-usd-rate.query'
+import { getTokenUsdRateQueryOptions } from '@evm-ui/queries/token-usd-rate.query'
 import { MarketType } from '@evm-ui/types/market'
 import { CRVUSD_ADDRESS } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
@@ -89,19 +89,19 @@ const PositionDetailsTest = ({
     >
       <TestQueryProvider
         data={[
-          [getMarketOraclePriceBandKey(params), oraclePrice],
-          [getUserCurrentLeverageKey(params), `${leverage}`],
-          [getUserBandsKey(params), userBands],
-          [getLoanExistsKey(params), true],
-          [getUserPricesKey({ ...params, loanExists: true }), userPrices],
-          [getUserHealthKey({ ...params, isFull: true }), `${healthFull}`],
-          [getUserHealthKey({ ...params, isFull: false }), `${healthNotFull}`],
-          [getUserDiscountsKey(params), { loanDiscount: '9', liquidationDiscount: '6' }],
-          [getMarketOraclePriceKey(params), `${oraclePrice}`],
-          [getTokenUsdRateKey({ ...params, tokenAddress: collateralAddress }), collateralUsdPrice],
-          [getTokenUsdRateKey({ ...params, tokenAddress: borrowAddress }), borrowUsdPrice],
+          [getMarketOraclePriceBandOptions(params), oraclePrice],
+          [getUserCurrentLeverageOptions(params), `${leverage}`],
+          [getUserBandsOptions(params), userBands],
+          [getLoanExistsOptions(params), true],
+          [getUserPricesOptions({ ...params, loanExists: true }), userPrices],
+          [getUserHealthOptions({ ...params, isFull: true }), `${healthFull}`],
+          [getUserHealthOptions({ ...params, isFull: false }), `${healthNotFull}`],
+          [getUserDiscountsOptions(params), { loanDiscount: '9', liquidationDiscount: '6' }],
+          [getMarketOraclePriceOptions(params), `${oraclePrice}`],
+          [getTokenUsdRateQueryOptions({ ...params, tokenAddress: collateralAddress }), collateralUsdPrice],
+          [getTokenUsdRateQueryOptions({ ...params, tokenAddress: borrowAddress }), borrowUsdPrice],
           [
-            getUserStateKey(params),
+            getUserStateOptions(params),
             { collateral: `${collateral}`, convertedBorrowed: `${borrow}`, debt: `${totalDebt}` },
           ],
         ]}
