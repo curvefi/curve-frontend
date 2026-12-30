@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { Chain } from '@curvefi/prices-api'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -36,15 +36,16 @@ const { Height, Spacing } = SizesAndSpaces
 const CHART_HEIGHT = Height.chart.sm
 const METRIC_CATEGORY = 'dex.poolInformation'
 
-type BaseRateSeriesKey = 'dailyBaseRate' | 'weeklyBaseRate'
-
-/** Chronological points with timestamps in milliseconds and APRs in percent (5 = 5%). */
-type BaseRateChartPoint = { timestamp: number; dailyBaseRate: number | undefined; weeklyBaseRate: number | undefined }
-
 const SERIES_CONFIG = [
   { key: 'dailyBaseRate', label: t`Daily Base APR` },
   { key: 'weeklyBaseRate', label: t`Weekly Base APR`, dash: CHART_LINE_DASH_PATTERNS.tight },
+  { key: 'crvApr', label: t`CRV APR`, dash: CHART_LINE_DASH_PATTERNS.regular },
 ] as const
+
+type RateSeriesKey = (typeof SERIES_CONFIG)[number]['key']
+
+/** Chronological points with timestamps in milliseconds and APRs in percent (5 = 5%). */
+type RateChartPoint = { timestamp: number } & Record<RateSeriesKey, number | undefined>
 
 export const PoolHistoricalRatesChart = ({
   blockchainId,
@@ -66,47 +67,43 @@ export const PoolHistoricalRatesChart = ({
     poolAddress,
     start: end - TIME_OPTION_MS[timeOption] / 1000,
     end,
-    unit: 'day',
+    unit: timeOption === '1Y' ? 'week' : 'day', // The snapshots API limits each request to 300 intervals.
   })
 
   const ratePoints = mapQuery(snapshots, snapshots =>
-    snapshots
-      .toReversed()
-      .map(snapshot => ({
-        timestamp: snapshot.timestamp,
-        dailyBaseRate: maybe(snapshot.baseDailyApr, apr => apr * 100) ?? undefined,
-        weeklyBaseRate: maybe(snapshot.baseWeeklyApr, apr => apr * 100) ?? undefined,
-      })),
+    snapshots.toReversed().map(snapshot => ({
+      timestamp: snapshot.timestamp,
+      dailyBaseRate: maybe(snapshot.baseDailyApr, apr => apr * 100) ?? undefined,
+      weeklyBaseRate: maybe(snapshot.baseWeeklyApr, apr => apr * 100) ?? undefined,
+      crvApr: snapshot.crvApr ?? undefined, // Already in percentage points.
+    })),
   )
 
-  const [visibleSeries, setVisibleSeries] = useState<BaseRateSeriesKey[]>(() => SERIES_CONFIG.map(({ key }) => key))
+  const [visibleSeries, setVisibleSeries] = useState<RateSeriesKey[]>(() => SERIES_CONFIG.map(({ key }) => key))
   const {
     design: { Color },
   } = useTheme()
 
-  const seriesColors: Record<BaseRateSeriesKey, string> = useMemo(
-    () => ({ dailyBaseRate: Color.Primary[500], weeklyBaseRate: Color.Secondary[500] }),
-    [Color.Primary, Color.Secondary],
-  )
+  const seriesColors = {
+    dailyBaseRate: Color.Primary[500],
+    weeklyBaseRate: Color.Secondary[500],
+    crvApr: Color.Tertiary[400],
+  }
 
-  const series: LineSeriesConfig<BaseRateSeriesKey>[] = useMemo(
-    () => SERIES_CONFIG.map(({ key, label, ...config }) => ({ key, label, color: seriesColors[key], ...config })),
-    [seriesColors],
-  )
+  const hasCrvApr = ratePoints.data?.some(point => (point.crvApr ?? 0) !== 0)
+  const series: LineSeriesConfig<RateSeriesKey>[] = SERIES_CONFIG.filter(
+    ({ key }) => key !== 'crvApr' || hasCrvApr, // Hide CRV line if there's no yield
+  ).map(config => ({ ...config, color: seriesColors[config.key] }))
 
-  const legendSets: LegendItem[] = useMemo(
-    () =>
-      SERIES_CONFIG.map(({ key, label, ...config }) => ({
-        label,
-        line: { lineStroke: seriesColors[key], ...config },
-        toggled: visibleSeries.includes(key),
-        onToggle: () =>
-          setVisibleSeries(previous =>
-            previous.includes(key) ? previous.filter(seriesKey => seriesKey !== key) : [...previous, key],
-          ),
-      })),
-    [seriesColors, visibleSeries],
-  )
+  const legendSets: LegendItem[] = series.map(({ key, label, color, dash }) => ({
+    label,
+    line: { lineStroke: color, dash },
+    toggled: visibleSeries.includes(key),
+    onToggle: () =>
+      setVisibleSeries(previous =>
+        previous.includes(key) ? previous.filter(seriesKey => seriesKey !== key) : [...previous, key],
+      ),
+  }))
 
   return (
     <Card size="small" data-testid="pool-historical-base-rate-chart">
@@ -141,11 +138,11 @@ export const PoolHistoricalRatesChart = ({
         <ChartStateWrapper
           query={ratePoints}
           height={CHART_HEIGHT}
-          errorState={{ description: t`Unable to fetch historical base rate data.` }}
+          errorState={{ description: t`Unable to fetch historical rates data.` }}
           userAddress={userAddress}
         >
           {data => (
-            <EChartsLineChart<BaseRateChartPoint, BaseRateSeriesKey, 'timestamp'>
+            <EChartsLineChart<RateChartPoint, RateSeriesKey, 'timestamp'>
               data={data}
               height={CHART_HEIGHT}
               xKey="timestamp"
