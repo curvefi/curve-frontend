@@ -1,12 +1,12 @@
 import { skipWhen, test } from 'vest'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import type { CalendarDate } from '@internationalized/date'
+import { VECRV_MAX_LOCK_DAYS } from '@evm-ui/utils/vecrv'
 import type { Decimal } from '@primitives/decimal.utils'
 import { t } from '@ui/lib/i18n'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
-import type { CreateLockQuery } from './create-lock.types'
+import type { CreateLockForm, CreateLockQuery } from './create-lock.types'
 
 const validateCreateLockAmount = (lockedAmount: Decimal | undefined) => {
   test('lockedAmount', t`Enter an amount to lock`, () => {
@@ -19,23 +19,16 @@ const validateCreateLockAmount = (lockedAmount: Decimal | undefined) => {
 
 const validateCreateLockDays = (days: number) => {
   test('days', t`Select a valid unlock date`, () => {
-    enforce(days).gt(0)
+    enforce(days).gt(0).lte(VECRV_MAX_LOCK_DAYS)
   })
 }
 
 export const createLockFormValidationSuite = createValidationSuite(
-  ({
-    lockedAmount,
-    maxLockedAmount,
-    utcDate,
-    days,
-  }: {
-    lockedAmount: Decimal | undefined
-    maxLockedAmount: Decimal | undefined
-    utcDate: CalendarDate | null
-    days: number
-  }) => {
+  ({ lockedAmount, maxLockedAmount, utcDate, days }: CreateLockForm) => {
     validateCreateLockAmount(lockedAmount)
+    test('maxLockedAmount', t`CRV balance must be available`, () => {
+      enforce(maxLockedAmount).isDecimal()
+    })
     skipWhen(lockedAmount == null || maxLockedAmount == null, () => {
       test('maxLockedAmount', t`The maximum lock amount is ${maxLockedAmount}`, () => {
         enforce(lockedAmount).lte(maxLockedAmount!)

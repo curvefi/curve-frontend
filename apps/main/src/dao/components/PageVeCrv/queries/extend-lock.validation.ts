@@ -1,39 +1,31 @@
-import { skipWhen, test } from 'vest'
+import { test } from 'vest'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import type { CalendarDate } from '@internationalized/date'
 import { t } from '@ui/lib/i18n'
+import { DAYS_PER_WEEK } from '@ui/lib/time'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
-import type { ExtendLockQuery } from './extend-lock.types'
+import type { ExtendLockForm, ExtendLockQuery } from './extend-lock.types'
 
 const validateExtendLockDays = (days: number) => {
-  test('days', t`Select a valid unlock date`, () => {
-    enforce(days).gt(0)
+  test('days', t`Extend your lock by at least one week`, () => {
+    enforce(days).gte(DAYS_PER_WEEK)
   })
 }
 
 export const extendLockFormValidationSuite = createValidationSuite(
-  ({
-    utcDate,
-    days,
-    minUnlockDate,
-    maxUnlockDate,
-  }: {
-    utcDate: CalendarDate | null
-    days: number
-    minUnlockDate: CalendarDate | null
-    maxUnlockDate: CalendarDate | null
-  }) => {
+  ({ utcDate, days, minUnlockDate, maxUnlockDate }: ExtendLockForm) => {
     test('utcDate', t`Select a valid unlock date`, () => {
       enforce(utcDate).isNotEmpty()
     })
     validateExtendLockDays(days)
-    skipWhen(utcDate == null || minUnlockDate == null || maxUnlockDate == null, () => {
-      test('utcDate', t`Select a valid unlock date`, () => {
-        enforce(utcDate!.compare(minUnlockDate!)).gte(0)
-        enforce(utcDate!.compare(maxUnlockDate!)).lte(0)
-      })
+    test('minUnlockDate', t`Select a valid unlock date`, () => {
+      enforce(minUnlockDate).isNotEmpty()
+      if (utcDate && minUnlockDate) enforce(utcDate.compare(minUnlockDate)).gte(0)
+    })
+    test('maxUnlockDate', t`Select a valid unlock date`, () => {
+      enforce(maxUnlockDate).isNotEmpty()
+      if (utcDate && maxUnlockDate) enforce(utcDate.compare(maxUnlockDate)).lte(0)
     })
   },
 )

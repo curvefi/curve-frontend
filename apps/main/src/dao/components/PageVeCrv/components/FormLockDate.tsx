@@ -13,8 +13,6 @@ import { t } from '@ui/lib/i18n'
 export const FormLockDate = ({ chainId }: { chainId: ChainId }) => {
   const {
     form,
-    params,
-    values,
     currentUnlockUtcTime,
     minUtcDate,
     maxUtcDate,
@@ -23,13 +21,11 @@ export const FormLockDate = ({ chainId }: { chainId: ChainId }) => {
     currentVeCrv,
     futureVeCrv,
     isPending,
-    isDisabled,
     userAddress,
     error,
     onSubmit,
     updateUnlockDate,
     selectQuickDate,
-    validationErrors: errors,
   } = useExtendLockForm({ chainId })
   const isOpen = form.isTouched('utcDate')
 
@@ -40,21 +36,18 @@ export const FormLockDate = ({ chainId }: { chainId: ChainId }) => {
         <VeCrvActionInfo
           currentVeCrv={q(currentVeCrv)}
           futureVeCrv={futureVeCrv}
-          gas={q(useExtendLockGasEstimate(params, isOpen))}
+          gas={q(useExtendLockGasEstimate(form.params, isOpen))}
           isOpen={isOpen}
         />
       }
     >
       <FieldDatePicker
-        chainId={chainId}
+        form={form}
         id="adjust-date-date-picker"
         currentUnlockUtcTime={currentUnlockUtcTime}
-        disabled={isPending}
         isMax={isMax}
         minUtcDate={minUtcDate}
         maxUtcDate={maxUtcDate}
-        utcDate={values.utcDate}
-        utcDateError={errors.utcDate ?? errors.days}
         effectiveUnlockDateLabel={effectiveUnlockDateLabel}
         handleInputEstimatedUnlockedDays={updateUnlockDate}
         handleQuickActionClick={selectQuickDate}
@@ -63,13 +56,13 @@ export const FormLockDate = ({ chainId }: { chainId: ChainId }) => {
       <FormAlerts
         error={error}
         formErrors={form.formState.visibleErrors}
-        handledErrors={['utcDate', 'days']}
+        handledErrors={['utcDate', 'days', 'minUnlockDate', 'maxUnlockDate']}
         userAddress={userAddress}
       />
       <EvmFormButton
         pending={isPending}
-        loading={isPending}
-        disabled={isDisabled}
+        loading={form.isLoading}
+        disabled={form.isDisabled}
         label={t`Increase Lock`}
         testId="extend-lock-submit-button"
         connectWalletTestId="vecrv-extend-lock-form"

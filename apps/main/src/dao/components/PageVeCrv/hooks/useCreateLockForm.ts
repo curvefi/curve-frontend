@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useConnection } from 'wagmi'
 import { useCreateLockMutation } from '@/dao/components/PageVeCrv/mutations/create-lock.mutation'
 import { useCreateLockIsApproved } from '@/dao/components/PageVeCrv/queries/create-lock-approved.query'
-import type { CreateLockFormValues } from '@/dao/components/PageVeCrv/queries/create-lock.types'
+import type { CreateLockComputed, CreateLockFormValues } from '@/dao/components/PageVeCrv/queries/create-lock.types'
 import { createLockFormValidationSuite } from '@/dao/components/PageVeCrv/queries/create-lock.validation'
 import {
   calcUnlockTime,
@@ -17,33 +17,21 @@ import { invalidateVeCrvQueries, useLockerCrv } from '@/dao/entities/locker-vecr
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { dayjs } from '@evm-ui/utils/dayjs'
 import type { DateValue } from '@internationalized/date'
-import type { Decimal } from '@primitives/decimal.utils'
 import { assert, maybe } from '@primitives/objects.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
-import { constQ } from '@ui/features/queries/util'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { constQ, q } from '@ui/features/queries/util'
 import { useCurrentDate } from '@ui/hooks/useCurrentDate'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
 
-const defaultValues: CreateLockFormValues = {
-  lockedAmount: undefined,
-  maxLockedAmount: undefined,
-  utcDate: null,
-  days: 0,
-}
-const userDefaultValues = { lockedAmount: undefined, days: 0 }
+const defaultValues: CreateLockFormValues = { lockedAmount: undefined, utcDate: null, days: 0 }
 
 export const useCreateLockForm = ({ chainId }: { chainId: number }) => {
   const { curveApi } = useCurve()
-  const form = useForm<CreateLockFormValues>({ defaultValues, validation: createLockFormValidationSuite })
-  const { update, values } = form
   const { address: userAddress } = useConnection()
-  const crv = useLockerCrv({ chainId, userAddress })
-  const [params, isDebouncing] = useFormDebounce(
-    { chainId, userAddress, lockedAmount: values.lockedAmount, days: values.days },
-    userDefaultValues,
-  )
+  const inputs = useFormValues({ defaultValues, context: { chainId, userAddress } })
+  const { values, params, update } = inputs
+  const maxLockedAmount = useLockerCrv(params)
   const isApproved = useCreateLockIsApproved(params)
-  useFormSync(form, { maxLockedAmount: crv.data })
 
   const { currentUtcDate, currentUtcDay, minUtcDate, maxUtcDate } = getCreateLockDates(useCurrentDate())
 
@@ -61,14 +49,21 @@ export const useCreateLockForm = ({ chainId }: { chainId: number }) => {
   } = useCreateLockMutation({
     chainId,
     userAddress,
-    onReset: () => form.reset(defaultValues),
+    onReset: inputs.reset,
     syncWithChain: () => invalidateVeCrvQueries({ chainId, userAddress }),
+  })
+
+  const form = useFormValidation<CreateLockFormValues, typeof inputs.context, CreateLockComputed>({
+    inputs,
+    validation: createLockFormValidationSuite,
+    computed: { maxLockedAmount },
+    isSubmitting: isPending,
+    disabled: !userAddress,
   })
 
   return {
     form,
-    params,
-    values,
+    maxLockedAmount: q(maxLockedAmount),
     currentUtcDate,
     minUtcDate,
     maxUtcDate,
@@ -83,13 +78,11 @@ export const useCreateLockForm = ({ chainId }: { chainId: number }) => {
       selectedDate: values.utcDate,
       unlockTime: calcUnlockTime({ curveApi, days: values.days, unlockTime: undefined }),
     }),
-    isApproved: isApproved.data,
+    isApproved,
     isPending,
-    isDisabled: !form.formState.isValid || isPending || isDebouncing,
     userAddress,
-    error: createError,
+    error: createError ?? form.error,
     onSubmit: form.handleSubmit(onSubmitCreate),
-    updateAmount: (lockedAmount: Decimal | undefined) => update({ lockedAmount }),
     updateUnlockDate,
     selectQuickDate: useCallback(
       (value: number | undefined, unit: dayjs.ManipulateType | undefined) => {

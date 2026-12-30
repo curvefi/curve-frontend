@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { styled } from 'styled-components'
-import { useConnection } from 'wagmi'
+import type { useCreateLockForm } from '@/dao/components/PageVeCrv/hooks/useCreateLockForm'
+import type { useExtendLockForm } from '@/dao/components/PageVeCrv/hooks/useExtendLockForm'
 import { isDateUnavailable, isQuickActionInRange } from '@/dao/components/PageVeCrv/utils/vecrv-calculations'
-import { useLockerLockedAmountAndUnlockTime } from '@/dao/entities/locker-vecrv-info'
 import { toCalendarDate } from '@/dao/utils/utilsDates'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { dayjs } from '@evm-ui/utils/dayjs'
@@ -12,7 +12,10 @@ import { Button } from '@legacy-ui/Button'
 import { DatePicker } from '@legacy-ui/DatePicker'
 import { Chip } from '@legacy-ui/Typography'
 import { formatDate } from '@primitives/date.utils'
+import { notFalsy } from '@primitives/objects.utils'
+import { getErrorMessage } from '@ui/features/errors/errors.util'
 import { HelperMessage } from '@ui/features/forms/controls/LargeTokenInput/HelperMessage'
+import { getFieldError } from '@ui/features/forms/getFieldError'
 import { t } from '@ui/lib/i18n'
 
 const QUICK_ACTIONS: { unit: dayjs.ManipulateType | undefined; value: number | undefined; label: string }[] = [
@@ -25,33 +28,26 @@ const QUICK_ACTIONS: { unit: dayjs.ManipulateType | undefined; value: number | u
 ]
 
 export const FieldDatePicker = ({
-  chainId,
+  form,
   currentUnlockUtcTime,
   effectiveUnlockDateLabel,
   id,
-  disabled,
-  isMax,
+  isMax = false,
   noCurrentLock,
-  utcDate,
-  utcDateError,
   minUtcDate,
   maxUtcDate,
   handleInputEstimatedUnlockedDays,
   handleQuickActionClick,
   ...rest
 }: {
-  chainId: number
+  form: ReturnType<typeof useCreateLockForm | typeof useExtendLockForm>['form']
   currentUnlockUtcTime: dayjs.Dayjs | null
   id: string
-  disabled?: boolean
   isDisabled?: boolean
   isMax?: boolean
   /** Set for create-lock flows, where there is no existing lock to compare against. */
   noCurrentLock?: boolean
   effectiveUnlockDateLabel: string | undefined
-  utcDate: DateValue | null
-  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- Existing violation before enabling this rule.
-  utcDateError: 'invalid-date' | string
   minUtcDate: dayjs.Dayjs | null
   maxUtcDate: dayjs.Dayjs | null
   handleInputEstimatedUnlockedDays: (updatedLockedDays: DateValue) => void
@@ -59,8 +55,13 @@ export const FieldDatePicker = ({
 }) => {
   const [quickActionValue, setQuickActionValue] = useState<dayjs.Dayjs | null>(null)
   const { curveApi } = useCurve()
-  const { address: userAddress } = useConnection()
-  const currentLock = useLockerLockedAmountAndUnlockTime({ chainId, userAddress }, !noCurrentLock)
+  const { userAddress } = form.context
+  const { utcDate } = form.values
+  const utcDateError = getFieldError(
+    form.formState,
+    'utcDate',
+    notFalsy('days', minUtcDate && 'minUnlockDate', maxUtcDate && 'maxUnlockDate'),
+  )
 
   // Only add durations that fit the maximum veCRV lock window.
   const quickActions = useMemo(
@@ -79,17 +80,13 @@ export const FieldDatePicker = ({
         {...rest}
         granularity="day"
         inputProviderProps={{ grid: true, gridRowGap: 1, id, hasError: !!utcDateError, showError: !!userAddress }}
-        isDisabled={[disabled, isMax, !curveApi, !minUtcDate, !maxUtcDate, !noCurrentLock && !currentLock.data].some(
-          Boolean,
-        )}
+        isDisabled={form.formState.isSubmitting || isMax || !curveApi || !minUtcDate || !maxUtcDate}
         isDateUnavailable={isDateUnavailable}
         label={t`Select unlock date`}
         minValue={minUtcDate && toCalendarDate(minUtcDate)}
         maxValue={maxUtcDate && toCalendarDate(maxUtcDate)}
         value={utcDate}
-        onChange={(val: DateValue | null) => {
-          if (val) handleInputEstimatedUnlockedDays(val)
-        }}
+        onChange={date => (date ? handleInputEstimatedUnlockedDays(date) : form.update({ utcDate: null, days: 0 }))}
         quickActionValue={quickActionValue}
         quickActions={
           <>
@@ -112,6 +109,7 @@ export const FieldDatePicker = ({
                     variant="outlined"
                     fillWidth
                     testId={`${id}-modal-quick-action-${index}`}
+                    disabled={form.formState.isSubmitting}
                     itemsInRow={itemsInThisRow}
                     onClick={() => setQuickActionValue(handleQuickActionClick(value, unit))}
                   >
@@ -125,14 +123,14 @@ export const FieldDatePicker = ({
       />
       {userAddress && utcDateError ? (
         <Chip size="xs" isError>
-          {utcDateError === 'invalid-date' ? t`Invalid date` : utcDateError}
+          {utcDateError.message === 'invalid-date' ? t`Invalid date` : getErrorMessage(utcDateError)}
         </Chip>
       ) : effectiveUnlockDateLabel && utcDate ? (
         <HelperMessage message={`${t`Unlock date will be set to`} ${effectiveUnlockDateLabel}`} isError />
       ) : (
         !noCurrentLock && (
           <Chip size="xs">
-            {t`Current unlock date:`} {currentLock.data?.unlockTime ? formatDate(currentLock.data.unlockTime) : '-'} UTC
+            {t`Current unlock date:`} {currentUnlockUtcTime ? formatDate(currentUnlockUtcTime.valueOf()) : '-'} UTC
           </Chip>
         )
       )}
@@ -150,6 +148,7 @@ export const FieldDatePicker = ({
                 type="button"
                 variant="outlined"
                 testId={`${id}-inline-quick-action-${index}`}
+                disabled={form.formState.isSubmitting}
                 itemsInRow={itemsInThisRow}
                 onClick={() => setQuickActionValue(handleQuickActionClick(value, unit))}
               >

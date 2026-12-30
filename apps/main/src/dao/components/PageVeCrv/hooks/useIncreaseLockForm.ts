@@ -2,7 +2,10 @@ import { useCallback } from 'react'
 import { useConnection } from 'wagmi'
 import { useIncreaseLockMutation } from '@/dao/components/PageVeCrv/mutations/increase-lock.mutation'
 import { useIncreaseLockIsApproved } from '@/dao/components/PageVeCrv/queries/increase-lock-approved.query'
-import type { IncreaseLockFormValues } from '@/dao/components/PageVeCrv/queries/increase-lock.types'
+import type {
+  IncreaseLockComputed,
+  IncreaseLockFormValues,
+} from '@/dao/components/PageVeCrv/queries/increase-lock.types'
 import { increaseLockFormValidationSuite } from '@/dao/components/PageVeCrv/queries/increase-lock.validation'
 import {
   invalidateVeCrvQueries,
@@ -11,55 +14,52 @@ import {
   useLockerVeCrv,
 } from '@/dao/entities/locker-vecrv-info'
 import { useCurve } from '@evm-ui/features/connect-wallet'
-import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
-import { useForm, useFormSync } from '@ui/features/forms'
-import { mapQuery } from '@ui/features/queries/util'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 import { MILLISECONDS_PER_SECOND } from '@ui/lib/time'
 import { calculateVeCrv } from '../utils/vecrv-calculations'
 
-const defaultValues: IncreaseLockFormValues = { lockedAmount: undefined, maxLockedAmount: undefined }
-const userDefaultValues = { lockedAmount: undefined }
+const defaultValues: IncreaseLockFormValues = { lockedAmount: undefined }
 
 export const useIncreaseLockForm = ({ chainId }: { chainId: number }) => {
   const { curveApi } = useCurve()
-  const form = useForm<IncreaseLockFormValues>({ defaultValues, validation: increaseLockFormValidationSuite })
-  const { update, values } = form
   const { address: userAddress } = useConnection()
-  const crv = useLockerCrv({ chainId, userAddress })
-  const currentLock = useLockerLockedAmountAndUnlockTime({ chainId, userAddress })
-  const currentVeCrv = useLockerVeCrv({ chainId, userAddress })
-
-  useFormSync(form, { maxLockedAmount: crv.data })
-  const [params, isDebouncing] = useFormDebounce(
-    { chainId, userAddress, lockedAmount: values.lockedAmount },
-    userDefaultValues,
-  )
+  const inputs = useFormValues({ defaultValues, context: { chainId, userAddress } })
+  const { values, params } = inputs
+  const maxLockedAmount = useLockerCrv(params)
+  const currentLock = useLockerLockedAmountAndUnlockTime(params)
+  const currentVeCrv = useLockerVeCrv(params)
   const isApproved = useIncreaseLockIsApproved(params)
 
   const {
     onSubmit: onSubmitIncrease,
     error,
-    isPending: isIncreasing,
+    isPending,
   } = useIncreaseLockMutation({
     chainId,
     userAddress,
-    onReset: () => form.reset(defaultValues),
+    onReset: inputs.reset,
     syncWithChain: useCallback(
       async () => await invalidateVeCrvQueries({ chainId, userAddress }),
       [chainId, userAddress],
     ),
   })
 
-  const isPending = isIncreasing
-  const isDisabled = !form.formState.isValid || isPending || isDebouncing
+  const form = useFormValidation<IncreaseLockFormValues, typeof inputs.context, IncreaseLockComputed>({
+    inputs,
+    validation: increaseLockFormValidationSuite,
+    computed: { maxLockedAmount },
+    isSubmitting: isPending,
+    disabled: !userAddress,
+  })
 
   return {
     form,
-    params,
-    values,
+    maxLockedAmount: q(maxLockedAmount),
+    currentLockedAmount: currentLock.data?.lockedAmount,
     currentVeCrv,
     futureVeCrv: mapQuery(currentLock, ({ lockedAmount, unlockTime }) =>
       calculateVeCrv({
@@ -68,12 +68,10 @@ export const useIncreaseLockForm = ({ chainId }: { chainId: number }) => {
         unlockTime: Math.floor(unlockTime / MILLISECONDS_PER_SECOND),
       }),
     ),
-    isApproved: isApproved.data,
+    isApproved,
     isPending,
-    isDisabled,
     userAddress,
-    error,
+    error: error ?? form.error,
     onSubmit: form.handleSubmit(onSubmitIncrease),
-    updateAmount: (lockedAmount: Decimal | undefined) => update({ lockedAmount }),
   }
 }
