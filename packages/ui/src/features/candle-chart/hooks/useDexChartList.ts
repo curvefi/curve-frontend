@@ -1,11 +1,12 @@
 import _ from 'lodash'
 import { useCallback, useMemo, useState } from 'react'
 import type { Token } from '@primitives/address.utils'
+import { maybes } from '@primitives/objects.utils'
 import type { ChartSelections } from '@ui/features/charts/ChartHeader'
 import { t } from '@ui/lib/i18n'
 import type { ChartSelection } from '../types'
 
-type UseDexChartListArgs = { coins: Token[]; nCoins: number }
+type UseDexChartListArgs = { coins: Token[] | undefined; nCoins: number | undefined }
 
 /**
  * Calculates all possible combinations without repetition of a certain size. Copied from `lodash.combinations`.
@@ -40,6 +41,7 @@ const combinations = <T>(collection: T[], n: number): T[][] => {
 
 const buildChartCombinations = (coins: Token[], nCoins: number): Token[][] => {
   const baseCoins = coins.slice(0, nCoins)
+  if (!baseCoins.length) return []
   const extraCombinations = coins.slice(nCoins).map(item => [item, baseCoins[0]])
   return [...extraCombinations, ...combinations(baseCoins, 2)]
 }
@@ -56,11 +58,11 @@ const DEFAULT_CHART_SELECTION: ChartSelection = { type: 'lp-usd' }
 export const useDexChartList = ({ coins, nCoins }: UseDexChartListArgs) => {
   const [selectedChart, setSelectedChart] = useState<ChartSelection>(DEFAULT_CHART_SELECTION)
 
-  const chartCombinations = useMemo(() => buildChartCombinations(coins, nCoins), [coins, nCoins])
+  const chartCombinations = maybes([coins, nCoins], buildChartCombinations)
 
   // Find which pair index matches the selected chart
   const selectedPairIndex =
-    selectedChart.type === 'pair'
+    selectedChart.type === 'pair' && chartCombinations
       ? chartCombinations.findIndex(
           ([main, ref]) =>
             (main.address === selectedChart.mainToken.address && ref.address === selectedChart.refToken.address) ||
@@ -76,6 +78,7 @@ export const useDexChartList = ({ coins, nCoins }: UseDexChartListArgs) => {
         : `pair-${selectedPairIndex}`
 
   const selectChartList: ChartSelections[] = useMemo(() => {
+    if (!coins || !chartCombinations) return []
     const lpTokenSymbol = coins[0]?.symbol
     const lpTokenLabel = lpTokenSymbol ? t`LP Token (${lpTokenSymbol})` : t`LP Token`
 
@@ -95,6 +98,7 @@ export const useDexChartList = ({ coins, nCoins }: UseDexChartListArgs) => {
 
   const handleSelectChart = useCallback(
     (key: string) => {
+      if (!coins || !chartCombinations) return
       if (key === 'lp-usd') {
         setSelectedChart({ type: 'lp-usd' })
       } else if (key === 'lp-token') {
@@ -110,12 +114,12 @@ export const useDexChartList = ({ coins, nCoins }: UseDexChartListArgs) => {
   )
 
   const flipChart = useMemo(() => {
-    if (selectedChart.type !== 'pair') return undefined
+    if (!chartCombinations || selectedChart.type !== 'pair') return undefined
     return () =>
       setSelectedChart(prev =>
         prev.type === 'pair' ? { type: 'pair', mainToken: prev.refToken, refToken: prev.mainToken } : prev,
       )
-  }, [selectedChart.type])
+  }, [chartCombinations, selectedChart.type])
 
   return {
     chartCombinations,
