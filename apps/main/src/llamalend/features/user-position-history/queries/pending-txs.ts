@@ -1,7 +1,7 @@
 import type { UserContractQuery } from '@evm-ui/queries/query-types'
 import type { Hex } from '@primitives/address.utils'
 import { retry } from '@primitives/promise.utils'
-import { NoRetryError } from '@ui/features/queries/factory'
+import { NoRetryError, type QueryFnOptions } from '@ui/features/queries/factory'
 
 /** Transactions of the user's position that the prices API hasn't confirmed yet, by chain, controller and user. */
 const pendingTxs = new Map<string, Set<Hex>>()
@@ -21,12 +21,14 @@ const IMPORT_RETRY_DELAY_MS = 2000
  */
 export async function fetchWithPendingTxs<T extends { newTxImported: boolean }>(
   params: UserContractQuery,
-  fetch: (txHash?: Hex) => Promise<T>,
+  fetchEvents: (txHash?: Hex) => Promise<T>,
+  { signal }: QueryFnOptions,
 ) {
   const pending = pendingTxs.get(getPendingKey(params)) ?? new Set<Hex>()
   let events: T | undefined
   for (const txHash of pending) {
-    events = await retry(() => fetch(txHash), {
+    events = await retry(() => fetchEvents(txHash), {
+      signal,
       retries: IMPORT_RETRIES,
       delay: () => IMPORT_RETRY_DELAY_MS,
       until: ({ newTxImported }) => newTxImported,
@@ -35,5 +37,5 @@ export async function fetchWithPendingTxs<T extends { newTxImported: boolean }>(
     if (!events.newTxImported) throw new NoRetryError(`The prices API has not imported transaction ${txHash}`)
     pending.delete(txHash)
   }
-  return events ?? (await fetch())
+  return events ?? (await fetchEvents())
 }

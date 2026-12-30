@@ -5,11 +5,14 @@ import { maybes } from '@primitives/objects.utils'
 import { TokenLabel } from '@ui/components/TokenLabel'
 import { useFormSync } from '@ui/features/forms'
 import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
-import type { FormControl } from '@ui/features/forms/useFormValidation'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import type { LargeTokenInputProps } from '../forms/controls/LargeTokenInput/LargeTokenInput'
-import { poolAmountField, poolMaxAmountField, type PoolTokenValues } from './pool-form.utils'
+import { poolAmountField, poolMaxAmountField, type PoolTokenComputed, type PoolTokenValues } from './pool-form.utils'
+
+/** Deposit and withdrawal can report validation errors for additional field names. */
+export type PoolTokenForm = ValidatedForm<PoolTokenValues, object, PoolTokenComputed & Record<string, unknown>>
 
 export type PoolToken = {
   blockchainId: string | undefined
@@ -30,7 +33,7 @@ export const PoolTokenInput = ({
   onMax,
   onValueChange,
 }: {
-  form: FormControl<PoolTokenValues>
+  form: PoolTokenForm
   token: PoolToken
   index: number
   disabled: boolean

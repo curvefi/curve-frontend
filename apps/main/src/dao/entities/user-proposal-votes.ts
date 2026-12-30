@@ -22,31 +22,29 @@ export type UserProposalVoteFormatted = {
 
 type UserProposalVotesMapper = Record<string, UserProposalVoteFormatted>
 
-const _fetchUserProposalVotes = async ({ userAddress }: UserQuery) => {
-  const results: UserProposalVote[] = await paginate(
-    (page, offset) => getUserProposalVotes(userAddress, page, offset),
-    { page: DEFAULT_PAGE_START_INDEX },
-  )
-
-  const userProposalVotesMapper = results.reduce((mapper: UserProposalVotesMapper, vote: UserProposalVote) => {
-    mapper[createProposalKey(vote.proposal.id, vote.proposal.type)] = {
-      voteId: vote.proposal.id,
-      voteType: vote.proposal.type,
-      voteFor: Number(vote.votes.find(v => v.supports)?.weight ?? 0) / 1e18,
-      voteAgainst: Number(vote.votes.find(v => !v.supports)?.weight ?? 0) / 1e18,
-      voteOpen: vote.proposal.start,
-      voteClose: vote.proposal.start + WEEK,
-      voteTotalSupply: vote.proposal.totalSupply,
-    }
-
-    return mapper
-  }, {} as UserProposalVotesMapper)
-  return userProposalVotesMapper
-}
-
 export const { useQuery: useUserProposalVotesQuery, invalidate: invalidateUserProposalVotesQuery } = queryFactory({
   queryKey: ({ userAddress }: UserParams) => ({ name: 'user-proposal-votes', userAddress }) as const,
-  queryFn: _fetchUserProposalVotes,
+  queryFn: async ({ userAddress }: UserQuery, options) => {
+    const results: UserProposalVote[] = await paginate(
+      (page, offset) => getUserProposalVotes(userAddress, page, offset, options),
+      { page: DEFAULT_PAGE_START_INDEX },
+    )
+
+    const userProposalVotesMapper = results.reduce((mapper: UserProposalVotesMapper, vote: UserProposalVote) => {
+      mapper[createProposalKey(vote.proposal.id, vote.proposal.type)] = {
+        voteId: vote.proposal.id,
+        voteType: vote.proposal.type,
+        voteFor: Number(vote.votes.find(v => v.supports)?.weight ?? 0) / 1e18,
+        voteAgainst: Number(vote.votes.find(v => !v.supports)?.weight ?? 0) / 1e18,
+        voteOpen: vote.proposal.start,
+        voteClose: vote.proposal.start + WEEK,
+        voteTotalSupply: vote.proposal.totalSupply,
+      }
+
+      return mapper
+    }, {} as UserProposalVotesMapper)
+    return userProposalVotesMapper
+  },
   category: 'dao.user',
   validationSuite: createValidationSuite((params: UserParams) => userAddressValidationGroup(params)),
 })

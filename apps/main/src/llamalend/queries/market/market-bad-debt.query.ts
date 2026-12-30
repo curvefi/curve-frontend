@@ -13,7 +13,7 @@ const {
   reset,
 } = queryFactory({
   queryKey: ({ type }: BadDebtParams) => ({ name: 'getBadDebt', version: 1, type }) as const,
-  queryFn: ({ type }: BadDebtParams) => getBadDebt({ endpoint: getMarketEndpoint(type) }),
+  queryFn: ({ type }: BadDebtParams, options) => getBadDebt({ endpoint: getMarketEndpoint(type) }, options),
   category: 'llamalend.market',
   validationSuite: EmptyValidationSuite,
 })

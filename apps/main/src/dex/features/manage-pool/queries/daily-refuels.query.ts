@@ -13,8 +13,8 @@ type RefuelDailyDonationsParams = FieldsOf<RefuelDailyDonationsQuery>
 export const { useQuery: useRefuelDailyRefuels } = queryFactory({
   queryKey: ({ blockchainId, poolAddress, start, end }: RefuelDailyDonationsParams) =>
     ({ name: 'getRefuelDailyDonations', blockchainId, poolAddress, start, end }) as const,
-  queryFn: async ({ blockchainId, poolAddress, start, end }: RefuelDailyDonationsQuery) =>
-    getRefuelDailyDonations({ blockchainId, poolAddress, start, end }),
+  queryFn: async ({ blockchainId, poolAddress, start, end }: RefuelDailyDonationsQuery, options) =>
+    getRefuelDailyDonations({ blockchainId, poolAddress, start, end }, options),
   validationSuite: createValidationSuite(({ blockchainId, poolAddress }: RefuelDailyDonationsParams) => {
     contractValidationGroup({ blockchainId, contractAddress: poolAddress })
   }),

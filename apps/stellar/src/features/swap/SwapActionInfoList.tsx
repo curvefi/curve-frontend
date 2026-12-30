@@ -8,7 +8,7 @@ import { mapQuery } from '@ui/features/queries/util'
 import type { useSwapForm } from './useSwapForm'
 
 export const SwapActionInfoList = ({
-  form: { params },
+  form,
   inputAmount,
   expectedOutput,
   exchangeRate,
@@ -16,8 +16,8 @@ export const SwapActionInfoList = ({
   fromSymbol,
   toSymbol,
   userAddress,
-  onSlippageChange,
 }: ReturnType<typeof useSwapForm>) => {
+  const { params } = form
   const { slippage, toIndex, decimals } = params
   const minimum = mapQuery(expectedOutput, value =>
     maybe(decimals?.[toIndex], precision => calculateMinimumReceived(value, slippage, precision)),
@@ -31,8 +31,7 @@ export const SwapActionInfoList = ({
       minimumReceived={[mapQuery(minimum, amount => ({ amount, symbol: toSymbol, isApproximate: false }))]}
       priceImpact={priceImpact}
       gas={useGasEstimation(params, simulation)}
-      slippage={slippage}
-      onSlippageChange={onSlippageChange}
+      form={form}
       userAddress={userAddress}
       fromSymbol={fromSymbol}
       toSymbol={toSymbol}
