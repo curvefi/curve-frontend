@@ -74,7 +74,7 @@ export const BridgeForm = ({
         isApproved={isApproved?.data}
         isConnected={isConnected}
         isWrongNetwork={isWrongNetwork}
-        onChangeNetwork={() => navigate(bridgePages.root({ blockchainId: requireBlockchainId(fromChainId as Chain) }))}
+        onChangeNetwork={() => navigate(bridgePages.root({ blockchainId: requireBlockchainId(fromChainId) }))}
       />
 
       <FormAlerts

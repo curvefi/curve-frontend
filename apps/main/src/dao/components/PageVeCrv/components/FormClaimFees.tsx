@@ -1,3 +1,4 @@
+import { noop } from 'lodash'
 import { useClaimFeesForm } from '@/dao/components/PageVeCrv/hooks/useClaimFeesForm'
 import { CLAIM_FEES_TOKENS, CLAIM_TOKEN_ADDRESSES } from '@/dao/components/PageVeCrv/queries/claim-fees.types'
 import type { ChainId } from '@/dao/types/dao.types'
@@ -52,7 +53,7 @@ export const FormClaimFees = ({ chainId }: { chainId: ChainId }) => {
               size="small"
               disabled={isPending || !!error || !decimalGreaterThan(data ?? ZERO, ZERO)}
               loading={isPending && claimingToken === token}
-              onClick={() => onSubmit(token)}
+              onClick={() => void onSubmit(token).catch(noop)}
             >
               {t`Claim`}
             </Button>

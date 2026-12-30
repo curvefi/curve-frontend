@@ -21,5 +21,5 @@ export const useBridgeApproveMutation = (context: BridgeFormContext) => {
     syncWithChain: (_data, _receipt, params) => invalidateBridgeIsApproved(params),
   })
 
-  return { onSubmit: (form: BridgeForm) => mutate(form as BridgeMutation), mutate, error, isPending }
+  return { onSubmit: async (form: BridgeForm) => await mutate(form as BridgeMutation), mutate, error, isPending }
 }

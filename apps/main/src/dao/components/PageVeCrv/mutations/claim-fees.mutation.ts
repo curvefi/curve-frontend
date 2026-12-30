@@ -64,9 +64,9 @@ export const useClaimFeesMutation = ({ chainId, userAddress }: UserChainParams<C
   })
 
   const onSubmit = useCallback(
-    (token: ClaimFeesToken) => {
+    async (token: ClaimFeesToken) => {
       setClaimingToken(token)
-      mutate({ token })
+      return await mutate({ token })
     },
     [mutate],
   )

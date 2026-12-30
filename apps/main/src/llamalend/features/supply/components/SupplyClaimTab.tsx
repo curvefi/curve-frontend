@@ -68,7 +68,7 @@ export const SupplyClaimTab = <ChainId extends IChainId>({ networks }: SupplyCla
             loading={isCrvLoading}
             disabled={isCrvDisabled}
             data-testid={`${TEST_ID_PREFIX}-crv-rewards-submit-button`}
-            onClick={onSubmitCrv}
+            onClick={() => void onSubmitCrv()}
             size={BUTTON_FORM_SIZE}
           >
             {isCrvPending ? t`Processing...` : t`Claim CRV rewards`}
@@ -80,7 +80,7 @@ export const SupplyClaimTab = <ChainId extends IChainId>({ networks }: SupplyCla
             loading={isRewardsLoading}
             disabled={isRewardsDisabled}
             data-testid={`${TEST_ID_PREFIX}-other-rewards-submit-button`}
-            onClick={onSubmitRewards}
+            onClick={() => void onSubmitRewards()}
             size={BUTTON_FORM_SIZE}
           >
             {isRewardsPending ? t`Processing...` : t`Claim other rewards`}
