@@ -53,7 +53,7 @@ export const Proposal = ({
       }}
     >
       <Grid container spacing={Spacing.lg}>
-        <Grid size={8}>
+        <Grid size={{ mobile: 12, tablet: 8 }}>
           <Stack sx={{ gap: Spacing.md }}>
             <MetricsGrid>
               <Stack direction="row" sx={{ gap: Spacing.sm, flexWrap: 'wrap' }}>
@@ -94,7 +94,7 @@ export const Proposal = ({
             </Stack>
           </Stack>
         </Grid>
-        <Grid size={4}>
+        <Grid size={{ mobile: 12, tablet: 4 }}>
           <ProposalVoteStatusBox proposalData={proposalData} />
         </Grid>
       </Grid>
