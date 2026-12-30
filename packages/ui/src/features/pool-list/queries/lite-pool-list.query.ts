@@ -14,7 +14,7 @@ export const {
   invalidate: invalidateLitePoolList,
 } = queryFactory({
   queryKey: ({ chainId }: ChainParams) => ({ name: 'listLitePools', chainId }) as const,
-  queryFn: (params: ChainQuery) => listLitePools(params),
+  queryFn: listLitePools,
   validationSuite: createValidationSuite(({ chainId }: ChainQuery) =>
     group('chainValidation', () => {
       test('chainId', () => {

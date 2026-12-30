@@ -10,8 +10,8 @@ type QueryParams = FieldsOf<Query>
 export const { useQuery: useRateCurve } = queryFactory({
   queryKey: ({ contractAddress, blockchainId }: QueryParams) =>
     ({ name: 'rateCurve', version: 1, blockchainId, contractAddress }) as const,
-  queryFn: ({ blockchainId, contractAddress }: Query): Promise<RateCurve> =>
-    NoRetryError.catch404(async () => await getRateCurve(blockchainId, contractAddress)),
+  queryFn: ({ blockchainId, contractAddress }: Query, options): Promise<RateCurve> =>
+    NoRetryError.catch404(async () => await getRateCurve(blockchainId, contractAddress, options)),
   validationSuite: contractValidationSuite,
   category: 'global.snapshots',
 })

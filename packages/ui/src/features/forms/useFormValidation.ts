@@ -5,7 +5,7 @@ import { combineQueryState } from '@ui/features/queries/combine'
 import type { AllowUndefined, Query } from '@ui/features/queries/util'
 import { useShallowData } from '@ui/hooks/useShallowData'
 import type { FieldName, ValidationErrors, ValidationKey } from '@ui/lib/validation/types'
-import type { FieldValues, UseFormHandleSubmit, UseFormReturn } from './form.types'
+import type { UseFormHandleSubmit } from './form.types'
 import type { FormValues } from './useFormValues'
 import { useVestValidation } from './useVestValidation'
 
@@ -86,10 +86,3 @@ export type ValidatedForm<
   TContext extends object = object,
   TComputed extends object = object,
 > = ReturnType<typeof useFormValidation<TValues, TContext, TComputed>>
-
-/**
- * Form fields consumed by controls; update only needs the values argument.
- * @deprecated This is only needed in components used by both useForm and this newer useFormValidation hook.
- **/
-export type FormControl<TValues extends object = FieldValues> = Pick<ValidatedForm<TValues>, 'values' | 'isTouched'> &
-  Pick<ValidatedForm<FieldValues> | UseFormReturn, 'formState'> & { update: (values: Partial<TValues>) => void }

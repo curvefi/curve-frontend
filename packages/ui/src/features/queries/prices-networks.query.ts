@@ -8,7 +8,7 @@ import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 
 const { useQuery: usePricesNetworks } = queryFactory({
   queryKey: () => ({ name: 'prices.getSupportedChains' }) as const,
-  queryFn: getSupportedChains,
+  queryFn: (_, options) => getSupportedChains(options),
   validationSuite: EmptyValidationSuite, // no args
   category: 'global.networks',
 })

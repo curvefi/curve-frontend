@@ -12,7 +12,7 @@ import { allTokenFields, type PoolDepositComputed, type PoolDepositValues } from
 import type { PoolTokenDisabled } from '../PoolTokenInputs'
 import { WrappedDepositCheckbox } from './WrappedDepositCheckbox'
 
-export type DepositFormProps = Omit<PoolFormProps<PoolDepositValues>, 'form' | 'formErrors' | 'isDisabled'> & {
+export type DepositFormProps = PoolFormProps & {
   form: ValidatedForm<PoolDepositValues, object, PoolDepositComputed>
   decimals: QueryProp<number[]>
   isSeed: QueryProp<boolean>

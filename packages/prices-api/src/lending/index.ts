@@ -1,5 +1,5 @@
 import type { Address, Hex } from '@primitives/address.utils'
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -14,8 +14,10 @@ export async function getLoanDistribution(
 ) {
   const host = getHost(options)
   Schema.endpoint.parse(endpointParam)
-  const response = await fetch(`${host}/v1/${endpointParam}/markets/${blockchainId}/${controller}/loans/distribution`)
-
+  const response = await fetchJson(
+    `${host}/v1/${endpointParam}/markets/${blockchainId}/${controller}/loans/distribution`,
+    options,
+  )
   return Schema.getLoanDistributionResponse.parse(response)
 }
 
@@ -45,10 +47,10 @@ export async function getOracle(
     end: range.end.toString(),
   })
 
-  const response = await fetch(`${host}/v1/${endpointParam}/oracle_ohlc/${blockchainId}/${controller}?${params}`, {
-    signal: options?.signal,
-  })
-
+  const response = await fetchJson(
+    `${host}/v1/${endpointParam}/oracle_ohlc/${blockchainId}/${controller}?${params}`,
+    options,
+  )
   return Schema.getOracleResponse.parse(response)
 }
 
@@ -67,11 +69,10 @@ export async function getMarketCollateralEvents(
   const host = getHost(options)
   Schema.endpoint.parse(endpointParam)
   const params = new URLSearchParams({ page: page.toString(), per_page: perPage.toString() })
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/${endpointParam}/collateral_events/${blockchainId}/${controller}?${params}`,
-    { signal: options?.signal },
+    options,
   )
-
   return Schema.getMarketCollateralEventsResponse.parse(response)
 }
 
@@ -87,10 +88,10 @@ export async function getMarketActivity(
   const host = getHost(options)
   Schema.endpoint.parse(endpoint)
   const query = addQueryString({ page, per_page: perPage, kinds, search_text: searchText })
-  const response = await fetch(`${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/activity${query}`, {
-    signal: options?.signal,
-  })
-
+  const response = await fetchJson(
+    `${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/activity${query}`,
+    options,
+  )
   return Schema.getMarketActivityResponse.parse(response)
 }
 
@@ -102,16 +103,15 @@ export async function getUserMarketCollateralEvents(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/collateral_events/${blockchainId}/${marketController}/${userAddr}${txHash ? `?new_tx=${txHash}` : ''}`,
+    options,
   )
-
   return Schema.getUserCollateralEventsResponse.parse(response)
 }
 
 export async function getRateCurve(blockchainId: Chain, controller: string, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/markets/${blockchainId}/${controller}/rate_curve`)
-
+  const response = await fetchJson(`${host}/v1/lending/markets/${blockchainId}/${controller}/rate_curve`, options)
   return Schema.getRateCurveResponse.parse(response)
 }

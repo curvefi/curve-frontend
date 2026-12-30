@@ -12,17 +12,21 @@ import { FetchError } from '@primitives/fetch.utils'
 import { Chain } from '@primitives/network.utils'
 import { type QueriesResults } from '@tanstack/react-query'
 import { combineQueriesToObject } from '@ui/features/queries/combine'
-import { NoRetryError, queryFactory } from '@ui/features/queries/factory'
+import { NoRetryError, queryFactory, type QueryFnOptions } from '@ui/features/queries/factory'
 import { useQueries } from '@ui/features/queries/query-hooks'
 import type { QueryData } from '@ui/features/queries/util'
 import { createValidationSuite } from '@ui/lib/validation/lib'
 import { readContract } from '@wagmi/core'
 
-const getTestTokenPrice = async (chainId: number, tokenAddress: Address): Promise<number | null> => {
+const getTestTokenPrice = async (
+  chainId: number,
+  tokenAddress: Address,
+  options: QueryFnOptions,
+): Promise<number | null> => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison -- Existing violation before enabling this rule.
   if (chainId === Chain.Optimism) {
     if (isAddressEqual(tokenAddress, '0x79cc1c5c0171ff25ef391055e529a56a12bf3d39'))
-      return await fetchUsdRate(chainId, ethAddress)
+      return await fetchUsdRate(chainId, ethAddress, options)
     if (isAddressEqual(tokenAddress, '0xe8e9cd957dc2b5a32ea822a3799f65940cf51f19')) return 1
   }
   return null
@@ -36,12 +40,12 @@ const fetchFromCurveLib = async (libName: LibKey, chainId: number, tokenAddress:
 }
 
 /** Try prices API (returns null on failure) */
-const fetchFromPricesApi = async (chainId: number, tokenAddress: string) => {
+const fetchFromPricesApi = async (chainId: number, tokenAddress: string, options: QueryFnOptions) => {
   const blockchainId = BlockchainIds[chainId]
   if (!blockchainId || !isPricesApiChain(blockchainId)) return null
 
   try {
-    const { usdPrice } = await getUsdPrice(blockchainId, tokenAddress as Address)
+    const { usdPrice } = await getUsdPrice(blockchainId, tokenAddress as Address, options)
     return usdPrice || null
   } catch (error) {
     // Only swallow 404 errors (token not found), rethrow other issues for retries
@@ -81,13 +85,13 @@ const fetchFallbackSreUsd = async (chainId: number, tokenAddress: string): Promi
 }
 
 /** Main fetcher that tries all sources in order */
-const fetchUsdRate = async (chainId: number, tokenAddress: string) => {
+const fetchUsdRate = async (chainId: number, tokenAddress: string, options: QueryFnOptions) => {
   const rate =
-    (await getTestTokenPrice(chainId, tokenAddress as Address)) ??
+    (await getTestTokenPrice(chainId, tokenAddress as Address, options)) ??
     (await fetchFromCurveLib('curveApi', chainId, tokenAddress)) ??
     (await fetchFromCurveLib('llamaApi', chainId, tokenAddress)) ??
     (await fetchFallbackSreUsd(chainId, tokenAddress)) ??
-    (await fetchFromPricesApi(chainId, tokenAddress))
+    (await fetchFromPricesApi(chainId, tokenAddress, options))
 
   // Don't bother with retries if we've exchausted all options (and each option didn't unexpectedly fail)
   if (rate === null) {
@@ -110,7 +114,8 @@ export const {
   queryKey: getTokenUsdRateKey,
 } = queryFactory({
   queryKey: ({ chainId, tokenAddress }: TokenParams) => ({ name: 'usdRate', chainId, tokenAddress }) as const,
-  queryFn: async ({ chainId, tokenAddress }: TokenQuery) => await fetchUsdRate(chainId, tokenAddress),
+  queryFn: async ({ chainId, tokenAddress }: TokenQuery, { signal }) =>
+    await fetchUsdRate(chainId, tokenAddress, { signal }),
   validationSuite: createValidationSuite(({ chainId, tokenAddress }: TokenParams) =>
     tokenValidationGroup({ chainId, tokenAddress }),
   ),

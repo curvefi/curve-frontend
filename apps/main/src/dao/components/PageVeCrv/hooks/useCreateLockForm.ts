@@ -87,7 +87,7 @@ export const useCreateLockForm = ({ chainId }: { chainId: number }) => {
     isPending,
     isDisabled: !form.formState.isValid || isPending || isDebouncing,
     userAddress,
-    error: createError ?? isApproved.error,
+    error: createError,
     onSubmit: form.handleSubmit(onSubmitCreate),
     updateAmount: (lockedAmount: Decimal | undefined) => update({ lockedAmount }),
     updateUnlockDate,

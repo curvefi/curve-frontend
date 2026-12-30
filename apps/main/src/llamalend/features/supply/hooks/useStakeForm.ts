@@ -91,7 +91,7 @@ export const useStakeForm = <ChainId extends LlamaChainId>({ network }: { networ
     userAddress,
     borrowToken,
     collateralToken,
-    error: formActions.error ?? stakeError ?? form.error,
+    error: stakeError ?? form.error,
     max: maxStakeAssets,
     isApproved: q(useStakeIsApproved(form.params)),
     gauge,
