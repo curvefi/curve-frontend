@@ -1,5 +1,5 @@
 import { notFalsy } from '@primitives/objects.utils'
-import type { FieldValues, UseFormHandleSubmit } from './form.types'
+import type { UseFormHandleSubmit } from './useFormValidation'
 
 type FormAction = {
   isRequired: boolean | undefined
@@ -15,7 +15,7 @@ type FormAction = {
  * The first required action opens; confirming it revalidates the form and continues with the next one.
  * Actions can be undefined, so forms can pass optional actions directly.
  */
-export function combineFormActions<T extends FieldValues>({
+export function combineFormActions<T extends object>({
   handleSubmit,
   actions,
   onConfirmed,

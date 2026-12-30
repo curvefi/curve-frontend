@@ -1,14 +1,15 @@
 import type { useControllerApprovalAction } from '@/llamalend/widgets/action-card/hooks/useControllerApprovalAction'
 import type { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useLowSolvencyAction'
 import { maybe } from '@primitives/objects.utils'
-import { combineFormActions, type FieldValues, type UseFormHandleSubmit } from '@ui/features/forms'
+import { combineFormActions } from '@ui/features/forms'
+import type { UseFormHandleSubmit } from '@ui/features/forms/useFormValidation'
 
 /**
  * Runs the market form actions in a fixed order (low solvency, then controller approval) before `onConfirmed`.
  * Each action is optional, pass only the ones the form needs.
  */
 export function marketFormActions<
-  T extends FieldValues,
+  T extends object,
   A extends {
     lowSolvency?: ReturnType<typeof useLowSolvencyAction>
     controllerApproval?: ReturnType<typeof useControllerApprovalAction>

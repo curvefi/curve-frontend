@@ -1,4 +1,5 @@
-import { combineFormActions, type UseFormHandleSubmit } from '@ui/features/forms'
+import { combineFormActions } from '@ui/features/forms'
+import type { UseFormHandleSubmit } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import type { SwapFormValues } from './swap-form.utils'

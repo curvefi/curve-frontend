@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import type { Address } from '@primitives/address.utils'
 import type { Nullish } from '@primitives/objects.utils'
-import type { FormSubmitHandler } from '@ui/features/forms'
 import type { FormButtonProps } from '@ui/features/forms/FormButton'
+import type { FormSubmitHandler } from '@ui/features/forms/useFormValidation'
 import type { QueryProp } from '@ui/features/queries/util'
 import type { PoolToken } from './PoolTokenInput'
 

@@ -177,10 +177,6 @@ const config = [
                 "Use `import { SelectableChip } from '@evm-ui/shared/ui/SelectableChip'` or `import { Badge } from '@evm-ui/shared/ui/Badge'` instead.",
             },
             {
-              name: 'react-hook-form',
-              message: "Use `'@evm-ui/features/forms'` instead of 'react-hook-form' directly.",
-            },
-            {
               name: 'vest',
               importNames: ['enforce'],
               message: 'Import enforce from @ui/lib/validation/enforce-extension instead.',
@@ -249,11 +245,6 @@ const config = [
 
   // Override (replaces legacy `overrides`)
   { files: ['tests/cypress/**/*.{ts,tsx}'], rules: { 'local/no-redundant-cypress-assertion': 'error' } },
-  {
-    files: ['apps/**', 'packages/**'],
-    ignores: ['packages/evm-ui/src/features/forms/**', 'packages/ui/src/features/forms/**'],
-    rules: { 'import-x/no-internal-modules': ['error', { forbid: ['react-hook-form', 'react-hook-form/**'] }] },
-  },
   {
     ignores: ['apps/stellar/src/features/connect-wallet/stellar-wallet-kit/**'],
     rules: {
