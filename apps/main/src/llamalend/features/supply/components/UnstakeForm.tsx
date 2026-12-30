@@ -42,6 +42,7 @@ export const UnstakeForm = <ChainId extends IChainId>({ networks }: UnstakeFormP
         name="unstakeAssets"
         form={form}
         max={max}
+        relatedFields={['unstakeShares']}
         testId={`${TEST_ID_PREFIX}-input`}
         network={network}
         positionBalance={{ position: max, tooltip: t`Staked amount` }}

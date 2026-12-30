@@ -41,7 +41,7 @@ export const useIncreaseLockForm = ({ chainId }: { chainId: number }) => {
 
   const {
     onSubmit: onSubmitIncrease,
-    error: increaseError,
+    error,
     isPending: isIncreasing,
   } = useIncreaseLockMutation({
     chainId,
@@ -53,7 +53,6 @@ export const useIncreaseLockForm = ({ chainId }: { chainId: number }) => {
     ),
   })
 
-  const error = increaseError ?? isApproved.error
   const isPending = isIncreasing
   const isDisabled = !form.formState.isValid || isPending || isDebouncing
 

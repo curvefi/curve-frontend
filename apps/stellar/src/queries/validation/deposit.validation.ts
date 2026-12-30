@@ -1,7 +1,6 @@
 import { each, skipWhen, test } from 'vest'
 import type { DepositMutationParams, DepositParams } from '@/stellar/features/deposit/types'
 import { validateAccount, validatePool } from '@/stellar/queries/validation/pool.validation'
-import { maybe, notFalsyArray } from '@primitives/objects.utils'
 import { poolMaxAmountField, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -24,20 +23,21 @@ export const depositValidationSuite = createValidationSuite(
   },
 )
 
-type DepositInputs = Pick<DepositParams, 'amounts' | 'decimals' | 'maxAmounts'>
+type DepositInputs = Pick<DepositParams, 'amounts' | 'maxAmounts'>
 
-const validateFundedInputs = ({ amounts, decimals, maxAmounts }: DepositInputs) => {
-  each(notFalsyArray(amounts), (amount, i) => {
+const validateFundedInputs = ({ amounts, maxAmounts }: DepositInputs) => {
+  each(amounts ?? [], (amount, i) => {
     const field = poolMaxAmountField(i)
-    maybe(maxAmounts?.[i], maxAmount => {
-      test(field, 'Insufficient token balance', () => {
-        enforce(amount || '0').lte(maxAmount)
+    const maxAmount = maxAmounts?.[i]
+    skipWhen(Number(amount ?? 0) <= 0, () => {
+      test(field, 'Wallet balance is unavailable', () => {
+        enforce(maxAmount).isDecimal().gte(0)
       })
-    })
-  })
-  each(notFalsyArray(decimals), (_, i) => {
-    test(poolMaxAmountField(i), 'Wallet balance is unavailable', () => {
-      enforce(maxAmounts?.[i]).isDecimal().gte(0)
+      skipWhen(maxAmount == null, () => {
+        test(field, 'Insufficient token balance', () => {
+          enforce(amount).lte(maxAmount!)
+        })
+      })
     })
   })
 }
@@ -47,11 +47,7 @@ const validateForm = ({ decimals, isSeed, slippage, expectedLp, ...values }: Poo
   validateSlippage({ slippage })
   validateExpectedLp(expectedLp)
   validateLiquidityInputs({ amounts, decimals, isSeed, isDeposit: true })
-  validateFundedInputs({
-    decimals,
-    amounts,
-    maxAmounts: decimals?.map((_, index) => values[poolMaxAmountField(index)]),
-  })
+  validateFundedInputs({ amounts, maxAmounts: decimals?.map((_, index) => values[poolMaxAmountField(index)]) })
 }
 
 export const depositFormValidationSuite = createValidationSuite(validateForm)
