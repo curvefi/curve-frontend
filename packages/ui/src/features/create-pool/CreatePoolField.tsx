@@ -69,7 +69,7 @@ export const CreatePoolField = ({
         <TextField
           {...inputProps}
           value={values[name] ?? ''}
-          onChange={({ target: { value } }) => update({ ...additionalUpdates, [name]: value || undefined })}
+          onChange={({ target: { value } }) => update({ ...additionalUpdates, [name]: value })}
         />
       ) : (
         <NumericTextField
