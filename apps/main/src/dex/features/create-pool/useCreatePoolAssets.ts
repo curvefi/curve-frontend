@@ -1,18 +1,19 @@
 import { uniq } from 'lodash'
 import { getOracleRateQueryOptions } from '@/dex/queries/create-pool/oracle-rate.query'
-import { useVaultRates } from '@/dex/queries/create-pool/vault-rate.query'
+import { useVaultProbes, useVaultRates } from '@/dex/queries/create-pool/vault-rate.query'
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { fetchTokenDecimalsOptions } from '@evm-ui/queries/token-decimals.query'
-import { useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
+import { type TokenUsdRates, useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
+import type { Address } from '@primitives/address.utils'
 import { zip } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
-import { DEFAULT_DECIMALS, notFalsy } from '@primitives/objects.utils'
+import { DEFAULT_DECIMALS, maybe, notFalsy } from '@primitives/objects.utils'
 import {
   createPoolAssetChoiceField,
   createPoolOracleAddressField,
   createPoolOracleMethodField,
 } from '@ui/features/create-pool/create-pool.utils'
-import type { CreatePoolInputs, CreatePoolToken, PoolAssetType } from '@ui/features/create-pool/types'
+import type { CreatePoolInputs, CreatePoolToken, PoolAssetChoice, PoolAssetType } from '@ui/features/create-pool/types'
 import type { FormValues } from '@ui/features/forms/useFormValues'
 import { combineQueries, combineQueriesToObject } from '@ui/features/queries/combine'
 import { useQueries } from '@ui/features/queries/query-hooks'
@@ -22,107 +23,145 @@ import { getAssetSuggestion } from './asset-suggestions'
 import { getRelativePrice } from './create-pool.utils'
 import type { CreatePoolContext } from './types'
 
-/** Returns USD prices for all pool types and resolves each Stableswap token slot's asset type and conversion rate. */
+type Asset = ReturnType<typeof getTokenConfig>
+
+/** Fetches USD prices for all pool types and adds asset types and conversion rates to Stableswap tokens. */
 export function useCreatePoolAssets(
   inputs: FormValues<CreatePoolInputs, CreatePoolContext>,
   tokens: (CreatePoolToken | undefined)[],
-  tokenAddresses: string[],
-  supportsTokenOracles: boolean | undefined,
+  tokenAddresses: Address[],
+  enabled: boolean | undefined,
 ) {
   const { chainId, addLiquidity, basePool_1 } = inputs.params
-  const enabled = supportsTokenOracles === true
-  const selections = tokens.map((token, index) => ({
-    token,
-    suggestion: getAssetSuggestion(chainId, tokens, index),
-    choice: inputs.values[createPoolAssetChoiceField(index)],
-  }))
-  const coins = notFalsy(...selections.map(({ token, choice }) => token && !token.basePool && { ...token, choice }))
-  const { probes, rates: vaultRates } = useVaultRates(chainId, coins, enabled)
+  const probes = useVaultProbes(chainId, tokens, enabled)
   const base = usePoolParameters({ chainId, poolAddress: basePool_1?.address }, addLiquidity && enabled)
 
-  const rows = selections.map(({ token, suggestion, choice }, index) => {
-    if (!enabled || !token) return { token }
-    if (token.basePool) {
-      return {
-        token: {
-          ...token,
-          stableswap: {
-            type: constQ<PoolAssetType>('basePool'),
-            rate: mapQuery(base, data => decimal(data.virtualPrice)),
-            detected: false,
-            isErc4626: undefined,
-            oracleDecimals: undefined,
-          },
-        },
-      }
-    }
-
-    const probe = probes[token.address]
-    const type = choice
-      ? constQ<PoolAssetType>(choice)
-      : mapQuery(probe, ({ isErc4626 }): PoolAssetType => (isErc4626 ? 'vault' : (suggestion?.type ?? 'standard')))
-    const config = {
-      type,
-      detected: !choice && !!type.data && type.data !== 'standard',
-      isErc4626: mapQuery(probe, data => data.isErc4626),
-    }
-    if (type.data === 'oracle') {
-      const oracleAddress = inputs.params[createPoolOracleAddressField(index)]
-      return {
-        oracle: {
-          oracleAddress,
-          options: getOracleRateQueryOptions({
-            chainId,
-            oracleAddress,
-            oracleMethod: inputs.params[createPoolOracleMethodField(index)],
-          }),
-          token,
-          config,
-          suggestion: choice ? undefined : suggestion?.oracle,
-        },
-      }
-    }
-    const rate = type.data === 'vault' ? vaultRates[token.address] : mapQuery(type, (): Decimal => '1')
-    return { token: { ...token, stableswap: { ...config, rate, oracleDecimals: undefined } } }
-  })
-  const oracles = notFalsy(...rows.map(r => r.oracle))
-  const rates = useQueries({ queries: oracles.map(oracle => oracle.options) })
-
-  const addresses = uniq(
-    notFalsy(...zip(oracles, rates).map(([{ oracleAddress }, rate]) => rate.data && oracleAddress)),
+  const assets = tokens.map((token, index) =>
+    getTokenConfig({
+      token,
+      choice: inputs.values[createPoolAssetChoiceField(index)],
+      suggestion: getAssetSuggestion(chainId, tokens, index),
+      oracleAddress: inputs.params[createPoolOracleAddressField(index)],
+      oracleMethod: inputs.params[createPoolOracleMethodField(index)],
+      enabled,
+      base,
+      probes,
+    }),
   )
+
+  const vaultRates = useVaultRates(chainId, notFalsy(...assets.map(asset => asset.vault)))
+  const oracles = useOracleRates(chainId, notFalsy(...assets.map(asset => asset.oracle)))
+  const prices = useTokenUsdRates({ chainId, tokenAddresses: [...tokenAddresses, ...oracles.quotes] })
+
+  return { prices, tokens: assets.map(asset => applyAssetRate(asset, { vaultRates, oracles, prices })) }
+}
+
+function useOracleRates(chainId: number, oracles: NonNullable<Asset['oracle']>[]) {
+  const rates = useQueries({
+    queries: oracles.map(({ oracleAddress, oracleMethod }) =>
+      getOracleRateQueryOptions({ chainId, oracleAddress, oracleMethod }),
+    ),
+  })
+
+  const oracleRates = new Map(zip(oracles, rates))
+  const addresses = uniq(notFalsy(...oracles.map(oracle => oracleRates.get(oracle)?.data && oracle.oracleAddress)))
   const decimals = useQueries({
     queries: addresses.map(tokenAddress => fetchTokenDecimalsOptions({ chainId, tokenAddress })),
     combine: results => combineQueriesToObject(results, addresses),
   })
-  const quotes = notFalsy(...oracles.map(o => o.suggestion?.quote))
-  const prices = useTokenUsdRates({ chainId, tokenAddresses: [...tokenAddresses, ...quotes] })
+  return { rates: oracleRates, decimals, quotes: notFalsy(...oracles.map(o => o.suggestion?.quote)) }
+}
 
-  const poolTokens = rows.map((row): CreatePoolToken | undefined => {
-    const oracleRate = zip(oracles, rates).find(([oracle]) => oracle === row.oracle)
-    if (!oracleRate) return row.token
-    const [{ token, config, suggestion, oracleAddress }, query] = oracleRate
-    const price = prices[token.address]
-    const marketRate = suggestion
-      ? combineQueries([price, prices[suggestion.quote]], getRelativePrice)
-      : mapQuery(price, decimal)
-    const rate = mapQuery(query, value => fromWei(value, DEFAULT_DECIMALS))
-    const oracleDecimals = oracleAddress && decimals[oracleAddress]
+/** Adds the config object to the token, and conditionally adds stableswap, oracle, vault and ERC-4626 data */
+function getTokenConfig({
+  token,
+  suggestion,
+  choice,
+  oracleAddress,
+  oracleMethod,
+  enabled,
+  base,
+  probes,
+}: {
+  token: CreatePoolToken | undefined
+  suggestion: ReturnType<typeof getAssetSuggestion>
+  choice: PoolAssetChoice | undefined
+  oracleAddress: Address | undefined
+  oracleMethod: string | undefined
+  enabled?: boolean
+  base: ReturnType<typeof usePoolParameters>
+  probes: ReturnType<typeof useVaultProbes>
+}) {
+  if (enabled === false || !token) return { token }
+  if (token.basePool) {
     return {
-      ...token,
-      stableswap: {
-        ...config,
-        rate,
-        marketRate,
-        oracleUnit: suggestion?.unit,
-        // We set the data to `null` if the query is in error, that is expected when the decimals() function fails.
-        // The error is displayed as a warning, but `null` passes the form validation and allows submission.
-        oracleDecimals: oracleDecimals?.error
-          ? { ...oracleDecimals, data: oracleDecimals.data ?? null }
-          : oracleDecimals,
+      token: {
+        ...token,
+        stableswap: {
+          type: constQ<PoolAssetType>('basePool'),
+          rate: mapQuery(base, data => decimal(data.virtualPrice)),
+          detected: false,
+          isErc4626: undefined,
+          oracleDecimals: undefined,
+        },
       },
     }
-  })
+  }
 
-  return { prices, tokens: poolTokens }
+  const probe = probes[token.address]
+  // An explicit choice wins. Otherwise, check for an ERC-4626 vault before using the suggestion.
+  const type = choice
+    ? constQ<PoolAssetType>(choice)
+    : mapQuery(probe, ({ isErc4626 }): PoolAssetType => (isErc4626 ? 'vault' : (suggestion?.type ?? 'standard')))
+  const config = {
+    type,
+    detected: !choice && !!type.data && type.data !== 'standard',
+    isErc4626: mapQuery(probe, data => data.isErc4626),
+  }
+  if (type.data === 'vault') {
+    const vault = { tokenAddress: token.address, decimals: token.decimals, assetAddress: probe.data?.assetAddress }
+    return { token, config, vault }
+  }
+  if (type.data === 'oracle') {
+    const oracle = { oracleAddress, oracleMethod, suggestion: choice ? undefined : suggestion?.oracle }
+    return { token, config, oracle }
+  }
+  return { token, config }
+}
+
+function applyAssetRate(
+  { token, config, vault, oracle }: Asset,
+  {
+    vaultRates,
+    oracles,
+    prices,
+  }: {
+    vaultRates: ReturnType<typeof useVaultRates>
+    oracles: ReturnType<typeof useOracleRates>
+    prices: TokenUsdRates
+  },
+): CreatePoolToken | undefined {
+  if (!config) return token
+  if (!oracle) {
+    // Mapping the 1:1 rate from the type preserves the probe's loading and error states.
+    const rate = vault ? vaultRates[vault.tokenAddress] : mapQuery(config.type, (): Decimal => '1')
+    return { ...token, stableswap: { ...config, rate, oracleDecimals: undefined } }
+  }
+
+  const { suggestion, oracleAddress } = oracle
+  const price = prices[token.address]
+  const decimals = maybe(oracleAddress, address => oracles.decimals[address])
+  return {
+    ...token,
+    stableswap: {
+      ...config,
+      rate: mapQuery(oracles.rates.get(oracle)!, value => fromWei(value, DEFAULT_DECIMALS)),
+      marketRate: suggestion
+        ? combineQueries([price, prices[suggestion.quote]], getRelativePrice)
+        : mapQuery(price, decimal),
+      oracleUnit: suggestion?.unit,
+      // Some oracles omit decimals(). Keep the error for the warning and use null to allow submission.
+      oracleDecimals: decimals?.error ? { ...decimals, data: decimals.data ?? null } : decimals,
+    },
+  }
 }

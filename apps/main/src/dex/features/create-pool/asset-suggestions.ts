@@ -59,7 +59,7 @@ export function getAssetUpdates(values: CreatePoolInputs, tokens: (CreatePoolTok
         [createPoolOracleMethodField(index), values[createPoolOracleMethodField(old)] ?? oracle?.method],
         [
           createPoolOracleAcknowledgedField(index),
-          !!values[createPoolOracleAcknowledgedField(old)] && (choice === 'oracle' || !!oracle),
+          values[createPoolOracleAcknowledgedField(old)] && (choice === 'oracle' || !!oracle),
         ],
       ]
     }),

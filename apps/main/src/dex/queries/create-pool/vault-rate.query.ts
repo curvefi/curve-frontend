@@ -6,7 +6,8 @@ import { fetchTokenDecimals } from '@evm-ui/queries/token-decimals.query'
 import { tokenIdValidationFn } from '@evm-ui/queries/validation/basic-validation'
 import { tokenValidationGroup } from '@evm-ui/queries/validation/token-validation'
 import type { Address } from '@primitives/address.utils'
-import type { PoolAssetChoice } from '@ui/features/create-pool/types'
+import { notFalsy } from '@primitives/objects.utils'
+import type { CreatePoolToken } from '@ui/features/create-pool/types'
 import { combineQueriesToObject } from '@ui/features/queries/combine'
 import { queryFactory } from '@ui/features/queries/factory'
 import { useQueries } from '@ui/features/queries/query-hooks'
@@ -47,28 +48,23 @@ const { getQueryOptions } = queryFactory({
   category: 'dex.createPool',
 })
 
-export function useVaultRates(
-  chainId: number,
-  tokens: { address: Address; decimals?: number; choice?: PoolAssetChoice }[],
-  enabled?: boolean,
-) {
-  const addresses = tokens.map(token => token.address)
-  const probes = useQueries({
+export function useVaultProbes(chainId: number, tokens: (CreatePoolToken | undefined)[], enabled?: boolean) {
+  const addresses = notFalsy(...tokens.map(token => token && !token.basePool && token.address))
+  return useQueries({
     queries: addresses.map(tokenAddress => getTokenErc4626QueryOptions({ chainId, tokenAddress }, enabled)),
     combine: results => combineQueriesToObject(results, addresses),
   })
-
-  const vaults = tokens.filter(({ address, choice }) => (choice ? choice === 'vault' : probes[address].data?.isErc4626))
-  const shares = vaults.map(token => token.address)
-  const rates = useQueries({
-    queries: vaults.map(({ address, decimals }) =>
-      getQueryOptions(
-        { chainId, tokenAddress: address, decimals, assetAddress: probes[address].data?.assetAddress },
-        enabled,
-      ),
-    ),
-    combine: results => combineQueriesToObject(results, shares),
-  })
-
-  return { probes, rates }
 }
+
+export const useVaultRates = (
+  chainId: number,
+  vaults: { tokenAddress: Address; assetAddress?: Address; decimals?: number }[],
+) =>
+  useQueries({
+    queries: vaults.map(v => getQueryOptions({ chainId, ...v })),
+    combine: results =>
+      combineQueriesToObject(
+        results,
+        vaults.map(v => v.tokenAddress),
+      ),
+  })
