@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
-import type { FormSubmitHandler } from '@ui/features/forms'
 import { FormContent } from '@ui/features/forms/components/FormContent'
+import type { FormSubmitHandler } from '@ui/features/forms/useFormValidation'
 
 /**
  * A form element with a content wrapper and development form state display.

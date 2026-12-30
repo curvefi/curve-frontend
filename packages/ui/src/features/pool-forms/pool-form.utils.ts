@@ -8,10 +8,7 @@ export type PoolAmountField = `amount_${number}`
 export type PoolMaxAmountField = `maxAmount_${number}`
 export type PoolTokenField = PoolAmountField | PoolMaxAmountField
 
-/**
- * Keep per-token form fields flat: we do not want to extend useForm to support nested values and errors before migrating
- * to TanStack Form. Convert to arrays only at validation, quote, and submission boundaries, using the pool's token order.
- */
+/** Keep per-token fields flat and convert to arrays in pool token order for validation, quotes, and submission. */
 export type PoolTokenValues = Record<PoolAmountField, Decimal | undefined>
 export type PoolTokenComputed = Record<PoolMaxAmountField, Decimal | undefined>
 

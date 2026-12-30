@@ -5,9 +5,13 @@ import { combineQueryState } from '@ui/features/queries/combine'
 import type { AllowUndefined, Query } from '@ui/features/queries/util'
 import { useShallowData } from '@ui/hooks/useShallowData'
 import type { FieldName, ValidationErrors, ValidationKey } from '@ui/lib/validation/types'
-import type { UseFormHandleSubmit } from './form.types'
 import type { FormValues } from './useFormValues'
 import { useVestValidation } from './useVestValidation'
+
+export type FormSubmitHandler = (event?: BaseSyntheticEvent) => Promise<void> | void
+export type UseFormHandleSubmit<T extends object> = (
+  onSubmit: (data: T) => Promise<unknown> | void,
+) => FormSubmitHandler
 
 const getVisibleErrors = <T extends object>(
   errors: ValidationErrors<T>,
