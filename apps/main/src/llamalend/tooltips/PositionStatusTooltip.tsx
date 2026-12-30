@@ -3,7 +3,7 @@ import type { PositionStatus } from '@/llamalend/health.utils'
 import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 
-export const POSITION_STATUS_DESCRIPTION: Record<PositionStatus, string[]> = {
+const POSITION_STATUS_DESCRIPTION: Record<PositionStatus, string[]> = {
   aboveRange: [t`The oracle price is above your range. Nothing converts.`],
   nearRange: [
     t`The oracle price is close to your liquidation range. Soft liquidation starts once the price reaches it.`,
@@ -23,11 +23,12 @@ export const POSITION_STATUS_DESCRIPTION: Record<PositionStatus, string[]> = {
   ],
 }
 
+export const PositionStatusDescription = ({ status }: { status: PositionStatus }) =>
+  POSITION_STATUS_DESCRIPTION[status].map(text => <TooltipDescription key={text} text={text} />)
+
 export const PositionStatusTooltipContent = ({ status }: { status: PositionStatus }) => (
   <TooltipWrapper>
-    {POSITION_STATUS_DESCRIPTION[status].map(text => (
-      <TooltipDescription key={text} text={text} />
-    ))}
+    <PositionStatusDescription status={status} />
   </TooltipWrapper>
 )
 

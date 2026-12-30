@@ -33,10 +33,18 @@ const PnlRows = ({ debt, collateral }: PnlRowsProps) =>
     </TooltipItems>
   ))
 
+const PnlDescription = () => (
+  <TooltipDescription text={t`Gain or loss since you opened, with equity at the market price.`} />
+)
+
+const PnlUnavailableNote = () => <TooltipDescription text={t`PNL is not available on the oldest crvUSD markets.`} />
+
+const PnlFooter = () => <TooltipFooter>{t`Excludes price impact on closing.`}</TooltipFooter>
+
 /** ROI divides by N, plus what was repaid from the wallet beyond what was borrowed to it: see getPnlAndRoi */
 export const PnlTooltipContent = (rows: PnlRowsProps) => (
   <TooltipWrapper>
-    <TooltipDescription text={t`Gain or loss since you opened, with equity at the market price.`} />
+    <PnlDescription />
     <TooltipFormula
       formula={t`PNL = E + W − N · ROI = PNL ÷ (N + max(−W, 0))`}
       terms={[
@@ -45,20 +53,22 @@ export const PnlTooltipContent = (rows: PnlRowsProps) => (
         { symbol: 'N', label: t`net deposits: what you put in, minus what you withdrew` },
       ]}
     />
-    <TooltipDescription text={t`PNL is not available on the oldest crvUSD markets.`} />
+    <PnlUnavailableNote />
     <PnlRows {...rows} />
-    <TooltipFooter>{t`Excludes price impact on closing.`}</TooltipFooter>
+    <PnlFooter />
   </TooltipWrapper>
 )
 
 export const pnlTooltip = (rows: PnlRowsProps = {}) => ({ title: PNL_TITLE, body: <PnlTooltipContent {...rows} /> })
 
-/** A table cell shows the rows only: the column header holds the definition */
+/** A table cell explains itself with its own values: the formula stays in the column header */
 export const pnlCellTooltip = (rows: PnlRowsProps) => ({
   title: PNL_TITLE,
   body: (
     <TooltipWrapper>
-      <PnlRows {...rows} />
+      <PnlDescription />
+      {rows.debt ? <PnlRows {...rows} /> : <PnlUnavailableNote />}
+      <PnlFooter />
     </TooltipWrapper>
   ),
 })

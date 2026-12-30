@@ -61,12 +61,16 @@ export const CollateralTokenRows = ({
   </>
 )
 
+export const CollateralValueDescription = () => (
+  <TooltipDescription
+    text={t`Collateral at the oracle price, plus any borrow tokens it was converted into. Collateral converts only while the oracle price is in the liquidation range.`}
+  />
+)
+
 /** Written for any borrower, so the market participants table can reuse it */
 export const CollateralValueDefinition = () => (
   <>
-    <TooltipDescription
-      text={t`Collateral at the oracle price, plus any borrow tokens it was converted into. Collateral converts only while the oracle price is in the liquidation range.`}
-    />
+    <CollateralValueDescription />
     <TooltipFormula
       formula={t`V = C + X`}
       terms={[
@@ -95,11 +99,12 @@ export const collateralValueTooltip = (props: CollateralValueTooltipContentProps
   body: <CollateralValueTooltipContent {...props} />,
 })
 
-/** A table cell shows the rows only: the column header holds the definition */
+/** A table cell explains itself with its own values: the formula stays in the column header */
 export const collateralValueCellTooltip = (tokens: CollateralToken[], total: ReactNode) => ({
   title: COLLATERAL_VALUE_TITLE,
   body: (
     <TooltipWrapper>
+      <CollateralValueDescription />
       <CollateralTokenRows tokens={tokens} totalTitle={COLLATERAL_VALUE_TITLE} total={total} />
     </TooltipWrapper>
   ),

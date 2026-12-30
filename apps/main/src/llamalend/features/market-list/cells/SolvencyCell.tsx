@@ -17,7 +17,6 @@ const getSolvencyColor = (value: number | Nullish): TypographyProps['color'] =>
     maybe(value, v => objectKeys(SOLVENCY_THRESHOLDS).find(t => v >= SOLVENCY_THRESHOLDS[t])) ?? 'solvent'
   ]
 
-/** Solvency has no row data to break down: the column header holds the definition */
 export const SolvencyCell = ({ getValue }: CellContext<CurveTableFeatures, LlamaMarketRow, number | undefined>) => (
   <Typography variant="tableCellValue" color={getSolvencyColor(getValue())}>
     {formatNumber(getValue(), 'percent.value')}

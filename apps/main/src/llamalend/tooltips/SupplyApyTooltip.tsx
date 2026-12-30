@@ -138,11 +138,15 @@ export const SupplyApyRows = ({
 
 const INCENTIVES_COMPOUNDING_NOTE = t`Incentives assume ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding.`
 
+const SupplyApyDescription = () => (
+  <TooltipDescription
+    text={t`Interest lenders earn from borrowers, compounded. The figure below adds token yield and incentives, compounded ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective}. Mint markets show the scrvUSD yield.`}
+  />
+)
+
 export const SupplyApyDefinition = () => (
   <>
-    <TooltipDescription
-      text={t`Interest lenders earn from borrowers, compounded. The figure below adds token yield and incentives, compounded ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective}. Mint markets show the scrvUSD yield.`}
-    />
+    <SupplyApyDescription />
     <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
     <TooltipFormula
       formula={t`Supply APR = B × U × (1 − admin fee)`}
@@ -168,15 +172,13 @@ export const supplyApyTooltip = (rows?: SupplyApyRowsProps) => ({
   body: <SupplyApyTooltipContent rows={rows} />,
 })
 
-/** A table cell shows the rows only: the column header holds the definition */
-export const supplyApyCellTooltip = (rows: SupplyApyRowsProps) => ({
-  title: SUPPLY_RATE_TITLE,
-  body: (
-    <TooltipWrapper>
-      <SupplyApyRows {...rows} />
-    </TooltipWrapper>
-  ),
-})
+/** A table cell explains itself with its own values: the formula stays in the column header */
+export const SupplyApyCellTooltipContent = (rows: SupplyApyRowsProps) => (
+  <TooltipWrapper>
+    <SupplyApyDescription />
+    <SupplyApyRows {...rows} />
+  </TooltipWrapper>
+)
 
 export const TOTAL_SUPPLY_APY_TITLE = t`Total supply APY`
 

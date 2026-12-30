@@ -65,9 +65,13 @@ export const MarketSupplyRows = ({
   </>
 )
 
+const AvailableLiquidityDescription = () => (
+  <TooltipDescription text={t`Borrow token you can borrow or withdraw now.`} />
+)
+
 export const AvailableLiquidityTooltipContent = ({ marketType }: { marketType?: MarketType }) => (
   <TooltipWrapper>
-    <TooltipDescription text={t`Borrow token you can borrow or withdraw now.`} />
+    <AvailableLiquidityDescription />
     <MarketTypeFormulas formulas={AVAILABLE_LIQUIDITY_FORMULA} marketType={marketType} />
   </TooltipWrapper>
 )
@@ -77,11 +81,12 @@ export const availableLiquidityTooltip = (marketType?: MarketType) => ({
   body: <AvailableLiquidityTooltipContent marketType={marketType} />,
 })
 
-/** A table cell shows the rows only: the column header holds the definition */
+/** A table cell explains itself with its own values: the formula stays in the column header */
 export const availableLiquidityCellTooltip = (market: LlamaMarket) => ({
   title: AVAILABLE_LIQUIDITY_TITLE,
   body: (
     <TooltipWrapper>
+      <AvailableLiquidityDescription />
       <MarketSupplyRows market={market} />
     </TooltipWrapper>
   ),

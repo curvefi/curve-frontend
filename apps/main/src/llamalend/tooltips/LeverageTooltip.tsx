@@ -13,7 +13,6 @@ import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
 export const LEVERAGE_TITLE = t`Leverage`
-const OPENED_AT_TITLE = t`Opened at`
 
 const UNTRACKED_LEVERAGE_NOTICE = t`This market has no leverage history, so leverage isn't shown.`
 
@@ -38,9 +37,15 @@ type OpeningLeverageProps = { openingLeverage: QueryProp<Decimal | null>; isZapL
 const OpeningLeverage = ({ openingLeverage, isZapLeveraged }: OpeningLeverageProps) =>
   maybe(getOpeningLeverageNotice(openingLeverage, isZapLeveraged), notice => <TooltipDescription text={notice} />) ?? (
     <TooltipItems secondary>
-      <TooltipItem title={OPENED_AT_TITLE}>{formatNumber(openingLeverage.data, 'multiplier')}</TooltipItem>
+      <TooltipItem title={t`Opened at`}>{formatNumber(openingLeverage.data, 'multiplier')}</TooltipItem>
     </TooltipItems>
   )
+
+const LeverageDescription = () => (
+  <TooltipDescription
+    text={t`Exposure to the collateral token per unit of equity. It rises as the oracle price falls.`}
+  />
+)
 
 export const LeverageTooltipContent = ({
   equityLeverage,
@@ -48,9 +53,7 @@ export const LeverageTooltipContent = ({
   equityLeverage?: Pick<EquityLeverage, 'isZapLeveraged' | 'opening'>
 }) => (
   <TooltipWrapper>
-    <TooltipDescription
-      text={t`Exposure to the collateral token per unit of equity. It rises as the oracle price falls.`}
-    />
+    <LeverageDescription />
     <TooltipFormula
       formula={t`Leverage = C ÷ E`}
       terms={[
@@ -69,11 +72,12 @@ export const leverageTooltip = (equityLeverage?: Pick<EquityLeverage, 'isZapLeve
   body: <LeverageTooltipContent equityLeverage={equityLeverage} />,
 })
 
-/** A table cell shows the opening leverage only: the column header holds the definition */
-export const openingLeverageCellTooltip = (props: OpeningLeverageProps) => ({
-  title: OPENED_AT_TITLE,
+/** A table cell explains itself with its own values: the formula stays in the column header */
+export const leverageCellTooltip = (props: OpeningLeverageProps) => ({
+  title: LEVERAGE_TITLE,
   body: (
     <TooltipWrapper>
+      <LeverageDescription />
       <OpeningLeverage {...props} />
     </TooltipWrapper>
   ),

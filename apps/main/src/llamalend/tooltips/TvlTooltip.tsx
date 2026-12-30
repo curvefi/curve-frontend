@@ -14,20 +14,23 @@ const TVL_FORMULA: Record<MarketType, string> = {
 
 const format = (value: number) => formatNumber(value, 'usd.notional')
 
+const TvlDescription = () => <TooltipDescription text={t`USD value of what the market holds.`} />
+
 export const TvlTooltipContent = () => (
   <TooltipWrapper>
-    <TooltipDescription text={t`USD value of what the market holds.`} />
+    <TvlDescription />
     <MarketTypeFormulas formulas={TVL_FORMULA} />
   </TooltipWrapper>
 )
 
 export const tvlTooltip = () => ({ title: TVL_TITLE, body: <TvlTooltipContent /> })
 
-/** A table cell shows the rows only: the column header holds the definition. Mint markets hold no liquidity. */
+/** A table cell explains itself with its own values: the formula stays in the column header. Mint markets hold no liquidity. */
 export const tvlCellTooltip = ({ totalCollateralUsd, liquidityUsd, tvl, type }: LlamaMarket) => ({
   title: TVL_TITLE,
   body: (
     <TooltipWrapper>
+      <TvlDescription />
       <TooltipItems secondary>
         <TooltipItem title={t`Total collateral`}>{format(totalCollateralUsd)}</TooltipItem>
         {type === MarketType.Lend && <TooltipItem title={t`Available liquidity`}>{format(liquidityUsd)}</TooltipItem>}

@@ -1,18 +1,23 @@
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltip'
+import { carryAprCellTooltip, CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltip'
 import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
 import { debtTooltip } from '@/llamalend/tooltips/DebtTooltip'
-import { DistanceToRangeTooltipContent } from '@/llamalend/tooltips/DistanceToRangeTooltip'
-import { EquityTooltipContent } from '@/llamalend/tooltips/EquityTooltip'
+import { distanceToRangeCellTooltip, DistanceToRangeTooltipContent } from '@/llamalend/tooltips/DistanceToRangeTooltip'
+import { equityCellTooltip, EquityTooltipContent } from '@/llamalend/tooltips/EquityTooltip'
 import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltip'
 import { LeverageTooltipContent } from '@/llamalend/tooltips/LeverageTooltip'
-import { LiquidationBufferTooltipContent } from '@/llamalend/tooltips/LiquidationBufferTooltip'
-import { ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
+import {
+  liquidationBufferCellTooltip,
+  LiquidationBufferTooltipContent,
+} from '@/llamalend/tooltips/LiquidationBufferTooltip'
+import { ltvCellTooltip, ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
 import { PnlTooltipContent } from '@/llamalend/tooltips/PnlTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
+import { maybe } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { withQuery } from '@ui/features/tables/withQuery'
 import { t } from '@ui/lib/i18n'
+import { formatToken } from '@ui/lib/tokens'
 import {
   BandCountCell,
   CollateralCompositionCell,
@@ -27,6 +32,7 @@ import {
 } from '../cells/BorrowPositionCells'
 import { LegacyHealthCell } from '../cells/LegacyHealthCell'
 import { PriceCell } from '../cells/PriceCell'
+import { withCellTooltip } from '../cells/withCellTooltip'
 import {
   getUserBandCount,
   getUserBorrowedUsd,
@@ -49,9 +55,18 @@ import { assetsColumn, borrowRateColumn, columnHelper, type MarketTable } from '
 
 const getStatsQuery = ({ positionQueries: { stats } }: LlamaMarketRow) => stats
 
+const getEquityQuery = ({ positionQueries: { equityUsd } }: LlamaMarketRow) => equityUsd
+
 /** The leverage is only shown once we know the position is zap leveraged */
 const getLeverageQuery = ({ positionQueries: { stats, isZapLeveraged } }: LlamaMarketRow) =>
   combineQueries([stats, isZapLeveraged], stats => stats)
+
+const getLiquidationBufferTooltip = ({ positionQueries: { stats }, assets }: LlamaMarketRow) =>
+  liquidationBufferCellTooltip(
+    maybe(stats.data?.positionHealth, ({ liquidationBufferAmount }) =>
+      formatToken(liquidationBufferAmount, assets.borrowed.symbol),
+    ),
+  )
 
 const userBorrowedColumn = columnHelper.accessor(getUserBorrowedUsd, {
   id: MarketColumnId.UserBorrowed,
@@ -80,7 +95,7 @@ const userLtvColumn = columnHelper.accessor(getUserPositionLtv, {
 const userEquityColumn = columnHelper.accessor(getUserEquityUsd, {
   id: MarketColumnId.UserEquity,
   header: MARKET_TITLES[MarketColumnId.UserEquity],
-  cell: withQuery(row => row.positionQueries.equityUsd, EquityCell),
+  cell: withQuery(getEquityQuery, EquityCell),
   meta: {
     type: 'numeric',
     tooltip: { title: MARKET_TITLES[MarketColumnId.UserEquity], body: <EquityTooltipContent /> },
@@ -135,7 +150,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
   columns: columnHelper.columns([
     assetsColumn,
     ...inGroup(t`Borrow`, [
-      userEquityColumn,
+      { ...userEquityColumn, cell: withQuery(getEquityQuery, withCellTooltip(equityCellTooltip, EquityCell)) },
       userPnlColumn,
       { ...userBorrowedColumn, header: t`Total debt`, meta: { ...userBorrowedColumn.meta, tooltip: debtTooltip() } },
       {
@@ -146,6 +161,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
       {
         ...userLtvColumn,
         header: t`LTV ratio`,
+        cell: withQuery(getStatsQuery, withCellTooltip(ltvCellTooltip, LtvCell)),
         meta: { ...userLtvColumn.meta, defaultHidden: true, tooltip: ltvTooltip() },
       },
       borrowRateColumn,
@@ -162,7 +178,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(getUserDistanceToRange, {
         id: MarketColumnId.UserDistanceToRange,
         header: MARKET_TITLES[MarketColumnId.UserDistanceToRange],
-        cell: withQuery(getStatsQuery, DistanceToRangeCell),
+        cell: withQuery(getStatsQuery, withCellTooltip(distanceToRangeCellTooltip, DistanceToRangeCell)),
         meta: {
           type: 'numeric',
           unit: 'percentage',
@@ -177,7 +193,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(getUserLiquidationBuffer, {
         id: MarketColumnId.UserLiquidationBuffer,
         header: MARKET_TITLES[MarketColumnId.UserLiquidationBuffer],
-        cell: withQuery(getStatsQuery, LiquidationBufferCell),
+        cell: withQuery(getStatsQuery, withCellTooltip(getLiquidationBufferTooltip, LiquidationBufferCell)),
         meta: {
           type: 'numeric',
           unit: 'percentage',
@@ -203,7 +219,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(getUserCarryApr, {
         id: MarketColumnId.UserCarryApr,
         header: MARKET_TITLES[MarketColumnId.UserCarryApr],
-        cell: withQuery(getStatsQuery, CarryAprCell),
+        cell: withQuery(getStatsQuery, withCellTooltip(carryAprCellTooltip, CarryAprCell)),
         meta: {
           type: 'numeric',
           unit: 'percentage',

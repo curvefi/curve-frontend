@@ -3,11 +3,17 @@ import { t } from '@ui/lib/i18n'
 
 export const EQUITY_TITLE = t`Equity`
 
+const CLOSING_NOTE = t`Closing swaps at the market price, so you get this minus price impact.`
+
+const EquityDescription = () => (
+  <TooltipDescription
+    text={t`Your position's value at the oracle price, and what a full liquidation takes from you.`}
+  />
+)
+
 export const EquityTooltipContent = () => (
   <TooltipWrapper>
-    <TooltipDescription
-      text={t`Your position's value at the oracle price, and what a full liquidation takes from you.`}
-    />
+    <EquityDescription />
     <TooltipFormula
       formula={t`Equity = C + X − D`}
       terms={[
@@ -19,8 +25,19 @@ export const EquityTooltipContent = () => (
         { symbol: 'D', label: t`debt` },
       ]}
     />
-    <TooltipFooter>{t`Closing swaps at the market price, so you get this minus price impact.`}</TooltipFooter>
+    <TooltipFooter>{CLOSING_NOTE}</TooltipFooter>
   </TooltipWrapper>
 )
 
 export const equityTooltip = () => ({ title: EQUITY_TITLE, body: <EquityTooltipContent /> })
+
+/** A table cell explains itself with its own values: the formula stays in the column header */
+export const equityCellTooltip = () => ({
+  title: EQUITY_TITLE,
+  body: (
+    <TooltipWrapper>
+      <EquityDescription />
+      <TooltipFooter>{CLOSING_NOTE}</TooltipFooter>
+    </TooltipWrapper>
+  ),
+})

@@ -1,4 +1,5 @@
 import type { MarketToken } from '@/llamalend/llama.utils'
+import { CollateralValueDescription } from '@/llamalend/tooltips/CollateralValueTooltip'
 import { TotalCollateralRows } from '@/llamalend/tooltips/TotalCollateralTooltip'
 import type { Chain } from '@curvefi/prices-api'
 import type { MarketBorrower, VaultDepositor } from '@curvefi/prices-api/llamalend'
@@ -78,6 +79,7 @@ export const BorrowerCollateralTooltip = ({
   borrowToken,
 }: BorrowerRow) => (
   <TooltipWrapper>
+    <CollateralValueDescription />
     <TotalCollateralRows
       collateralSymbol={collateralToken?.symbol}
       totalCollateral={decimal(collateral)}

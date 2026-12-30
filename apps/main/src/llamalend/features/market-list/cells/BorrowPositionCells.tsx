@@ -7,9 +7,9 @@ import {
   getLiquidationBufferTextColor,
 } from '@/llamalend/health.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { openingLeverageCellTooltip } from '@/llamalend/tooltips/LeverageTooltip'
+import { healthCellTooltip } from '@/llamalend/tooltips/HealthTooltip'
+import { leverageCellTooltip } from '@/llamalend/tooltips/LeverageTooltip'
 import { pnlCellTooltip } from '@/llamalend/tooltips/PnlTooltip'
-import { positionStatusTooltip } from '@/llamalend/tooltips/PositionStatusTooltip'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
@@ -75,20 +75,19 @@ export const PnlCell = ({ row, getValue }: BorrowPositionCellProps) => {
   )
 }
 
-/** LTV has no row data to break down: the column header holds the definition */
 export const LtvCell = ({ getValue }: BorrowPositionCellProps) => (
   <Typography variant="tableCellValue" color="textPrimary" sx={{ textAlign: 'right' }}>
     {formatNumber(getValue(), 'percent.rate')}
   </Typography>
 )
 
-/** Health of the borrow position, with its status below it and the status description on hover */
+/** Health of the borrow position, with its status below it and both explained on hover */
 export const HealthCell = ({ row: { original: row } }: BorrowPositionCellProps) => {
   const theme = useTheme()
   const { positionHealth, healthThresholds } = row.positionQueries.stats.data ?? {}
   return (
     maybes([positionHealth, healthThresholds], (positionHealth, thresholds) => (
-      <Tooltip {...positionStatusTooltip(positionHealth.status)} placement="top">
+      <Tooltip {...healthCellTooltip(positionHealth.status)} placement="top">
         <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
           <Typography
             variant="tableCellValueStrong"
@@ -131,7 +130,7 @@ export const DistanceToRangeCell = ({ row: { original: row }, getValue }: Borrow
 /** Leverage of the borrow position, with the leverage it opened at on hover */
 export const LeverageCell = ({ row, getValue }: BorrowPositionCellProps) => (
   <Tooltip
-    {...openingLeverageCellTooltip({
+    {...leverageCellTooltip({
       openingLeverage: row.original.positionQueries.openingLeverage,
       isZapLeveraged: row.original.positionQueries.isZapLeveraged.data,
     })}

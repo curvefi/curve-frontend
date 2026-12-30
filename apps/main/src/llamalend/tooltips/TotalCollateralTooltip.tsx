@@ -5,8 +5,8 @@ import { t } from '@ui/lib/i18n'
 import { type CollateralToken, CollateralTokenRows } from './CollateralValueTooltip'
 import { formatPercentage } from './tooltip.utils'
 
-export const TOTAL_COLLATERAL_TITLE = t`Total collateral`
-export const TOTAL_COLLATERAL_DESCRIPTION = t`Collateral and converted tokens across all loans, in USD.`
+const TOTAL_COLLATERAL_TITLE = t`Total collateral`
+const TOTAL_COLLATERAL_DESCRIPTION = t`Collateral and converted tokens across all loans, in USD.`
 
 export type TotalCollateralRowsProps = Partial<{
   collateralSymbol: string | null
@@ -58,4 +58,14 @@ export const TotalCollateralTooltipContent = (props: TotalCollateralRowsProps) =
 export const totalCollateralTooltip = (props: TotalCollateralRowsProps) => ({
   title: TOTAL_COLLATERAL_TITLE,
   body: <TotalCollateralTooltipContent {...props} />,
+})
+
+/** Without the rows per token: the market list only knows the USD total */
+export const totalCollateralUsdTooltip = () => ({
+  title: TOTAL_COLLATERAL_TITLE,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription text={TOTAL_COLLATERAL_DESCRIPTION} />
+    </TooltipWrapper>
+  ),
 })

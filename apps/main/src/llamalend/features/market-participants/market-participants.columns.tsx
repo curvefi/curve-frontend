@@ -1,14 +1,19 @@
 import { getAddress } from 'viem'
 import type { MarketToken } from '@/llamalend/llama.utils'
 import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
-import { HealthDefinition } from '@/llamalend/tooltips/HealthTooltip'
-import { LiquidationBufferDefinition } from '@/llamalend/tooltips/LiquidationBufferTooltip'
+import { HealthDefinition, HealthDescription } from '@/llamalend/tooltips/HealthTooltip'
+import {
+  LiquidationBufferDefinition,
+  LiquidationBufferDescription,
+} from '@/llamalend/tooltips/LiquidationBufferTooltip'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
+import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { maybe } from '@primitives/objects.utils'
 import type { ColumnVisibilityState } from '@tanstack/react-table'
 import { CircularProgress } from '@ui/components/CircularProgress'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
+import { Tooltip } from '@ui/components/Tooltip'
 import { TooltipWrapper } from '@ui/components/TooltipComponents'
 import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
@@ -58,19 +63,34 @@ const legacyHealthColumn = borrowerColumnHelper.accessor('legacyHealth', {
   meta: { type: 'numeric' },
 })
 
+const HEALTH_AND_BUFFER_TITLE = t`Health & buffer`
+
 const healthColumn = borrowerColumnHelper.accessor('health', {
   id: BorrowerColumnId.Health,
-  header: t`Health & buffer`,
+  header: HEALTH_AND_BUFFER_TITLE,
   cell: ({ row }) => (
     <InlineTableCell sx={{ alignItems: 'end' }}>
-      <HealthAndBuffer health={row.original.health} liquidationBuffer={row.original.liquidationBuffer} />
+      <Tooltip
+        title={HEALTH_AND_BUFFER_TITLE}
+        body={
+          <TooltipWrapper>
+            <HealthDescription />
+            <LiquidationBufferDescription />
+          </TooltipWrapper>
+        }
+        placement="top"
+      >
+        <Box>
+          <HealthAndBuffer health={row.original.health} liquidationBuffer={row.original.liquidationBuffer} />
+        </Box>
+      </Tooltip>
     </InlineTableCell>
   ),
   enableSorting: false,
   meta: {
     type: 'numeric',
     tooltip: {
-      title: t`Health & buffer`,
+      title: HEALTH_AND_BUFFER_TITLE,
       body: (
         <TooltipWrapper>
           <HealthDefinition />

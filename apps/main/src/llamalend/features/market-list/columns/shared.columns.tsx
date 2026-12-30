@@ -3,7 +3,7 @@ import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-marke
 import { AvailableLiquidityTooltipContent } from '@/llamalend/tooltips/AvailableLiquidityTooltip'
 import { BorrowAprTooltipContent } from '@/llamalend/tooltips/BorrowAprTooltip'
 import { CollateralBorrowTooltipContent } from '@/llamalend/tooltips/CollateralBorrowTooltip'
-import { SolvencyTooltipContent } from '@/llamalend/tooltips/SolvencyTooltip'
+import { solvencyCellTooltip, SolvencyTooltipContent } from '@/llamalend/tooltips/SolvencyTooltip'
 import { SupplyApyTooltipContent } from '@/llamalend/tooltips/SupplyApyTooltip'
 import { UtilizationTooltipContent } from '@/llamalend/tooltips/UtilizationTooltip'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
@@ -13,6 +13,7 @@ import { MarketTitleCell } from '../cells/MarketTitleCell'
 import { RateCell } from '../cells/RateCell/RateCell'
 import { SolvencyCell } from '../cells/SolvencyCell'
 import { UtilizationCell } from '../cells/UtilizationCell'
+import { withCellTooltip } from '../cells/withCellTooltip'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
 import type { defineMarketTable } from './market-table'
@@ -87,7 +88,7 @@ export const solvencyColumn = columnHelper.accessor(
   {
     id: MarketColumnId.SolvencyPercent,
     header: MARKET_TITLES[MarketColumnId.SolvencyPercent],
-    cell: SolvencyCell,
+    cell: withCellTooltip(({ type }) => solvencyCellTooltip(type), SolvencyCell),
     meta: {
       type: 'numeric',
       unit: 'percentage',

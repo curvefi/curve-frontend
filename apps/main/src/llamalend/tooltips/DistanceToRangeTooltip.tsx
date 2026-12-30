@@ -23,6 +23,8 @@ type DistanceToRangeRowsProps = {
   priceUnit: string
 }
 
+const FULL_LIQUIDATION_NOTE = t`Full liquidation depends on the liquidation buffer, not on the bottom of the range.`
+
 const DistanceToRangeRows = ({ userPrices: { data: rangePrices }, params, priceUnit }: DistanceToRangeRowsProps) => {
   const { data: bands } = useUserBands(params)
   const [bottom, top] = rangePrices ?? []
@@ -43,12 +45,16 @@ const DistanceToRangeRows = ({ userPrices: { data: rangePrices }, params, priceU
   )
 }
 
+const DistanceToRangeDescription = () => (
+  <TooltipDescription
+    text={t`Oracle price change needed to reach your liquidation range: negative above it, positive below it. Inside the range it shows "In range".`}
+  />
+)
+
 /** The definition, then the range rows when the position is given */
 export const DistanceToRangeTooltipContent = ({ rows }: { rows?: DistanceToRangeRowsProps }) => (
   <TooltipWrapper>
-    <TooltipDescription
-      text={t`Oracle price change needed to reach your liquidation range: negative above it, positive below it. Inside the range it shows "In range".`}
-    />
+    <DistanceToRangeDescription />
     <TooltipFormula
       formula={t`Distance = (p↑ − p) ÷ p above, (p↓ − p) ÷ p below`}
       terms={[
@@ -57,11 +63,22 @@ export const DistanceToRangeTooltipContent = ({ rows }: { rows?: DistanceToRange
       ]}
     />
     {rows && <DistanceToRangeRows {...rows} />}
-    <TooltipFooter>{t`Full liquidation depends on the liquidation buffer, not on the bottom of the range.`}</TooltipFooter>
+    <TooltipFooter>{FULL_LIQUIDATION_NOTE}</TooltipFooter>
   </TooltipWrapper>
 )
 
 export const distanceToRangeTooltip = (rows?: DistanceToRangeRowsProps) => ({
   title: DISTANCE_TO_RANGE_TITLE,
   body: <DistanceToRangeTooltipContent rows={rows} />,
+})
+
+/** A table cell explains itself with its own values: the formula stays in the column header */
+export const distanceToRangeCellTooltip = () => ({
+  title: DISTANCE_TO_RANGE_TITLE,
+  body: (
+    <TooltipWrapper>
+      <DistanceToRangeDescription />
+      <TooltipFooter>{FULL_LIQUIDATION_NOTE}</TooltipFooter>
+    </TooltipWrapper>
+  ),
 })

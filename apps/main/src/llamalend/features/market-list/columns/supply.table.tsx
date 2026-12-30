@@ -7,6 +7,7 @@ import { PercentCell } from '../cells/PercentCell'
 import { PriceCell } from '../cells/PriceCell'
 import { RateCell } from '../cells/RateCell/RateCell'
 import { UserSupplyRateTooltip } from '../cells/RateCell/SupplyRateLendTooltip'
+import { withCellTooltip } from '../cells/withCellTooltip'
 import { getUserIncentivesApr, getUserSupplyShare, getUserSupplyTotalApy } from '../user-position.utils'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
@@ -36,6 +37,12 @@ const userBoostColumn = columnHelper.accessor('lendingPosition.boostMultiplier',
   meta: { type: 'numeric' },
   sortUndefined: 'last',
 })
+
+/** No formula to keep out of the cell, so the header and the cell share it */
+const INCENTIVES_TOOLTIP = {
+  title: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
+  body: <SupplyIncentivesTooltipContent />,
+}
 
 const SUPPLY_TABLE_OPTIONS = {
   testId: 'supply',
@@ -82,16 +89,8 @@ export const SUPPLY_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(getUserIncentivesApr, {
         id: MarketColumnId.SupplyIncentivesApr,
         header: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
-        cell: PercentCell,
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: {
-            title: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
-            body: <SupplyIncentivesTooltipContent />,
-          },
-          defaultHidden: true,
-        },
+        cell: withCellTooltip(() => INCENTIVES_TOOLTIP, PercentCell),
+        meta: { type: 'numeric', unit: 'percentage', tooltip: INCENTIVES_TOOLTIP, defaultHidden: true },
         sortUndefined: 'last',
       }),
       adapt(liquidityUsdColumn, { meta: { defaultHidden: true } }),

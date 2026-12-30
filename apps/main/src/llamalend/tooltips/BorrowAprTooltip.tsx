@@ -130,11 +130,12 @@ export const borrowAprTooltip = (rows?: BorrowAprRowsProps) => ({
   body: <BorrowAprTooltipContent rows={rows} />,
 })
 
-/** A table cell shows the rows only: the column header holds the definition */
+/** A table cell explains itself with its own values: the formula stays in the column header */
 export const borrowAprCellTooltip = (rows: BorrowAprRowsProps) => ({
   title: BORROW_RATE_TITLE,
   body: (
     <TooltipWrapper>
+      <TooltipDescription text={BORROW_APR_DESCRIPTION} />
       <BorrowAprRows {...rows} />
     </TooltipWrapper>
   ),
