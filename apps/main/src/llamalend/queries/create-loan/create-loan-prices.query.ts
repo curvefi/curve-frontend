@@ -6,8 +6,8 @@ import { queryFactory } from '@ui/features/queries/factory'
 import { type FieldsOf } from '@ui/lib/validation/types'
 import type { CreateLoanDebtQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
-import { createLoanExpectedCollateralQueryKey } from './create-loan-expected-collateral.query'
-import { createLoanRouteMaxReceiveKey } from './create-loan-max-receive.query'
+import { getCreateLoanExpectedCollateralOptions } from './create-loan-expected-collateral.query'
+import { getCreateLoanRouteMaxReceiveOptions } from './create-loan-max-receive.query'
 
 type CreateLoanPricesReceiveParams = FieldsOf<CreateLoanDebtQuery>
 
@@ -59,7 +59,7 @@ export const { useQuery: useCreateLoanPrices, invalidate: invalidateCreateLoanPr
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({ requireDebt: true, ignoreMaxCollateral: true }),
   dependencies: params => [
-    createLoanRouteMaxReceiveKey(params),
-    ...notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),
+    getCreateLoanRouteMaxReceiveOptions(params),
+    ...notFalsy(params.leverageEnabled && getCreateLoanExpectedCollateralOptions(params)),
   ],
 })

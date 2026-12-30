@@ -10,7 +10,7 @@ const reverseBands = ([low, high]: number[]): Range<number> => [high, low]
  * Query to get the user's band positions in a market.
  * Returns reversed bands [high, low] for UI display.
  */
-export const { useQuery: useUserBands, queryKey: getUserBandsKey } = queryFactory({
+export const { useQuery: useUserBands, getQueryOptions: getUserBandsOptions } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams) =>
     ({ name: 'userBands', chainId, marketId, userAddress }) as const,
   queryFn: async ({ marketId, userAddress }: UserMarketQuery) =>

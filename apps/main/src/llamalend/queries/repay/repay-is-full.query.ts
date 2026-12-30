@@ -1,5 +1,5 @@
-import { repayExpectedBorrowedQueryKey } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
-import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
+import { getRepayExpectedBorrowedOptions } from '@/llamalend/queries/repay/repay-expected-borrowed.query'
+import { getUserStateOptions } from '@/llamalend/queries/user/user-state.query'
 import type { RepayQuery, RepayParams } from '@/llamalend/queries/validation/repay.types'
 import { repayValidationSuite } from '@/llamalend/queries/validation/repay.validation'
 import { queryFactory } from '@ui/features/queries/factory'
@@ -49,5 +49,5 @@ export const { useQuery: useRepayIsFull, invalidate: invalidateRepayIsFull } = q
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false, requireIsFull: false }),
-  dependencies: params => [getUserStateKey(params), repayExpectedBorrowedQueryKey(params)],
+  dependencies: params => [getUserStateOptions(params), getRepayExpectedBorrowedOptions(params)],
 })

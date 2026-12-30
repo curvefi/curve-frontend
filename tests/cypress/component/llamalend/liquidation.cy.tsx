@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
+import { setUserState } from '@/llamalend/queries/user/user-state.query'
 import { oneInt } from '@cy/support/generators'
 import {
   checkRepayDetailsLoaded,
@@ -23,7 +23,6 @@ import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mock
 import { setupMockedLlamalendComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
 import { TEST_ADDRESS } from '@cy/support/helpers/test-account'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
-import { queryClient } from '@ui/features/queries/query-client'
 
 const testCases: { approved: boolean; title: string }[] = [
   { approved: true, title: 'fills and submits (already approved)' },
@@ -100,8 +99,8 @@ describe('Soft Liquidation Forms (mocked)', () => {
       cy.get('[data-testid="reset-position-submit-button"]').should('not.be.disabled')
 
       cy.then(() =>
-        queryClient.setQueryData(
-          [getUserStateKey({ chainId: scenario.chainId, marketId: market.id, userAddress: TEST_ADDRESS })],
+        setUserState(
+          { chainId: scenario.chainId, marketId: market.id, userAddress: TEST_ADDRESS },
           { collateral: '10', convertedBorrowed: '8500', debt },
         ),
       )

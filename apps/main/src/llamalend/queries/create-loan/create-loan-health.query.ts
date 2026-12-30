@@ -7,8 +7,8 @@ import { decimal } from '@ui/lib/decimal'
 import type { FieldsOf } from '@ui/lib/validation/types'
 import type { CreateLoanDebtQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
-import { createLoanExpectedCollateralQueryKey } from './create-loan-expected-collateral.query'
-import { createLoanRouteMaxReceiveKey } from './create-loan-max-receive.query'
+import { getCreateLoanExpectedCollateralOptions } from './create-loan-expected-collateral.query'
+import { getCreateLoanRouteMaxReceiveOptions } from './create-loan-max-receive.query'
 
 type CreateLoanHealthQuery = CreateLoanDebtQuery & { isFull: boolean }
 type CreateLoanHealthParams = FieldsOf<CreateLoanHealthQuery>
@@ -70,7 +70,7 @@ export const { useQuery: useCreateLoanHealth, invalidate: invalidateCreateLoanHe
   category: 'llamalend.createLoan',
   validationSuite: createLoanQueryValidationSuite({ requireDebt: true, ignoreMaxCollateral: true }),
   dependencies: params => [
-    createLoanRouteMaxReceiveKey(params),
-    ...notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),
+    getCreateLoanRouteMaxReceiveOptions(params),
+    ...notFalsy(params.leverageEnabled && getCreateLoanExpectedCollateralOptions(params)),
   ],
 })
