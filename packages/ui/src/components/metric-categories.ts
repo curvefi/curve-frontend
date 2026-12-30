@@ -86,6 +86,7 @@ export const METRIC_CATEGORIES = {
 
   // DEX
   'dex.poolHeader': METRIC_TYPES.primaryStat,
+  'dex.poolActivity': METRIC_TYPES.secondaryStat,
   'dex.poolInformation': METRIC_TYPES.primaryStat,
   'dex.liquidityDensity': METRIC_TYPES.tertiaryStat,
   'dex.userLiquidityDetails': METRIC_TYPES.primaryStat,
@@ -101,6 +102,7 @@ export const METRIC_CATEGORIES = {
   'llamalend.marketCharts': METRIC_TYPES.secondaryStat,
   'llamalend.marketAdvancedDetailsSummary': METRIC_TYPES.secondaryStat,
   'llamalend.marketParticipants': METRIC_TYPES.secondaryStat,
+  'llamalend.marketActivity': METRIC_TYPES.secondaryStat,
   'llamalend.marketAdvancedDetails': METRIC_TYPES.responsiveDetail,
   'llamalend.marketListRates': METRIC_TYPES.primaryStat,
   'llamalend.marketListExpandedDetails': METRIC_TYPES.responsiveDetail,

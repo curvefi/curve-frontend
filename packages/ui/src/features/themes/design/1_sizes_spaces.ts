@@ -59,7 +59,7 @@ const MappedButtonSize = {
 
 const MappedBorderWidth = { thin: Sizing[10] } as const
 
-const MappedCardPadding = { sm: Spacing[400], md: Spacing[500], lg: Spacing[600] }
+const MappedCardPadding = { xs: Spacing[200], sm: Spacing[350], md: Spacing[400], lg: Spacing[500] }
 
 const MappedTabPadding = {
   extraSmall: { inline: Spacing[300] },
@@ -284,7 +284,7 @@ export const SizesAndSpaces = {
   Height: {
     modal: MappedModalHeight,
     table: {
-      events: '32rem', // 512px
+      events: '37rem', // 592px
       noResults: {
         sm: '8rem', // 128px
         lg: '25rem', // 400px

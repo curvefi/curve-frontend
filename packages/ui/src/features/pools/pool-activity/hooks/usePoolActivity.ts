@@ -70,35 +70,37 @@ export const toActivityRow = (
   }
 }
 
-export const usePoolActivity = ({
-  chainId,
-  blockchainId,
-  poolAddress,
-  poolTokens,
-  addressDisplay,
-  userAddress,
-}: {
-  chainId: number
-  blockchainId: Chain | undefined
-  poolAddress: Address
-  poolTokens: PoolTokens
-  addressDisplay: ActivityDisplay
-  userAddress?: Address
-}) => {
+export const usePoolActivity = (
+  {
+    chainId,
+    blockchainId,
+    poolAddress,
+    poolTokens,
+    addressDisplay,
+    userAddress,
+  }: {
+    chainId: number
+    blockchainId: Chain | undefined
+    poolAddress: Address
+    poolTokens: PoolTokens | undefined
+    addressDisplay: ActivityDisplay
+    userAddress?: Address
+  },
+  enabled = true,
+) => {
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
   const [kind, setKind] = useState<keyof typeof POOL_ACTIVITY_KINDS>()
   const columnVisibility = useActivityVisibility({ hasValue: true })
-  const activity = usePoolActivityQuery({
-    blockchainId,
-    poolAddress,
-    page: apiPage,
-    perPage: pagination.pageSize,
-    kinds: notFalsy(kind),
-  })
+  const activity = usePoolActivityQuery(
+    { blockchainId, poolAddress, page: apiPage, perPage: pagination.pageSize, kinds: notFalsy(kind) },
+    enabled && poolTokens != null,
+  )
 
   const table = useActivityTable({
     meta: { chainId, blockchainId, addressDisplay, userAddress },
-    query: mapQuery(activity, ({ events }) => events.map(event => toActivityRow(event, poolTokens))),
+    query: mapQuery(activity, ({ events }) =>
+      maybe(poolTokens, tokens => events.map(event => toActivityRow(event, tokens))),
+    ),
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount: getPageCount(activity.data?.count, pagination.pageSize),
