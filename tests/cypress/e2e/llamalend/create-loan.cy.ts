@@ -6,8 +6,13 @@ import {
   getLeverageMode,
   writeCreateLoanForm,
 } from '@cy/support/helpers/llamalend/forms/create-loan.helpers'
-import { getMarketVersion, getRunLoanKinds, isCreateLoanLeverageAvailable } from '@cy/support/helpers/llamalend/kinds'
-import { getMarketTitle, getMarketPath, oneLoanTestMarket } from '@cy/support/helpers/llamalend/markets.utils'
+import { getMarketVersion, isCreateLoanLeverageAvailable } from '@cy/support/helpers/llamalend/kinds'
+import {
+  getMarketTitle,
+  getMarketPath,
+  getRunLoanKinds,
+  oneLoanTestMarket,
+} from '@cy/support/helpers/llamalend/markets.utils'
 import { E2E_SCENARIO } from '@cy/support/helpers/llamalend/scenario/types'
 import { MarketVersion } from '@evm-ui/types/market'
 

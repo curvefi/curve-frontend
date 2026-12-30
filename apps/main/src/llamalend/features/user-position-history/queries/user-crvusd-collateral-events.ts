@@ -12,9 +12,12 @@ export const {
 } = queryFactory({
   queryKey: ({ blockchainId, userAddress, contractAddress }: UserContractParams) =>
     ({ name: 'userCrvUsdCollateralEvents', version: 2, blockchainId, userAddress, contractAddress }) as const,
-  queryFn: (params: UserContractQuery): Promise<UserCollateralEvents> =>
-    fetchWithPendingTxs(params, txHash =>
-      getUserMarketCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash),
+  queryFn: (params: UserContractQuery, options): Promise<UserCollateralEvents> =>
+    fetchWithPendingTxs(
+      params,
+      txHash =>
+        getUserMarketCollateralEvents(params.userAddress, params.blockchainId, params.contractAddress, txHash, options),
+      options,
     ),
   category: 'llamalend.user',
   validationSuite: userCollateralEventsValidationSuite,

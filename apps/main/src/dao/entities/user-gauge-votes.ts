@@ -4,7 +4,7 @@ import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 
 export const { useQuery: useUserGaugeVoteQuery, invalidate: invalidateUserGaugeVoteQuery } = queryFactory({
   queryKey: ({ userAddress }: { userAddress: string }) => ({ name: 'user-gauge-votes', userAddress }) as const,
-  queryFn: async ({ userAddress }: { userAddress: string }) => await getUserGaugeVotes(userAddress),
+  queryFn: async ({ userAddress }: { userAddress: string }, options) => await getUserGaugeVotes(userAddress, options),
   category: 'dao.user',
   validationSuite: EmptyValidationSuite,
 })

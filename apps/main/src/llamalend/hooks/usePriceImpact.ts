@@ -4,19 +4,19 @@ import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { fromWei } from '@evm-ui/utils'
 import { assert, maybe } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'
-import { q, type QueryProp } from '@ui/features/queries/util'
+import { constQ, q, type QueryProp } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import type { PriceImpact } from '@ui/lib/price-impact.util'
 import { calculatePriceImpact } from './useMarketRoutes'
 
 export const usePriceImpact = (
   {
-    selectedRoute: route,
+    selectedRoute,
     tokenIn,
     tokenOut,
     chainId,
   }: {
-    selectedRoute: RouteResponse | undefined
+    selectedRoute: QueryProp<RouteResponse | null> | undefined
     tokenIn: MarketToken | undefined
     tokenOut: MarketToken | undefined
     chainId: number
@@ -30,8 +30,8 @@ export const usePriceImpact = (
   const tokenOutDecimals = tokenOut?.decimals
 
   return combineQueries(
-    [inUsdRate, outUsdRate],
-    (tokenInUsdRate, tokenOutUsdRate) =>
+    [selectedRoute ?? constQ(null), inUsdRate, outUsdRate],
+    (route, tokenInUsdRate, tokenOutUsdRate) =>
       maybe(route, ({ amountIn, amountOut }) => {
         const inDecimals = assert(tokenInDecimals, 'TokenIn is required to calculate price impact')
         const outDecimals = assert(tokenOutDecimals, 'TokenOut is required to calculate price impact')

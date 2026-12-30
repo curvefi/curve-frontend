@@ -1,10 +1,10 @@
 import { notFalsyArray } from '@primitives/objects.utils'
-import type { FormControl } from './useFormValidation'
+import type { ValidatedForm } from './useFormValidation'
 
 export type RelatedField<T extends string = string> = T | { field: T[]; ignoreTouched: boolean }
 
 export const getFieldError = (
-  { errors, touchedFields }: FormControl['formState'],
+  { errors, touchedFields }: ValidatedForm<Record<string, unknown>>['formState'],
   name: string,
   relatedFields?: RelatedField[],
 ) =>

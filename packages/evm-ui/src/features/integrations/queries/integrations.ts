@@ -20,8 +20,8 @@ type IntegrationsResponse = {
 
 export const { useQuery: useIntegrations } = queryFactory({
   queryKey: () => ({ name: 'integrations' }) as const,
-  queryFn: async () => {
-    const resp = await fetchJson<IntegrationsResponse>(INTEGRATIONS_URL)
+  queryFn: async (_, options) => {
+    const resp = await fetchJson<IntegrationsResponse>(INTEGRATIONS_URL, options)
     return parseIntegrationsList(resp)
   },
   validationSuite: EmptyValidationSuite,

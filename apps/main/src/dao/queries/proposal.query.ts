@@ -14,17 +14,20 @@ const { useQuery: useProposal, invalidate } = queryFactory({
     proposalType: ProposalType
     txHash?: string
   }) => ({ name: 'proposal', proposalId, proposalType, txHash }) as const,
-  queryFn: async ({
-    proposalId,
-    proposalType,
-    txHash,
-  }: {
-    proposalId: number
-    proposalType: ProposalType
-    // txHash is passed to force the API to update after fe. casting a vote or a proposal execution
-    txHash?: string
-  }) => {
-    const proposal = await getProposal(proposalId, proposalType, txHash)
+  queryFn: async (
+    {
+      proposalId,
+      proposalType,
+      txHash,
+    }: {
+      proposalId: number
+      proposalType: ProposalType
+      // txHash is passed to force the API to update after fe. casting a vote or a proposal execution
+      txHash?: string
+    },
+    options,
+  ) => {
+    const proposal = await getProposal(proposalId, proposalType, txHash, options)
     return {
       ...parseProposalData(proposal),
       votes: proposal.votes

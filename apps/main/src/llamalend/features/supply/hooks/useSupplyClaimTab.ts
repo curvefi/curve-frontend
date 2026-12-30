@@ -40,11 +40,7 @@ export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { n
 
   const table = useCurveTable({
     columns: CLAIM_TAB_COLUMNS,
-    query: q({
-      data: tableData,
-      isLoading: isClaimablesLoading,
-      error: claimableCrvError ?? claimableRewardsError ?? null,
-    }),
+    query: q({ data: tableData, isLoading: isClaimablesLoading, error: claimableCrvError ?? claimableRewardsError }),
   })
 
   const {
@@ -74,6 +70,6 @@ export const useSupplyClaimTab = <ChainId extends LlamaChainId>({ network }: { n
     isRewardsPending: isClaimRewardsPending,
     isCrvLoading: isClaimCrvPending || marketQuery.isLoading,
     isRewardsLoading: isClaimRewardsPending || marketQuery.isLoading,
-    error: claimCrvError ?? claimRewardsError ?? claimableCrvError ?? claimableRewardsError ?? usdRateError,
+    error: claimCrvError ?? claimRewardsError ?? usdRateError,
   }
 }

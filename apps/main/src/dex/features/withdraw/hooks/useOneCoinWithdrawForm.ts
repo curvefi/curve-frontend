@@ -121,7 +121,6 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
       : undefined,
     wallet: { connect, isConnected: !!wallet, isConnecting: isLoading(connectState) },
     userAddress,
-    onSlippageChange: (slippage: Decimal) => update({ slippage }, { mode: 'immediate' }),
     onCoinChange: (tokenIndex: number) => reset({ ...userDefaultValues, tokenIndex }),
     onMax,
     onAmountChange: (amount: Decimal | undefined) =>

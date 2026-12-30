@@ -16,9 +16,10 @@ export const {
 } = queryFactory({
   queryKey: ({ chainId, userAddress }: UserChainParams) =>
     ({ name: 'getUserPoolFullPositions', version: 2, chainId, userAddress }) as const,
-  queryFn: async ({ chainId, userAddress }: UserChainQuery) => {
+  queryFn: async ({ chainId, userAddress }: UserChainQuery, options) => {
     const positions = await paginate(
-      async (page, pagination) => (await getUserPoolPositions({ chainId, userAddress, page, pagination })).positions,
+      async (page, pagination) =>
+        (await getUserPoolPositions({ chainId, userAddress, page, pagination }, options)).positions,
       { page: 1, offset: MAX_USER_POOL_PAGE_SIZE },
     )
 
