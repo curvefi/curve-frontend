@@ -1,4 +1,5 @@
-import { type MouseEvent, useEffect } from 'react'
+import type { MouseEvent } from 'react'
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import FormControl from '@mui/material/FormControl'
 import FormHelperText from '@mui/material/FormHelperText'
@@ -11,6 +12,8 @@ import Typography from '@mui/material/Typography'
 import type { Address } from '@primitives/address.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { ModalDialog } from '@ui/components/ModalDialog'
+import { getErrorMessage } from '@ui/features/errors/errors.util'
+import { useFormSync } from '@ui/features/forms/useFormSync'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import { type ContactMethod, type ErrorContext, useErrorReportForm } from './useErrorReportForm'
@@ -35,34 +38,38 @@ export const ErrorReportModal = ({
   context,
   userAddress,
 }: ErrorReportModalProps & { userAddress?: Address | Nullish }) => {
-  const {
-    form,
-    values: { address, contact, contactMethod, description },
-    onSubmit,
-  } = useErrorReportForm(context, onClose)
-  const { update: updateForm } = form
+  const { form, onSubmit, error, reset } = useErrorReportForm(context, onClose)
+  const { address, contact, contactMethod, description } = form.values
   const { label, placeholder } = contactCopyByMethod[contactMethod]
 
-  useEffect(() => {
-    if (isOpen && userAddress) updateForm({ address: userAddress }, { automated: true })
-  }, [isOpen, updateForm, userAddress])
+  useFormSync(form, { address: userAddress ?? undefined }, isOpen && !!userAddress)
 
   return (
     <ModalDialog
       open={isOpen}
       onClose={onClose}
+      onTransitionExited={reset}
+      formProps={{ onSubmit }}
       title={t`Submit error report`}
       compact
       footer={
-        <Button
-          fullWidth
-          onClick={event => void onSubmit(event)}
-          data-testid="submit-error-report-submit"
-          variant="contained"
-          disabled={!form.formState.isValid}
-        >
-          {t`Submit report`}
-        </Button>
+        <Stack sx={{ gap: Spacing.sm, flexGrow: 1 }}>
+          {error && (
+            <Alert severity="error">
+              {getErrorMessage(error, t`Unable to submit error report. Please try again.`)}
+            </Alert>
+          )}
+          <Button
+            fullWidth
+            type="submit"
+            data-testid="submit-error-report-submit"
+            variant="contained"
+            loading={form.formState.isSubmitting}
+            disabled={form.isDisabled}
+          >
+            {t`Submit report`}
+          </Button>
+        </Stack>
       }
       width="xl"
     >
@@ -81,8 +88,8 @@ export const ErrorReportModal = ({
           <TextField
             fullWidth
             placeholder={t`0xab4ed...`}
-            value={address}
-            onChange={event => updateForm({ address: event.target.value })}
+            value={address ?? ''}
+            onChange={event => form.update({ address: event.target.value }, { mode: 'immediate' })}
             slotProps={{ htmlInput: { 'data-testid': 'submit-error-report-address' } }}
           />
           <FormHelperText>{t`Submit your address so we can reproduce the issue`}</FormHelperText>
@@ -93,7 +100,7 @@ export const ErrorReportModal = ({
           value={contactMethod}
           onChange={(_event: MouseEvent<HTMLElement>, nextValue: ContactMethod | null) => {
             if (!nextValue) return // ToggleButtonGroup sets null when clicking the selected value; keep the current selection.
-            updateForm({ contactMethod: nextValue })
+            form.update({ contactMethod: nextValue }, { mode: 'immediate' })
           }}
           size="small"
           data-testid="submit-error-report-contact-method"
@@ -109,8 +116,8 @@ export const ErrorReportModal = ({
           <TextField
             fullWidth
             placeholder={placeholder}
-            value={contact}
-            onChange={event => updateForm({ contact: event.target.value })}
+            value={contact ?? ''}
+            onChange={event => form.update({ contact: event.target.value }, { mode: 'immediate' })}
             slotProps={{
               htmlInput: { 'data-testid': 'submit-error-report-contact', 'aria-label': label || t`Contact` },
             }}
@@ -125,8 +132,8 @@ export const ErrorReportModal = ({
             multiline
             minRows={8}
             placeholder={t`I clicked on "X" and then hit "confirm"...`}
-            value={description}
-            onChange={event => updateForm({ description: event.target.value })}
+            value={description ?? ''}
+            onChange={event => form.update({ description: event.target.value }, { mode: 'immediate' })}
             slotProps={{ htmlInput: { 'data-testid': 'submit-error-report-description' } }}
           />
         </FormControl>

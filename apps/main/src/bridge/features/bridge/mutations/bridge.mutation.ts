@@ -1,35 +1,26 @@
-import { useCallback } from 'react'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Hex } from '@primitives/address.utils'
-import type { Decimal } from '@primitives/decimal.utils'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
-import type { BridgeForm } from '../hooks/useBridgeForm'
 import { fetchBridgeCost } from '../queries/bridge-cost.query'
-import { bridgeFormValidationSuite } from '../validation/bridge.validation'
+import type { BridgeForm, BridgeFormContext, BridgeMutation } from '../types'
+import { bridgeMutationValidationSuite } from '../validation/bridge.validation'
 
-type BridgeMutation = { amount: Decimal }
-
-type BridgeOptions = { chainId: number; onReset: () => void }
-
-export const useBridgeMutation = ({ chainId, ...props }: BridgeOptions) => {
-  const { mutate, error, isPending } = useEvmMutation<BridgeMutation>({
-    mutationKey: [{ chainId, name: 'bridge' }] as const,
-    mutationFn: async ({ amount }) => {
+export const useBridgeMutation = ({ context, onReset }: { context: BridgeFormContext; onReset: () => void }) => {
+  const { mutate, error, isPending } = useEvmMutation<BridgeMutation, BridgeFormContext>({
+    mutationKey: [{ chainId: context.chainId, name: 'bridge' }] as const,
+    mutationFn: async ({ amount, chainId }) => {
       const curve = requireLib('curveApi')
       await fetchBridgeCost({ chainId }) // Must be called before bridging to cache the value
       return await curve.fastBridge.bridge(amount).then(({ hash }) => ({ hash: hash as Hex }))
     },
-    validationSuite: bridgeFormValidationSuite,
-    context: { chainId },
+    validationSuite: bridgeMutationValidationSuite,
+    context,
     pendingMessage: mutation => t`Bridging... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Bridged! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
-    ...props,
+    onReset,
   })
 
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  const onSubmit = useCallback(async (form: BridgeForm) => mutate(form as BridgeMutation), [mutate])
-
-  return { onSubmit, mutate, error, isPending }
+  return { onSubmit: (form: BridgeForm) => mutate(form as BridgeMutation), mutate, error, isPending }
 }

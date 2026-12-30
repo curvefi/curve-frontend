@@ -4,32 +4,22 @@ import { BridgeAmount, type BridgeAmountProps } from './BridgeAmount'
 import { BridgeButton, type BridgeButtonProps } from './BridgeButton'
 import { BridgeTargets, type BridgeTargetsProps } from './BridgeTargets'
 
-export type BridgeFormContentParams = Omit<
-  BridgeButtonProps,
-  'disableBridge' | 'disableConnect' | 'disableChangeNetwork'
-> &
+export type BridgeFormContentParams = Omit<BridgeButtonProps, 'disableChangeNetwork' | 'disableBridge'> &
   Pick<BridgeTargetsProps, 'networks' | 'tvls' | 'fromChainId' | 'onNetworkSelected'> &
-  Pick<BridgeAmountProps, 'amount' | 'onAmount' | 'walletBalance' | 'inputBalanceUsd'> & {
-    bridgeDisabledAlert?: Pick<BridgeAlert, 'alertType' | 'message'>
-    loading: boolean
-    isDebouncing: boolean
-  }
+  Omit<BridgeAmountProps, 'disabled'> & { bridgeDisabledAlert?: Pick<BridgeAlert, 'alertType' | 'message'> }
 
 export const BridgeFormContent = ({
   networks,
   tvls,
   fromChainId,
-  amount,
+  form,
   walletBalance,
   inputBalanceUsd,
   bridgeDisabledAlert,
-  loading,
-  isDebouncing,
   isPending,
   isApproved,
   isConnected,
   isWrongNetwork,
-  onAmount,
   onSubmit,
   onChangeNetwork,
   onNetworkSelected,
@@ -39,25 +29,19 @@ export const BridgeFormContent = ({
       networks={networks}
       tvls={tvls}
       fromChainId={fromChainId}
-      disabled={loading}
-      loading={loading}
+      disabled={isPending}
+      loading={!networks.length}
       onNetworkSelected={onNetworkSelected}
     />
 
-    <BridgeAmount
-      disabled={loading || !isConnected || !!isWrongNetwork}
-      amount={amount}
-      walletBalance={walletBalance}
-      inputBalanceUsd={inputBalanceUsd}
-      onAmount={onAmount}
-    />
+    <BridgeAmount disabled={isPending} form={form} walletBalance={walletBalance} inputBalanceUsd={inputBalanceUsd} />
 
     {bridgeDisabledAlert ? (
       <AlertDisableForm>{bridgeDisabledAlert.message}</AlertDisableForm>
     ) : (
       <BridgeButton
-        disableChangeNetwork={loading}
-        disableBridge={!!amount.error || !amount.data || loading || isDebouncing || isApproved == null}
+        disableChangeNetwork={!networks.length || isPending}
+        disableBridge={form.isDisabled}
         isPending={isPending}
         isApproved={isApproved}
         isConnected={isConnected}

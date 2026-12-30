@@ -45,7 +45,7 @@ export const SlippageSettingsModal = ({
       footer={
         <Stack sx={{ gap: Spacing.sm, flexGrow: 1 }}>
           <Button
-            disabled={!form.formState.isValid}
+            disabled={form.isDisabled}
             fullWidth
             type={form.formState.isDirty ? 'submit' : 'button'}
             data-testid="slippage-save-button"

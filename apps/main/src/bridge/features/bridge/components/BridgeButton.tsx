@@ -5,10 +5,10 @@ import { t } from '@ui/lib/i18n'
 export type BridgeButtonProps = {
   disableBridge: boolean
   disableChangeNetwork: boolean
-  isPending: boolean | undefined
+  isPending: boolean
   isApproved: boolean | undefined
   isConnected: boolean
-  isWrongNetwork: boolean | undefined
+  isWrongNetwork: boolean
   onSubmit?: () => void
   onChangeNetwork: () => void
 }
@@ -38,7 +38,7 @@ export const BridgeButton = ({
         size="small"
         type="submit"
         loading={isPending}
-        disabled={disableBridge || isPending}
+        disabled={disableBridge}
         data-testid="bridge-submit-button"
         onClick={onSubmit}
       >

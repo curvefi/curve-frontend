@@ -1,38 +1,25 @@
-import { useCallback } from 'react'
 import { requireLib } from '@evm-ui/features/connect-wallet'
-import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
+import { useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Hex } from '@primitives/address.utils'
-import type { Decimal } from '@primitives/decimal.utils'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
-import type { BridgeForm } from '../hooks/useBridgeForm'
-import { bridgeFormValidationSuite } from '../validation/bridge.validation'
+import { invalidateBridgeIsApproved } from '../queries/bridge-is-approved'
+import type { BridgeForm, BridgeFormContext, BridgeMutation } from '../types'
+import { bridgeMutationValidationSuite } from '../validation/bridge.validation'
 
-type BridgeApproveMutation = { amount: Decimal }
-
-type BridgeApproveOptions = {
-  chainId: number
-  syncWithChain: SyncWithChain<BridgeApproveMutation>
-  onReset: () => void
-}
-
-export const useBridgeApproveMutation = ({ chainId, syncWithChain, ...props }: BridgeApproveOptions) => {
-  const { mutate, error, isPending } = useEvmMutation<BridgeApproveMutation>({
-    mutationKey: [{ chainId, name: 'bridge-approve' }] as const,
+export const useBridgeApproveMutation = (context: BridgeFormContext) => {
+  const { mutate, error, isPending } = useEvmMutation<BridgeMutation, BridgeFormContext>({
+    mutationKey: [{ chainId: context.chainId, name: 'bridge-approve' }] as const,
     mutationFn: async ({ amount }) =>
       await requireLib('curveApi')
         .fastBridge.approve(amount)
         .then(([hash]) => ({ hash: hash as Hex })),
-    validationSuite: bridgeFormValidationSuite,
-    context: { chainId },
+    validationSuite: bridgeMutationValidationSuite,
+    context,
     pendingMessage: mutation => t`Approving... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Approved! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
-    syncWithChain,
-    ...props,
+    syncWithChain: (_data, _receipt, params) => invalidateBridgeIsApproved(params),
   })
 
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  const onSubmit = useCallback(async (form: BridgeForm) => mutate(form as BridgeApproveMutation), [mutate])
-
-  return { onSubmit, mutate, error, isPending }
+  return { onSubmit: (form: BridgeForm) => mutate(form as BridgeMutation), mutate, error, isPending }
 }

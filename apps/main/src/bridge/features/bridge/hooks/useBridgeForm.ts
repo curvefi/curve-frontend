@@ -1,127 +1,74 @@
-import { noop } from 'lodash'
 import { useMemo } from 'react'
 import { useConnection } from 'wagmi'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { useTokenBalance } from '@evm-ui/hooks/useTokenBalance'
 import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
-import type { NetworkDef } from '@legacy-ui/utils'
 import type { Address } from '@primitives/address.utils'
-import type { Decimal } from '@primitives/decimal.utils'
-import { useFormSync, useForm } from '@ui/features/forms'
-import { useFormDebounce } from '@ui/hooks/useDebounce'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { mapQuery, q } from '@ui/features/queries/util'
+import type { BridgeFormParams } from '../BridgeFormTabs'
 import { useBridgeApproveMutation } from '../mutations/approve.mutation'
 import { useBridgeMutation } from '../mutations/bridge.mutation'
 import { useBridgeApproveGasEstimate } from '../queries/bridge-approve-gas-estimate'
 import { useBridgeCapacity } from '../queries/bridge-capacity.query'
 import { useBridgeCost } from '../queries/bridge-cost.query'
 import { useBridgeGasEstimate } from '../queries/bridge-gas-estimate'
-import { invalidateBridgeIsApproved, useBridgeIsApproved } from '../queries/bridge-is-approved'
+import { useBridgeIsApproved } from '../queries/bridge-is-approved'
+import type { BridgeFormContext, BridgeFormValues } from '../types'
 import { bridgeFormValidationSuite } from '../validation/bridge.validation'
 
-export type BridgeForm = {
-  fromChainId: number | undefined
-  amount: Decimal | undefined
-
-  // Validation fields
-  min: number | undefined
-  max: number | undefined
-  walletBalance: Decimal | undefined
-}
-
-const bridgeQueryDefaults = { amount: undefined } as const
-
-/** Debounce amount-dependent queries while preserving current chain and wallet context. */
-const useBridgeParams = ({
-  chainId,
-  userAddress,
-  amount,
-}: BridgeForm & { chainId: number | undefined; userAddress: Address | undefined }) =>
-  useFormDebounce({ chainId, userAddress, amount }, bridgeQueryDefaults)
-
-const userDefaultValues = { fromChainId: undefined, amount: undefined }
-
-const emptyBridgeForm = () =>
-  ({ ...userDefaultValues, min: undefined, max: undefined, walletBalance: undefined }) satisfies BridgeForm
-
-const formProps = { validation: bridgeFormValidationSuite, defaultValues: emptyBridgeForm() }
-
-export const useBridgeForm = ({ chainId, networks }: { chainId: number; networks: Record<number, NetworkDef> }) => {
-  const form = useForm<BridgeForm>(formProps)
-
-  const { values, formState } = form
-
-  const { address: userAddress } = useConnection()
-  const [params, isDebouncing] = useBridgeParams({ chainId, userAddress, ...values })
-
-  // Fetch wallet balance for UI and form validation
+export const useBridgeForm = ({ chainId, networks }: BridgeFormParams) => {
+  const { address: userAddress, isConnected } = useConnection()
+  const inputs = useFormValues<BridgeFormValues, BridgeFormContext>({
+    defaultValues: { amount: undefined },
+    context: { chainId, userAddress },
+  })
+  const { params } = inputs
   const { curveApi: curve } = useCurve()
   const bridgeNetworks = useMemo(() => curve?.fastBridge.getSupportedNetworks() ?? [], [curve?.fastBridge])
-  const { data: crvUsdBalance, isLoading: crvUsdBalanceLoading } = useTokenBalance({
-    ...params,
-    tokenAddress: bridgeNetworks.find(network => network.chainId === chainId)?.crvUsdAddress as Address,
-  })
-
-  const walletBalance = useMemo(
-    () => ({ balance: crvUsdBalance, loading: crvUsdBalanceLoading }),
-    [crvUsdBalance, crvUsdBalanceLoading],
+  const supportedNetworks = useMemo(
+    () => Object.values(networks).filter(network => bridgeNetworks.some(({ chainId }) => chainId === network.chainId)),
+    [networks, bridgeNetworks],
   )
-
-  useFormSync(form, { walletBalance: walletBalance.balance })
-
-  // Fetch bridge capacity for form validation
-  const { data: capacity, isLoading: capacityLoading } = useBridgeCapacity({ chainId })
-
-  useFormSync(form, { min: capacity?.min, max: capacity?.max })
-
-  // Approve mutation (High chane it'll get merged into the bridge mutation later on as it deviates from the usual approve/execute flow with a single button click)
+  // The chain selector updates the URL. Offer the first supported network when the route is unsupported.
+  const fromChainId = (supportedNetworks.find(network => network.chainId === chainId) ?? supportedNetworks[0])?.chainId
+  const isWrongNetwork = fromChainId != null && chainId !== fromChainId
+  const walletBalance = useTokenBalance({
+    ...inputs.context,
+    tokenAddress: bridgeNetworks.find(network => network.chainId === chainId)?.crvUsdAddress as Address | undefined,
+  })
+  const capacity = useBridgeCapacity(inputs.context)
   const isApproved = useBridgeIsApproved(params)
   const {
     onSubmit: onSubmitApprove,
     isPending: isApproving,
     error: approveError,
-  } = useBridgeApproveMutation({
-    chainId,
-    syncWithChain: async () => await invalidateBridgeIsApproved(params),
-    onReset: noop, // don't reset on approval, keep the values
-  })
+  } = useBridgeApproveMutation(inputs.context)
 
   // Bridge mutation
   const {
     onSubmit: onSubmitBridge,
     isPending: isBridging,
     error: bridgeError,
-  } = useBridgeMutation({ chainId, onReset: () => form.reset(userDefaultValues) })
+  } = useBridgeMutation({ context: inputs.context, onReset: inputs.reset })
 
-  /**
-   * Set fromChainId to the chainId passed to this form, which is the chain from the URL.
-   * If no valid chain id could be found we pick the first supported one.
-   * This might sound a bit weird at first glance, why not set the form value from an event fired by the chain selector?
-   * Well, the ChainList feature instantly changes the URL rather than fire a proper callback, and I don't want to refactor it.
-   */
-  const supportedNetworks = useMemo(
-    () =>
-      Object.values(networks).filter(({ chainId }) => bridgeNetworks.map(({ chainId }) => chainId).includes(chainId)),
-    [networks, bridgeNetworks],
-  )
-
-  const network = supportedNetworks.find(network => network.chainId === chainId)
-  useFormSync(form, { fromChainId: network?.chainId ?? supportedNetworks[0]?.chainId })
-
-  // Form errors
-  const formErrors = form.formState.visibleErrors
-  const amountError = formErrors.find(([field]) => field === 'amount')?.[1]
+  const isLoading = !supportedNetworks.length || walletBalance.isLoading || capacity.isLoading
+  const form = useFormValidation({
+    inputs,
+    validation: bridgeFormValidationSuite,
+    computed: { min: mapQuery(capacity, c => c.min), max: mapQuery(capacity, c => c.max), walletBalance },
+    isSubmitting: isBridging || isApproving,
+    disabled: isWrongNetwork || isLoading || isApproved.data == null,
+  })
 
   return {
     form,
-    values,
-    isDebouncing,
-    isLoading: !supportedNetworks.length || crvUsdBalanceLoading || capacityLoading,
-    walletBalance,
+    fromChainId,
+    walletBalance: q(walletBalance),
     supportedNetworks,
-    userAddress,
-
-    // Bridge mutation
-    isPending: formState.isSubmitting || isBridging || isApproving,
+    isConnected,
+    isWrongNetwork,
     isApproved,
 
     // Action infos
@@ -132,11 +79,7 @@ export const useBridgeForm = ({ chainId, networks }: { chainId: number; networks
       useActionEstimate: useBridgeGasEstimate,
     })(params),
 
-    // Errors
-    amountError,
-    approveError,
-    bridgeError,
-    formErrors,
+    error: approveError ?? bridgeError ?? form.error,
 
     onSubmit: form.handleSubmit(isApproved.data ? onSubmitBridge : onSubmitApprove),
   }

@@ -2,49 +2,29 @@ import { group, test } from 'vest'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
-import type { Amount } from '@primitives/decimal.utils'
-import type { Nullish } from '@primitives/objects.utils'
 import { chainValidationGroup } from '@ui/lib/validation/chain-validation'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
-import type { BridgeForm } from '../hooks/useBridgeForm'
-import type { BridgeParams } from '../types'
+import type { BridgeForm, BridgeParams } from '../types'
 
-type FieldAmount = Amount | Nullish
-
-const validateAmountGroup = ({
-  amount,
-  min,
-  max,
-  walletBalance,
-}: {
-  amount: FieldAmount
-  min: FieldAmount
-  max: FieldAmount
-  walletBalance: FieldAmount
-}): void => {
+const validateAmountGroup = ({ amount, min, max, walletBalance }: BridgeForm) =>
   group('amountValidation', () => {
-    test('amount', `Bridge amount must be a non-negative number`, () => {
-      if (amount == null) return
+    test('amount', 'Bridge amount must be greater than zero', () => {
       enforce(amount).isNumeric().gt(0)
     })
-
-    test('amount', `Bridge amount cannot be less than min amount (${min} crvUSD) `, () => {
-      if (min == null) return
-      enforce(amount).isNumeric().gte(min)
+    test('min', `Bridge amount cannot be less than min amount (${min} crvUSD)`, () => {
+      enforce(min).isNotNullish()
+      if (amount != null) enforce(min).lte(amount)
     })
-
-    test('amount', `Bridge amount cannot exceed max amount (${max} crvUSD) `, () => {
-      if (max == null) return
-      enforce(amount).isNumeric().lte(max)
+    test('max', `Bridge amount cannot exceed max amount (${max} crvUSD)`, () => {
+      enforce(max).isNotNullish()
+      if (amount != null) enforce(max).gte(amount)
     })
-
-    test('amount', `Bridge amount cannot exceed wallet balance`, () => {
-      if (walletBalance == null) return
-      enforce(amount).isNumeric().lte(walletBalance)
+    test('walletBalance', 'Bridge amount cannot exceed wallet balance', () => {
+      enforce(walletBalance).isNotNullish()
+      if (amount != null) enforce(walletBalance).gte(amount)
     })
   })
-}
 
 export const validateSupportedNetworkGroup = ({ chainId }: Pick<BridgeParams, 'chainId'>): void => {
   group('supportedNetwork', () => {
@@ -59,11 +39,13 @@ export const validateSupportedNetworkGroup = ({ chainId }: Pick<BridgeParams, 'c
   })
 }
 
-export const bridgeFormValidationSuite = createValidationSuite(
-  ({ fromChainId, amount, min, max, walletBalance }: BridgeForm) => {
-    chainValidationGroup({ chainId: fromChainId })
-    curveApiValidationGroup({ chainId: fromChainId })
-    validateAmountGroup({ amount, min, max, walletBalance })
+export const bridgeFormValidationSuite = createValidationSuite(validateAmountGroup)
+
+export const bridgeMutationValidationSuite = createValidationSuite(
+  (params: BridgeForm & Pick<BridgeParams, 'chainId'>) => {
+    chainValidationGroup(params)
+    curveApiValidationGroup(params)
+    validateAmountGroup(params)
   },
 )
 

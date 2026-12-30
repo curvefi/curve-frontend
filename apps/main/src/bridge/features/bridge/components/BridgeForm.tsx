@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { useConnection } from 'wagmi'
 import { getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import { bridgePages } from '@evm-ui/shared/routes'
@@ -24,27 +23,22 @@ export const BridgeForm = ({
   networks,
   bridgeDisabledAlert,
 }: BridgeFormParams & { bridgeDisabledAlert?: Pick<BridgeAlert, 'alertType' | 'message'> }) => {
-  const { isConnected } = useConnection()
   const navigate = useNavigate()
 
   const {
     form,
-    values: { fromChainId, amount },
-    isLoading,
-    isDebouncing,
+    fromChainId,
+    isConnected,
+    isWrongNetwork,
     walletBalance,
     supportedNetworks,
-    isPending,
     isApproved,
     bridgeCost,
     gas,
-    amountError,
-    approveError,
-    bridgeError,
-    formErrors,
-    userAddress,
+    error,
     onSubmit,
   } = useBridgeForm({ chainId, networks })
+  const { amount } = form.values
 
   // Fetch usd rate for input usd value. We only care about the mainnet rate.
   const { data: crvUsdRate } = useTokenUsdRate({ chainId: Chain.Ethereum, tokenAddress: CRVUSD_ADDRESS })
@@ -72,25 +66,22 @@ export const BridgeForm = ({
         networks={supportedNetworks}
         tvls={useNetworksTVL('lending')}
         fromChainId={fromChainId}
-        amount={q({ data: amount, isLoading: false, error: amountError ? new Error(amountError) : null })}
+        form={form}
         walletBalance={walletBalance}
         inputBalanceUsd={inputBalanceUsd}
         bridgeDisabledAlert={bridgeDisabledAlert}
-        loading={isLoading}
-        isDebouncing={isDebouncing}
-        isPending={isPending}
+        isPending={form.formState.isSubmitting}
         isApproved={isApproved?.data}
         isConnected={isConnected}
-        isWrongNetwork={fromChainId != null && chainId !== fromChainId}
-        onAmount={amount => form.update({ amount })}
+        isWrongNetwork={isWrongNetwork}
         onChangeNetwork={() => navigate(bridgePages.root({ blockchainId: requireBlockchainId(fromChainId as Chain) }))}
       />
 
       <FormAlerts
-        error={approveError ?? bridgeError}
-        formErrors={formErrors}
-        handledErrors={['amount']}
-        userAddress={userAddress}
+        error={error}
+        formErrors={form.formState.visibleErrors}
+        handledErrors={['amount', 'min', 'max', 'walletBalance']}
+        userAddress={form.context.userAddress}
       />
     </Form>
   )

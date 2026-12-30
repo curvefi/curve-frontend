@@ -1,36 +1,40 @@
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { Nullish } from '@primitives/objects.utils'
 import { normalize } from '@sentry/core'
-import { getErrorMessage } from '@ui/features/errors/errors.util'
-import { useForm } from '@ui/features/forms'
+import { useMutation } from '@tanstack/react-query'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
+import { queryClient } from '@ui/features/queries/query-client'
 import { captureUserReport } from '@ui/features/sentry'
+import { EmptyValidationSuite } from '@ui/lib/validation/lib'
 
 export type ContactMethod = 'email' | 'telegram' | 'discord'
 
 export type ErrorContext = { error: unknown; title: ReactNode; subtitle: ReactNode | Nullish }
 
 export type ErrorReportFormValues = {
-  address: string
+  address: string | undefined
   contactMethod: ContactMethod
-  contact: string
-  description: string
-  context?: ErrorContext
+  contact: string | undefined
+  description: string | undefined
 }
 
-export const useErrorReportForm = ({ error, ...context }: ErrorContext, onClose: () => void) => {
-  const form = useForm<ErrorReportFormValues>({
-    defaultValues: { address: '', contactMethod: 'email', contact: '', description: '' },
-  })
-  return {
-    form,
-    values: form.values,
-    onSubmit: form.handleSubmit(async formData => {
-      try {
-        await captureUserReport(error, {
+function useErrorReportMutation(onClose: () => void, { error, ...reportContext }: ErrorContext) {
+  const {
+    mutate,
+    error: submitError,
+    isPending,
+    reset,
+  } = useMutation(
+    {
+      mutationKey: ['submit-error-report'],
+      onSuccess: onClose,
+      mutationFn: (formData: ErrorReportFormValues) =>
+        captureUserReport(error, {
           formData,
           url: window.location.href,
           context: {
-            ...context,
+            ...reportContext,
             // stringify error because sentry will simply call .toString() on non-Error objects
             error:
               typeof error == 'string'
@@ -43,12 +47,19 @@ export const useErrorReportForm = ({ error, ...context }: ErrorContext, onClose:
                     ),
                   ),
           },
-        })
-        onClose()
-      } catch (e) {
-        console.warn(e)
-        form.setError('root', { type: 'server', message: getErrorMessage(e, 'Unable to submit error report') })
-      }
-    }),
-  }
+        }),
+    },
+    queryClient, // root error boundary can be rendered outside QueryProvider, passing client allows useMutation to work
+  )
+  return { mutate, error: submitError, isPending, reset }
+}
+
+export const useErrorReportForm = (context: ErrorContext, onClose: () => void) => {
+  const inputs = useFormValues<ErrorReportFormValues, ErrorContext>({
+    defaultValues: { address: undefined, contactMethod: 'email', contact: undefined, description: undefined },
+    context,
+  })
+  const { mutate, error, isPending, reset } = useErrorReportMutation(onClose, context)
+  const form = useFormValidation({ inputs, validation: EmptyValidationSuite, computed: {}, isSubmitting: isPending })
+  return { form, error, reset, onSubmit: form.handleSubmit(mutate) }
 }
