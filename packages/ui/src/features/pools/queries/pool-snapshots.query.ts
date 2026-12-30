@@ -14,8 +14,8 @@ const defaultEnd = () => Math.floor(Date.now() / 1000)
 const { useQuery: usePoolSnapshotsQuery } = queryFactory({
   queryKey: ({ blockchainId, poolAddress, start, end, unit }: PoolSnapshotsParams) =>
     ({ name: 'pool-snapshots', blockchainId, poolAddress, start, end, unit }) as const,
-  queryFn: async ({ blockchainId, poolAddress, start, end, unit = 'none' }: GetPoolSnapshotsParams) =>
-    getPoolSnapshots({ blockchainId, poolAddress, start, end, unit }),
+  queryFn: async ({ blockchainId, poolAddress, start, end, unit = 'none' }: GetPoolSnapshotsParams, options) =>
+    getPoolSnapshots({ blockchainId, poolAddress, start, end, unit }, options),
   validationSuite: createValidationSuite(({ blockchainId, poolAddress }: PoolSnapshotsParams) => {
     pricesApiContractValidationGroup({ blockchainId, contractAddress: poolAddress })
   }),

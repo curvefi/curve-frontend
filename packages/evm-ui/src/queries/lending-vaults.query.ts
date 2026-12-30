@@ -14,8 +14,10 @@ export const {
   reset: resetLendingVaults,
 } = queryFactory({
   queryKey: () => ({ name: 'lending-vaults', version: 7 }) as const,
-  queryFn: async (): Promise<LendingVault[]> =>
-    recordEntries(await getAllMarkets()).flatMap(([chain, markets]) => markets.map(market => ({ ...market, chain }))),
+  queryFn: async (_, options): Promise<LendingVault[]> =>
+    recordEntries(await getAllMarkets(undefined, options)).flatMap(([chain, markets]) =>
+      markets.map(market => ({ ...market, chain })),
+    ),
   category: 'llamalend.marketList',
   validationSuite: EmptyValidationSuite,
 })

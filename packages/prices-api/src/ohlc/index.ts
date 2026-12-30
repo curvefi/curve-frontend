@@ -1,4 +1,4 @@
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -42,8 +42,7 @@ const getOhlcQuery = ({
 
 const fetchOhlc = async (url: string, options?: Options) => {
   const host = getHost(options)
-  const response = await fetch(`${host}${url}`, { signal: options?.signal })
-
+  const response = await fetchJson(`${host}${url}`, options)
   return Schema.getOHLCResponse.parse(response)
 }
 

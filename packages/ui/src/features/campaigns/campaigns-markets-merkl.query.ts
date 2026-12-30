@@ -7,7 +7,7 @@ import { fetchMerklRewards } from './merkl'
 
 const { getQueryOptions } = queryFactory({
   queryKey: () => ({ name: 'campaigns-markets-merkl', version: 2 }) as const,
-  queryFn: async () => await fetchMerklRewards({ mainProtocolId: 'llamalend', test: false, status: 'LIVE' }),
+  queryFn: (_, options) => fetchMerklRewards({ mainProtocolId: 'llamalend', test: false, status: 'LIVE' }, options),
   validationSuite: EmptyValidationSuite,
   category: 'global.campaigns',
 })
