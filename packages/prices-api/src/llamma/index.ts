@@ -1,5 +1,5 @@
 import type { Address } from '@primitives/address.utils'
-import { fetchJson as fetch } from '@primitives/fetch.utils'
+import { fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { getTimeRange } from '../timestamp'
 import * as Schema from './schema'
@@ -22,8 +22,10 @@ export async function getEvents(
   Schema.endpoint.parse(endpointParam)
   const params = new URLSearchParams({ page: page.toString(), per_page: perPage.toString() })
 
-  const response = await fetch(`${host}/v1/${endpointParam}/llamma_events/${blockchainId}/${llamma}?${params}`)
-
+  const response = await fetchJson(
+    `${host}/v1/${endpointParam}/llamma_events/${blockchainId}/${llamma}?${params}`,
+    options,
+  )
   return Schema.getLlammaEventsResponse.parse(response)
 }
 
@@ -43,8 +45,10 @@ export async function getTrades(
   Schema.endpoint.parse(endpointParam)
   const params = new URLSearchParams({ page: page.toString(), per_page: perPage.toString() })
 
-  const response = await fetch(`${host}/v1/${endpointParam}/llamma_trades/${blockchainId}/${llamma}?${params}`)
-
+  const response = await fetchJson(
+    `${host}/v1/${endpointParam}/llamma_trades/${blockchainId}/${llamma}?${params}`,
+    options,
+  )
   return Schema.getLlammaTradesResponse.parse(response)
 }
 
@@ -74,9 +78,9 @@ export async function getOHLC(
     end: range.end.toString(),
   })
 
-  const response = await fetch(`${host}/v1/${endpointParam}/llamma_ohlc/${blockchainId}/${llamma}?${params}`, {
-    signal: options?.signal,
-  })
-
+  const response = await fetchJson(
+    `${host}/v1/${endpointParam}/llamma_ohlc/${blockchainId}/${llamma}?${params}`,
+    options,
+  )
   return Schema.getLlammaOHLCResponse.parse(response)
 }

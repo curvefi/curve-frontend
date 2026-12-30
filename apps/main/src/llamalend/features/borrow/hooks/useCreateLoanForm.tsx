@@ -34,6 +34,7 @@ import { invalidateCreateLoanRouteQueries } from '../../../queries/create-loan/c
 import { createLoanFormValidationSuite } from '../../../queries/validation/borrow.validation'
 import { useMarketContext } from '../../market-context'
 import { type CreateLoanFormValues } from '../types'
+import { useFullRepayPriceImpact } from './useFullRepayPriceImpact'
 import { useIsHighLiquidationRisk } from './useIsHighLiquidationRisk'
 import { useMaxTokenValues } from './useMaxTokenValues'
 
@@ -110,22 +111,14 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
   // Clear leverage state if leverage is not allowed on the loaded market
   useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageAvailable === false)
 
-  const isControllerApproved = useCreateLoanControllerApproval({
-    chainId,
-    marketId,
-    userAddress,
-    leverageEnabled: values.leverageEnabled,
-  })
+  const isControllerApproved = q(
+    useCreateLoanControllerApproval({ chainId, marketId, userAddress, leverageEnabled: values.leverageEnabled }),
+  )
 
   const { onSubmit, solvencyModal, controllerApprovalModal, ...formActions } = marketFormActions({
     handleSubmit: form.handleSubmit,
     lowSolvency,
-    controllerApproval: useControllerApprovalAction({
-      chainId,
-      userAddress,
-      marketId,
-      approval: q(isControllerApproved),
-    }),
+    controllerApproval: useControllerApprovalAction({ chainId, userAddress, marketId, isControllerApproved }),
     onConfirmed: createLoan,
   })
 
@@ -160,13 +153,18 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
         },
     exchangeRate: mapQuery(expectedCollateral, data => data.avgPrice ?? null),
     isApproved: q(useCreateLoanIsApproved(params)),
-    isControllerApproved: q(isControllerApproved),
+    isControllerApproved,
     controllerApprovalModal,
     isHighLiquidationRisk,
     isLeverageAvailable,
     formErrors: formState.visibleErrors,
     disabledAlert,
     solvencyModal,
+    fullRepayPriceImpact: useFullRepayPriceImpact({
+      ...params,
+      userAddress,
+      totalCollateral: mapQuery(expectedCollateral, data => data.totalCollateral),
+    }),
     priceImpact: q(useCreateLoanPriceImpact(params, !zapAddress)), // overridden by useMarketRoutes when the market has a ZapV2
     ...useMarketRoutes({
       chainId,
@@ -182,7 +180,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
         await invalidateCreateLoanRouteQueries(route, params)
       },
       getRouteGasOptions: (routeId: string | undefined) =>
-        getCreateLoanEstimateGasOptions({ ...params, routeId, isControllerApproved: isControllerApproved.data }),
+        getCreateLoanEstimateGasOptions({ ...params, routeId, isControllerApproved }),
       networks,
       zapAddress,
       routeProviders: allowedRouteProviders,

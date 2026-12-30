@@ -4,7 +4,6 @@ import { useDepositPriceImpact } from '@/dex/queries/deposit/deposit-bonus.query
 import { useDepositEstimateGas } from '@/dex/queries/deposit/deposit-estimate-gas.query'
 import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
 import type { UserPoolParams } from '@evm-ui/queries/query-types'
-import type { Decimal } from '@primitives/decimal.utils'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import {
   LP_TOKEN_DECIMALS,
@@ -32,8 +31,7 @@ export const DepositActionInfoList = ({ form, params }: DepositActionInfoListPro
       minimumLp={mapQuery(expectedLp, value => calculateMinimumReceived(value, slippage, LP_TOKEN_DECIMALS))}
       priceImpact={useDepositPriceImpact(params, form.params.isSeed === false)}
       gas={useDepositEstimateGas(params)}
-      slippage={slippage}
-      onSlippageChange={(slippage: Decimal) => form.update({ slippage }, { mode: 'immediate' })}
+      form={form}
       userAddress={params.userAddress}
       slippageType={getSlippageType(usePoolContext().pool.data)}
     />

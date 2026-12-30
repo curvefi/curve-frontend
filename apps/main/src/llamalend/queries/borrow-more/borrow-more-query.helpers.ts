@@ -2,7 +2,7 @@ import { getMarket, hasZapV2, isMintMarket } from '@/llamalend/llama.utils'
 import { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { BorrowMoreQuery } from '@/llamalend/queries/validation/borrow-more.validation'
 import { parseMutationRoute } from '@evm-ui/queries/router-api/utils'
-import type { Nullish } from '@primitives/objects.utils'
+import { maybe, type Nullish } from '@primitives/objects.utils'
 
 /**
  * Determines the appropriate borrow more implementation based on market capabilities.
@@ -59,7 +59,7 @@ export function getBorrowMoreImplementationArgs(
  * based on the implementation available and whether leverage is enabled.
  * This is used to determine if leverage queries should be enabled and whether to show that information in the UI.
  */
-export const isLeveragedBorrowMore = (
-  marketId: string | MarketTemplate | Nullish,
+export const isLeveragedBorrowMore = <TMarket extends string | MarketTemplate | Nullish>(
+  marketId: TMarket,
   leverageEnabled: boolean | Nullish,
-) => !!marketId && getBorrowMoreImplementation(marketId, leverageEnabled)[0] === 'zapV2'
+) => maybe(marketId, marketId => getBorrowMoreImplementation(marketId, leverageEnabled)[0] === 'zapV2')

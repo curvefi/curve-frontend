@@ -1,4 +1,4 @@
-import { addQueryString, fetchJson as fetch, FetchError } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson, FetchError } from '@primitives/fetch.utils'
 import { getHost, type Options } from '..'
 import * as Schema from './schema'
 
@@ -23,8 +23,7 @@ export async function getProposals(
     sort_by: options?.sortBy,
     sort_direction: options?.sortOrder,
   })
-  const response = await fetch(`${host}/v1/dao/proposals${query}`, { signal: options?.signal })
-
+  const response = await fetchJson(`${host}/v1/dao/proposals${query}`, options)
   return Schema.getProposalsResponse.parse(response)
 }
 
@@ -35,17 +34,19 @@ export async function getProposal(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/dao/proposals/details/${proposalType}/${proposalId}${txHash ? `?tx_hash=${txHash}` : ''}`,
+    options,
   )
-
   return Schema.getProposalDetailsResponse.parse(response)
 }
 
 export async function getUserProposalVotes(user: string, page = 1, pagination = 100, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/dao/proposals/votes/user/${user}?pagination=${pagination}&page=${page}`)
-
+  const response = await fetchJson(
+    `${host}/v1/dao/proposals/votes/user/${user}?pagination=${pagination}&page=${page}`,
+    options,
+  )
   return Schema.getUserProposalVotesResponse.parse(response)
 }
 

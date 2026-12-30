@@ -1,4 +1,4 @@
-import { addQueryString, fetchJson as fetch } from '@primitives/fetch.utils'
+import { addQueryString, fetchJson } from '@primitives/fetch.utils'
 import { getHost, type Chain, type Options } from '..'
 import { type Endpoint } from '../llamma'
 import * as Schema from './schema'
@@ -16,13 +16,12 @@ type GetUserMarketsParams = { page?: number; per_page?: number; include_closed?:
 export async function getChains(options?: Options): Promise<Chain[]> {
   const host = getHost(options)
 
-  return fetch(`${host}/v1/lending/chains`).then(resp => Schema.getChainsResponse.parse(resp))
+  return fetchJson(`${host}/v1/lending/chains`, options).then(resp => Schema.getChainsResponse.parse(resp))
 }
 
 export async function getAllMarkets(params: { page?: number; per_page?: number } = {}, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/markets${addQueryString(params)}`)
-
+  const response = await fetchJson(`${host}/v1/lending/markets${addQueryString(params)}`, options)
   return Schema.getAllMarketsResponse.parse(response)
 }
 
@@ -32,8 +31,7 @@ export async function getMarkets(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/markets/${blockchainId}${addQueryString(params)}`)
-
+  const response = await fetchJson(`${host}/v1/lending/markets/${blockchainId}${addQueryString(params)}`, options)
   return Schema.getMarketsResponse.parse(response)
 }
 
@@ -48,10 +46,10 @@ export async function getSnapshots(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/markets/${blockchainId}/${marketController}/snapshots${addQueryString(params)}`,
+    options,
   )
-
   return Schema.getSnapshotsResponse.parse(response)
 }
 
@@ -61,8 +59,7 @@ export async function getAllUserMarkets(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/users/all/${userAddr}${addQueryString(params)}`)
-
+  const response = await fetchJson(`${host}/v1/lending/users/all/${userAddr}${addQueryString(params)}`, options)
   return Schema.getAllUserMarketsResponse.parse(response)
 }
 
@@ -77,10 +74,10 @@ export async function getUserMarkets(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/users/${blockchainId}/${userAddr}${addQueryString({ page, per_page, include_closed })}`,
+    options,
   )
-
   return Schema.getUserMarketsResponse.parse(response)
 }
 
@@ -90,8 +87,10 @@ export async function getAllUserLendingPositions(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/users/lending_positions/all/${userAddr}${addQueryString(params)}`)
-
+  const response = await fetchJson(
+    `${host}/v1/lending/users/lending_positions/all/${userAddr}${addQueryString(params)}`,
+    options,
+  )
   return Schema.getAllUserLendingPositionsResponse.parse(response)
 }
 
@@ -106,10 +105,10 @@ export async function getUserLendingPositions(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/users/lending_positions/${blockchainId}/${userAddr}${addQueryString({ page, per_page, include_closed })}`,
+    options,
   )
-
   return Schema.getUserLendingPositionsResponse.parse(response)
 }
 
@@ -120,15 +119,16 @@ export async function getUserMarketStats(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/users/${blockchainId}/${userAddr}/${marketController}/stats`)
-
+  const response = await fetchJson(
+    `${host}/v1/lending/users/${blockchainId}/${userAddr}/${marketController}/stats`,
+    options,
+  )
   return Schema.getUserMarketStatsResponse.parse(response)
 }
 
 export async function getMarketUsers(endpoint: Endpoint, blockchainId: Chain, controller: string, options?: Options) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/${endpoint}/users/${blockchainId}/${controller}/users`)
-
+  const response = await fetchJson(`${host}/v1/${endpoint}/users/${blockchainId}/${controller}/users`, options)
   return Schema.getMarketUsersResponse.parse(response)
 }
 
@@ -139,8 +139,10 @@ export async function getUserMarketEarnings(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/earnings/${userAddr}`)
-
+  const response = await fetchJson(
+    `${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/earnings/${userAddr}`,
+    options,
+  )
   return Schema.getUserMarketEarningsResponse.parse(response)
 }
 
@@ -151,33 +153,30 @@ export async function getMarketBorrowers(
 ) {
   const { endpoint = 'lending', page = 1, perPage = 10, ...requestOptions } = options
   const host = getHost(requestOptions)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/${endpoint}/markets/${blockchainId}/${controller}/borrowers${addQueryString({ page, per_page: perPage })}`,
-    { signal: requestOptions.signal },
+    requestOptions,
   )
-
   return Schema.getMarketBorrowersResponse.parse(response)
 }
 
 export async function getVaultDepositors(blockchainId: Chain, vaultAddress: string, options: PaginatedOptions = {}) {
   const { page = 1, perPage = 10, ...requestOptions } = options
   const host = getHost(requestOptions)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/depositors${addQueryString({ page, per_page: perPage })}`,
-    { signal: requestOptions.signal },
+    requestOptions,
   )
-
   return Schema.getVaultDepositorsResponse.parse(response)
 }
 
 export async function getVaultEvents(blockchainId: Chain, vaultAddress: string, options: PaginatedOptions = {}) {
   const { page = 1, perPage = 10, ...requestOptions } = options
   const host = getHost(requestOptions)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/vault_events/${blockchainId}/${vaultAddress}${addQueryString({ page, per_page: perPage })}`,
-    { signal: requestOptions.signal },
+    requestOptions,
   )
-
   return Schema.getVaultEventsResponse.parse(response)
 }
 
@@ -188,10 +187,10 @@ export async function getUserMarketSnapshots(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(
+  const response = await fetchJson(
     `${host}/v1/lending/users/${blockchainId}/${userAddr}/${marketController}/snapshots?page=1&per_page=100`,
+    options,
   )
-
   return Schema.getUserMarketSnapshotsResponse.parse(response)
 }
 
@@ -202,8 +201,10 @@ export async function getUserMarketCollateralEvents(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/collateral_events/${blockchainId}/${marketController}/${userAddr}`)
-
+  const response = await fetchJson(
+    `${host}/v1/lending/collateral_events/${blockchainId}/${marketController}/${userAddr}`,
+    options,
+  )
   return Schema.getUserCollateralEventsResponse.parse(response)
 }
 
@@ -214,8 +215,6 @@ export async function getUserVaultEvents(
   options?: Options,
 ) {
   const host = getHost(options)
-  const response = await fetch(`${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/${userAddr}`, {
-    signal: options?.signal,
-  })
+  const response = await fetchJson(`${host}/v1/lending/vaults/${blockchainId}/${vaultAddress}/${userAddr}`, options)
   return Schema.getUserVaultEventsResponse.parse(response)
 }

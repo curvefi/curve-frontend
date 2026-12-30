@@ -8,7 +8,6 @@ import Fx from './Fx.json'
 import Infinifi from './Infinifi.json'
 import Jane from './Jane.json'
 import Lombard from './Lombard.json'
-import Loop from './Loop.json'
 import Noon from './Noon.json'
 import Raac from './Raac.json'
 import Re from './Re.json'
@@ -27,7 +26,6 @@ export {
   Fx,
   Infinifi,
   Falcon,
-  Loop,
   Noon,
   Aegis,
   Yuzu,

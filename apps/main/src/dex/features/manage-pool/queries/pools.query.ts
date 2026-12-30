@@ -9,7 +9,7 @@ import { pricesApiChainValidationSuite } from '@ui/lib/validation/prices-chain-v
 
 const { useQuery: useRefuelPools } = queryFactory({
   queryKey: ({ blockchainId }: ChainNameParams) => ({ name: 'getRefuelPools', blockchainId }) as const,
-  queryFn: async ({ blockchainId }: ChainNameQuery) => getRefuelPools(blockchainId),
+  queryFn: async ({ blockchainId }: ChainNameQuery, options) => getRefuelPools(blockchainId, options),
   validationSuite: pricesApiChainValidationSuite,
   category: 'dex.pools',
 })

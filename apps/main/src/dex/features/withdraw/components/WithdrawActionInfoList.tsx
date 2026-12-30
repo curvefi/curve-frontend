@@ -20,7 +20,7 @@ export const WithdrawActionInfoList = ({
   expectedLp,
   lpBalance,
   priceImpact,
-  onSlippageChange,
+  form,
 }: {
   params: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['params']
   tokens: QueryProp<PoolToken>[] | undefined
@@ -28,7 +28,7 @@ export const WithdrawActionInfoList = ({
   expectedLp: QueryProp<Decimal>
   lpBalance: QueryProp<Decimal>
   priceImpact: QueryProp<Decimal | null>
-  onSlippageChange: (slippage: Decimal) => void
+  form: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['form']
 }) => {
   const { data: pool } = usePoolContext().pool
 
@@ -42,8 +42,7 @@ export const WithdrawActionInfoList = ({
       projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
       priceImpact={priceImpact}
       gas={useWithdrawEstimateGas(params)}
-      slippage={params.slippage}
-      onSlippageChange={onSlippageChange}
+      form={form}
       userAddress={userAddress}
       slippageType={getSlippageType(pool)}
       minimumReceived={getWithdrawMinimumAmounts({ ...params, isApproximate: true }, tokens, expectedLp)}
