@@ -32,8 +32,8 @@ const editableStandard = { type: 'standard', locked: false } as const
 const rebasing = { type: 'rebasing' } as const
 const oracle = (oracle: Oracle): AssetSuggestion => ({ type: 'oracle', oracle })
 
-const eeth = '0x35fA164735182de50811E8e2E824cFb9B6118ac2'
-const rusdy = '0xaf37c1167910ebC994e266949387d2c7C326b879'
+const EETH = '0x35fA164735182de50811E8e2E824cFb9B6118ac2'
+const RUSDY = '0xaf37c1167910ebC994e266949387d2c7C326b879'
 
 const ethStandard = {
   [WETH_ADDRESS]: standard,
@@ -92,7 +92,7 @@ const ethQuote = {
     ...objectKeys(ethStandard),
     ...recordValues(ethOracleTokens),
     STETH_ADDRESS,
-    eeth,
+    EETH,
     '0xD9A442856C234a39a81a089C06451EBAa4306a72', // pufETH
     '0xac3E018457B222d93114458476f3E3416Abbe38F', // sfrxETH
   ]),
@@ -103,7 +103,7 @@ const usdQuote = {
   compatible: new Set<Address>([
     ...objectKeys(usdStandard),
     ...recordValues(usdOracleTokens),
-    rusdy,
+    RUSDY,
     '0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD', // sUSDS
     '0x9D39A5DE30e57443BfF2A8307A4256c8797A3497', // sUSDe
     '0x83F20F44975D03b1b09e64809B757c47f942BEeA', // sDAI
@@ -113,13 +113,13 @@ const usdQuote = {
   ]),
 } as const
 
-const baseWeth = '0x4200000000000000000000000000000000000006'
-const baseCrvUsd = '0x417Ac0e078398C154EdFadD9Ef675d30Be60Af93'
-const baseUsdc = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'
-const superOeth = '0xDBFeFD2e8460a6Ee4955A68582F85708BAEA60A3'
-const gnosisWeth = '0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1'
-const fraxtalFrxEth = '0xFC00000000000000000000000000000000000006'
-const fraxtalFrxUsd = '0xFc00000000000000000000000000000000000001'
+const BASE_WETH = '0x4200000000000000000000000000000000000006'
+const BASE_CRVUSD = '0x417Ac0e078398C154EdFadD9Ef675d30Be60Af93'
+const BASE_USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'
+const SUPER_OETH = '0xDBFeFD2e8460a6Ee4955A68582F85708BAEA60A3'
+const GNOSIS_WETH = '0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1'
+const FRAXTAL_FRXETH = '0xFC00000000000000000000000000000000000006'
+const FRAXTAL_FRXUSD = '0xFc00000000000000000000000000000000000001'
 
 /** Presets identify compatible deployments. Approval applies to the specific oracle and method. */
 const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
@@ -140,8 +140,8 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
     '0x6f80a22a57C7F0257094eA8D426AF3F747defbC7': editableStandard, // jrDOLA v2
 
     [STETH_ADDRESS]: rebasing,
-    [eeth]: rebasing,
-    [rusdy]: rebasing,
+    [EETH]: rebasing,
+    [RUSDY]: rebasing,
     '0xb8b295df2cd735b15BE5Eb419517Aa626fc43cD5': rebasing, // stLINK
     [ethOracleTokens.wstETH]: oracle({
       ...ethQuote,
@@ -237,17 +237,17 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
     '0x94b008aA00579c1307B0EF2c499aD98a8ce58e58': standard, // USDT
   },
   [Chain.Base]: {
-    [baseCrvUsd]: standard,
-    [baseUsdc]: standard,
-    [baseWeth]: standard,
-    [superOeth]: standard,
+    [BASE_CRVUSD]: standard,
+    [BASE_USDC]: standard,
+    [BASE_WETH]: standard,
+    [SUPER_OETH]: standard,
     '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22': oracle({
       // cbETH
       address: '0x868a501e68F3D1E89CfC0D22F6b22E8dabce5F04',
       method: 'latestAnswer()',
       unit: 'ETH',
-      quoteAddress: baseWeth,
-      compatible: new Set([baseWeth, superOeth]),
+      quoteAddress: BASE_WETH,
+      compatible: new Set([BASE_WETH, SUPER_OETH]),
       approved: false,
     }),
     '0x646A737B9B6024e49f5908762B3fF73e65B5160c': oracle({
@@ -255,8 +255,8 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
       address: '0x3d8EADb739D1Ef95dd53D718e4810721837c69c1',
       method: 'pricePerShare()',
       unit: 'crvUSD',
-      quoteAddress: baseCrvUsd,
-      compatible: new Set([baseCrvUsd, baseUsdc]),
+      quoteAddress: BASE_CRVUSD,
+      compatible: new Set([BASE_CRVUSD, BASE_USDC]),
       approved: false,
     }),
   },
@@ -266,8 +266,8 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
       address: '0x09f9611FE9d24c6A518f656E925e3628A2ECDE3b',
       method: 'getRate()',
       unit: 'ETH',
-      quoteAddress: gnosisWeth,
-      compatible: new Set([gnosisWeth]),
+      quoteAddress: GNOSIS_WETH,
+      compatible: new Set([GNOSIS_WETH]),
       approved: false,
     }),
   },
@@ -277,8 +277,8 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
       address: '0xBFc4D34Db83553725eC6c768da71D2D9c1456B55',
       method: 'pricePerShare()',
       unit: 'frxUSD',
-      quoteAddress: fraxtalFrxUsd,
-      compatible: new Set([fraxtalFrxUsd, '0x788D96f655735f52c676A133f4dFC53cEC614d4A']), // dUSD
+      quoteAddress: FRAXTAL_FRXUSD,
+      compatible: new Set([FRAXTAL_FRXUSD, '0x788D96f655735f52c676A133f4dFC53cEC614d4A']), // dUSD
       approved: false,
     }),
     '0xFC00000000000000000000000000000000000005': oracle({
@@ -286,8 +286,8 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
       address: '0x2ec5D1C13fEF1C7029eE329a1D31B2180c9b3707',
       method: 'pricePerShare()',
       unit: 'frxETH',
-      quoteAddress: fraxtalFrxEth,
-      compatible: new Set([fraxtalFrxEth]),
+      quoteAddress: FRAXTAL_FRXETH,
+      compatible: new Set([FRAXTAL_FRXETH]),
       approved: false,
     }),
   },
