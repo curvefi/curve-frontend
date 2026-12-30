@@ -56,7 +56,7 @@ import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPag
 import { PointsCampaigns } from '@ui/features/points-campaigns/PointsCampaigns'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
 import { Alerts } from '@ui/features/pools/Alerts'
-import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
+import { PoolHistoricalRatesChart } from '@ui/features/pools/historical-rates/PoolHistoricalRatesChart'
 import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
@@ -348,7 +348,7 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
         )}
         <Stack sx={stackedCardHeadersSx}>
           {!isLiteChain(chainId) && (
-            <PoolHistoricalBaseRateChart
+            <PoolHistoricalRatesChart
               blockchainId={pricesApiChain}
               poolAddress={poolAddress}
               dailyBaseRate={mapQuery(apiPool, pool => pool.baseDailyApr)}

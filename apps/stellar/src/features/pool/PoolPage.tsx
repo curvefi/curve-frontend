@@ -24,7 +24,7 @@ import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { DetailPageLayout } from '@ui/features/layout/DetailPageLayout/DetailPageLayout'
 import { PageState } from '@ui/features/layout/PageState'
 import { NetRateTooltipContent } from '@ui/features/pool-list/cells/NetRateTooltipContent'
-import { PoolHistoricalBaseRateChart } from '@ui/features/pools/historical-base-rate/PoolHistoricalBaseRateChart'
+import { PoolHistoricalRatesChart } from '@ui/features/pools/historical-rates/PoolHistoricalRatesChart'
 import { OhlcAndActivity } from '@ui/features/pools/OhlcAndActivity'
 import { PoolDetailsHeader } from '@ui/features/pools/PoolDetailsHeader'
 import { PoolHeaderMetrics } from '@ui/features/pools/PoolHeaderMetrics'
@@ -171,7 +171,7 @@ export const PoolPage = () => {
         )}
         <Stack sx={stackedCardHeadersSx}>
           {!isLite && (
-            <PoolHistoricalBaseRateChart
+            <PoolHistoricalRatesChart
               blockchainId={blockchainId}
               poolAddress={poolAddress}
               dailyBaseRate={mapQuery(apiPool, pool => pool.baseDailyApr)}
