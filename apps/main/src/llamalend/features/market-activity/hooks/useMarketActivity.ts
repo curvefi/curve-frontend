@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { isAddressEqual } from 'viem'
 import { useConnection } from 'wagmi'
 import { useMarketContext } from '@/llamalend/features/market-context'
-import { getMarketEndpoint, type MarketTokensOrEmpty } from '@/llamalend/llama.utils'
+import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
 import { useMarketActivityQuery } from '@/llamalend/queries/market/market-activity.query'
 import type { MarketActivityEvent } from '@curvefi/prices-api/lending'
+import { MarketType } from '@evm-ui/types/market'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import type { Token } from '@primitives/address.utils'
 import { notFalsy } from '@primitives/objects.utils'
@@ -17,6 +19,19 @@ import type { ActivityRow, ActivityTokenDelta } from '@ui/features/tables/activi
 import { getChangeColor, getSwapDeltas } from '@ui/features/tables/activity-table/utils'
 import { getPageCount } from '@ui/features/tables/data-table.utils'
 import { t } from '@ui/lib/i18n'
+
+type MarketActivityKind = MarketActivityEvent['eventData']['kind']
+
+const MARKET_ACTIVITY_KINDS: Record<MarketActivityKind, string> = {
+  llamma_trade: t`Conversions`,
+  vault_event: t`Lending`,
+  collateral_event: t`Borrowing`,
+}
+
+const AVAILABLE_KINDS: Record<MarketType, MarketActivityKind[]> = {
+  [MarketType.Lend]: ['llamma_trade', 'vault_event', 'collateral_event'],
+  [MarketType.Mint]: ['llamma_trade', 'collateral_event'],
+}
 
 type ActivityTokens = MarketTokensOrEmpty & { vaultToken?: IconToken }
 type BaseRow = Omit<ActivityRow, 'action' | 'deltas'>
@@ -39,7 +54,7 @@ const toSwapRow = (
 
   return {
     ...row,
-    action: { label: t`Swap` },
+    action: { label: t`Conversion` },
     deltas: getSwapDeltas(
       { token: withMarketLpCoins(tokenSold), amount: amountSold },
       { token: withMarketLpCoins(tokenBought), amount: amountBought },
@@ -59,7 +74,7 @@ const toVaultRow = (
   return {
     ...row,
     address: provider,
-    action: { label: deposit ? t`Deposit` : t`Withdrawal` },
+    action: { label: deposit ? t`Supply` : t`Withdrawal` },
     deltas: [
       { label: t`Assets`, token: borrowToken, amount: assetSign * amounts.assets },
       { label: t`Shares`, token: vaultToken, amount: -assetSign * amounts.shares },
@@ -136,15 +151,21 @@ export const useMarketActivity = () => {
     { mobile: { [ActivityColumnId.Value]: false, [ActivityColumnId.Amount]: true } },
   )
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
+  const [selectedKind, setSelectedKind] = useState<MarketActivityKind>()
+  const [searchText, setSearchText] = useState('')
+  const kinds = AVAILABLE_KINDS[marketType]
+  const kind = kinds.find(value => value === selectedKind)
   const activity = useMarketActivityQuery({
     blockchainId,
-    endpoint: getMarketEndpoint(marketType),
+    marketType,
     controller: loadingQ(controllerAddress),
     page: apiPage,
     perPage: pagination.pageSize,
+    kinds: notFalsy(kind),
+    searchText,
   })
 
-  return useActivityTable({
+  const table = useActivityTable({
     meta: { chainId, blockchainId, addressDisplay: evmAddressDisplay, userAddress },
     query: mapQuery(activity, ({ events }) => events.map(event => toActivityRow(event, { ...tokens, vaultToken }))),
     state: { columnVisibility, pagination },
@@ -152,4 +173,20 @@ export const useMarketActivity = () => {
     pageCount: getPageCount(activity.data?.count, pagination.pageSize),
     onPaginationChange,
   })
+
+  const filters = {
+    kind,
+    options: kinds.map(value => ({ value, label: MARKET_ACTIVITY_KINDS[value] })),
+    onKindChange: (value: MarketActivityKind | undefined) => {
+      setSelectedKind(value)
+      table.setPageIndex(0)
+    },
+    searchText,
+    onSearch: (value: string) => {
+      setSearchText(value)
+      table.setPageIndex(0)
+    },
+  }
+
+  return { table, filters }
 }

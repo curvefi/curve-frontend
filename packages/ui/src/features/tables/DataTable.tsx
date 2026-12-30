@@ -81,7 +81,7 @@ export const DataTable = <TData extends RowData>({
   const connectionProps = connect ? { connect, isConnecting, isConnected } : {}
   const {
     size = 'small',
-    height,
+    maxHeight,
     defaultVisibleRows: rowLimit,
     disableStickyHeader = false,
     hideHeader = false,
@@ -113,7 +113,7 @@ export const DataTable = <TData extends RowData>({
   const tableHeaderSx = (t: Theme) => ({
     ...(shouldStickyHeader && {
       position: 'sticky',
-      top: height ? 0 : top,
+      top: maxHeight ? 0 : top,
       zIndex: t.zIndex.tableHeader,
       marginBlockEnd: Height.row, // last row should not be hidden by the sticky header
     }),
@@ -122,8 +122,8 @@ export const DataTable = <TData extends RowData>({
   return (
     <WithWrapper
       Wrapper={Box}
-      shouldWrap={height}
-      sx={{ height, overflowY: 'auto', backgroundColor: t => t.design.Layer[1].Fill }}
+      shouldWrap={maxHeight}
+      sx={{ maxHeight, overflowY: 'auto', backgroundColor: t => t.design.Layer[1].Fill }}
       ref={containerRef}
     >
       {/* Wrapper used to scroll back to the table without hiding it behind the sticky nav. */}
