@@ -1,6 +1,12 @@
 import { type CollateralYields, getCollateralYieldBreakdown, sumCollateralYields } from '@/llamalend/collateral-yields'
-import { BORROW_APR_DESCRIPTION, BORROW_RATE_TITLE, NEGATIVE_NET_BORROW_APR_NOTE } from '@/llamalend/constants'
+import {
+  BORROW_APR_DESCRIPTION,
+  BORROW_RATE_TITLE,
+  NEGATIVE_NET_BORROW_APR_NOTE,
+  NET_BORROW_RATE_TITLE,
+} from '@/llamalend/constants'
 import { getNetBorrowAprColor, hasEstimatedNetBorrowApr, isIncentivizedBorrow } from '@/llamalend/llama.utils'
+import { getTotalAverageLabel } from '@/llamalend/rates.utils'
 import type { ExtraIncentive } from '@evm-ui/types/market'
 import { MAINNET_CRV_ADDRESS } from '@evm-ui/utils'
 import Stack from '@mui/material/Stack'
@@ -16,6 +22,7 @@ import {
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
+import { NetBorrowAprDescription } from './NetBorrowAprTooltip'
 import { RewardsTooltipItems } from './RewardTooltipItems'
 
 export type BorrowAprRowsProps = {
@@ -97,7 +104,7 @@ export const BorrowAprRows = ({
             <TooltipItem variant="primary" title={t`Net borrow APR`} valueColor={getNetBorrowAprColor(totalBorrowApr)}>
               {formatCappedRatePercent(totalBorrowApr)}
             </TooltipItem>
-            <TooltipItem variant="subItem" loading={isLoading} title={t`${periodLabel} average`}>
+            <TooltipItem variant="subItem" loading={isLoading} title={getTotalAverageLabel(periodLabel, extraRewards)}>
               {formatCappedRatePercent(totalAverageBorrowApr)}
             </TooltipItem>
           </TooltipItems>
@@ -113,7 +120,7 @@ export const BorrowAprRows = ({
 export const BorrowAprDefinition = () => (
   <>
     <TooltipDescription text={BORROW_APR_DESCRIPTION} />
-    <TooltipFormula formula={t`Net borrow APR = Borrow APR − collateral yield − incentives`} />
+    <TooltipFormula formula={t`Net borrow APR = Borrow APR − collateral yield and rewards − incentives`} />
   </>
 )
 
@@ -131,11 +138,11 @@ export const borrowAprTooltip = (rows?: BorrowAprRowsProps) => ({
 })
 
 /** A table cell explains itself with its own values: the formula stays in the column header */
-export const borrowAprCellTooltip = (rows: BorrowAprRowsProps) => ({
-  title: BORROW_RATE_TITLE,
+export const borrowAprCellTooltip = (rows: BorrowAprRowsProps, isNetRate = false) => ({
+  title: isNetRate ? NET_BORROW_RATE_TITLE : BORROW_RATE_TITLE,
   body: (
     <TooltipWrapper>
-      <TooltipDescription text={BORROW_APR_DESCRIPTION} />
+      {isNetRate ? <NetBorrowAprDescription /> : <TooltipDescription text={BORROW_APR_DESCRIPTION} />}
       <BorrowAprRows {...rows} />
     </TooltipWrapper>
   ),

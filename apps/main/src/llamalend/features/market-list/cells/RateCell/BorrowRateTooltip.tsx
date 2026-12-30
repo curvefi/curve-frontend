@@ -9,7 +9,7 @@ import { RateTooltipProps } from './RateCell'
 
 const RATE_CATEGORY: AverageCategory = 'llamalend.marketList.rate'
 
-export const BorrowRateTooltip = ({ market, children }: RateTooltipProps) => {
+export const BorrowRateTooltip = ({ market, children, isNetRate }: RateTooltipProps) => {
   const [open, onOpen, onClose] = useSwitch(false)
   const { period } = AVERAGE_CATEGORIES[RATE_CATEGORY]
   const {
@@ -34,17 +34,20 @@ export const BorrowRateTooltip = ({ market, children }: RateTooltipProps) => {
       open={open}
       onOpen={onOpen}
       onClose={onClose}
-      {...borrowAprCellTooltip({
-        borrowApr,
-        averageApr,
-        totalBorrowApr,
-        totalAverageBorrowApr,
-        extraRewards: poolRewards,
-        collateralYields,
-        periodLabel: period,
-        collateralSymbol,
-        isLoading,
-      })}
+      {...borrowAprCellTooltip(
+        {
+          borrowApr,
+          averageApr,
+          totalBorrowApr,
+          totalAverageBorrowApr,
+          extraRewards: poolRewards,
+          collateralYields,
+          periodLabel: period,
+          collateralSymbol,
+          isLoading,
+        },
+        isNetRate,
+      )}
       placement="top"
       mobileDrawer
     >

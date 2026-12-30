@@ -1,4 +1,4 @@
-import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
+import { NET_SUPPLY_RATE_TITLE, SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
 import { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { formatSupplyExtraIncentives, getSupplyCampaigns } from '@/llamalend/rates.utils'
@@ -102,13 +102,14 @@ const UserRateTooltipContent = ({ market, isOpen }: { market: LlamaMarket; isOpe
 const SupplyRateTooltip = ({
   market,
   children,
+  isNetRate,
   Content,
 }: RateTooltipProps & { Content: typeof LendRateTooltipContent }) => {
   const [open, onOpen, onClose] = useSwitch(false)
   return (
     <Tooltip
       clickable
-      title={SUPPLY_RATE_TITLE}
+      title={isNetRate ? NET_SUPPLY_RATE_TITLE : SUPPLY_RATE_TITLE}
       body={<Content isOpen={open} market={market} />}
       placement="top"
       open={open}

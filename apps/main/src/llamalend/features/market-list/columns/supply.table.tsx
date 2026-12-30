@@ -1,4 +1,5 @@
 import { formatNetSupplyRate } from '@/llamalend/llama.utils'
+import { boostTooltip } from '@/llamalend/tooltips/BoostTooltip'
 import { SupplyIncentivesTooltipContent } from '@/llamalend/tooltips/SupplyIncentivesTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { t } from '@ui/lib/i18n'
@@ -68,7 +69,7 @@ export const SUPPLY_TABLE: MarketTable = defineMarketTable({
     assetsColumn,
     ...inGroup(t`Supply`, [
       userDepositedColumn,
-      userBoostColumn,
+      { ...userBoostColumn, meta: { ...userBoostColumn.meta, tooltip: boostTooltip() } },
       adapt(supplyRateColumn, {
         // The total APY below the rate and the tooltip include the boost of the user
         cell: props => (

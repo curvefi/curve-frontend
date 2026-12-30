@@ -4,7 +4,7 @@ import { t } from '@ui/lib/i18n'
 export const MAX_LTV_TITLE = t`Max LTV`
 
 const MaxLtvDescription = () => (
-  <TooltipDescription text={t`Most you can borrow against your collateral, at the fewest bands.`} />
+  <TooltipDescription text={t`Most you can borrow against your collateral, at the fewest bands (4).`} />
 )
 
 export const MaxLtvTooltipContent = () => (

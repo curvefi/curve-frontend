@@ -135,7 +135,10 @@ export const LegacyBorrowInformation = ({
           label={t`Carry APR`}
           value={carryApr.current}
           valueOptions={{ unit: 'percentage', fallback: UNAVAILABLE_NOTATION }}
-          valueTooltip={{ ...carryAprTooltip(), ...TooltipOptions }}
+          valueTooltip={{
+            ...carryAprTooltip({ hasYieldMultiple: carryApr.yieldMultiplier.data != null }),
+            ...TooltipOptions,
+          }}
           notional={mapQuery(carryApr.yieldMultiplier, multiplier =>
             maybe(multiplier, value => `${formatNumber(value, 'multiplier')} ${t`yield`}`),
           )}

@@ -47,6 +47,7 @@ import {
   getUserPnlUsd,
   getUserLegacyHealth,
   getUserPositionLtv,
+  getUserYieldMultiplier,
 } from '../user-position.utils'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
@@ -219,7 +220,13 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(getUserCarryApr, {
         id: MarketColumnId.UserCarryApr,
         header: MARKET_TITLES[MarketColumnId.UserCarryApr],
-        cell: withQuery(getStatsQuery, withCellTooltip(carryAprCellTooltip, CarryAprCell)),
+        cell: withQuery(
+          getStatsQuery,
+          withCellTooltip(
+            row => carryAprCellTooltip({ hasYieldMultiple: getUserYieldMultiplier(row) != null }),
+            CarryAprCell,
+          ),
+        ),
         meta: {
           type: 'numeric',
           unit: 'percentage',

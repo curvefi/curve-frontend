@@ -7,6 +7,7 @@ import { maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
 import { maxLtvTooltip } from '@/llamalend/tooltips/MaxLtvTooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
+import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
@@ -28,6 +29,9 @@ export const MarketLoanParameters = ({
   maxReturnOnEquity?: QueryProp<MaxCarryApr>
 }) => {
   const parameters = useMarketParameters({ chainId, marketId })
+  const isInterestAdminFee =
+    parameters.data?.isInterestAdminFee ??
+    (apiMarket.data?.type === MarketType.Lend && apiMarket.data.version === MarketVersion.v2)
   return (
     <>
       {(!apiMarket.data || marketId) && (
@@ -46,7 +50,7 @@ export const MarketLoanParameters = ({
       <ActionInfo
         testId="market-param-admin-fee"
         label={t`Admin fee`}
-        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.adminFee }}
+        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION[isInterestAdminFee ? 'interestAdminFee' : 'ammAdminFee'] }}
         value={mapQuery(
           fallbackQ(
             mapQuery(parameters, p => p.admin_fee),

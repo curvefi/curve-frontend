@@ -9,15 +9,17 @@ const SOLVENCY_DESCRIPTION: Record<MarketType, string> = {
   [MarketType.Mint]: t`Mint markets take no lender deposits, so they show no solvency.`,
 }
 
-export const SolvencyTooltipContent = () => (
+/** The column header covers the mint markets too */
+export const SolvencyTooltipContent = ({ isHeader = true }: { isHeader?: boolean }) => (
   <TooltipWrapper>
     <TooltipDescription text={SOLVENCY_DESCRIPTION[MarketType.Lend]} />
     <TooltipFormula formula={t`Solvency = (total assets − bad debt) ÷ total assets`} />
-    <TooltipDescription text={SOLVENCY_DESCRIPTION[MarketType.Mint]} />
+    {isHeader && <TooltipDescription text={SOLVENCY_DESCRIPTION[MarketType.Mint]} />}
   </TooltipWrapper>
 )
 
-export const solvencyTooltip = () => ({ title: SOLVENCY_TITLE, body: <SolvencyTooltipContent /> })
+/** Only lend markets show their solvency on the market page */
+export const solvencyTooltip = () => ({ title: SOLVENCY_TITLE, body: <SolvencyTooltipContent isHeader={false} /> })
 
 /** A table cell explains itself with its own values: the formula stays in the column header */
 export const solvencyCellTooltip = (type: MarketType) => ({

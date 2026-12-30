@@ -7,7 +7,7 @@ export const HEALTH_TITLE = t`Health`
 
 export const HealthDescription = () => (
   <TooltipDescription
-    text={t`How far the oracle price is above the position's liquidation range. At 1.00 the price has reached the range; the liquidation buffer shows the risk from there.`}
+    text={t`How far the oracle price is above the position's liquidation range. At 1.00 the price is in the range or below it, and the liquidation buffer shows the risk from there.`}
   />
 )
 

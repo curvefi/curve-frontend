@@ -10,7 +10,7 @@ import { carryAprTooltip } from '@/llamalend/tooltips/CarryAprTooltip'
 import { healthTooltip } from '@/llamalend/tooltips/HealthTooltip'
 import { liquidationBufferTooltip } from '@/llamalend/tooltips/LiquidationBufferTooltip'
 import { ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
-import { netBorrowAprTooltip } from '@/llamalend/tooltips/NetBorrowAprTooltip'
+import { netBorrowAprFormTooltip } from '@/llamalend/tooltips/NetBorrowAprTooltip'
 import { ReturnToWalletActionInfo } from '@/llamalend/widgets/action-card/ReturnToWalletActionInfo'
 import { SmallLiquidationRangeChart } from '@/llamalend/widgets/small-liquidation-range-chart/SmallLiquidationRangeChart'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
@@ -161,7 +161,7 @@ export const LoanActionInfoList = ({
           {shouldShowNetBorrowApr && (
             <ActionInfo
               label={t`Net borrow APR`}
-              labelTooltip={netBorrowAprTooltip()}
+              labelTooltip={netBorrowAprFormTooltip()}
               value={mapQuery(prevNetBorrowApr ?? DISABLED_Q, data => formatCappedRatePercent(data))}
               futureValue={mapQuery(netBorrowApr ?? DISABLED_Q, data => formatCappedRatePercent(data))}
               size="small"

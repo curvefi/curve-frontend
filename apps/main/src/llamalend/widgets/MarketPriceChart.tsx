@@ -38,7 +38,7 @@ const { Spacing } = SizesAndSpaces
 
 const METRIC_CATEGORY = 'llamalend.marketCharts'
 const LEGACY_SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation threshold, health mostly follows price (and slowly declines from interest). In the liquidation range, health drops on any price movement as collateral is worn down inside the bands.`
-const SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation range, health follows the price. In the liquidation range, health stays at 1.00 and the liquidation buffer drops on any price movement as collateral is worn down inside the bands.`
+const SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation range, health follows the oracle price. In the liquidation range, health stays at 1.00 and the rebalancing cost of each conversion lowers the liquidation buffer.`
 const PRICE_VALUE_OPTIONS = { abbreviate: false, formatter: (value: Amount) => formatNumber(value, 'token.precise') }
 
 // Ignore tiny floating-point jitter from chart autoscale updates.
@@ -175,7 +175,7 @@ export const MarketPriceChart = ({
             />
             <ToggleBandsChartButton
               label={t`Bands`}
-              tooltip={t`Your liquidation range, band by band. When the oracle price enters it, soft liquidation starts: each band converts your collateral into the borrow token as the price falls through it, and back as it rises, at a rebalancing cost.`}
+              tooltip={t`The market's collateral, band by band, with your liquidation range if you have a loan. When the oracle price enters your range, soft liquidation starts: each band converts your collateral into the borrow token as the price falls through it, and back as it rises, at a rebalancing cost.`}
               isVisible={isBandsVisible}
               toggle={toggleBandsVisible}
             />

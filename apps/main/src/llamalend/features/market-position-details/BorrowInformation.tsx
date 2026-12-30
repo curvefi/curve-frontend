@@ -135,7 +135,10 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
           label={t`Carry APR`}
           value={carryApr?.current}
           valueOptions={{ unit: 'percentage', fallback: UNAVAILABLE_NOTATION }}
-          valueTooltip={{ ...carryAprTooltip(), ...TooltipOptions }}
+          valueTooltip={{
+            ...carryAprTooltip({ hasYieldMultiple: isDetailsOpen && carryApr?.yieldMultiplier.data != null }),
+            ...TooltipOptions,
+          }}
           {...(isDetailsOpen &&
             carryApr &&
             // markets without collateral yield have no multiplier and shouldn't render the notional line

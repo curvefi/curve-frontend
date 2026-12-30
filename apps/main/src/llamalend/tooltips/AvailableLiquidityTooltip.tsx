@@ -65,13 +65,18 @@ export const MarketSupplyRows = ({
   </>
 )
 
-const AvailableLiquidityDescription = () => (
-  <TooltipDescription text={t`Borrow token you can borrow or withdraw now.`} />
+const AVAILABLE_LIQUIDITY_DESCRIPTION: Record<MarketType, string> = {
+  [MarketType.Lend]: t`Borrow token you can withdraw or borrow now. A borrow cap can limit how much you can borrow.`,
+  [MarketType.Mint]: t`crvUSD you can borrow now.`,
+}
+
+const AvailableLiquidityDescription = ({ marketType = MarketType.Lend }: { marketType?: MarketType }) => (
+  <TooltipDescription text={AVAILABLE_LIQUIDITY_DESCRIPTION[marketType]} />
 )
 
 export const AvailableLiquidityTooltipContent = ({ marketType }: { marketType?: MarketType }) => (
   <TooltipWrapper>
-    <AvailableLiquidityDescription />
+    <AvailableLiquidityDescription marketType={marketType} />
     <MarketTypeFormulas formulas={AVAILABLE_LIQUIDITY_FORMULA} marketType={marketType} />
   </TooltipWrapper>
 )
@@ -86,7 +91,7 @@ export const availableLiquidityCellTooltip = (market: LlamaMarket) => ({
   title: AVAILABLE_LIQUIDITY_TITLE,
   body: (
     <TooltipWrapper>
-      <AvailableLiquidityDescription />
+      <AvailableLiquidityDescription marketType={market.type} />
       <MarketSupplyRows market={market} />
     </TooltipWrapper>
   ),

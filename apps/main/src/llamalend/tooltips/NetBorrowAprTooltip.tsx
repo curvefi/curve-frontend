@@ -3,21 +3,35 @@ import { t } from '@ui/lib/i18n'
 
 export const NET_BORROW_APR_TITLE = t`Net borrow APR`
 
+const BORROW_APR_TERM = { symbol: 'B', label: t`Borrow APR` }
+const YIELD_TERM = { symbol: 'y', label: t`collateral yield APR, with LP trading fees and CRV` }
+
+export const NetBorrowAprDescription = () => (
+  <TooltipDescription
+    text={t`Borrow APR minus collateral yield and incentives, as if your collateral were worth as much as your debt. Below 0%, they pay more than the interest. Carry APR uses your actual collateral and debt.`}
+  />
+)
+
 export const NetBorrowAprTooltipContent = () => (
   <TooltipWrapper>
-    <TooltipDescription
-      text={t`Borrow APR minus what your collateral and incentives pay you. Below 0%, you get paid to borrow. Carry APR shows what that earns on your equity once leverage is counted.`}
-    />
+    <NetBorrowAprDescription />
     <TooltipFormula
       formula={t`Net borrow APR = B − y − I`}
-      terms={[
-        { symbol: 'B', label: t`Borrow APR` },
-        { symbol: 'y', label: t`collateral yield APR` },
-        { symbol: 'I', label: t`borrow incentives APR` },
-      ]}
+      terms={[BORROW_APR_TERM, YIELD_TERM, { symbol: 'I', label: t`borrow incentives APR, points excluded` }]}
     />
-    <TooltipFooter>{t`A true cost only when y is paid in the borrow token.`}</TooltipFooter>
   </TooltipWrapper>
 )
 
-export const netBorrowAprTooltip = () => ({ title: NET_BORROW_APR_TITLE, body: <NetBorrowAprTooltipContent /> })
+/** The action forms leave the borrow incentives out of their net borrow APR, see useBorrowRates */
+export const netBorrowAprFormTooltip = () => ({
+  title: NET_BORROW_APR_TITLE,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription
+        text={t`Borrow APR minus collateral yield, as if your collateral were worth as much as your debt. Below 0%, the yield pays more than the interest. Carry APR uses your actual collateral and debt.`}
+      />
+      <TooltipFormula formula={t`Net borrow APR = B − y`} terms={[BORROW_APR_TERM, YIELD_TERM]} />
+      <TooltipFooter>{t`Excludes borrow incentives.`}</TooltipFooter>
+    </TooltipWrapper>
+  ),
+})

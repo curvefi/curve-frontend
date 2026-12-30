@@ -25,11 +25,13 @@ const UNTRACKED_LEVERAGE_NOTICE = t`This market has no leverage history, so leve
 const getOpeningLeverageNotice = ({ data, error }: QueryProp<Decimal | null>, isZapLeveraged: boolean | Nullish) =>
   isZapLeveraged === null
     ? UNTRACKED_LEVERAGE_NOTICE
-    : error
-      ? t`Could not load the opening leverage: ${error.message}`
-      : data
-        ? undefined
-        : t`Opening leverage is known only when the position was opened with a leverage action.`
+    : isZapLeveraged === false
+      ? t`Leverage is shown only for positions that used a leverage action.`
+      : error
+        ? t`Could not load the opening leverage: ${error.message}`
+        : data
+          ? undefined
+          : t`Opening leverage is known only when the position was opened with a leverage action.`
 
 type OpeningLeverageProps = { openingLeverage: QueryProp<Decimal | null>; isZapLeveraged: boolean | Nullish }
 
@@ -43,7 +45,7 @@ const OpeningLeverage = ({ openingLeverage, isZapLeveraged }: OpeningLeveragePro
 
 const LeverageDescription = () => (
   <TooltipDescription
-    text={t`Exposure to the collateral token per unit of equity. It rises as the oracle price falls.`}
+    text={t`Exposure to the collateral token per unit of equity. It rises as the oracle price falls, until soft liquidation converts the collateral.`}
   />
 )
 

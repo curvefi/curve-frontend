@@ -18,6 +18,7 @@ import { toArray } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, maybes, notFalsy, recordValues } from '@primitives/objects.utils'
+import { t } from '@ui/lib/i18n'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery, type QueryProp, type Range } from '@ui/features/queries/util'
@@ -121,6 +122,12 @@ type MarketCampaignAddresses = {
   vaultAddress: Address | Nullish
   ammAddress: Address | Nullish
 }
+
+/** The averages leave the campaigns out, so their label says it when the current total includes one */
+export const getTotalAverageLabel = (periodLabel: string, campaigns: CampaignRewards[] | Nullish) =>
+  campaigns?.some(({ reward }) => reward?.type === 'apr')
+    ? t`${periodLabel} average, without campaigns`
+    : t`${periodLabel} average`
 
 export const getSupplyCampaigns = (rewards: CampaignRewards[]) => rewards.filter(({ action }) => action === 'supply')
 

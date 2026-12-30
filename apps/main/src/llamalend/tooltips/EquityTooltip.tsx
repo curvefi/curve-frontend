@@ -3,7 +3,7 @@ import { t } from '@ui/lib/i18n'
 
 export const EQUITY_TITLE = t`Equity`
 
-const CLOSING_NOTE = t`Closing swaps at the market price, so you get this minus price impact.`
+const CLOSING_NOTE = t`If you sell collateral to close, it swaps at the market price, minus fees and price impact, so you can get a different amount.`
 
 const EquityDescription = () => (
   <TooltipDescription

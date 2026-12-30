@@ -6,7 +6,7 @@ import { type CollateralToken, CollateralTokenRows } from './CollateralValueTool
 import { formatPercentage } from './tooltip.utils'
 
 const TOTAL_COLLATERAL_TITLE = t`Total collateral`
-const TOTAL_COLLATERAL_DESCRIPTION = t`Collateral and converted tokens across all loans, in USD.`
+const TOTAL_COLLATERAL_DESCRIPTION = t`Collateral and converted tokens across all loans.`
 
 export type TotalCollateralRowsProps = Partial<{
   collateralSymbol: string | null

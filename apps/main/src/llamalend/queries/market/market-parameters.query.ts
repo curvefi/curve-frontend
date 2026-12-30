@@ -16,6 +16,7 @@ export const { useQuery: useMarketParameters } = queryFactory({
       return {
         fee: decimal(fee),
         admin_fee: decimal(admin_fee),
+        isInterestAdminFee: false,
         rates: convertRates(rates),
         future_rates: convertRates(future_rates),
         liquidation_discount: decimal(liquidation_discount),
@@ -26,9 +27,12 @@ export const { useQuery: useMarketParameters } = queryFactory({
     const [{ admin_fee, base_price, fee, liquidation_discount, loan_discount }, a, adminPercentage] = await Promise.all(
       [market.stats.parameters(), market.prices.A(), market.stats.adminPercentage()],
     )
+    // v1 markets take their admin fee from the AMM fees, v2 markets from the interest
+    const isInterestAdminFee = getLendMarketVersion(market) === MarketVersion.v2
     return {
       fee: decimal(fee),
-      admin_fee: getLendMarketVersion(market) === MarketVersion.v2 ? decimal(adminPercentage) : decimal(admin_fee),
+      admin_fee: decimal(isInterestAdminFee ? adminPercentage : admin_fee),
+      isInterestAdminFee,
       liquidation_discount: decimal(liquidation_discount),
       loan_discount: decimal(loan_discount),
       base_price: decimal(base_price),

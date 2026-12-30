@@ -7,7 +7,7 @@ export const UTILIZATION_TITLE = t`Utilization`
 
 const UtilizationDescription = () => (
   <TooltipDescription
-    text={t`Share of supply that is borrowed. Higher utilization raises Borrow APR and reduces available liquidity.`}
+    text={t`Share of supply that is borrowed. Higher utilization reduces available liquidity and, in lend markets, raises Borrow APR.`}
   />
 )
 

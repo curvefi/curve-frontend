@@ -27,7 +27,7 @@ export const SUPPLY_RATE_TITLE = t`Supply APY`
 export const NET_SUPPLY_RATE_TITLE = t`Total Supply APY`
 export const USER_NET_SUPPLY_RATE_TITLE = t`Your total supply APY`
 export const SCRVUSD_YIELD_TITLE = t`scrvUSD Yield`
-export const BORROW_APR_DESCRIPTION = t`Yearly interest on your debt. The rate curve sets it from the monetary policy. It depends on utilization for lend markets and the crvUSD price peg for mint markets.`
+export const BORROW_APR_DESCRIPTION = t`Yearly interest on your debt. The monetary policy sets it: from utilization in lend markets, and from the crvUSD price in mint markets.`
 
 export const LEVERAGE = 'leverage' as const satisfies SlippageType
 

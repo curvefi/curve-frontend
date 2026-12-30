@@ -1,5 +1,4 @@
 import { formatNumber } from '@primitives/number.utils'
-import { maybes } from '@primitives/objects.utils'
 import {
   TooltipDescription,
   TooltipFooter,
@@ -23,16 +22,14 @@ type MaxCarryAprRowsProps = Partial<Pick<MaxCarryApr, 'leverage' | 'collateralAp
 
 export const MaxCarryAprTooltipContent = ({ leverage, collateralApy, borrowApy }: MaxCarryAprRowsProps) => (
   <TooltipWrapper>
-    <TooltipDescription text={t`≈ Yearly return on your equity at max leverage.`} />
+    <TooltipDescription text={t`≈ Yearly return on your equity at max leverage and current rates.`} />
     <TooltipFormula formula={t`Max carry APR = L × y − (L − 1) × B`} />
-    {maybes([leverage, collateralApy, borrowApy], (lev, colApy, borApy) => (
-      <TooltipItems secondary>
-        <TooltipItem title={t`Max leverage (L)`}>{formatNumber(lev, 'multiplier')}</TooltipItem>
-        <TooltipItem title={t`Collateral yield (y)`}>{formatNumber(colApy, 'percent.rate')}</TooltipItem>
-        <TooltipItem title={t`Borrow APR (B)`}>{formatNumber(borApy, 'percent.rate')}</TooltipItem>
-      </TooltipItems>
-    ))}
-    <TooltipFooter>{t`Excludes incentives.`}</TooltipFooter>
+    <TooltipItems secondary>
+      <TooltipItem title={t`Max leverage (L)`}>{formatNumber(leverage, 'multiplier')}</TooltipItem>
+      <TooltipItem title={t`Collateral yield APY (y)`}>{formatNumber(collateralApy, 'percent.rate')}</TooltipItem>
+      <TooltipItem title={t`Borrow APY (B)`}>{formatNumber(borrowApy, 'percent.rate')}</TooltipItem>
+    </TooltipItems>
+    <TooltipFooter>{t`Excludes incentives and LP trading fees.`}</TooltipFooter>
   </TooltipWrapper>
 )
 

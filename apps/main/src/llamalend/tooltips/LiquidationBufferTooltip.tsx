@@ -12,7 +12,7 @@ export const LIQUIDATION_BUFFER_TITLE = t`Liquidation buffer`
 
 export const LiquidationBufferDescription = () => (
   <TooltipDescription
-    text={t`Margin before full liquidation, as a share of the debt. Below 0%, anyone can liquidate the position once the oracle price reaches its range. A full liquidation takes all the collateral to repay the debt, so the borrower loses the remaining equity.`}
+    text={t`Margin before full liquidation, as a share of the debt. Below 0%, anyone can liquidate the position once the oracle price reaches its range, or just before. A full liquidation takes all the collateral to repay the debt, so the borrower loses the remaining equity.`}
   />
 )
 

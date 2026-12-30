@@ -37,24 +37,28 @@ const PnlDescription = () => (
   <TooltipDescription text={t`Gain or loss since you opened, with equity at the market price.`} />
 )
 
-const PnlUnavailableNote = () => <TooltipDescription text={t`PNL is not available on the oldest crvUSD markets.`} />
+const PnlUnavailableNote = () => (
+  <TooltipDescription
+    text={t`PNL is not available on the oldest crvUSD markets, or when the position's history or prices are missing.`}
+  />
+)
 
-const PnlFooter = () => <TooltipFooter>{t`Excludes price impact on closing.`}</TooltipFooter>
+const PnlFooter = () => <TooltipFooter>{t`Excludes swap fees and price impact on closing.`}</TooltipFooter>
 
 /** ROI divides by N, plus what was repaid from the wallet beyond what was borrowed to it: see getPnlAndRoi */
 export const PnlTooltipContent = (rows: PnlRowsProps) => (
   <TooltipWrapper>
     <PnlDescription />
+    <TooltipFormula formula={t`PNL = E + W − N`} />
     <TooltipFormula
-      formula={t`PNL = E + W − N · ROI = PNL ÷ (N + max(−W, 0))`}
+      formula={t`ROI = PNL ÷ (N + max(−W, 0))`}
       terms={[
         { symbol: 'E', label: t`equity, at the market price` },
         { symbol: 'W', label: t`borrow tokens sent to your wallet, minus repays from it` },
-        { symbol: 'N', label: t`net deposits: what you put in, minus what you withdrew` },
+        { symbol: 'N', label: t`net deposits: what you put in, minus what you withdrew, at the prices of the time` },
       ]}
     />
-    <PnlUnavailableNote />
-    <PnlRows {...rows} />
+    {rows.debt ? <PnlRows {...rows} /> : <PnlUnavailableNote />}
     <PnlFooter />
   </TooltipWrapper>
 )
@@ -67,8 +71,14 @@ export const pnlCellTooltip = (rows: PnlRowsProps) => ({
   body: (
     <TooltipWrapper>
       <PnlDescription />
-      {rows.debt ? <PnlRows {...rows} /> : <PnlUnavailableNote />}
-      <PnlFooter />
+      {rows.debt ? (
+        <>
+          <PnlRows {...rows} />
+          <PnlFooter />
+        </>
+      ) : (
+        <PnlUnavailableNote />
+      )}
     </TooltipWrapper>
   ),
 })
