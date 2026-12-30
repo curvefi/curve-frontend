@@ -294,6 +294,7 @@ const convertMintMarket = (
     collateralToken,
     collateralAmount,
     collateralAmountUsd,
+    stablecoinAmountUsd,
     stablecoinToken,
     llamma,
     borrowApr,
@@ -336,7 +337,7 @@ const convertMintMarket = (
     ammAddress: llamma,
   })
   const borrowCampaignsApr = sumCampaignsApr(rewards.filter(r => r.action === 'borrow'))
-  const tvl = calculateMintMarketTvlUsd({ collateralAmountUsd })
+  const tvl = calculateMintMarketTvlUsd({ collateralAmountUsd, stablecoinAmountUsd })
   const collateralYields = toCollateralYields({
     rebasingApr: collateralToken.rebasingYieldApr,
     // the crvUSD markets API has no LP base or CRV APR: mint collateral has no borrow gauge

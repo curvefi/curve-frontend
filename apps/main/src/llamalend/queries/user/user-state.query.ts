@@ -8,7 +8,8 @@ import type { QueryData } from '@ui/features/queries/util'
 export const {
   useQuery: useUserState,
   getQueryData: getUserState,
-  queryKey: getUserStateKey,
+  setQueryData: setUserState,
+  getQueryOptions: getUserStateOptions,
 } = queryFactory({
   queryKey: ({ chainId, marketId, userAddress }: UserMarketParams) =>
     ({ name: 'userState', version: 1, chainId, marketId, userAddress }) as const,

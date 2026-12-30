@@ -1,4 +1,4 @@
-import { getUserStateKey } from '@/llamalend/queries/user/user-state.query'
+import { getUserStateOptions } from '@/llamalend/queries/user/user-state.query'
 import type { RepayQuery, RepayParams } from '@/llamalend/queries/validation/repay.types'
 import { repayValidationSuite } from '@/llamalend/queries/validation/repay.validation'
 import { queryFactory } from '@ui/features/queries/factory'
@@ -47,5 +47,5 @@ export const { useQuery: useRepayIsAvailable, invalidate: invalidateRepayIsAvail
   },
   category: 'llamalend.repay',
   validationSuite: repayValidationSuite({ requireLeverageSupported: false, validateMax: false }),
-  dependencies: params => [getUserStateKey(params)],
+  dependencies: params => [getUserStateOptions(params)],
 })

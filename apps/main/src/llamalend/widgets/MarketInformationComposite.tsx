@@ -12,8 +12,9 @@ import { PAGE_SPACING } from '@ui/features/layout/DetailPageLayout/constants'
 import { DetailPageSection as MarketSection } from '@ui/features/layout/DetailPageLayout/DetailPageSection'
 import type { Range } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import { MarketActivityCard, MarketPriceChartLayout } from './ChartAndActivityLayout'
 import { CrvUsdPriceChart } from './CrvUsdPriceChart'
+import { MarketActivityCard } from './MarketActivityCard'
+import { MarketPriceChart } from './MarketPriceChart'
 import { MarketRateCurveChart } from './MarketRateCurveChart'
 
 type MarketInformationCompositeProps = {
@@ -30,7 +31,7 @@ export const MarketInformationComposite = ({
   <Stack sx={{ gap: PAGE_SPACING }}>
     {rateType === MarketRateType.Borrow && (
       <MarketSection id="price-chart" component={Stack} sx={{ gap: PAGE_SPACING }}>
-        <MarketPriceChartLayout marketType={marketType} previewPrices={previewPrices} />
+        <MarketPriceChart marketType={marketType} previewPrices={previewPrices} />
         {marketType === MarketType.Mint && <CrvUsdPriceChart />}
       </MarketSection>
     )}

@@ -11,7 +11,7 @@ import { decimal } from '@ui/lib/decimal'
  */
 export const {
   useQuery: useUserCurrentLeverage,
-  queryKey: getUserCurrentLeverageKey,
+  getQueryOptions: getUserCurrentLeverageOptions,
   reset: resetUserCurrentLeverage,
 } = queryFactory({
   queryKey: ({ chainId, userAddress, marketId }: UserMarketParams) =>

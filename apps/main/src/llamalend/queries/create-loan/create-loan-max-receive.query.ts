@@ -54,11 +54,7 @@ const convertNumbers = ({
   collateralFromMaxDebt: decimal(collateralFromMaxDebt),
 })
 
-const {
-  queryKey: createLoanProviderMaxReceiveKey,
-  getQueryOptions: getCreateLoanMaxReceiveOptions,
-  invalidate: invalidateCreateLoanProviderMaxReceive,
-} = queryFactory({
+const { getQueryOptions: getCreateLoanMaxReceiveOptions, invalidate: invalidateProviderMaxReceive } = queryFactory({
   queryKey: ({
     chainId,
     marketId,
@@ -130,8 +126,8 @@ const {
   }),
 })
 
-export const createLoanRouteMaxReceiveKey = (params: CreateLoanMaxReceiveParams & { routeId?: string | null }) =>
-  createLoanProviderMaxReceiveKey({
+export const getCreateLoanRouteMaxReceiveOptions = (params: CreateLoanMaxReceiveParams & { routeId?: string | null }) =>
+  getCreateLoanMaxReceiveOptions({
     ...params,
     routeProvider: params.routeId ? getRouteById(params.routeId).router : null,
   })
@@ -156,7 +152,5 @@ export const useCreateLoanMaxReceiveQueries = (params: CreateLoanMaxReceiveParam
 
 export const invalidateCreateLoanMaxReceive = async (params: CreateLoanMaxReceiveParams) =>
   await Promise.all(
-    getMaxReceiveProviders(params).map(routeProvider =>
-      invalidateCreateLoanProviderMaxReceive({ ...params, routeProvider }),
-    ),
+    getMaxReceiveProviders(params).map(routeProvider => invalidateProviderMaxReceive({ ...params, routeProvider })),
   )

@@ -8,10 +8,12 @@ import {
   keepPreviousData as keepPreviousDataTanstack,
   type QueryExecuteOptions,
   QueryFunctionContext,
+  type WithRequired,
 } from '@tanstack/react-query'
+import { getErrorMessage } from '@ui/features/errors/errors.util'
 import { QUERY_CATEGORIES, type QueryCategory } from '@ui/features/queries/query-categories'
 import { queryClient } from '@ui/features/queries/query-client'
-import { useQuery, type QueryOptions } from '@ui/features/queries/query-hooks'
+import { type DependencyOptions, type QueryOptions, useQuery } from '@ui/features/queries/query-hooks'
 import { type DeepPartial, type FieldsOrQueries, toQuery, toValue } from '@ui/features/queries/util'
 import { logError, logQuery, logSuccess } from '@ui/lib/logging'
 import { formatTimeDiff } from '@ui/lib/time'
@@ -71,8 +73,7 @@ async function runQuery<TData, TQuery>(
     if (!disableLog) logSuccess(queryKey, formatTimeDiff(start), notFalsy(data))
     return data
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- Existing violation before enabling this rule.
-    logError(queryKey, error, error.message)
+    logError(queryKey, error, getErrorMessage(error))
     throw error
   }
 }
@@ -101,20 +102,23 @@ export function queryFactory<
   validationSuite: Suite<TField, string, TCallback>
   queryFn: (params: TQuery, options: QueryFnOptions) => Promise<TData>
   category: QueryCategory
-  dependencies?: (params: TParams) => readonly QueryKeyObject[]
+  dependencies?: (params: TParams) => readonly DependencyOptions[]
   refetchOnWindowFocus?: 'always'
   refetchOnMount?: 'always'
   disableLog?: true
   keepPreviousData?: boolean | ((previous: TKey, current: TKey) => boolean)
 }) {
-  const internalKey = (params: TParams): InternalQueryKey<TKey> => [queryKey(params)]
+  type TQueryKey = InternalQueryKey<TKey>
 
-  const queryFn = (context: QueryFunctionContext<InternalQueryKey<TKey>>) => runQuery(context, query, disableLog)
+  const internalKey = (params: TParams): TQueryKey => [queryKey(params)]
+
+  // declaring the queryFn outside getQueryOptions fixes a lint issue since we depend on query and disableLog
+  const queryFn = async (context: QueryFunctionContext<TQueryKey>) => await runQuery(context, query, disableLog)
 
   const getQueryOptions = (
     fields: FieldsOrQueries<TParams>,
     enabled = true,
-  ): QueryOptions<TData, DefaultError, TData, InternalQueryKey<TKey>> => {
+  ): WithRequired<QueryOptions<TData, DefaultError, TData, TQueryKey>, 'queryFn'> => {
     const params = unwrapFields<TParams>(fields)
     return {
       ...QUERY_CATEGORIES[category],
@@ -136,25 +140,20 @@ export function queryFactory<
   }
 
   return {
-    queryKey,
     getQueryOptions,
     getQueryData: (params: TParams): TData | undefined => queryClient.getQueryData(internalKey(params)),
     setQueryData: (params: TParams, data: TData) => queryClient.setQueryData<TData>(internalKey(params), data),
     fetchQuery: (
       params: FieldsOrQueries<TParams>,
-      options?: Partial<QueryExecuteOptions<TData, DefaultError, TData, TData, InternalQueryKey<TKey>>>,
-    ) =>
-      queryClient.query<TData, DefaultError, TData, TData, InternalQueryKey<TKey>>({
-        ...getQueryOptions(params),
-        ...options,
-      }),
+      options?: Partial<QueryExecuteOptions<TData, DefaultError, TData, TData, TQueryKey>>,
+    ) => queryClient.query<TData, DefaultError, TData, TData, TQueryKey>({ ...getQueryOptions(params), ...options }),
     /**
      * Function that is like fetchQuery, but sets staleTime to 0 to ensure fresh data is fetched.
      * Primary use case is for Zustand stores where want to both use queries and ensure freshness.
      * I suspect this will be the only case, and once Zustand refactoring to Tanstack is complete, we may delete this.
      */
     refetchQuery: (params: FieldsOrQueries<TParams>) =>
-      queryClient.query<TData, DefaultError, TData, TData, InternalQueryKey<TKey>>({
+      queryClient.query<TData, DefaultError, TData, TData, TQueryKey>({
         ...getQueryOptions(params),
         ...options,
         staleTime: 0,
