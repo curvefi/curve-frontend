@@ -4,12 +4,7 @@ import { invalidatePoolInfo, invalidateUserPoolInfo } from '@/dex/queries/invali
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import type { PoolParams, UserChainQuery, UserPoolQuery } from '@evm-ui/queries/query-types'
-import {
-  type EvmMutationOptions,
-  type TransactionContext,
-  type TransactionResult,
-  useEvmMutation,
-} from '@evm-ui/queries/useEvmMutation'
+import { type EvmMutationOptions, type TransactionContext, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Address } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
 import type { SlippageParams } from '@ui/features/forms/slippage/slippage.utils'
@@ -20,7 +15,7 @@ export type PoolMutationContext = UserChainQuery<number, Address | undefined> & 
 export type PoolFormContext = UserPoolQuery<number, Address | undefined> & SlippageParams
 
 type PoolMutationOptions<TVariables extends object, TParams extends PoolMutationContext> = Omit<
-  EvmMutationOptions<TVariables & TParams, PoolContext, TransactionResult, TParams>,
+  EvmMutationOptions<TVariables & TParams, TParams, PoolContext>,
   'buildContext'
 >
 
@@ -30,7 +25,7 @@ export function usePoolMutation<TVariables extends object, TParams extends PoolM
 }: PoolMutationOptions<TVariables, TParams>) {
   const config = useConfig()
 
-  return useEvmMutation<TVariables, PoolContext, TransactionResult, TParams>({
+  return useEvmMutation<TVariables, TParams, PoolContext>({
     ...options,
     buildContext: ({ poolAddress, userAddress }, baseContext) => ({
       ...baseContext,

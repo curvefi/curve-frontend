@@ -3,12 +3,7 @@ import { invalidateAllUserMarketDetails } from '@/llamalend/queries/user/invalid
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useCurve } from '@evm-ui/features/connect-wallet'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
-import {
-  type TransactionContext,
-  type TransactionResult,
-  useEvmMutation,
-  type EvmMutationOptions,
-} from '@evm-ui/queries/useEvmMutation'
+import { type TransactionContext, useEvmMutation, type EvmMutationOptions } from '@evm-ui/queries/useEvmMutation'
 import type { Address } from '@primitives/address.utils'
 import { assert } from '@primitives/objects.utils'
 import { getMarket, getTokens } from '../llama.utils'
@@ -28,7 +23,7 @@ const getDefaultAddresses = (market: MarketTemplate) => {
 }
 
 type MarketMutationOptions<TVariables extends object, TParams extends object> = Omit<
-  EvmMutationOptions<TVariables & TParams, MarketContext, TransactionResult, TParams>,
+  EvmMutationOptions<TVariables & TParams, TParams, MarketContext>,
   'buildContext'
 >
 
@@ -57,7 +52,7 @@ export function useMarketMutation<
   const { llamaApi } = useCurve()
   const config = useConfig()
 
-  return useEvmMutation<TVariables, MarketContext, TransactionResult, TParams>({
+  return useEvmMutation<TVariables, TParams, MarketContext>({
     ...options,
     buildContext: ({ marketId, userAddress }, baseContext) => ({
       ...baseContext,

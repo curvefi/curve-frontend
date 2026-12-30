@@ -38,24 +38,22 @@ export const useInitialLiquidity = ({
     isDeposit: true,
   })
   const { mutate, error, isPending, isSuccess, status } = useDepositMutation({
-    context: inputs.context,
+    context: { ...inputs.context, expectedLp: expectedLp.data, isSeed: isSeed.data },
     tokens: getCreatePoolTokens(params, tokenCount).map(token => asStellarContract(token?.address)),
   })
   const onSubmit = useCallback(
     (values: InitialLiquidityForm) => {
       depositStartedRef.current = true // Manual retries also prevent automatic resubmission when queries recover.
-      mutate({
+      void mutate({
         pool,
-        expectedLp: expectedLp.data,
         slippage: '0', // Initial liquidity must receive the full quoted LP amount.
         maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
-        isSeed: isSeed.data,
         seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false
         decimals: getCreatePoolDecimals(values, values.tokenCount),
         amounts: getPoolAmounts(values, values.tokenCount),
       })
     },
-    [mutate, pool, expectedLp.data, isSeed.data],
+    [mutate, pool],
   )
 
   const preparationError = isSeed.error ?? expectedLp.error

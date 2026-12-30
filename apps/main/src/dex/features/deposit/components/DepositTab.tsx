@@ -3,15 +3,9 @@ import { useDepositForm } from '../hooks/useDepositForm'
 import { DepositActionInfoList } from './DepositActionInfoList'
 
 export const DepositTab = ({ type }: { type: DepositType }) => {
-  const { params, form, slippageType, ...props } = useDepositForm()
+  const props = useDepositForm()
   const Component = depositForms[type]
-  return (
-    <Component
-      {...props}
-      form={form}
-      footer={<DepositActionInfoList form={form} params={params} slippageType={slippageType} />}
-    />
-  )
+  return <Component {...props} footer={<DepositActionInfoList {...props} />} />
 }
 
 export const OneCoinDepositTab = () => <DepositTab type="one-coin" />

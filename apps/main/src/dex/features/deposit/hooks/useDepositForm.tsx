@@ -22,7 +22,7 @@ import {
   type PoolDepositValues,
   poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
-import { mapQuery, type QueryProp } from '@ui/features/queries/util'
+import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import { useDepositMutation } from '../deposit.mutation'
@@ -101,7 +101,7 @@ export const useDepositForm = () => {
   }, [canDepositWrapped, update, isSeed.data])
 
   const queryParams = { ...inputs.params, decimals, amounts: getPoolAmounts(inputs.params, tokenCount) }
-  const expectedLp = useDepositExpectedLp(queryParams)
+  const expectedLp = q(useDepositExpectedLp(queryParams))
   const priceImpact = useDepositPriceImpact(queryParams, isSeed.data === false)
   const seedAmounts = useForceSeedAmounts(queryParams, isSeed, inputs)
   const maxAmounts = useDepositMaxAmounts({ params: queryParams, tokenAddresses, balances, nativeToken })
@@ -130,6 +130,8 @@ export const useDepositForm = () => {
     form,
     slippageType,
     params: queryParams,
+    expectedLp,
+    priceImpact,
     reserves: mapQuery(reserves, reserves => reserves.tokens.map(t => t.balance)),
     isSeed,
     decimals: mapQuery(poolQuery, () => decimals),

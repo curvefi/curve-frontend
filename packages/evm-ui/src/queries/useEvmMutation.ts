@@ -46,26 +46,26 @@ export type TransactionContext = { wallet: NonNullable<ReturnType<typeof useCurv
 export type TransactionResult = { hash: Hex }
 
 export type EvmMutationOptions<
-  TVariables extends object,
-  TContext extends TransactionContext = TransactionContext,
-  TData extends TransactionResult = TransactionResult,
-  TParams extends object = object,
+  TValues extends object,
+  TFormContext extends object = object,
+  TMutationContext extends TransactionContext = TransactionContext,
+  TResult extends TransactionResult = TransactionResult,
 > = Omit<
-  TransactionMutationOptions<TVariables, TContext, TData, TParams>,
+  TransactionMutationOptions<TValues, TMutationContext, TResult, TFormContext>,
   'buildContext' | 'syncWithChain' | 'userAddress'
 > & {
   /** Extend the wallet context. Called twice, so avoid side effects. */
-  buildContext?: (variables: TVariables, baseContext: TransactionContext) => TContext
+  buildContext?: (variables: TValues, baseContext: TransactionContext) => TMutationContext
   /** Message to display while waiting for transaction submission. */
-  pendingMessage: (variables: TVariables, context: TContext) => string
+  pendingMessage: (variables: TValues, context: TMutationContext) => string
   /** Message to display while waiting for transaction confirmation. */
-  confirmingMessage?: (variables: TVariables, context: TContext) => string
+  confirmingMessage?: (variables: TValues, context: TMutationContext) => string
   /** Sync queries and local state after confirmation, with the receipt available. */
   syncWithChain?: (
-    data: TData,
+    data: TResult,
     receipt: FormattedTransactionReceipt,
-    variables: TVariables,
-    context: TContext,
+    variables: TValues,
+    context: TMutationContext,
   ) => unknown
 }
 
@@ -74,14 +74,14 @@ export type SyncWithChain<
   TVariables extends object,
   TContext extends TransactionContext = TransactionContext,
   TData extends TransactionResult = TransactionResult,
-> = NonNullable<EvmMutationOptions<TVariables, TContext, TData>['syncWithChain']>
+> = NonNullable<EvmMutationOptions<TVariables, object, TContext, TData>['syncWithChain']>
 
 /** EVM transaction mutations with wallet validation, submission toasts, and receipt waiting. */
 export function useEvmMutation<
-  TVariables extends object,
-  TContext extends TransactionContext = TransactionContext,
-  TData extends TransactionResult = TransactionResult,
-  TParams extends object = object,
+  TValues extends object,
+  TFormContext extends object = object,
+  TMutationContext extends TransactionContext = TransactionContext,
+  TResult extends TransactionResult = TransactionResult,
 >({
   buildContext,
   mutationFn,
@@ -89,16 +89,21 @@ export function useEvmMutation<
   confirmingMessage,
   syncWithChain,
   ...options
-}: EvmMutationOptions<TVariables & NoInfer<TParams>, TContext, TData, TParams>) {
+}: EvmMutationOptions<TValues & NoInfer<TFormContext>, TFormContext, TMutationContext, TResult>) {
   const { wallet } = useCurve()
   const config = useConfig()
 
-  return useTransactionMutation<TVariables, TContext, { data: TData; receipt: FormattedTransactionReceipt }, TParams>({
+  return useTransactionMutation<
+    TValues,
+    TMutationContext,
+    { data: TResult; receipt: FormattedTransactionReceipt },
+    TFormContext
+  >({
     ...options,
     userAddress: wallet?.address,
     buildContext: variables => {
       const baseContext: TransactionContext = { wallet: assert(wallet, 'Missing provider') }
-      return buildContext ? buildContext(variables, baseContext) : (baseContext as TContext)
+      return buildContext ? buildContext(variables, baseContext) : (baseContext as TMutationContext)
     },
     mutationFn: async (variables, context) => {
       const data = await withPendingToast(mutationFn(variables, context), pendingMessage(variables, context))
