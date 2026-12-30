@@ -19,6 +19,7 @@ import {
   createPoolInitialPriceField,
   createPoolOracleAcknowledgedField,
   createPoolOracleAddressField,
+  createPoolOracleApprovedField,
   createPoolOracleDecimalsField,
   createPoolOracleMethodField,
   createPoolTokenDecimalsField,
@@ -153,8 +154,9 @@ const getAssetParameterFields = (values: CreatePoolFormValues, index: number) =>
           createPoolOracleAddressField(index),
           createPoolOracleDecimalsField(index),
           createPoolOracleMethodField(index),
-          createPoolOracleAcknowledgedField(index),
         ],
+        values[type] === 'oracle' &&
+          !values[createPoolOracleApprovedField(index)] && [createPoolOracleAcknowledgedField(index)],
       )
 }
 

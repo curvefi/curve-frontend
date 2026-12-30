@@ -15,6 +15,7 @@ import {
   createPoolInitialPriceField,
   createPoolOracleAcknowledgedField,
   createPoolOracleAddressField,
+  createPoolOracleApprovedField,
   createPoolOracleDecimalsField,
   createPoolOracleMethodField,
   createPoolTokenField,
@@ -60,8 +61,10 @@ export const createPoolFormValidationSuite = createValidationSuite((values: Crea
             enforce(precision).equals(ORACLE_DECIMALS)
           })
         })
-        test(acknowledged, 'Acknowledge the unverified oracle', () => {
-          enforce(values[acknowledged]).equals(true)
+        omitWhen(!!values[createPoolOracleApprovedField(index)], () => {
+          test(acknowledged, 'Acknowledge the unverified oracle', () => {
+            enforce(values[acknowledged]).equals(true)
+          })
         })
       })
     })

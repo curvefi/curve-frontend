@@ -20,6 +20,7 @@ import { fromEntries, maybe, notFalsy } from '@primitives/objects.utils'
 import {
   createPoolAssetRateField,
   createPoolAssetTypeField,
+  createPoolOracleApprovedField,
   createPoolOracleDecimalsField,
 } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolComputed, CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
@@ -27,7 +28,7 @@ import { useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { poolMaxAmountField } from '@ui/features/pool-forms/pool-form.utils'
-import { mapQuery, q } from '@ui/features/queries/util'
+import { constQ, mapQuery, q } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { useCreatePoolMutation } from './create-pool.mutation'
 import { checkStepsCompleted, getCreatePoolTypes, getDeploymentParams, getTokenDefaults } from './create-pool.utils'
@@ -99,24 +100,16 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
       : {
           ...computed,
           ...fromEntries(
-            notFalsy(
-              ...tokens.map((token, i) =>
-                maybe(token?.stableswap, ({ type }) => [createPoolAssetTypeField(i), type] as const),
-              ),
-            ),
-          ),
-          ...fromEntries(
-            notFalsy(
-              ...tokens.map((token, i) =>
-                maybe(token?.stableswap, ({ rate }) => [createPoolAssetRateField(i), rate] as const),
-              ),
-            ),
-          ),
-          ...fromEntries(
-            notFalsy(
-              ...tokens.map((token, i) =>
-                maybe(token?.stableswap?.oracleDecimals, query => [createPoolOracleDecimalsField(i), query] as const),
-              ),
+            tokens.flatMap(
+              (token, i) =>
+                maybe(token?.stableswap, ({ type, rate, oracleApproved, oracleDecimals }) =>
+                  notFalsy(
+                    [createPoolAssetTypeField(i), type] as const,
+                    [createPoolAssetRateField(i), rate] as const,
+                    [createPoolOracleApprovedField(i), constQ(oracleApproved)] as const,
+                    oracleDecimals && ([createPoolOracleDecimalsField(i), oracleDecimals] as const),
+                  ),
+                ) ?? [],
             ),
           ),
         },

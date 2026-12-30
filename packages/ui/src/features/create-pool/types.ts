@@ -20,6 +20,7 @@ export type CreatePoolOracleAddressField = `oracleAddress_${number}`
 export type CreatePoolOracleMethodField = `oracleMethod_${number}`
 export type CreatePoolOracleDecimalsField = `oracleDecimals_${number}`
 export type CreatePoolOracleAcknowledgedField = `oracleAcknowledged_${number}`
+export type CreatePoolOracleApprovedField = `oracleApproved_${number}`
 
 export type PoolAssetChoice = keyof typeof ASSET_CHOICES
 export type PoolAssetType = keyof typeof ASSET_TYPES
@@ -48,6 +49,8 @@ export type CreatePoolToken = PoolCoin & {
 export type StableSwapTokenConfig = {
   type: QueryProp<PoolAssetType>
   detected: boolean
+  canChangeAssetType: boolean
+  oracleApproved: boolean | undefined
   isErc4626: QueryProp<boolean> | undefined
   oracleDecimals: QueryProp<number | null> | undefined
   rate: QueryProp<Decimal>
@@ -92,6 +95,7 @@ export type CreatePoolComputed = PoolTokenComputed &
   CreatePoolTokenDecimals &
   AllOrNone<PoolDepositQuote> &
   Record<CreatePoolOracleDecimalsField, number | Nullish> &
+  Record<CreatePoolOracleApprovedField, boolean | undefined> &
   Record<CreatePoolAssetTypeField, PoolAssetType | undefined> &
   Record<CreatePoolAssetRateField, Decimal | undefined> & { isTwoCryptoV31?: boolean }
 
