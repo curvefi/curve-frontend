@@ -1,5 +1,4 @@
-import { getAddress } from 'viem'
-import { COINS_ETHEREUM } from '@curvefi/api/lib/constants/coins/ethereum'
+import { STETH_ADDRESS, WETH_ADDRESS } from '@evm-ui/utils/address'
 import type { Address } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
 import { fromEntries, objectKeys, type PartialRecord, range, recordValues } from '@primitives/objects.utils'
@@ -33,12 +32,11 @@ const editableStandard = { type: 'standard', locked: false } as const
 const rebasing = { type: 'rebasing' } as const
 const oracle = (oracle: Oracle): AssetSuggestion => ({ type: 'oracle', oracle })
 
-const steth = getAddress(COINS_ETHEREUM.steth)
 const eeth = '0x35fA164735182de50811E8e2E824cFb9B6118ac2'
 const rusdy = '0xaf37c1167910ebC994e266949387d2c7C326b879'
 
 const ethStandard = {
-  '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2': standard, // WETH
+  [WETH_ADDRESS]: standard,
   '0x64351fC9810aDAd17A690E4e1717Df5e7e085160': standard, // msETH
   '0x5E8422345238F34275888049021821E8E08CAa1f': standard, // frxETH
   '0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3': standard, // OETH
@@ -69,7 +67,7 @@ const usdStandard = {
 } satisfies Record<Address, AssetSuggestion>
 
 const ethOracleTokens = {
-  wstETH: getAddress(COINS_ETHEREUM.wsteth),
+  wstETH: '0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',
   weETH: '0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee',
   rETH: '0xae78736Cd615f374D3085123A210448E74Fc6393',
   ETHPlus: '0xE72B141DF173b999AE7c1aDcbF60Cc9833Ce56a8',
@@ -89,14 +87,14 @@ const usdOracleTokens = {
 
 const ethQuote = {
   unit: 'ETH',
-  quoteAddress: getAddress(COINS_ETHEREUM.weth),
+  quoteAddress: WETH_ADDRESS,
   compatible: new Set<Address>([
     ...objectKeys(ethStandard),
     ...recordValues(ethOracleTokens),
-    steth,
+    STETH_ADDRESS,
     eeth,
     '0xD9A442856C234a39a81a089C06451EBAa4306a72', // pufETH
-    getAddress(COINS_ETHEREUM.sfrxeth),
+    '0xac3E018457B222d93114458476f3E3416Abbe38F', // sfrxETH
   ]),
 }
 
@@ -106,10 +104,10 @@ const usdQuote = {
     ...objectKeys(usdStandard),
     ...recordValues(usdOracleTokens),
     rusdy,
-    getAddress(COINS_ETHEREUM.susds),
-    getAddress(COINS_ETHEREUM.susde),
-    getAddress(COINS_ETHEREUM.sdai),
-    getAddress(COINS_ETHEREUM.sdola),
+    '0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD', // sUSDS
+    '0x9D39A5DE30e57443BfF2A8307A4256c8797A3497', // sUSDe
+    '0x83F20F44975D03b1b09e64809B757c47f942BEeA', // sDAI
+    '0xb45ad160634c528Cc3D2926d9807104FA3157305', // sDOLA
     '0x0655977FEb2f289A4aB78af67BAB0d17aAb84367', // scrvUSD
     '0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6', // sfrxUSD
   ]),
@@ -141,14 +139,14 @@ const SUGGESTIONS: PartialRecord<Chain, Record<Address, AssetSuggestion>> = {
     '0x633821B8e003344e5223509277F2084EA809A452': editableStandard, // jrDOLA
     '0x6f80a22a57C7F0257094eA8D426AF3F747defbC7': editableStandard, // jrDOLA v2
 
-    [steth]: rebasing,
+    [STETH_ADDRESS]: rebasing,
     [eeth]: rebasing,
     [rusdy]: rebasing,
     '0xb8b295df2cd735b15BE5Eb419517Aa626fc43cD5': rebasing, // stLINK
     [ethOracleTokens.wstETH]: oracle({
       ...ethQuote,
       unit: 'stETH',
-      quoteAddress: steth,
+      quoteAddress: STETH_ADDRESS,
       address: ethOracleTokens.wstETH,
       method: 'stEthPerToken()',
       approved: false,

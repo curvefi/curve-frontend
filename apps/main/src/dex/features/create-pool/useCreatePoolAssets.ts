@@ -114,24 +114,31 @@ function getTokenConfig({
   const canChangeAssetType = suggestion?.type !== 'standard' || !suggestion.locked
   const selected = canChangeAssetType ? (choice ?? suggestion?.type) : 'standard'
   const type = selected
-    ? constQ<PoolAssetType>(selected)
-    : mapQuery(probe, ({ isErc4626 }): PoolAssetType => (isErc4626 ? 'vault' : 'standard'))
+    ? constQ<PoolAssetChoice>(selected)
+    : mapQuery(probe, ({ isErc4626 }): PoolAssetChoice => (isErc4626 ? 'vault' : 'standard'))
   const config = {
     type,
     canChangeAssetType,
     detected: !choice && !!type.data && type.data !== 'standard',
     isErc4626: canChangeAssetType ? mapQuery(probe, data => data.isErc4626) : undefined,
   }
-  if (type.data === 'vault') {
-    const vault = { tokenAddress: token.address, decimals: token.decimals, assetAddress: probe.data?.assetAddress }
-    return { token, config, vault }
+  switch (type.data) {
+    case 'vault':
+      return {
+        token,
+        config,
+        vault: { tokenAddress: token.address, decimals: token.decimals, assetAddress: probe.data?.assetAddress },
+      }
+    case 'oracle': {
+      const preset = suggestion?.oracle
+      const matches = preset && isAddressEqual(preset.address, oracleAddress) && preset.method === oracleMethod
+      return { token, config, oracle: { oracleAddress, oracleMethod, suggestion: matches ? preset : undefined } }
+    }
+    case 'standard':
+    case 'rebasing':
+    case undefined:
+      return { token, config }
   }
-  if (type.data === 'oracle') {
-    const preset = suggestion?.oracle
-    const matches = preset && isAddressEqual(preset.address, oracleAddress) && preset.method === oracleMethod
-    return { token, config, oracle: { oracleAddress, oracleMethod, suggestion: matches ? preset : undefined } }
-  }
-  return { token, config }
 }
 
 function applyAssetRate(
