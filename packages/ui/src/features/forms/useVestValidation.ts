@@ -4,8 +4,8 @@ import { isEmpty, mapRecord } from '@primitives/objects.utils'
 import type { FieldsOf, ValidationErrors, ValidationKey } from '@ui/lib/validation/types'
 
 /** Synchronous validation with retained field errors and an independent full validity check. */
-export function useVestValidation<TValidatedForm extends object>(
-  validationSuite: Suite<ValidationKey<TValidatedForm>, string>,
+export function useVestValidation<TValidatedForm extends object, TField extends ValidationKey<TValidatedForm>>(
+  validationSuite: Suite<TField, string>,
   resetVersion: number,
   data: FieldsOf<TValidatedForm>,
   fieldsToValidate: ValidationKey<TValidatedForm>[],
