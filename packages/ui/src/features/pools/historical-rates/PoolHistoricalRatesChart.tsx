@@ -111,7 +111,7 @@ export const PoolHistoricalRatesChart = ({
   return (
     <Card size="small" data-testid="pool-historical-base-rate-chart">
       <CardHeader
-        title={t`Historical Base Rate`}
+        title={t`Historical Rates`}
         action={
           <ChartSelect
             options={timeOptions}
