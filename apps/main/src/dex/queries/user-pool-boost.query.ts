@@ -1,5 +1,6 @@
 import { test } from 'vest'
 import { requireLib } from '@evm-ui/features/connect-wallet'
+import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { hydratedQueryFactory } from '@evm-ui/hooks/useHydratedQuery'
 import type { UserChainParams, UserChainQuery, UserPoolParams, UserPoolQuery } from '@evm-ui/queries/query-types'
 import { curveApiWithWalletValidationSuite } from '@evm-ui/queries/validation/curve-api-validation'
@@ -27,7 +28,12 @@ export const { useQuery: useUserPoolBoostQuery } = hydratedQueryFactory({
       ? (decimal(await pool.userBoost(userAddress)) ?? null)
       : null
   },
-  validationSuite: userPoolValidationSuite,
+  validationSuite: createValidationSuite((params: UserPoolParams) => {
+    userPoolValidationSuite.run(params)
+    test('chainId', 'Boost is unavailable on lite chains', () => {
+      if (params.chainId != null) enforce(isLiteChain(params.chainId)).isFalsy()
+    })
+  }),
 })
 
 /** Invalidate single-pool and batch boosts for this chain and user. */

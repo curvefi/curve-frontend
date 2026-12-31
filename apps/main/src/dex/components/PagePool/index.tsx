@@ -28,6 +28,7 @@ import { PoolComposition } from '@/dex/features/pool-information/components/Pool
 import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
 import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
+import { StakeTab, UnstakeTab } from '@/dex/features/stake/StakingTab'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
 import { usePoolPositionDetails } from '@/dex/features/user-position/hooks/usePoolPositionDetails'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
@@ -44,7 +45,7 @@ import { useWallet } from '@evm-ui/features/connect-wallet'
 import { isLiteChain } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { useNewPoolForms } from '@evm-ui/hooks/useFeatureFlags'
 import { dexPages } from '@evm-ui/shared/routes'
-import { evmAddressDisplay } from '@evm-ui/utils'
+import { evmAddressDisplay, isValidAddress } from '@evm-ui/utils'
 import { MAINNET_CRV } from '@evm-ui/utils/address'
 import Stack from '@mui/material/Stack'
 import { zip } from '@primitives/array.utils'
@@ -160,11 +161,6 @@ const menu = [
         label: t`Advanced`,
         component: props => <TabGuard alert={getDepositTabAlert} otherwise={AdvancedDepositTab} {...props} />,
       },
-      {
-        value: 'STAKE',
-        label: t`Stake`,
-        component: props => <TabGuard alert={getDepositTabAlert} otherwise={FormStake} {...props} />,
-      },
     ],
   },
   {
@@ -182,7 +178,19 @@ const menu = [
         label: t`One coin`,
         component: props => <TabGuard alert={getWithdrawTabAlert} otherwise={OneCoinWithdrawTab} {...props} />,
       },
-      { value: 'UNSTAKE', label: t`Unstake`, component: FormUnstake },
+    ],
+  },
+  {
+    value: 'stake',
+    label: t`Stake`,
+    visible: ({ seed, hasGauge }) => seed.data === false && hasGauge === true,
+    subTabs: [
+      {
+        value: 'STAKE',
+        label: t`Stake`,
+        component: props => <TabGuard alert={getDepositTabAlert} otherwise={StakeTab} {...props} />,
+      },
+      { value: 'UNSTAKE', label: t`Unstake`, component: UnstakeTab },
     ],
   },
   {
@@ -290,12 +298,13 @@ export const Transfer = (pageTransferProps: PageTransferProps) => {
       poolAlert,
       maxSlippage,
       seed,
+      hasGauge: maybe(pool.data, p => isValidAddress(p.gauge.address)),
       isGaugeManager: !!(gaugeManager && signerAddress && isAddressEqual(gaugeManager, signerAddress)),
       isRewardsDistributor: maybes([rewardDistributors, signerAddress], (rewardDistributors, signerAddress) =>
         Object.values(rewardDistributors).some(distributorId => isAddressEqual(distributorId, signerAddress)),
       ),
     }),
-    [params, poolAlert, maxSlippage, seed, gaugeManager, signerAddress, rewardDistributors],
+    [params, poolAlert, maxSlippage, seed, pool.data, gaugeManager, signerAddress, rewardDistributors],
   )
 
   return (
