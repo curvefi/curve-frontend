@@ -1,6 +1,6 @@
 import { BORROW_RATE_TITLE } from '@/llamalend/constants'
 import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
-import { borrowAprTooltip } from '@/llamalend/tooltips/BorrowAprTooltip'
+import { borrowAprTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { HeaderTooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import type { Nullish } from '@primitives/objects.utils'

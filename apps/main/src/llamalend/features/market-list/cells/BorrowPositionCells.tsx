@@ -7,9 +7,7 @@ import {
   getLiquidationBufferTextColor,
 } from '@/llamalend/health.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { healthCellTooltip } from '@/llamalend/tooltips/HealthTooltip'
-import { leverageCellTooltip } from '@/llamalend/tooltips/LeverageTooltip'
-import { pnlCellTooltip } from '@/llamalend/tooltips/PnlTooltip'
+import { healthCellTooltip, leverageCellTooltip, pnlCellTooltip } from '@/llamalend/tooltips/position.tooltip'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'

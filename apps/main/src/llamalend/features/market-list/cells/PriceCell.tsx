@@ -3,8 +3,11 @@ import { getCollateralValue } from '@/llamalend/equity-leverage.utils'
 import type { LendingPosition } from '@/llamalend/queries/market-list/lending-vaults'
 import { type LlamaMarketRow, type MarketStats } from '@/llamalend/queries/market-list/llama-market-stats'
 import { AssetDetails, LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { collateralValueCellTooltip, getPositionCollateralTokens } from '@/llamalend/tooltips/CollateralValueTooltip'
-import { debtTooltip } from '@/llamalend/tooltips/DebtTooltip'
+import {
+  collateralValueCellTooltip,
+  getPositionCollateralTokens,
+  debtTooltip,
+} from '@/llamalend/tooltips/position.tooltip'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'

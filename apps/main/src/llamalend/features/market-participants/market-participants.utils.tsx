@@ -1,5 +1,5 @@
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { TotalCollateralRows } from '@/llamalend/tooltips/TotalCollateralTooltip'
+import { TotalCollateralRows } from '@/llamalend/tooltips/PositionTooltipContents'
 import type { Chain } from '@curvefi/prices-api'
 import type { MarketBorrower, VaultDepositor } from '@curvefi/prices-api/llamalend'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'

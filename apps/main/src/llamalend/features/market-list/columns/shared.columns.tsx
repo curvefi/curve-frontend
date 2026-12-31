@@ -1,11 +1,13 @@
 import { getSupplyRate } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { availableLiquidityTooltip } from '@/llamalend/tooltips/AvailableLiquidityTooltip'
-import { borrowAprTooltip } from '@/llamalend/tooltips/BorrowAprTooltip'
-import { CollateralBorrowTooltipContent } from '@/llamalend/tooltips/CollateralBorrowTooltip'
-import { solvencyCellTooltip, solvencyTooltip } from '@/llamalend/tooltips/SolvencyTooltip'
-import { supplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
-import { utilizationTooltip } from '@/llamalend/tooltips/UtilizationTooltip'
+import {
+  availableLiquidityTooltip,
+  solvencyCellTooltip,
+  solvencyTooltip,
+  utilizationTooltip,
+} from '@/llamalend/tooltips/market.tooltip'
+import { CollateralBorrowTooltipContent } from '@/llamalend/tooltips/MarketTooltipContents'
+import { borrowAprTooltip, supplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { rangeFilterFn } from '@ui/features/tables/filters'
 import { LiquidityUsdCell } from '../cells/LiquidityUsdCell'

@@ -1,10 +1,13 @@
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
-import { maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
-import { maxLtvCellTooltip, maxLtvTooltip } from '@/llamalend/tooltips/MaxLtvTooltip'
-import { netBorrowAprTooltip } from '@/llamalend/tooltips/NetBorrowAprTooltip'
-import { totalSupplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
-import { totalCollateralTooltip } from '@/llamalend/tooltips/TotalCollateralTooltip'
-import { tvlCellTooltip, tvlTooltip } from '@/llamalend/tooltips/TvlTooltip'
+import {
+  maxLeverageTooltip,
+  maxLtvCellTooltip,
+  maxLtvTooltip,
+  tvlCellTooltip,
+  tvlTooltip,
+} from '@/llamalend/tooltips/market.tooltip'
+import { totalCollateralTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { netBorrowAprTooltip, totalSupplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { boolFilterFn, listNotEmptyFilterFn, multiFilterFn, rangeFilterFn } from '@ui/features/tables/filters'
 import { t } from '@ui/lib/i18n'

@@ -1,5 +1,5 @@
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { availableLiquidityCellTooltip } from '@/llamalend/tooltips/AvailableLiquidityTooltip'
+import { availableLiquidityCellTooltip } from '@/llamalend/tooltips/market.tooltip'
 import Box from '@mui/material/Box'
 import { formatNumber } from '@primitives/number.utils'
 import type { CellContext } from '@tanstack/react-table'

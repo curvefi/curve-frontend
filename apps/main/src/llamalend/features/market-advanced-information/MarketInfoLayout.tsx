@@ -1,6 +1,5 @@
 import { hasBorrowCap, tokenMetric } from '@/llamalend/llama.utils'
-import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/MarketParameterTooltips'
-import { solvencyTooltip } from '@/llamalend/tooltips/SolvencyTooltip'
+import { MARKET_PARAMETER_DESCRIPTION, solvencyTooltip } from '@/llamalend/tooltips/market.tooltip'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'

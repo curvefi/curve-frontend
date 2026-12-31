@@ -1,14 +1,20 @@
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { carryAprCellTooltip, carryAprTooltip } from '@/llamalend/tooltips/CarryAprTooltip'
-import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
-import { debtTooltip } from '@/llamalend/tooltips/DebtTooltip'
-import { distanceToRangeCellTooltip, distanceToRangeTooltip } from '@/llamalend/tooltips/DistanceToRangeTooltip'
-import { equityCellTooltip, equityTooltip } from '@/llamalend/tooltips/EquityTooltip'
-import { healthTooltip } from '@/llamalend/tooltips/HealthTooltip'
-import { leverageTooltip } from '@/llamalend/tooltips/LeverageTooltip'
-import { liquidationBufferCellTooltip, liquidationBufferTooltip } from '@/llamalend/tooltips/LiquidationBufferTooltip'
-import { ltvCellTooltip, ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
-import { pnlTooltip } from '@/llamalend/tooltips/PnlTooltip'
+import {
+  collateralValueTooltip,
+  debtTooltip,
+  distanceToRangeCellTooltip,
+  distanceToRangeTooltip,
+  equityCellTooltip,
+  equityTooltip,
+  healthTooltip,
+  leverageTooltip,
+  liquidationBufferCellTooltip,
+  liquidationBufferTooltip,
+  ltvCellTooltip,
+  ltvTooltip,
+  pnlTooltip,
+} from '@/llamalend/tooltips/position.tooltip'
+import { carryAprCellTooltip, carryAprTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { maybe } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'

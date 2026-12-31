@@ -1,7 +1,7 @@
 import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
 import { formatNetSupplyRate, hasNetSupplyRate, hasScrvUsd } from '@/llamalend/llama.utils'
-import { supplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
+import { supplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { HeaderTooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
 import { AvailableLiquidityMetric, TotalLiquidityMetric } from '@/llamalend/widgets/MarketMetrics'

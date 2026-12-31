@@ -1,6 +1,6 @@
 import { type ReactNode, type MouseEvent, useCallback } from 'react'
 import { useMarketContext } from '@/llamalend/features/market-context'
-import { LIQUIDATION_RANGE_TITLE, liquidationRangeTooltip } from '@/llamalend/tooltips/LiquidationRangeTooltip'
+import { LIQUIDATION_RANGE_TITLE, liquidationRangeTooltip } from '@/llamalend/tooltips/position.tooltip'
 import Stack from '@mui/material/Stack'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'

@@ -1,10 +1,11 @@
 import { getAddress } from 'viem'
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { HealthDefinition, HealthDescription } from '@/llamalend/tooltips/HealthTooltip'
 import {
+  HealthDefinition,
+  HealthDescription,
   LiquidationBufferDefinition,
   LiquidationBufferDescription,
-} from '@/llamalend/tooltips/LiquidationBufferTooltip'
+} from '@/llamalend/tooltips/PositionTooltipContents'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'

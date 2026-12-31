@@ -1,7 +1,7 @@
 import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import type { MaxCarryApr } from '@/llamalend/tooltips/MaxCarryAprTooltip'
+import type { MaxCarryApr } from '@/llamalend/tooltips/rates.tooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'

@@ -20,11 +20,9 @@ import {
   sumOnChainExtraIncentivesApy,
   toNumberOrNull,
 } from '@/llamalend/rates.utils'
-import { amountSuppliedTooltip } from '@/llamalend/tooltips/AmountSuppliedTooltip'
-import { boostTooltip } from '@/llamalend/tooltips/BoostTooltip'
-import { supplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
+import { amountSuppliedTooltip, vaultSharesTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { boostTooltip, supplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
-import { vaultSharesTooltip } from '@/llamalend/tooltips/VaultSharesTooltip'
 import { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
 import { useLendingSnapshots } from '@evm-ui/queries/lending-snapshots.query'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'

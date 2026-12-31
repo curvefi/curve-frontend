@@ -1,4 +1,4 @@
-import { scrvUsdYieldTooltip } from '@/llamalend/tooltips/ScrvUsdYieldTooltip'
+import { scrvUsdYieldTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { Tooltip } from '@ui/components/Tooltip'
 import type { RateTooltipProps } from './RateCell'
 

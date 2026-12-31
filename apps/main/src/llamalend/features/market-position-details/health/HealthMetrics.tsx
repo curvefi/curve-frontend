@@ -4,8 +4,7 @@ import {
   type PositionHealth,
   type PositionHealthThresholds,
 } from '@/llamalend/health.utils'
-import { healthTooltip } from '@/llamalend/tooltips/HealthTooltip'
-import { liquidationBufferTooltip } from '@/llamalend/tooltips/LiquidationBufferTooltip'
+import { healthTooltip, liquidationBufferTooltip } from '@/llamalend/tooltips/position.tooltip'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { formatAmount } from '@/llamalend/widgets/action-card/info-actions.helpers'
 import Stack from '@mui/material/Stack'

@@ -16,7 +16,7 @@ import {
 } from '@/llamalend/queries/market/market-gauge-status.query'
 import { useMarketOracleAddress } from '@/llamalend/queries/market/market-oracle-address.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/MarketParameterTooltips'
+import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/market.tooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import type { Chain } from '@curvefi/prices-api'
 import { evmAddressDisplay } from '@evm-ui/utils'

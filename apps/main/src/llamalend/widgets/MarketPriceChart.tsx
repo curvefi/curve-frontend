@@ -6,7 +6,7 @@ import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedB
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useOhlcChartState } from '@/llamalend/hooks/useOhlcChartState'
 import { getTokensQuery } from '@/llamalend/llama.utils'
-import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/MarketParameterTooltips'
+import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/market.tooltip'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import type { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'

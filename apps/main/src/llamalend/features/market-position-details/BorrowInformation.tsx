@@ -16,13 +16,16 @@ import { useUserBands } from '@/llamalend/queries/user/user-bands.query'
 import { usePositionHealth } from '@/llamalend/queries/user/user-health.query'
 import { useUserPrices } from '@/llamalend/queries/user/user-prices.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
-import { carryAprTooltip } from '@/llamalend/tooltips/CarryAprTooltip'
-import { collateralValueTooltip, getPositionCollateralTokens } from '@/llamalend/tooltips/CollateralValueTooltip'
-import { debtTooltip } from '@/llamalend/tooltips/DebtTooltip'
-import { distanceToRangeTooltip } from '@/llamalend/tooltips/DistanceToRangeTooltip'
-import { equityTooltip } from '@/llamalend/tooltips/EquityTooltip'
-import { leverageTooltip } from '@/llamalend/tooltips/LeverageTooltip'
-import { ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
+import {
+  collateralValueTooltip,
+  getPositionCollateralTokens,
+  debtTooltip,
+  distanceToRangeTooltip,
+  equityTooltip,
+  leverageTooltip,
+  ltvTooltip,
+} from '@/llamalend/tooltips/position.tooltip'
+import { carryAprTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { useLlamalendEquityLeverage, useLlamalendPositionPnl } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'

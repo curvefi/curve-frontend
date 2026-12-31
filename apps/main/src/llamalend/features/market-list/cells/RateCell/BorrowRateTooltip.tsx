@@ -1,6 +1,6 @@
 import { useMarketRateHistory } from '@/llamalend/features/market-list/hooks/useMarketRateHistory'
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
-import { borrowAprCellTooltip } from '@/llamalend/tooltips/BorrowAprTooltip'
+import { borrowAprCellTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES, AverageCategory } from '@evm-ui/utils'
 import { Tooltip } from '@ui/components/Tooltip'

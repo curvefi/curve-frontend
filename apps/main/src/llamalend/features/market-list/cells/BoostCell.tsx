@@ -1,5 +1,5 @@
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { boostCellTooltip } from '@/llamalend/tooltips/BoostTooltip'
+import { boostCellTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import Typography from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
 import type { CellContext } from '@tanstack/react-table'

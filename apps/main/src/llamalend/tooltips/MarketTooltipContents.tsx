@@ -1,3 +1,4 @@
+import { AVAILABLE_LIQUIDITY_TITLE } from '@/llamalend/constants'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { MarketType } from '@evm-ui/types/market'
 import { formatNumber } from '@primitives/number.utils'
@@ -11,13 +12,6 @@ import {
 } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
-
-const AVAILABLE_LIQUIDITY_TITLE = t`Available liquidity`
-
-const AVAILABLE_LIQUIDITY_FORMULA: Record<MarketType, string> = {
-  [MarketType.Lend]: t`Lend markets: total supplied − total borrowed`,
-  [MarketType.Mint]: t`Mint markets: debt ceiling − total borrowed`,
-}
 
 const SUPPLY_TITLE: Record<MarketType, string> = {
   [MarketType.Lend]: t`Total supplied`,
@@ -67,26 +61,26 @@ const AVAILABLE_LIQUIDITY_DESCRIPTION: Record<MarketType, string> = {
   [MarketType.Mint]: t`crvUSD you can borrow now.`,
 }
 
-const AvailableLiquidityDescription = ({ marketType = MarketType.Lend }: { marketType?: MarketType }) => (
+export const AvailableLiquidityDescription = ({ marketType = MarketType.Lend }: { marketType?: MarketType }) => (
   <TooltipDescription text={AVAILABLE_LIQUIDITY_DESCRIPTION[marketType]} />
 )
 
-export const availableLiquidityTooltip = (marketType?: MarketType) => ({
-  title: AVAILABLE_LIQUIDITY_TITLE,
-  body: (
-    <TooltipWrapper>
-      <AvailableLiquidityDescription marketType={marketType} />
-      <MarketTypeFormulas formulas={AVAILABLE_LIQUIDITY_FORMULA} marketType={marketType} />
-    </TooltipWrapper>
-  ),
-})
+export const CollateralBorrowTooltipContent = () => (
+  <TooltipWrapper>
+    <TooltipDescription
+      text={t`Collateral token, then borrow token. Mint markets take no deposits: to earn from their interest, deposit crvUSD in scrvUSD.`}
+    />
+  </TooltipWrapper>
+)
 
-export const availableLiquidityCellTooltip = (market: LlamaMarket) => ({
-  title: AVAILABLE_LIQUIDITY_TITLE,
-  body: (
-    <TooltipWrapper>
-      <AvailableLiquidityDescription marketType={market.type} />
-      <MarketSupplyRows market={market} />
-    </TooltipWrapper>
-  ),
-})
+export const MaxLtvDescription = () => (
+  <TooltipDescription text={t`Most you can borrow against your collateral, at the fewest bands (4).`} />
+)
+
+export const TvlDescription = () => <TooltipDescription text={t`USD value of what the market holds.`} />
+
+export const UtilizationDescription = () => (
+  <TooltipDescription
+    text={t`Share of supply that is borrowed. Higher utilization reduces available liquidity and, in lend markets, raises Borrow APR.`}
+  />
+)
