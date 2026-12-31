@@ -6,7 +6,7 @@ import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedB
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useOhlcChartState } from '@/llamalend/hooks/useOhlcChartState'
 import { getTokensQuery } from '@/llamalend/llama.utils'
-import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/market.tooltip'
+import { currentPriceTooltip, oraclePriceTooltip } from '@/llamalend/tooltips/market.tooltip'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import type { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
@@ -68,7 +68,7 @@ const MarketPriceMetrics = () => {
       <Metric
         category={METRIC_CATEGORY}
         label={t`Oracle price`}
-        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.oraclePrice }}
+        labelTooltip={oraclePriceTooltip()}
         value={fallbackQ(
           q(useMarketOraclePrice({ chainId, marketId })),
           mapQuery(apiMarket, m => decimal(m?.oraclePrice)),
@@ -79,7 +79,7 @@ const MarketPriceMetrics = () => {
       <Metric
         category={METRIC_CATEGORY}
         label={t`Current price`}
-        labelTooltip={{ title: t`Price in the market's AMM. Conversions trade here.` }}
+        labelTooltip={currentPriceTooltip()}
         value={fallbackQ(
           q(useMarketPrice({ chainId, marketId })),
           mapQuery(apiMarket, m => m?.ammPrice || undefined),

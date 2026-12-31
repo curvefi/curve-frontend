@@ -1,5 +1,5 @@
 import { tokenMetric } from '@/llamalend/llama.utils'
-import { availableLiquidityTooltip } from '@/llamalend/tooltips/market.tooltip'
+import { availableLiquidityTooltip, totalDebtTooltip, totalSuppliedTooltip } from '@/llamalend/tooltips/market.tooltip'
 import { totalCollateralTooltip } from '@/llamalend/tooltips/position.tooltip'
 import type { TotalCollateralRowsProps } from '@/llamalend/tooltips/PositionTooltipContents'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
@@ -11,7 +11,13 @@ type MarketMetricProps = Pick<Parameters<typeof tokenMetric>[0], 'usdRate' | 'sy
   Pick<MetricProps, 'category' | 'testId'>
 
 export const TotalDebtMetric = ({ category, testId, ...tokenMetricProps }: MarketMetricProps) => (
-  <Metric category={category} testId={testId} label={t`Total debt`} {...tokenMetric(tokenMetricProps)} />
+  <Metric
+    category={category}
+    testId={testId}
+    label={t`Total debt`}
+    {...tokenMetric(tokenMetricProps)}
+    valueTooltip={{ ...totalDebtTooltip(), ...TooltipOptions }}
+  />
 )
 
 export const TotalLiquidityMetric = ({ category, testId, ...tokenMetricProps }: MarketMetricProps) => (
@@ -20,11 +26,7 @@ export const TotalLiquidityMetric = ({ category, testId, ...tokenMetricProps }: 
     testId={testId}
     label={t`Total supplied`}
     {...tokenMetric(tokenMetricProps)}
-    valueTooltip={{
-      title: t`Total supplied`,
-      body: t`Total amount lenders have deposited in this market, including the part currently borrowed.`,
-      ...TooltipOptions,
-    }}
+    valueTooltip={{ ...totalSuppliedTooltip(), ...TooltipOptions }}
   />
 )
 

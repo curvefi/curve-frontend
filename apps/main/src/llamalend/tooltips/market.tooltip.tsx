@@ -39,7 +39,27 @@ export const availableLiquidityCellTooltip = (market: LlamaMarket) => ({
   body: (
     <TooltipWrapper>
       <AvailableLiquidityDescription marketType={market.type} />
-      <MarketSupplyRows market={market} />
+      <MarketSupplyRows market={market} isBorrowedSubtracted />
+    </TooltipWrapper>
+  ),
+})
+
+export const totalDebtTooltip = () => ({
+  title: t`Total debt`,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription text={t`Total amount borrowers owe in this market, interest included.`} />
+    </TooltipWrapper>
+  ),
+})
+
+export const totalSuppliedTooltip = () => ({
+  title: t`Total supplied`,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription
+        text={t`Total amount lenders have deposited in this market, including the part currently borrowed.`}
+      />
     </TooltipWrapper>
   ),
 })
@@ -176,3 +196,21 @@ export const MARKET_PARAMETER_DESCRIPTION = {
   monetaryPolicy: t`Contract that sets Borrow APR from utilization (lend) or the crvUSD price (mint).`,
   oraclePrice: t`Collateral price the market uses for health, LTV and equity. The market's oracle contract computes it, usually from moving-average prices of Curve pools, so it trails sudden market moves and resists manipulation.`,
 }
+
+export const oraclePriceTooltip = () => ({
+  title: t`Oracle price`,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription text={MARKET_PARAMETER_DESCRIPTION.oraclePrice} />
+    </TooltipWrapper>
+  ),
+})
+
+export const currentPriceTooltip = () => ({
+  title: t`Current price`,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription text={t`Price in the market's AMM. Conversions trade here.`} />
+    </TooltipWrapper>
+  ),
+})

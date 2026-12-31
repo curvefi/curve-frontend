@@ -190,23 +190,29 @@ export const TooltipFormula = ({
   formula: ReactNode
   terms?: readonly { symbol: string; label: ReactNode }[]
 }) => (
-  <TooltipItems secondary>
-    <Typography
-      variant="bodySBold"
-      component="span"
-      sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs }}
-    >
-      {formula}
-    </Typography>
-    {terms.map(({ symbol, label }) => (
-      <Typography key={symbol} variant="bodyXsRegular" color="textSecondary" component="span">
-        <Typography variant="bodyXsBold" color="textPrimary" component="span">
-          {symbol}
-        </Typography>{' '}
-        = {label}
+  <Stack>
+    <TooltipItems secondary>
+      <Typography
+        variant="bodySBold"
+        component="span"
+        sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs }}
+      >
+        {formula}
       </Typography>
-    ))}
-  </TooltipItems>
+    </TooltipItems>
+    {terms.length > 0 && (
+      <TooltipItems>
+        {terms.map(({ symbol, label }) => (
+          <Typography key={symbol} variant="bodyXsRegular" color="textSecondary" component="span">
+            <Typography variant="bodyXsBold" color="textPrimary" component="span">
+              {symbol}
+            </Typography>{' '}
+            = {label}
+          </Typography>
+        ))}
+      </TooltipItems>
+    )}
+  </Stack>
 )
 
 export const TooltipFooter = ({ children }: { children: ReactNode }) => (

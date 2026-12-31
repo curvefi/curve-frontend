@@ -37,15 +37,22 @@ export const MarketSupplyRows = ({
     debtCeiling,
     type,
   },
+  isBorrowedSubtracted = false,
 }: {
   market: LlamaMarket
+  isBorrowedSubtracted?: boolean
 }) => (
   <>
     <TooltipItems secondary>
       {maybe(type === MarketType.Lend ? liquidity + (borrowed.balance ?? 0) : debtCeiling, total => (
         <TooltipItem title={SUPPLY_TITLE[type]}>{formatToken(total, borrowed.symbol)}</TooltipItem>
       ))}
-      <TooltipItem title={t`Total borrowed`}>{formatToken(borrowed.balance, borrowed.symbol)}</TooltipItem>
+      <TooltipItem title={t`Total borrowed`}>
+        {formatToken(
+          maybe(borrowed.balance, balance => (isBorrowedSubtracted ? 0 - balance : balance)),
+          borrowed.symbol,
+        )}
+      </TooltipItem>
     </TooltipItems>
     <TooltipItems>
       <TooltipItem variant="primary" title={AVAILABLE_LIQUIDITY_TITLE}>

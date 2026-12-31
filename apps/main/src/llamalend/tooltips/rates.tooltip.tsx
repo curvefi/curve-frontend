@@ -82,7 +82,6 @@ export const supplyApyTooltip = (rows?: SupplyApyRowsProps) => ({
   body: (
     <TooltipWrapper>
       <SupplyApyDescription rows={rows} />
-      <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
       {rows && <SupplyApyRows {...rows} />}
     </TooltipWrapper>
   ),
