@@ -20,7 +20,7 @@ import {
   sumOnChainExtraIncentivesApy,
   toNumberOrNull,
 } from '@/llamalend/rates.utils'
-import { AMOUNT_SUPPLIED_TITLE, AmountSuppliedTooltipContent } from '@/llamalend/tooltips/AmountSuppliedTooltip'
+import { amountSuppliedTooltip } from '@/llamalend/tooltips/AmountSuppliedTooltip'
 import { boostTooltip } from '@/llamalend/tooltips/BoostTooltip'
 import { supplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
@@ -184,11 +184,7 @@ export const SupplyPositionDetails = () => {
             symbol: market.borrowed_token.symbol,
             usdRate: mapQuery(supplyAsset, ({ usdRate }) => usdRate),
           })}
-          valueTooltip={{
-            title: AMOUNT_SUPPLIED_TITLE,
-            body: <AmountSuppliedTooltipContent balances={q(balances)} supplyAsset={supplyAsset} />,
-            ...TooltipOptions,
-          }}
+          valueTooltip={{ ...amountSuppliedTooltip({ balances: q(balances), supplyAsset }), ...TooltipOptions }}
         />
       </MetricGrid>
       <MetricGrid>

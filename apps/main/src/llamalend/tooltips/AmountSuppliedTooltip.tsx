@@ -17,7 +17,7 @@ const formatAmount = (percentage: Decimal | Nullish, depositedAmount: Decimal | 
 const formatPercentageDisplay = (percentage: Decimal | Nullish) =>
   maybe(percentage, p => formatNumber(decimalMultiply(p, '100'), 'percent.rate')) ?? UNAVAILABLE_NOTATION
 
-export const AmountSuppliedTooltipContent = ({
+export const amountSuppliedTooltip = ({
   balances: { data: balances },
   supplyAsset: { data: supplyAsset },
 }: {
@@ -33,30 +33,33 @@ export const AmountSuppliedTooltipContent = ({
   )
   const stakedPercentage = maybes([value, staked], (value, staked) => (+value ? decimalDiv(staked, value) : null))
 
-  return (
-    <TooltipWrapper>
-      <TooltipDescription text={t`Borrow token you supplied, with interest earned. Only the staked part earns CRV.`} />
-      <TooltipItems secondary>
-        <TooltipItem variant="independent" title={t`Staked`}>
-          {notFalsy(
-            formatAmount(stakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION,
-            `(${formatPercentageDisplay(stakedPercentage)})`,
-          ).join(' ')}
+  return {
+    title: t`Amount supplied`,
+    body: (
+      <TooltipWrapper>
+        <TooltipDescription
+          text={t`Borrow token you supplied, with interest earned. Only the staked part earns CRV.`}
+        />
+        <TooltipItems secondary>
+          <TooltipItem variant="independent" title={t`Staked`}>
+            {notFalsy(
+              formatAmount(stakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION,
+              `(${formatPercentageDisplay(stakedPercentage)})`,
+            ).join(' ')}
+          </TooltipItem>
+          <TooltipItem variant="independent" title={t`Unstaked`}>
+            {notFalsy(
+              formatAmount(unstakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION,
+              `(${formatPercentageDisplay(unstakedPercentage)})`,
+            ).join(' ')}
+          </TooltipItem>
+        </TooltipItems>
+        <TooltipItem variant="primary" title={t`Total supplied`}>
+          {maybes([depositedAmount, symbol], (depositedAmount, symbol) => formatToken(depositedAmount, symbol)) ??
+            UNAVAILABLE_NOTATION}
+          {formatNumber(depositedUsdValue, 'usd.notional')}
         </TooltipItem>
-        <TooltipItem variant="independent" title={t`Unstaked`}>
-          {notFalsy(
-            formatAmount(unstakedPercentage, depositedAmount, symbol) ?? UNAVAILABLE_NOTATION,
-            `(${formatPercentageDisplay(unstakedPercentage)})`,
-          ).join(' ')}
-        </TooltipItem>
-      </TooltipItems>
-      <TooltipItem variant="primary" title={t`Total supplied`}>
-        {maybes([depositedAmount, symbol], (depositedAmount, symbol) => formatToken(depositedAmount, symbol)) ??
-          UNAVAILABLE_NOTATION}
-        {formatNumber(depositedUsdValue, 'usd.notional')}
-      </TooltipItem>
-    </TooltipWrapper>
-  )
+      </TooltipWrapper>
+    ),
+  }
 }
-
-export const AMOUNT_SUPPLIED_TITLE = t`Amount supplied`
