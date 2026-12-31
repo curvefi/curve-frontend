@@ -14,7 +14,6 @@ import { type Nullish, maybe } from '@primitives/objects.utils'
 import {
   TooltipDescription,
   TooltipFooter,
-  TooltipFormula,
   TooltipItem,
   TooltipItems,
   TooltipWrapper,
@@ -22,7 +21,7 @@ import {
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRatePercent } from '@ui/lib/rates.utils'
-import { NetBorrowAprDescription } from './NetBorrowAprTooltip'
+import { NetBorrowAprDescription, NetBorrowAprFormula } from './NetBorrowAprTooltip'
 import { RewardsTooltipItems } from './RewardTooltipItems'
 
 export type BorrowAprRowsProps = {
@@ -123,7 +122,7 @@ export const borrowAprTooltip = (rows?: BorrowAprRowsProps) => ({
   body: (
     <TooltipWrapper>
       <TooltipDescription text={BORROW_APR_DESCRIPTION} />
-      <TooltipFormula formula={t`Net borrow APR = Borrow APR − collateral yield and rewards − incentives`} />
+      <NetBorrowAprFormula />
       {rows && <BorrowAprRows {...rows} />}
     </TooltipWrapper>
   ),

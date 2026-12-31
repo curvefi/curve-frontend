@@ -11,15 +11,19 @@ export const NetBorrowAprDescription = () => (
   />
 )
 
+export const NetBorrowAprFormula = () => (
+  <TooltipFormula
+    formula={t`Net borrow APR = B − y − I`}
+    terms={[BORROW_APR_TERM, YIELD_TERM, { symbol: 'I', label: t`borrow incentives APR, points excluded` }]}
+  />
+)
+
 export const netBorrowAprTooltip = () => ({
   title: NET_BORROW_RATE_TITLE,
   body: (
     <TooltipWrapper>
       <NetBorrowAprDescription />
-      <TooltipFormula
-        formula={t`Net borrow APR = B − y − I`}
-        terms={[BORROW_APR_TERM, YIELD_TERM, { symbol: 'I', label: t`borrow incentives APR, points excluded` }]}
-      />
+      <NetBorrowAprFormula />
     </TooltipWrapper>
   ),
 })
