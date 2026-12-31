@@ -64,7 +64,7 @@ export const CollateralTokenRows = ({
 
 const CollateralValueDescription = () => (
   <TooltipDescription
-    text={t`Collateral at the oracle price, plus any borrow tokens it was converted into. Collateral converts only while the oracle price is in the liquidation range.`}
+    text={t`Collateral at the oracle price, plus any borrow tokens it was converted into. Collateral converts as the price moves through the liquidation range.`}
   />
 )
 
@@ -80,10 +80,7 @@ export const collateralValueTooltip = ({ tokens, total }: CollateralValueTooltip
         formula={t`V = C + X`}
         terms={[
           { symbol: 'C', label: t`collateral tokens × oracle price` },
-          {
-            symbol: 'X',
-            label: t`borrow tokens the collateral was converted into while the oracle price was in the liquidation range`,
-          },
+          { symbol: 'X', label: t`borrow tokens the collateral was converted into` },
         ]}
       />
       {tokens && <CollateralTokenRows tokens={tokens} totalTitle={COLLATERAL_VALUE_TITLE} total={total} />}
