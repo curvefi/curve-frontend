@@ -23,6 +23,7 @@ import { useNavigate } from '@ui/hooks/router'
 import { usePageFromQueryString } from '@ui/hooks/usePageFromQueryString'
 import { useSortFromQueryString } from '@ui/hooks/useSortFromQueryString'
 import { t } from '@ui/lib/i18n'
+import { applySxProps, borderStyle, directChildrenAfterFirst } from '@ui/lib/mui'
 import { Proposal } from './components/Proposal'
 import { ProposalsToolbar } from './components/ProposalsToolbar'
 import { PROPOSAL_SORT_OPTIONS } from './constants'
@@ -108,7 +109,7 @@ export const Proposals = () => {
           status={status}
         />
 
-        <Stack sx={{ gap: Spacing.md, paddingInline: Spacing.md, paddingBlockEnd: Spacing.xxl }}>
+        <Stack sx={applySxProps(directChildrenAfterFirst({ borderBlockStart: borderStyle }))}>
           {proposals.error ? (
             <ErrorMessage
               title={t`Error fetching proposals`}
@@ -133,7 +134,11 @@ export const Proposals = () => {
             </Stack>
           )}
 
-          {table.getPageCount() > 1 && <TablePagination table={table} />}
+          {table.getPageCount() > 1 && (
+            <Box sx={{ paddingBlock: Spacing.sm }}>
+              <TablePagination table={table} />
+            </Box>
+          )}
         </Stack>
       </Stack>
     </DetailPageLayout>
