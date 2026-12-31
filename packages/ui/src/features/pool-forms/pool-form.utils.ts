@@ -1,5 +1,7 @@
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, maybe, range } from '@primitives/objects.utils'
+import { combineQueryState } from '@ui/features/queries/combine'
+import type { Query } from '@ui/features/queries/util'
 import type { FieldsOf } from '@ui/lib/validation/types'
 
 export const LP_TOKEN_DECIMALS = 18
@@ -15,14 +17,19 @@ export type PoolTokenField = PoolAmountField | PoolMaxAmountField
 export type PoolTokenValues = Record<PoolAmountField, Decimal | undefined>
 export type PoolTokenComputed = Record<PoolMaxAmountField, Decimal | undefined>
 
-export type PoolDepositValues = PoolTokenValues & { isBalanced: boolean; isWrapped: boolean; tokenIndex: number }
+export type PoolDepositValues = {
+  amounts: (Decimal | undefined)[] | undefined
+  isBalanced: boolean
+  isWrapped: boolean
+  tokenIndex: number
+}
 export type PoolDepositQuote = {
   decimals: number[] | undefined
   expectedLp: Decimal | undefined
   isSeed: boolean | undefined
 }
 
-export type PoolDepositComputed = PoolTokenComputed & PoolDepositQuote
+export type PoolDepositComputed = PoolDepositQuote & { maxAmounts: (Decimal | undefined)[] | undefined }
 export type PoolDepositForm = PoolDepositValues & PoolDepositComputed
 
 export const poolAmountField = (index: number): PoolAmountField => `amount_${index}`
@@ -42,6 +49,14 @@ export const getPoolDefaultValues = (tokenCount: number): PoolTokenValues =>
 
 export const getPoolMaxAmounts = (values: PoolTokenComputed, tokenCount: number | undefined) =>
   maybe(tokenCount, count => range(count).map(index => values[poolMaxAmountField(index)]))
+
+export const getDepositAmounts = (amounts: PoolDepositValues['amounts']) => amounts?.map(amount => amount ?? '0')
+
+/** Keep each available balance while the remaining token queries resolve. */
+export const getDepositMaxAmounts = (balances: Query<Decimal>[] | undefined) => ({
+  data: balances?.map(balance => balance.data),
+  ...combineQueryState(...(balances ?? [])),
+})
 
 export const wrappedMethod = (isWrapped: boolean) => (({ true: 'Wrapped', false: '' }) as const)[`${isWrapped}`]
 

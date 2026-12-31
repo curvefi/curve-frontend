@@ -7,7 +7,7 @@ import { fetchDepositSimulation, invalidateDepositSimulation } from '@/stellar/q
 import { invalidateExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import type { PoolParams, UserParams } from '@/stellar/queries/query-types'
 import { depositMutationValidationSuite } from '@/stellar/queries/validation/deposit.validation'
-import { getPoolAmounts, getPoolMaxAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
+import { getDepositAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { t } from '@ui/lib/i18n'
 import { invalidatePoolLiquidity } from './invalidatePoolLiquidity'
 import { useStellarMutation } from './useStellarMutation'
@@ -40,11 +40,6 @@ export const useDepositMutation = ({ context, tokens, onReset }: DepositMutation
     },
   })
   const mutate = (values: Omit<DepositMutationParams, 'tokens'>) => deposit({ ...values, tokens })
-  const onSubmit = (values: PoolDepositForm) =>
-    mutate({
-      ...values,
-      amounts: getPoolAmounts(values, values.decimals?.length),
-      maxAmounts: getPoolMaxAmounts(values, values.decimals?.length),
-    })
+  const onSubmit = (values: PoolDepositForm) => mutate({ ...values, amounts: getDepositAmounts(values.amounts) })
   return { onSubmit, mutate, error, isPending, isSuccess, status }
 }

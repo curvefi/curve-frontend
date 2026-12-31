@@ -56,7 +56,7 @@ export function useInitialLiquidity({
   const decimals = mapQuery(pool, data => data?.[`${getCoinField(isWrapped)}Decimals`])
 
   const params = { amounts, decimals: decimals.data, isWrapped }
-  const deposit = useDepositMutation({ context: inputs.context, tokenCount })
+  const deposit = useDepositMutation({ context: inputs.context })
   const isSeed = usePoolIsSeed({ chainId, poolAddress }, enabled && !deposit.isSuccess)
   const base = usePoolParameters({ chainId, poolAddress: basePool_1?.address }, preview && isWrapped)
   const expectedLp = useDepositExpectedLp({ ...inputs.context, ...params }, isSeed.data === true)

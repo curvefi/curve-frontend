@@ -1,37 +1,31 @@
-import { fromEntries, maybe, maybes } from '@primitives/objects.utils'
-import { FormTokenInput } from '@ui/features/forms/controls/LargeTokenInput/FormTokenInput'
-import { decimalMultiply } from '@ui/lib/decimal'
+import { maybe, repeat } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
-import { getPoolDefaultValues, poolAmountField, poolMaxAmountField } from '../pool-form.utils'
 import { PoolTokenSelector } from '../PoolTokenSelector'
 import { DepositForm, type DepositFormProps } from './DepositForm'
+import { DepositTokenInput } from './DepositTokenInput'
 
 export const OneCoinDepositForm = (props: DepositFormProps) => {
   const { form, tokens, maxAmounts, inputsDisabled, isPending } = props
   const index = form.values.tokenIndex
   const token = tokens?.[index]
-  const field = poolAmountField(index)
   return (
     <DepositForm {...props}>
-      <FormTokenInput
+      <DepositTokenInput
         form={form}
-        name={field}
-        max={maybe(maxAmounts?.[index], balance => ({ balance }))}
-        relatedFields={[poolMaxAmountField(index)]}
+        index={index}
+        token={token?.data}
+        max={maxAmounts?.[index]}
         label={t`Deposit`}
         validationError={token?.error}
         disabled={inputsDisabled !== false}
-        inputBalanceUsd={maybes([form.values[field], token?.data?.usdRate], decimalMultiply)}
-        walletBalance={token?.data && { symbol: token.data.symbol, balance: token.data.balance }}
-        onBalance={value => form.update(fromEntries([[field, value]]))}
-        testId={`pool-token-input-${token?.data?.address}`}
+        onBalance={value => form.update({ amounts: form.values.amounts?.with(index, value) })}
         tokenSelector={
           <PoolTokenSelector
             tokens={tokens}
             selectedIndex={index}
             onToken={tokenIndex =>
               form.update(
-                { ...maybe(tokens, t => getPoolDefaultValues(t.length)), isBalanced: false, tokenIndex },
+                { amounts: maybe(tokens, tokens => repeat(undefined, tokens.length)), isBalanced: false, tokenIndex },
                 { mode: 'immediate' },
               )
             }

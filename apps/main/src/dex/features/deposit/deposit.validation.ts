@@ -1,4 +1,4 @@
-import { each, skipWhen, test } from 'vest'
+import { each, include, skipWhen, test } from 'vest'
 import type { DepositParams, UserDepositParams } from '@/dex/features/deposit/types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
@@ -6,7 +6,7 @@ import { poolValidationGroup } from '@evm-ui/queries/validation/pool-validation'
 import type { Decimal } from '@primitives/decimal.utils'
 import type { Nullish } from '@primitives/objects.utils'
 import {
-  getPoolAmounts,
+  getDepositAmounts,
   poolAmountField,
   type PoolDepositComputed,
   type PoolTokenComputed,
@@ -56,8 +56,12 @@ export function validateDepositBalance(values: PoolTokenComputed, amount: string
 }
 
 export const depositFormValidationSuite = (slippage: Decimal) =>
-  createValidationSuite(({ decimals, expectedLp, isSeed, ...values }: PoolDepositForm) => {
-    const amounts = getPoolAmounts(values, decimals?.length)
+  createValidationSuite(({ decimals, expectedLp, isSeed, amounts: inputAmounts, maxAmounts }: PoolDepositForm) => {
+    const amounts = getDepositAmounts(inputAmounts)
+    amounts?.forEach((_, index) => {
+      include(poolAmountField(index)).when('amounts')
+      include(poolMaxAmountField(index)).when('maxAmounts')
+    })
     validateAmounts({ amounts, decimals })
     validateSlippage({ slippage })
     test('isSeed', 'Pool seed status is unavailable', () => {
@@ -72,7 +76,7 @@ export const depositFormValidationSuite = (slippage: Decimal) =>
       enforce(expectedLp).isDecimal().gt(0)
     })
     each(amounts ?? [], (amount, index) => {
-      validateDepositBalance(values, amount, index)
+      validateDepositBalance({ [poolMaxAmountField(index)]: maxAmounts?.[index] }, amount, index)
     })
   })
 

@@ -3,20 +3,12 @@ import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchDepositIsApproved } from '@/dex/queries/deposit/deposit-approved.query'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Hex } from '@primitives/address.utils'
-import { depositMethod, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
+import { depositMethod, getDepositAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { t } from '@ui/lib/i18n'
 import { userDepositParamsValidationSuite } from './deposit.validation'
 import type { DepositContext, DepositMutation } from './types'
 
-export const useDepositMutation = ({
-  context,
-  tokenCount,
-  onReset,
-}: {
-  context: DepositContext
-  tokenCount: number
-  onReset?: () => void
-}) => {
+export const useDepositMutation = ({ context, onReset }: { context: DepositContext; onReset?: () => void }) => {
   const { chainId, poolAddress, userAddress } = context
   const config = useConfig()
   const { mutate, error, isPending, isSuccess, status } = usePoolMutation<DepositMutation, DepositContext>({
@@ -38,7 +30,10 @@ export const useDepositMutation = ({
     onReset,
   })
 
-  const onSubmit = (values: PoolDepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) })
+  const onSubmit = (values: PoolDepositForm) => {
+    const amounts = getDepositAmounts(values.amounts)
+    if (amounts) return mutate({ ...values, amounts })
+  }
 
   return { error, isPending, isSuccess, status, onSubmit, mutate }
 }

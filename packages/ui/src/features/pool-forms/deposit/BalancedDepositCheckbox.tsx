@@ -1,12 +1,11 @@
 import type { Decimal } from '@primitives/decimal.utils'
-import { fromEntries } from '@primitives/objects.utils'
 import { CheckboxField } from '@ui/features/forms/controls/CheckboxField'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { combineQueries } from '@ui/features/queries/combine'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { getBalancedAmounts, getBalancedWalletAmounts } from '../balanced-amounts.utils'
-import { poolAmountField, type PoolDepositValues, type PoolDepositComputed } from '../pool-form.utils'
+import type { PoolDepositValues, PoolDepositComputed } from '../pool-form.utils'
 
 function getDisconnectedBalancedAmounts(reserves: Decimal[], decimals: number[], amounts: Decimal[]) {
   const index = amounts.findIndex(amount => +amount) // note: purposefully -1 when all amounts are zero
@@ -14,13 +13,11 @@ function getDisconnectedBalancedAmounts(reserves: Decimal[], decimals: number[],
 }
 
 /** Creates an object with the amounts that should be updated in the form, when selecting the balanced deposit checkbox */
-const getBalancedUpdates = (reserves: Decimal[], decimals: number[], amounts: Decimal[], isConnected: boolean) =>
-  fromEntries(
-    (isConnected
-      ? getBalancedWalletAmounts(reserves, decimals, amounts)
-      : getDisconnectedBalancedAmounts(reserves, decimals, amounts)
-    ).map((amount, index) => [poolAmountField(index), amount]),
-  )
+const getBalancedUpdates = (reserves: Decimal[], decimals: number[], amounts: Decimal[], isConnected: boolean) => ({
+  amounts: isConnected
+    ? getBalancedWalletAmounts(reserves, decimals, amounts)
+    : getDisconnectedBalancedAmounts(reserves, decimals, amounts),
+})
 
 export const BalancedDepositCheckbox = ({
   form: { values, update },
@@ -43,7 +40,7 @@ export const BalancedDepositCheckbox = ({
       getBalancedUpdates(
         reserves,
         decimals,
-        decimals.map((_, index) => (isConnected ? balances[index] : values[poolAmountField(index)]) ?? '0'),
+        decimals.map((_, index) => (isConnected ? balances[index] : values.amounts?.[index]) ?? '0'),
         isConnected,
       ),
   )

@@ -11,7 +11,7 @@ import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { useTokenDecimals } from '@/stellar/queries/token/token-decimals.query'
 import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import {
-  getPoolAmounts,
+  getDepositAmounts,
   type PoolDepositComputed,
   type PoolDepositValues,
 } from '@ui/features/pool-forms/pool-form.utils'
@@ -30,8 +30,8 @@ export const DepositActionInfoList = ({
   params: DepositFormQuery
   form: ValidatedForm<PoolDepositValues, PoolFormContext, PoolDepositComputed>
 }) => {
-  const { account, pool, slippage, tokenCount } = params
-  const queryParams = { ...params, amounts: getPoolAmounts(params, tokenCount) }
+  const { account, pool, slippage } = params
+  const queryParams = { ...params, amounts: getDepositAmounts(params.amounts) }
   const expectedLp = q(useExpectedLp({ ...queryParams, isDeposit: true }))
   const config = usePoolConfig(params)
   const isSeed = usePoolIsSeed(params)

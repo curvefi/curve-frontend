@@ -11,15 +11,14 @@ import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
 import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import type { PoolFormContext, PoolQuery } from '@/stellar/queries/query-types'
 import { depositFormValidationSuite } from '@/stellar/queries/validation/deposit.validation'
-import { fromEntries, maybe } from '@primitives/objects.utils'
+import { maybe, repeat } from '@primitives/objects.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import {
-  getPoolAmounts,
-  getPoolDefaultValues,
+  getDepositAmounts,
+  getDepositMaxAmounts,
   type PoolDepositComputed,
   type PoolDepositValues,
-  poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery, q } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
@@ -33,7 +32,7 @@ export function useDepositForm(poolParams: PoolQuery) {
   const tokenCount = tokenAddresses.data?.length
 
   const userDefaultValues = useMemo(
-    () => ({ ...maybe(tokenCount, getPoolDefaultValues), isBalanced: false }),
+    () => ({ amounts: maybe(tokenCount, count => repeat(undefined, count)), isBalanced: false }),
     [tokenCount],
   )
   const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
@@ -51,7 +50,7 @@ export function useDepositForm(poolParams: PoolQuery) {
     ...inputs.params,
     decimals: decimals.data,
     isSeed: isSeed.data,
-    amounts: getPoolAmounts(inputs.params, tokenCount),
+    amounts: getDepositAmounts(inputs.params.amounts),
   }
   const expectedLp = useExpectedLp({ ...queryParams, isDeposit: true })
   const priceImpact = useDepositPriceImpact(queryParams, expectedLp)
@@ -69,12 +68,7 @@ export function useDepositForm(poolParams: PoolQuery) {
   const form = useFormValidation<PoolDepositValues, PoolFormContext, PoolDepositComputed>({
     inputs,
     validation: depositFormValidationSuite(slippage),
-    computed: {
-      decimals,
-      isSeed,
-      expectedLp,
-      ...fromEntries(maxAmounts?.map((max, index) => [poolMaxAmountField(index), max]) ?? []),
-    },
+    computed: { decimals, isSeed, expectedLp, maxAmounts: getDepositMaxAmounts(maxAmounts) },
     isSubmitting: isPending,
     disabled: shouldBlockTransaction(priceImpact, isSeed.data !== true),
   })
@@ -84,7 +78,7 @@ export function useDepositForm(poolParams: PoolQuery) {
     decimals,
     isSeed,
     reserves: q(usePoolReserves(form.params)),
-    params: { ...form.params, tokenCount, maxAmounts: maxAmounts?.map(q => q.data) },
+    params: { ...form.params, tokenCount },
     onSubmit: form.handleSubmit(onSubmit),
     isPending,
     inputsDisabled: isPending,

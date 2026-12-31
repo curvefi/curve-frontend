@@ -11,16 +11,14 @@ import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.que
 import { useSeedAmounts } from '@/dex/queries/deposit/deposit-seed-amounts.query'
 import { usePoolCurrencyReserves } from '@/dex/queries/pool-currency-reserves.query'
 import { isLoading, useWallet } from '@evm-ui/features/connect-wallet'
-import { fromEntries } from '@primitives/objects.utils'
+import { repeat } from '@primitives/objects.utils'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { type FormValues, useFormValues } from '@ui/features/forms/useFormValues'
 import {
-  getPoolAmounts,
-  getPoolDefaultValues,
-  poolAmountField,
+  getDepositAmounts,
+  getDepositMaxAmounts,
   type PoolDepositComputed,
   type PoolDepositValues,
-  poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery, q, type QueryProp } from '@ui/features/queries/util'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
@@ -31,7 +29,7 @@ import type { UserDepositParams } from '../types'
 import { useDepositMaxAmounts } from './useDepositMaxAmounts'
 
 const getDepositDefaults = (tokenCount: number, isWrapped: boolean) => ({
-  ...getPoolDefaultValues(tokenCount),
+  amounts: repeat(undefined, tokenCount),
   isWrapped,
 })
 
@@ -43,8 +41,7 @@ function useForceSeedAmounts(
 ) {
   const { data: amounts, isLoading } = useSeedAmounts(params, isSeed === true && !!Number(params.amounts?.[0]))
   useEffect(() => {
-    if (isSeed && amounts)
-      update(fromEntries(amounts.map((amount, index) => [poolAmountField(index), amount])), { mode: 'automatic' })
+    if (isSeed && amounts) update({ amounts }, { mode: 'automatic' })
   }, [update, isSeed, amounts])
   return { isLoading }
 }
@@ -92,7 +89,7 @@ export const useDepositForm = () => {
   useEffect(() => setIsWrapped(isWrapped), [isWrapped, setIsWrapped])
 
   useEffect(
-    () => update({ ...getPoolDefaultValues(tokenCount), isBalanced: false, tokenIndex: 0 }, { mode: 'automatic' }),
+    () => update({ amounts: repeat(undefined, tokenCount), isBalanced: false, tokenIndex: 0 }, { mode: 'automatic' }),
     [isWrapped, tokenCount, update],
   )
 
@@ -100,7 +97,7 @@ export const useDepositForm = () => {
     if (isSeed.data && canDepositWrapped) update({ isWrapped: true }, { mode: 'automatic' })
   }, [canDepositWrapped, update, isSeed.data])
 
-  const queryParams = { ...inputs.params, decimals, amounts: getPoolAmounts(inputs.params, tokenCount) }
+  const queryParams = { ...inputs.params, decimals, amounts: getDepositAmounts(inputs.params.amounts) }
   const expectedLp = q(useDepositExpectedLp(queryParams))
   const priceImpact = useDepositPriceImpact(queryParams, isSeed.data === false)
   const seedAmounts = useForceSeedAmounts(queryParams, isSeed, inputs)
@@ -110,7 +107,7 @@ export const useDepositForm = () => {
     onSubmit,
     isPending,
     error: depositError,
-  } = useDepositMutation({ context: inputs.context, tokenCount, onReset: () => reset(userDefaultValues) })
+  } = useDepositMutation({ context: inputs.context, onReset: () => reset(userDefaultValues) })
 
   const isDerivingSeedAmounts = isSeed.data === true && seedAmounts.isLoading
   const form = useFormValidation<PoolDepositValues, PoolFormContext, PoolDepositComputed>({
@@ -120,7 +117,7 @@ export const useDepositForm = () => {
       decimals: mapQuery(poolQuery, () => decimals),
       expectedLp,
       isSeed,
-      ...fromEntries(maxAmounts.map((max, index) => [poolMaxAmountField(index), max])),
+      maxAmounts: getDepositMaxAmounts(maxAmounts),
     },
     isSubmitting: isPending,
     disabled: pool == null || isDerivingSeedAmounts || shouldBlockTransaction(priceImpact, isSeed.data === false),
