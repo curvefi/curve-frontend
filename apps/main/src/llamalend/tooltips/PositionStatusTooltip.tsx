@@ -14,7 +14,7 @@ const POSITION_STATUS_DESCRIPTION: Record<PositionStatus, string[]> = {
     t`You can repay or close, not add collateral. Below 0% buffer, your position can be fully liquidated.`,
   ],
   belowRange: [
-    t`The oracle price is below your range. No conversion happens outside of the range and collateral composition will remain as is.`,
+    t`The oracle price is below your range. Any collateral left converts once the AMM price catches up. After that, nothing converts while the price stays below the range.`,
     t`If the price comes back into the range, conversions and their rebalancing cost resume. Close or repay before that happens.`,
   ],
   liquidatable: [

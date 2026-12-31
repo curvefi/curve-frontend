@@ -15,7 +15,7 @@ export const scrvUsdYieldTooltip = () => ({
         {t` to earn it.`}
       </Typography>
       <Typography variant="bodySRegular">
-        {t`The share grows with the vault's size, up to a cap. veCRV holders get the rest.`}
+        {t`The share grows with the vault's size, up to a cap. The rest goes to veCRV holders and the DAO.`}
       </Typography>
     </>
   ),
