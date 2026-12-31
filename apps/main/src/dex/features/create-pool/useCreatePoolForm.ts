@@ -19,6 +19,11 @@ import { useWallet } from '@evm-ui/features/connect-wallet'
 import { getChainName, getChainNativeCurrency } from '@evm-ui/features/connect-wallet/lib/wagmi/chains'
 import { scanAddressPath } from '@legacy-ui/utils'
 import { fromEntries, maybe, notFalsy } from '@primitives/objects.utils'
+import {
+  createPoolAssetRateField,
+  createPoolAssetTypeField,
+  createPoolOracleDecimalsField,
+} from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolComputed, CreatePoolFormProps, CreatePoolInputs } from '@ui/features/create-pool/types'
 import { useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
@@ -66,43 +71,75 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
   const inputs = useFormValues({ defaultValues, context: { chainId, userAddress, poolAddress, slippage } })
   const { params, isDebouncing } = inputs
   const { tokenCount, poolType, addLiquidity, basePool_1 } = params
+
   const availability = useCreatePoolAvailability({ chainId, poolType })
   const poolTypes = getCreatePoolTypes(network, tokenCount, !!basePool_1)
   const supported = poolTypes.some(type => type.id === poolType && !type.disabled)
   const needsBlueprint = supported && poolType === 'cryptoswap' && tokenCount === TWOCRYPTO_TOKEN_COUNT
   const blueprint = useTwoCryptoV31Blueprint({ chainId }, needsBlueprint)
-  const liquidity = useInitialLiquidity({ inputs, deployment, pool })
+
+  const inputsDisabled = deployment.isPending || !!poolAddress || deployment.isSuccess
+  const tokenProps = useCreatePoolTokens({ network, inputs, inputsDisabled })
+  const { tokens, maxAmounts } = tokenProps
+
+  const liquidity = useInitialLiquidity({
+    inputs,
+    deployment,
+    pool,
+    rates: tokens.map(token => token?.stableswap?.rate.data),
+  })
   const { decimals, isSeed, expectedLp } = liquidity
   const isPending = deployment.isPending || liquidity.isPending
-  const inputsDisabled = isPending || !!poolAddress || deployment.isSuccess
-  const tokens = useCreatePoolTokens({ network, inputs, inputsDisabled })
-  const fee = useCreatePoolEstimateGas(
-    { ...getDeploymentParams(params), chainId, userAddress },
-    !!poolType &&
-      supported &&
-      (!needsBlueprint || blueprint.data != null) &&
-      !inputsDisabled &&
-      !isDebouncing &&
-      !!userAddress,
-  )
-  const maxAmounts = addLiquidity
-    ? fromEntries((tokens.maxAmounts ?? []).map((max, index) => [poolMaxAmountField(index), max]))
-    : {}
-  const computed = { ...maxAmounts, ...(needsBlueprint && { isTwoCryptoV31: blueprint }) }
+
+  const balances = addLiquidity && maxAmounts && fromEntries(maxAmounts.map((max, i) => [poolMaxAmountField(i), max]))
+  const computed = { ...balances, ...(needsBlueprint && { isTwoCryptoV31: blueprint }) }
+
+  const seeding = poolAddress && addLiquidity && !liquidity.isSuccess
+
   const form = useFormValidation<CreatePoolInputs, CreatePoolContext, CreatePoolComputed>({
     inputs,
     validation: createPoolFormValidationSuite,
-    computed:
-      poolAddress && addLiquidity && !liquidity.isSuccess ? { ...computed, decimals, isSeed, expectedLp } : computed,
+    computed: seeding
+      ? { ...computed, decimals, isSeed, expectedLp }
+      : {
+          ...computed,
+          ...fromEntries(
+            notFalsy(
+              ...tokens.map((token, i) =>
+                maybe(token?.stableswap, ({ type }) => [createPoolAssetTypeField(i), type] as const),
+              ),
+            ),
+          ),
+          ...fromEntries(
+            notFalsy(
+              ...tokens.map((token, i) =>
+                maybe(token?.stableswap, ({ rate }) => [createPoolAssetRateField(i), rate] as const),
+              ),
+            ),
+          ),
+          ...fromEntries(
+            notFalsy(
+              ...tokens.map((token, i) =>
+                maybe(token?.stableswap?.oracleDecimals, query => [createPoolOracleDecimalsField(i), query] as const),
+              ),
+            ),
+          ),
+        },
     isSubmitting: isPending,
     disabled: poolAddress ? !addLiquidity || liquidity.isSuccess : !supported || deployment.isSuccess,
   })
+
+  const fee = useCreatePoolEstimateGas(
+    { ...getDeploymentParams(form.params), chainId, userAddress },
+    (!needsBlueprint || blueprint.data != null) && !inputsDisabled && !isDebouncing,
+  )
+
   const onSubmit = form.handleSubmit(poolAddress ? liquidity.onSubmit : deployment.onSubmit)
 
   useOnChangeCallback(poolAddress && !form.isDisabled && liquidity.status === 'idle', onSubmit)
 
   return {
-    ...tokens,
+    ...tokenProps,
     form,
     blockchainId,
     userAddress,
@@ -130,9 +167,9 @@ export function useCreatePoolForm(network: NetworkConfig): CreatePoolFormProps {
     isPending,
     inputsDisabled,
     isFunded: liquidity.isSuccess,
-    isLoading: form.isLoading || liquidity.isLoading,
-    completed: checkStepsCompleted(form, supported),
-    error: deployment.error ?? liquidity.error ?? (poolAddress ? null : fee.error) ?? form.error,
+    isLoading: form.isLoading,
+    completed: checkStepsCompleted(form, { supported }),
+    error: form.error ?? deployment.error ?? liquidity.error,
     onSubmit,
   }
 }

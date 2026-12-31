@@ -12,11 +12,6 @@ export const defaultNetworks = Object.entries({
   [Chain.Ethereum]: {
     swap: { fromAddress: '0xdac17f958d2ee523a2206206994597c13d831ec7', toAddress: ethAddress },
     swapCustomRouteRedirect: { 'sfrxeth-llamma': crvUsdPages.markets({ blockchainId: 'ethereum' }) },
-    createDisabledTokens: [
-      '0x075b1bb99792c9e1041ba13afef80c91a1e70fb3',
-      '0x051d7e5609917bd9b73f04bac0ded8dd46a74301',
-      '0xfe18be6b3bd88a2d2a7f928d00292e7a9963cfc6',
-    ],
     createQuickList: [{ address: CRVUSD_ADDRESS, symbol: 'crvUSD' }],
     stableswapFactoryOld: true,
     stableswapFactory: true,
@@ -60,7 +55,6 @@ export const defaultNetworks = Object.entries({
       fromAddress: '0x8f3cf7ad23cd3cadbd9735aff958023239c6a063',
       toAddress: '0xc2132d05d31c914a87c6611c10748aeb04b58e8f',
     },
-    createDisabledTokens: ['0x0000000000000000000000000000000000001010'],
     createQuickList: [{ address: '0xc4ce1d6f5d98d65ee25cf85e9f2e9dcfee6cb5d6', symbol: 'crvUSD' }],
     stableswapFactoryOld: true,
     stableswapFactory: true,

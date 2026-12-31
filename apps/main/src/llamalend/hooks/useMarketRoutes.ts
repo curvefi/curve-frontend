@@ -3,7 +3,7 @@ import { useConnection } from 'wagmi'
 import { usePriceImpact } from '@/llamalend/hooks/usePriceImpact'
 import type { MarketToken } from '@/llamalend/llama.utils'
 import type { TGas } from '@curvefi/llamalend-api/lib/interfaces'
-import { type GetGasCallback, usePinRouteById, useRouterQueries } from '@evm-ui/queries/router-api/query'
+import { type GetGasCallback, useRouterQueries } from '@evm-ui/queries/router-api/query'
 import type { RouteQueries, RouteResponse } from '@evm-ui/queries/router-api/types'
 import { getBestRoute } from '@evm-ui/queries/router-api/utils'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
@@ -131,8 +131,6 @@ export function useMarketRoutes<TData extends TGas | null, GasQueryKey extends Q
           ),
     [selectableChosenRouteProvider, queries, isThirdPartyEnabled],
   )
-
-  usePinRouteById(selectedRoute?.id)
 
   const onChangeEffect = useEffectEvent(onChangeProp)
   useEffect(() => void onChangeEffect(selectedRoute), [selectedRoute])

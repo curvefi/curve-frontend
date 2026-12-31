@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { getControllerAddress, getMarket, getZapAddress } from '@/llamalend/llama.utils'
 import { getCreateLoanImplementation } from '@/llamalend/queries/create-loan/create-loan-query.helpers'
 import { pickMaxDebtQuery } from '@/llamalend/queries/llamma-query.helpers'
-import { getRouteById } from '@evm-ui/queries/router-api/query'
+import { getRouteIdProvider } from '@evm-ui/queries/router-api/query'
 import { getExpectedFn } from '@evm-ui/queries/router-api/utils'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -129,7 +129,7 @@ const { getQueryOptions: getCreateLoanMaxReceiveOptions, invalidate: invalidateP
 export const getCreateLoanRouteMaxReceiveOptions = (params: CreateLoanMaxReceiveParams & { routeId?: string | null }) =>
   getCreateLoanMaxReceiveOptions({
     ...params,
-    routeProvider: params.routeId ? getRouteById(params.routeId).router : null,
+    routeProvider: params.routeId ? getRouteIdProvider(params.routeId) : null,
   })
 
 const getMaxReceiveProviders = ({ marketId, leverageEnabled, allowedRouteProviders }: CreateLoanMaxReceiveParams) => {
