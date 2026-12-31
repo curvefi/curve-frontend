@@ -3,7 +3,10 @@ import { TooltipDescription, TooltipFooter, TooltipFormula, TooltipWrapper } fro
 import { t } from '@ui/lib/i18n'
 
 const BORROW_APR_TERM = { symbol: 'B', label: t`Borrow APR` }
-const YIELD_TERM = { symbol: 'y', label: t`collateral yield APR, with LP trading fees and CRV` }
+const YIELD_TERM = {
+  symbol: 'y',
+  label: t`collateral yield APR, plus pool fees and CRV if the collateral is a Curve LP token`,
+}
 
 export const NetBorrowAprDescription = () => (
   <TooltipDescription
