@@ -350,8 +350,13 @@ export const calculateLendMarketTvlUsd = ({
   totalDebtUsd: number
 }) => borrowedBalanceUsd + collateralBalanceUsd + totalAssetsUsd - totalDebtUsd
 
-export const calculateMintMarketTvlUsd = ({ collateralAmountUsd }: { collateralAmountUsd: number }) =>
-  collateralAmountUsd
+export const calculateMintMarketTvlUsd = ({
+  collateralAmountUsd,
+  stablecoinAmountUsd,
+}: {
+  collateralAmountUsd: number
+  stablecoinAmountUsd: number
+}) => collateralAmountUsd + stablecoinAmountUsd
 
 /**
  * Returns the minimum converted crvUSD balance in a user’s AMM bands that must be

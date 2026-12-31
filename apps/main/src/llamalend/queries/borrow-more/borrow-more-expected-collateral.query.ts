@@ -26,7 +26,7 @@ const castFieldsToDecimal = ({
 
 export const {
   useQuery: useBorrowMoreExpectedCollateral,
-  queryKey: getBorrowMoreExpectedCollateralKey,
+  getQueryOptions: getBorrowMoreExpectedCollateralOptions,
   invalidate: invalidateBorrowMoreExpectedCollateral,
   reset: resetBorrowMoreExpectedCollateral,
 } = queryFactory({

@@ -1,5 +1,5 @@
 import { getMarket } from '@/llamalend/llama.utils'
-import { createLoanExpectedCollateralQueryKey } from '@/llamalend/queries/create-loan/create-loan-expected-collateral.query'
+import { getCreateLoanExpectedCollateralOptions } from '@/llamalend/queries/create-loan/create-loan-expected-collateral.query'
 import { getCreateLoanImplementation } from '@/llamalend/queries/create-loan/create-loan-query.helpers'
 import type { IChainId, TGas } from '@curvefi/llamalend-api/lib/interfaces'
 import { createApprovedEstimateGasHook } from '@evm-ui/queries/gas-info.query'
@@ -11,7 +11,7 @@ import { type FieldsOf } from '@ui/lib/validation/types'
 import type { CreateLoanFormQuery } from '../../features/borrow/types'
 import { createLoanQueryValidationSuite } from '../validation/borrow.validation'
 import { useCreateLoanIsApproved } from './create-loan-approved.query'
-import { createLoanRouteMaxReceiveKey } from './create-loan-max-receive.query'
+import { getCreateLoanRouteMaxReceiveOptions } from './create-loan-max-receive.query'
 
 type CreateLoanEstimateGasQuery<T = IChainId> = CreateLoanFormQuery<T>
 type GasEstimateParams<T = IChainId> = FieldsOf<CreateLoanEstimateGasQuery<T>> & { isControllerApproved?: boolean }
@@ -43,7 +43,7 @@ const { useQuery: useCreateLoanApproveEstimateGas, invalidate: invalidateCreateL
       requireCollateral: true,
       requireControllerApproval: true,
     }),
-    dependencies: params => [createLoanRouteMaxReceiveKey(params)],
+    dependencies: params => [getCreateLoanRouteMaxReceiveOptions(params)],
   })
 
 const {
@@ -106,8 +106,8 @@ const {
     requireControllerApproval: true,
   }),
   dependencies: params => [
-    createLoanRouteMaxReceiveKey(params),
-    ...notFalsy(params.leverageEnabled && createLoanExpectedCollateralQueryKey(params)),
+    getCreateLoanRouteMaxReceiveOptions(params),
+    ...notFalsy(params.leverageEnabled && getCreateLoanExpectedCollateralOptions(params)),
   ],
 })
 

@@ -25,7 +25,7 @@ const STELLAR_EXPERT_PATHS = { stellar: 'public', 'stellar-testnet': 'testnet' }
 
 export const { useQuery: useTokenUsdRate, getQueryOptions: getTokenUsdRateQueryOptions } = queryFactory({
   queryKey: ({ network, token }: TokenParams) => ({ name: 'usdRate', network, token }) as const,
-  queryFn: async ({ network, token }: TokenQuery) => {
+  queryFn: async ({ network, token }: TokenQuery, options) => {
     const { nativeCurrency: nativeCurrency, isTestnet } = STELLAR_NETWORKS[network]
     const { address: nativeAddress, symbol: nativeSymbol } = nativeCurrency
     const isNative = token === nativeAddress
@@ -35,6 +35,7 @@ export const { useQuery: useTokenUsdRate, getQueryOptions: getTokenUsdRateQueryO
       _embedded: { records },
     } = await fetchJson<AssetPriceResponse>(
       `https://api.stellar.expert/explorer/${path}/asset?search=${isNative ? nativeSymbol : token}&limit=1`,
+      options,
     ).catch(e => {
       if (e instanceof FetchError) throw new NoRetryError(e.message) // fetchJson has its own retries, stop so we don't get rate limited.
       throw e

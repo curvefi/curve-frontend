@@ -7,13 +7,14 @@ import type { ChainQuery } from '@evm-ui/queries/query-types'
 import { gweiToWai, weiToGwei } from '@evm-ui/utils'
 import type { Provider } from '@evm-ui/utils/ethers'
 import type { Amount, Decimal } from '@primitives/decimal.utils'
+import { FetchError, fetchJson } from '@primitives/fetch.utils'
 import { Chain } from '@primitives/network.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, assert, maybe, maybes, type PartialRecord } from '@primitives/objects.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
 import type { TxGasInfo } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
 import { combineQueries, useCombinedQueries } from '@ui/features/queries/combine'
-import { queryFactory } from '@ui/features/queries/factory'
+import { queryFactory, type QueryFnOptions } from '@ui/features/queries/factory'
 import { constQ, type Query as QueryResult, type QueryOrValue, toValue } from '@ui/features/queries/util'
 import { fromWei } from '@ui/lib/decimal'
 import { formatToken } from '@ui/lib/tokens'
@@ -69,8 +70,8 @@ export type GasInfo = {
 /* List of L2 networks with different gas pricing */
 const L2_NETWORKS_WITH_GAS_PRICE = [Chain.Arbitrum, Chain.XLayer, Chain.Mantle] as const
 
-/** Small utility function to immediately convert fetch results into a JSON response. */
-const httpFetcher = (uri: string) => fetch(uri).then(res => res.json())
+type EthereumGasInfo = { base: number; prio: number[]; max: number[] }
+type EthereumGasResponse = { data: { eip1559Gas: EthereumGasInfo; gas: { rapid: number } } }
 
 const getAnyCurve = (chainId: number): AnyCurveApi | undefined => {
   const curveApi = getLib('curveApi')
@@ -102,10 +103,12 @@ const {
   useQuery: useGasInfoAndUpdateLibBase,
   fetchQuery: fetchGasInfoAndUpdateLibBase,
   setQueryData: setGasInfoAndUpdateLibBase,
+  getQueryOptions: getGasInfoOptionsBase,
 } = queryFactory({
   queryKey: ({ chainId, gasPricesUrl, gasPricesUrlL2 }: GasInfoParams) =>
     ({ name: 'gasInfo', chainId, gasPricesUrl, gasPricesUrlL2 }) as const,
-  queryFn: async ({ chainId: chain, gasPricesUrl, gasPricesUrlL2 }: GasInfoQuery): Promise<GasInfo> => {
+  queryFn: async ({ chainId: chain, gasPricesUrl, gasPricesUrlL2 }: GasInfoQuery, { signal }): Promise<GasInfo> => {
+    const options = { signal }
     const chainId = chain as Chain
     const curve = getAnyCurve(chainId)!
     const provider = getProvider()
@@ -114,19 +117,16 @@ const {
 
     if (chainId === Chain.Ethereum) {
       // Ethereum uses api
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Existing violation before enabling this rule.
-      const json = await httpFetcher(gasPricesUrl)
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- Existing violation before enabling this rule.
-      const { eip1559Gas: gasInfo, gas } = json?.data ?? {}
-
-      if (gasInfo) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- Existing violation before enabling this rule.
-        parsedGasInfo = parseEthereumGasInfo(gasInfo, gas)
+      const json = await fetchJson<EthereumGasResponse>(gasPricesUrl, options).catch((error: unknown) => {
+        if (error instanceof FetchError && error.status > 0) return null // Fall back to the provider on HTTP errors.
+        throw error
+      })
+      if (json?.data?.eip1559Gas) {
+        parsedGasInfo = parseEthereumGasInfo(json.data.eip1559Gas, json.data.gas)
       }
     } else if (chainId === Chain.Polygon) {
       // Polygon uses api
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Existing violation before enabling this rule.
-      const json: PolygonGasInfo = await httpFetcher(gasPricesUrl)
+      const json = await fetchJson<PolygonGasInfo>(gasPricesUrl, options)
       if (json?.fast) {
         parsedGasInfo = parsePolygonGasInfo(json)
       }
@@ -135,7 +135,7 @@ const {
       }
     } else if (chainId === Chain.XLayer) {
       const { l2GasPrice } = await fetchL2GasPrice(curve)
-      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2)
+      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2, options)
 
       if (parsedGasInfo) {
         parsedGasInfo.gasInfo.l2GasPriceWei = gweiToWai(l2GasPrice)
@@ -147,7 +147,7 @@ const {
       }
     } else if (chainId === Chain.Arbitrum || chainId === Chain.Mantle) {
       const { customFeeData } = await fetchCustomGasFees(curve)
-      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2)
+      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2, options)
 
       if (parsedGasInfo && customFeeData?.maxFeePerGas && customFeeData?.maxPriorityFeePerGas) {
         parsedGasInfo.gasInfo.max = [gweiToWai(customFeeData.maxFeePerGas)]
@@ -156,21 +156,21 @@ const {
       }
     } else if (chainId === Chain.Fraxtal || chainId === Chain.Base) {
       // TODO: remove this hardcode value once it api is fixed
-      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2)
+      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2, options)
 
       if (parsedGasInfo) {
         curve.setCustomFeeData({ maxFeePerGas: 0.1, maxPriorityFeePerGas: 0.001 })
       }
     } else if (chainId === Chain.Optimism) {
       // TODO: remove this hardcode value once it api is fixed
-      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2)
+      parsedGasInfo = await parseGasInfo(curve, provider, gasPricesUrlL2, options)
 
       if (parsedGasInfo) {
         curve.setCustomFeeData({ maxFeePerGas: 0.2, maxPriorityFeePerGas: 0.001 })
       }
     }
 
-    return (parsedGasInfo ?? (await parseGasInfo(curve, provider, gasPricesUrlL2))).gasInfo
+    return (parsedGasInfo ?? (await parseGasInfo(curve, provider, gasPricesUrlL2, options))).gasInfo
   },
   category: 'global.gasInfo',
   validationSuite: createValidationSuite(<TChainId extends number>({ chainId }: GasInfoParams<TChainId>) => {
@@ -224,7 +224,7 @@ async function fetchL1AndL2GasPrice(curve: AnyCurveApi) {
   }
 }
 
-function parseEthereumGasInfo(gasInfo: { base: number; prio: number[]; max: number[] }, gas: { rapid: number }) {
+function parseEthereumGasInfo(gasInfo: EthereumGasInfo, gas: { rapid: number }) {
   if (gasInfo.base && gasInfo.prio && gasInfo.max) {
     const base = Math.trunc(gasInfo.base)
     const priority = gasInfo.prio.map(Math.trunc)
@@ -265,7 +265,12 @@ function parsePolygonGasInfo(gasInfo: PolygonGasInfo) {
   }
 }
 
-async function parseGasInfo(curve: AnyCurveApi, provider: Provider, l2GasUrl?: string) {
+async function parseGasInfo(
+  curve: AnyCurveApi,
+  provider: Provider,
+  l2GasUrl: string | undefined,
+  options: QueryFnOptions,
+) {
   // Returns the current recommended FeeData to use in a transaction.
   // For an EIP-1559 transaction, the maxFeePerGas and maxPriorityFeePerGas should be used.
   // For legacy transactions and networks which do not support EIP-1559, the gasPrice should be used.
@@ -283,14 +288,9 @@ async function parseGasInfo(curve: AnyCurveApi, provider: Provider, l2GasUrl?: s
   }
 
   if (l2GasUrl) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Existing violation before enabling this rule.
-    const fetchedData = await httpFetcher(l2GasUrl)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- Existing violation before enabling this rule.
-    const { eip1559Gas: gasInfo } = fetchedData?.data ?? {}
-
+    const { data } = await fetchJson<EthereumGasResponse>(l2GasUrl, options)
     baseInfo.basePlusPriority = gasFeeDataWei.gasPrice ? [gasFeeDataWei.gasPrice] : []
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- Existing violation before enabling this rule.
-    baseInfo.basePlusPriorityL1 = [gasInfo.base * 6000]
+    baseInfo.basePlusPriorityL1 = [data.eip1559Gas.base * 6000]
 
     const { l2GasPriceWei, l1GasPriceWei } = await fetchL1AndL2GasPrice(curve)
     baseInfo.l1GasPriceWei = l1GasPriceWei
@@ -336,6 +336,9 @@ export const useGasInfoAndUpdateLib = <TChainId extends number>(
   const { provider } = useWallet() // validate provider manually because otherwise query won't get enabled when connected
   return useGasInfoAndUpdateLibBase(createGasInfoQueryOptions({ chainId }), !!provider && enabled)
 }
+
+export const getGasInfoOptions = (params: GasInfoQueryOptions) =>
+  getGasInfoOptionsBase(createGasInfoQueryOptions(params))
 
 /** Sets gas info query data directly in the query cache. */
 export const setGasInfoAndUpdateLib = <TChainId extends number>(

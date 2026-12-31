@@ -8,7 +8,7 @@ const { Height } = SizesAndSpaces
 
 export type DataTableCategoryConfig = {
   size?: DataTableSize
-  height?: `${number}rem` // also sets overflowY to 'auto'
+  maxHeight?: `${number}rem` // also sets overflowY to 'auto'
   defaultVisibleRows?: number // maximum number of visible rows
   disableStickyHeader?: boolean // can also be disabled by limited rows or table width overflow.
   hideHeader?: boolean
@@ -35,7 +35,12 @@ export const DATA_TABLE_CATEGORIES = {
     rowHeight: 'lg',
   },
   // table with many rows constrained inside a scrollable viewport, e.g. ActivityTable or UserEventsTable.
-  scrollable: { height: Height.table.events, emptyStateRowSize: 'lg', enablePageChangeScroll: true, rowHeight: 'sm' },
+  scrollable: {
+    maxHeight: Height.table.events,
+    emptyStateRowSize: 'lg',
+    enablePageChangeScroll: true,
+    rowHeight: 'sm',
+  },
   // compact detail table inside a secondary card or advanced-details section, e.g. PoolComposition or YieldBreakdown.
   detail: { disableStickyHeader: true, increasingLength: 'disabled', rowHeight: 'sm' },
   // compact form table without visible column headers, e.g. ClaimTab or ClosePositionForm.

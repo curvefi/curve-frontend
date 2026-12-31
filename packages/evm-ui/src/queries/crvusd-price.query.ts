@@ -14,12 +14,12 @@ type CrvUsdPriceParams = FieldsOf<CrvUsdPriceQuery>
 export const { useQuery: useCrvUsdPriceHistory } = queryFactory({
   category: 'analytics.chart',
   queryKey: ({ days }: CrvUsdPriceParams) => ({ name: 'crvusd-price', version: 2, days }) as const,
-  queryFn: ({ days }: CrvUsdPriceQuery) =>
+  queryFn: ({ days }: CrvUsdPriceQuery, options) =>
     fetchChunkedTimeSeries({
       range: getTimeRange(days),
       maxDays: MAX_HISTORY_RANGE_DAYS,
       order: 'asc',
-      fetchChunk: range => getUsdPriceHistoryRange('ethereum', CRVUSD_ADDRESS, range),
+      fetchChunk: range => getUsdPriceHistoryRange('ethereum', CRVUSD_ADDRESS, range, options),
     }),
   validationSuite: EmptyValidationSuite,
   keepPreviousData: true,

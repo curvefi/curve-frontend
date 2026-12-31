@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import type { Chain } from '@curvefi/prices-api'
 import type { PoolActivityEvent, PoolLiquidityEventType, V2PoolDetails } from '@curvefi/prices-api/pools'
 import type { Address } from '@primitives/address.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, notFalsy, recordEntries } from '@primitives/objects.utils'
 import { usePoolActivityQuery } from '@ui/features/pools/queries/pool-activity.query'
 import { mapQuery } from '@ui/features/queries/util'
 import { useActivityTable } from '@ui/features/tables/activity-table/hooks/useActivityTable'
@@ -10,10 +11,17 @@ import { useManualPagination } from '@ui/features/tables/activity-table/hooks/us
 import type { ActivityDisplay, ActivityRow } from '@ui/features/tables/activity-table/types'
 import { getSwapDeltas } from '@ui/features/tables/activity-table/utils'
 import { getPageCount } from '@ui/features/tables/data-table.utils'
+import { ArrowsHorizontalIcon } from '@ui/icons/ArrowsHorizontalIcon'
+import { CardStackPlusIcon } from '@ui/icons/CardStackPlusIcon'
 import { t } from '@ui/lib/i18n'
 
 type PoolTokens = V2PoolDetails['coins']
 type LiquidityAction = { label: string; deltaLabel: string; sign: 1 | -1 }
+
+const POOL_ACTIVITY_KINDS = {
+  trade: { label: t`Swaps`, icon: ArrowsHorizontalIcon },
+  liquidity: { label: t`Liquidity`, icon: CardStackPlusIcon },
+}
 
 const REMOVE_LIQUIDITY: LiquidityAction = { label: t`Remove liquidity`, deltaLabel: t`Remove`, sign: -1 }
 const LIQUIDITY_ACTIONS: Record<PoolLiquidityEventType, LiquidityAction> = {
@@ -62,31 +70,52 @@ export const toActivityRow = (
   }
 }
 
-export const usePoolActivity = ({
-  chainId,
-  blockchainId,
-  poolAddress,
-  poolTokens,
-  addressDisplay,
-  userAddress,
-}: {
-  chainId: number
-  blockchainId: Chain | undefined
-  poolAddress: Address
-  poolTokens: PoolTokens
-  addressDisplay: ActivityDisplay
-  userAddress?: Address
-}) => {
+export const usePoolActivity = (
+  {
+    chainId,
+    blockchainId,
+    poolAddress,
+    poolTokens,
+    addressDisplay,
+    userAddress,
+  }: {
+    chainId: number
+    blockchainId: Chain | undefined
+    poolAddress: Address
+    poolTokens: PoolTokens | undefined
+    addressDisplay: ActivityDisplay
+    userAddress?: Address
+  },
+  enabled = true,
+) => {
   const { pagination, onPaginationChange, apiPage } = useManualPagination()
+  const [kind, setKind] = useState<keyof typeof POOL_ACTIVITY_KINDS>()
   const columnVisibility = useActivityVisibility({ hasValue: true })
-  const activity = usePoolActivityQuery({ blockchainId, poolAddress, page: apiPage, perPage: pagination.pageSize })
+  const activity = usePoolActivityQuery(
+    { blockchainId, poolAddress, page: apiPage, perPage: pagination.pageSize, kinds: notFalsy(kind) },
+    enabled && poolTokens != null,
+  )
 
-  return useActivityTable({
+  const table = useActivityTable({
     meta: { chainId, blockchainId, addressDisplay, userAddress },
-    query: mapQuery(activity, ({ events }) => events.map(event => toActivityRow(event, poolTokens))),
+    query: mapQuery(activity, ({ events }) =>
+      maybe(poolTokens, tokens => events.map(event => toActivityRow(event, tokens))),
+    ),
     state: { columnVisibility, pagination },
     manualPagination: true,
     pageCount: getPageCount(activity.data?.count, pagination.pageSize),
     onPaginationChange,
   })
+
+  const chips = recordEntries(POOL_ACTIVITY_KINDS).map(([id, config]) => ({
+    id,
+    ...config,
+    selected: id === kind,
+    toggle: () => {
+      setKind(prev => (prev === id ? undefined : id))
+      table.setPageIndex(0)
+    },
+  }))
+
+  return { table, filters: { chips } }
 }
