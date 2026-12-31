@@ -12,8 +12,8 @@ import type { QueryProp } from '@ui/features/queries/util'
 import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import { UnstakeCheckbox } from './UnstakeCheckbox'
 import type { OneCoinWithdrawComputed, OneCoinWithdrawValues } from './withdraw-form.utils'
+import { WithdrawOnlyCheckbox } from './WithdrawOnlyCheckbox'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
 const AMOUNT_RELATED_FIELDS = [
@@ -43,11 +43,11 @@ export const OneCoinWithdrawForm = ({
   error,
   userAddress,
   wrapped,
-  hasStaked,
+  canUnstake,
   unstakeAmount,
 }: PoolFormProps & {
   form: ValidatedForm<OneCoinWithdrawValues, object, OneCoinWithdrawComputed>
-  hasStaked: boolean
+  canUnstake: boolean
   unstakeAmount?: Decimal
   wrapped?: Omit<ComponentProps<typeof WrappedWithdrawCheckbox>, 'disabled'>
   index: number
@@ -89,11 +89,10 @@ export const OneCoinWithdrawForm = ({
         }
       />
       {wrapped && <WrappedWithdrawCheckbox {...wrapped} disabled={isPending} />}
-      {(hasStaked || form.values.unstake) && (
-        <UnstakeCheckbox
-          checked={form.values.unstake}
-          unstakeAmount={unstakeAmount}
-          onChange={unstake => form.update({ unstake }, { mode: 'immediate' })}
+      {canUnstake && (
+        <WithdrawOnlyCheckbox
+          checked={form.values.withdrawOnly}
+          onChange={withdrawOnly => form.update({ withdrawOnly }, { mode: 'immediate' })}
           disabled={isPending}
         />
       )}

@@ -16,7 +16,7 @@ import { calculateMinimumReceived } from '../swap/swap.utils'
 
 export type WithdrawMode = 'balanced' | 'unbalanced' | 'one-coin'
 
-export const oneCoinWithdrawDefaultValues = { amount: decimal(undefined), isMax: false, unstake: false }
+export const oneCoinWithdrawDefaultValues = { amount: decimal(undefined), isMax: false, withdrawOnly: false }
 
 export type WithdrawMutation = {
   amounts: (Decimal | undefined)[]
@@ -41,7 +41,7 @@ type WithdrawQuoteFields = {
   slippage: Decimal
 }
 
-type WithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & { unstake: boolean }
+type WithdrawValues = Pick<WithdrawQuoteFields, 'isWrapped' | 'slippage'> & { withdrawOnly: boolean }
 
 export type OneCoinWithdrawValues = WithdrawValues & { amount: Decimal | undefined; isMax: boolean; tokenIndex: number }
 

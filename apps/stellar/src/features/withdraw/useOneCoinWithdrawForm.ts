@@ -99,7 +99,7 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
     expectedLp,
     lpBalance,
     priceImpact,
-    hasStaked: false,
+    canUnstake: false,
     isPending,
     inputDisabled: isPending || !tokens?.[index]?.data || !Number(supply.data),
     isLoading: form.isLoading || config.isLoading || priceImpact.isLoading,

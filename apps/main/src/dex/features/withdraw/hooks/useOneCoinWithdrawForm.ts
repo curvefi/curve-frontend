@@ -47,12 +47,13 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
   const index = values.tokenIndex
   const poolParams = { chainId, poolAddress, isWrapped, userAddress }
   const { tokens, decimals } = usePoolTokens({ chainId, blockchainId, pool, userAddress, isWrapped })
-  const { lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
+  const { hasGauge, lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
     chainId,
     userAddress,
     ...getPoolDepositTokenAddresses(pool),
   })
-  const lpBalance = values.unstake ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
+  const unstake = hasGauge && !values.withdrawOnly
+  const lpBalance = unstake ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
   const reserves = mapQuery(usePoolCurrencyReserves(poolParams), data => data.tokens.map(token => token.balance))
   const supply = mapQuery(usePoolParameters(poolParams), data => data.lpTokenSupply as Decimal)
 
@@ -74,7 +75,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
 
   const { onSubmit, isPending, error, unstakeAmount } = useUnstakeAndWithdrawMutation({
     params,
-    unstake: values.unstake,
+    unstake,
     expectedLp: expectedLp.data,
     walletBalance: lpTokenBalance.data,
     onReset: () => reset(userDefaultValues),
@@ -119,7 +120,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     expectedLp,
     priceImpact,
     unstakeAmount,
-    hasStaked: Number(gaugeTokenBalance.data) > 0,
+    canUnstake: hasGauge,
     inputDisabled: isPending || !tokens?.[index]?.data || !supply.data || !+supply.data,
     wrapped: canWithdrawWrapped
       ? { checked: isWrapped, onChange: (isWrapped: boolean) => update({ isWrapped }, { mode: 'immediate' }) }

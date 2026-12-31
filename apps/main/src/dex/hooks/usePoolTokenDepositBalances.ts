@@ -34,7 +34,7 @@ export const usePoolTokenDepositBalances = ({
     data: balances.some(Number) ? decimalSum(...balances) : maybes(balances, decimalSum),
     ...combineQueryState(lpTokenBalance, hasGauge ? gaugeTokenBalance : undefined),
   })
-  return { lpTokenBalance, gaugeTokenBalance, lpTokenTotal }
+  return { hasGauge, lpTokenBalance, gaugeTokenBalance, lpTokenTotal }
 }
 
 /** Temporary imperative function for some zustand slices */

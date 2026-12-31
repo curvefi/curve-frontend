@@ -48,7 +48,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     ...getPoolDefaultValues(tokenCount),
     lpAmount: undefined,
     isBalanced: true,
-    unstake: false,
+    withdrawOnly: false,
   }))(initialTokenCount)
   const context = { chainId, poolAddress, userAddress }
   const inputs = useFormValues<Required<AdvancedWithdrawValues>, typeof context>({
@@ -58,12 +58,13 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
   const { update, reset, values } = inputs
   const { isWrapped } = values
   const { tokens, tokenCount, decimals } = usePoolTokens({ chainId, blockchainId, pool, userAddress, isWrapped })
-  const { lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
+  const { hasGauge, lpTokenBalance, gaugeTokenBalance } = usePoolTokenDepositBalances({
     chainId,
     userAddress,
     ...getPoolDepositTokenAddresses(pool),
   })
-  const lpBalance = values.unstake ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
+  const unstake = hasGauge && !values.withdrawOnly
+  const lpBalance = unstake ? combineQueries([lpTokenBalance, gaugeTokenBalance], decimalSum) : lpTokenBalance
   const reserves = mapQuery(usePoolCurrencyReserves(inputs.params), data => data.tokens.map(token => token.balance))
   const supply = mapQuery(usePoolParameters(inputs.params), data => data.lpTokenSupply as Decimal)
 
@@ -84,7 +85,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
 
   const { onSubmit, isPending, error, unstakeAmount } = useUnstakeAndWithdrawMutation({
     params,
-    unstake: values.unstake,
+    unstake,
     expectedLp: expectedLp.data,
     walletBalance: lpTokenBalance.data,
     onReset: () => reset(userDefaultValues),
@@ -125,7 +126,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
     expectedLp,
     priceImpact,
     unstakeAmount,
-    hasStaked: Number(gaugeTokenBalance.data) > 0,
+    canUnstake: hasGauge,
     canBalance,
     lpAmountUsd: lpAmountUsd.data,
     canWithdrawWrapped: !!hasWrapped(pool),

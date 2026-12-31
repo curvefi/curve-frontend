@@ -11,8 +11,8 @@ import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolTokenInputs } from '@ui/features/pool-forms/PoolTokenInputs'
 import { type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import { UnstakeCheckbox } from './UnstakeCheckbox'
 import type { AdvancedWithdrawComputed, AdvancedWithdrawValues } from './withdraw-form.utils'
+import { WithdrawOnlyCheckbox } from './WithdrawOnlyCheckbox'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
 const LP_AMOUNT_RELATED_FIELDS = [
@@ -41,11 +41,11 @@ export const AdvancedWithdrawForm = ({
   onTokenChange,
   canWithdrawWrapped,
   canWithdrawUnbalanced,
-  hasStaked,
+  canUnstake,
   unstakeAmount,
 }: PoolFormProps & {
   form: ValidatedForm<AdvancedWithdrawValues, object, AdvancedWithdrawComputed>
-  hasStaked: boolean
+  canUnstake: boolean
   unstakeAmount?: Decimal
   canWithdrawWrapped: boolean | undefined
   canWithdrawUnbalanced: boolean
@@ -95,11 +95,10 @@ export const AdvancedWithdrawForm = ({
         disabled={isPending}
       />
     )}
-    {(hasStaked || form.values.unstake) && (
-      <UnstakeCheckbox
-        checked={form.values.unstake}
-        unstakeAmount={unstakeAmount}
-        onChange={unstake => form.update({ unstake }, { mode: 'immediate' })}
+    {canUnstake && (
+      <WithdrawOnlyCheckbox
+        checked={form.values.withdrawOnly}
+        onChange={withdrawOnly => form.update({ withdrawOnly }, { mode: 'immediate' })}
         disabled={isPending}
       />
     )}
