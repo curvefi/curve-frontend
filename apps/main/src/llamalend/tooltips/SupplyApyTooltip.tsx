@@ -40,7 +40,7 @@ export type SupplyApyRowsProps = {
 }
 
 /** The supply rates of the market or of the user: supply APY, incentives, token yield, totals and max boost */
-export const SupplyApyRows = ({
+const SupplyApyRows = ({
   supplyApy,
   averageSupplyApy,
   periodLabel,
@@ -162,27 +162,18 @@ const SupplyApyDescription = ({ rows }: { rows?: SupplyApyRowsProps }) => (
   />
 )
 
-const SupplyApyDefinition = ({ rows }: { rows?: SupplyApyRowsProps }) => (
-  <>
-    <SupplyApyDescription rows={rows} />
-    <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
-  </>
-)
-
 /** The definition, then the supply rates when they are given */
-export const SupplyApyTooltipContent = ({ rows }: { rows?: SupplyApyRowsProps }) => (
-  <TooltipWrapper>
-    <SupplyApyDefinition rows={rows} />
-    {rows && <SupplyApyRows {...rows} />}
-  </TooltipWrapper>
-)
-
 export const supplyApyTooltip = (rows?: SupplyApyRowsProps) => ({
   title: SUPPLY_RATE_TITLE,
-  body: <SupplyApyTooltipContent rows={rows} />,
+  body: (
+    <TooltipWrapper>
+      <SupplyApyDescription rows={rows} />
+      <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
+      {rows && <SupplyApyRows {...rows} />}
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const SupplyApyCellTooltipContent = (rows: SupplyApyRowsProps) => (
   <TooltipWrapper>
     <SupplyApyDescription rows={rows} />
@@ -190,16 +181,17 @@ export const SupplyApyCellTooltipContent = (rows: SupplyApyRowsProps) => (
   </TooltipWrapper>
 )
 
-export const TOTAL_SUPPLY_APY_TITLE = t`Total supply APY`
+const TOTAL_SUPPLY_APY_TITLE = t`Total supply APY`
 
-export const TotalSupplyApyTooltipContent = () => (
-  <TooltipWrapper>
-    <TooltipDescription
-      text={t`Supply APY plus token yield and incentives, with CRV at 1× boost. Mint markets show the scrvUSD yield.`}
-    />
-    <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
-    <TooltipFooter>{t`Incentives assume ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding: you claim and redeposit them yourself.`}</TooltipFooter>
-  </TooltipWrapper>
-)
-
-export const totalSupplyApyTooltip = () => ({ title: TOTAL_SUPPLY_APY_TITLE, body: <TotalSupplyApyTooltipContent /> })
+export const totalSupplyApyTooltip = () => ({
+  title: TOTAL_SUPPLY_APY_TITLE,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription
+        text={t`Supply APY plus token yield and incentives, with CRV at 1× boost. Mint markets show the scrvUSD yield.`}
+      />
+      <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
+      <TooltipFooter>{t`Incentives assume ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding: you claim and redeposit them yourself.`}</TooltipFooter>
+    </TooltipWrapper>
+  ),
+})

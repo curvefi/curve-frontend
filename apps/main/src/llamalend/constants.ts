@@ -1,4 +1,3 @@
-import { MarketType } from '@evm-ui/types/market'
 import type { SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import { t } from '@ui/lib/i18n'
 
@@ -13,11 +12,6 @@ export enum LoanPreset {
 }
 
 export const PRESET_RANGES = { [LoanPreset.Safe]: 50, [LoanPreset.MaxLtv]: 4, [LoanPreset.Custom]: 10 }
-
-export const MarketTypeSuffix: Record<MarketType, string> = {
-  [MarketType.Lend]: t`(Lending Markets)`,
-  [MarketType.Mint]: t`(Mint Markets)`,
-}
 
 export const BORROW_RATE_TITLE = t`Borrow APR`
 export const NET_BORROW_RATE_TITLE = t`Est. Net Borrow APR`

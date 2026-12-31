@@ -19,19 +19,17 @@ export type MaxCarryApr = {
 
 type MaxCarryAprRowsProps = Partial<Pick<MaxCarryApr, 'leverage' | 'collateralApy' | 'borrowApy'>>
 
-export const MaxCarryAprTooltipContent = ({ leverage, collateralApy, borrowApy }: MaxCarryAprRowsProps) => (
-  <TooltipWrapper>
-    <TooltipDescription text={t`≈ Yearly return on your equity at max leverage and current rates.`} />
-    <TooltipFormula formula={t`Max carry APR = L × y − (L − 1) × B`} />
-    <TooltipItems secondary>
-      <TooltipItem title={t`Max leverage (L)`}>{formatNumber(leverage, 'multiplier')}</TooltipItem>
-      <TooltipItem title={t`Collateral yield APY (y)`}>{formatNumber(collateralApy, 'percent.rate')}</TooltipItem>
-      <TooltipItem title={t`Borrow APY (B)`}>{formatNumber(borrowApy, 'percent.rate')}</TooltipItem>
-    </TooltipItems>
-  </TooltipWrapper>
-)
-
-export const maxCarryAprTooltip = (rows: MaxCarryAprRowsProps = {}) => ({
+export const maxCarryAprTooltip = ({ leverage, collateralApy, borrowApy }: MaxCarryAprRowsProps = {}) => ({
   title: MAX_CARRY_APR_TITLE,
-  body: <MaxCarryAprTooltipContent {...rows} />,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription text={t`≈ Yearly return on your equity at max leverage and current rates.`} />
+      <TooltipFormula formula={t`Max carry APR = L × y − (L − 1) × B`} />
+      <TooltipItems secondary>
+        <TooltipItem title={t`Max leverage (L)`}>{formatNumber(leverage, 'multiplier')}</TooltipItem>
+        <TooltipItem title={t`Collateral yield APY (y)`}>{formatNumber(collateralApy, 'percent.rate')}</TooltipItem>
+        <TooltipItem title={t`Borrow APY (B)`}>{formatNumber(borrowApy, 'percent.rate')}</TooltipItem>
+      </TooltipItems>
+    </TooltipWrapper>
+  ),
 })

@@ -12,7 +12,7 @@ import {
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
 
-export const AVAILABLE_LIQUIDITY_TITLE = t`Available liquidity`
+const AVAILABLE_LIQUIDITY_TITLE = t`Available liquidity`
 
 const AVAILABLE_LIQUIDITY_FORMULA: Record<MarketType, string> = {
   [MarketType.Lend]: t`Lend markets: total supplied − total borrowed`,
@@ -74,19 +74,16 @@ const AvailableLiquidityDescription = ({ marketType = MarketType.Lend }: { marke
   <TooltipDescription text={AVAILABLE_LIQUIDITY_DESCRIPTION[marketType]} />
 )
 
-export const AvailableLiquidityTooltipContent = ({ marketType }: { marketType?: MarketType }) => (
-  <TooltipWrapper>
-    <AvailableLiquidityDescription marketType={marketType} />
-    <MarketTypeFormulas formulas={AVAILABLE_LIQUIDITY_FORMULA} marketType={marketType} />
-  </TooltipWrapper>
-)
-
 export const availableLiquidityTooltip = (marketType?: MarketType) => ({
   title: AVAILABLE_LIQUIDITY_TITLE,
-  body: <AvailableLiquidityTooltipContent marketType={marketType} />,
+  body: (
+    <TooltipWrapper>
+      <AvailableLiquidityDescription marketType={marketType} />
+      <MarketTypeFormulas formulas={AVAILABLE_LIQUIDITY_FORMULA} marketType={marketType} />
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const availableLiquidityCellTooltip = (market: LlamaMarket) => ({
   title: AVAILABLE_LIQUIDITY_TITLE,
   body: (

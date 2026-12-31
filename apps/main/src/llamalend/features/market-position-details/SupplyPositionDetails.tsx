@@ -22,7 +22,7 @@ import {
 } from '@/llamalend/rates.utils'
 import { AMOUNT_SUPPLIED_TITLE, AmountSuppliedTooltipContent } from '@/llamalend/tooltips/AmountSuppliedTooltip'
 import { boostTooltip } from '@/llamalend/tooltips/BoostTooltip'
-import { SupplyApyTooltipContent } from '@/llamalend/tooltips/SupplyApyTooltip'
+import { supplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
 import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { vaultSharesTooltip } from '@/llamalend/tooltips/VaultSharesTooltip'
 import { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
@@ -152,29 +152,25 @@ export const SupplyPositionDetails = () => {
           }}
           notional={mapQuery(userSupplyBoost, data => t`your boost ${formatNumber(data, 'multiplier')}`)}
           valueTooltip={{
+            ...supplyApyTooltip({
+              supplyApy: supplyMetrics.data?.supplyApy,
+              averageSupplyApy: snapshots.data?.supplyAverageMetrics.averageLendApy,
+              periodLabel: AVERAGE_CATEGORIES[RATE_CATEGORY].period,
+              extraRewards: campaigns,
+              extraIncentives: extraIncentives.data ?? [],
+              totalApy: supplyMetrics.data?.totalUserBoost,
+              totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
+              boost: {
+                type: 'user',
+                apy: supplyMetrics.data?.userBoostApy,
+                totalApy: supplyMetrics.data?.totalUserBoost,
+                totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
+              },
+              rebasingYieldApy: snapshots.data?.rebasingYield,
+              rebasingSymbol: supplyAsset.data?.symbol,
+              isLoading: extraIncentives.isLoading,
+            }),
             title: USER_NET_SUPPLY_RATE_TITLE,
-            body: (
-              <SupplyApyTooltipContent
-                rows={{
-                  supplyApy: supplyMetrics.data?.supplyApy,
-                  averageSupplyApy: snapshots.data?.supplyAverageMetrics.averageLendApy,
-                  periodLabel: AVERAGE_CATEGORIES[RATE_CATEGORY].period,
-                  extraRewards: campaigns,
-                  extraIncentives: extraIncentives.data ?? [],
-                  totalApy: supplyMetrics.data?.totalUserBoost,
-                  totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
-                  boost: {
-                    type: 'user',
-                    apy: supplyMetrics.data?.userBoostApy,
-                    totalApy: supplyMetrics.data?.totalUserBoost,
-                    totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
-                  },
-                  rebasingYieldApy: snapshots.data?.rebasingYield,
-                  rebasingSymbol: supplyAsset.data?.symbol,
-                  isLoading: extraIncentives.isLoading,
-                }}
-              />
-            ),
             ...TooltipOptions,
           }}
         />

@@ -32,7 +32,7 @@ export const MarketInfoLayout = () => {
             label={t`Solvency`}
             value={mapQuery(solvency, ({ value }) => value)}
             valueOptions={{ unit: 'percentage' }}
-            valueTooltip={solvencyTooltip()}
+            valueTooltip={solvencyTooltip({ isHeader: false })}
           />
         )}
         {hasBorrowCap(market) && (

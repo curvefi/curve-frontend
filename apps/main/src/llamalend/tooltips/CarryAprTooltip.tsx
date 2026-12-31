@@ -1,7 +1,7 @@
 import { TooltipDescription, TooltipFormula, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 
-export const CARRY_APR_TITLE = t`Carry APR`
+const CARRY_APR_TITLE = t`Carry APR`
 
 type CarryAprTooltipProps = {
   /** Whether the yield multiple shows below the Carry APR */
@@ -21,29 +21,26 @@ const CarryAprDescription = ({ hasYieldMultiple }: CarryAprTooltipProps) => (
   </>
 )
 
-export const CarryAprTooltipContent = (props: CarryAprTooltipProps) => (
-  <TooltipWrapper>
-    <CarryAprDescription {...props} />
-    <TooltipFormula
-      formula={t`Carry APR = (C × y + X × yₓ − D × (B − I)) ÷ E`}
-      terms={[
-        { symbol: 'C', label: t`collateral tokens × oracle price` },
-        { symbol: 'X', label: t`borrow tokens your collateral was converted into` },
-        { symbol: 'E', label: t`equity` },
-        { symbol: 'y, yₓ', label: t`yield APR of the collateral and of converted tokens` },
-        { symbol: 'B', label: t`Borrow APR` },
-        { symbol: 'I', label: t`borrow incentives APR, points excluded` },
-      ]}
-    />
-  </TooltipWrapper>
-)
-
 export const carryAprTooltip = (props: CarryAprTooltipProps = {}) => ({
   title: CARRY_APR_TITLE,
-  body: <CarryAprTooltipContent {...props} />,
+  body: (
+    <TooltipWrapper>
+      <CarryAprDescription {...props} />
+      <TooltipFormula
+        formula={t`Carry APR = (C × y + X × yₓ − D × (B − I)) ÷ E`}
+        terms={[
+          { symbol: 'C', label: t`collateral tokens × oracle price` },
+          { symbol: 'X', label: t`borrow tokens your collateral was converted into` },
+          { symbol: 'E', label: t`equity` },
+          { symbol: 'y, yₓ', label: t`yield APR of the collateral and of converted tokens` },
+          { symbol: 'B', label: t`Borrow APR` },
+          { symbol: 'I', label: t`borrow incentives APR, points excluded` },
+        ]}
+      />
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const carryAprCellTooltip = (props: CarryAprTooltipProps) => ({
   title: CARRY_APR_TITLE,
   body: (

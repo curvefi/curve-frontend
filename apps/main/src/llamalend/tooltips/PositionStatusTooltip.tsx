@@ -26,13 +26,11 @@ const POSITION_STATUS_DESCRIPTION: Record<PositionStatus, string[]> = {
 export const PositionStatusDescription = ({ status }: { status: PositionStatus }) =>
   POSITION_STATUS_DESCRIPTION[status].map(text => <TooltipDescription key={text} text={text} />)
 
-export const PositionStatusTooltipContent = ({ status }: { status: PositionStatus }) => (
-  <TooltipWrapper>
-    <PositionStatusDescription status={status} />
-  </TooltipWrapper>
-)
-
 export const positionStatusTooltip = (status: PositionStatus) => ({
   title: POSITION_STATUS_BADGE[status].label,
-  body: <PositionStatusTooltipContent status={status} />,
+  body: (
+    <TooltipWrapper>
+      <PositionStatusDescription status={status} />
+    </TooltipWrapper>
+  ),
 })

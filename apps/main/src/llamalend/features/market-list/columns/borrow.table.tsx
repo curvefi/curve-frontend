@@ -1,17 +1,14 @@
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { carryAprCellTooltip, CarryAprTooltipContent } from '@/llamalend/tooltips/CarryAprTooltip'
+import { carryAprCellTooltip, carryAprTooltip } from '@/llamalend/tooltips/CarryAprTooltip'
 import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
 import { debtTooltip } from '@/llamalend/tooltips/DebtTooltip'
-import { distanceToRangeCellTooltip, DistanceToRangeTooltipContent } from '@/llamalend/tooltips/DistanceToRangeTooltip'
-import { equityCellTooltip, EquityTooltipContent } from '@/llamalend/tooltips/EquityTooltip'
-import { HealthTooltipContent } from '@/llamalend/tooltips/HealthTooltip'
-import { LeverageTooltipContent } from '@/llamalend/tooltips/LeverageTooltip'
-import {
-  liquidationBufferCellTooltip,
-  LiquidationBufferTooltipContent,
-} from '@/llamalend/tooltips/LiquidationBufferTooltip'
+import { distanceToRangeCellTooltip, distanceToRangeTooltip } from '@/llamalend/tooltips/DistanceToRangeTooltip'
+import { equityCellTooltip, equityTooltip } from '@/llamalend/tooltips/EquityTooltip'
+import { healthTooltip } from '@/llamalend/tooltips/HealthTooltip'
+import { leverageTooltip } from '@/llamalend/tooltips/LeverageTooltip'
+import { liquidationBufferCellTooltip, liquidationBufferTooltip } from '@/llamalend/tooltips/LiquidationBufferTooltip'
 import { ltvCellTooltip, ltvTooltip } from '@/llamalend/tooltips/LtvTooltip'
-import { PnlTooltipContent } from '@/llamalend/tooltips/PnlTooltip'
+import { pnlTooltip } from '@/llamalend/tooltips/PnlTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { maybe } from '@primitives/objects.utils'
 import { combineQueries } from '@ui/features/queries/combine'
@@ -97,10 +94,7 @@ const userEquityColumn = columnHelper.accessor(getUserEquityUsd, {
   id: MarketColumnId.UserEquity,
   header: MARKET_TITLES[MarketColumnId.UserEquity],
   cell: withQuery(getEquityQuery, EquityCell),
-  meta: {
-    type: 'numeric',
-    tooltip: { title: MARKET_TITLES[MarketColumnId.UserEquity], body: <EquityTooltipContent /> },
-  },
+  meta: { type: 'numeric', tooltip: equityTooltip() },
   sortUndefined: 'last',
 })
 
@@ -108,7 +102,7 @@ const userPnlColumn = columnHelper.accessor(getUserPnlUsd, {
   id: MarketColumnId.UserPnl,
   header: MARKET_TITLES[MarketColumnId.UserPnl],
   cell: withQuery(row => row.positionQueries.pnlUsd, PnlCell),
-  meta: { type: 'numeric', tooltip: { title: MARKET_TITLES[MarketColumnId.UserPnl], body: <PnlTooltipContent /> } },
+  meta: { type: 'numeric', tooltip: pnlTooltip() },
   sortUndefined: 'last',
 })
 
@@ -169,51 +163,28 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
         id: MarketColumnId.UserHealth,
         header: MARKET_TITLES[MarketColumnId.UserHealth],
         cell: withQuery(getStatsQuery, HealthCell),
-        meta: {
-          type: 'numeric',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.UserHealth], body: <HealthTooltipContent /> },
-        },
+        meta: { type: 'numeric', tooltip: healthTooltip() },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(getUserDistanceToRange, {
         id: MarketColumnId.UserDistanceToRange,
         header: MARKET_TITLES[MarketColumnId.UserDistanceToRange],
         cell: withQuery(getStatsQuery, withCellTooltip(distanceToRangeCellTooltip, DistanceToRangeCell)),
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: {
-            title: MARKET_TITLES[MarketColumnId.UserDistanceToRange],
-            body: <DistanceToRangeTooltipContent />,
-          },
-          defaultHidden: true,
-        },
+        meta: { type: 'numeric', unit: 'percentage', tooltip: distanceToRangeTooltip(), defaultHidden: true },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(getUserLiquidationBuffer, {
         id: MarketColumnId.UserLiquidationBuffer,
         header: MARKET_TITLES[MarketColumnId.UserLiquidationBuffer],
         cell: withQuery(getStatsQuery, withCellTooltip(getLiquidationBufferTooltip, LiquidationBufferCell)),
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: {
-            title: MARKET_TITLES[MarketColumnId.UserLiquidationBuffer],
-            body: <LiquidationBufferTooltipContent />,
-          },
-          defaultHidden: true,
-        },
+        meta: { type: 'numeric', unit: 'percentage', tooltip: liquidationBufferTooltip(), defaultHidden: true },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(getUserLeverage, {
         id: MarketColumnId.UserLeverage,
         header: MARKET_TITLES[MarketColumnId.UserLeverage],
         cell: withQuery(getLeverageQuery, LeverageCell),
-        meta: {
-          type: 'numeric',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.UserLeverage], body: <LeverageTooltipContent /> },
-          defaultHidden: true,
-        },
+        meta: { type: 'numeric', tooltip: leverageTooltip(), defaultHidden: true },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(getUserCarryApr, {
@@ -226,12 +197,7 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
             CarryAprCell,
           ),
         ),
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.UserCarryApr], body: <CarryAprTooltipContent /> },
-          defaultHidden: true,
-        },
+        meta: { type: 'numeric', unit: 'percentage', tooltip: carryAprTooltip(), defaultHidden: true },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(getUserBandCount, {

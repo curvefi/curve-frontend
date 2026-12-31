@@ -1,7 +1,6 @@
+import { NET_BORROW_RATE_TITLE } from '@/llamalend/constants'
 import { TooltipDescription, TooltipFooter, TooltipFormula, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
-
-export const NET_BORROW_APR_TITLE = t`Net borrow APR`
 
 const BORROW_APR_TERM = { symbol: 'B', label: t`Borrow APR` }
 const YIELD_TERM = { symbol: 'y', label: t`collateral yield APR, with LP trading fees and CRV` }
@@ -12,19 +11,22 @@ export const NetBorrowAprDescription = () => (
   />
 )
 
-export const NetBorrowAprTooltipContent = () => (
-  <TooltipWrapper>
-    <NetBorrowAprDescription />
-    <TooltipFormula
-      formula={t`Net borrow APR = B − y − I`}
-      terms={[BORROW_APR_TERM, YIELD_TERM, { symbol: 'I', label: t`borrow incentives APR, points excluded` }]}
-    />
-  </TooltipWrapper>
-)
+export const netBorrowAprTooltip = () => ({
+  title: NET_BORROW_RATE_TITLE,
+  body: (
+    <TooltipWrapper>
+      <NetBorrowAprDescription />
+      <TooltipFormula
+        formula={t`Net borrow APR = B − y − I`}
+        terms={[BORROW_APR_TERM, YIELD_TERM, { symbol: 'I', label: t`borrow incentives APR, points excluded` }]}
+      />
+    </TooltipWrapper>
+  ),
+})
 
 /** The action forms leave the borrow incentives out of their net borrow APR, see useBorrowRates */
 export const netBorrowAprFormTooltip = () => ({
-  title: NET_BORROW_APR_TITLE,
+  title: t`Net borrow APR`,
   body: (
     <TooltipWrapper>
       <TooltipDescription

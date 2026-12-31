@@ -1,10 +1,10 @@
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
-import { NetBorrowAprTooltipContent } from '@/llamalend/tooltips/NetBorrowAprTooltip'
-import { TotalSupplyApyTooltipContent } from '@/llamalend/tooltips/SupplyApyTooltip'
+import { netBorrowAprTooltip } from '@/llamalend/tooltips/NetBorrowAprTooltip'
+import { totalSupplyApyTooltip } from '@/llamalend/tooltips/SupplyApyTooltip'
 import { maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
 import { maxLtvCellTooltip, maxLtvTooltip } from '@/llamalend/tooltips/MaxLtvTooltip'
-import { totalCollateralUsdTooltip } from '@/llamalend/tooltips/TotalCollateralTooltip'
-import { TvlTooltipContent } from '@/llamalend/tooltips/TvlTooltip'
+import { totalCollateralTooltip } from '@/llamalend/tooltips/TotalCollateralTooltip'
+import { tvlCellTooltip, tvlTooltip } from '@/llamalend/tooltips/TvlTooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { boolFilterFn, listNotEmptyFilterFn, multiFilterFn, rangeFilterFn } from '@ui/features/tables/filters'
 import { t } from '@ui/lib/i18n'
@@ -14,7 +14,6 @@ import { LineGraphCell } from '../cells/LineGraphCell'
 import { MaxLeverageCell } from '../cells/MaxLeverageCell'
 import { PercentCell } from '../cells/PercentCell'
 import { RateCell } from '../cells/RateCell/RateCell'
-import { TvlCell } from '../cells/TvlCell'
 import { withCellTooltip } from '../cells/withCellTooltip'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
@@ -44,12 +43,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
         id: MarketColumnId.NetBorrowRate,
         header: MARKET_TITLES[MarketColumnId.NetBorrowRate],
         cell: RateCell,
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.NetBorrowRate], body: <NetBorrowAprTooltipContent /> },
-          defaultHidden: true,
-        },
+        meta: { type: 'numeric', unit: 'percentage', tooltip: netBorrowAprTooltip(), defaultHidden: true },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(
@@ -71,11 +65,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
           id: MarketColumnId.NetSupplyRate,
           header: MARKET_TITLES[MarketColumnId.NetSupplyRate],
           cell: RateCell,
-          meta: {
-            type: 'numeric',
-            tooltip: { title: MARKET_TITLES[MarketColumnId.NetSupplyRate], body: <TotalSupplyApyTooltipContent /> },
-            defaultHidden: true,
-          },
+          meta: { type: 'numeric', tooltip: totalSupplyApyTooltip(), defaultHidden: true },
           sortUndefined: 'last',
         },
       ),
@@ -125,19 +115,15 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor('totalCollateralUsd', {
         id: MarketColumnId.TotalCollateralUsd,
         header: MARKET_TITLES[MarketColumnId.TotalCollateralUsd],
-        cell: withCellTooltip(totalCollateralUsdTooltip, CompactUsdCell),
-        meta: { type: 'numeric', defaultHidden: true, tooltip: totalCollateralUsdTooltip() },
+        cell: withCellTooltip(() => totalCollateralTooltip(), CompactUsdCell),
+        meta: { type: 'numeric', defaultHidden: true, tooltip: totalCollateralTooltip() },
         sortUndefined: 'last',
       }),
       columnHelper.accessor('tvl', {
         id: MarketColumnId.Tvl,
         header: MARKET_TITLES[MarketColumnId.Tvl],
-        cell: TvlCell,
-        meta: {
-          type: 'numeric',
-          unit: 'dollar',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.Tvl], body: <TvlTooltipContent /> },
-        },
+        cell: withCellTooltip(tvlCellTooltip, CompactUsdCell),
+        meta: { type: 'numeric', unit: 'dollar', tooltip: tvlTooltip() },
         sortUndefined: 'last',
         filterFn: rangeFilterFn,
       }),

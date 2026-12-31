@@ -8,7 +8,7 @@ import {
 } from '@ui/components/TooltipComponents'
 import { t } from '@ui/lib/i18n'
 
-export const LIQUIDATION_BUFFER_TITLE = t`Liquidation buffer`
+const LIQUIDATION_BUFFER_TITLE = t`Liquidation buffer`
 
 export const LiquidationBufferDescription = () => (
   <TooltipDescription
@@ -40,19 +40,16 @@ const BufferAmountRow = ({ amount }: { amount: string | undefined }) =>
   ))
 
 /** Written for any borrower, so the market participants table can reuse it. The amount is the buffer in borrow tokens. */
-export const LiquidationBufferTooltipContent = ({ amount }: { amount?: string }) => (
-  <TooltipWrapper>
-    <LiquidationBufferDefinition />
-    <BufferAmountRow amount={amount} />
-  </TooltipWrapper>
-)
-
 export const liquidationBufferTooltip = (amount?: string) => ({
   title: LIQUIDATION_BUFFER_TITLE,
-  body: <LiquidationBufferTooltipContent amount={amount} />,
+  body: (
+    <TooltipWrapper>
+      <LiquidationBufferDefinition />
+      <BufferAmountRow amount={amount} />
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const liquidationBufferCellTooltip = (amount?: string) => ({
   title: LIQUIDATION_BUFFER_TITLE,
   body: (

@@ -15,7 +15,7 @@ import {
 import type { QueryProp, Range } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
-export const DISTANCE_TO_RANGE_TITLE = t`Distance to range`
+const DISTANCE_TO_RANGE_TITLE = t`Distance to range`
 
 type DistanceToRangeRowsProps = {
   userPrices: QueryProp<Range<Decimal> | null>
@@ -52,27 +52,24 @@ const DistanceToRangeDescription = () => (
 )
 
 /** The definition, then the range rows when the position is given */
-export const DistanceToRangeTooltipContent = ({ rows }: { rows?: DistanceToRangeRowsProps }) => (
-  <TooltipWrapper>
-    <DistanceToRangeDescription />
-    <TooltipFormula
-      formula={t`Distance = (p↑ − p) ÷ p above, (p↓ − p) ÷ p below`}
-      terms={[
-        { symbol: 'p', label: t`oracle price` },
-        { symbol: 'p↑, p↓', label: t`top, bottom of your range` },
-      ]}
-    />
-    {rows && <DistanceToRangeRows {...rows} />}
-    <TooltipFooter>{FULL_LIQUIDATION_NOTE}</TooltipFooter>
-  </TooltipWrapper>
-)
-
 export const distanceToRangeTooltip = (rows?: DistanceToRangeRowsProps) => ({
   title: DISTANCE_TO_RANGE_TITLE,
-  body: <DistanceToRangeTooltipContent rows={rows} />,
+  body: (
+    <TooltipWrapper>
+      <DistanceToRangeDescription />
+      <TooltipFormula
+        formula={t`Distance = (p↑ − p) ÷ p above, (p↓ − p) ÷ p below`}
+        terms={[
+          { symbol: 'p', label: t`oracle price` },
+          { symbol: 'p↑, p↓', label: t`top, bottom of your range` },
+        ]}
+      />
+      {rows && <DistanceToRangeRows {...rows} />}
+      <TooltipFooter>{FULL_LIQUIDATION_NOTE}</TooltipFooter>
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const distanceToRangeCellTooltip = () => ({
   title: DISTANCE_TO_RANGE_TITLE,
   body: (

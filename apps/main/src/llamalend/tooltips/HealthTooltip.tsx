@@ -3,7 +3,7 @@ import { TooltipDescription, TooltipFormula, TooltipWrapper } from '@ui/componen
 import { t } from '@ui/lib/i18n'
 import { PositionStatusDescription } from './PositionStatusTooltip'
 
-export const HEALTH_TITLE = t`Health`
+const HEALTH_TITLE = t`Health`
 
 export const HealthDescription = () => (
   <TooltipDescription
@@ -26,19 +26,16 @@ export const HealthDefinition = () => (
 )
 
 /** The definition, followed by the position status when there is one */
-export const HealthTooltipContent = ({ status }: { status?: PositionStatus }) => (
-  <TooltipWrapper testId={status && `health-tooltip-status-${status}`}>
-    <HealthDefinition />
-    {status && <PositionStatusDescription status={status} />}
-  </TooltipWrapper>
-)
-
 export const healthTooltip = (status?: PositionStatus) => ({
   title: HEALTH_TITLE,
-  body: <HealthTooltipContent status={status} />,
+  body: (
+    <TooltipWrapper testId={status && `health-tooltip-status-${status}`}>
+      <HealthDefinition />
+      {status && <PositionStatusDescription status={status} />}
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const healthCellTooltip = (status: PositionStatus) => ({
   title: HEALTH_TITLE,
   body: (

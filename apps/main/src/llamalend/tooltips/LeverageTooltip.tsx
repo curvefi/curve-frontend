@@ -12,7 +12,7 @@ import {
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
-export const LEVERAGE_TITLE = t`Leverage`
+const LEVERAGE_TITLE = t`Leverage`
 
 const UNTRACKED_LEVERAGE_NOTICE = t`This market has no leverage history, so leverage isn't shown.`
 
@@ -49,32 +49,25 @@ const LeverageDescription = () => (
   />
 )
 
-export const LeverageTooltipContent = ({
-  equityLeverage,
-}: {
-  equityLeverage?: Pick<EquityLeverage, 'isZapLeveraged' | 'opening'>
-}) => (
-  <TooltipWrapper>
-    <LeverageDescription />
-    <TooltipFormula
-      formula={t`Leverage = C ÷ E`}
-      terms={[
-        { symbol: 'C', label: t`collateral tokens × oracle price` },
-        { symbol: 'E', label: t`equity` },
-      ]}
-    />
-    {equityLeverage && (
-      <OpeningLeverage openingLeverage={equityLeverage.opening} isZapLeveraged={equityLeverage.isZapLeveraged.data} />
-    )}
-  </TooltipWrapper>
-)
-
 export const leverageTooltip = (equityLeverage?: Pick<EquityLeverage, 'isZapLeveraged' | 'opening'>) => ({
   title: LEVERAGE_TITLE,
-  body: <LeverageTooltipContent equityLeverage={equityLeverage} />,
+  body: (
+    <TooltipWrapper>
+      <LeverageDescription />
+      <TooltipFormula
+        formula={t`Leverage = C ÷ E`}
+        terms={[
+          { symbol: 'C', label: t`collateral tokens × oracle price` },
+          { symbol: 'E', label: t`equity` },
+        ]}
+      />
+      {equityLeverage && (
+        <OpeningLeverage openingLeverage={equityLeverage.opening} isZapLeveraged={equityLeverage.isZapLeveraged.data} />
+      )}
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const leverageCellTooltip = (props: OpeningLeverageProps) => ({
   title: LEVERAGE_TITLE,
   body: (

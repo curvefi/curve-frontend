@@ -38,7 +38,7 @@ export type BorrowAprRowsProps = {
 }
 
 /** The rates of the market: borrow APR, incentives, collateral yield and the net borrow APR */
-export const BorrowAprRows = ({
+const BorrowAprRows = ({
   borrowApr,
   totalBorrowApr,
   totalAverageBorrowApr,
@@ -117,27 +117,18 @@ export const BorrowAprRows = ({
   )
 }
 
-export const BorrowAprDefinition = () => (
-  <>
-    <TooltipDescription text={BORROW_APR_DESCRIPTION} />
-    <TooltipFormula formula={t`Net borrow APR = Borrow APR − collateral yield and rewards − incentives`} />
-  </>
-)
-
 /** The definition, then the market rates when they are given */
-export const BorrowAprTooltipContent = ({ rows }: { rows?: BorrowAprRowsProps }) => (
-  <TooltipWrapper>
-    <BorrowAprDefinition />
-    {rows && <BorrowAprRows {...rows} />}
-  </TooltipWrapper>
-)
-
 export const borrowAprTooltip = (rows?: BorrowAprRowsProps) => ({
   title: BORROW_RATE_TITLE,
-  body: <BorrowAprTooltipContent rows={rows} />,
+  body: (
+    <TooltipWrapper>
+      <TooltipDescription text={BORROW_APR_DESCRIPTION} />
+      <TooltipFormula formula={t`Net borrow APR = Borrow APR − collateral yield and rewards − incentives`} />
+      {rows && <BorrowAprRows {...rows} />}
+    </TooltipWrapper>
+  ),
 })
 
-/** A table cell explains itself with its own values: the formula stays in the column header */
 export const borrowAprCellTooltip = (rows: BorrowAprRowsProps, isNetRate = false) => ({
   title: isNetRate ? NET_BORROW_RATE_TITLE : BORROW_RATE_TITLE,
   body: (
