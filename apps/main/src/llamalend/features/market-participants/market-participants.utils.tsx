@@ -1,5 +1,4 @@
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { CollateralValueDescription } from '@/llamalend/tooltips/CollateralValueTooltip'
 import { TotalCollateralRows } from '@/llamalend/tooltips/TotalCollateralTooltip'
 import type { Chain } from '@curvefi/prices-api'
 import type { MarketBorrower, VaultDepositor } from '@curvefi/prices-api/llamalend'
@@ -11,7 +10,7 @@ import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { TokenIcon } from '@ui/components/TokenIcon'
-import { TooltipWrapper } from '@ui/components/TooltipComponents'
+import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { constQ } from '@ui/features/queries/util'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
 import { MetricExpandedPanel } from '@ui/features/tables/MetricExpandedPanel'
@@ -69,6 +68,13 @@ export const HealthAndBuffer = ({ health, liquidationBuffer }: Pick<BorrowerRow,
   </Stack>
 )
 
+/** The table shows this amount in collateral tokens, not in borrow tokens like the collateral value of a position */
+export const BorrowerCollateralDescription = () => (
+  <TooltipDescription
+    text={t`Collateral plus any borrow tokens it was converted into, shown in the collateral token.`}
+  />
+)
+
 export const BorrowerCollateralTooltip = ({
   collateral,
   borrowed,
@@ -79,7 +85,7 @@ export const BorrowerCollateralTooltip = ({
   borrowToken,
 }: BorrowerRow) => (
   <TooltipWrapper>
-    <CollateralValueDescription />
+    <BorrowerCollateralDescription />
     <TotalCollateralRows
       collateralSymbol={collateralToken?.symbol}
       totalCollateral={decimal(collateral)}

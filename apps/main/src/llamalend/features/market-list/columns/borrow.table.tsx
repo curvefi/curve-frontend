@@ -88,7 +88,7 @@ const userCollateralColumn = columnHelper.accessor(getUserCollateralUsd, {
 const userLtvColumn = columnHelper.accessor(getUserPositionLtv, {
   id: MarketColumnId.UserLtv,
   header: MARKET_TITLES[MarketColumnId.UserLtv],
-  cell: withQuery(getStatsQuery, LtvCell),
+  cell: withQuery(getStatsQuery, withCellTooltip(ltvCellTooltip, LtvCell)),
   meta: { type: 'numeric' },
   sortUndefined: 'last',
 })
@@ -162,7 +162,6 @@ export const BORROW_TABLE: MarketTable = defineMarketTable({
       {
         ...userLtvColumn,
         header: t`LTV ratio`,
-        cell: withQuery(getStatsQuery, withCellTooltip(ltvCellTooltip, LtvCell)),
         meta: { ...userLtvColumn.meta, defaultHidden: true, tooltip: ltvTooltip() },
       },
       borrowRateColumn,

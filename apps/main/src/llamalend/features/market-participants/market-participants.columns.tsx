@@ -1,6 +1,5 @@
 import { getAddress } from 'viem'
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { collateralValueTooltip } from '@/llamalend/tooltips/CollateralValueTooltip'
 import { HealthDefinition, HealthDescription } from '@/llamalend/tooltips/HealthTooltip'
 import {
   LiquidationBufferDefinition,
@@ -20,6 +19,7 @@ import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import {
+  BorrowerCollateralDescription,
   BorrowerCollateralTooltip,
   type BorrowerRow,
   HealthAndBuffer,
@@ -64,6 +64,8 @@ const legacyHealthColumn = borrowerColumnHelper.accessor('legacyHealth', {
 })
 
 const HEALTH_AND_BUFFER_TITLE = t`Health & buffer`
+
+const COLLATERAL_TITLE = t`Collateral`
 
 const healthColumn = borrowerColumnHelper.accessor('health', {
   id: BorrowerColumnId.Health,
@@ -123,20 +125,30 @@ const getBorrowerColumnsWith =
       }),
       borrowerColumnHelper.accessor('totalCollateral', {
         id: BorrowerColumnId.Collateral,
-        header: () => <TokenHeader label={t`Collateral`} blockchainId={blockchainId} token={collateralToken} />,
+        header: () => <TokenHeader label={COLLATERAL_TITLE} blockchainId={blockchainId} token={collateralToken} />,
         cell: ({ row }) => (
           <InlineTableCell sx={{ alignItems: 'end' }}>
             <TokenAmount
               amount={row.original.totalCollateral}
               amountUsd={row.original.totalCollateralUsd}
               abbreviate={false}
-              tooltipTitle={t`Collateral value`}
+              tooltipTitle={COLLATERAL_TITLE}
               tooltipBody={<BorrowerCollateralTooltip {...row.original} />}
             />
           </InlineTableCell>
         ),
         enableSorting: false,
-        meta: { type: 'numeric', tooltip: collateralValueTooltip() },
+        meta: {
+          type: 'numeric',
+          tooltip: {
+            title: COLLATERAL_TITLE,
+            body: (
+              <TooltipWrapper>
+                <BorrowerCollateralDescription />
+              </TooltipWrapper>
+            ),
+          },
+        },
       }),
       borrowerColumnHelper.accessor('debt', {
         id: BorrowerColumnId.Loan,
