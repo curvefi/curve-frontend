@@ -2,7 +2,7 @@ import { isUndefined, omitBy } from 'lodash'
 import type { Suite } from 'vest'
 import { CB } from 'vest-utils'
 import { FetchError } from '@primitives/fetch.utils'
-import { fromEntries, isEmpty, maybe, notFalsy, type Nullish, objectKeys } from '@primitives/objects.utils'
+import { isEmpty, maybe, notFalsy, type Nullish } from '@primitives/objects.utils'
 import {
   type DefaultError,
   keepPreviousData as keepPreviousDataTanstack,
@@ -14,7 +14,7 @@ import { getErrorMessage } from '@ui/features/errors/errors.util'
 import { QUERY_CATEGORIES, type QueryCategory } from '@ui/features/queries/query-categories'
 import { queryClient } from '@ui/features/queries/query-client'
 import { type DependencyOptions, type QueryOptions, useQuery } from '@ui/features/queries/query-hooks'
-import { type DeepPartial, type FieldsOrQueries, toQuery, toValue } from '@ui/features/queries/util'
+import { type DeepPartial, type FieldsOrQueries, toQuery, unwrapFields } from '@ui/features/queries/util'
 import { logError, logQuery, logSuccess } from '@ui/lib/logging'
 import { formatTimeDiff } from '@ui/lib/time'
 import { validate } from '@ui/lib/validation/lib'
@@ -77,9 +77,6 @@ async function runQuery<TData, TQuery>(
     throw error
   }
 }
-
-const unwrapFields = <T extends object>(params: FieldsOrQueries<T>): T =>
-  fromEntries(objectKeys(params).map(key => [key, toValue(params[key])])) as T
 
 export function queryFactory<
   TQuery extends object,

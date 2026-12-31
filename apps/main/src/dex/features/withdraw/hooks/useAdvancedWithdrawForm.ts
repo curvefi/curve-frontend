@@ -27,7 +27,7 @@ import { DISABLED_Q, mapQuery, q } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { WithdrawQuoteParams } from '../types'
-import { useWithdrawMutation } from '../withdraw.mutation'
+import { useUnstakeAndWithdrawMutation } from '../withdraw.mutation'
 import { advancedWithdrawFormValidationSuite } from '../withdraw.validation'
 
 export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
@@ -82,7 +82,7 @@ export const useAdvancedWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal 
 
   useEffect(() => reset(userDefaultValues), [reset, userDefaultValues, isWrapped, chainId, poolAddress, userAddress])
 
-  const { onSubmit, isPending, error, unstakeAmount } = useWithdrawMutation({
+  const { onSubmit, isPending, error, unstakeAmount } = useUnstakeAndWithdrawMutation({
     params,
     unstake: values.unstake,
     expectedLp: expectedLp.data,

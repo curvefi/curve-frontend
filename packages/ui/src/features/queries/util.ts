@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { type Nullish, objectKeys } from '@primitives/objects.utils'
+import { fromEntries, type Nullish, objectKeys } from '@primitives/objects.utils'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { type QueryOptions } from '@ui/features/queries/query-hooks'
 
@@ -137,3 +137,6 @@ export const toQuery = <T>(
 ) => (isQuery(value) ? value : q({ data: value, isLoading, error }))
 
 export const toValue = <T>(value: QueryOrValue<T>) => (isQuery<T>(value) ? value.data : value)
+
+export const unwrapFields = <T extends object>(params: FieldsOrQueries<T>): T =>
+  fromEntries(objectKeys(params).map(key => [key, toValue(params[key])])) as T

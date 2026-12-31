@@ -21,7 +21,7 @@ import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
 import { decimalEqual, decimalSum } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import { useWithdrawMutation } from '../withdraw.mutation'
+import { useUnstakeAndWithdrawMutation } from '../withdraw.mutation'
 import { oneCoinWithdrawFormValidationSuite } from '../withdraw.validation'
 
 export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }) => {
@@ -72,7 +72,7 @@ export const useOneCoinWithdrawForm = ({ maxSlippage }: { maxSlippage: Decimal }
     useWithdrawPriceImpact,
   })
 
-  const { onSubmit, isPending, error, unstakeAmount } = useWithdrawMutation({
+  const { onSubmit, isPending, error, unstakeAmount } = useUnstakeAndWithdrawMutation({
     params,
     unstake: values.unstake,
     expectedLp: expectedLp.data,
