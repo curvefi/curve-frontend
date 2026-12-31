@@ -44,7 +44,7 @@ export const useInitialLiquidity = ({
   const onSubmit = useCallback(
     (values: InitialLiquidityForm) => {
       depositStartedRef.current = true // Manual retries also prevent automatic resubmission when queries recover.
-      void mutate({
+      mutate({
         pool,
         slippage: '0', // Initial liquidity must receive the full quoted LP amount.
         maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
