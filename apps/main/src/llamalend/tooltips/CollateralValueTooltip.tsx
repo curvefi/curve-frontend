@@ -45,6 +45,7 @@ export const CollateralTokenRows = ({
 }: {
   tokens: CollateralToken[]
   totalTitle: string
+  /** Pass several values as an array: the tooltip item spaces its children, but not those inside a fragment */
   total: ReactNode
 }) => (
   <>

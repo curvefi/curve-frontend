@@ -75,10 +75,10 @@ const getTooltip = (
             borrowSymbol: market.assets.borrowed.symbol,
             value: totalValue,
           }),
-          <>
-            {formatToken(totalValue, market.assets.borrowed.symbol, 'amount')}
-            {formatNumber(totalValueUsd.data, 'usd.amount')}
-          </>,
+          [
+            formatToken(totalValue, market.assets.borrowed.symbol, 'amount'),
+            formatNumber(totalValueUsd.data, 'usd.amount'),
+          ],
         ),
     }) as Partial<Record<MarketColumnId, () => { title: string; body: ReactNode }>>
   )[columnId]?.()

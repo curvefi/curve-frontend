@@ -133,7 +133,10 @@ export const TooltipItem = ({
       </Typography>
     </Stack>
     <WithSkeleton category="table.value" loading={loading}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <Stack
+        direction="row"
+        sx={{ gap: Spacing.xs, alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'flex-end' }}
+      >
         {/* eslint-disable-next-line @eslint-react/no-children-map -- Existing violation before enabling this rule. */}
         {Children.map(children, (child, index) => {
           const isFirstChild = index === 0

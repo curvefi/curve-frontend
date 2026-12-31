@@ -165,15 +165,13 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
                   borrowSymbol: borrowToken?.symbol,
                   value: collateralValue.data,
                 }),
-                total: (
-                  <>
-                    {formatToken(collateralValue.data, borrowSymbol, 'amount')}
-                    {formatNumber(
-                      maybes([collateralValue.data, borrowUsdRate.data], (value, rate) => decimalMultiply(value, rate)),
-                      'usd.amount',
-                    )}
-                  </>
-                ),
+                total: [
+                  formatToken(collateralValue.data, borrowSymbol, 'amount'),
+                  formatNumber(
+                    maybes([collateralValue.data, borrowUsdRate.data], (value, rate) => decimalMultiply(value, rate)),
+                    'usd.amount',
+                  ),
+                ],
               }),
               ...TooltipOptions,
             }}
