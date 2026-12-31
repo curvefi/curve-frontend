@@ -35,9 +35,7 @@ export const TooltipContent = ({ data, collateralToken, borrowToken }: TooltipCo
           {t`LLAMMA Band ${data.n}`}
         </Typography>
         <Typography variant="bodySRegular" color="textSecondary">
-          {data.isLiquidationBand
-            ? t`The band converting now.`
-            : t`Collateral in this band converts when the price crosses it.`}
+          {t`Collateral in this band converts to the borrow token as the price falls through it, and back as the price rises.`}
         </Typography>
         {hasUserData && (
           <Stack sx={{ gap: Spacing.sm, marginBottom: Spacing.sm }}>
