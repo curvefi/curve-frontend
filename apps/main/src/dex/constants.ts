@@ -1,10 +1,11 @@
 import { dexPages } from '@evm-ui/shared/routes'
 import type { Address } from '@primitives/address.utils'
 import { Chain } from '@primitives/network.utils'
+import type { PartialRecord } from '@primitives/objects.utils'
 
 export const GAS_BUFFER = '1.8'
 
-export const CREATE_DISABLED_TOKENS: Partial<Record<number, Address[]>> = {
+export const CREATE_DISABLED_TOKENS: PartialRecord<number, Address[]> = {
   [Chain.Ethereum]: [
     '0x075b1bb99792c9E1041bA13afEf80C91a1e70fB3',
     '0x051d7e5609917Bd9b73f04BAc0DED8Dd46a74301',
@@ -12,7 +13,7 @@ export const CREATE_DISABLED_TOKENS: Partial<Record<number, Address[]>> = {
   ],
 }
 
-export const CREATE_NATIVE_TOKEN_ALIASES: Partial<Record<number, Address[]>> = {
+export const CREATE_NATIVE_TOKEN_ALIASES: PartialRecord<number, Address[]> = {
   [Chain.Polygon]: ['0x0000000000000000000000000000000000001010'],
 }
 

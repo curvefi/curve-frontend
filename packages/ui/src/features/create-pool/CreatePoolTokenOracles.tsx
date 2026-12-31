@@ -19,9 +19,15 @@ const { Spacing } = SizesAndSpaces
 type Props = Pick<CreatePoolFormProps, 'form' | 'inputsDisabled' | 'blockchainId'>
 type RowProps = Props & { token: CreatePoolToken; config: StableSwapTokenConfig; index: number }
 
-const AssetControl = ({ token, config: { type, isErc4626 }, index, form, inputsDisabled }: RowProps) =>
-  token.basePool ? (
-    <Badge component="span" size="small" label={ASSET_TYPES.basePool.label} />
+const AssetControl = ({
+  token,
+  config: { type, canChangeAssetType, isErc4626 },
+  index,
+  form,
+  inputsDisabled,
+}: RowProps) =>
+  !canChangeAssetType && type.data ? (
+    <Badge component="span" size="small" label={ASSET_TYPES[type.data].label} />
   ) : (
     <ToggleButtonGroup
       exclusive

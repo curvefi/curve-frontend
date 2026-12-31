@@ -4,7 +4,7 @@ import { useVaultProbes, useVaultRates } from '@/dex/queries/create-pool/vault-r
 import { usePoolParameters } from '@/dex/queries/pool-parameters.query'
 import { fetchTokenDecimalsOptions } from '@evm-ui/queries/token-decimals.query'
 import { type TokenUsdRates, useTokenUsdRates } from '@evm-ui/queries/token-usd-rate.query'
-import type { Address } from '@primitives/address.utils'
+import { type Address, isAddressEqual } from '@primitives/address.utils'
 import { zip } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { DEFAULT_DECIMALS, maybe, notFalsy } from '@primitives/objects.utils'
@@ -39,8 +39,8 @@ export function useCreatePoolAssets(
   const assets = tokens.map((token, index) =>
     getTokenConfig({
       token,
-      choice: inputs.values[createPoolAssetChoiceField(index)],
       suggestion: getAssetSuggestion(chainId, tokens, index),
+      choice: inputs.values[createPoolAssetChoiceField(index)],
       oracleAddress: inputs.params[createPoolOracleAddressField(index)],
       oracleMethod: inputs.params[createPoolOracleMethodField(index)],
       enabled,
@@ -69,7 +69,7 @@ function useOracleRates(chainId: number, oracles: NonNullable<Asset['oracle']>[]
     queries: addresses.map(tokenAddress => fetchTokenDecimalsOptions({ chainId, tokenAddress })),
     combine: results => combineQueriesToObject(results, addresses),
   })
-  return { rates: oracleRates, decimals, quotes: notFalsy(...oracles.map(o => o.suggestion?.quote)) }
+  return { rates: oracleRates, decimals, quotes: notFalsy(...oracles.map(o => o.suggestion?.quoteAddress)) }
 }
 
 /** Adds the config object to the token, and conditionally adds stableswap, oracle, vault and ERC-4626 data */
@@ -101,6 +101,8 @@ function getTokenConfig({
           type: constQ<PoolAssetType>('basePool'),
           rate: mapQuery(base, data => decimal(data.virtualPrice)),
           detected: false,
+          canChangeAssetType: false,
+          oracleApproved: undefined,
           isErc4626: undefined,
           oracleDecimals: undefined,
         },
@@ -109,24 +111,34 @@ function getTokenConfig({
   }
 
   const probe = probes[token.address]
-  // An explicit choice wins. Otherwise, check for an ERC-4626 vault before using the suggestion.
-  const type = choice
-    ? constQ<PoolAssetType>(choice)
-    : mapQuery(probe, ({ isErc4626 }): PoolAssetType => (isErc4626 ? 'vault' : (suggestion?.type ?? 'standard')))
+  const canChangeAssetType = suggestion?.type !== 'standard' || !suggestion.locked
+  const selected = canChangeAssetType ? (choice ?? suggestion?.type) : 'standard'
+  const type = selected
+    ? constQ<PoolAssetChoice>(selected)
+    : mapQuery(probe, ({ isErc4626 }): PoolAssetChoice => (isErc4626 ? 'vault' : 'standard'))
   const config = {
     type,
+    canChangeAssetType,
     detected: !choice && !!type.data && type.data !== 'standard',
-    isErc4626: mapQuery(probe, data => data.isErc4626),
+    isErc4626: canChangeAssetType ? mapQuery(probe, data => data.isErc4626) : undefined,
   }
-  if (type.data === 'vault') {
-    const vault = { tokenAddress: token.address, decimals: token.decimals, assetAddress: probe.data?.assetAddress }
-    return { token, config, vault }
+  switch (type.data) {
+    case 'vault':
+      return {
+        token,
+        config,
+        vault: { tokenAddress: token.address, decimals: token.decimals, assetAddress: probe.data?.assetAddress },
+      }
+    case 'oracle': {
+      const preset = suggestion?.oracle
+      const matches = preset && isAddressEqual(preset.address, oracleAddress) && preset.method === oracleMethod
+      return { token, config, oracle: { oracleAddress, oracleMethod, suggestion: matches ? preset : undefined } }
+    }
+    case 'standard':
+    case 'rebasing':
+    case undefined:
+      return { token, config }
   }
-  if (type.data === 'oracle') {
-    const oracle = { oracleAddress, oracleMethod, suggestion: choice ? undefined : suggestion?.oracle }
-    return { token, config, oracle }
-  }
-  return { token, config }
 }
 
 function applyAssetRate(
@@ -145,7 +157,7 @@ function applyAssetRate(
   if (!oracle) {
     // Mapping the 1:1 rate from the type preserves the probe's loading and error states.
     const rate = vault ? vaultRates[vault.tokenAddress] : mapQuery(config.type, (): Decimal => '1')
-    return { ...token, stableswap: { ...config, rate, oracleDecimals: undefined } }
+    return { ...token, stableswap: { ...config, rate, oracleDecimals: undefined, oracleApproved: undefined } }
   }
 
   const { suggestion, oracleAddress } = oracle
@@ -155,9 +167,10 @@ function applyAssetRate(
     ...token,
     stableswap: {
       ...config,
+      oracleApproved: maybe(suggestion, preset => preset.approved),
       rate: mapQuery(oracles.rates.get(oracle)!, value => fromWei(value, DEFAULT_DECIMALS)),
-      marketRate: suggestion
-        ? combineQueries([price, prices[suggestion.quote]], getRelativePrice)
+      marketRate: suggestion?.quoteAddress
+        ? combineQueries([price, prices[suggestion.quoteAddress]], getRelativePrice)
         : mapQuery(price, decimal),
       oracleUnit: suggestion?.unit,
       // Some oracles omit decimals(). Keep the error for the warning and use null to allow submission.

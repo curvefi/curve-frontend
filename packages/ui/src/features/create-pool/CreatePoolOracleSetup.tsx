@@ -37,7 +37,7 @@ export const CreatePoolOracleSetup = ({
   inputsDisabled,
   index,
   token,
-  config: { rate, marketRate, oracleUnit, oracleDecimals },
+  config: { rate, marketRate, oracleUnit, oracleDecimals, oracleApproved },
 }: Pick<CreatePoolFormProps, 'form' | 'inputsDisabled'> & {
   token: CreatePoolToken
   config: StableSwapTokenConfig
@@ -85,17 +85,21 @@ export const CreatePoolOracleSetup = ({
         <Typography variant="bodyXsRegular" color="warning.main">
           {t`The rate must use 18 decimals. You cannot replace the oracle after deployment. If it stops responding, swaps and withdrawals may fail.`}
         </Typography>
-        <CheckboxField
-          checked={form.values[acknowledged]}
-          disabled={inputsDisabled}
-          label={t`I understand the pool stays hidden until Curve verifies the oracle`}
-          onChange={event => form.update(fromEntries([[acknowledged, event.target.checked]]))}
-        />
-        <Alert severity="warning" variant="outlined">
-          <AlertTitle>{t`Oracle not verified by Curve`}</AlertTitle>
-          {t`The pool stays hidden on curve.finance until Curve verifies this oracle.`}{' '}
-          <Link href={CURVE_SOCIALS.telegram.en} target="_blank" rel="noreferrer">{t`Contact us`}</Link>
-        </Alert>
+        {!oracleApproved && (
+          <>
+            <CheckboxField
+              checked={form.values[acknowledged]}
+              disabled={inputsDisabled}
+              label={t`I understand the pool stays hidden until Curve verifies the oracle`}
+              onChange={event => form.update(fromEntries([[acknowledged, event.target.checked]]))}
+            />
+            <Alert severity="warning" variant="outlined">
+              <AlertTitle>{t`Oracle not verified by Curve`}</AlertTitle>
+              {t`The pool stays hidden on curve.finance until Curve verifies this oracle.`}{' '}
+              <Link href={CURVE_SOCIALS.telegram.en} target="_blank" rel="noreferrer">{t`Contact us`}</Link>
+            </Alert>
+          </>
+        )}
       </Stack>
     </Accordion>
   )
