@@ -67,7 +67,7 @@ export const CreatePoolForm = (props: CreatePoolFormProps) => {
         <Stack sx={{ gap: Spacing.lg, minWidth: 0 }}>
           <CreatePoolAvailability availability={availability} networkName={network.name} />
           <Section index={0} offset={scrollOffset}>
-            <CreatePoolTokens {...props} />
+            <CreatePoolTokens {...props} hasQuoteToken={!!selectedPoolType?.requiresInitialPrices} />
           </Section>
           <Section index={1} offset={scrollOffset}>
             <CreatePoolType poolTypes={poolTypes} disabled={inputsDisabled} poolType={poolType} update={update} />

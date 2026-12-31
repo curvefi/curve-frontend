@@ -1,7 +1,8 @@
 import { formatNumber } from '@primitives/number.utils'
-import { fromEntries, maybe, range, type Nullish } from '@primitives/objects.utils'
-import { allTokenFields } from '@ui/features/pool-forms/pool-form.utils'
+import { DEFAULT_DECIMALS, fromEntries, maybe, range, type Nullish } from '@primitives/objects.utils'
+import { allTokenFields, poolAmountField } from '@ui/features/pool-forms/pool-form.utils'
 import { mapQuery } from '@ui/features/queries/util'
+import { decimalDivToPrecision } from '@ui/lib/decimal'
 import type { FieldsOf } from '@ui/lib/validation/types'
 import { ASSET_TYPES } from './constants'
 import type {
@@ -13,6 +14,7 @@ import type {
   CreatePoolOracleMethodField,
   CreatePoolOracleAcknowledgedField,
   PoolAssetChoice,
+  CreatePoolInputs,
   CreatePoolInitialPriceField,
   CreatePoolToken,
   CreatePoolTokenField,
@@ -60,6 +62,32 @@ export const getCreatePoolInitialPrices = <Count extends number | Nullish>(
   maybe(tokenCount, count =>
     getCreatePoolInitialPriceIndices(count).map(index => values[createPoolInitialPriceField(index)] ?? undefined),
   )
+
+function getReorderedPrices(values: CreatePoolInputs, order: number[]) {
+  // The original quote token is worth one unit of itself.
+  const prices = ['1', ...getCreatePoolInitialPrices(values, values.tokenCount)] as const
+  const [quotePrice, ...assetPrices] = order.map(index => prices[index])
+  if (order[0] === 0) return assetPrices
+
+  const bothQuotesSelected = values.token_0 && values[createPoolTokenField(order[0])]
+  if (!bothQuotesSelected || !quotePrice || Number(quotePrice) <= 0) return assetPrices.map(() => undefined)
+
+  return assetPrices.map(price => maybe(price, value => decimalDivToPrecision(value, quotePrice, DEFAULT_DECIMALS)))
+}
+
+export function getTokenSwap(values: CreatePoolInputs, indexFrom: number) {
+  const tokens = getCreatePoolTokens(values, values.tokenCount)
+  const order = range(values.tokenCount)
+  order[indexFrom] = indexFrom + 1
+  order[indexFrom + 1] = indexFrom
+  return {
+    tokens: order.map(i => tokens[i]),
+    amounts: fromEntries(order.map((from, to) => [poolAmountField(to), values[poolAmountField(from)]])),
+    prices: fromEntries(
+      getReorderedPrices(values, order).map((price, i) => [createPoolInitialPriceField(i + 1), price]),
+    ),
+  }
+}
 
 export const getCreatePoolLiquidityFields = (count: number) => [
   ...allTokenFields(count),

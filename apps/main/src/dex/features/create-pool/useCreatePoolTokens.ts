@@ -8,6 +8,7 @@ import {
   createPoolInitialPriceField,
   getCreatePoolInitialPriceIndices,
   getCreatePoolTokens,
+  getTokenSwap,
 } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolInputs, CreatePoolToken } from '@ui/features/create-pool/types'
 import { useFormSync } from '@ui/features/forms'
@@ -79,5 +80,9 @@ export function useCreatePoolTokens({
     ),
     setTokens: (next: (CreatePoolToken | undefined)[]) =>
       update(getTokenUpdates(values, next, chainId), { mode: 'immediate' }),
+    swapTokens: (indexFrom: number) => {
+      const { tokens, amounts, prices } = getTokenSwap(values, indexFrom)
+      update({ ...getTokenUpdates(values, tokens, chainId), ...amounts, ...prices }, { mode: 'immediate' })
+    },
   }
 }

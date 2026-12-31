@@ -19,6 +19,7 @@ import {
   getCreatePoolLiquidityFields,
   getCreatePoolTokenDefaults,
   getCreatePoolTokens,
+  getTokenSwap,
 } from '@ui/features/create-pool/create-pool.utils'
 import type {
   CreatePoolComputed,
@@ -182,6 +183,10 @@ export function useCreatePoolForm({ network: networkId }: NetworkQuery): CreateP
         },
         { mode: 'immediate' },
       ),
+    swapTokens: indexFrom => {
+      const { tokens, amounts, prices } = getTokenSwap(values, indexFrom)
+      update({ ...getCreatePoolTokenDefaults(values.tokenCount, tokens), ...amounts, ...prices }, { mode: 'immediate' })
+    },
     error: deployment.error ?? liquidity.error ?? form.error,
     onSubmit: form.handleSubmit(values => (created ? liquidity.onSubmit(values) : deployment.onSubmit(values))),
   }
