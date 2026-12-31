@@ -1,3 +1,5 @@
+import { hasInterestAdminFee } from '@/llamalend/llama.utils'
+import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { useMarketParameters } from '@/llamalend/queries/market/market-parameters.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { LegacyMaxLeverageTooltipContent } from '@/llamalend/tooltips/legacy/LegacyMaxLeverageTooltipContent'
@@ -7,9 +9,9 @@ import { maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
 import { maxLtvTooltip } from '@/llamalend/tooltips/MaxLtvTooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
-import { MarketType, MarketVersion } from '@evm-ui/types/market'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import type { Nullish } from '@primitives/objects.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { fallbackQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
@@ -18,20 +20,19 @@ import { getMaxLtv } from './market-risk-values'
 export const MarketLoanParameters = ({
   chainId,
   marketId,
+  market,
   apiMarket,
   maxLeverage,
   maxReturnOnEquity,
 }: {
   chainId: IChainId
   marketId: string | undefined
+  market: MarketTemplate | Nullish
   apiMarket: QueryProp<LlamaMarket | null>
   maxLeverage?: QueryProp<{ value: Decimal } | { value: number }>
   maxReturnOnEquity?: QueryProp<MaxCarryApr>
 }) => {
   const parameters = useMarketParameters({ chainId, marketId })
-  const isInterestAdminFee =
-    parameters.data?.isInterestAdminFee ??
-    (apiMarket.data?.type === MarketType.Lend && apiMarket.data.version === MarketVersion.v2)
   return (
     <>
       {(!apiMarket.data || marketId) && (
@@ -50,7 +51,12 @@ export const MarketLoanParameters = ({
       <ActionInfo
         testId="market-param-admin-fee"
         label={t`Admin fee`}
-        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION[isInterestAdminFee ? 'interestAdminFee' : 'ammAdminFee'] }}
+        labelTooltip={{
+          title:
+            MARKET_PARAMETER_DESCRIPTION[
+              hasInterestAdminFee(market, apiMarket.data) ? 'interestAdminFee' : 'ammAdminFee'
+            ],
+        }}
         value={mapQuery(
           fallbackQ(
             mapQuery(parameters, p => p.admin_fee),

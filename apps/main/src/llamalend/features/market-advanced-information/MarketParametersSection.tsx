@@ -1,4 +1,5 @@
 import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
+import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import type { MaxCarryApr } from '@/llamalend/tooltips/MaxCarryAprTooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
@@ -8,6 +9,7 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'
+import type { Nullish } from '@primitives/objects.utils'
 import { SectionContentCard } from '@ui/components/SectionContentCard'
 import type { QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
@@ -17,6 +19,7 @@ import { MarketPricesRows } from './MarketParameterRows'
 type MarketParametersProps = {
   chainId: IChainId
   marketId: string | undefined
+  market: MarketTemplate | Nullish
   marketType: MarketType
   apiMarket: QueryProp<LlamaMarket | null>
   tokens: MarketTokensOrEmpty
@@ -27,6 +30,7 @@ type MarketParametersProps = {
 export const MarketParametersSection = ({
   chainId,
   marketId,
+  market,
   marketType,
   apiMarket,
   tokens,
@@ -53,6 +57,7 @@ export const MarketParametersSection = ({
         <MarketLoanParameters
           chainId={chainId}
           marketId={marketId}
+          market={market}
           apiMarket={apiMarket}
           maxLeverage={maxLeverage}
           maxReturnOnEquity={maxReturnOnEquity}

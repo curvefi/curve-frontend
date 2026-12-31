@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { Amount } from '@primitives/decimal.utils'
 import { notFalsy, type Nullish } from '@primitives/objects.utils'
 import {
@@ -42,7 +41,7 @@ export const CollateralTokenRows = ({
 }: {
   tokens: CollateralToken[]
   totalTitle: string
-  total: ReactNode
+  total: string[]
 }) => (
   <>
     <TooltipItems secondary>
@@ -64,9 +63,9 @@ const CollateralValueDescription = () => (
   />
 )
 
-type CollateralValueTooltipProps = { tokens?: CollateralToken[]; total?: ReactNode }
+type CollateralValueTooltipProps = { tokens?: CollateralToken[]; total?: string[] }
 
-export const collateralValueTooltip = ({ tokens, total }: CollateralValueTooltipProps = {}) => ({
+export const collateralValueTooltip = ({ tokens, total = [] }: CollateralValueTooltipProps = {}) => ({
   title: COLLATERAL_VALUE_TITLE,
   body: (
     <TooltipWrapper>
@@ -83,7 +82,7 @@ export const collateralValueTooltip = ({ tokens, total }: CollateralValueTooltip
   ),
 })
 
-export const collateralValueCellTooltip = (tokens: CollateralToken[], total: ReactNode) => ({
+export const collateralValueCellTooltip = (tokens: CollateralToken[], total: string[]) => ({
   title: COLLATERAL_VALUE_TITLE,
   body: (
     <TooltipWrapper>

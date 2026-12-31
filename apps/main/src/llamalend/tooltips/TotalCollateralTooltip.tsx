@@ -40,7 +40,7 @@ export const TotalCollateralRows = (props: TotalCollateralRowsProps) => (
   <CollateralTokenRows
     tokens={getTotalCollateralTokens(props)}
     totalTitle={t`Total`}
-    total={formatNumber(props.combinedCollateralUsdValue, 'usd.amount')}
+    total={[formatNumber(props.combinedCollateralUsdValue, 'usd.amount')]}
   />
 )
 

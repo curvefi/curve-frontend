@@ -73,6 +73,7 @@ export const MarketInfoLayout = () => {
           key="parameters"
           chainId={chainId}
           marketId={marketId}
+          market={market}
           marketType={marketType}
           apiMarket={apiMarket}
           tokens={tokens}

@@ -18,11 +18,11 @@ import { toArray } from '@primitives/array.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, maybes, notFalsy, recordValues } from '@primitives/objects.utils'
-import { t } from '@ui/lib/i18n'
 import type { CampaignRewards } from '@ui/features/campaigns/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery, type QueryProp, type Range } from '@ui/features/queries/util'
 import { decimal, ZERO } from '@ui/lib/decimal'
+import { t } from '@ui/lib/i18n'
 import { aprToApy } from '@ui/lib/rates.utils'
 
 /** Returns the rate tabs available for a market and the tab selected by default */

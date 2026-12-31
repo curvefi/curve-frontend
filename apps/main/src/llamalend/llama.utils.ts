@@ -219,6 +219,15 @@ export const getMarketType = <T extends MarketTemplate | Nullish>(
     m => m.type,
   )
 
+/** Lend v2 markets take their admin fee from the interest, the other markets from the AMM fees */
+export const hasInterestAdminFee = <T extends MarketTemplate | Nullish>(market: T, apiMarket?: LlamaMarket | null) =>
+  getMarketOrApiValue(
+    market,
+    apiMarket,
+    m => isV2Market(m) === true,
+    m => m.type === MarketType.Lend && m.version === MarketVersion.v2,
+  )
+
 export const getMarketEndpoint = (marketType: MarketType) =>
   (({ [MarketType.Mint]: 'crvusd', [MarketType.Lend]: 'lending' }) as const)[marketType]
 
