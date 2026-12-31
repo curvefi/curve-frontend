@@ -166,14 +166,6 @@ const SupplyApyDefinition = ({ rows }: { rows?: SupplyApyRowsProps }) => (
   <>
     <SupplyApyDescription rows={rows} />
     <TooltipFormula formula={t`Total supply APY = Supply APY + token yield + incentives`} />
-    <TooltipFormula
-      formula={t`Supply APY = U × (e^(B × (1 − F)) − 1)`}
-      terms={[
-        { symbol: 'U', label: t`utilization` },
-        { symbol: 'B', label: t`Borrow APR` },
-        { symbol: 'F', label: t`admin fee on the interest, 0% on v1 markets` },
-      ]}
-    />
   </>
 )
 

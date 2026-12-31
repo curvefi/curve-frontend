@@ -1,7 +1,7 @@
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
 import { NetBorrowAprTooltipContent } from '@/llamalend/tooltips/NetBorrowAprTooltip'
 import { TotalSupplyApyTooltipContent } from '@/llamalend/tooltips/SupplyApyTooltip'
-import { maxLeverageCellTooltip, maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
+import { maxLeverageTooltip } from '@/llamalend/tooltips/MaxLeverageTooltip'
 import { maxLtvCellTooltip, maxLtvTooltip } from '@/llamalend/tooltips/MaxLtvTooltip'
 import { totalCollateralUsdTooltip } from '@/llamalend/tooltips/TotalCollateralTooltip'
 import { TvlTooltipContent } from '@/llamalend/tooltips/TvlTooltip'
@@ -100,7 +100,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(row => row.maxEquityLeverage ?? undefined, {
         id: MarketColumnId.MaxEquityLeverage,
         header: MARKET_TITLES[MarketColumnId.MaxEquityLeverage],
-        cell: withCellTooltip(maxLeverageCellTooltip, MaxLeverageCell),
+        cell: withCellTooltip(maxLeverageTooltip, MaxLeverageCell),
         meta: { type: 'numeric', tooltip: maxLeverageTooltip() },
         sortUndefined: 'last',
       }),

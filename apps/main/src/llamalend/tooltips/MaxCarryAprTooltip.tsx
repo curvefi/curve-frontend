@@ -1,7 +1,6 @@
 import { formatNumber } from '@primitives/number.utils'
 import {
   TooltipDescription,
-  TooltipFooter,
   TooltipFormula,
   TooltipItem,
   TooltipItems,
@@ -29,7 +28,6 @@ export const MaxCarryAprTooltipContent = ({ leverage, collateralApy, borrowApy }
       <TooltipItem title={t`Collateral yield APY (y)`}>{formatNumber(collateralApy, 'percent.rate')}</TooltipItem>
       <TooltipItem title={t`Borrow APY (B)`}>{formatNumber(borrowApy, 'percent.rate')}</TooltipItem>
     </TooltipItems>
-    <TooltipFooter>{t`Excludes incentives and LP trading fees.`}</TooltipFooter>
   </TooltipWrapper>
 )
 

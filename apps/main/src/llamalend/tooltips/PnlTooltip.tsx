@@ -45,17 +45,18 @@ const PnlUnavailableNote = () => (
 
 const PnlFooter = () => <TooltipFooter>{t`Excludes swap fees and price impact on closing.`}</TooltipFooter>
 
-/** ROI divides by N, plus what was repaid from the wallet beyond what was borrowed to it: see getPnlAndRoi */
+/** R is max(−W, 0), see getPnlAndRoi */
 export const PnlTooltipContent = (rows: PnlRowsProps) => (
   <TooltipWrapper>
     <PnlDescription />
-    <TooltipFormula formula={t`PNL = E + W − N`} />
+    <TooltipFormula formula={t`PNL = Eₘ + W − N`} />
     <TooltipFormula
-      formula={t`ROI = PNL ÷ (N + max(−W, 0))`}
+      formula={t`ROI = PNL ÷ (N + R)`}
       terms={[
-        { symbol: 'E', label: t`equity, at the market price` },
+        { symbol: 'Eₘ', label: t`equity, at the market price` },
         { symbol: 'W', label: t`borrow tokens sent to your wallet, minus repays from it` },
         { symbol: 'N', label: t`net deposits: what you put in, minus what you withdrew, at the prices of the time` },
+        { symbol: 'R', label: t`what you repaid from your wallet beyond the borrow tokens sent to it, or 0` },
       ]}
     />
     {rows.debt ? <PnlRows {...rows} /> : <PnlUnavailableNote />}

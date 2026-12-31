@@ -29,10 +29,8 @@ export const CarryAprTooltipContent = (props: CarryAprTooltipProps) => (
       terms={[
         { symbol: 'C', label: t`collateral tokens × oracle price` },
         { symbol: 'X', label: t`borrow tokens your collateral was converted into` },
-        { symbol: 'D', label: t`debt` },
         { symbol: 'E', label: t`equity` },
-        { symbol: 'y', label: t`collateral yield APR, with LP trading fees and CRV` },
-        { symbol: 'yₓ', label: t`yield APR of the converted tokens` },
+        { symbol: 'y, yₓ', label: t`yield APR of the collateral and of converted tokens` },
         { symbol: 'B', label: t`Borrow APR` },
         { symbol: 'I', label: t`borrow incentives APR, points excluded` },
       ]}
