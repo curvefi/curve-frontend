@@ -15,7 +15,6 @@ export type TotalCollateralRowsProps = Partial<{
   borrowedUsdRate: Amount | null
 }>
 
-/** The collateral and converted tokens, with their share of the USD total */
 const getTotalCollateralTokens = ({
   collateralSymbol,
   totalCollateral,
@@ -45,7 +44,6 @@ export const TotalCollateralRows = (props: TotalCollateralRowsProps) => (
   />
 )
 
-/** Without rows for the market list, which only knows the USD total */
 export const totalCollateralTooltip = (rows?: TotalCollateralRowsProps) => ({
   title: t`Total collateral`,
   body: (

@@ -39,7 +39,6 @@ export type SupplyApyRowsProps = {
   isLoading: boolean
 }
 
-/** The supply rates of the market or of the user: supply APY, incentives, token yield, totals and max boost */
 const SupplyApyRows = ({
   supplyApy,
   averageSupplyApy,
@@ -143,7 +142,6 @@ const SupplyApyRows = ({
 
 const INCENTIVES_COMPOUNDING_NOTE = t`Incentives assume ${COMPOUNDING_CATEGORIES['llamalend.rewards'].adjective} compounding.`
 
-/** The user's total counts the incentives on the whole deposit, whatever part of it is staked */
 const TOTAL_DESCRIPTION: Record<SupplyBoostType, string> = {
   market: t`The total adds token yield and incentives, with CRV at 1× boost.`,
   user: t`The total adds token yield and incentives at your boost, as if your whole deposit were staked.`,
@@ -151,7 +149,6 @@ const TOTAL_DESCRIPTION: Record<SupplyBoostType, string> = {
 
 const hasTotalRow = ({ totalApy, ...extras }: SupplyApyRowsProps) => totalApy != null && hasNetSupplyRate(extras)
 
-/** Without rows it explains a column header, which covers the mint markets too */
 const SupplyApyDescription = ({ rows }: { rows?: SupplyApyRowsProps }) => (
   <TooltipDescription
     text={notFalsy(
@@ -162,7 +159,6 @@ const SupplyApyDescription = ({ rows }: { rows?: SupplyApyRowsProps }) => (
   />
 )
 
-/** The definition, then the supply rates when they are given */
 export const supplyApyTooltip = (rows?: SupplyApyRowsProps) => ({
   title: SUPPLY_RATE_TITLE,
   body: (

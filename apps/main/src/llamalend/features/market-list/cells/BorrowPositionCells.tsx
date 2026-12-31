@@ -81,7 +81,6 @@ export const LtvCell = ({ getValue }: BorrowPositionCellProps) => (
   </Typography>
 )
 
-/** Health of the borrow position, with its status below it and both explained on hover */
 export const HealthCell = ({ row: { original: row } }: BorrowPositionCellProps) => {
   const theme = useTheme()
   const { positionHealth, healthThresholds } = row.positionQueries.stats.data ?? {}

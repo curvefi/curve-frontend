@@ -1,9 +1,7 @@
 import { t } from '@ui/lib/i18n'
 
-/** One-line definitions of the market parameters, shown as tooltip titles in the market details */
 export const MARKET_PARAMETER_DESCRIPTION = {
   ammFee: t`Fee on each conversion in soft liquidation.`,
-  /** Lend v2 markets take their admin fee from the interest, the other markets from the AMM fees */
   interestAdminFee: t`Share of interest that goes to the fee receiver instead of lenders.`,
   ammAdminFee: t`Share of the AMM swap fees that goes to the fee receiver.`,
   bandWidthFactor: t`Sets how wide each band is: each band spans about 1 ÷ band width factor of the price. At 100, each band is about 1% wide.`,

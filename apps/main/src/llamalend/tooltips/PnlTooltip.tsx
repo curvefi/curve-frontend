@@ -24,7 +24,6 @@ const TokenPnlItem = ({ pnl: { pnl, roi }, symbol }: TokenPnl) => (
   </TooltipItem>
 )
 
-/** The position's PNL in the debt token, then in the collateral token, when known */
 const PnlRows = ({ debt, collateral }: PnlRowsProps) =>
   maybe(debt, debt => (
     <TooltipItems secondary>
@@ -45,7 +44,6 @@ const PnlUnavailableNote = () => (
 
 const PnlFooter = () => <TooltipFooter>{t`Excludes swap fees and price impact on closing.`}</TooltipFooter>
 
-/** R is max(−W, 0), see getPnlAndRoi */
 export const pnlTooltip = (rows: PnlRowsProps = {}) => ({
   title: PNL_TITLE,
   body: (

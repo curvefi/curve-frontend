@@ -39,7 +39,6 @@ const userBoostColumn = columnHelper.accessor('lendingPosition.boostMultiplier',
   sortUndefined: 'last',
 })
 
-/** No formula to keep out of the cell, so the header and the cell share it */
 const INCENTIVES_TOOLTIP = {
   title: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
   body: <SupplyIncentivesTooltipContent />,

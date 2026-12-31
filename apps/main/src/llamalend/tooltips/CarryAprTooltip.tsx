@@ -3,10 +3,7 @@ import { t } from '@ui/lib/i18n'
 
 const CARRY_APR_TITLE = t`Carry APR`
 
-type CarryAprTooltipProps = {
-  /** Whether the yield multiple shows below the Carry APR */
-  hasYieldMultiple?: boolean
-}
+type CarryAprTooltipProps = { hasYieldMultiple?: boolean }
 
 const CarryAprDescription = ({ hasYieldMultiple }: CarryAprTooltipProps) => (
   <>

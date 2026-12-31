@@ -11,7 +11,6 @@ export const HealthDescription = () => (
   />
 )
 
-/** Written for any borrower, so the market participants table can reuse it */
 export const HealthDefinition = () => (
   <>
     <HealthDescription />
@@ -25,7 +24,6 @@ export const HealthDefinition = () => (
   </>
 )
 
-/** The definition, followed by the position status when there is one */
 export const healthTooltip = (status?: PositionStatus) => ({
   title: HEALTH_TITLE,
   body: (

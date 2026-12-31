@@ -35,7 +35,6 @@ const getOpeningLeverageNotice = ({ data, error }: QueryProp<Decimal | null>, is
 
 type OpeningLeverageProps = { openingLeverage: QueryProp<Decimal | null>; isZapLeveraged: boolean | Nullish }
 
-/** The leverage the position opened at, or why it is unknown */
 const OpeningLeverage = ({ openingLeverage, isZapLeveraged }: OpeningLeverageProps) =>
   maybe(getOpeningLeverageNotice(openingLeverage, isZapLeveraged), notice => <TooltipDescription text={notice} />) ?? (
     <TooltipItems secondary>

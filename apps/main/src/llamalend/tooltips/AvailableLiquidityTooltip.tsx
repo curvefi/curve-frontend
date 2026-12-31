@@ -19,13 +19,11 @@ const AVAILABLE_LIQUIDITY_FORMULA: Record<MarketType, string> = {
   [MarketType.Mint]: t`Mint markets: debt ceiling − total borrowed`,
 }
 
-/** Lend markets are capped by what lenders supplied, mint markets by the debt ceiling */
 const SUPPLY_TITLE: Record<MarketType, string> = {
   [MarketType.Lend]: t`Total supplied`,
   [MarketType.Mint]: t`Debt ceiling`,
 }
 
-/** One formula per market type, or both when the type is unknown (a column header shows every market) */
 export const MarketTypeFormulas = ({
   formulas,
   marketType,
@@ -37,7 +35,6 @@ export const MarketTypeFormulas = ({
     <TooltipFormula key={type} formula={formulas[type]} />
   ))
 
-/** Total supplied (or debt ceiling), total borrowed and available liquidity of a market */
 export const MarketSupplyRows = ({
   market: {
     assets: { borrowed },

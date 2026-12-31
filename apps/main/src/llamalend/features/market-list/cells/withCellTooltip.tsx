@@ -7,10 +7,6 @@ import type { CurveTableFeatures } from '@ui/features/tables/data-table.utils'
 
 type CellTooltip = Pick<ComponentProps<typeof Tooltip>, 'title' | 'body'>
 
-/**
- * A cell that shows a tooltip on hover, built from its row.
- * It explains the cell with its own values: the formula stays in the column header.
- */
 export const withCellTooltip =
   <TValue,>(
     getTooltip: (row: LlamaMarketRow) => CellTooltip,

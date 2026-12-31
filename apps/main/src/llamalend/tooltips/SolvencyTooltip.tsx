@@ -9,7 +9,6 @@ const SOLVENCY_DESCRIPTION: Record<MarketType, string> = {
   [MarketType.Mint]: t`Mint markets take no lender deposits, so they show no solvency.`,
 }
 
-/** The column header covers the mint markets too */
 export const solvencyTooltip = ({ isHeader }: { isHeader: boolean }) => ({
   title: SOLVENCY_TITLE,
   body: (

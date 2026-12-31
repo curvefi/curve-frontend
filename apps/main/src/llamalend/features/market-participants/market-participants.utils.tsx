@@ -68,7 +68,6 @@ export const HealthAndBuffer = ({ health, liquidationBuffer }: Pick<BorrowerRow,
   </Stack>
 )
 
-/** The table shows this amount in collateral tokens, not in borrow tokens like the collateral value of a position */
 export const BorrowerCollateralDescription = () => (
   <TooltipDescription
     text={t`Collateral plus any borrow tokens it was converted into, shown in the collateral token.`}

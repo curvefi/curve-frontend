@@ -4,7 +4,6 @@ import { t } from '@ui/lib/i18n'
 
 export const LIQUIDATION_RANGE_TITLE = t`Liquidation range`
 
-/** The band count limits of the market, or the usual 4 to 50 while the market loads */
 export const liquidationRangeTooltip = ({ minBands = 4, maxBands = 50 }: BandRangeOrEmpty) => ({
   title: LIQUIDATION_RANGE_TITLE,
   body: (

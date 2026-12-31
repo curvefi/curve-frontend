@@ -21,12 +21,7 @@ import { SupplyRateMintTooltip } from './SupplyRateMintTooltip'
 
 const { Spacing } = SizesAndSpaces
 
-export type RateTooltipProps = {
-  market: LlamaMarket
-  children: TooltipProps['children']
-  /** Whether the tooltip explains the rate with yield and incentives counted */
-  isNetRate?: boolean
-}
+export type RateTooltipProps = { market: LlamaMarket; children: TooltipProps['children']; isNetRate?: boolean }
 
 const RATE_COLUMNS: PartialRecord<
   MarketColumnId,

@@ -54,7 +54,6 @@ const getAssetValues = (
     }) as Partial<Record<MarketColumnId, [number, number | undefined]>>
   )[columnId]
 
-/** The debt cell shows the definition, the collateral cell the collateral and converted tokens */
 const getTooltip = (
   columnId: MarketColumnId,
   stats: MarketStats | undefined,

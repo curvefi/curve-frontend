@@ -14,10 +14,8 @@ import { formatPercentage } from './tooltip.utils'
 
 const COLLATERAL_VALUE_TITLE = t`Collateral value`
 
-/** One token held as collateral, with its share of the total value when known */
 export type CollateralToken = { amount: Amount | Nullish; symbol: string | Nullish; share: string | null }
 
-/** The collateral and converted tokens of a position, with their share of the collateral value (in borrow tokens) */
 export const getPositionCollateralTokens = ({
   collateral,
   oraclePrice,
@@ -37,7 +35,6 @@ export const getPositionCollateralTokens = ({
   { amount: converted, symbol: borrowSymbol, share: formatPercentage(converted, value) },
 ]
 
-/** One row per collateral token, then the total */
 export const CollateralTokenRows = ({
   tokens,
   totalTitle,
@@ -45,7 +42,6 @@ export const CollateralTokenRows = ({
 }: {
   tokens: CollateralToken[]
   totalTitle: string
-  /** Pass several values as an array: the tooltip item spaces its children, but not those inside a fragment */
   total: ReactNode
 }) => (
   <>
@@ -70,7 +66,6 @@ const CollateralValueDescription = () => (
 
 type CollateralValueTooltipProps = { tokens?: CollateralToken[]; total?: ReactNode }
 
-/** The definition, then the rows per token when they are given */
 export const collateralValueTooltip = ({ tokens, total }: CollateralValueTooltipProps = {}) => ({
   title: COLLATERAL_VALUE_TITLE,
   body: (

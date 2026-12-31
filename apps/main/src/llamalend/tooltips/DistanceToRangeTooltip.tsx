@@ -51,7 +51,6 @@ const DistanceToRangeDescription = () => (
   />
 )
 
-/** The definition, then the range rows when the position is given */
 export const distanceToRangeTooltip = (rows?: DistanceToRangeRowsProps) => ({
   title: DISTANCE_TO_RANGE_TITLE,
   body: (

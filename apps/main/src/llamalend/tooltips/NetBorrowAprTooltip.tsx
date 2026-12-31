@@ -31,7 +31,6 @@ export const netBorrowAprTooltip = () => ({
   ),
 })
 
-/** The action forms leave the borrow incentives out of their net borrow APR, see useBorrowRates */
 export const netBorrowAprFormTooltip = () => ({
   title: t`Net borrow APR`,
   body: (

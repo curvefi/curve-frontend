@@ -49,7 +49,6 @@ const positionStatusColorEffect: Record<PositionStatus, ColorEffect> = {
 
 type IndicatorContent = { colorEffect: ColorEffect; title: string; body: ReactNode | undefined }
 
-/** The dot shows the position status, or only a title when the status is unknown */
 const getPositionStatusIndicator = (status: PositionStatus | undefined): IndicatorContent =>
   maybe(status, status => ({ colorEffect: positionStatusColorEffect[status], ...positionStatusTooltip(status) })) ?? {
     colorEffect: setInfo,

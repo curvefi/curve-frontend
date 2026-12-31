@@ -39,7 +39,6 @@ const BufferAmountRow = ({ amount }: { amount: string | undefined }) =>
     </TooltipItems>
   ))
 
-/** Written for any borrower, so the market participants table can reuse it. The amount is the buffer in borrow tokens. */
 export const liquidationBufferTooltip = (amount?: string) => ({
   title: LIQUIDATION_BUFFER_TITLE,
   body: (

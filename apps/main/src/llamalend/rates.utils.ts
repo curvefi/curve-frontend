@@ -123,7 +123,6 @@ type MarketCampaignAddresses = {
   ammAddress: Address | Nullish
 }
 
-/** The averages leave the campaigns out, so their label says it when the current total includes one */
 export const getTotalAverageLabel = (periodLabel: string, campaigns: CampaignRewards[] | Nullish) =>
   campaigns?.some(({ reward }) => reward?.type === 'apr')
     ? t`${periodLabel} average, without campaigns`

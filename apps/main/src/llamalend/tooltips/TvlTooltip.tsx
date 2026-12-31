@@ -26,7 +26,6 @@ export const tvlTooltip = () => ({
   ),
 })
 
-/** Mint markets hold no liquidity. */
 export const tvlCellTooltip = ({ totalCollateralUsd, liquidityUsd, tvl, type }: LlamaMarket) => ({
   title: TVL_TITLE,
   body: (

@@ -6,7 +6,6 @@ import { t } from '@ui/lib/i18n'
 
 const BOOST_TITLE = t`Boost`
 
-/** The boost providers have no per-market link yet, so they are named without links */
 const BoostDescription = () => (
   <Typography variant="bodySRegular">
     {t`Multiplier on your CRV rewards from your veCRV, 1× to 2.5×. To raise it, `}

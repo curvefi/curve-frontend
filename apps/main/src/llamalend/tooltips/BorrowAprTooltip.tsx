@@ -36,7 +36,6 @@ export type BorrowAprRowsProps = {
   isLoading?: boolean
 }
 
-/** The rates of the market: borrow APR, incentives, collateral yield and the net borrow APR */
 const BorrowAprRows = ({
   borrowApr,
   totalBorrowApr,
@@ -116,7 +115,6 @@ const BorrowAprRows = ({
   )
 }
 
-/** The definition, then the market rates when they are given */
 export const borrowAprTooltip = (rows?: BorrowAprRowsProps) => ({
   title: BORROW_RATE_TITLE,
   body: (
