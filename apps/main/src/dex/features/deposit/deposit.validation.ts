@@ -1,4 +1,4 @@
-import { each, skipWhen, test } from 'vest'
+import { each, omitWhen, skipWhen, test } from 'vest'
 import type { DepositParams, UserDepositParams } from '@/dex/features/deposit/types'
 import { curveApiValidationGroup } from '@evm-ui/queries/validation/curve-api-validation'
 import { evmAddressValidationGroup } from '@evm-ui/queries/validation/evm-address-validation'
@@ -42,11 +42,11 @@ const validateAmounts = ({
 
 export function validateDepositBalance(values: PoolTokenComputed, amount: string | Nullish, index: number) {
   const maxAmount = values[poolMaxAmountField(index)]
-  skipWhen(!Number(amount), () => {
+  omitWhen(!Number(amount), () => {
     test(poolMaxAmountField(index), 'Token balance is required', () => {
       enforce(maxAmount).isDecimal().gte(0)
     })
-    skipWhen(maxAmount == null, () => {
+    omitWhen(maxAmount == null, () => {
       test(poolMaxAmountField(index), 'Insufficient token balance', () => {
         enforce(amount).lte(maxAmount!)
       })

@@ -21,6 +21,7 @@ import { SelectToken } from '@/dex/components/PageCreatePool/TokensInPool/Select
 import { SetOracle } from '@/dex/components/PageCreatePool/TokensInPool/SetOracle'
 import { CreateToken, TokenId, TokensInPoolState, type TokenState } from '@/dex/components/PageCreatePool/types'
 import { containsOracle } from '@/dex/components/PageCreatePool/utils'
+import { CREATE_DISABLED_TOKENS, CREATE_NATIVE_TOKEN_ALIASES } from '@/dex/constants'
 import { useNetworkByChain } from '@/dex/entities/networks'
 import { useBasePools, type BasePool } from '@/dex/queries/base-pools.query'
 import { getToken, useTokens } from '@/dex/queries/tokens.query'
@@ -33,6 +34,7 @@ import { useStore } from '@/dex/store/useStore'
 import { CurveApi, ChainId } from '@/dex/types/main.types'
 import { Box } from '@legacy-ui/Box'
 import { Button } from '@legacy-ui/Button'
+import { notFalsyArray } from '@primitives/objects.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
 import { useMappedQuery } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
@@ -70,12 +72,17 @@ export const TokensInPool = ({ curve, chainId, haveSigner }: Props) => {
   const { data: basePools = [] } = useBasePools({ chainId })
   const nativeToken = curve.getNetworkConstants().NATIVE_TOKEN
   const {
-    data: { createDisabledTokens, stableswapFactory, tricryptoFactory, twocryptoFactory, createQuickList },
+    data: { stableswapFactory, tricryptoFactory, twocryptoFactory, createQuickList },
   } = useNetworkByChain({ chainId })
 
   const NATIVE_TOKENS = useMemo(
-    () => (nativeToken?.address ? [nativeToken.address, ...createDisabledTokens] : [...createDisabledTokens]),
-    [nativeToken, createDisabledTokens],
+    () =>
+      notFalsyArray(
+        nativeToken?.address && [nativeToken.address],
+        CREATE_NATIVE_TOKEN_ALIASES[chainId],
+        CREATE_DISABLED_TOKENS[chainId]?.map(address => address.toLowerCase()),
+      ),
+    [nativeToken, chainId],
   )
 
   // prepares list of tokens

@@ -83,6 +83,7 @@ export const METRIC_CATEGORIES = {
   // DAO
   'dao.crvStats': METRIC_TYPES.secondaryStat,
   'dao.veCrvHeader': METRIC_TYPES.primaryStat,
+  'dao.proposal': METRIC_TYPES.secondaryStat,
 
   // DEX
   'dex.poolHeader': METRIC_TYPES.primaryStat,

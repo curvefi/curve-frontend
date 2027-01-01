@@ -80,6 +80,8 @@ export const CreatePoolForm = (props: CreatePoolFormProps) => {
               poolType={selectedPoolType}
               preset={selectedPreset}
               tokenSymbol={firstSymbol}
+              tokens={props.tokens}
+              blockchainId={props.blockchainId}
             />
           </Section>
           <Section index={3} offset={scrollOffset}>
