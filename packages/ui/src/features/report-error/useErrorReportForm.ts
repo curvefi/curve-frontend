@@ -13,13 +13,13 @@ export type ContactMethod = 'email' | 'telegram' | 'discord'
 export type ErrorContext = { error: unknown; title: ReactNode; subtitle: ReactNode | Nullish }
 
 export type ErrorReportFormValues = {
-  address: string | undefined
+  address: string
   contactMethod: ContactMethod
-  contact: string | undefined
-  description: string | undefined
+  contact: string
+  description: string
 }
 
-function useErrorReportMutation(onClose: () => void, { error, ...reportContext }: ErrorContext) {
+function useErrorReportMutation(onClose: () => void, { error, ...context }: ErrorContext) {
   const {
     mutate,
     error: submitError,
@@ -34,7 +34,7 @@ function useErrorReportMutation(onClose: () => void, { error, ...reportContext }
           formData,
           url: window.location.href,
           context: {
-            ...reportContext,
+            ...context,
             // stringify error because sentry will simply call .toString() on non-Error objects
             error:
               typeof error == 'string'
@@ -56,7 +56,7 @@ function useErrorReportMutation(onClose: () => void, { error, ...reportContext }
 
 export const useErrorReportForm = (context: ErrorContext, onClose: () => void) => {
   const inputs = useFormValues<ErrorReportFormValues, ErrorContext>({
-    defaultValues: { address: undefined, contactMethod: 'email', contact: undefined, description: undefined },
+    defaultValues: { address: '', contactMethod: 'email', contact: '', description: '' },
     context,
   })
   const { mutate, error, isPending, reset } = useErrorReportMutation(onClose, context)

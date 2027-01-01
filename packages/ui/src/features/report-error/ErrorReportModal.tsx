@@ -88,7 +88,7 @@ export const ErrorReportModal = ({
           <TextField
             fullWidth
             placeholder={t`0xab4ed...`}
-            value={address ?? ''}
+            value={address}
             onChange={event => form.update({ address: event.target.value }, { mode: 'immediate' })}
             slotProps={{ htmlInput: { 'data-testid': 'submit-error-report-address' } }}
           />
@@ -116,7 +116,7 @@ export const ErrorReportModal = ({
           <TextField
             fullWidth
             placeholder={placeholder}
-            value={contact ?? ''}
+            value={contact}
             onChange={event => form.update({ contact: event.target.value }, { mode: 'immediate' })}
             slotProps={{
               htmlInput: { 'data-testid': 'submit-error-report-contact', 'aria-label': label || t`Contact` },
@@ -132,7 +132,7 @@ export const ErrorReportModal = ({
             multiline
             minRows={8}
             placeholder={t`I clicked on "X" and then hit "confirm"...`}
-            value={description ?? ''}
+            value={description}
             onChange={event => form.update({ description: event.target.value }, { mode: 'immediate' })}
             slotProps={{ htmlInput: { 'data-testid': 'submit-error-report-description' } }}
           />
