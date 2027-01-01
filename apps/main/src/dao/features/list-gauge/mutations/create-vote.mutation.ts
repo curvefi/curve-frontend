@@ -79,7 +79,7 @@ export const useCreateVoteMutation = ({ pinataJwt, onReset }: { pinataJwt?: stri
       return { hash }
     },
     validationSuite: createVoteValidationSuite,
-    validationParams: {},
+    context: {},
     pendingMessage: () => t`Creating gauge addition vote...`,
     successMessage: () => t`Gauge addition vote created`,
     onReset,

@@ -3,19 +3,19 @@ import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
 import { useQuoteQueries } from '@/stellar/features/swap/useQuoteQueries'
 import { useSwapPriceImpact } from '@/stellar/features/swap/useSwapPriceImpact'
-import { STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
+import { STELLAR_SLIPPAGE_TYPE } from '@/stellar/lib/pool.constants'
 import { useSwapMutation } from '@/stellar/mutations/swap.mutation'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolReserves } from '@/stellar/queries/pool/pool-reserves.query'
-import type { PoolQuery } from '@/stellar/queries/query-types'
+import type { PoolFormContext, PoolQuery } from '@/stellar/queries/query-types'
 import { swapFormValidationSuite } from '@/stellar/queries/validation/swap.validation'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import type { SwapQuote, SwapValues } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { useSwapFormActions } from '@ui/features/pool-forms/swap/useSwapFormActions'
 import { DISABLED_Q, mapQuery } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { SwapFormContext } from './types'
 import { useSwapLowExchangeRate } from './useSwapLowExchangeRate'
 
 const userDefaultValues = { inputAmount: undefined, outputAmount: undefined, editedSide: 'pay' } as const
@@ -25,15 +25,10 @@ export function useSwapForm(poolParams: PoolQuery) {
   const { address: account, connect, isConnected, isConnecting } = useWallet()
   const config = usePoolConfig(poolParams)
   const tokenAddresses = mapQuery(config, config => config.tokens)
-  const inputs = useFormValues<SwapValues, SwapFormContext>({
-    defaultValues: {
-      ...userDefaultValues,
-      isWrapped: false,
-      fromIndex: 0,
-      toIndex: 1,
-      slippage: STELLAR_DEFAULT_SLIPPAGE,
-    },
-    context: { network, pool, account },
+  const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
+  const inputs = useFormValues<SwapValues, PoolFormContext>({
+    defaultValues: { ...userDefaultValues, isWrapped: false, fromIndex: 0, toIndex: 1 },
+    context: { network, pool, account, slippage },
   })
   const { reset, values } = inputs
   const { fromIndex, toIndex, editedSide } = values
@@ -50,15 +45,10 @@ export function useSwapForm(poolParams: PoolQuery) {
     onSubmit: submit,
     isPending,
     error: swapError,
-  } = useSwapMutation({
-    ...poolParams,
-    account,
-    tokens: tokenAddresses.data ?? [],
-    onReset: () => reset(userDefaultValues),
-  })
-  const form = useFormValidation<SwapValues, SwapFormContext, SwapQuote>({
+  } = useSwapMutation({ context: inputs.context, tokens: tokenAddresses.data, onReset: () => reset(userDefaultValues) })
+  const form = useFormValidation<SwapValues, PoolFormContext, SwapQuote>({
     inputs,
-    validation: swapFormValidationSuite,
+    validation: swapFormValidationSuite(slippage),
     computed: {
       decimals,
       maxAmount: max,

@@ -1,6 +1,7 @@
 import { omitWhen, test } from 'vest'
 import { STELLAR_POOL_LIMITS as limits } from '@/stellar/features/create-pool/constants'
 import type { SwapParams, SwapQuoteParams } from '@/stellar/features/swap/types'
+import type { Decimal } from '@primitives/decimal.utils'
 import { maybe, maybes } from '@primitives/objects.utils'
 import { SWAP_FIELDS, type SwapAmountField, type SwapFormValues } from '@ui/features/pool-forms/swap/swap-form.utils'
 import { calculateMinimumReceived } from '@ui/features/pool-forms/swap/swap.utils'
@@ -88,17 +89,18 @@ const validateQuote = ({ expectedOutput, slippage, decimals, toIndex }: SwapPara
   })
 }
 
-export const swapFormValidationSuite = createValidationSuite(({ editedSide, ...values }: SwapFormValues) => {
-  test('editedSide', 'Select an amount to edit', () => {
-    enforce(editedSide).inside(['pay', 'receive'])
+export const swapFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite(({ editedSide, ...values }: SwapFormValues) => {
+    test('editedSide', 'Select an amount to edit', () => {
+      enforce(editedSide).inside(['pay', 'receive'])
+    })
+    validateTokens(values)
+    omitWhen(editedSide !== 'pay' && values.inputAmount == null, () => validateSwapAmount(values, 'inputAmount'))
+    omitWhen(editedSide !== 'receive' && values.outputAmount == null, () => validateSwapAmount(values, 'outputAmount'))
+    omitWhen(editedSide !== 'receive', () => validateReserve(values))
+    validateBalance(values)
+    validateQuote({ ...values, slippage })
   })
-  validateTokens(values)
-  omitWhen(editedSide !== 'pay' && values.inputAmount == null, () => validateSwapAmount(values, 'inputAmount'))
-  omitWhen(editedSide !== 'receive' && values.outputAmount == null, () => validateSwapAmount(values, 'outputAmount'))
-  omitWhen(editedSide !== 'receive', () => validateReserve(values))
-  validateBalance(values)
-  validateQuote(values)
-})
 
 const validateSwap = ({ network, pool, account, maxAmount, ...values }: SwapParams) => {
   validatePool({ network, pool })

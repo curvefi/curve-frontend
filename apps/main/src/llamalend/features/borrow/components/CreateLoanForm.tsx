@@ -63,6 +63,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
     onSubmit,
     disabledAlert,
     params,
+    slippageType,
     routes,
     values,
     leverage,
@@ -143,8 +144,7 @@ export const CreateLoanForm = <ChainId extends IChainId>({
           <LeverageInput checked={values.leverageEnabled} leverage={leverage} onToggle={toggleLeverage} />
           <LoanActionSettings
             show={values.leverageEnabled}
-            slippage={values.slippage}
-            onSlippageChange={slippage => updateForm({ slippage }, { mode: 'immediate' })}
+            slippageType={slippageType}
             routes={routes}
             exchangeRate={exchangeRate}
             priceImpact={priceImpact}

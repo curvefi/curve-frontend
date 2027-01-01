@@ -1,6 +1,6 @@
 import type { UrlObject } from 'url'
 import { type ComponentType, createElement, type ReactNode, useCallback, useMemo, useState } from 'react'
-import { type Nullish, assert } from '@primitives/objects.utils'
+import { assert, type Nullish } from '@primitives/objects.utils'
 import type { TabOption } from '../components/Tabs/TabsSwitcher'
 import { useSearchParams } from './router'
 

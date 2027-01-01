@@ -1,8 +1,7 @@
-import { getSlippageType } from '@/dex/components/PagePool/utils'
-import { usePoolContext } from '@/dex/features/pool-context'
 import { useWithdrawEstimateGas } from '@/dex/queries/withdraw/withdraw-estimate-gas.query'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
+import type { SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import { PoolActionInfoList } from '@ui/features/pool-forms/PoolActionInfoList'
 import type { PoolToken } from '@ui/features/pool-forms/PoolTokenInput'
 import { getWithdrawMinimumAmounts } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
@@ -17,6 +16,7 @@ export const WithdrawActionInfoList = ({
   params,
   tokens,
   userAddress,
+  slippageType,
   expectedLp,
   lpBalance,
   priceImpact,
@@ -25,27 +25,24 @@ export const WithdrawActionInfoList = ({
   params: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['params']
   tokens: QueryProp<PoolToken>[] | undefined
   userAddress: Address | undefined
+  slippageType: SlippageType | undefined
   expectedLp: QueryProp<Decimal>
   lpBalance: QueryProp<Decimal>
   priceImpact: QueryProp<Decimal | null>
   form: ReturnType<typeof useAdvancedWithdrawForm | typeof useOneCoinWithdrawForm>['form']
-}) => {
-  const { data: pool } = usePoolContext().pool
-
-  return (
-    <PoolActionInfoList
-      {...(params.mode === 'unbalanced' && {
-        maximumLp: mapQuery(expectedLp, value => getMaximumWithdrawBurn(value, params)), // Other modes burn a fixed LP amount.
-      })}
-      currentLp={lpBalance}
-      currentLpTestId="pool-withdraw-current-lp"
-      projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
-      priceImpact={priceImpact}
-      gas={useWithdrawEstimateGas(params)}
-      form={form}
-      userAddress={userAddress}
-      slippageType={getSlippageType(pool)}
-      minimumReceived={getWithdrawMinimumAmounts({ ...params, isApproximate: true }, tokens, expectedLp)}
-    />
-  )
-}
+}) => (
+  <PoolActionInfoList
+    {...(params.mode === 'unbalanced' && {
+      maximumLp: mapQuery(expectedLp, value => getMaximumWithdrawBurn(value, params)), // Other modes burn a fixed LP amount.
+    })}
+    currentLp={lpBalance}
+    currentLpTestId="pool-withdraw-current-lp"
+    projectedLp={combineQueries([lpBalance, expectedLp], decimalMinus)}
+    priceImpact={priceImpact}
+    gas={useWithdrawEstimateGas(params)}
+    form={form}
+    userAddress={userAddress}
+    slippageType={slippageType}
+    minimumReceived={getWithdrawMinimumAmounts({ ...params, isApproximate: true }, tokens, expectedLp)}
+  />
+)

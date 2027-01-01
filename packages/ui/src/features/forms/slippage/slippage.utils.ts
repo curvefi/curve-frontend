@@ -3,6 +3,7 @@ import { t } from '@ui/lib/i18n'
 
 export const SLIPPAGE_TYPES = ['stable', 'crypto', 'leverage'] as const
 export type SlippageType = (typeof SLIPPAGE_TYPES)[number]
+export type SlippageParams = { slippage: Decimal }
 export type SlippageSettings = Record<SlippageType, Decimal>
 
 export const [MIN_SLIPPAGE, MAX_SLIPPAGE] = [0.001, 50]

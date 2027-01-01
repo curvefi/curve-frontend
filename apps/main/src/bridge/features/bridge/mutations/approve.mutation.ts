@@ -24,15 +24,14 @@ export const useBridgeApproveMutation = ({ chainId, syncWithChain, ...props }: B
         .fastBridge.approve(amount)
         .then(([hash]) => ({ hash: hash as Hex })),
     validationSuite: bridgeFormValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: mutation => t`Approving... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Approved! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     syncWithChain,
     ...props,
   })
 
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  const onSubmit = useCallback(async (form: BridgeForm) => mutate(form as BridgeApproveMutation), [mutate])
+  const onSubmit = useCallback((form: BridgeForm) => mutate(form as BridgeApproveMutation), [mutate])
 
   return { onSubmit, mutate, error, isPending }
 }

@@ -65,7 +65,7 @@ export const useRefuelMutation = ({ chainId, poolAddress, tokens, userAddress, o
       }
     },
     validationSuite: refuelValidationSuite,
-    validationParams: {},
+    context: {},
     pendingMessage: () => t`Refueling pool...`,
     successMessage: () => t`Pool refueled!`,
     onReset: () => {

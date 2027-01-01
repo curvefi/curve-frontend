@@ -30,7 +30,6 @@ const createLoanFormValidationGroup = (
     userCollateral,
     debt,
     range,
-    slippage,
     maxDebt,
     maxCollateral,
     leverageEnabled,
@@ -59,7 +58,6 @@ const createLoanFormValidationGroup = (
     validateUserBorrowed(userBorrowed)
     validateUserCollateral(userCollateral, { required: requireCollateral })
     validateDebt(debt, { required: requireDebt })
-    validateSlippage({ slippage })
     validateRange(range)
     validateMaxDebt(debt, maxDebt, { required: requireMaxDebt })
     if (!ignoreMaxCollateral) validateMaxCollateral(userCollateral, maxCollateral, { required: requireCollateral })
@@ -132,6 +130,7 @@ export const createLoanQueryValidationSuite = (options: {
   } = options
   return createValidationSuite((params: CreateLoanDebtParams & { isControllerApproved?: boolean }) => {
     marketIdValidationSuite.run(params)
+    validateSlippage({ slippage: params.slippage })
     createLoanFormValidationGroup(params, {
       requireDebt,
       requireMaxDebt,

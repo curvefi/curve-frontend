@@ -1,39 +1,27 @@
-import { getSlippageType } from '@/dex/components/PagePool/utils'
-import { usePoolContext } from '@/dex/features/pool-context'
-import { useDepositPriceImpact } from '@/dex/queries/deposit/deposit-bonus.query'
 import { useDepositEstimateGas } from '@/dex/queries/deposit/deposit-estimate-gas.query'
-import { useDepositExpectedLp } from '@/dex/queries/deposit/deposit-expected.query'
-import type { UserPoolParams } from '@evm-ui/queries/query-types'
-import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
-import {
-  LP_TOKEN_DECIMALS,
-  type PoolDepositComputed,
-  type PoolDepositValues,
-} from '@ui/features/pool-forms/pool-form.utils'
+import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
 import { PoolActionInfoList } from '@ui/features/pool-forms/PoolActionInfoList'
 import { calculateMinimumReceived } from '@ui/features/pool-forms/swap/swap.utils'
-import { mapQuery, q } from '@ui/features/queries/util'
-import type { UserDepositParams } from '../types'
+import { mapQuery } from '@ui/features/queries/util'
+import type { useDepositForm } from '../hooks/useDepositForm'
 
-type DepositActionInfoListProps = {
-  form: ValidatedForm<PoolDepositValues, UserPoolParams, PoolDepositComputed>
-  params: UserDepositParams
-}
-
-export const DepositActionInfoList = ({ form, params }: DepositActionInfoListProps) => {
-  const slippage = form.values.slippage
-  const expectedLp = q(useDepositExpectedLp(params))
-  return (
-    <PoolActionInfoList
-      expectedLp={expectedLp}
-      expectedLpLabel="Expected LP received"
-      expectedLpTestId="pool-deposit-expected-lp"
-      minimumLp={mapQuery(expectedLp, value => calculateMinimumReceived(value, slippage, LP_TOKEN_DECIMALS))}
-      priceImpact={useDepositPriceImpact(params, form.params.isSeed === false)}
-      gas={useDepositEstimateGas(params)}
-      form={form}
-      userAddress={params.userAddress}
-      slippageType={getSlippageType(usePoolContext().pool.data)}
-    />
-  )
-}
+export const DepositActionInfoList = ({
+  form,
+  params,
+  expectedLp,
+  priceImpact,
+  userAddress,
+  slippageType,
+}: ReturnType<typeof useDepositForm>) => (
+  <PoolActionInfoList
+    expectedLp={expectedLp}
+    expectedLpLabel="Expected LP received"
+    expectedLpTestId="pool-deposit-expected-lp"
+    minimumLp={mapQuery(expectedLp, value => calculateMinimumReceived(value, params.slippage, LP_TOKEN_DECIMALS))}
+    priceImpact={priceImpact}
+    gas={useDepositEstimateGas(params)}
+    form={form}
+    userAddress={userAddress}
+    slippageType={slippageType}
+  />
+)

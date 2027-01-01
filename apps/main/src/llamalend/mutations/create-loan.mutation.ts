@@ -1,7 +1,6 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
-import type { MarketTemplate } from '@/llamalend/llamalend.types'
+import type { LoanFormContext, MarketTemplate } from '@/llamalend/llamalend.types'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { fetchCreateLoanIsApproved } from '@/llamalend/queries/create-loan/create-loan-approved.query'
 import { fetchCreateLoanControllerApproval } from '@/llamalend/queries/create-loan/create-loan-controller-approval.query'
@@ -11,20 +10,13 @@ import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@
 import { parseMutationRoute } from '@evm-ui/queries/router-api/utils'
 import { waitForApproval } from '@evm-ui/utils'
 import type { Address, Hex } from '@primitives/address.utils'
-import type { RouteProvider } from '@primitives/router.utils'
 import { t } from '@ui/lib/i18n'
-import type { CreateLoanForm, CreateLoanFormQuery } from '../features/borrow/types'
-
-type CreateLoanMutationContext = { chainId: LlamaChainId; marketId: string | undefined }
-
-export type CreateLoanMutation = Omit<CreateLoanFormQuery, keyof CreateLoanMutationContext>
+import type { CompleteCreateLoanForm, CreateLoanForm, CreateLoanMutation } from '../features/borrow/types'
 
 export type CreateLoanOptions = {
-  marketId: string | undefined
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   onReset: () => void
-  userAddress: Address | undefined
-  allowedRouteProviders: readonly RouteProvider[] | undefined
+  context: LoanFormContext
 }
 
 const approve = async (market: MarketTemplate, { userCollateral, leverageEnabled }: CreateLoanMutation) => {
@@ -58,32 +50,23 @@ const create = async (
   }
 }
 
-export const useCreateLoanMutation = ({
-  network,
-  network: { chainId },
-  marketId,
-  userAddress,
-  allowedRouteProviders,
-  ...props
-}: CreateLoanOptions) => {
+export const useCreateLoanMutation = (options: CreateLoanOptions) => {
   const config = useConfig()
+  const { chainId, marketId, userAddress, allowedRouteProviders } = options.context
 
-  const { mutate, error, isPending } = useMarketMutation<CreateLoanMutation>({
-    network,
+  const { mutate, error, isPending } = useMarketMutation<CompleteCreateLoanForm, LoanFormContext>({
+    ...options,
     isLoanAction: true,
-    marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'createLoan' }] as const,
-    mutationFn: async (variables, { market, userAddress: walletAddress }) => {
-      const params = { ...variables, chainId, marketId }
+    mutationFn: async (variables, { market }) => {
       await waitForApproval({
-        isApproved: () =>
-          fetchCreateLoanControllerApproval({ ...params, userAddress: walletAddress }, { staleTime: 0 }),
+        isApproved: () => fetchCreateLoanControllerApproval(variables, { staleTime: 0 }),
         onApprove: async () => (await market.leverageZapV2.setControllerApproval()) as Hex[],
         message: t`Approved leverage delegation`,
         config,
       })
       await waitForApproval({
-        isApproved: async () => await fetchCreateLoanIsApproved(params, { staleTime: 0 }),
+        isApproved: async () => await fetchCreateLoanIsApproved(variables, { staleTime: 0 }),
         onApprove: () => approve(market, variables),
         message: t`Approved loan creation`,
         config,
@@ -93,10 +76,9 @@ export const useCreateLoanMutation = ({
     validationSuite: createLoanQueryValidationSuite({ requireDebt: true, allowedRouteProviders }),
     pendingMessage: (mutation, { market }) => t`Creating loan... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Loan created! ${formatTokenAmounts(market, mutation)}`,
-    ...props,
   })
 
-  const onSubmit = useCallback((data: CreateLoanForm) => mutate(data as CreateLoanMutation), [mutate])
+  const onSubmit = (data: CreateLoanForm) => mutate(data as CompleteCreateLoanForm)
 
   return { onSubmit, error, isPending }
 }

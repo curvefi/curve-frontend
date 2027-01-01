@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import type { MarketTemplate } from '@/llamalend/llamalend.types'
@@ -29,13 +28,12 @@ export const useResetMutation = ({ network, network: { chainId }, marketId, user
   const { mutate, error, isPending } = useMarketMutation<ResetMutation>({
     network,
     isLoanAction: true,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'reset' }] as const,
     mutationFn: async (variables, { market, userAddress }) => {
       const debt = variables.userBorrowed ?? '0' // The reset amount paid from wallet.
       await waitForApproval({
-        isApproved: async () =>
-          await fetchResetIsApproved({ marketId, chainId, userAddress, ...variables }, { staleTime: 0 }),
+        isApproved: async () => await fetchResetIsApproved(variables, { staleTime: 0 }),
         onApprove: async () => (await getResetImplementation(market).repayApprove(debt)) as Hex[],
         message: t`Approved reset`,
         config,
@@ -48,11 +46,8 @@ export const useResetMutation = ({ network, network: { chainId }, marketId, user
     ...props,
   })
 
-  const onSubmit = useCallback(
-    ({ convertedBorrowed = '0', userBorrowed = '0', ...values }: ResetForm) =>
-      mutate({ ...values, convertedBorrowed, userBorrowed }),
-    [mutate],
-  )
+  const onSubmit = ({ convertedBorrowed = '0', userBorrowed = '0', ...values }: ResetForm) =>
+    mutate({ ...values, convertedBorrowed, userBorrowed })
 
   return { onSubmit, mutate, error, isPending }
 }

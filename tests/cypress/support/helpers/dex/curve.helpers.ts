@@ -3,9 +3,15 @@ import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { globalLibs } from '@evm-ui/features/connect-wallet/lib/utils'
 import type { Address } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 
 export const TEST_SLIPPAGE = '0.5'
 export const TEST_ETH_FUND_AMOUNT = '100'
+
+export const setTestPoolSlippage = () => {
+  const { maxSlippage, setMaxSlippage } = useUserProfileStore.getState()
+  setMaxSlippage({ ...maxSlippage, stable: TEST_SLIPPAGE, crypto: TEST_SLIPPAGE })
+}
 
 /**
  * Use CurveJS for metadata, LP seeding and metapool balances so tests don't duplicate pool/zap logic.

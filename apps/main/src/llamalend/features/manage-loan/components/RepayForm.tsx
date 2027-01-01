@@ -73,6 +73,7 @@ export const RepayForm = <ChainId extends IChainId>({
   const {
     form,
     values,
+    slippageType,
     isPending,
     isLoading,
     onSubmit,
@@ -177,8 +178,7 @@ export const RepayForm = <ChainId extends IChainId>({
       />
       <LoanActionSettings
         show={showLeverageDetails}
-        slippage={values.slippage}
-        onSlippageChange={slippage => updateForm({ slippage }, { mode: 'immediate' })}
+        slippageType={slippageType}
         routes={routes}
         exchangeRate={exchangeRate}
         priceImpact={priceImpact}

@@ -1,13 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { asAddress } from '@/stellar/features/connect-wallet/address'
 import { useWallet } from '@/stellar/features/connect-wallet/useWallet'
 import { usePoolTokens } from '@/stellar/features/pool/usePoolTokens'
 import { getMaxWithdrawLp } from '@/stellar/lib/amounts'
-import { STELLAR_DEFAULT_SLIPPAGE } from '@/stellar/lib/pool.constants'
+import { STELLAR_SLIPPAGE_TYPE } from '@/stellar/lib/pool.constants'
 import { useWithdrawMutation } from '@/stellar/mutations/withdraw.mutation'
 import { usePoolConfig } from '@/stellar/queries/pool/pool-config.query'
 import { usePoolSnapshot } from '@/stellar/queries/pool/pool-snapshot.query'
-import type { PoolQuery } from '@/stellar/queries/query-types'
+import type { PoolFormContext, PoolQuery } from '@/stellar/queries/query-types'
 import { useTokenBalance } from '@/stellar/queries/token/token-balance.query'
 import { oneCoinWithdrawFormValidationSuite } from '@/stellar/queries/validation/withdraw.validation'
 import { useWithdrawMaxAmount } from '@/stellar/queries/withdraw/withdraw-max-amounts.query'
@@ -21,15 +21,15 @@ import { LP_TOKEN_DECIMALS } from '@ui/features/pool-forms/pool-form.utils'
 import { useWithdrawQuoteQueries } from '@ui/features/pool-forms/withdraw/useWithdrawQuoteQueries'
 import {
   getOneCoinWithdrawParams,
-  type OneCoinWithdrawComputed,
   oneCoinWithdrawDefaultValues as userDefaultValues,
+  type OneCoinWithdrawComputed,
   type OneCoinWithdrawValues,
 } from '@ui/features/pool-forms/withdraw/withdraw-form.utils'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, q } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { decimalEqual } from '@ui/lib/decimal'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
-import type { WithdrawFormContext } from './types'
 import { useWithdrawPriceImpact } from './useWithdrawPriceImpact'
 
 export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
@@ -45,14 +45,15 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   const seedLock = mapQuery(config, config => config.seedLock)
   const maxLpAmount = combineQueries([supply, seedLock, lpBalance], getMaxWithdrawLp)
 
-  const inputs = useFormValues<OneCoinWithdrawValues, WithdrawFormContext>({
-    defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0, slippage: STELLAR_DEFAULT_SLIPPAGE },
-    context: { network, pool, account },
+  const slippage = useUserProfileStore(state => state.maxSlippage[STELLAR_SLIPPAGE_TYPE])
+  const inputs = useFormValues<OneCoinWithdrawValues, PoolFormContext>({
+    defaultValues: { ...userDefaultValues, isWrapped: false, tokenIndex: 0 },
+    context: { network, pool, account, slippage },
   })
   const { values, reset, update, isDebouncing } = inputs
   const index = values.tokenIndex
   const { max, expectedLp, quotedAmount, priceImpact } = useWithdrawQuoteQueries({
-    poolParams: { ...poolParams, account },
+    poolParams: inputs.context,
     values,
     debounced: inputs.params,
     isDebouncing,
@@ -67,15 +68,13 @@ export function useOneCoinWithdrawForm(poolParams: PoolQuery) {
   useEffect(() => reset(userDefaultValues), [reset, network, pool, account])
 
   const { onSubmit, isPending, error } = useWithdrawMutation({
-    ...poolParams,
-    account,
+    context: inputs.context,
     tokens: tokenAddresses.data,
-    expectedLp: expectedLp.data,
     onReset: () => reset(userDefaultValues),
   })
-  const form = useFormValidation<OneCoinWithdrawValues, WithdrawFormContext, OneCoinWithdrawComputed>({
+  const form = useFormValidation<OneCoinWithdrawValues, PoolFormContext, OneCoinWithdrawComputed>({
     inputs,
-    validation: oneCoinWithdrawFormValidationSuite,
+    validation: useMemo(() => oneCoinWithdrawFormValidationSuite(slippage), [slippage]), // useMemo needed due to calculated keys
     computed: {
       decimals: poolDecimals,
       supply,

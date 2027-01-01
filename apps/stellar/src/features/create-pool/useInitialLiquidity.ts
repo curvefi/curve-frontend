@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { asStellarContract, type StellarContract } from '@/stellar/features/connect-wallet/address'
-import type { DepositMutation } from '@/stellar/features/deposit/types'
 import { useDepositMutation } from '@/stellar/mutations/deposit.mutation'
 import { useExpectedLp } from '@/stellar/queries/pool/expected-lp.query'
 import { usePoolIsSeed } from '@/stellar/queries/pool/pool-supply.query'
 import { getCreatePoolDecimals, getCreatePoolTokens } from '@ui/features/create-pool/create-pool.utils'
 import type { CreatePoolComputed, CreatePoolInputs, CreatePoolTokenFields } from '@ui/features/create-pool/types'
+import type { FormValues } from '@ui/features/forms/useFormValues'
 import { getPoolAmounts, getPoolMaxAmounts, type PoolTokenValues } from '@ui/features/pool-forms/pool-form.utils'
 import { q } from '@ui/features/queries/util'
 import type { CreatePoolFormContext } from './types'
@@ -15,17 +15,18 @@ type InitialLiquidityForm = InitialLiquidityValues & CreatePoolComputed
 
 /** Loads post-deployment quotes and starts a regular deposit once; retries use the same deposit mutation. */
 export const useInitialLiquidity = ({
-  params,
+  inputs,
   pool,
   autoDeposit,
   decimals,
 }: {
-  params: InitialLiquidityValues & CreatePoolFormContext
+  inputs: FormValues<CreatePoolInputs, CreatePoolFormContext>
   pool: StellarContract | undefined
   autoDeposit: InitialLiquidityForm | false | undefined
   decimals: (number | undefined)[] | undefined
 }) => {
-  const { network, account, tokenCount } = params
+  const { params } = inputs
+  const { network, tokenCount } = params
   const depositStartedRef = useRef(false) // Mutation flags update on the next render; this synchronous guard also prevents StrictMode effect replay.
   const isSeed = usePoolIsSeed({ network, pool })
   const expectedLp = useExpectedLp({
@@ -37,25 +38,22 @@ export const useInitialLiquidity = ({
     isDeposit: true,
   })
   const { mutate, error, isPending, isSuccess, status } = useDepositMutation({
-    network,
-    pool,
-    account,
+    context: { ...inputs.context, expectedLp: expectedLp.data, isSeed: isSeed.data },
     tokens: getCreatePoolTokens(params, tokenCount).map(token => asStellarContract(token?.address)),
-    expectedLp: expectedLp.data,
   })
   const onSubmit = useCallback(
     (values: InitialLiquidityForm) => {
       depositStartedRef.current = true // Manual retries also prevent automatic resubmission when queries recover.
       mutate({
-        maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
+        pool,
         slippage: '0', // Initial liquidity must receive the full quoted LP amount.
-        isSeed: isSeed.data,
+        maxAmounts: getPoolMaxAmounts(values, values.tokenCount),
         seedOnly: true, // fails validation if someone else seeded the pool before us, when isSeed.data is false
         decimals: getCreatePoolDecimals(values, values.tokenCount),
         amounts: getPoolAmounts(values, values.tokenCount),
-      } as DepositMutation)
+      })
     },
-    [mutate, isSeed.data],
+    [mutate, pool],
   )
 
   const preparationError = isSeed.error ?? expectedLp.error

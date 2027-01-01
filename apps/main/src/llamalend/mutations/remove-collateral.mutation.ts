@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { getLoanImplementation } from '@/llamalend/queries/market/market.query-helpers'
@@ -27,7 +26,7 @@ export const useRemoveCollateralMutation = ({
   const { mutate, error, isPending } = useMarketMutation<RemoveCollateralMutation>({
     network,
     isLoanAction: true,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'remove-collateral' }] as const,
     mutationFn: async ({ userCollateral }, { market }) => ({
       hash: (await getLoanImplementation(market).removeCollateral(userCollateral)) as Hex,
@@ -39,7 +38,7 @@ export const useRemoveCollateralMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback((form: CollateralForm) => mutate(form as RemoveCollateralMutation), [mutate])
+  const onSubmit = (form: CollateralForm) => mutate(form as RemoveCollateralMutation)
 
   return { onSubmit, error, isPending }
 }

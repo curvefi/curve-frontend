@@ -7,9 +7,8 @@ import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { ActionInfoGasEstimate, type TxGasInfo } from '@ui/features/forms/action-info/ActionInfoGasEstimate'
 import { PriceImpactActionInfo } from '@ui/features/forms/action-info/PriceImpactActionInfo'
 import { HighPriceImpactAlert } from '@ui/features/forms/FormAlerts'
-import type { SlippageType } from '@ui/features/forms/slippage/slippage.utils'
+import type { SlippageParams, SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import { SlippageToleranceActionInfo } from '@ui/features/forms/slippage/SlippageToleranceActionInfo'
-import type { FormValues } from '@ui/features/forms/useFormValues'
 import { combineQueries } from '@ui/features/queries/combine'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
@@ -18,7 +17,7 @@ import { formatToken } from '@ui/lib/tokens'
 type PoolActionInfoListProps = {
   priceImpact: QueryProp<Decimal | null>
   gas: QueryProp<TxGasInfo | null>
-  form: Pick<FormValues<{ slippage: Decimal }>, 'values' | 'update'>
+  form: { context: SlippageParams }
   userAddress: Address | Nullish
   slippageType: SlippageType | undefined
   expectedLp?: QueryProp<Decimal>
@@ -84,8 +83,7 @@ export const PoolActionInfoList = ({
       />
     )}
     <SlippageToleranceActionInfo
-      maxSlippage={form.values.slippage}
-      onChanged={slippage => slippageType && form.update({ slippage: slippage[slippageType] }, { mode: 'immediate' })}
+      maxSlippage={form.context.slippage}
       type={slippageType}
       userAddress={userAddress}
       size="small"

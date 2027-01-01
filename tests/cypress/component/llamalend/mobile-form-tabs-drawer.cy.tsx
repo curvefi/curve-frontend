@@ -2,10 +2,9 @@ import { ComponentTestWrapper } from '@cy/support/helpers/ComponentTestWrapper'
 import { closeDrawer } from '@cy/support/helpers/data-table.helpers'
 import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { oneMobileViewport } from '@cy/support/ui'
+import type { EmptyParams } from '@evm-ui/queries/query-types'
 import { FormPlacementProvider } from '@ui/features/form-context/FormPlacementProvider'
 import { FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
-
-type EmptyParams = Record<string, never>
 
 const menu = [
   { value: 'loan-increase', label: 'Borrow', component: () => <div data-testid="borrow-panel">Borrow form</div> },

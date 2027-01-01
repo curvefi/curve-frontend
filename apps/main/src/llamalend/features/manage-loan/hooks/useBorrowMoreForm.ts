@@ -1,18 +1,12 @@
 import { useEffect, useMemo } from 'react'
 import { useConnection } from 'wagmi'
-import { LEVERAGE } from '@/llamalend/constants'
 import { useMaxBorrowMoreValues } from '@/llamalend/features/manage-loan/hooks/useMaxBorrowMoreValues'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import type { UserBorrowEvents } from '@/llamalend/features/user-position-history/hooks/useUserBorrowEvents'
 import { useBorrowMoreEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import {
-  getMarketLeverageSlippage,
-  hasZapV2,
-  isPositionLeveraged,
-  isRouteProviderRequired,
-} from '@/llamalend/llama.utils'
-import type { MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
+import { getMarketSlippageType, hasZapV2, isPositionLeveraged, isRouteProviderRequired } from '@/llamalend/llama.utils'
+import type { LoanFormContext, MarketTemplate, NetworkDict } from '@/llamalend/llamalend.types'
 import { useBorrowMoreMutation } from '@/llamalend/mutations/borrow-more.mutation'
 import { useBorrowMoreControllerApproval } from '@/llamalend/queries/borrow-more/borrow-more-controller-approval.query'
 import {
@@ -35,15 +29,15 @@ import { useLowSolvencyAction } from '@/llamalend/widgets/action-card/hooks/useL
 import { marketFormActions } from '@/llamalend/widgets/action-card/marketFormActions'
 import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
-import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import type { RouteResponse } from '@evm-ui/queries/router-api/types'
 import type { Decimal } from '@primitives/decimal.utils'
 import { type Nullish, maybe, pick } from '@primitives/objects.utils'
 import type { RouteProvider } from '@primitives/router.utils'
-import { useCallbackSync, useFormSync, useOnChangeCallback } from '@ui/features/forms'
+import { useCallbackSync, useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { futureOrCurrentQ, mapQuery, q, type QueryProp, type Range } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { usePreviousValue } from '@ui/hooks/usePreviousValue'
 import { decimalSum } from '@ui/lib/decimal'
 import { useMarketContext } from '../../market-context'
@@ -91,19 +85,14 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })
   const disabledAlert = (marketAlert?.isBorrowDisabled ? marketAlert : undefined) ?? lowSolvency.disabledAlert
-  const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
+  const slippageType = getMarketSlippageType(chainId, controllerAddress)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType])
 
   const { borrowToken, collateralToken } = tokens
 
-  const inputs = useFormValues<
-    BorrowMoreFormValues,
-    UserMarketParams<ChainId> & {
-      allowedRouteProviders: readonly RouteProvider[] | undefined
-      slippageType: typeof LEVERAGE
-    }
-  >({
-    defaultValues: { ...userDefaultValues, leverageEnabled: undefined, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
+  const inputs = useFormValues<BorrowMoreFormValues, LoanFormContext<ChainId>>({
+    defaultValues: { ...userDefaultValues, leverageEnabled: undefined },
+    context: { chainId, marketId, slippage, userAddress, allowedRouteProviders },
   })
   const max = useMaxBorrowMoreValues({ params: inputs.params, collateralTokenAddress: collateralToken?.address })
 
@@ -113,10 +102,8 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     error: borrowError,
   } = useBorrowMoreMutation({
     network: networks[chainId],
-    marketId,
+    context: inputs.context,
     onReset: () => inputs.reset(userDefaultValues),
-    userAddress,
-    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -130,7 +117,6 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
 
   // some borrow queries depend on LL internal cache for expected collateral, reset when new market data arrives
   useOnChangeCallback(market, () => resetBorrowMoreExpectedCollateral(params))
-  useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
 
   const isEquityLeverageFlag = useLlamalendEquityLeverage()
   // `leverageEnabled` is preset from the position history: zap-leveraged positions start enabled.
@@ -173,6 +159,7 @@ export const useBorrowMoreForm = <ChainId extends LlamaChainId>({
     form,
     values,
     params,
+    slippageType,
     isPending,
     isLoading: marketQuery.isLoading || form.isLoading || formActions.isLoading,
     onSubmit,

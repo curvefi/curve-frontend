@@ -3,8 +3,8 @@ import { useConnection } from 'wagmi'
 import { useMarketAlert } from '@/llamalend/features/market-list/hooks/useMarketAlert'
 import { useCreateLoanEquityLeverage } from '@/llamalend/hooks/useEquityLeverage'
 import { useMarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
-import { getMarketLeverageSlippage, hasZapV2, isLeverageAllowed } from '@/llamalend/llama.utils'
-import type { NetworkDict } from '@/llamalend/llamalend.types'
+import { getMarketSlippageType, hasZapV2, isLeverageAllowed } from '@/llamalend/llama.utils'
+import type { LoanFormContext, NetworkDict } from '@/llamalend/llamalend.types'
 import { useCreateLoanControllerApproval } from '@/llamalend/queries/create-loan/create-loan-controller-approval.query'
 import { getCreateLoanEstimateGasOptions } from '@/llamalend/queries/create-loan/create-loan-estimate-gas.query'
 import {
@@ -20,20 +20,20 @@ import type { IChainId as LlamaChainId } from '@curvefi/llamalend-api/lib/interf
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { RouteResponse } from '@evm-ui/queries/router-api/types'
 import type { Decimal } from '@primitives/decimal.utils'
-import { pick } from '@primitives/objects.utils'
 import { useCallbackSync, useFormSync, useOnChangeCallback } from '@ui/features/forms'
 import { useFormValidation } from '@ui/features/forms/useFormValidation'
 import { useFormValues } from '@ui/features/forms/useFormValues'
 import { combineQueryState } from '@ui/features/queries/combine'
 import { futureOrCurrentQ, mapQuery, q, type Range } from '@ui/features/queries/util'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { decimalSum } from '@ui/lib/decimal'
-import { LEVERAGE, LoanPreset, PRESET_RANGES } from '../../../constants'
+import { LoanPreset, PRESET_RANGES } from '../../../constants'
 import { useCreateLoanMutation } from '../../../mutations/create-loan.mutation'
 import { useCreateLoanIsApproved } from '../../../queries/create-loan/create-loan-approved.query'
 import { invalidateCreateLoanRouteQueries } from '../../../queries/create-loan/create-loan-route-invalidation'
 import { createLoanFormValidationSuite } from '../../../queries/validation/borrow.validation'
 import { useMarketContext } from '../../market-context'
-import { type CreateLoanFormValues } from '../types'
+import type { CreateLoanFormValues } from '../types'
 import { useFullRepayPriceImpact } from './useFullRepayPriceImpact'
 import { useIsHighLiquidationRisk } from './useIsHighLiquidationRisk'
 import { useMaxTokenValues } from './useMaxTokenValues'
@@ -59,7 +59,8 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     allowedRouteProviders,
   } = useMarketContext<ChainId>()
   const { address: userAddress } = useConnection()
-  const defaultSlippage = getMarketLeverageSlippage(chainId, controllerAddress)
+  const slippageType = getMarketSlippageType(chainId, controllerAddress)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType])
   const marketAlert = useMarketAlert(chainId, controllerAddress, marketType)
   const lowSolvency = useLowSolvencyAction({ controllerAddress, marketType, chainId })
   const disabledAlert = (marketAlert?.isBorrowDisabled ? marketAlert : undefined) ?? lowSolvency.disabledAlert
@@ -72,9 +73,9 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     routeId: undefined,
   } satisfies Partial<CreateLoanFormValues>
 
-  const inputs = useFormValues<CreateLoanFormValues>({
-    defaultValues: { ...userDefaultValues, leverageEnabled: false, slippage: defaultSlippage },
-    context: { chainId, marketId, userAddress, allowedRouteProviders, slippageType: LEVERAGE },
+  const inputs = useFormValues<CreateLoanFormValues, LoanFormContext<ChainId>>({
+    defaultValues: { ...userDefaultValues, leverageEnabled: false },
+    context: { chainId, marketId, slippage, userAddress, allowedRouteProviders },
   })
   const isLeverageAvailable = isLeverageAllowed(chainId, controllerAddress)
 
@@ -86,10 +87,8 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     error: creationError,
   } = useCreateLoanMutation({
     network: networks[chainId],
-    marketId,
+    context: inputs.context,
     onReset: () => inputs.reset(userDefaultValues),
-    userAddress,
-    allowedRouteProviders,
   })
 
   const form = useFormValidation({
@@ -106,8 +105,6 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
 
   // some loan queries depend on LL internal cache for expected collateral, reset when new market data arrives
   useOnChangeCallback(market, () => resetCreateLoanExpectedCollateral(params))
-  // use the default market slippage, unless the user changed it in this form
-  useFormSync(form, { slippage: defaultSlippage }, !form.isTouched('slippage'))
   // Clear leverage state if leverage is not allowed on the loaded market
   useFormSync(form, { leverageEnabled: false, routeId: undefined }, isLeverageAvailable === false)
 
@@ -134,6 +131,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
     form,
     values,
     params,
+    slippageType,
     isPending,
     isLoading: form.isLoading || formActions.isLoading,
     userAddress,
@@ -173,7 +171,7 @@ export function useCreateLoanForm<ChainId extends LlamaChainId>({
       tokenIn: borrowToken,
       tokenOut: collateralToken,
       amountIn: decimalSum(params.debt, params.userBorrowed),
-      ...pick(params, 'slippage'),
+      slippage,
       enabled: params.leverageEnabled && !!hasZapV2(market),
       onChange: async (route: RouteResponse | undefined) => {
         form.update({ routeId: route?.id }, { mode: 'immediate' })

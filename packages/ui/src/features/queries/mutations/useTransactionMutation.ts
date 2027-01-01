@@ -7,7 +7,12 @@ import { t } from '@ui/lib/i18n'
 import { logError, logMutation, logSuccess } from '@ui/lib/logging'
 import { assertValidity, type ValidationSuite } from '@ui/lib/validation/lib'
 
-export type TransactionMutationOptions<TVariables extends object, TContext extends object = object, TData = unknown> = {
+export type TransactionMutationOptions<
+  TVariables extends object,
+  TContext extends object = object,
+  TData = unknown,
+  TParams extends object = object,
+> = {
   /** Unique key for the mutation */
   mutationKey: readonly unknown[]
   /**
@@ -26,8 +31,8 @@ export type TransactionMutationOptions<TVariables extends object, TContext exten
   mutationFn: (variables: TVariables, context: TContext) => Promise<TData>
   /** Validation suite to validate variables before mutationFn is called. */
   validationSuite: ValidationSuite
-  /** Additional fields to pass to the validation suite beyond the variables. */
-  validationParams: Record<string, unknown>
+  /** Transaction parameters captured alongside the form values at submission. */
+  context: TParams
   /** Wallet address included in validation and error reporting, when available. */
   userAddress?: string
   /** Message to display on success */
@@ -39,37 +44,42 @@ export type TransactionMutationOptions<TVariables extends object, TContext exten
 }
 
 /** Shared transaction lifecycle with validation, context, success notifications, and error handling. */
-export function useTransactionMutation<TVariables extends object, TContext extends object = object, TData = unknown>({
+export function useTransactionMutation<
+  TVariables extends object,
+  TContext extends object = object,
+  TData = unknown,
+  TParams extends object = object,
+>({
   mutationKey,
   buildContext,
   mutationFn,
   validationSuite,
-  validationParams,
+  context: params,
   userAddress,
   successMessage,
   syncWithChain,
   onReset,
-}: TransactionMutationOptions<TVariables, TContext, TData>) {
+}: TransactionMutationOptions<TVariables & NoInfer<TParams>, TContext, TData, TParams>) {
   // Track our own error state because errors thrown in onMutate don't populate React Query's error.
   const [error, setError] = useState<Error | null>(null)
 
   const { mutate, mutateAsync, data, isPending, isSuccess, status } = useMutation({
     mutationKey,
-    onMutate: (variables: TVariables) => {
+    onMutate: (variables: TVariables & TParams) => {
       setError(null) // Clear local error at the start of a new mutation attempt.
 
-      const params = { userAddress, ...validationParams, ...variables, mutationKey }
-      assertValidity(validationSuite, params)
+      assertValidity(validationSuite, variables)
       const context = buildContext(variables) // throws before logging if context requirements are not met
 
-      logMutation(mutationKey, params)
-      addBreadcrumb('Transaction mutation starting', 'mutation', params)
+      const details = { ...variables, mutationKey }
+      logMutation(mutationKey, details)
+      addBreadcrumb('Transaction mutation starting', 'mutation', details)
 
       // Return context to make it available in all callbacks (except mutationFn, we have to reconstruct there)
       return context
     },
     // Reconstruct context because mutationFn doesn't receive onMutate's return. buildContext must be deterministic and have no side effects.
-    mutationFn: async (variables: TVariables) => await mutationFn(variables, buildContext(variables)),
+    mutationFn: async (variables: TVariables & TParams) => await mutationFn(variables, buildContext(variables)),
     onSuccess: async (data, variables, context) => {
       logSuccess(mutationKey, { data, variables })
       onReset?.()
@@ -95,5 +105,13 @@ export function useTransactionMutation<TVariables extends object, TContext exten
     },
   })
 
-  return { mutate, mutateAsync, data, error, isPending, isSuccess, status }
+  return {
+    mutate: (values: TVariables) => mutate({ userAddress, ...values, ...params }),
+    mutateAsync: (values: TVariables) => mutateAsync({ userAddress, ...values, ...params }),
+    data,
+    error,
+    isPending,
+    isSuccess,
+    status,
+  }
 }

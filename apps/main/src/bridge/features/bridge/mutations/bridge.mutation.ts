@@ -22,14 +22,13 @@ export const useBridgeMutation = ({ chainId, ...props }: BridgeOptions) => {
       return await curve.fastBridge.bridge(amount).then(({ hash }) => ({ hash: hash as Hex }))
     },
     validationSuite: bridgeFormValidationSuite,
-    validationParams: { chainId },
+    context: { chainId },
     pendingMessage: mutation => t`Bridging... ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     successMessage: mutation => t`Bridged! ${formatToken(mutation.amount, 'crvUSD', 'amount')}`,
     ...props,
   })
 
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  const onSubmit = useCallback(async (form: BridgeForm) => mutate(form as BridgeMutation), [mutate])
+  const onSubmit = useCallback((form: BridgeForm) => mutate(form as BridgeMutation), [mutate])
 
   return { onSubmit, mutate, error, isPending }
 }

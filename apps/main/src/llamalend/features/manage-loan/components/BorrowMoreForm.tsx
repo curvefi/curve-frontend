@@ -41,6 +41,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
   const {
     form,
     values,
+    slippageType,
     params,
     isPending,
     isLoading,
@@ -79,8 +80,7 @@ export const BorrowMoreForm = <ChainId extends IChainId>({
   const settings = (
     <LoanActionSettings
       show={values.leverageEnabled === true}
-      slippage={values.slippage}
-      onSlippageChange={slippage => updateForm({ slippage }, { mode: 'immediate' })}
+      slippageType={slippageType}
       routes={routes}
       exchangeRate={exchangeRate}
       priceImpact={priceImpact}

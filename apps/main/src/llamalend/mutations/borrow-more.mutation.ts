@@ -1,7 +1,6 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { formatTokenAmounts } from '@/llamalend/llama.utils'
-import { MarketTemplate } from '@/llamalend/llamalend.types'
+import type { LoanFormContext, MarketTemplate } from '@/llamalend/llamalend.types'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { fetchBorrowMoreControllerApproval } from '@/llamalend/queries/borrow-more/borrow-more-controller-approval.query'
 import { fetchBorrowMoreIsApproved } from '@/llamalend/queries/borrow-more/borrow-more-is-approved.query'
@@ -11,21 +10,19 @@ import {
 } from '@/llamalend/queries/borrow-more/borrow-more-query.helpers'
 import {
   type BorrowMoreForm,
-  BorrowMoreMutation,
+  type BorrowMoreMutation,
   borrowMoreMutationValidationSuite,
+  type CompleteBorrowMoreForm,
 } from '@/llamalend/queries/validation/borrow-more.validation'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
 import { waitForApproval } from '@evm-ui/utils'
-import { type Address, type Hex } from '@primitives/address.utils'
-import type { RouteProvider } from '@primitives/router.utils'
+import type { Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
 
 type BorrowMoreOptions = {
-  marketId: string | undefined
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   onReset: () => void
-  userAddress: Address | undefined
-  allowedRouteProviders: readonly RouteProvider[] | undefined
+  context: LoanFormContext
 }
 
 const approveBorrowMore = async (
@@ -61,34 +58,22 @@ const borrowMore = async (
   }
 }
 
-export const useBorrowMoreMutation = ({
-  network,
-  network: { chainId },
-  marketId,
-  userAddress,
-  allowedRouteProviders,
-  ...props
-}: BorrowMoreOptions) => {
+export const useBorrowMoreMutation = (options: BorrowMoreOptions) => {
   const config = useConfig()
-  const { mutate, error, isPending } = useMarketMutation<BorrowMoreMutation>({
-    network,
+  const { chainId, marketId, userAddress, allowedRouteProviders } = options.context
+  const { mutate, error, isPending } = useMarketMutation<CompleteBorrowMoreForm, LoanFormContext>({
+    ...options,
     isLoanAction: true,
-    marketId,
     mutationKey: [{ chainId, marketId, userAddress, name: 'borrowMore' }] as const,
-    mutationFn: async (variables, { market, userAddress: walletAddress }) => {
+    mutationFn: async (variables, { market }) => {
       await waitForApproval({
-        isApproved: () =>
-          fetchBorrowMoreControllerApproval(
-            { chainId, marketId, userAddress: walletAddress, leverageEnabled: variables.leverageEnabled },
-            { staleTime: 0 },
-          ),
+        isApproved: () => fetchBorrowMoreControllerApproval(variables, { staleTime: 0 }),
         onApprove: async () => (await market.leverageZapV2.setControllerApproval()) as Hex[],
         message: t`Approved leverage delegation`,
         config,
       })
       await waitForApproval({
-        isApproved: async () =>
-          await fetchBorrowMoreIsApproved({ marketId, chainId, userAddress, ...variables }, { staleTime: 0 }),
+        isApproved: async () => await fetchBorrowMoreIsApproved(variables, { staleTime: 0 }),
         onApprove: async () => await approveBorrowMore(market, variables),
         message: t`Approved borrow more`,
         config,
@@ -98,10 +83,9 @@ export const useBorrowMoreMutation = ({
     validationSuite: borrowMoreMutationValidationSuite(allowedRouteProviders),
     pendingMessage: (mutation, { market }) => t`Borrowing more... ${formatTokenAmounts(market, mutation)}`,
     successMessage: (mutation, { market }) => t`Borrowed more! ${formatTokenAmounts(market, mutation)}`,
-    ...props,
   })
 
-  const onSubmit = useCallback((form: BorrowMoreForm) => mutate(form as BorrowMoreMutation), [mutate])
+  const onSubmit = (form: BorrowMoreForm) => mutate(form as CompleteBorrowMoreForm)
 
   return { onSubmit, mutate, error, isPending }
 }

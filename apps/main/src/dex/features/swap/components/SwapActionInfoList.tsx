@@ -1,5 +1,3 @@
-import { getSlippageType } from '@/dex/components/PagePool/utils'
-import { usePoolContext } from '@/dex/features/pool-context'
 import { useSwapEstimateGas } from '@/dex/queries/swap/swap-estimate-gas.query'
 import { maybe } from '@primitives/objects.utils'
 import { PoolActionInfoList } from '@ui/features/pool-forms/PoolActionInfoList'
@@ -15,6 +13,7 @@ export const SwapActionInfoList = ({
   fromSymbol,
   toSymbol,
   userAddress,
+  slippageType,
 }: ReturnType<typeof useSwapForm>) => {
   const { slippage, decimals, toIndex } = form.params
   return (
@@ -30,7 +29,7 @@ export const SwapActionInfoList = ({
       priceImpact={priceImpact}
       gas={useSwapEstimateGas(form.params)}
       form={form}
-      slippageType={getSlippageType(usePoolContext().pool.data)}
+      slippageType={slippageType}
       userAddress={userAddress}
       fromSymbol={fromSymbol}
       toSymbol={toSymbol}

@@ -6,7 +6,6 @@ import {
   CLAIM_FEES_TOKENS,
   CLAIM_TOKEN_ADDRESSES,
   type ClaimFeesMutation,
-  type ClaimFeesQuery,
   type ClaimFeesToken,
 } from '@/dao/components/PageVeCrv/queries/claim-fees.types'
 import { claimFeesValidationSuite } from '@/dao/components/PageVeCrv/queries/claim-fees.validation'
@@ -14,27 +13,32 @@ import { invalidateClaimableFees } from '@/dao/components/PageVeCrv/queries/clai
 import type { ChainId } from '@/dao/types/dao.types'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
+import type { UserChainParams, UserChainQuery } from '@evm-ui/queries/query-types'
 import { type TransactionContext, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
-import type { Address, Hex } from '@primitives/address.utils'
+import type { Hex } from '@primitives/address.utils'
+import { assert } from '@primitives/objects.utils'
 import { t } from '@ui/lib/i18n'
 
-type ClaimFeesContext = TransactionContext & Omit<ClaimFeesQuery, 'token'>
+type ClaimFeesContext = TransactionContext & UserChainQuery<ChainId>
 type ClaimFeesResult = { hash: Hex; chainId: ChainId }
 
-export const useClaimFeesMutation = ({
-  chainId,
-  userAddress,
-}: {
-  chainId: ChainId
-  userAddress: Address | undefined
-}) => {
+export const useClaimFeesMutation = ({ chainId, userAddress }: UserChainParams<ChainId>) => {
   const config = useConfig()
   const [claimingToken, setClaimingToken] = useState<ClaimFeesToken>()
-  const { mutate, error, isPending } = useEvmMutation<ClaimFeesMutation, ClaimFeesContext, ClaimFeesResult>({
+  const { mutate, error, isPending } = useEvmMutation<
+    ClaimFeesMutation,
+    UserChainParams<ChainId>,
+    ClaimFeesContext,
+    ClaimFeesResult
+  >({
     mutationKey: [{ chainId, userAddress, name: 'claimFees' }] as const,
     validationSuite: claimFeesValidationSuite,
-    validationParams: { chainId, userAddress },
-    buildContext: (_, context) => ({ ...context, chainId, userAddress: context.wallet.address }),
+    context: { chainId, userAddress },
+    buildContext: ({ chainId }, context) => ({
+      ...context,
+      chainId: assert(chainId, 'Missing chain ID'),
+      userAddress: context.wallet.address,
+    }),
     mutationFn: async ({ token }, { chainId, userAddress }) => {
       const { boosting } = requireLib('curveApi')
       const claimMethods = { '3CRV': boosting.claimFees, crvUSD: boosting.claimFeesCrvUSD } satisfies Record<

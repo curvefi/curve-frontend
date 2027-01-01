@@ -2,7 +2,7 @@ import { parseUnits, toHex } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
 import { oneBool, oneDecimal, oneOf } from '@cy/support/generators'
-import { TEST_ETH_FUND_AMOUNT, TEST_POOLS, TEST_SLIPPAGE } from '@cy/support/helpers/dex/curve.helpers'
+import { TEST_ETH_FUND_AMOUNT, TEST_POOLS, setTestPoolSlippage } from '@cy/support/helpers/dex/curve.helpers'
 import { PoolTestCase } from '@cy/support/helpers/dex/PoolTestCase'
 import {
   checkPoolSwapDetails,
@@ -20,12 +20,12 @@ import { TIMEOUTS } from '@cy/support/timeout-categories'
 import { skipTestsAfterFailure } from '@cy/support/ui'
 import { Chain } from '@primitives/network.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
-import { constQ } from '@ui/features/queries/util'
 
 const FUND_AMOUNT = '100'
 const SWAP_AMOUNT_RANGE = [1, 5] as const
 
 describe('Pool Swap (RPC)', () => {
+  beforeEach(setTestPoolSlippage)
   skipTestsAfterFailure()
 
   const chainId = Chain.Ethereum
@@ -70,12 +70,7 @@ describe('Pool Swap (RPC)', () => {
   it('quotes, approves and swaps an amount, then refreshes wallet balances', () => {
     cy.mount(
       <PoolTestCase vnet={getVirtualNetwork()} account={privateKey} chainId={chainId} poolAddress={pool.address}>
-        <SwapTab
-          maxSlippage={TEST_SLIPPAGE}
-          poolAlert={null}
-          seed={constQ(false)}
-          params={{ network: 'ethereum', poolAddress: pool.address }}
-        />
+        <SwapTab poolAlert={null} />
       </PoolTestCase>,
     )
     if (isWrapped) cy.get('[data-testid="pool-swap-wrapped-checkbox"] input', TIMEOUTS['tenderly.contractRead']).check()

@@ -4,8 +4,8 @@ import { SwapForm } from '@ui/features/pool-forms/swap/SwapForm'
 import { useSwapForm } from '../hooks/useSwapForm'
 import { SwapActionInfoList } from './SwapActionInfoList'
 
-export const SwapTab = ({ maxSlippage, poolAlert }: TransferProps) => {
-  const props = useSwapForm({ maxSlippage })
+export const SwapTab = ({ poolAlert }: Pick<TransferProps, 'poolAlert'>) => {
+  const props = useSwapForm()
   return (
     <SwapForm
       {...props}

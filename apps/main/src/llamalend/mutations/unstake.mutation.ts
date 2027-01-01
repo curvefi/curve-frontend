@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import {
   UnstakeForm,
@@ -28,7 +27,7 @@ export const useUnstakeMutation = ({
   const { mutate, error, isPending } = useMarketMutation<UnstakeMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'unstake' }] as const,
     mutationFn: async (variables, { market }) => {
       const lendMarket = requireVault(market)
@@ -42,10 +41,7 @@ export const useUnstakeMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback(
-    ({ isFull = false, unstakeShares = '0' }: UnstakeForm) => mutate({ isFull, unstakeShares }),
-    [mutate],
-  )
+  const onSubmit = ({ isFull = false, unstakeShares = '0' }: UnstakeForm) => mutate({ isFull, unstakeShares })
 
   return { onSubmit, mutate, error, isPending }
 }

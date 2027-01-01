@@ -39,7 +39,7 @@ export const useCreatePoolMutation = ({
       account: assert(account, t`Connect a Stellar wallet`),
     }),
     validationSuite: createPoolValidationSuite,
-    validationParams: { network, factory, implementationIndex, account, wasmHash },
+    context: { network, factory, implementationIndex, account, wasmHash },
     mutationFn: async ({ values, ...params }: CreatePoolMutation, context): Promise<CreatedPool> => {
       const transaction = await withPendingToast(
         fetchCreatePoolSimulation({ ...params, ...context }, { staleTime: 0 }),

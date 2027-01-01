@@ -66,6 +66,7 @@ export function useFormValues<TValues extends object, TContext extends object = 
 
   return {
     values,
+    context,
     params: useShallowData<TValues & TContext>({ ...params, ...context }),
     resetVersion,
     touchedFields: fromEntries<keyof TValues, true>([...touched].map(field => [field, true])),

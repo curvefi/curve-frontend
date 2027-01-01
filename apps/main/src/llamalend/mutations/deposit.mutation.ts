@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { fetchDepositIsApproved } from '@/llamalend/queries/supply/supply-deposit-approved.query'
@@ -43,13 +42,12 @@ export const useDepositMutation = ({
   const { mutate, error, isPending } = useMarketMutation<DepositMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'deposit' }] as const,
     mutationFn: async (variables, { market }) => {
       const lendMarket = requireVault(market)
       await waitForApproval({
-        isApproved: async () =>
-          await fetchDepositIsApproved({ chainId, marketId, userAddress, ...variables }, { staleTime: 0 }),
+        isApproved: async () => await fetchDepositIsApproved(variables, { staleTime: 0 }),
         onApprove: async () => await approveDeposit(lendMarket, variables),
         message: t`Approved deposit`,
         config,
@@ -70,7 +68,7 @@ export const useDepositMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback((form: DepositForm) => mutate(form as DepositMutation), [mutate])
+  const onSubmit = (form: DepositForm) => mutate(form as DepositMutation)
 
   return { onSubmit, mutate, error, isPending }
 }

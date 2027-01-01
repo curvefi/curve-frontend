@@ -15,8 +15,7 @@ const usePoolClaimMutation = ({
   const config = useConfig()
   const { address: userAddress } = useConnection()
   return usePoolMutation<PoolClaimVariables>({
-    chainId,
-    poolAddress,
+    context: { chainId, poolAddress, userAddress },
     mutationKey: [{ name: action, chainId, poolAddress, userAddress }] as const,
     mutationFn: async (_, { pool }) => ({ hash: (await pool[action]()) as Hex }),
     validationSuite: poolClaimMutationValidationSuite,

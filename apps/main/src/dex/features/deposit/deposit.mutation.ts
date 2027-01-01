@@ -1,38 +1,31 @@
-import { useCallback } from 'react'
-import { useConfig, useConnection } from 'wagmi'
+import { useConfig } from 'wagmi'
 import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchDepositIsApproved } from '@/dex/queries/deposit/deposit-approved.query'
 import { waitForApproval } from '@evm-ui/utils'
-import type { Address, Hex } from '@primitives/address.utils'
+import type { Hex } from '@primitives/address.utils'
 import { depositMethod, getPoolAmounts, type PoolDepositForm } from '@ui/features/pool-forms/pool-form.utils'
 import { t } from '@ui/lib/i18n'
 import { userDepositParamsValidationSuite } from './deposit.validation'
-import type { DepositMutation } from './types'
+import type { DepositContext, DepositMutation } from './types'
 
 export const useDepositMutation = ({
-  chainId,
-  poolAddress,
+  context,
   tokenCount,
   onReset,
 }: {
-  chainId: number
-  poolAddress: Address
+  context: DepositContext
   tokenCount: number
   onReset?: () => void
 }) => {
-  const { address: userAddress } = useConnection()
+  const { chainId, poolAddress, userAddress } = context
   const config = useConfig()
-  const { mutate, error, isPending, isSuccess, status } = usePoolMutation<DepositMutation>({
-    chainId,
-    poolAddress,
+  const { mutate, error, isPending, isSuccess, status } = usePoolMutation<DepositMutation, DepositContext>({
+    context,
     mutationKey: [{ name: 'deposit', chainId, poolAddress, userAddress }] as const,
-    mutationFn: async ({ amounts, slippage, isWrapped, decimals }, { pool, userAddress }) => {
+    mutationFn: async (params, { pool }) => {
+      const { amounts, slippage, isWrapped } = params
       await waitForApproval({
-        isApproved: async () =>
-          await fetchDepositIsApproved(
-            { chainId, poolAddress, userAddress, isWrapped, decimals, slippage, amounts },
-            { staleTime: 0 },
-          ),
+        isApproved: async () => await fetchDepositIsApproved(params, { staleTime: 0 }),
         onApprove: async () => (await pool[`${depositMethod(isWrapped)}Approve`](amounts)) as Hex[],
         message: t`Approved deposit`,
         config,
@@ -45,10 +38,7 @@ export const useDepositMutation = ({
     onReset,
   })
 
-  const onSubmit = useCallback(
-    (values: PoolDepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) } as DepositMutation),
-    [mutate, tokenCount],
-  )
+  const onSubmit = (values: PoolDepositForm) => mutate({ ...values, amounts: getPoolAmounts(values, tokenCount) })
 
   return { error, isPending, isSuccess, status, onSubmit, mutate }
 }

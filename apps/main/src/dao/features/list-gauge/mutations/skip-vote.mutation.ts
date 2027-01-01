@@ -40,7 +40,7 @@ export const useSkipVoteMutation = ({ onReset }: { onReset: () => void }) => {
       return { hash }
     },
     validationSuite: skipVoteValidationSuite,
-    validationParams: {},
+    context: {},
     pendingMessage: () => t`Listing gauge...`,
     successMessage: () => t`Gauge listed`,
     onReset,

@@ -15,12 +15,7 @@ export type PoolTokenField = PoolAmountField | PoolMaxAmountField
 export type PoolTokenValues = Record<PoolAmountField, Decimal | undefined>
 export type PoolTokenComputed = Record<PoolMaxAmountField, Decimal | undefined>
 
-export type PoolDepositValues = PoolTokenValues & {
-  isBalanced: boolean
-  isWrapped: boolean
-  tokenIndex: number
-  slippage: Decimal
-}
+export type PoolDepositValues = PoolTokenValues & { isBalanced: boolean; isWrapped: boolean; tokenIndex: number }
 export type PoolDepositQuote = {
   decimals: number[] | undefined
   expectedLp: Decimal | undefined

@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import {
   type WithdrawForm,
@@ -28,7 +27,7 @@ export const useWithdrawMutation = ({
   const { mutate, error, isPending } = useMarketMutation<WithdrawMutation>({
     network,
     isLoanAction: false,
-    marketId,
+    context: { chainId, marketId, userAddress },
     mutationKey: [{ chainId, marketId, userAddress, name: 'withdraw' }] as const,
     mutationFn: async ({ userVaultShares, withdrawAmount, isFull }, { market }) => {
       const lendMarket = requireVault(market)
@@ -50,12 +49,8 @@ export const useWithdrawMutation = ({
     ...props,
   })
 
-  const onSubmit = useCallback(
-    // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-    async ({ withdrawAmount = '0', userVaultShares = '0', isFull, ...form }: WithdrawForm) =>
-      mutate({ ...form, userVaultShares, withdrawAmount, isFull } as WithdrawMutation),
-    [mutate],
-  )
+  const onSubmit = ({ withdrawAmount = '0', userVaultShares = '0', isFull, ...form }: WithdrawForm) =>
+    mutate({ ...form, userVaultShares, withdrawAmount, isFull } as WithdrawMutation)
 
   return { onSubmit, mutate, error, isPending }
 }

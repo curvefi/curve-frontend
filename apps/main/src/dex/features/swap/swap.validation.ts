@@ -99,14 +99,14 @@ export const userSwapParamsValidationSuite = createValidationSuite(({ userAddres
   evmAddressValidationGroup({ evmAddress: userAddress })
 })
 
-export const swapFormValidationSuite = createValidationSuite((values: SwapFormValues) => {
-  const { inputAmount, outputAmount, fromIndex, toIndex, decimals, maxAmount, expectedOutput, slippage } = values
+const validateSwapForm = (values: SwapFormValues, slippage: SwapParams['slippage']) => {
+  const { inputAmount, outputAmount, fromIndex, toIndex, decimals, maxAmount, expectedOutput } = values
   validateTokens(values)
   validateEditedSide(values.editedSide)
   validateReceive(values)
   validateAmount('inputAmount', inputAmount, decimals?.[fromIndex])
   validateAmount('outputAmount', outputAmount, decimals?.[toIndex])
-  validateSlippage(values)
+  validateSlippage({ slippage })
   test('maxAmount', 'Wallet balance is unavailable', () => {
     enforce(maxAmount).isDecimal().gte(0)
   })
@@ -122,9 +122,12 @@ export const swapFormValidationSuite = createValidationSuite((values: SwapFormVa
   test('expectedOutput', 'Minimum received must be positive', () => {
     enforce(minimum).isDecimal().gt(0)
   })
-})
+}
+
+export const swapFormValidationSuite = (slippage: Decimal) =>
+  createValidationSuite((values: SwapFormValues) => validateSwapForm(values, slippage))
 
 export const swapMutationValidationSuite = createValidationSuite((params: SwapFormValues & UserSwapParams) => {
   userSwapParamsValidationSuite.run(params)
-  swapFormValidationSuite.run(params)
+  validateSwapForm(params, params.slippage)
 })

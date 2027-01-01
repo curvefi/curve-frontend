@@ -1,60 +1,44 @@
-import { useCallback } from 'react'
 import { useConfig } from 'wagmi'
+import type { MarketMutationContext, SlippageParams } from '@/llamalend/llamalend.types'
 import { useMarketMutation } from '@/llamalend/mutations/useMarketMutation'
 import { fetchCloseIsApproved } from '@/llamalend/queries/close-loan/close-loan-is-approved.query'
 import { getLoanImplementation } from '@/llamalend/queries/market/market.query-helpers'
-import type { CloseLoanParams } from '@/llamalend/queries/validation/manage-loan.types'
 import { closeLoanValidationSuite } from '@/llamalend/queries/validation/manage-loan.validation'
 import type { IChainId as LlamaChainId, INetworkName as LlamaNetworkId } from '@curvefi/llamalend-api/lib/interfaces'
+import type { EmptyParams } from '@evm-ui/queries/query-types'
 import { waitForApproval } from '@evm-ui/utils'
-import { type Address, type Hex } from '@primitives/address.utils'
-import type { Decimal } from '@primitives/decimal.utils'
+import type { Hex } from '@primitives/address.utils'
 import { t } from '@ui/lib/i18n'
 
+type ClosePositionContext = MarketMutationContext & SlippageParams
+
 type ClosePositionOptions = {
-  marketId: string | undefined
+  context: ClosePositionContext
   network: { blockchainId: LlamaNetworkId; chainId: LlamaChainId }
   onReset: () => void
-  userAddress: Address | undefined
 }
 
-export type CloseLoanMutation = { slippage: Decimal }
-
-/**
- * Hook for closing a market position by self liquidating the user's position
- * @param params - The user market params to close the position for
- * @returns Mutation object for closing the position
- */
-export const useClosePositionMutation = ({
-  network,
-  network: { chainId },
-  marketId,
-  userAddress,
-  ...props
-}: ClosePositionOptions) => {
+/** Closes the user's market position through self-liquidation. */
+export const useClosePositionMutation = (options: ClosePositionOptions) => {
   const config = useConfig()
-  const { mutate, error, isPending } = useMarketMutation<CloseLoanMutation>({
-    network,
+  const { chainId, marketId, userAddress } = options.context
+  const { mutate, error, isPending } = useMarketMutation<EmptyParams, ClosePositionContext>({
+    ...options,
     isLoanAction: true,
     mutationKey: [{ chainId, marketId, userAddress, name: 'close-position' }] as const,
-    marketId,
-    mutationFn: async ({ slippage }, { market }) => {
+    mutationFn: async (variables, { market }) => {
       await waitForApproval({
-        isApproved: async () => await fetchCloseIsApproved({ marketId, chainId, userAddress }, { staleTime: 0 }),
+        isApproved: async () => await fetchCloseIsApproved(variables, { staleTime: 0 }),
         onApprove: async () => (await getLoanImplementation(market).selfLiquidateApprove()) as Hex[],
         message: t`Approved closing position`,
         config,
       })
-      return { hash: (await getLoanImplementation(market).selfLiquidate(Number(slippage))) as Hex }
+      return { hash: (await getLoanImplementation(market).selfLiquidate(Number(variables.slippage))) as Hex }
     },
     pendingMessage: () => t`Closing position...`,
     successMessage: () => t`Position closed successfully!`,
     validationSuite: closeLoanValidationSuite,
-    ...props,
   })
 
-  // eslint-disable-next-line @typescript-eslint/require-await -- Existing violation before enabling this rule.
-  const onSubmit = useCallback(async ({ slippage }: CloseLoanParams) => mutate({ slippage: slippage! }), [mutate])
-
-  return { onSubmit, mutate, error, isPending }
+  return { onSubmit: mutate, error, isPending }
 }

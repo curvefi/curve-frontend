@@ -1,4 +1,3 @@
-import { LEVERAGE } from '@/llamalend/constants'
 import type { MarketRoutes } from '@/llamalend/hooks/useMarketRoutes'
 import { RouteProvidersAccordion } from '@evm-ui/widgets/RouteProvider/RouteProvidersAccordion'
 import Collapse from '@mui/material/Collapse'
@@ -9,9 +8,11 @@ import { formatNumber } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { PriceImpactActionInfo } from '@ui/features/forms/action-info/PriceImpactActionInfo'
+import type { SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import { SlippageToleranceActionInfo } from '@ui/features/forms/slippage/SlippageToleranceActionInfo'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
+import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { useSwitch } from '@ui/hooks/useSwitch'
 import { decimal } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
@@ -23,8 +24,7 @@ const { Spacing } = SizesAndSpaces
 
 /** Displays route and execution settings for LlamaLend leverage swaps. */
 export const LoanActionSettings = ({
-  slippage,
-  onSlippageChange,
+  slippageType,
   routes,
   show = true,
   exchangeRate,
@@ -33,8 +33,7 @@ export const LoanActionSettings = ({
   borrowSymbol,
   userAddress,
 }: {
-  slippage?: Decimal
-  onSlippageChange: (newSlippage: Decimal) => void
+  slippageType: SlippageType
   routes?: MarketRoutes
   show?: boolean
   exchangeRate?: QueryProp<Decimal | null>
@@ -44,6 +43,7 @@ export const LoanActionSettings = ({
   userAddress: Address | undefined
 }) => {
   const [isRoutesOpen, , , toggleRoutes] = useSwitch(false)
+  const slippage = useUserProfileStore(state => state.maxSlippage[slippageType])
 
   return (
     <Collapse in={show}>
@@ -52,15 +52,13 @@ export const LoanActionSettings = ({
         sx={{ backgroundColor: t => t.design.Layer[2].Fill, border: borderStyle, padding: Spacing.xs }}
       >
         {routes && <RouteProvidersAccordion isExpanded={isRoutesOpen} onToggle={toggleRoutes} {...routes} />}
-        {slippage && (
-          <SlippageToleranceActionInfo
-            maxSlippage={slippage}
-            type={LEVERAGE}
-            onChanged={({ leverage }) => onSlippageChange(leverage)}
-            size="small"
-            userAddress={userAddress}
-          />
-        )}
+        <SlippageToleranceActionInfo
+          key={slippageType}
+          maxSlippage={slippage}
+          type={slippageType}
+          size="small"
+          userAddress={userAddress}
+        />
         {exchangeRate && collateralSymbol && borrowSymbol && (
           <ActionInfo
             label={t`Exchange rate`}

@@ -28,7 +28,7 @@ export const useWithdrawLockMutation = ({
     mutationKey: [{ chainId, userAddress, name: 'lockCrv.withdraw' }] as const,
     mutationFn: async () => ({ hash: (await requireLib('curveApi').boosting.withdrawLockedCrv()) as Hex }),
     validationSuite: withdrawLockValidationSuite,
-    validationParams: { chainId, lockedAmount, unlockTime, currentDate },
+    context: { chainId, lockedAmount, unlockTime, currentDate },
     pendingMessage: () => t`Withdrawing locked CRV...`,
     successMessage: () => t`CRV withdrawal successful.`,
     syncWithChain,

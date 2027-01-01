@@ -7,7 +7,7 @@ import {
   seedPoolForWithdraw,
   TEST_ETH_FUND_AMOUNT,
   TEST_POOLS,
-  TEST_SLIPPAGE,
+  setTestPoolSlippage,
 } from '@cy/support/helpers/dex/curve.helpers'
 import { PoolTestCase } from '@cy/support/helpers/dex/PoolTestCase'
 import {
@@ -58,6 +58,7 @@ const checkPartialOneCoinWithdraw = (symbol: string) => {
 }
 
 describe('Pool Withdraw (RPC)', () => {
+  beforeEach(setTestPoolSlippage)
   skipTestsAfterFailure()
 
   const privateKey = generatePrivateKey()
@@ -77,7 +78,7 @@ describe('Pool Withdraw (RPC)', () => {
     const Tab = advanced ? AdvancedWithdrawTab : OneCoinWithdrawTab
     cy.mount(
       <PoolTestCase vnet={getVirtualNetwork()} account={privateKey} chainId={CHAIN_ID} poolAddress={pool.address}>
-        <Tab maxSlippage={TEST_SLIPPAGE} />
+        <Tab />
       </PoolTestCase>,
     )
     if (isWrapped) cy.get('[data-testid="pool-withdraw-wrapped-checkbox"] input').check()

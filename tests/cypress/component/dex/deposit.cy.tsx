@@ -1,4 +1,5 @@
 import { DepositTab } from '@/dex/features/deposit/components/DepositTab'
+import { setTestPoolSlippage } from '@cy/support/helpers/dex/curve.helpers'
 import {
   checkPoolDepositFormReset,
   poolDepositInput,
@@ -10,21 +11,14 @@ import { MockPoolTestWrapper } from '@cy/support/helpers/dex/MockPoolTestWrapper
 import { createDepositScenario } from '@cy/support/helpers/dex/mocks/deposit.mocks'
 import { getActionValue } from '@cy/support/helpers/llamalend/action-info.helpers'
 import { setupMockedComponentTest } from '@cy/support/helpers/llamalend/test-context.helpers'
-import type { Address } from '@primitives/address.utils'
+import { formatNumber } from '@primitives/number.utils'
 import type { DepositType } from '@ui/features/pool-forms/deposit/deposit-form.utils'
-import { constQ } from '@ui/features/queries/util'
 import { decimalMultiply, decimalSum } from '@ui/lib/decimal'
 
 const mountDeposit = ({ curve, pool }: ReturnType<typeof createDepositScenario>, type: DepositType = 'advanced') =>
   cy.mount(
     <MockPoolTestWrapper curve={curve} pool={pool}>
-      <DepositTab
-        type={type}
-        maxSlippage="0.5"
-        poolAlert={null}
-        seed={constQ(false)}
-        params={{ network: 'ethereum', poolAddress: pool.address as Address }}
-      />
+      <DepositTab type={type} />
     </MockPoolTestWrapper>,
   )
 
@@ -33,11 +27,12 @@ const testCases: (Parameters<typeof createDepositScenario>[0] & { title: string;
   { title: 'approves and submits', approved: false },
   { title: 'preserves balanced proportions on amount edits and Max', balanced: true },
   { title: 'switches tokens and preserves the selected token after deposit', tokenIndex: 1, useMax: true },
-  { title: 'applies slippage and restores the default after success', slippage: '1' },
+  { title: 'keeps the saved slippage after success and reopening', slippage: '1' },
   { title: 'derives seed amounts and deposits wrapped coins', seed: true, wrapped: true },
 ]
 
 describe('Pool Deposit (mocked)', () => {
+  beforeEach(setTestPoolSlippage)
   beforeEach(setupMockedComponentTest)
 
   testCases.forEach(({ title, validate, balanced, tokenIndex = 0, useMax, seed, ...options }) => {
@@ -96,7 +91,9 @@ describe('Pool Deposit (mocked)', () => {
       checkPoolDepositFormReset((tokenIndex ? [coins[tokenIndex]] : coins).map(coin => coin.address))
       if (balanced) cy.get('[data-testid="pool-deposit-balanced-checkbox"] input').should('be.checked')
       if (input.slippage !== '0.5') {
-        getActionValue('borrow-slippage', 'ui.render').should('equal', '0.50%')
+        getActionValue('borrow-slippage', 'ui.render').should('equal', formatNumber(input.slippage, 'percent.rate'))
+        mountDeposit(scenario)
+        getActionValue('borrow-slippage', 'ui.render').should('equal', formatNumber(input.slippage, 'percent.rate'))
       }
     })
   })

@@ -2,20 +2,19 @@ import { DepositForm } from '@/llamalend/features/supply/components/DepositForm'
 import { LlamalendTestProviders } from '@cy/support/helpers/llamalend/LlamalendFormTest'
 import { setupMockedScenario } from '@cy/support/helpers/llamalend/scenario/mocked'
 import { llamaNetworks, resetLlamaTestContext } from '@cy/support/helpers/llamalend/test-context.helpers'
+import type { EmptyParams } from '@evm-ui/queries/query-types'
 import Stack from '@mui/material/Stack'
 import { FormSkeleton } from '@ui/features/forms/tabs/FormSkeleton'
 import { type FormTab, FormTabs } from '@ui/features/forms/tabs/FormTabs'
 import { t } from '@ui/lib/i18n'
 
-type DepositTabsParams = Record<string, never>
-
 const depositMenu = [
   {
     value: 'deposit',
     label: t`Deposit`,
-    component: (props: DepositTabsParams) => <DepositForm networks={llamaNetworks} {...props} />,
+    component: (props: EmptyParams) => <DepositForm networks={llamaNetworks} {...props} />,
   },
-] satisfies FormTab<DepositTabsParams>[]
+] satisfies FormTab<EmptyParams>[]
 
 const HEIGHT_TOLERANCE = 1
 

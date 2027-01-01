@@ -1,9 +1,8 @@
 import { parseUnits, toHex } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import { DepositTab } from '@/dex/features/deposit/components/DepositTab'
-import { defaultNetworks } from '@/dex/lib/networks'
 import { oneDecimal, oneOf } from '@cy/support/generators'
-import { TEST_ETH_FUND_AMOUNT, TEST_POOLS, TEST_SLIPPAGE } from '@cy/support/helpers/dex/curve.helpers'
+import { TEST_ETH_FUND_AMOUNT, TEST_POOLS, setTestPoolSlippage } from '@cy/support/helpers/dex/curve.helpers'
 import {
   checkBalancedPoolDepositAmounts,
   checkPoolDepositDetailsLoaded,
@@ -25,7 +24,6 @@ import { Chain } from '@primitives/network.utils'
 import { range } from '@primitives/objects.utils'
 import { DEFAULT_DECIMALS } from '@primitives/units.util'
 import type { DepositType } from '@ui/features/pool-forms/deposit/deposit-form.utils'
-import { constQ } from '@ui/features/queries/util'
 import { decimalSum } from '@ui/lib/decimal'
 
 const FUND_AMOUNT = '100'
@@ -34,6 +32,7 @@ const SINGLE_COIN_AMOUNT_RANGE = [1, 10] as const
 const ALL_COIN_AMOUNT_RANGE = [5, 15] as const
 
 describe('Pool Deposit (RPC)', () => {
+  beforeEach(setTestPoolSlippage)
   skipTestsAfterFailure()
 
   const privateKey = generatePrivateKey()
@@ -48,13 +47,7 @@ describe('Pool Deposit (RPC)', () => {
 
   const TestWrapper = ({ type = 'advanced' }: { type?: DepositType }) => (
     <PoolTestCase vnet={getVirtualNetwork()} account={privateKey} chainId={CHAIN_ID} poolAddress={pool.address}>
-      <DepositTab
-        type={type}
-        maxSlippage={TEST_SLIPPAGE}
-        poolAlert={null}
-        seed={constQ(false)}
-        params={{ network: defaultNetworks[CHAIN_ID].blockchainId, poolAddress: pool.address }}
-      />
+      <DepositTab type={type} />
     </PoolTestCase>
   )
 
