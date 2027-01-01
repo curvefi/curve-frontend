@@ -19,6 +19,7 @@ import { useIsMobile } from '@ui/hooks/useBreakpoints'
 import { ArrowDownIcon } from '@ui/icons/ArrowDownIcon'
 import { RotatableIcon } from '@ui/icons/RotatableIcon'
 import { t } from '@ui/lib/i18n'
+import { borderStyle } from '@ui/lib/mui'
 import { PROPOSAL_SORT_OPTIONS } from '../constants'
 
 const { Spacing } = SizesAndSpaces
@@ -56,11 +57,12 @@ export const ProposalsToolbar = ({
   const hasActiveFilters = status !== 'all'
 
   return (
-    <Box sx={{ padding: Spacing.sm }}>
+    <Box sx={{ padding: Spacing.sm, borderBlockEnd: borderStyle }}>
       <TableFilters
         testIdPrefix="proposals"
         searchText={search}
         onSearch={setSearch}
+        fullWidthSearch
         collapsibleFilters={{
           collapsible: hasActiveFilters && (
             <TableActiveFiltersBar

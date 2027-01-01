@@ -6,6 +6,15 @@ import { CRYPTOSWAP_PRESETS, FXSWAP_PRESETS } from './presets'
 import { StableswapPricePreview } from './StableswapPricePreview'
 import type { PoolParameter, PoolType, PoolTypeOption } from './types'
 
+export const ASSET_CHOICES = {
+  standard: { label: t`Standard`, variableRate: false },
+  oracle: { label: t`Oracle`, variableRate: true },
+  rebasing: { label: t`Rebasing`, variableRate: false },
+  vault: { label: t`Vault`, variableRate: true },
+}
+
+export const ASSET_TYPES = { ...ASSET_CHOICES, basePool: { label: t`Base pool`, variableRate: true } }
+
 export const CREATE_POOL_SECTIONS = [
   { value: 'tokens', label: t`Tokens` },
   { value: 'pool-type', label: t`Pool type` },
@@ -42,6 +51,7 @@ export const POOL_TYPES = {
     description: t`Pegged assets, such as USDC/USDT. Trades near 1:1 with low slippage.`,
     defaultPreset: 'stablecoin',
     requiresInitialPrices: false,
+    supportsTokenOracles: true,
     presets: [
       {
         id: 'stablecoin',
@@ -79,6 +89,7 @@ export const POOL_TYPES = {
   cryptoswap: {
     id: 'cryptoswap',
     requiresInitialPrices: true,
+    supportsTokenOracles: false,
     label: 'Cryptoswap',
     description: t`Assets whose prices move apart, such as BTC/USD. Liquidity re-centres on the price.`,
     defaultPreset: 'crypto',
@@ -89,6 +100,7 @@ export const POOL_TYPES = {
   fxswap: {
     id: 'fxswap',
     requiresInitialPrices: true,
+    supportsTokenOracles: false,
     label: 'FXSwap',
     description: t`Currency pairs that drift slowly, such as EUR/USD.`,
     defaultPreset: 'fxswap-v3',
