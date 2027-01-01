@@ -28,7 +28,7 @@ export type PoolActionInfoListProps = {
   currentLpTestId?: string
   projectedLp?: QueryProp<Decimal>
   boost?: QueryProp<Decimal | null>
-  crvApr?: QueryProp<number | null>
+  crvApr?: QueryProp<Decimal | null>
   shareOfPool?: QueryProp<Decimal>
   projectedShareOfPool?: QueryProp<Decimal>
   seedLock?: QueryProp<Decimal | null>
@@ -74,7 +74,7 @@ export const PoolActionInfoList = ({
     {priceImpact && <HighPriceImpactAlert priceImpact={priceImpact} />}
     {crvApr && (
       <ActionInfo
-        label={boost ? t`CRV APR` : t`Base CRV APR`}
+        label={boost?.data ? t`CRV APR` : t`Base CRV APR`}
         value={mapQuery(crvApr, value => formatNumber(value, 'percent.value'))}
         size="small"
       />

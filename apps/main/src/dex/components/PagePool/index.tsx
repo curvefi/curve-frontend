@@ -28,7 +28,8 @@ import { PoolComposition } from '@/dex/features/pool-information/components/Pool
 import { useMetrics } from '@/dex/features/pool-information/hooks/useMetrics'
 import { usePointsCampaigns } from '@/dex/features/pool-information/hooks/usePointsCampaigns'
 import { useYieldBreakdown } from '@/dex/features/pool-information/hooks/useYieldBreakdown'
-import { StakeTab, UnstakeTab } from '@/dex/features/stake/StakingTab'
+import { StakeForm } from '@/dex/features/stake/StakeForm'
+import { UnstakeForm } from '@/dex/features/stake/UnstakeForm'
 import { SwapTab } from '@/dex/features/swap/components/SwapTab'
 import { usePoolPositionDetails } from '@/dex/features/user-position/hooks/usePoolPositionDetails'
 import { AdvancedWithdrawTab } from '@/dex/features/withdraw/components/AdvancedWithdrawTab'
@@ -188,9 +189,9 @@ const menu = [
       {
         value: 'STAKE',
         label: t`Stake`,
-        component: props => <TabGuard alert={getDepositTabAlert} otherwise={StakeTab} {...props} />,
+        component: props => <TabGuard alert={getDepositTabAlert} otherwise={StakeForm} {...props} />,
       },
-      { value: 'UNSTAKE', label: t`Unstake`, component: UnstakeTab },
+      { value: 'UNSTAKE', label: t`Unstake`, component: UnstakeForm },
     ],
   },
   {
