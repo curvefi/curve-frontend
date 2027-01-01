@@ -8,9 +8,13 @@ import { Chain } from '@primitives/network.utils'
 import { fromEntries } from '@primitives/objects.utils'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormContent } from '@ui/features/forms/components/FormContent'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { TestQueryProvider } from '@ui/features/queries/test-query.provider.test'
 import { constQ, q } from '@ui/features/queries/util'
 import { decimal } from '@ui/lib/decimal'
+import type { BridgeFormContext, BridgeFormValues } from '../types'
+import { bridgeFormValidationSuite } from '../validation/bridge.validation'
 import { BridgeActionInfos } from './BridgeActionInfos'
 import { BridgeFormContent, type BridgeFormContentParams } from './BridgeFormContent'
 import { BridgeInfoAlert } from './BridgeInfoAlert'
@@ -51,22 +55,14 @@ const BridgeNetworkSymbols = { [Chain.Arbitrum]: 'ETH', [Chain.Optimism]: 'ETH',
 
 const BridgeForm = (props: BridgeFormContentParams) => {
   const [fromChainId, setFromChainId] = useState(SupportedNetworks[0].chainId)
-  const [amount, setAmount] = useState<Decimal | undefined>(undefined)
   const [loading, setLoading] = useState(true)
-  const [walletBalance, setWalletBalance] = useState<{ balance: Decimal; loading: boolean; notionalValueUsd: number }>({
-    balance: '1234',
-    loading: true,
-    notionalValueUsd: 500,
-  })
+  const walletBalance = q<Decimal>({ data: loading ? undefined : '1234', isLoading: loading, error: null })
 
   // Simulate loading at start
   useEffect(() => {
-    // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout -- Existing violation before enabling this rule.
-    setTimeout(() => {
-      setLoading(false)
-      setWalletBalance({ ...walletBalance, loading: false })
-    }, 2000)
-  }, [walletBalance])
+    const timer = setTimeout(() => setLoading(false), 2000)
+    return () => clearTimeout(timer)
+  }, [])
 
   // Simulate wrong network
   const [isWrongNetwork, setIsWrongNetwork] = useState(props.isWrongNetwork)
@@ -75,7 +71,19 @@ const BridgeForm = (props: BridgeFormContentParams) => {
   const [isApproved, setIsApproved] = useState(props.isApproved ?? false)
 
   // Simulate bridge execution
-  const [isPending, setIsPending] = useState(props.isPending ?? false)
+  const [isPending, setIsPending] = useState(props.isPending)
+  const inputs = useFormValues<BridgeFormValues, BridgeFormContext>({
+    defaultValues: { amount: undefined },
+    context: { chainId: fromChainId, userAddress: undefined },
+  })
+  const form = useFormValidation({
+    inputs,
+    validation: bridgeFormValidationSuite,
+    computed: { min: constQ(0), max: constQ(10_000), walletBalance },
+    isSubmitting: isPending,
+    disabled: loading,
+  })
+  const { amount } = form.values
 
   return (
     <FormContent
@@ -96,15 +104,7 @@ const BridgeForm = (props: BridgeFormContentParams) => {
         networks={BridgeNetworks}
         tvls={constQ(fromEntries(chains.map(chain => [chain, 1000000])))}
         fromChainId={fromChainId}
-        amount={q({
-          data: amount,
-          isLoading: false,
-          error:
-            amount && +amount > +walletBalance.balance
-              ? new Error(`The amount ${amount} exceeds your wallet balance ${walletBalance.balance}`)
-              : null,
-        })}
-        loading={loading}
+        form={form}
         walletBalance={walletBalance}
         inputBalanceUsd={amount && decimal(1.02 * +amount)} // Faking 1 crvUSD = $1.02
         isPending={isPending}
@@ -126,7 +126,6 @@ const BridgeForm = (props: BridgeFormContentParams) => {
             setIsPending(false)
           }, 2000)
         }}
-        onAmount={setAmount}
         onChangeNetwork={() => setIsWrongNetwork(false)}
         onNetworkSelected={setFromChainId}
       />
@@ -134,7 +133,10 @@ const BridgeForm = (props: BridgeFormContentParams) => {
   )
 }
 
-const meta: Meta<typeof BridgeFormContent> = { title: 'Bridge/Features/Bridge' }
+const meta: Meta<typeof BridgeFormContent> = {
+  title: 'Bridge/Features/Bridge',
+  args: { isPending: false, isWrongNetwork: false },
+}
 
 type Story = StoryObj<typeof BridgeFormContent>
 

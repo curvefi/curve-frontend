@@ -40,4 +40,4 @@ export const createValidationSuite = <T extends object, TGroupName extends strin
     validationGroup(data)
   })
 
-export const EmptyValidationSuite = createValidationSuite(noop)
+export const EmptyValidationSuite = createValidationSuite<object>(noop)

@@ -30,7 +30,12 @@ const getValidationFields = <T extends object>(data: T, computed: Record<string,
   )
 
 /** Validate inputs and computed limits; computed errors are visible once their data is ready. */
-export function useFormValidation<TValues extends object, TContext extends object, TComputed extends object>({
+export function useFormValidation<
+  TValues extends object,
+  TContext extends object,
+  TComputed extends object,
+  TField extends ValidationKey<TValues & TComputed> = ValidationKey<TValues & TComputed>,
+>({
   inputs,
   validation,
   computed,
@@ -38,7 +43,7 @@ export function useFormValidation<TValues extends object, TContext extends objec
   disabled = false,
 }: {
   inputs: FormValues<TValues, TContext>
-  validation: Suite<ValidationKey<TValues & TComputed>, string>
+  validation: Suite<TField, string>
   /** Computed fields override matching inputs for display, validation and submission. */
   computed: { [K in keyof TComputed]: Query<TComputed[K]> }
   isSubmitting: boolean
@@ -50,7 +55,7 @@ export function useFormValidation<TValues extends object, TContext extends objec
   const computedValues = mapRecord(computed, (_, q) => q.data) as AllowUndefined<TComputed>
   const data = useShallowData({ ...values, ...computedValues })
 
-  const { errors, isValid } = useVestValidation<TValues & TComputed>(
+  const { errors, isValid } = useVestValidation<TValues & TComputed, TField>(
     validation,
     resetVersion,
     data,

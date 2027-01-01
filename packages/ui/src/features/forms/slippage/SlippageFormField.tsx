@@ -12,10 +12,10 @@ import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { Badge } from '@ui/components/Badge'
-import type { UseFormReturn } from '@ui/features/forms'
 import { NumericTextField } from '@ui/features/forms/controls/NumericTextField'
 import { SLIPPAGE, type SlippageType } from '@ui/features/forms/slippage/slippage.utils'
 import { type SlippageSettingsFormData } from '@ui/features/forms/slippage/useSlipageSettingsForm'
+import type { ValidatedForm } from '@ui/features/forms/useFormValidation'
 import { decimal, decimalGreaterThan } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 
@@ -30,7 +30,7 @@ export const SlippageFormField = ({
 }: {
   type: SlippageType
   isActive: boolean
-  form: UseFormReturn<SlippageSettingsFormData>
+  form: ValidatedForm<SlippageSettingsFormData>
 }) => {
   const { title, helper, presets, min, max } = SLIPPAGE[type]
   const value = values[type]
@@ -50,7 +50,7 @@ export const SlippageFormField = ({
         value={isCustom ? null : value}
         onChange={e => {
           setIsCustom(false)
-          update({ [type]: e.target.value as Decimal })
+          update({ [type]: e.target.value as Decimal }, { mode: 'immediate' })
         }}
         data-testid="slippage-radio-group"
       >
@@ -69,7 +69,7 @@ export const SlippageFormField = ({
             data-testid="slippage-input"
             slotProps={{ input: { sx: { color: t => (isCustom ? 'inherit' : t.design.Text.TextColors.Disabled) } } }}
             error={!!error}
-            onChange={value => update({ [type]: decimal(value) })}
+            onChange={value => update({ [type]: decimal(value) }, { mode: 'immediate' })}
             // Toggle to 'custom' the moment you click the text input
             onFocus={() => setIsCustom(true)}
             onBlur={() => setIsCustom(!presets.includes(value!))}

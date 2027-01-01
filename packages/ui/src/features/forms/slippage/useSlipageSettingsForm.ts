@@ -1,7 +1,6 @@
 import { test } from 'vest'
 import type { Decimal } from '@primitives/decimal.utils'
 import { pick } from '@primitives/objects.utils'
-import { useForm } from '@ui/features/forms'
 import {
   SLIPPAGE_TYPES,
   SlippageSettings,
@@ -9,6 +8,8 @@ import {
   MAX_SLIPPAGE,
   MIN_SLIPPAGE,
 } from '@ui/features/forms/slippage/slippage.utils'
+import { useFormValidation } from '@ui/features/forms/useFormValidation'
+import { useFormValues } from '@ui/features/forms/useFormValues'
 import { useUserProfileStore } from '@ui/features/user-profile/store'
 import { t } from '@ui/lib/i18n'
 import { enforce } from '@ui/lib/validation/enforce-extension'
@@ -26,7 +27,7 @@ function isSlippage(nr: Decimal | undefined) {
     .lte(MAX_SLIPPAGE)
 }
 
-export type SlippageSettingsFormData = Partial<SlippageSettings>
+export type SlippageSettingsFormData = Record<SlippageType, Decimal | undefined>
 
 const validation = createValidationSuite(({ stable, leverage, crypto }: SlippageSettingsFormData) => {
   test('stable', () => isSlippage(stable))
@@ -47,7 +48,8 @@ export function useSlippageSettingsForm({
     ...pick(maxSlippage, ...SLIPPAGE_TYPES),
     ...(current && { [current.type]: current.value }),
   }
-  const form = useForm<SlippageSettingsFormData>({ validation, defaultValues })
+  const inputs = useFormValues({ defaultValues, context: {} })
+  const form = useFormValidation({ inputs, validation, computed: {}, isSubmitting: false })
   return {
     form,
     onSubmit: form.handleSubmit(data => {
