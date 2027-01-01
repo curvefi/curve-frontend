@@ -1,4 +1,4 @@
-import { formatPercentage } from '@/llamalend/widgets/tooltips/tooltip.utils'
+import { formatPercentage } from '@/llamalend/tooltips/tooltip.utils'
 import { Stack } from '@mui/material'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
@@ -10,19 +10,19 @@ import { formatToken } from '@ui/lib/tokens'
 
 type TokenValues = { value: Decimal | Nullish; symbol: string | undefined; conversionRate?: Decimal | number | null }
 
-type CollateralMetricTooltipContentProps = {
+type LegacyCollateralMetricTooltipContentProps = {
   totalValue: Decimal | Nullish
   totalValueUsd: QueryProp<Decimal>
   collateral: TokenValues
   borrow: TokenValues
 }
 
-export const CollateralMetricTooltipContent = ({
+export const LegacyCollateralMetricTooltipContent = ({
   collateral,
   borrow,
   totalValue,
   totalValueUsd: { data: totalValueUsd },
-}: CollateralMetricTooltipContentProps) => (
+}: LegacyCollateralMetricTooltipContentProps) => (
   <TooltipWrapper>
     <TooltipDescription
       text={[

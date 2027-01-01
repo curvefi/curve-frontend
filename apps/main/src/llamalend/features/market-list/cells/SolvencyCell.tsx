@@ -1,13 +1,10 @@
 import { SOLVENCY_THRESHOLDS } from '@/llamalend/markets.constants'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
 import Typography, { TypographyProps } from '@mui/material/Typography'
 import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, objectKeys } from '@primitives/objects.utils'
 import type { CellContext } from '@tanstack/react-table'
-import { Tooltip } from '@ui/components/Tooltip'
 import type { CurveTableFeatures } from '@ui/features/tables/data-table.utils'
-import { t } from '@ui/lib/i18n'
 
 const SOLVENCY_COLORS: Record<keyof typeof SOLVENCY_THRESHOLDS, TypographyProps['color']> = {
   solvent: 'textPrimary',
@@ -20,16 +17,8 @@ const getSolvencyColor = (value: number | Nullish): TypographyProps['color'] =>
     maybe(value, v => objectKeys(SOLVENCY_THRESHOLDS).find(t => v >= SOLVENCY_THRESHOLDS[t])) ?? 'solvent'
   ]
 
-export const SolvencyCell = ({
-  getValue,
-  row,
-}: CellContext<CurveTableFeatures, LlamaMarketRow, number | undefined>) => {
-  const value = getValue()
-  return (
-    <Tooltip title={t`Solvency`} body={<SolvencyTooltip type={row.original.type} />}>
-      <Typography variant="tableCellValue" color={getSolvencyColor(value)}>
-        {formatNumber(value, 'percent.value')}
-      </Typography>
-    </Tooltip>
-  )
-}
+export const SolvencyCell = ({ getValue }: CellContext<CurveTableFeatures, LlamaMarketRow, number | undefined>) => (
+  <Typography variant="tableCellValue" color={getSolvencyColor(getValue())}>
+    {formatNumber(getValue(), 'percent.value')}
+  </Typography>
+)

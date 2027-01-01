@@ -11,10 +11,12 @@ import { useMarketOraclePrice } from '@/llamalend/queries/market/market-oracle-p
 import { useUserCurrentLeverage } from '@/llamalend/queries/user/user-current-leverage.query'
 import { useRangeToLiquidation } from '@/llamalend/queries/user/user-prices.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
-import { CarryAprTooltipContent } from '@/llamalend/widgets/tooltips/CarryAprTooltipContent'
-import { CollateralMetricTooltipContent } from '@/llamalend/widgets/tooltips/CollateralMetricTooltipContent'
-import { LeverageTooltipContent } from '@/llamalend/widgets/tooltips/LeverageTooltipContent'
-import { TotalDebtTooltipContent } from '@/llamalend/widgets/tooltips/TotalDebtTooltipContent'
+import { LegacyCollateralMetricTooltipContent } from '@/llamalend/tooltips/legacy/LegacyCollateralMetricTooltipContent'
+import { LegacyLiquidationThresholdTooltipContent } from '@/llamalend/tooltips/legacy/LegacyLiquidationThresholdTooltipContent'
+import { LegacyTotalDebtTooltipContent } from '@/llamalend/tooltips/legacy/LegacyTotalDebtTooltipContent'
+import { leverageTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { carryAprTooltip } from '@/llamalend/tooltips/rates.tooltip'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
@@ -27,8 +29,7 @@ import { mapQuery, q } from '@ui/features/queries/util'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { getTokenPairUnit, UNAVAILABLE_TOKEN_SYMBOL } from '@ui/lib/tokens'
-import { BORROW_METRIC_CATEGORY, BORROW_METRIC_TOOLTIP, getLeverageValueColor } from './market-position-details.utils'
-import { LiquidationThresholdTooltipContent } from './tooltips/LiquidationThresholdMetricTooltipContent'
+import { BORROW_METRIC_CATEGORY, getLeverageValueColor } from './market-position-details.utils'
 
 type LegacyBorrowInformationProps = { params: UserMarketParams; tokens: MarketTokensOrEmpty }
 
@@ -72,7 +73,7 @@ export const LegacyBorrowInformation = ({
         valueTooltip={{
           title: t`Collateral value`,
           body: (
-            <CollateralMetricTooltipContent
+            <LegacyCollateralMetricTooltipContent
               borrow={{ value: borrowed, symbol: borrowToken?.symbol }}
               collateral={{ value: collateral, conversionRate: oraclePrice.data, symbol: collateralToken?.symbol }}
               totalValue={collateralValue.data}
@@ -81,7 +82,7 @@ export const LegacyBorrowInformation = ({
               )}
             />
           ),
-          ...BORROW_METRIC_TOOLTIP,
+          ...TooltipOptions,
         }}
       />
       <Metric
@@ -92,7 +93,7 @@ export const LegacyBorrowInformation = ({
           symbol: borrowToken?.symbol,
           usdRate: q(borrowUsdRate),
         })}
-        valueTooltip={{ title: t`Total Debt`, body: <TotalDebtTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
+        valueTooltip={{ title: t`Total Debt`, body: <LegacyTotalDebtTooltipContent />, ...TooltipOptions }}
       />
       <Metric
         category={BORROW_METRIC_CATEGORY}
@@ -102,14 +103,14 @@ export const LegacyBorrowInformation = ({
         valueTooltip={{
           title: t`Liquidation Threshold (LT)`,
           body: (
-            <LiquidationThresholdTooltipContent
+            <LegacyLiquidationThresholdTooltipContent
               userPrices={q(userPrices)}
               rangeToLiquidation={rangeToLiquidation}
               params={params}
               priceUnit={priceUnit}
             />
           ),
-          ...BORROW_METRIC_TOOLTIP,
+          ...TooltipOptions,
         }}
         notional={mapQuery(rangeToLiquidation, v =>
           maybe(v, value => ({ value, unit: { symbol: `% distance to LT`, position: 'suffix' as const } })),
@@ -125,15 +126,7 @@ export const LegacyBorrowInformation = ({
             fallback: UNAVAILABLE_NOTATION,
             color: getLeverageValueColor(leverage.data),
           }}
-          valueTooltip={
-            isEquityLeverageFlag
-              ? {
-                  title: t`Leverage`,
-                  body: <LeverageTooltipContent equityLeverage={equityLeverage} />,
-                  ...BORROW_METRIC_TOOLTIP,
-                }
-              : undefined
-          }
+          valueTooltip={isEquityLeverageFlag ? { ...leverageTooltip(equityLeverage), ...TooltipOptions } : undefined}
         />
       )}
       {carryApr && (
@@ -142,7 +135,10 @@ export const LegacyBorrowInformation = ({
           label={t`Carry APR`}
           value={carryApr.current}
           valueOptions={{ unit: 'percentage', fallback: UNAVAILABLE_NOTATION }}
-          valueTooltip={{ title: t`Carry APR`, body: <CarryAprTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
+          valueTooltip={{
+            ...carryAprTooltip({ hasYieldMultiple: carryApr.yieldMultiplier.data != null }),
+            ...TooltipOptions,
+          }}
           notional={mapQuery(carryApr.yieldMultiplier, multiplier =>
             maybe(multiplier, value => `${formatNumber(value, 'multiplier')} ${t`yield`}`),
           )}

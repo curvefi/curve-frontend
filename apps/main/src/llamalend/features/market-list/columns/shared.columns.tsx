@@ -1,6 +1,13 @@
 import { getSupplyRate } from '@/llamalend/llama.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
+import {
+  availableLiquidityTooltip,
+  solvencyCellTooltip,
+  solvencyTooltip,
+  utilizationTooltip,
+} from '@/llamalend/tooltips/market.tooltip'
+import { CollateralBorrowTooltipContent } from '@/llamalend/tooltips/MarketTooltipContents'
+import { borrowAprTooltip, supplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { rangeFilterFn } from '@ui/features/tables/filters'
 import { LiquidityUsdCell } from '../cells/LiquidityUsdCell'
@@ -8,11 +15,7 @@ import { MarketTitleCell } from '../cells/MarketTitleCell'
 import { RateCell } from '../cells/RateCell/RateCell'
 import { SolvencyCell } from '../cells/SolvencyCell'
 import { UtilizationCell } from '../cells/UtilizationCell'
-import { BorrowAprHeaderTooltipContent } from '../header-tooltips/BorrowAprHeaderTooltipContent'
-import { CollateralBorrowHeaderTooltipContent } from '../header-tooltips/CollateralBorrowHeaderTooltipContent'
-import { LiquidityUsdHeaderTooltipContent } from '../header-tooltips/LiquidityUsdHeaderTooltipContent'
-import { SupplyRateHeaderTooltipContent } from '../header-tooltips/SupplyRateHeaderTooltipContent'
-import { UtilizationHeaderTooltipContent } from '../header-tooltips/UtilizationHeaderTooltipContent'
+import { withCellTooltip } from '../cells/withCellTooltip'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
 import type { defineMarketTable } from './market-table'
@@ -27,7 +30,7 @@ export const assetsColumn = columnHelper.accessor(
     id: MarketColumnId.Assets,
     header: MARKET_TITLES[MarketColumnId.Assets],
     cell: MarketTitleCell,
-    meta: { tooltip: { title: MARKET_TITLES[MarketColumnId.Assets], body: <CollateralBorrowHeaderTooltipContent /> } },
+    meta: { tooltip: { title: MARKET_TITLES[MarketColumnId.Assets], body: <CollateralBorrowTooltipContent /> } },
     enableSorting: false,
     enableHiding: false,
   },
@@ -37,11 +40,7 @@ export const borrowRateColumn = columnHelper.accessor('rates.borrowApr', {
   id: MarketColumnId.BorrowRate,
   header: MARKET_TITLES[MarketColumnId.BorrowRate],
   cell: RateCell,
-  meta: {
-    type: 'numeric',
-    unit: 'percentage',
-    tooltip: { title: MARKET_TITLES[MarketColumnId.BorrowRate], body: <BorrowAprHeaderTooltipContent /> },
-  },
+  meta: { type: 'numeric', unit: 'percentage', tooltip: borrowAprTooltip() },
   sortUndefined: 'last',
   filterFn: rangeFilterFn,
 })
@@ -50,10 +49,7 @@ export const supplyRateColumn = columnHelper.accessor(({ rates }) => getSupplyRa
   id: MarketColumnId.SupplyRate,
   header: MARKET_TITLES[MarketColumnId.SupplyRate],
   cell: RateCell,
-  meta: {
-    type: 'numeric',
-    tooltip: { title: MARKET_TITLES[MarketColumnId.SupplyRate], body: <SupplyRateHeaderTooltipContent /> },
-  },
+  meta: { type: 'numeric', tooltip: supplyApyTooltip() },
   sortUndefined: 'last',
 })
 
@@ -61,11 +57,7 @@ export const liquidityUsdColumn = columnHelper.accessor('liquidityUsd', {
   id: MarketColumnId.LiquidityUsd,
   header: MARKET_TITLES[MarketColumnId.LiquidityUsd],
   cell: LiquidityUsdCell,
-  meta: {
-    type: 'numeric',
-    unit: 'dollar',
-    tooltip: { title: MARKET_TITLES[MarketColumnId.LiquidityUsd], body: <LiquidityUsdHeaderTooltipContent /> },
-  },
+  meta: { type: 'numeric', unit: 'dollar', tooltip: availableLiquidityTooltip() },
   filterFn: rangeFilterFn,
 })
 
@@ -73,11 +65,7 @@ export const utilizationColumn = columnHelper.accessor('utilizationPercent', {
   id: MarketColumnId.UtilizationPercent,
   header: MARKET_TITLES[MarketColumnId.UtilizationPercent],
   cell: UtilizationCell,
-  meta: {
-    type: 'numeric',
-    unit: 'percentage',
-    tooltip: { title: MARKET_TITLES[MarketColumnId.UtilizationPercent], body: <UtilizationHeaderTooltipContent /> },
-  },
+  meta: { type: 'numeric', unit: 'percentage', tooltip: utilizationTooltip() },
   filterFn: rangeFilterFn,
 })
 
@@ -87,13 +75,8 @@ export const solvencyColumn = columnHelper.accessor(
   {
     id: MarketColumnId.SolvencyPercent,
     header: MARKET_TITLES[MarketColumnId.SolvencyPercent],
-    cell: SolvencyCell,
-    meta: {
-      type: 'numeric',
-      unit: 'percentage',
-      tooltip: { title: MARKET_TITLES[MarketColumnId.SolvencyPercent], body: <SolvencyTooltip type="overview" /> },
-      defaultHidden: true,
-    },
+    cell: withCellTooltip(({ type }) => solvencyCellTooltip(type), SolvencyCell),
+    meta: { type: 'numeric', unit: 'percentage', tooltip: solvencyTooltip({ isHeader: true }), defaultHidden: true },
     sortUndefined: 'last',
   },
 )

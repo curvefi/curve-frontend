@@ -1,8 +1,8 @@
-import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
+import { NET_SUPPLY_RATE_TITLE, SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { useFilteredRewards } from '@/llamalend/hooks/useFilteredRewards'
 import { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
 import { formatSupplyExtraIncentives, getSupplyCampaigns } from '@/llamalend/rates.utils'
-import { MarketSupplyRateTooltipContent } from '@/llamalend/widgets/tooltips/MarketSupplyRateTooltipContent'
+import { SupplyApyCellTooltipContent } from '@/llamalend/tooltips/RatesTooltipContents'
 import { MarketRateType } from '@evm-ui/types/market'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import { Tooltip } from '@ui/components/Tooltip'
@@ -34,7 +34,7 @@ const LendRateTooltipContent = ({ market, isOpen }: { market: LlamaMarket; isOpe
   const poolRewards = useFilteredRewards(rewards, marketType, rateType)
 
   return (
-    <MarketSupplyRateTooltipContent
+    <SupplyApyCellTooltipContent
       supplyApy={lendApy}
       averageSupplyApy={averageRate}
       periodLabel={PERIOD_LABEL}
@@ -74,7 +74,7 @@ const UserRateTooltipContent = ({ market, isOpen }: { market: LlamaMarket; isOpe
     lendingPosition,
   } = market
   return (
-    <MarketSupplyRateTooltipContent
+    <SupplyApyCellTooltipContent
       supplyApy={supplyApy}
       averageSupplyApy={averageRate}
       periodLabel={PERIOD_LABEL}
@@ -98,13 +98,14 @@ const UserRateTooltipContent = ({ market, isOpen }: { market: LlamaMarket; isOpe
 const SupplyRateTooltip = ({
   market,
   children,
+  isNetRate,
   Content,
 }: RateTooltipProps & { Content: typeof LendRateTooltipContent }) => {
   const [open, onOpen, onClose] = useSwitch(false)
   return (
     <Tooltip
       clickable
-      title={SUPPLY_RATE_TITLE}
+      title={isNetRate ? NET_SUPPLY_RATE_TITLE : SUPPLY_RATE_TITLE}
       body={<Content isOpen={open} market={market} />}
       placement="top"
       open={open}

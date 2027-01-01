@@ -16,19 +16,24 @@ import { useUserBands } from '@/llamalend/queries/user/user-bands.query'
 import { usePositionHealth } from '@/llamalend/queries/user/user-health.query'
 import { useUserPrices } from '@/llamalend/queries/user/user-prices.query'
 import { useUserState } from '@/llamalend/queries/user/user-state.query'
-import { CarryAprTooltipContent } from '@/llamalend/widgets/tooltips/CarryAprTooltipContent'
-import { CollateralMetricTooltipContent } from '@/llamalend/widgets/tooltips/CollateralMetricTooltipContent'
-import { CurrentLTVTooltipContent } from '@/llamalend/widgets/tooltips/CurrentLTVTooltipContent'
-import { EquityTooltipContent } from '@/llamalend/widgets/tooltips/EquityTooltipContent'
-import { LeverageTooltipContent } from '@/llamalend/widgets/tooltips/LeverageTooltipContent'
-import { TotalDebtTooltipContent } from '@/llamalend/widgets/tooltips/TotalDebtTooltipContent'
+import {
+  collateralValueTooltip,
+  getPositionCollateralTokens,
+  debtTooltip,
+  distanceToRangeTooltip,
+  equityTooltip,
+  leverageTooltip,
+  ltvTooltip,
+} from '@/llamalend/tooltips/position.tooltip'
+import { carryAprTooltip } from '@/llamalend/tooltips/rates.tooltip'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { useLlamalendEquityLeverage, useLlamalendPositionPnl } from '@evm-ui/hooks/useFeatureFlags'
 import type { UserMarketParams } from '@evm-ui/queries/query-types'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
 import Collapse from '@mui/material/Collapse'
 import Stack from '@mui/material/Stack'
 import { formatNumber, UNAVAILABLE_NOTATION } from '@primitives/number.utils'
-import { maybe } from '@primitives/objects.utils'
+import { maybe, maybes } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { combineQueries } from '@ui/features/queries/combine'
@@ -37,16 +42,10 @@ import { usePositionDetailsOpen } from '@ui/features/storage/useLocalStorage'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
-import { getTokenPairUnit, UNAVAILABLE_TOKEN_SYMBOL } from '@ui/lib/tokens'
+import { formatToken, getTokenPairUnit, UNAVAILABLE_TOKEN_SYMBOL } from '@ui/lib/tokens'
 import { HealthMetric, LiquidationBufferMetric } from './health/HealthMetrics'
-import {
-  BORROW_METRIC_CATEGORY,
-  BORROW_METRIC_TOOLTIP,
-  getLeverageValueColor,
-  getLeverageFallback,
-} from './market-position-details.utils'
+import { BORROW_METRIC_CATEGORY, getLeverageValueColor, getLeverageFallback } from './market-position-details.utils'
 import { PnlMetric } from './PnlMetric'
-import { DistanceToRangeTooltipContent } from './tooltips/DistanceToRangeTooltipContent'
 
 const { Grid } = SizesAndSpaces
 
@@ -89,9 +88,8 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
           value={distanceToRange}
           valueOptions={{ abbreviate: false, fallback: UNAVAILABLE_NOTATION, formatter: formatDistanceToRange }}
           valueTooltip={{
-            title: t`Distance to range`,
-            body: <DistanceToRangeTooltipContent userPrices={q(userPrices)} params={params} priceUnit={priceUnit} />,
-            ...BORROW_METRIC_TOOLTIP,
+            ...distanceToRangeTooltip({ userPrices: q(userPrices), params, priceUnit }),
+            ...TooltipOptions,
           }}
           {...(isDetailsOpen && { notional: mapQuery(userPrices, prices => maybe(prices, formatRangePrices)) })}
         />
@@ -99,7 +97,7 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
           <Metric
             category={BORROW_METRIC_CATEGORY}
             label={t`Equity`}
-            valueTooltip={{ title: t`Equity`, body: <EquityTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
+            valueTooltip={{ ...equityTooltip(), ...TooltipOptions }}
             {...tokenMetric({
               value: positionPnl.equity,
               symbol: borrowToken?.symbol,
@@ -117,11 +115,7 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
               fallback: getLeverageFallback(equityLeverage.isZapLeveraged.data),
               color: getLeverageValueColor(equityLeverage.current.data),
             }}
-            valueTooltip={{
-              title: t`Leverage`,
-              body: <LeverageTooltipContent equityLeverage={equityLeverage} />,
-              ...BORROW_METRIC_TOOLTIP,
-            }}
+            valueTooltip={{ ...leverageTooltip(equityLeverage), ...TooltipOptions }}
           />
         )}
         <LiquidationBufferMetric
@@ -144,7 +138,10 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
           label={t`Carry APR`}
           value={carryApr?.current}
           valueOptions={{ unit: 'percentage', fallback: UNAVAILABLE_NOTATION }}
-          valueTooltip={{ title: t`Carry APR`, body: <CarryAprTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
+          valueTooltip={{
+            ...carryAprTooltip({ hasYieldMultiple: isDetailsOpen && carryApr?.yieldMultiplier.data != null }),
+            ...TooltipOptions,
+          }}
           {...(isDetailsOpen &&
             carryApr &&
             // markets without collateral yield have no multiplier and shouldn't render the notional line
@@ -162,22 +159,24 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
             label={t`Collateral value`}
             {...tokenMetric({ value: collateralValue, symbol: borrowSymbol, usdRate: q(borrowUsdRate) })}
             valueTooltip={{
-              title: t`Collateral value`,
-              body: (
-                <CollateralMetricTooltipContent
-                  borrow={{ value: userState.data?.convertedBorrowed, symbol: borrowToken?.symbol }}
-                  collateral={{
-                    value: userState.data?.collateral,
-                    conversionRate: oraclePrice.data,
-                    symbol: collateralToken?.symbol,
-                  }}
-                  totalValue={collateralValue.data}
-                  totalValueUsd={combineQueries([collateralValue, borrowUsdRate], (totalValue, borrowUsdRate) =>
-                    decimalMultiply(totalValue, borrowUsdRate),
-                  )}
-                />
-              ),
-              ...BORROW_METRIC_TOOLTIP,
+              ...collateralValueTooltip({
+                tokens: getPositionCollateralTokens({
+                  collateral: userState.data?.collateral,
+                  oraclePrice: oraclePrice.data,
+                  collateralSymbol: collateralToken?.symbol,
+                  converted: userState.data?.convertedBorrowed,
+                  borrowSymbol: borrowToken?.symbol,
+                  value: collateralValue.data,
+                }),
+                total: [
+                  formatToken(collateralValue.data, borrowSymbol, 'amount'),
+                  formatNumber(
+                    maybes([collateralValue.data, borrowUsdRate.data], (value, rate) => decimalMultiply(value, rate)),
+                    'usd.amount',
+                  ),
+                ],
+              }),
+              ...TooltipOptions,
             }}
           />
           <Metric
@@ -188,7 +187,7 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
               symbol: borrowToken?.symbol,
               usdRate: q(borrowUsdRate),
             })}
-            valueTooltip={{ title: t`Total Debt`, body: <TotalDebtTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
+            valueTooltip={{ ...debtTooltip(), ...TooltipOptions }}
           />
           <Metric
             category={BORROW_METRIC_CATEGORY}
@@ -199,7 +198,7 @@ export const BorrowInformation = ({ params, tokens: { collateralToken, borrowTok
               fallback: UNAVAILABLE_NOTATION,
               formatter: value => formatNumber(value, 'percent.rate'),
             }}
-            valueTooltip={{ title: t`LTV`, body: <CurrentLTVTooltipContent />, ...BORROW_METRIC_TOOLTIP }}
+            valueTooltip={{ ...ltvTooltip(), ...TooltipOptions }}
           />
           <Metric
             category={BORROW_METRIC_CATEGORY}

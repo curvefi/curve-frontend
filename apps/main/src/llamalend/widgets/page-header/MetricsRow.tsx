@@ -1,6 +1,8 @@
 import { SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
 import { formatNetSupplyRate, hasNetSupplyRate, hasScrvUsd } from '@/llamalend/llama.utils'
+import { supplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
+import { HeaderTooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { BorrowAprMetric } from '@/llamalend/widgets/BorrowAprMetric'
 import { AvailableLiquidityMetric, TotalLiquidityMetric } from '@/llamalend/widgets/MarketMetrics'
 import { ScrvUsdYieldMetric } from '@/llamalend/widgets/ScrvUsdYieldMetric'
@@ -10,8 +12,6 @@ import { Metric } from '@ui/components/Metric'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { formatCappedRateValue } from '@ui/lib/rates.utils'
-import { MarketSupplyRateTooltipContent } from '../tooltips/MarketSupplyRateTooltipContent'
-import { HeaderTooltipOptions } from '../tooltips/tooltip.utils'
 import type { AvailableLiquidity, BorrowRate, SupplyRate } from './hooks/usePageHeader'
 
 const METRIC_CATEGORY = 'llamalend.marketHeader'
@@ -57,26 +57,23 @@ export const MetricsRow = ({
         <RateRewardsIcons extraIncentives={supplyRate.data?.extraIncentives} rewards={supplyRate.data?.extraRewards} />
       }
       valueTooltip={{
-        title: SUPPLY_RATE_TITLE,
-        body: (
-          <MarketSupplyRateTooltipContent
-            supplyApy={supplyRate.data?.supplyApy}
-            averageSupplyApy={supplyRate.data?.averageLendApy}
-            totalApy={supplyRate.data?.totalMinBoost}
-            totalAverageApy={supplyRate.data?.totalAverageMinBoost}
-            boost={{
-              type: 'market',
-              apy: supplyRate.data?.supplyApyCrvMaxBoost,
-              totalApy: supplyRate.data?.totalMaxBoost,
-              totalAverageApy: supplyRate.data?.totalAverageMaxBoost,
-            }}
-            rebasingYieldApy={supplyRate.data?.rebasingYield}
-            isLoading={supplyRate.isLoading}
-            periodLabel={supplyRatePeriod!}
-            extraRewards={supplyRate.data?.extraRewards ?? []}
-            extraIncentives={supplyRate.data?.extraIncentives ?? []}
-          />
-        ),
+        ...supplyApyTooltip({
+          supplyApy: supplyRate.data?.supplyApy,
+          averageSupplyApy: supplyRate.data?.averageLendApy,
+          totalApy: supplyRate.data?.totalMinBoost,
+          totalAverageApy: supplyRate.data?.totalAverageMinBoost,
+          boost: {
+            type: 'market',
+            apy: supplyRate.data?.supplyApyCrvMaxBoost,
+            totalApy: supplyRate.data?.totalMaxBoost,
+            totalAverageApy: supplyRate.data?.totalAverageMaxBoost,
+          },
+          rebasingYieldApy: supplyRate.data?.rebasingYield,
+          isLoading: supplyRate.isLoading,
+          periodLabel: supplyRatePeriod!,
+          extraRewards: supplyRate.data?.extraRewards ?? [],
+          extraIncentives: supplyRate.data?.extraIncentives ?? [],
+        }),
         ...HeaderTooltipOptions,
       }}
     />

@@ -13,12 +13,9 @@ const { Spacing, Sizing } = SizesAndSpaces
 const marketTypeDetails: Record<MarketType, { label: string; description: string }> = {
   [MarketType.Lend]: {
     label: t`Lend`,
-    description: t`Lending markets let users earn by lending assets or borrow using collateral.`,
+    description: t`Supply the borrow token and earn yield, or borrow it against collateral.`,
   },
-  [MarketType.Mint]: {
-    label: t`Mint`,
-    description: t`Mint markets lets users borrow by minting crvUSD against collateral.`,
-  },
+  [MarketType.Mint]: { label: t`Mint`, description: t`Borrow crvUSD the protocol mints. No deposits.` },
 }
 
 const marketVersionLabel: Record<MarketVersion, string> = { [MarketVersion.v1]: t`V1`, [MarketVersion.v2]: t`V2` }

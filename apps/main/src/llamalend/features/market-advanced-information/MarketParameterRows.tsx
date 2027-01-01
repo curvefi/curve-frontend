@@ -3,6 +3,7 @@ import type { MarketTokensOrEmpty } from '@/llamalend/llama.utils'
 import { useMarketOraclePrice } from '@/llamalend/queries/market/market-oracle-price.query'
 import { useMarketVaultPricePerShare } from '@/llamalend/queries/market/market-vault-price-per-share.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
+import { MARKET_PARAMETER_DESCRIPTION } from '@/llamalend/tooltips/market.tooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
 import { evmAddressDisplay } from '@evm-ui/utils'
 import { formatNumber } from '@primitives/number.utils'
@@ -39,9 +40,7 @@ export const MarketPricesRows = ({
       <ActionInfo
         testId="market-price-oracle"
         label={t`Oracle price`}
-        labelTooltip={{
-          title: t`The price source that determines your collateral value, health, and when your position moves toward soft liquidation.`,
-        }}
+        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.oraclePrice }}
         value={mapQuery(oraclePrice, data =>
           formatToken(data, [collateralToken?.symbol, borrowToken?.symbol], 'precise'),
         )}
@@ -50,9 +49,7 @@ export const MarketPricesRows = ({
         <ActionInfo
           testId="market-price-per-share"
           label={t`Price per share`}
-          labelTooltip={{
-            title: t`The current value of one vault share, which increases as lending interest accrues.`,
-          }}
+          labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.pricePerShare }}
           value={mapQuery(pricePerShare, data => formatNumber(data, 'pool.parameter'))}
         />
       )}

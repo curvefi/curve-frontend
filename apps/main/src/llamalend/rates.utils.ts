@@ -22,6 +22,7 @@ import type { CampaignRewards } from '@ui/features/campaigns/types'
 import { combineQueries } from '@ui/features/queries/combine'
 import { DISABLED_Q, mapQuery, type QueryProp, type Range } from '@ui/features/queries/util'
 import { decimal, ZERO } from '@ui/lib/decimal'
+import { t } from '@ui/lib/i18n'
 import { aprToApy } from '@ui/lib/rates.utils'
 
 /** Returns the rate tabs available for a market and the tab selected by default */
@@ -121,6 +122,11 @@ type MarketCampaignAddresses = {
   vaultAddress: Address | Nullish
   ammAddress: Address | Nullish
 }
+
+export const getTotalAverageLabel = (periodLabel: string, campaigns: CampaignRewards[] | Nullish) =>
+  campaigns?.some(({ reward }) => reward?.type === 'apr')
+    ? t`${periodLabel} average, without campaigns`
+    : t`${periodLabel} average`
 
 export const getSupplyCampaigns = (rewards: CampaignRewards[]) => rewards.filter(({ action }) => action === 'supply')
 

@@ -1,9 +1,8 @@
 import type { MarketQuery, MarketParams } from '@evm-ui/queries/query-types'
 import { marketIdValidationSuite } from '@evm-ui/queries/validation/market-id-validation'
-import { MarketVersion } from '@evm-ui/types/market'
 import { queryFactory } from '@ui/features/queries/factory'
 import { decimal } from '@ui/lib/decimal'
-import { getLendMarketVersion, getMarket, isMintMarket } from '../../llama.utils'
+import { getMarket, hasInterestAdminFee, isMintMarket } from '../../llama.utils'
 import { convertRates } from '../../rates.utils'
 
 export const { useQuery: useMarketParameters } = queryFactory({
@@ -28,7 +27,7 @@ export const { useQuery: useMarketParameters } = queryFactory({
     )
     return {
       fee: decimal(fee),
-      admin_fee: getLendMarketVersion(market) === MarketVersion.v2 ? decimal(adminPercentage) : decimal(admin_fee),
+      admin_fee: decimal(hasInterestAdminFee(market) ? adminPercentage : admin_fee),
       liquidation_discount: decimal(liquidation_discount),
       loan_discount: decimal(loan_discount),
       base_price: decimal(base_price),

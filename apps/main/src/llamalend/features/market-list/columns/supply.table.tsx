@@ -1,5 +1,6 @@
 import { formatNetSupplyRate } from '@/llamalend/llama.utils'
-import { SupplyIncentivesTooltipContent } from '@/llamalend/widgets/tooltips/SupplyIncentivesTooltipContent'
+import { boostTooltip } from '@/llamalend/tooltips/rates.tooltip'
+import { SupplyIncentivesTooltipContent } from '@/llamalend/tooltips/RatesTooltipContents'
 import { MarketRateType } from '@evm-ui/types/market'
 import { t } from '@ui/lib/i18n'
 import { BoostCell } from '../cells/BoostCell'
@@ -7,6 +8,7 @@ import { PercentCell } from '../cells/PercentCell'
 import { PriceCell } from '../cells/PriceCell'
 import { RateCell } from '../cells/RateCell/RateCell'
 import { UserSupplyRateTooltip } from '../cells/RateCell/SupplyRateLendTooltip'
+import { withCellTooltip } from '../cells/withCellTooltip'
 import { getUserIncentivesApr, getUserSupplyShare, getUserSupplyTotalApy } from '../user-position.utils'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
@@ -37,6 +39,11 @@ const userBoostColumn = columnHelper.accessor('lendingPosition.boostMultiplier',
   sortUndefined: 'last',
 })
 
+const INCENTIVES_TOOLTIP = {
+  title: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
+  body: <SupplyIncentivesTooltipContent />,
+}
+
 const SUPPLY_TABLE_OPTIONS = {
   testId: 'supply',
   defaultSort: [{ id: MarketColumnId.UserDeposited, desc: true }],
@@ -61,7 +68,7 @@ export const SUPPLY_TABLE: MarketTable = defineMarketTable({
     assetsColumn,
     ...inGroup(t`Supply`, [
       userDepositedColumn,
-      userBoostColumn,
+      { ...userBoostColumn, meta: { ...userBoostColumn.meta, tooltip: boostTooltip() } },
       adapt(supplyRateColumn, {
         // The total APY below the rate and the tooltip include the boost of the user
         cell: props => (
@@ -82,16 +89,8 @@ export const SUPPLY_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(getUserIncentivesApr, {
         id: MarketColumnId.SupplyIncentivesApr,
         header: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
-        cell: PercentCell,
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: {
-            title: MARKET_TITLES[MarketColumnId.SupplyIncentivesApr],
-            body: <SupplyIncentivesTooltipContent />,
-          },
-          defaultHidden: true,
-        },
+        cell: withCellTooltip(() => INCENTIVES_TOOLTIP, PercentCell),
+        meta: { type: 'numeric', unit: 'percentage', tooltip: INCENTIVES_TOOLTIP, defaultHidden: true },
         sortUndefined: 'last',
       }),
       adapt(liquidityUsdColumn, { meta: { defaultHidden: true } }),

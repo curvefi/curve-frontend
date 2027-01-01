@@ -19,7 +19,7 @@ export const BorrowToWalletCheckbox = ({
     onChange={onChange}
     collapsible={
       <Typography variant="bodyXsRegular" color="textSecondary">
-        {t`Borrowed assets will go to your wallet, this will impact your position parameters.`}
+        {t`Sends the borrow tokens to your wallet instead of buying collateral. Your debt and LTV rise.`}
       </Typography>
     }
   />

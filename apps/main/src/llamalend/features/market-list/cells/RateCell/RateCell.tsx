@@ -21,22 +21,22 @@ import { SupplyRateMintTooltip } from './SupplyRateMintTooltip'
 
 const { Spacing } = SizesAndSpaces
 
-export type RateTooltipProps = { market: LlamaMarket; children: TooltipProps['children'] }
+export type RateTooltipProps = { market: LlamaMarket; children: TooltipProps['children']; isNetRate?: boolean }
 
 const RATE_COLUMNS: PartialRecord<
   MarketColumnId,
-  { rateType: MarketRateType; getSubRate?: (market: LlamaMarket) => string }
+  { rateType: MarketRateType; isNetRate?: boolean; getSubRate?: (market: LlamaMarket) => string }
 > = {
   [MarketColumnId.BorrowRate]: {
     rateType: MarketRateType.Borrow,
     getSubRate: ({ rates }) => formatEstimatedNetBorrowRate(rates.borrowTotalApr),
   },
-  [MarketColumnId.NetBorrowRate]: { rateType: MarketRateType.Borrow },
+  [MarketColumnId.NetBorrowRate]: { rateType: MarketRateType.Borrow, isNetRate: true },
   [MarketColumnId.SupplyRate]: {
     rateType: MarketRateType.Supply,
     getSubRate: ({ rates }) => formatSupplySubRate(rates),
   },
-  [MarketColumnId.NetSupplyRate]: { rateType: MarketRateType.Supply },
+  [MarketColumnId.NetSupplyRate]: { rateType: MarketRateType.Supply, isNetRate: true },
 }
 
 const TooltipComponents: Record<MarketRateType, Record<MarketType, FunctionComponent<RateTooltipProps>>> = {
@@ -62,10 +62,11 @@ export const RateCell = <TValue extends number | null>({
   /** Replaces the tooltip of the market */
   Tooltip?: FunctionComponent<RateTooltipProps>
 }) => {
-  const { rateType, getSubRate: getColumnSubRate } = assert(
-    RATE_COLUMNS[id as MarketColumnId],
-    `RateCell: Unsupported column ID "${id}"`,
-  )
+  const {
+    rateType,
+    isNetRate,
+    getSubRate: getColumnSubRate,
+  } = assert(RATE_COLUMNS[id as MarketColumnId], `RateCell: Unsupported column ID "${id}"`)
   const getSubRate = getCellSubRate ?? getColumnSubRate
   const Tooltip = CellTooltip ?? TooltipComponents[rateType][market.type]
   const rate = getValue()
@@ -74,7 +75,7 @@ export const RateCell = <TValue extends number | null>({
   return (
     // The box container makes sure the tooltip doesn't span the entire cell, so the tooltip arrow is placed correctly
     <Box sx={{ display: 'flex', justifyContent: 'end' }}>
-      <Tooltip market={market}>
+      <Tooltip market={market} isNetRate={isNetRate}>
         <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
           <Typography variant="tableCellValueStrong" color="textPrimary">
             {formatCappedRatePercent(rate)}

@@ -1,30 +1,32 @@
-import { MarketTypeSuffix } from '@/llamalend/constants'
 import { tokenMetric } from '@/llamalend/llama.utils'
+import { availableLiquidityTooltip, totalDebtTooltip, totalSuppliedTooltip } from '@/llamalend/tooltips/market.tooltip'
+import { totalCollateralTooltip } from '@/llamalend/tooltips/position.tooltip'
+import type { TotalCollateralRowsProps } from '@/llamalend/tooltips/PositionTooltipContents'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import type { MarketType } from '@evm-ui/types/market'
 import { Metric, type MetricProps } from '@ui/components/Metric'
 import { t } from '@ui/lib/i18n'
-import { AvailableLiquidityTooltip } from './tooltips/AvailableLiquidityTooltip'
-import { TooltipOptions } from './tooltips/tooltip.utils'
-import { TotalCollateralTooltip } from './tooltips/TotalCollateralTooltip'
 
 type MarketMetricProps = Pick<Parameters<typeof tokenMetric>[0], 'usdRate' | 'symbol' | 'value'> &
   Pick<MetricProps, 'category' | 'testId'>
 
 export const TotalDebtMetric = ({ category, testId, ...tokenMetricProps }: MarketMetricProps) => (
-  <Metric category={category} testId={testId} label={t`Total debt`} {...tokenMetric(tokenMetricProps)} />
+  <Metric
+    category={category}
+    testId={testId}
+    label={t`Total debt`}
+    {...tokenMetric(tokenMetricProps)}
+    valueTooltip={{ ...totalDebtTooltip(), ...TooltipOptions }}
+  />
 )
 
 export const TotalLiquidityMetric = ({ category, testId, ...tokenMetricProps }: MarketMetricProps) => (
   <Metric
     category={category}
     testId={testId}
-    label={t`Total liquidity`}
+    label={t`Total supplied`}
     {...tokenMetric(tokenMetricProps)}
-    valueTooltip={{
-      title: t`Total liquidity`,
-      body: t`Total liquidity is the total amount of the borrow token supplied to this lending market, including both available and borrowed liquidity.`,
-      ...TooltipOptions,
-    }}
+    valueTooltip={{ ...totalSuppliedTooltip(), ...TooltipOptions }}
   />
 )
 
@@ -39,11 +41,7 @@ export const AvailableLiquidityMetric = ({
     testId={testId}
     label={t`Available liquidity`}
     {...tokenMetric(tokenMetricProps)}
-    valueTooltip={{
-      title: t`Available Liquidity ${MarketTypeSuffix[marketType]}`,
-      body: <AvailableLiquidityTooltip marketType={marketType} />,
-      ...TooltipOptions,
-    }}
+    valueTooltip={{ ...availableLiquidityTooltip(marketType), ...TooltipOptions }}
   />
 )
 
@@ -52,12 +50,12 @@ export const TotalCollateralMetric = ({
   testId,
   tooltip,
   ...tokenMetricProps
-}: MarketMetricProps & { tooltip: Parameters<typeof TotalCollateralTooltip>[0] }) => (
+}: MarketMetricProps & { tooltip: TotalCollateralRowsProps }) => (
   <Metric
     category={category}
     testId={testId}
     label={t`Total collateral`}
     {...tokenMetric(tokenMetricProps)}
-    valueTooltip={{ title: t`Total Collateral`, body: <TotalCollateralTooltip {...tooltip} />, ...TooltipOptions }}
+    valueTooltip={{ ...totalCollateralTooltip(tooltip), ...TooltipOptions }}
   />
 )

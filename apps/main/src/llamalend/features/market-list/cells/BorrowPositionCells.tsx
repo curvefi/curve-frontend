@@ -1,6 +1,5 @@
 import { POSITION_STATUS_BADGE } from '@/llamalend/features/market-position-details/health/position-status'
 import { getLeverageFallback } from '@/llamalend/features/market-position-details/market-position-details.utils'
-import { HealthTooltipContent } from '@/llamalend/features/market-position-details/tooltips/HealthTooltipContent'
 import {
   formatDistanceToRange,
   formatRangePrices,
@@ -8,9 +7,7 @@ import {
   getLiquidationBufferTextColor,
 } from '@/llamalend/health.utils'
 import type { LlamaMarketRow } from '@/llamalend/queries/market-list/llama-market-stats'
-import { CurrentLTVTooltipContent } from '@/llamalend/widgets/tooltips/CurrentLTVTooltipContent'
-import { OpeningLeverageTooltipContent } from '@/llamalend/widgets/tooltips/LeverageTooltipContent'
-import { PnlTooltipContent } from '@/llamalend/widgets/tooltips/PnlTooltipContent'
+import { healthCellTooltip, leverageCellTooltip, pnlCellTooltip } from '@/llamalend/tooltips/position.tooltip'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
@@ -56,15 +53,12 @@ export const PnlCell = ({ row, getValue }: BorrowPositionCellProps) => {
   const roi = maybe(pnl?.debt.roi, Number)
   return (
     <Tooltip
-      title={t`PNL (ROI %)`}
-      body={
-        <PnlTooltipContent
-          {...maybe(pnl, ({ collateral, debt }) => ({
-            debt: { pnl: debt, symbol: assets.borrowed.symbol },
-            collateral: { pnl: collateral, symbol: assets.collateral.symbol },
-          }))}
-        />
-      }
+      {...pnlCellTooltip(
+        maybe(pnl, ({ collateral, debt }) => ({
+          debt: { pnl: debt, symbol: assets.borrowed.symbol },
+          collateral: { pnl: collateral, symbol: assets.collateral.symbol },
+        })) ?? {},
+      )}
       placement="top"
     >
       <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
@@ -80,20 +74,17 @@ export const PnlCell = ({ row, getValue }: BorrowPositionCellProps) => {
 }
 
 export const LtvCell = ({ getValue }: BorrowPositionCellProps) => (
-  <Tooltip clickable title={t`LTV`} body={<CurrentLTVTooltipContent />} placement="top">
-    <Typography variant="tableCellValue" color="textPrimary" sx={{ textAlign: 'right' }}>
-      {formatNumber(getValue(), 'percent.rate')}
-    </Typography>
-  </Tooltip>
+  <Typography variant="tableCellValue" color="textPrimary" sx={{ textAlign: 'right' }}>
+    {formatNumber(getValue(), 'percent.rate')}
+  </Typography>
 )
 
-/** Health of the borrow position, with its status below it */
 export const HealthCell = ({ row: { original: row } }: BorrowPositionCellProps) => {
   const theme = useTheme()
   const { positionHealth, healthThresholds } = row.positionQueries.stats.data ?? {}
   return (
     maybes([positionHealth, healthThresholds], (positionHealth, thresholds) => (
-      <Tooltip title={t`Health`} body={<HealthTooltipContent status={positionHealth.status} />} placement="top">
+      <Tooltip {...healthCellTooltip(positionHealth.status)} placement="top">
         <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
           <Typography
             variant="tableCellValueStrong"
@@ -136,13 +127,10 @@ export const DistanceToRangeCell = ({ row: { original: row }, getValue }: Borrow
 /** Leverage of the borrow position, with the leverage it opened at on hover */
 export const LeverageCell = ({ row, getValue }: BorrowPositionCellProps) => (
   <Tooltip
-    title={t`Opened at`}
-    body={
-      <OpeningLeverageTooltipContent
-        openingLeverage={row.original.positionQueries.openingLeverage}
-        isZapLeveraged={row.original.positionQueries.isZapLeveraged.data}
-      />
-    }
+    {...leverageCellTooltip({
+      openingLeverage: row.original.positionQueries.openingLeverage,
+      isZapLeveraged: row.original.positionQueries.isZapLeveraged.data,
+    })}
     placement="top"
   >
     <Stack>

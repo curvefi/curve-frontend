@@ -1,4 +1,13 @@
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
+import {
+  maxLeverageTooltip,
+  maxLtvCellTooltip,
+  maxLtvTooltip,
+  tvlCellTooltip,
+  tvlTooltip,
+} from '@/llamalend/tooltips/market.tooltip'
+import { totalCollateralTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { netBorrowAprTooltip, totalSupplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
 import { MarketRateType } from '@evm-ui/types/market'
 import { boolFilterFn, listNotEmptyFilterFn, multiFilterFn, rangeFilterFn } from '@ui/features/tables/filters'
 import { t } from '@ui/lib/i18n'
@@ -8,10 +17,7 @@ import { LineGraphCell } from '../cells/LineGraphCell'
 import { MaxLeverageCell } from '../cells/MaxLeverageCell'
 import { PercentCell } from '../cells/PercentCell'
 import { RateCell } from '../cells/RateCell/RateCell'
-import { TvlCell } from '../cells/TvlCell'
-import { BorrowAprHeaderTooltipContent } from '../header-tooltips/BorrowAprHeaderTooltipContent'
-import { NetSupplyRateHeaderTooltipContent } from '../header-tooltips/SupplyRateHeaderTooltipContent'
-import { TvlHeaderTooltipContent } from '../header-tooltips/TvlHeaderTooltipContent'
+import { withCellTooltip } from '../cells/withCellTooltip'
 import { MARKET_TITLES } from './column.titles'
 import { MarketColumnId } from './columns.enum'
 import { adapt, defineMarketTable, inGroup } from './market-table'
@@ -40,12 +46,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
         id: MarketColumnId.NetBorrowRate,
         header: MARKET_TITLES[MarketColumnId.NetBorrowRate],
         cell: RateCell,
-        meta: {
-          type: 'numeric',
-          unit: 'percentage',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.NetBorrowRate], body: <BorrowAprHeaderTooltipContent /> },
-          defaultHidden: true,
-        },
+        meta: { type: 'numeric', unit: 'percentage', tooltip: netBorrowAprTooltip(), defaultHidden: true },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(
@@ -67,14 +68,7 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
           id: MarketColumnId.NetSupplyRate,
           header: MARKET_TITLES[MarketColumnId.NetSupplyRate],
           cell: RateCell,
-          meta: {
-            type: 'numeric',
-            tooltip: {
-              title: MARKET_TITLES[MarketColumnId.NetSupplyRate],
-              body: <NetSupplyRateHeaderTooltipContent />,
-            },
-            defaultHidden: true,
-          },
+          meta: { type: 'numeric', tooltip: totalSupplyApyTooltip(), defaultHidden: true },
           sortUndefined: 'last',
         },
       ),
@@ -99,15 +93,15 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor(row => row.maxEquityLeverage ?? undefined, {
         id: MarketColumnId.MaxEquityLeverage,
         header: MARKET_TITLES[MarketColumnId.MaxEquityLeverage],
-        cell: MaxLeverageCell,
-        meta: { type: 'numeric' },
+        cell: withCellTooltip(maxLeverageTooltip, MaxLeverageCell),
+        meta: { type: 'numeric', tooltip: maxLeverageTooltip() },
         sortUndefined: 'last',
       }),
       columnHelper.accessor(row => row.maxLtv ?? undefined, {
         id: MarketColumnId.MaxLtv,
         header: MARKET_TITLES[MarketColumnId.MaxLtv],
-        cell: PercentCell,
-        meta: { type: 'numeric', unit: 'percentage', defaultHidden: true },
+        cell: withCellTooltip(maxLtvCellTooltip, PercentCell),
+        meta: { type: 'numeric', unit: 'percentage', defaultHidden: true, tooltip: maxLtvTooltip() },
         filterFn: rangeFilterFn,
         sortUndefined: 'last',
       }),
@@ -124,19 +118,15 @@ export const MARKETS_TABLE: MarketTable = defineMarketTable({
       columnHelper.accessor('totalCollateralUsd', {
         id: MarketColumnId.TotalCollateralUsd,
         header: MARKET_TITLES[MarketColumnId.TotalCollateralUsd],
-        cell: CompactUsdCell,
-        meta: { type: 'numeric', defaultHidden: true },
+        cell: withCellTooltip(() => totalCollateralTooltip(), CompactUsdCell),
+        meta: { type: 'numeric', defaultHidden: true, tooltip: totalCollateralTooltip() },
         sortUndefined: 'last',
       }),
       columnHelper.accessor('tvl', {
         id: MarketColumnId.Tvl,
         header: MARKET_TITLES[MarketColumnId.Tvl],
-        cell: TvlCell,
-        meta: {
-          type: 'numeric',
-          unit: 'dollar',
-          tooltip: { title: MARKET_TITLES[MarketColumnId.Tvl], body: <TvlHeaderTooltipContent /> },
-        },
+        cell: withCellTooltip(tvlCellTooltip, CompactUsdCell),
+        meta: { type: 'numeric', unit: 'dollar', tooltip: tvlTooltip() },
         sortUndefined: 'last',
         filterFn: rangeFilterFn,
       }),

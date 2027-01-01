@@ -1,6 +1,7 @@
 import { BORROW_RATE_TITLE } from '@/llamalend/constants'
 import { RateRewardsIcons } from '@/llamalend/features/market-list/cells/RateCell/RewardsIcons'
-import { MarketBorrowAprTooltipContent } from '@/llamalend/widgets/tooltips/MarketBorrowAprTooltipContent'
+import { borrowAprTooltip } from '@/llamalend/tooltips/rates.tooltip'
+import { HeaderTooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { AVERAGE_CATEGORIES } from '@evm-ui/utils'
 import type { Nullish } from '@primitives/objects.utils'
 import { Metric, type MetricProps } from '@ui/components/Metric'
@@ -8,7 +9,6 @@ import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { formatCappedRateValue } from '@ui/lib/rates.utils'
 import { formatEstimatedNetBorrowRate, hasEstimatedNetBorrowApr } from '../llama.utils'
 import type { BorrowRate } from './page-header/hooks/usePageHeader'
-import { HeaderTooltipOptions } from './tooltips/tooltip.utils'
 
 type BorrowAprMetricProps = {
   borrowRate: QueryProp<BorrowRate>
@@ -37,20 +37,17 @@ export const BorrowAprMetric = ({ borrowRate, collateralSymbol, alignment }: Bor
         />
       }
       valueTooltip={{
-        title: BORROW_RATE_TITLE,
-        body: (
-          <MarketBorrowAprTooltipContent
-            borrowApr={borrowRate.data?.rate}
-            totalBorrowApr={borrowRate.data?.totalBorrowRate}
-            totalAverageBorrowApr={borrowRate.data?.totalAverageBorrowRate}
-            averageApr={borrowRate.data?.averageRate}
-            periodLabel={averageRatePeriod}
-            extraRewards={borrowRate.data?.extraRewards}
-            collateralYields={borrowRate.data?.collateralYields}
-            collateralSymbol={collateralSymbol}
-            isLoading={borrowRate.isLoading}
-          />
-        ),
+        ...borrowAprTooltip({
+          borrowApr: borrowRate.data?.rate,
+          totalBorrowApr: borrowRate.data?.totalBorrowRate,
+          totalAverageBorrowApr: borrowRate.data?.totalAverageBorrowRate,
+          averageApr: borrowRate.data?.averageRate,
+          periodLabel: averageRatePeriod,
+          extraRewards: borrowRate.data?.extraRewards,
+          collateralYields: borrowRate.data?.collateralYields,
+          collateralSymbol,
+          isLoading: borrowRate.isLoading,
+        }),
         ...HeaderTooltipOptions,
       }}
     />

@@ -1,6 +1,5 @@
-import { LiquidationBufferTooltipContent } from '@/llamalend/features/market-position-details/tooltips/LiquidationBufferTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
-import { TotalCollateralTooltip } from '@/llamalend/widgets/tooltips/TotalCollateralTooltip'
+import { TotalCollateralRows } from '@/llamalend/tooltips/PositionTooltipContents'
 import type { Chain } from '@curvefi/prices-api'
 import type { MarketBorrower, VaultDepositor } from '@curvefi/prices-api/llamalend'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
@@ -11,8 +10,7 @@ import { formatNumber } from '@primitives/number.utils'
 import { type Nullish, maybe, notFalsy } from '@primitives/objects.utils'
 import { MetricsGrid } from '@ui/components/MetricsGrid'
 import { TokenIcon } from '@ui/components/TokenIcon'
-import { Tooltip } from '@ui/components/Tooltip'
-import { TooltipDescription } from '@ui/components/TooltipComponents'
+import { TooltipDescription, TooltipWrapper } from '@ui/components/TooltipComponents'
 import { constQ } from '@ui/features/queries/util'
 import type { ExpandedPanelComponent } from '@ui/features/tables/ExpansionRow'
 import { MetricExpandedPanel } from '@ui/features/tables/MetricExpandedPanel'
@@ -64,12 +62,16 @@ export const Percentage = ({ value }: { value: number | Nullish }) => (
 export const HealthAndBuffer = ({ health, liquidationBuffer }: Pick<BorrowerRow, 'health' | 'liquidationBuffer'>) => (
   <Stack sx={{ gap: Spacing.xs, alignItems: 'end' }}>
     <Typography variant="tableCellValue">{formatNumber(health, 'health')}</Typography>
-    <Tooltip clickable title={t`Liquidation buffer`} body={<LiquidationBufferTooltipContent />} placement="top">
-      <Typography variant="tableCellSupport" color="textSecondary">
-        {formatNumber(liquidationBuffer, 'percent.value')}
-      </Typography>
-    </Tooltip>
+    <Typography variant="tableCellSupport" color="textSecondary">
+      {formatNumber(liquidationBuffer, 'percent.value')}
+    </Typography>
   </Stack>
+)
+
+export const BorrowerCollateralDescription = () => (
+  <TooltipDescription
+    text={t`Collateral plus any borrow tokens it was converted into, shown in the collateral token.`}
+  />
 )
 
 export const BorrowerCollateralTooltip = ({
@@ -81,20 +83,18 @@ export const BorrowerCollateralTooltip = ({
   collateralToken,
   borrowToken,
 }: BorrowerRow) => (
-  <TotalCollateralTooltip
-    description={
-      <TooltipDescription
-        text={t`The collateral deposited and converted in this position, all denominated in the collateral token. It backs the loan, including collateral in the liquidation band (being gradually converted).`}
-      />
-    }
-    collateralSymbol={collateralToken?.symbol}
-    totalCollateral={decimal(collateral)}
-    borrowedSymbol={borrowToken?.symbol}
-    totalBorrowed={decimal(borrowed)}
-    combinedCollateralUsdValue={totalCollateralUsd}
-    collateralUsdRate={collateral && collateralUsd / collateral}
-    borrowedUsdRate={borrowed && borrowedUsd / borrowed}
-  />
+  <TooltipWrapper>
+    <BorrowerCollateralDescription />
+    <TotalCollateralRows
+      collateralSymbol={collateralToken?.symbol}
+      totalCollateral={decimal(collateral)}
+      borrowedSymbol={borrowToken?.symbol}
+      totalBorrowed={decimal(borrowed)}
+      combinedCollateralUsdValue={totalCollateralUsd}
+      collateralUsdRate={collateral && collateralUsd / collateral}
+      borrowedUsdRate={borrowed && borrowedUsd / borrowed}
+    />
+  </TooltipWrapper>
 )
 
 export const LegacyHealth = ({ legacyHealth }: Pick<BorrowerRow, 'legacyHealth'>) => (

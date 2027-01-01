@@ -1,13 +1,14 @@
 import type { PositionPnlAndEquityQueries } from '@/llamalend/hooks/usePositionPnlAndEquity'
 import { tokenMetric } from '@/llamalend/llama.utils'
-import { PnlTooltipContent } from '@/llamalend/widgets/tooltips/PnlTooltipContent'
+import { pnlTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import type { Amount } from '@primitives/decimal.utils'
 import { UNAVAILABLE_NOTATION } from '@primitives/number.utils'
 import { maybe } from '@primitives/objects.utils'
 import { Metric } from '@ui/components/Metric'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
-import { BORROW_METRIC_CATEGORY, BORROW_METRIC_TOOLTIP } from './market-position-details.utils'
+import { BORROW_METRIC_CATEGORY } from './market-position-details.utils'
 
 type PnlMetricProps = Pick<PositionPnlAndEquityQueries, 'pnl'> & {
   borrowSymbol: string | undefined
@@ -31,16 +32,13 @@ export const PnlMetric = ({ pnl, borrowSymbol, collateralSymbol, borrowUsdRate, 
       valueOptions={{ ...pnlMetric.valueOptions, fallback: UNAVAILABLE_NOTATION }}
       change={maybe(pnl.data?.debt.roi, Number)}
       valueTooltip={{
-        title: t`PNL (ROI %)`,
-        body: (
-          <PnlTooltipContent
-            {...maybe(pnl.data, ({ debt, collateral }) => ({
-              debt: { pnl: debt, symbol: borrowSymbol },
-              collateral: { pnl: collateral, symbol: collateralSymbol },
-            }))}
-          />
+        ...pnlTooltip(
+          maybe(pnl.data, ({ debt, collateral }) => ({
+            debt: { pnl: debt, symbol: borrowSymbol },
+            collateral: { pnl: collateral, symbol: collateralSymbol },
+          })),
         ),
-        ...BORROW_METRIC_TOOLTIP,
+        ...TooltipOptions,
       }}
     />
   )

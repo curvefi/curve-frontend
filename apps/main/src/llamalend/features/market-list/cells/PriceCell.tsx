@@ -3,8 +3,11 @@ import { getCollateralValue } from '@/llamalend/equity-leverage.utils'
 import type { LendingPosition } from '@/llamalend/queries/market-list/lending-vaults'
 import { type LlamaMarketRow, type MarketStats } from '@/llamalend/queries/market-list/llama-market-stats'
 import { AssetDetails, LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { CollateralMetricTooltipContent } from '@/llamalend/widgets/tooltips/CollateralMetricTooltipContent'
-import { TotalDebtTooltipContent } from '@/llamalend/widgets/tooltips/TotalDebtTooltipContent'
+import {
+  collateralValueCellTooltip,
+  getPositionCollateralTokens,
+  debtTooltip,
+} from '@/llamalend/tooltips/position.tooltip'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
 import Stack from '@mui/material/Stack'
 import type { Decimal } from '@primitives/decimal.utils'
@@ -16,7 +19,7 @@ import type { CurveTableFeatures } from '@ui/features/tables/data-table.utils'
 import { ErrorCell } from '@ui/features/tables/ErrorCell'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimal, decimalMultiply } from '@ui/lib/decimal'
-import { t } from '@ui/lib/i18n'
+import { formatToken } from '@ui/lib/tokens'
 import { MarketColumnId } from '../columns/columns.enum'
 
 const { Spacing } = SizesAndSpaces
@@ -54,50 +57,33 @@ const getAssetValues = (
     }) as Partial<Record<MarketColumnId, [number, number | undefined]>>
   )[columnId]
 
-/** Gets the tooltip title for a given column. */
-const getTooltipTitle = (columnId: MarketColumnId) =>
-  (
-    ({ [MarketColumnId.UserBorrowed]: t`Borrowed`, [MarketColumnId.UserCollateral]: t`Collateral` }) as Partial<
-      Record<MarketColumnId, string>
-    >
-  )[columnId]
-
-/**
- * Gets the tooltip body content for columns that require detailed breakdowns.
- *
- * @param columnId - The column identifier
- * @param stats - The user's market statistics
- */
-const getTooltipBody = (
+const getTooltip = (
   columnId: MarketColumnId,
   stats: MarketStats | undefined,
   market: LlamaMarket,
   totalValue: Decimal | undefined,
   totalValueUsd: QueryProp<Decimal>,
-): ReactNode | undefined => {
-  if (columnId === MarketColumnId.UserBorrowed) {
-    return <TotalDebtTooltipContent />
-  }
-
-  if (columnId === MarketColumnId.UserCollateral) {
-    return (
-      <CollateralMetricTooltipContent
-        {...{
-          collateral: {
-            value: decimal(stats?.collateral),
-            conversionRate: market.oraclePrice,
-            symbol: market.assets.collateral.symbol,
-          },
-          borrow: { value: decimal(stats?.convertedBorrowed), symbol: market.assets.borrowed.symbol },
-          totalValue,
-          totalValueUsd,
-        }}
-      />
-    )
-  }
-
-  return undefined
-}
+) =>
+  (
+    ({
+      [MarketColumnId.UserBorrowed]: () => debtTooltip(),
+      [MarketColumnId.UserCollateral]: () =>
+        collateralValueCellTooltip(
+          getPositionCollateralTokens({
+            collateral: decimal(stats?.collateral),
+            oraclePrice: market.oraclePrice,
+            collateralSymbol: market.assets.collateral.symbol,
+            converted: decimal(stats?.convertedBorrowed),
+            borrowSymbol: market.assets.borrowed.symbol,
+            value: totalValue,
+          }),
+          [
+            formatToken(totalValue, market.assets.borrowed.symbol, 'amount'),
+            formatNumber(totalValueUsd.data, 'usd.amount'),
+          ],
+        ),
+    }) as Partial<Record<MarketColumnId, () => { title: string; body: ReactNode }>>
+  )[columnId]?.()
 
 /**
  * Displays a price cell with primary and optional secondary asset values.
@@ -136,9 +122,6 @@ export const PriceCell = ({
     return <ErrorCell error={statsError} />
   }
 
-  const tooltipTitle =
-    getTooltipTitle(columnId) ??
-    `${formatNumber(primaryValue, { decimals: 5, abbreviate: false })} ${primaryAsset.symbol}`
   const totalValue = maybes(
     [decimal(stats?.collateral), decimal(stats?.convertedBorrowed), decimal(market.oraclePrice)],
     (collateral, convertedBorrowed, oraclePrice) => getCollateralValue({ collateral, convertedBorrowed }, oraclePrice),
@@ -146,7 +129,9 @@ export const PriceCell = ({
   const totalValueUsd = mapQuery(prices.borrowed, borrowUsdRate =>
     maybe(totalValue, value => decimalMultiply(value, borrowUsdRate)),
   )
-  const tooltipBody = getTooltipBody(columnId, stats, market, totalValue, totalValueUsd)
+  const tooltip = getTooltip(columnId, stats, market, totalValue, totalValueUsd)
+  const tooltipTitle =
+    tooltip?.title ?? `${formatNumber(primaryValue, { decimals: 5, abbreviate: false })} ${primaryAsset.symbol}`
 
   const primaryUsdValue = maybes([primaryPrice, primaryValue], (price, value) => value * price)
   const secondaryUsdValue = maybes([secondaryPrice, secondaryValue], (price, value) => value * price)
@@ -187,7 +172,7 @@ export const PriceCell = ({
           usdLoading={isPriceLoading || (usesBorrowStats && isLoadingStats)}
           usdError={priceError}
           tooltipTitle={tooltipTitle}
-          tooltipBody={tooltipBody}
+          tooltipBody={tooltip?.body}
           horizontal={!!hasSecondaryAsset}
         />
       ))}

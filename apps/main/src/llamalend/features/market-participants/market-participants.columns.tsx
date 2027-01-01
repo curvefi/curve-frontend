@@ -1,17 +1,26 @@
 import { getAddress } from 'viem'
-import { HealthTooltipContent } from '@/llamalend/features/market-position-details/tooltips/HealthTooltipContent'
 import type { MarketToken } from '@/llamalend/llama.utils'
+import {
+  HealthDefinition,
+  HealthDescription,
+  LiquidationBufferDefinition,
+  LiquidationBufferDescription,
+} from '@/llamalend/tooltips/PositionTooltipContents'
 import { TokenAmount } from '@evm-ui/shared/ui/TokenAmount'
+import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { maybe } from '@primitives/objects.utils'
 import type { ColumnVisibilityState } from '@tanstack/react-table'
 import { CircularProgress } from '@ui/components/CircularProgress'
 import { InlineTableCell } from '@ui/components/InlineTableCell'
+import { Tooltip } from '@ui/components/Tooltip'
+import { TooltipWrapper } from '@ui/components/TooltipComponents'
 import { AddressCell } from '@ui/features/tables/AddressCell'
 import { createAppColumnHelper } from '@ui/features/tables/data-table.utils'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
 import {
+  BorrowerCollateralDescription,
   BorrowerCollateralTooltip,
   type BorrowerRow,
   HealthAndBuffer,
@@ -55,16 +64,44 @@ const legacyHealthColumn = borrowerColumnHelper.accessor('legacyHealth', {
   meta: { type: 'numeric' },
 })
 
+const HEALTH_AND_BUFFER_TITLE = t`Health & buffer`
+
+const COLLATERAL_TITLE = t`Collateral`
+
 const healthColumn = borrowerColumnHelper.accessor('health', {
   id: BorrowerColumnId.Health,
-  header: t`Health & buffer`,
+  header: HEALTH_AND_BUFFER_TITLE,
   cell: ({ row }) => (
     <InlineTableCell sx={{ alignItems: 'end' }}>
-      <HealthAndBuffer health={row.original.health} liquidationBuffer={row.original.liquidationBuffer} />
+      <Tooltip
+        title={HEALTH_AND_BUFFER_TITLE}
+        body={
+          <TooltipWrapper>
+            <HealthDescription />
+            <LiquidationBufferDescription />
+          </TooltipWrapper>
+        }
+        placement="top"
+      >
+        <Box>
+          <HealthAndBuffer health={row.original.health} liquidationBuffer={row.original.liquidationBuffer} />
+        </Box>
+      </Tooltip>
     </InlineTableCell>
   ),
   enableSorting: false,
-  meta: { type: 'numeric', tooltip: { title: t`Health`, body: <HealthTooltipContent /> } },
+  meta: {
+    type: 'numeric',
+    tooltip: {
+      title: HEALTH_AND_BUFFER_TITLE,
+      body: (
+        <TooltipWrapper>
+          <HealthDefinition />
+          <LiquidationBufferDefinition />
+        </TooltipWrapper>
+      ),
+    },
+  },
 })
 
 const getBorrowerColumnsWith =
@@ -89,20 +126,30 @@ const getBorrowerColumnsWith =
       }),
       borrowerColumnHelper.accessor('totalCollateral', {
         id: BorrowerColumnId.Collateral,
-        header: () => <TokenHeader label={t`Collateral`} blockchainId={blockchainId} token={collateralToken} />,
+        header: () => <TokenHeader label={COLLATERAL_TITLE} blockchainId={blockchainId} token={collateralToken} />,
         cell: ({ row }) => (
           <InlineTableCell sx={{ alignItems: 'end' }}>
             <TokenAmount
               amount={row.original.totalCollateral}
               amountUsd={row.original.totalCollateralUsd}
               abbreviate={false}
-              tooltipTitle={t`Collateral`}
+              tooltipTitle={COLLATERAL_TITLE}
               tooltipBody={<BorrowerCollateralTooltip {...row.original} />}
             />
           </InlineTableCell>
         ),
         enableSorting: false,
-        meta: { type: 'numeric' },
+        meta: {
+          type: 'numeric',
+          tooltip: {
+            title: COLLATERAL_TITLE,
+            body: (
+              <TooltipWrapper>
+                <BorrowerCollateralDescription />
+              </TooltipWrapper>
+            ),
+          },
+        },
       }),
       borrowerColumnHelper.accessor('debt', {
         id: BorrowerColumnId.Loan,

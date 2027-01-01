@@ -3,6 +3,7 @@ import { getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { sumCollateralYields } from '@/llamalend/collateral-yields'
 import type { MarketTemplate, UserPositionStatus } from '@/llamalend/llamalend.types'
 import type { AssetDetails, LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
+import type { BorrowAprRowsProps, SupplyApyRowsProps } from '@/llamalend/tooltips/RatesTooltipContents'
 import { LendMarketTemplate } from '@curvefi/llamalend-api/lib/lendMarkets'
 import { MintMarketTemplate } from '@curvefi/llamalend-api/lib/mintMarkets'
 import { Chain } from '@curvefi/prices-api'
@@ -42,8 +43,6 @@ import {
   ZAP_V0_MINT_MARKETS,
 } from './markets.constants'
 import type { UserState } from './queries/user/user-state.query'
-import type { MarketBorrowAprTooltipContentProps } from './widgets/tooltips/MarketBorrowAprTooltipContent'
-import type { MarketSupplyRateTooltipContentProps } from './widgets/tooltips/MarketSupplyRateTooltipContent'
 
 /**
  * Gets a Llama market (either a mint or lend market) by its ID.
@@ -217,6 +216,15 @@ export const getMarketType = <T extends MarketTemplate | Nullish>(
     apiMarket,
     m => (isLendMarket(m) ? MarketType.Lend : MarketType.Mint),
     m => m.type,
+  )
+
+/** Lend v2 markets take their admin fee from the interest, the other markets from the AMM fees */
+export const hasInterestAdminFee = <T extends MarketTemplate | Nullish>(market: T, apiMarket?: LlamaMarket | null) =>
+  getMarketOrApiValue(
+    market,
+    apiMarket,
+    m => isV2Market(m) === true,
+    m => m.type === MarketType.Lend && m.version === MarketVersion.v2,
   )
 
 export const getMarketEndpoint = (marketType: MarketType) =>
@@ -475,7 +483,7 @@ export const getNetBorrowAprColor = (netBorrowApr: number | Nullish) =>
 export const hasEstimatedNetBorrowApr = ({
   extraRewards,
   collateralYields,
-}: Pick<MarketBorrowAprTooltipContentProps, 'extraRewards' | 'collateralYields'>) =>
+}: Pick<BorrowAprRowsProps, 'extraRewards' | 'collateralYields'>) =>
   !!extraRewards?.length || maybe(collateralYields, sumCollateralYields) != null
 
 /** Whether the market has extras (incentives with CRV, rewards or borrowed token yield) that make up a net supply APY. */
@@ -483,7 +491,7 @@ export const hasNetSupplyRate = ({
   extraRewards,
   extraIncentives,
   rebasingYieldApy,
-}: Pick<MarketSupplyRateTooltipContentProps, 'extraRewards' | 'extraIncentives' | 'rebasingYieldApy'>) =>
+}: Pick<SupplyApyRowsProps, 'extraRewards' | 'extraIncentives' | 'rebasingYieldApy'>) =>
   !!extraRewards.length || !!extraIncentives.length || rebasingYieldApy != null
 
 /** Compute utilization percentage from available liquidity and total assets. */

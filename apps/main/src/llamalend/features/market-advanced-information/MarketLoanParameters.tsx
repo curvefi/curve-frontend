@@ -1,13 +1,15 @@
+import { hasInterestAdminFee } from '@/llamalend/llama.utils'
+import type { MarketTemplate } from '@/llamalend/llamalend.types'
 import { useMarketParameters } from '@/llamalend/queries/market/market-parameters.query'
 import type { LlamaMarket } from '@/llamalend/queries/market-list/llama-markets'
-import { MaxLeverageTooltip } from '@/llamalend/widgets/tooltips/MaxLeverageTooltip'
-import {
-  MaxReturnOnEquityTooltipContent,
-  type MaxReturnOnEquity,
-} from '@/llamalend/widgets/tooltips/MaxReturnOnEquityTooltipContent'
+import { LegacyMaxLeverageTooltipContent } from '@/llamalend/tooltips/legacy/LegacyMaxLeverageTooltipContent'
+import { MARKET_PARAMETER_DESCRIPTION, maxLeverageTooltip, maxLtvTooltip } from '@/llamalend/tooltips/market.tooltip'
+import { maxCarryAprTooltip, MAX_CARRY_APR_TITLE, type MaxCarryApr } from '@/llamalend/tooltips/rates.tooltip'
 import type { IChainId } from '@curvefi/llamalend-api/lib/interfaces'
+import { useLlamalendEquityLeverage } from '@evm-ui/hooks/useFeatureFlags'
 import type { Decimal } from '@primitives/decimal.utils'
 import { formatNumber } from '@primitives/number.utils'
+import type { Nullish } from '@primitives/objects.utils'
 import { ActionInfo } from '@ui/features/forms/action-info/ActionInfo'
 import { fallbackQ, mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
@@ -16,15 +18,17 @@ import { getMaxLtv } from './market-risk-values'
 export const MarketLoanParameters = ({
   chainId,
   marketId,
+  market,
   apiMarket,
   maxLeverage,
   maxReturnOnEquity,
 }: {
   chainId: IChainId
   marketId: string | undefined
+  market: MarketTemplate | Nullish
   apiMarket: QueryProp<LlamaMarket | null>
   maxLeverage?: QueryProp<{ value: Decimal } | { value: number }>
-  maxReturnOnEquity?: QueryProp<MaxReturnOnEquity>
+  maxReturnOnEquity?: QueryProp<MaxCarryApr>
 }) => {
   const parameters = useMarketParameters({ chainId, marketId })
   return (
@@ -34,9 +38,7 @@ export const MarketLoanParameters = ({
         <ActionInfo
           testId="market-param-amm-swap-fee"
           label={t`AMM swap fee`}
-          labelTooltip={{
-            title: t`The LLAMMA fee applied when collateral is gradually converted across liquidation bands.`,
-          }}
+          labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.ammFee }}
           value={mapQuery(
             mapQuery(parameters, d => d.fee),
             value => formatNumber(value, 'percent.rate'),
@@ -48,7 +50,10 @@ export const MarketLoanParameters = ({
         testId="market-param-admin-fee"
         label={t`Admin fee`}
         labelTooltip={{
-          title: t`The share of market interest routed to the market admin or fee receiver instead of lenders.`,
+          title:
+            MARKET_PARAMETER_DESCRIPTION[
+              hasInterestAdminFee(market, apiMarket.data) ? 'interestAdminFee' : 'ammAdminFee'
+            ],
         }}
         value={mapQuery(
           fallbackQ(
@@ -62,9 +67,7 @@ export const MarketLoanParameters = ({
       <ActionInfo
         testId="market-param-band-width-factor"
         label={t`Band width factor`}
-        labelTooltip={{
-          title: t`A setting that controls how wide the liquidation bands are and how gradually soft liquidation plays out.`,
-        }}
+        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.bandWidthFactor }}
         value={mapQuery(
           fallbackQ(
             mapQuery(parameters, p => p.A),
@@ -77,7 +80,7 @@ export const MarketLoanParameters = ({
       <ActionInfo
         testId="market-param-loan-discount"
         label={t`Loan discount`}
-        labelTooltip={{ title: t`A safety buffer that lowers the maximum amount you can borrow against collateral.` }}
+        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.loanDiscount }}
         value={mapQuery(
           fallbackQ(
             mapQuery(parameters, p => p.loan_discount),
@@ -90,9 +93,7 @@ export const MarketLoanParameters = ({
       <ActionInfo
         testId="market-param-liquidation-discount"
         label={t`Liquidation discount`}
-        labelTooltip={{
-          title: t`A discount given to liquidators to ensure prompt liquidation when positions enter hard liquidations.`,
-        }}
+        labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.liquidationDiscount }}
         value={mapQuery(
           fallbackQ(
             mapQuery(parameters, p => p.liquidation_discount),
@@ -107,22 +108,17 @@ export const MarketLoanParameters = ({
       <ActionInfo
         testId="market-param-max-leverage"
         label={t`Max leverage`}
-        labelTooltip={{ title: t`Maximum Leverage`, body: <MaxLeverageTooltip /> }}
+        labelTooltip={
+          useLlamalendEquityLeverage()
+            ? maxLeverageTooltip()
+            : { title: t`Maximum Leverage`, body: <LegacyMaxLeverageTooltipContent /> }
+        }
         value={maxLeverage && mapQuery(maxLeverage, ({ value }) => formatNumber(value, 'multiplier'))}
       />
       <ActionInfo
         testId="market-param-max-roe"
-        label={t`Max RoE`}
-        labelTooltip={{
-          title: t`Max RoE`,
-          body: (
-            <MaxReturnOnEquityTooltipContent
-              leverage={maxReturnOnEquity?.data?.leverage}
-              collateralApy={maxReturnOnEquity?.data?.collateralApy}
-              borrowApy={maxReturnOnEquity?.data?.borrowApy}
-            />
-          ),
-        }}
+        label={MAX_CARRY_APR_TITLE}
+        labelTooltip={maxCarryAprTooltip(maxReturnOnEquity?.data ?? {})}
         value={maxReturnOnEquity && mapQuery(maxReturnOnEquity, ({ value }) => formatNumber(value, 'percent.rate'))}
       />
     </>
@@ -144,8 +140,8 @@ const MarketMaxLtvRow = ({
     <ActionInfo
       testId="market-param-max-ltv"
       label={t`Max LTV`}
-      labelTooltip={{ title: t`The highest loan-to-value ratio allowed when opening or increasing a position.` }}
-      valueTooltip={t`Max possible loan at N=4`}
+      labelTooltip={maxLtvTooltip()}
+      valueTooltip={t`At 4 bands`}
       value={mapQuery(
         fallbackQ(
           mapQuery(parameters, ({ A, loan_discount }) => getMaxLtv(A, loan_discount)),

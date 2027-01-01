@@ -6,19 +6,19 @@ import { TooltipItem, TooltipItems, TooltipWrapper, TooltipDescription } from '@
 import type { QueryProp, Range } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 
-type LiquidationThresholdTooltipContentProps = {
+type LegacyLiquidationThresholdTooltipContentProps = {
   userPrices: QueryProp<Range<Decimal> | null>
   rangeToLiquidation: QueryProp<Decimal | null>
   params: UserMarketParams
   priceUnit: string
 }
 
-export const LiquidationThresholdTooltipContent = ({
+export const LegacyLiquidationThresholdTooltipContent = ({
   userPrices: { data: liquidationRange },
   rangeToLiquidation: { data: rangeToLiquidation },
   params,
   priceUnit,
-}: LiquidationThresholdTooltipContentProps) => {
+}: LegacyLiquidationThresholdTooltipContentProps) => {
   const { data: bandRange } = useUserBands(params)
   return (
     <TooltipWrapper>

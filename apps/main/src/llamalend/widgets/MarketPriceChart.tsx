@@ -6,6 +6,7 @@ import { isUserBand } from '@/llamalend/features/bands-chart/hooks/useProcessedB
 import { useMarketContext } from '@/llamalend/features/market-context'
 import { useOhlcChartState } from '@/llamalend/hooks/useOhlcChartState'
 import { getTokensQuery } from '@/llamalend/llama.utils'
+import { currentPriceTooltip, oraclePriceTooltip } from '@/llamalend/tooltips/market.tooltip'
 import { useNewLlamalendHealth } from '@evm-ui/hooks/useFeatureFlags'
 import type { MarketType } from '@evm-ui/types/market'
 import Card from '@mui/material/Card'
@@ -37,7 +38,7 @@ const { Spacing } = SizesAndSpaces
 
 const METRIC_CATEGORY = 'llamalend.marketCharts'
 const LEGACY_SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation threshold, health mostly follows price (and slowly declines from interest). In the liquidation range, health drops on any price movement as collateral is worn down inside the bands.`
-const SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation range, health follows the price. In the liquidation range, health stays at 1.00 and the liquidation buffer drops on any price movement as collateral is worn down inside the bands.`
+const SOFT_LIQUIDATION_DESCRIPTION = t`Above the liquidation range, health follows the oracle price. In the liquidation range, health stays at 1.00 and the rebalancing cost of each conversion lowers the liquidation buffer.`
 const PRICE_VALUE_OPTIONS = { abbreviate: false, formatter: (value: Amount) => formatNumber(value, 'token.precise') }
 
 // Ignore tiny floating-point jitter from chart autoscale updates.
@@ -67,9 +68,7 @@ const MarketPriceMetrics = () => {
       <Metric
         category={METRIC_CATEGORY}
         label={t`Oracle price`}
-        labelTooltip={{
-          title: t`The price source that determines your collateral value, health, and when your position moves toward soft liquidation.`,
-        }}
+        labelTooltip={oraclePriceTooltip()}
         value={fallbackQ(
           q(useMarketOraclePrice({ chainId, marketId })),
           mapQuery(apiMarket, m => decimal(m?.oraclePrice)),
@@ -80,9 +79,7 @@ const MarketPriceMetrics = () => {
       <Metric
         category={METRIC_CATEGORY}
         label={t`Current price`}
-        labelTooltip={{
-          title: t`The current price of the collateral token in the LLAMMA, which may differ from the oracle price.`,
-        }}
+        labelTooltip={currentPriceTooltip()}
         value={fallbackQ(
           q(useMarketPrice({ chainId, marketId })),
           mapQuery(apiMarket, m => m?.ammPrice || undefined),
@@ -178,7 +175,7 @@ export const MarketPriceChart = ({
             />
             <ToggleBandsChartButton
               label={t`Bands`}
-              tooltip={t`The price ranges your position can move through during soft liquidation.`}
+              tooltip={t`The market's collateral, band by band, with your liquidation range if you have a loan. When the oracle price enters your range, soft liquidation starts: each band converts your collateral into the borrow token as the price falls through it, and back as it rises, at a rebalancing cost.`}
               isVisible={isBandsVisible}
               toggle={toggleBandsVisible}
             />

@@ -4,6 +4,8 @@ import {
   type PositionHealth,
   type PositionHealthThresholds,
 } from '@/llamalend/health.utils'
+import { healthTooltip, liquidationBufferTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { formatAmount } from '@/llamalend/widgets/action-card/info-actions.helpers'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
@@ -15,9 +17,6 @@ import { WithSkeleton } from '@ui/components/WithSkeleton'
 import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { t } from '@ui/lib/i18n'
-import { BORROW_METRIC_TOOLTIP } from '../market-position-details.utils'
-import { HealthTooltipContent } from '../tooltips/HealthTooltipContent'
-import { LiquidationBufferTooltipContent } from '../tooltips/LiquidationBufferTooltipContent'
 import { POSITION_STATUS_BADGE } from './position-status'
 
 const { Spacing } = SizesAndSpaces
@@ -33,11 +32,7 @@ export const HealthMetric = ({ position, thresholds }: HealthMetricProps) => {
       <Metric
         category="llamalend.positionHealth"
         label={t`Health`}
-        valueTooltip={{
-          title: t`Health`,
-          body: <HealthTooltipContent status={data?.status} />,
-          ...BORROW_METRIC_TOOLTIP,
-        }}
+        valueTooltip={{ ...healthTooltip(data?.status), ...TooltipOptions }}
         testId="health-details-health-metric"
         value={mapQuery(position, ({ health }) => health)}
         valueOptions={{
@@ -72,13 +67,10 @@ export const LiquidationBufferMetric = ({
       category="llamalend.positionLiquidationBuffer"
       label={t`Liquidation buffer`}
       valueTooltip={{
-        title: t`Liquidation buffer`,
-        body: (
-          <LiquidationBufferTooltipContent
-            amount={maybe(data, ({ liquidationBufferAmount }) => formatAmount(liquidationBufferAmount, borrowSymbol))}
-          />
+        ...liquidationBufferTooltip(
+          maybe(data, ({ liquidationBufferAmount }) => formatAmount(liquidationBufferAmount, borrowSymbol)),
         ),
-        ...BORROW_METRIC_TOOLTIP,
+        ...TooltipOptions,
       }}
       testId="health-details-liquidation-buffer-metric"
       value={mapQuery(position, ({ liquidationBuffer }) => liquidationBuffer)}

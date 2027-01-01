@@ -133,7 +133,10 @@ export const TooltipItem = ({
       </Typography>
     </Stack>
     <WithSkeleton category="table.value" loading={loading}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <Stack
+        direction="row"
+        sx={{ gap: Spacing.xs, alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'flex-end' }}
+      >
         {/* eslint-disable-next-line @eslint-react/no-children-map -- Existing violation before enabling this rule. */}
         {Children.map(children, (child, index) => {
           const isFirstChild = index === 0
@@ -187,35 +190,28 @@ export const TooltipFormula = ({
   formula: ReactNode
   terms?: readonly { symbol: string; label: ReactNode }[]
 }) => (
-  <TooltipItems secondary>
-    <Typography
-      variant="bodySBold"
-      component="span"
-      sx={{ display: 'flex', alignItems: 'center', gap: Spacing.xs, whiteSpace: 'nowrap' }}
-    >
-      {formula}
-    </Typography>
-    {terms.map(({ symbol, label }) => (
-      <Typography key={symbol} variant="bodyXsRegular" color="textSecondary" component="span">
-        <Typography variant="bodyXsBold" color="textPrimary" component="span">
-          {symbol}
-        </Typography>{' '}
-        = {label}
+  <Stack>
+    <TooltipItems secondary>
+      <Typography
+        variant="bodySBold"
+        component="span"
+        sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs }}
+      >
+        {formula}
       </Typography>
-    ))}
-  </TooltipItems>
-)
-
-/** A numerator over a denominator, for a {@link TooltipFormula} */
-export const TooltipFraction = ({ numerator, denominator }: { numerator: ReactNode; denominator: ReactNode }) => (
-  <Stack component="span" sx={{ alignItems: 'center' }}>
-    <Stack
-      component="span"
-      sx={{ alignSelf: 'stretch', alignItems: 'center', paddingInline: Spacing.xxs, borderBottom: '1px solid' }}
-    >
-      {numerator}
-    </Stack>
-    <span>{denominator}</span>
+    </TooltipItems>
+    {terms.length > 0 && (
+      <TooltipItems>
+        {terms.map(({ symbol, label }) => (
+          <Typography key={symbol} variant="bodyXsRegular" color="textSecondary" component="span">
+            <Typography variant="bodyXsBold" color="textPrimary" component="span">
+              {symbol}
+            </Typography>{' '}
+            = {label}
+          </Typography>
+        ))}
+      </TooltipItems>
+    )}
   </Stack>
 )
 

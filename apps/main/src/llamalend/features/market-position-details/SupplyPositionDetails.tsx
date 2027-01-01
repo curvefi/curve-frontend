@@ -20,8 +20,9 @@ import {
   sumOnChainExtraIncentivesApy,
   toNumberOrNull,
 } from '@/llamalend/rates.utils'
-import { BoostTooltipContent } from '@/llamalend/widgets/tooltips/BoostTooltipContent'
-import { MarketSupplyRateTooltipContent } from '@/llamalend/widgets/tooltips/MarketSupplyRateTooltipContent'
+import { amountSuppliedTooltip, vaultSharesTooltip } from '@/llamalend/tooltips/position.tooltip'
+import { boostTooltip, supplyApyTooltip } from '@/llamalend/tooltips/rates.tooltip'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { LlamaChainId } from '@evm-ui/features/connect-wallet/lib/types'
 import { useLendingSnapshots } from '@evm-ui/queries/lending-snapshots.query'
 import { useTokenUsdRate } from '@evm-ui/queries/token-usd-rate.query'
@@ -39,8 +40,6 @@ import { SizesAndSpaces } from '@ui/features/themes/design/1_sizes_spaces'
 import { decimalMultiply, decimalSum } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import { formatCappedRateValue, aprToApy } from '@ui/lib/rates.utils'
-import { AmountSuppliedTooltipContent } from './tooltips/AmountSuppliedTooltipContent'
-import { VaultSharesTooltipContent } from './tooltips/VaultSharesTooltipContent'
 
 const { Padding, Spacing } = SizesAndSpaces
 
@@ -151,30 +150,26 @@ export const SupplyPositionDetails = () => {
           }}
           notional={mapQuery(userSupplyBoost, data => t`your boost ${formatNumber(data, 'multiplier')}`)}
           valueTooltip={{
+            ...supplyApyTooltip({
+              supplyApy: supplyMetrics.data?.supplyApy,
+              averageSupplyApy: snapshots.data?.supplyAverageMetrics.averageLendApy,
+              periodLabel: AVERAGE_CATEGORIES[RATE_CATEGORY].period,
+              extraRewards: campaigns,
+              extraIncentives: extraIncentives.data ?? [],
+              totalApy: supplyMetrics.data?.totalUserBoost,
+              totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
+              boost: {
+                type: 'user',
+                apy: supplyMetrics.data?.userBoostApy,
+                totalApy: supplyMetrics.data?.totalUserBoost,
+                totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
+              },
+              rebasingYieldApy: snapshots.data?.rebasingYield,
+              rebasingSymbol: supplyAsset.data?.symbol,
+              isLoading: extraIncentives.isLoading,
+            }),
             title: USER_NET_SUPPLY_RATE_TITLE,
-            body: (
-              <MarketSupplyRateTooltipContent
-                supplyApy={supplyMetrics.data?.supplyApy}
-                averageSupplyApy={snapshots.data?.supplyAverageMetrics.averageLendApy}
-                periodLabel={AVERAGE_CATEGORIES[RATE_CATEGORY].period}
-                extraRewards={campaigns}
-                extraIncentives={extraIncentives.data ?? []}
-                totalApy={supplyMetrics.data?.totalUserBoost}
-                totalAverageApy={snapshots.data?.supplyAverageMetrics.totalAverageUserBoost}
-                boost={{
-                  type: 'user',
-                  apy: supplyMetrics.data?.userBoostApy,
-                  totalApy: supplyMetrics.data?.totalUserBoost,
-                  totalAverageApy: snapshots.data?.supplyAverageMetrics.totalAverageUserBoost,
-                }}
-                rebasingYieldApy={snapshots.data?.rebasingYield}
-                rebasingSymbol={supplyAsset.data?.symbol}
-                isLoading={extraIncentives.isLoading} // todo: implement Query<> states in tooltip
-              />
-            ),
-            placement: 'top',
-            arrow: false,
-            clickable: true,
+            ...TooltipOptions,
           }}
         />
       </MetricGrid>
@@ -187,13 +182,7 @@ export const SupplyPositionDetails = () => {
             symbol: market.borrowed_token.symbol,
             usdRate: mapQuery(supplyAsset, ({ usdRate }) => usdRate),
           })}
-          valueTooltip={{
-            title: t`Amount Supplied`,
-            body: <AmountSuppliedTooltipContent balances={q(balances)} supplyAsset={supplyAsset} />,
-            placement: 'top',
-            arrow: false,
-            clickable: true,
-          }}
+          valueTooltip={{ ...amountSuppliedTooltip({ balances: q(balances), supplyAsset }), ...TooltipOptions }}
         />
       </MetricGrid>
       <MetricGrid>
@@ -206,13 +195,7 @@ export const SupplyPositionDetails = () => {
             value: stakedPercentage,
             unit: { symbol: t`% staked`, position: 'suffix' as const },
           }))}
-          valueTooltip={{
-            title: t`Vault Shares`,
-            body: <VaultSharesTooltipContent />,
-            placement: 'top',
-            arrow: false,
-            clickable: true,
-          }}
+          valueTooltip={{ ...vaultSharesTooltip(), ...TooltipOptions }}
         />
       </MetricGrid>
       <MetricGrid>
@@ -221,13 +204,7 @@ export const SupplyPositionDetails = () => {
           label={t`veCRV Boost`}
           value={q(userSupplyBoost)}
           valueOptions={{ unit: 'multiplier', ...(noGauge && { fallback: `No Gauge` }) }}
-          valueTooltip={{
-            title: t`veCRV Boost`,
-            body: <BoostTooltipContent />,
-            placement: 'top',
-            arrow: false,
-            clickable: true,
-          }}
+          valueTooltip={{ ...boostTooltip(), ...TooltipOptions }}
         />
       </MetricGrid>
     </Grid>

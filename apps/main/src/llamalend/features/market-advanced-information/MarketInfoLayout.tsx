@@ -1,6 +1,5 @@
 import { hasBorrowCap, tokenMetric } from '@/llamalend/llama.utils'
-import { SolvencyTooltip } from '@/llamalend/widgets/tooltips/SolvencyTooltip'
-import { MarketType } from '@evm-ui/types/market'
+import { MARKET_PARAMETER_DESCRIPTION, solvencyTooltip } from '@/llamalend/tooltips/market.tooltip'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import { Metric } from '@ui/components/Metric'
@@ -32,7 +31,7 @@ export const MarketInfoLayout = () => {
             label={t`Solvency`}
             value={mapQuery(solvency, ({ value }) => value)}
             valueOptions={{ unit: 'percentage' }}
-            valueTooltip={{ title: t`Solvency`, body: <SolvencyTooltip type={MarketType.Lend} /> }}
+            valueTooltip={solvencyTooltip({ isHeader: false })}
           />
         )}
         {hasBorrowCap(market) && (
@@ -40,7 +39,7 @@ export const MarketInfoLayout = () => {
             category={METRIC_CATEGORY}
             testId="market-borrow-cap"
             label={t`Borrow cap`}
-            labelTooltip={{ title: t`The maximum total amount that can be borrowed from this market.` }}
+            labelTooltip={{ title: MARKET_PARAMETER_DESCRIPTION.borrowCap }}
             {...tokenMetric({ value: borrowCap, symbol: tokens.borrowToken?.symbol, usdRate: borrowedUsdRate })}
           />
         )}
@@ -73,6 +72,7 @@ export const MarketInfoLayout = () => {
           key="parameters"
           chainId={chainId}
           marketId={marketId}
+          market={market}
           marketType={marketType}
           apiMarket={apiMarket}
           tokens={tokens}

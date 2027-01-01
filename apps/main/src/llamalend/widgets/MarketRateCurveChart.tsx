@@ -2,11 +2,12 @@ import { sortBy } from 'lodash'
 import { useMemo, useState } from 'react'
 import { BORROW_RATE_TITLE, SUPPLY_RATE_TITLE } from '@/llamalend/constants'
 import { getUtilizationPercent } from '@/llamalend/llama.utils'
+import { RateCurveTooltip } from '@/llamalend/tooltips/chart/RateCurveTooltip'
+import { utilizationTooltip } from '@/llamalend/tooltips/market.tooltip'
+import { TooltipOptions } from '@/llamalend/tooltips/tooltip.utils'
 import { TotalDebtMetric, TotalLiquidityMetric } from '@/llamalend/widgets/MarketMetrics'
 import { useAvailableLiquidity } from '@/llamalend/widgets/page-header/hooks/usePageHeader'
-import { RateCurveTooltip } from '@/llamalend/widgets/tooltips/chart/RateCurveTooltip'
 import { EvmChartStateWrapper } from '@evm-ui/shared/ui/EvmChartStateWrapper'
-import { MarketType } from '@evm-ui/types/market'
 import { CardContent, Stack } from '@mui/material'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
@@ -28,8 +29,6 @@ import { useMarketContext } from '../features/market-context'
 import { useMarketCapAndAvailable } from '../queries/market/market-cap-and-available.query'
 import { useRateCurve } from '../queries/market/market-rate-curve.query'
 import { useMarketTotalDebt } from '../queries/market/market-total-debt.query'
-import { TooltipOptions } from './tooltips/tooltip.utils'
-import { UtilizationTooltip } from './tooltips/UtilizationTooltip'
 
 const { Spacing, Height } = SizesAndSpaces
 
@@ -136,11 +135,7 @@ export const MarketRateCurveChart = () => {
             )}
             valueOptions={{ unit: 'percentage' }}
             notional={utilizationBreakdown}
-            valueTooltip={{
-              title: t`Utilization`,
-              body: <UtilizationTooltip marketType={MarketType.Lend} />,
-              ...TooltipOptions,
-            }}
+            valueTooltip={{ ...utilizationTooltip(), ...TooltipOptions }}
           />
           <TotalDebtMetric
             category={METRIC_CATEGORY}
@@ -176,10 +171,7 @@ export const MarketRateCurveChart = () => {
             />
           )}
         </EvmChartStateWrapper>
-        <ChartFooter
-          legendSets={legendSets}
-          description={t`This chart illustrates the relationship between utilization and interest rates in this market. It reflects the market’s monetary policy—how rates adjust based on supply and demand dynamics.`}
-        />
+        <ChartFooter legendSets={legendSets} description={t`Borrow APR and Supply APY at each utilization.`} />
       </CardContent>
     </Card>
   )
