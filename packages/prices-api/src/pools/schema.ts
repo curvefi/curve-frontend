@@ -225,6 +225,7 @@ const poolSnapshot = z
     xcp_profit_a: z.number().nullish(),
     base_daily_apr: z.number().nullable(),
     base_weekly_apr: z.number().nullable(),
+    crv_apr: z.number().nullish(),
     offpeg_fee_multiplier: z.number().nullable(),
     gamma: z.number().nullable(),
     mid_fee: z.number().nullable(),
