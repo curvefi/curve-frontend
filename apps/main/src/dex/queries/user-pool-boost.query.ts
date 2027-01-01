@@ -7,8 +7,9 @@ import { userAddressValidationGroup } from '@evm-ui/queries/validation/evm-addre
 import { userPoolValidationSuite } from '@evm-ui/queries/validation/user-pool-validation'
 import { isValidAddress } from '@evm-ui/utils'
 import type { Address } from '@primitives/address.utils'
-import { fromEntries } from '@primitives/objects.utils'
+import { fromEntries, notFalsy } from '@primitives/objects.utils'
 import { queryClient } from '@ui/features/queries/query-client'
+import { mapQuery } from '@ui/features/queries/util'
 import { decimal } from '@ui/lib/decimal'
 import { enforce } from '@ui/lib/validation/enforce-extension'
 import { createValidationSuite } from '@ui/lib/validation/lib'
@@ -58,3 +59,9 @@ export const { useQuery: useUserPoolBoosts } = hydratedQueryFactory({
     })
   }),
 })
+
+export const useUserPoolBoost = ({ chainId, userAddress, poolAddress }: UserPoolParams) =>
+  mapQuery(
+    useUserPoolBoosts({ chainId, userAddress, poolAddresses: notFalsy(poolAddress) }),
+    boosts => boosts[poolAddress!],
+  )

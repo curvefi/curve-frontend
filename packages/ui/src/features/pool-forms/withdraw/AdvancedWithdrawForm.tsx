@@ -12,6 +12,7 @@ import { PoolTokenInputs } from '@ui/features/pool-forms/PoolTokenInputs'
 import { type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import type { AdvancedWithdrawComputed, AdvancedWithdrawValues } from './withdraw-form.utils'
+import { WithdrawOnlyCheckbox } from './WithdrawOnlyCheckbox'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
 const LP_AMOUNT_RELATED_FIELDS = [
@@ -40,10 +41,12 @@ export const AdvancedWithdrawForm = ({
   onTokenChange,
   canWithdrawWrapped,
   canWithdrawUnbalanced,
-  hasStaked,
+  canUnstake,
+  unstakeAmount,
 }: PoolFormProps & {
   form: ValidatedForm<AdvancedWithdrawValues, object, AdvancedWithdrawComputed>
-  hasStaked: boolean
+  canUnstake: boolean
+  unstakeAmount?: Decimal
   canWithdrawWrapped: boolean | undefined
   canWithdrawUnbalanced: boolean
   lpAmountUsd: Decimal | undefined
@@ -67,7 +70,6 @@ export const AdvancedWithdrawForm = ({
         walletBalance={{ symbol: t`LP Tokens`, balance: lpBalance }}
         disabled={isPending || !canBalance}
         testId="pool-withdraw-lp-input"
-        {...(hasStaked && { message: t`You have staked LP tokens. Use the Unstake tab before withdrawing them.` })}
       />
     )}
     <PoolTokenInputs
@@ -93,12 +95,19 @@ export const AdvancedWithdrawForm = ({
         disabled={isPending}
       />
     )}
+    {canUnstake && (
+      <WithdrawOnlyCheckbox
+        checked={form.values.withdrawOnly}
+        onChange={withdrawOnly => form.update({ withdrawOnly }, { mode: 'immediate' })}
+        disabled={isPending}
+      />
+    )}
     <FormButton
       {...wallet}
       pending={isPending}
       loading={isLoading}
       disabled={form.isDisabled}
-      label={t`Withdraw`}
+      label={[unstakeAmount && t`Unstake`, t`Withdraw`]}
       testId="pool-withdraw-submit"
       connectWalletTestId="pool-withdraw-connect-wallet"
     />

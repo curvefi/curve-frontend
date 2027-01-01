@@ -16,6 +16,7 @@ export type PoolTokenValues = Record<PoolAmountField, Decimal | undefined>
 export type PoolTokenComputed = Record<PoolMaxAmountField, Decimal | undefined>
 
 export type PoolDepositValues = PoolTokenValues & {
+  stake: boolean
   isBalanced: boolean
   isWrapped: boolean
   tokenIndex: number
@@ -27,7 +28,7 @@ export type PoolDepositQuote = {
   isSeed: boolean | undefined
 }
 
-export type PoolDepositComputed = PoolTokenComputed & PoolDepositQuote
+export type PoolDepositComputed = PoolTokenComputed & PoolDepositQuote & { canStake: boolean | undefined }
 export type PoolDepositForm = PoolDepositValues & PoolDepositComputed
 
 export const poolAmountField = (index: number): PoolAmountField => `amount_${index}`
@@ -51,3 +52,6 @@ export const getPoolMaxAmounts = (values: PoolTokenComputed, tokenCount: number 
 export const wrappedMethod = (isWrapped: boolean) => (({ true: 'Wrapped', false: '' }) as const)[`${isWrapped}`]
 
 export const depositMethod = (isWrapped: boolean) => `deposit${wrappedMethod(isWrapped)}` as const
+
+export const depositAction = ({ stake, isWrapped }: Pick<PoolDepositValues, 'stake' | 'isWrapped'>) =>
+  `deposit${stake ? 'AndStake' : ''}${wrappedMethod(isWrapped)}` as const

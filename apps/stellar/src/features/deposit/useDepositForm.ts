@@ -21,7 +21,7 @@ import {
   type PoolDepositValues,
   poolMaxAmountField,
 } from '@ui/features/pool-forms/pool-form.utils'
-import { mapQuery, q } from '@ui/features/queries/util'
+import { constQ, mapQuery, q } from '@ui/features/queries/util'
 import { shouldBlockTransaction } from '@ui/lib/price-impact.util'
 import type { DepositFormContext } from './types'
 
@@ -33,7 +33,7 @@ export function useDepositForm(poolParams: PoolQuery) {
   const tokenCount = tokenAddresses.data?.length
 
   const userDefaultValues = useMemo(
-    () => ({ ...maybe(tokenCount, getPoolDefaultValues), isBalanced: false }),
+    () => ({ ...maybe(tokenCount, getPoolDefaultValues), isBalanced: false, stake: false }),
     [tokenCount],
   )
   const inputs = useFormValues<PoolDepositValues, DepositFormContext>({
@@ -71,6 +71,7 @@ export function useDepositForm(poolParams: PoolQuery) {
     inputs,
     validation: depositFormValidationSuite,
     computed: {
+      canStake: constQ(false),
       decimals,
       isSeed,
       expectedLp,

@@ -13,6 +13,7 @@ import { LlamaIcon } from '@ui/icons/LlamaIcon'
 import { decimalMultiply } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import type { OneCoinWithdrawComputed, OneCoinWithdrawValues } from './withdraw-form.utils'
+import { WithdrawOnlyCheckbox } from './WithdrawOnlyCheckbox'
 import { WrappedWithdrawCheckbox } from './WrappedWithdrawCheckbox'
 
 const AMOUNT_RELATED_FIELDS = [
@@ -42,10 +43,12 @@ export const OneCoinWithdrawForm = ({
   error,
   userAddress,
   wrapped,
-  hasStaked,
+  canUnstake,
+  unstakeAmount,
 }: PoolFormProps & {
   form: ValidatedForm<OneCoinWithdrawValues, object, OneCoinWithdrawComputed>
-  hasStaked: boolean
+  canUnstake: boolean
+  unstakeAmount?: Decimal
   wrapped?: Omit<ComponentProps<typeof WrappedWithdrawCheckbox>, 'disabled'>
   index: number
   max: QueryProp<Decimal>
@@ -84,15 +87,21 @@ export const OneCoinWithdrawForm = ({
             testId="withdraw-token-select"
           />
         }
-        {...(hasStaked && { message: t`You have staked LP tokens. Use the Unstake tab before withdrawing them.` })}
       />
       {wrapped && <WrappedWithdrawCheckbox {...wrapped} disabled={isPending} />}
+      {canUnstake && (
+        <WithdrawOnlyCheckbox
+          checked={form.values.withdrawOnly}
+          onChange={withdrawOnly => form.update({ withdrawOnly }, { mode: 'immediate' })}
+          disabled={isPending}
+        />
+      )}
       <FormButton
         {...wallet}
         pending={isPending}
         loading={isLoading}
         disabled={form.isDisabled}
-        label={t`Withdraw`}
+        label={[unstakeAmount && t`Unstake`, t`Withdraw`]}
         testId="pool-withdraw-submit"
         connectWalletTestId="pool-withdraw-connect-wallet"
       />

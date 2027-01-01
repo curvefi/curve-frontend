@@ -52,6 +52,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     ...maybe(tokenCount, getPoolDefaultValues),
     lpAmount: undefined,
     isBalanced: true,
+    withdrawOnly: false,
   }))(tokenCount)
   const inputs = useFormValues<AdvancedWithdrawValues, WithdrawFormContext>({
     defaultValues: { ...userDefaultValues, isWrapped: false, slippage: STELLAR_DEFAULT_SLIPPAGE },
@@ -119,7 +120,7 @@ export function useAdvancedWithdrawForm(poolParams: PoolQuery) {
     form,
     expectedLp,
     priceImpact,
-    hasStaked: false,
+    canUnstake: false,
     params: getAdvancedWithdrawParams(form.params),
     lpBalance: q(lpBalance),
     maxLpAmount,

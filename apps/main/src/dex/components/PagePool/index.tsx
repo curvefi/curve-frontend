@@ -165,11 +165,6 @@ const menu = [
         label: t`Stake`,
         component: props => <TabGuard alert={getDepositTabAlert} otherwise={FormStake} {...props} />,
       },
-      {
-        value: 'DEPOSIT_STAKE',
-        label: t`Deposit & Stake`,
-        component: props => <TabGuard alert={getDepositTabAlert} otherwise={FormDepositStake} {...props} />,
-      },
     ],
   },
   {
