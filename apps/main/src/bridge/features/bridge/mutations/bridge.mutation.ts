@@ -22,5 +22,5 @@ export const useBridgeMutation = ({ context, onReset }: { context: BridgeFormCon
     onReset,
   })
 
-  return { onSubmit: async (form: BridgeForm) => await mutate(form as BridgeMutation), mutate, error, isPending }
+  return { onSubmit: (form: BridgeForm) => mutate(form as BridgeMutation), mutate, error, isPending }
 }

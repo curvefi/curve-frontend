@@ -26,12 +26,15 @@ import { t } from '@ui/lib/i18n'
 import { EMPTY_POOL_PARAMETERS } from './constants'
 import {
   createPoolInitialPriceField,
+  createPoolOracleAddressField,
+  createPoolOracleDecimalsField,
+  createPoolOracleMethodField,
   createPoolTokenSymbolField,
+  getAssetSummary,
   getCreatePoolInitialPriceIndices,
   getCreatePoolLiquidityFields,
-  getCreatePoolTokens,
 } from './create-pool.utils'
-import type { CreatePoolSummaryProps, CreatePoolToken } from './types'
+import type { CreatePoolSummaryProps } from './types'
 
 const { Spacing } = SizesAndSpaces
 
@@ -77,7 +80,7 @@ const SummaryCard = ({
   created,
   isFunded,
   transactions,
-}: CreatePoolSummaryProps & { formId: string; tokens: (CreatePoolToken | undefined)[] }) => (
+}: CreatePoolSummaryProps & { formId: string }) => (
   <Card size="small">
     <CardHeader title={t`Pool summary`} />
     <CardContent>
@@ -102,7 +105,7 @@ const SummaryCard = ({
                   {token?.symbol ?? `${t`Token`} ${index + 1}`}
                 </Stack>
               }
-              value={maybe(token, coin => (coin.basePool ? t`Base pool` : t`Standard`))}
+              value={getAssetSummary(token)}
             />
           ))}
         </SummarySection>
@@ -240,13 +243,18 @@ export const CreatePoolSummary = (props: CreatePoolSummaryProps & { formId: stri
       omitFormButton={isFunded || (!!created && !values.addLiquidity)}
     >
       <Stack sx={{ gap: Spacing.md, minWidth: 0 }}>
-        <SummaryCard {...props} tokens={getCreatePoolTokens(values, values.tokenCount)} />
+        <SummaryCard {...props} />
         <FormAlerts
           error={error}
           formErrors={form.formState.visibleErrors}
           userAddress={userAddress}
           handledErrors={notFalsyArray(
             ['poolName', 'symbol'],
+            props.tokens.flatMap((_, index) => [
+              createPoolOracleAddressField(index),
+              createPoolOracleDecimalsField(index),
+              createPoolOracleMethodField(index),
+            ]),
             values.addLiquidity && getCreatePoolLiquidityFields(values.tokenCount),
             poolType?.parameters.filter(p => !p.advanced).map(p => p.name),
             poolType?.requiresInitialPrices &&

@@ -24,7 +24,7 @@ type FormState<T extends FieldValues> = {
 
 export type FormSubmitHandler = (event?: BaseSyntheticEvent) => Promise<void> | void
 export type UseFormHandleSubmit<T extends FieldValues = FieldValues> = (
-  onSubmit: (data: T) => Promise<unknown> | void,
+  onSubmit: (data: T) => Promise<void> | void,
 ) => FormSubmitHandler
 
 export type FormUpdates<TFieldValues extends FieldValues> = Partial<{

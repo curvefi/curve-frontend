@@ -4,7 +4,7 @@ import type { TGas } from '@curvefi/llamalend-api/lib/interfaces'
 import { toArray } from '@primitives/array.utils'
 import { fetchJson } from '@primitives/fetch.utils'
 import { assert, maybe, notFalsy, pick } from '@primitives/objects.utils'
-import { type RouteProvider, type RouterRouteResponse } from '@primitives/router.utils'
+import { type RouteProvider, RouteProviders, type RouterRouteResponse } from '@primitives/router.utils'
 import { type QueryKey } from '@tanstack/react-query'
 import { NoRetryError, queryFactory } from '@ui/features/queries/factory'
 import { useQuery, type QueryOptions } from '@ui/features/queries/query-hooks'
@@ -41,11 +41,18 @@ const {
 })
 
 /**
- * Keeps the selected route-by-id cache entry active while a form references it.
+ * Keeps a displayed route's route-by-id cache entry active, so it is not garbage collected while its id is shown.
  * The route-by-id query is write-through only, so this hook must never enable fetching.
  * A disabled useQuery still creates/subscribes an observer for that queryKey; it just does not auto-fetch.
  */
-export const usePinRouteById = (routeId: string | undefined) => useRouteByIdQuery({ routeId }, false)
+const usePinRouteById = (routeId: string | undefined) => useRouteByIdQuery({ routeId }, false)
+
+/** Route ids are `${router}:${hash}`, so the provider can be read without the route-by-id cache. */
+export const getRouteIdProvider = (routeId: string): RouteProvider =>
+  assert(
+    RouteProviders.find(router => routeId.startsWith(`${router}:`)),
+    `Route id ${routeId} has no known provider`,
+  )
 
 /**
  * Returns a previously fetched router route from a local query-cache entry keyed by `routeId`.
@@ -157,6 +164,7 @@ const { useQuery: useRouterApi, fetchQuery: fetchApiRoutes } = queryFactory({
 function useRouterQuery(params: RouterParams, router: RouteProvider, enabled?: boolean): RouteQuery {
   const { data, isLoading, error, isFetching, isEnabled } = useRouterApi({ ...params, router }, enabled)
   const route = maybe(data, ([route]) => route) ?? null
+  usePinRouteById(route?.id)
   return useMemo(
     () => ({ ...q({ isLoading, data: route, error }), isFetching, enabled: isEnabled }),
     [isLoading, route, error, isFetching, isEnabled],
