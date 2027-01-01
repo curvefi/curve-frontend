@@ -16,30 +16,29 @@ import { t } from '@ui/lib/i18n'
 import { MILLISECONDS_PER_SECOND } from '@ui/lib/time'
 
 export const FormWithdraw = ({ chainId }: { chainId: ChainId }) => {
-  const { form, params, canUnlock, lockedAmountAndUnlockTime, isPending, isDisabled, userAddress, error, onSubmit } =
-    useWithdrawLockForm({ chainId })
-  const lock = lockedAmountAndUnlockTime.data
+  const { form, canUnlock, isPending, userAddress, error, onSubmit } = useWithdrawLockForm({ chainId })
+  const { lockedAmount, unlockTime } = form.params
   const isOpen = !!canUnlock
   return (
     <Form
       onSubmit={onSubmit}
-      footer={<VeCrvActionInfo gas={q(useWithdrawLockGasEstimate(params, isOpen))} isOpen={isOpen} />}
+      footer={<VeCrvActionInfo gas={q(useWithdrawLockGasEstimate(form.params, isOpen))} isOpen={isOpen} />}
     >
       <WithdrawInfo display="flex" flexDirection="column" flexGap="var(--spacing-1)">
         <Box display="flex" flexAlignItems="center" flexJustifyContent="space-between">
           <p>{t`CRV Locked`}:</p>
-          <RowParagraph>{formatNumber(amount(lock?.lockedAmount), { abbreviate: false, fallback: '-' })}</RowParagraph>
+          <RowParagraph>{formatNumber(amount(lockedAmount), { abbreviate: false, fallback: '-' })}</RowParagraph>
         </Box>
         <Box display="flex" flexAlignItems="center" flexJustifyContent="space-between">
           <p>{t`Unlock Time`}:</p>
-          <RowParagraph>{lock?.unlockTime ? new Date(lock.unlockTime).toLocaleString() : '-'}</RowParagraph>
+          <RowParagraph>{unlockTime ? new Date(unlockTime).toLocaleString() : '-'}</RowParagraph>
         </Box>
       </WithdrawInfo>
 
-      {!canUnlock && (
+      {canUnlock === false && (
         <AlertBox alertType="info" data-testid="withdraw-lock-countdown">
           {t`Your CRV unlocks in:`}
-          {lock?.unlockTime && <StyledCountdown endDate={lock.unlockTime / MILLISECONDS_PER_SECOND} />}
+          {unlockTime && <StyledCountdown endDate={unlockTime / MILLISECONDS_PER_SECOND} />}
         </AlertBox>
       )}
       <FormAlerts
@@ -50,8 +49,8 @@ export const FormWithdraw = ({ chainId }: { chainId: ChainId }) => {
       />
       <EvmFormButton
         pending={isPending}
-        loading={isPending}
-        disabled={isDisabled}
+        loading={form.isLoading}
+        disabled={form.isDisabled}
         label={t`Withdraw`}
         testId="withdraw-lock-submit-button"
         connectWalletTestId="vecrv-withdraw-lock-form"

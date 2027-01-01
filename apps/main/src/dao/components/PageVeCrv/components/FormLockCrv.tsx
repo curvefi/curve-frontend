@@ -4,7 +4,6 @@ import { useIncreaseLockForm } from '@/dao/components/PageVeCrv/hooks/useIncreas
 import { useIncreaseLockGasEstimate } from '@/dao/components/PageVeCrv/queries/increase-lock-estimate-gas.query'
 import type { ChainId } from '@/dao/types/dao.types'
 import { EvmFormButton } from '@evm-ui/features/forms/EvmFormButton'
-import { fromEntries } from '@primitives/objects.utils'
 import { Form } from '@ui/features/forms/components/Form'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { q } from '@ui/features/queries/util'
@@ -13,20 +12,16 @@ import { t } from '@ui/lib/i18n'
 export const FormLockCrv = ({ chainId }: { chainId: ChainId }) => {
   const {
     form,
-    params,
-    values,
+    maxLockedAmount,
+    currentLockedAmount,
     currentVeCrv,
     futureVeCrv,
     isApproved,
     isPending,
-    isDisabled,
     userAddress,
     error,
     onSubmit,
-    updateAmount,
   } = useIncreaseLockForm({ chainId })
-  const errors = form.formState.errors
-  const visibleErrors = fromEntries(form.formState.visibleErrors)
 
   const isOpen = form.isTouched('lockedAmount')
   return (
@@ -36,19 +31,13 @@ export const FormLockCrv = ({ chainId }: { chainId: ChainId }) => {
         <VeCrvActionInfo
           currentVeCrv={q(currentVeCrv)}
           futureVeCrv={futureVeCrv}
-          gas={q(useIncreaseLockGasEstimate(params, isOpen))}
-          isApproved={isApproved}
+          gas={q(useIncreaseLockGasEstimate(form.params, isOpen))}
+          isApproved={isApproved.data}
           isOpen={isOpen}
         />
       }
     >
-      <FieldLockedAmount
-        chainId={chainId}
-        disabled={isPending}
-        lockedAmount={values.lockedAmount}
-        lockedAmountError={visibleErrors.lockedAmount ?? (values.maxLockedAmount && errors.maxLockedAmount?.message)}
-        onBalance={updateAmount}
-      />
+      <FieldLockedAmount form={form} maxLockedAmount={maxLockedAmount} currentLockedAmount={currentLockedAmount} />
       <FormAlerts
         error={error}
         formErrors={form.formState.visibleErrors}
@@ -57,9 +46,9 @@ export const FormLockCrv = ({ chainId }: { chainId: ChainId }) => {
       />
       <EvmFormButton
         pending={isPending}
-        loading={isPending}
-        disabled={isDisabled}
-        label={[isApproved === false && t`Approve`, t`Increase Lock Amount`]}
+        loading={form.isLoading || isApproved.isLoading}
+        disabled={form.isDisabled}
+        label={[isApproved.data === false && t`Approve`, t`Increase Lock Amount`]}
         testId="increase-lock-submit-button"
         connectWalletTestId="vecrv-increase-lock-form"
       />

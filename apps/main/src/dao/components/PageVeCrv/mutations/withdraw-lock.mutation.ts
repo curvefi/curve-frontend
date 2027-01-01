@@ -1,8 +1,6 @@
-import { useCallback } from 'react'
 import { requireLib } from '@evm-ui/features/connect-wallet'
 import { type SyncWithChain, useEvmMutation } from '@evm-ui/queries/useEvmMutation'
 import type { Address, Hex } from '@primitives/address.utils'
-import type { Decimal } from '@primitives/decimal.utils'
 import { t } from '@ui/lib/i18n'
 import type { WithdrawLockMutation } from '../queries/withdraw-lock.types'
 import { withdrawLockValidationSuite } from '../queries/withdraw-lock.validation'
@@ -10,16 +8,12 @@ import { withdrawLockValidationSuite } from '../queries/withdraw-lock.validation
 export const useWithdrawLockMutation = ({
   chainId,
   userAddress,
-  lockedAmount,
-  unlockTime,
   currentDate,
   onReset,
   syncWithChain,
 }: {
   chainId: number
   userAddress: Address | undefined
-  lockedAmount: Decimal | undefined
-  unlockTime: number | undefined
   currentDate: Date
   onReset: () => void
   syncWithChain: SyncWithChain<WithdrawLockMutation>
@@ -28,11 +22,11 @@ export const useWithdrawLockMutation = ({
     mutationKey: [{ chainId, userAddress, name: 'lockCrv.withdraw' }] as const,
     mutationFn: async () => ({ hash: (await requireLib('curveApi').boosting.withdrawLockedCrv()) as Hex }),
     validationSuite: withdrawLockValidationSuite,
-    context: { chainId, lockedAmount, unlockTime, currentDate },
+    context: { chainId, currentDate },
     pendingMessage: () => t`Withdrawing locked CRV...`,
     successMessage: () => t`CRV withdrawal successful.`,
     syncWithChain,
     onReset,
   })
-  return { onSubmit: useCallback(() => mutate({}), [mutate]), error, isPending }
+  return { onSubmit: mutate, error, isPending }
 }

@@ -5,7 +5,6 @@ import { useCreateLockForm } from '@/dao/components/PageVeCrv/hooks/useCreateLoc
 import { useCreateLockGasEstimate } from '@/dao/components/PageVeCrv/queries/create-lock-estimate-gas.query'
 import type { ChainId } from '@/dao/types/dao.types'
 import { EvmFormButton } from '@evm-ui/features/forms/EvmFormButton'
-import { fromEntries } from '@primitives/objects.utils'
 import { Form } from '@ui/features/forms/components/Form'
 import { FormAlerts } from '@ui/features/forms/FormAlerts'
 import { q } from '@ui/features/queries/util'
@@ -14,26 +13,21 @@ import { t } from '@ui/lib/i18n'
 export const FormLockCreate = ({ chainId }: { chainId: ChainId }) => {
   const {
     form,
-    params,
-    values,
+    maxLockedAmount,
     currentUtcDate,
     minUtcDate,
     maxUtcDate,
     futureVeCrv,
     isApproved,
     isPending,
-    isDisabled,
     userAddress,
     error,
     onSubmit,
-    updateAmount,
     effectiveUnlockDateLabel,
     updateUnlockDate,
     selectQuickDate,
   } = useCreateLockForm({ chainId })
 
-  const errors = form.formState.errors
-  const visibleErrors = fromEntries(form.formState.visibleErrors)
   const isOpen = form.isTouched('lockedAmount', 'utcDate')
 
   return (
@@ -42,30 +36,20 @@ export const FormLockCreate = ({ chainId }: { chainId: ChainId }) => {
       footer={
         <VeCrvActionInfo
           futureVeCrv={futureVeCrv}
-          gas={q(useCreateLockGasEstimate(params, isOpen))}
-          isApproved={isApproved}
+          gas={q(useCreateLockGasEstimate(form.params, isOpen))}
+          isApproved={isApproved.data}
           isOpen={isOpen}
         />
       }
     >
-      <FieldLockedAmount
-        chainId={chainId}
-        disabled={isPending}
-        noCurrentLock
-        lockedAmount={values.lockedAmount}
-        lockedAmountError={visibleErrors.lockedAmount ?? (values.maxLockedAmount && errors.maxLockedAmount?.message)}
-        onBalance={updateAmount}
-      />
+      <FieldLockedAmount form={form} maxLockedAmount={maxLockedAmount} />
       <FieldDatePicker
-        chainId={chainId}
+        form={form}
         id="create-date-picker"
         noCurrentLock
         currentUnlockUtcTime={currentUtcDate}
-        disabled={isPending}
         minUtcDate={minUtcDate}
         maxUtcDate={maxUtcDate}
-        utcDate={values.utcDate}
-        utcDateError={visibleErrors.utcDate ?? visibleErrors.days}
         effectiveUnlockDateLabel={effectiveUnlockDateLabel}
         handleInputEstimatedUnlockedDays={updateUnlockDate}
         handleQuickActionClick={selectQuickDate}
@@ -78,9 +62,9 @@ export const FormLockCreate = ({ chainId }: { chainId: ChainId }) => {
       />
       <EvmFormButton
         pending={isPending}
-        loading={isPending}
-        disabled={isDisabled}
-        label={[isApproved === false && t`Approve`, t`Create Lock`]}
+        loading={form.isLoading || isApproved.isLoading}
+        disabled={form.isDisabled}
+        label={[isApproved.data === false && t`Approve`, t`Create Lock`]}
         testId="create-lock-submit-button"
         connectWalletTestId="vecrv-create-lock-form"
       />
