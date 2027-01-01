@@ -15,27 +15,35 @@ import { mapQuery, type QueryProp } from '@ui/features/queries/util'
 import { t } from '@ui/lib/i18n'
 import { formatToken } from '@ui/lib/tokens'
 
-type PoolActionInfoListProps = {
-  priceImpact: QueryProp<Decimal | null>
+export type PoolActionInfoListProps = {
   gas: QueryProp<TxGasInfo | null>
-  form: Pick<FormValues<{ slippage: Decimal }>, 'values' | 'update'>
   userAddress: Address | Nullish
-  slippageType: SlippageType | undefined
   expectedLp?: QueryProp<Decimal>
   expectedLpLabel?: string
   expectedLpTestId?: string
   minimumLp?: QueryProp<Decimal>
   maximumLp?: QueryProp<Decimal>
   currentLp?: QueryProp<Decimal>
+  currentLpLabel?: string
   currentLpTestId?: string
   projectedLp?: QueryProp<Decimal>
   boost?: QueryProp<Decimal | null>
+  crvApr?: QueryProp<Decimal | null>
+  shareOfPool?: QueryProp<Decimal>
+  projectedShareOfPool?: QueryProp<Decimal>
   seedLock?: QueryProp<Decimal | null>
   exchangeRate?: QueryProp<Decimal>
   minimumReceived?: QueryProp<{ amount: Decimal | undefined; symbol: string | undefined; isApproximate: boolean }>[]
   fromSymbol?: string | undefined
   toSymbol?: string | undefined
-}
+} & (
+  | {
+      form: Pick<FormValues<{ slippage: Decimal }>, 'values' | 'update'>
+      slippageType?: SlippageType
+      priceImpact: QueryProp<Decimal | null>
+    }
+  | { form: Pick<FormValues<{ lpAmount: Decimal | undefined }>, 'values'>; slippageType?: never; priceImpact?: never }
+)
 
 export const PoolActionInfoList = ({
   priceImpact,
@@ -49,9 +57,13 @@ export const PoolActionInfoList = ({
   minimumLp,
   maximumLp,
   currentLp,
+  currentLpLabel = t`LP balance`,
   currentLpTestId,
   projectedLp,
   boost,
+  crvApr,
+  shareOfPool,
+  projectedShareOfPool,
   seedLock,
   exchangeRate,
   minimumReceived,
@@ -59,7 +71,14 @@ export const PoolActionInfoList = ({
   toSymbol,
 }: PoolActionInfoListProps) => (
   <Stack>
-    <HighPriceImpactAlert priceImpact={priceImpact} />
+    {priceImpact && <HighPriceImpactAlert priceImpact={priceImpact} />}
+    {crvApr && (
+      <ActionInfo
+        label={boost?.data ? t`CRV APR` : t`Base CRV APR`}
+        value={mapQuery(crvApr, value => formatNumber(value, 'percent.value'))}
+        size="small"
+      />
+    )}
     {boost && (
       <ActionInfo
         testId="pool-deposit-boost"
@@ -76,12 +95,22 @@ export const PoolActionInfoList = ({
         size="small"
       />
     )}
-    {currentLp && currentLpTestId && (
+    {currentLp && (
       <ActionInfo
         testId={currentLpTestId}
-        label={t`LP balance`}
+        label={currentLpLabel}
         value={mapQuery(currentLp, value => formatNumber(value, 'token.balance'))}
         futureValue={projectedLp && mapQuery(projectedLp, value => formatNumber(value, 'token.balance'))}
+        size="small"
+      />
+    )}
+    {shareOfPool && (
+      <ActionInfo
+        label={t`Stake share of pool`}
+        value={mapQuery(shareOfPool, value => formatNumber(value, 'percent.value'))}
+        futureValue={
+          projectedShareOfPool && mapQuery(projectedShareOfPool, value => formatNumber(value, 'percent.value'))
+        }
         size="small"
       />
     )}
@@ -93,19 +122,23 @@ export const PoolActionInfoList = ({
         size="small"
       />
     )}
-    <SlippageToleranceActionInfo
-      maxSlippage={form.values.slippage}
-      onChanged={slippage => slippageType && form.update({ slippage: slippage[slippageType] }, { mode: 'immediate' })}
-      type={slippageType}
-      userAddress={userAddress}
-      size="small"
-    />
-    <PriceImpactActionInfo
-      testId="pool-price-impact"
-      priceImpact={priceImpact}
-      value={mapQuery(priceImpact, value => formatNumber(value, 'percent.price-impact'))}
-      size="small"
-    />
+    {slippageType && (
+      <SlippageToleranceActionInfo
+        maxSlippage={form.values.slippage}
+        onChanged={slippage => form.update({ slippage: slippage[slippageType] }, { mode: 'immediate' })}
+        type={slippageType}
+        userAddress={userAddress}
+        size="small"
+      />
+    )}
+    {priceImpact && (
+      <PriceImpactActionInfo
+        testId="pool-price-impact"
+        priceImpact={priceImpact}
+        value={mapQuery(priceImpact, value => formatNumber(value, 'percent.price-impact'))}
+        size="small"
+      />
+    )}
     {exchangeRate && (
       <ActionInfo
         testId="pool-swap-exchange-rate"

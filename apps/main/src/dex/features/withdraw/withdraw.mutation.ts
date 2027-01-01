@@ -1,11 +1,11 @@
 import { useConfig, useConnection } from 'wagmi'
+import { useUnstakeMutation } from '@/dex/features/stake/unstake.mutation'
 import { usePoolMutation } from '@/dex/mutations/usePoolMutation'
 import { fetchWithdrawIsApproved } from '@/dex/queries/withdraw/withdraw-approved.query'
 import type { PoolTemplate } from '@curvefi/api/lib/pools'
-import { invalidateTokenBalances } from '@evm-ui/hooks/useTokenBalance'
 import type { PoolQuery } from '@evm-ui/queries/query-types'
 import { waitForApproval } from '@evm-ui/utils'
-import type { Address, Hex } from '@primitives/address.utils'
+import type { Hex } from '@primitives/address.utils'
 import type { Decimal } from '@primitives/decimal.utils'
 import { maybes } from '@primitives/objects.utils'
 import { wrappedMethod } from '@ui/features/pool-forms/pool-form.utils'
@@ -15,7 +15,7 @@ import { decimalGreaterThan, decimalMinus } from '@ui/lib/decimal'
 import { t } from '@ui/lib/i18n'
 import type { UserWithdrawParams, WithdrawMutation, WithdrawQuoteParams } from './types'
 import { getMaximumWithdrawBurn } from './withdraw.utils'
-import { unstakeValidationSuite, userWithdrawParamsValidationSuite } from './withdraw.validation'
+import { userWithdrawParamsValidationSuite } from './withdraw.validation'
 
 const approveWithdraw = async (
   pool: PoolTemplate,
@@ -47,22 +47,6 @@ const withdraw = async (
       return (await pool[`withdrawOneCoin${wrappedMethod(isWrapped)}`](lpAmount, tokenIndex, +slippage)) as Hex
     }
   }
-}
-
-export const useUnstakeMutation = ({ chainId, poolAddress }: PoolQuery) => {
-  const { address: userAddress } = useConnection()
-  const config = useConfig()
-  return usePoolMutation<{ lpAmount: Decimal }>({
-    chainId,
-    poolAddress,
-    mutationKey: [{ name: 'unstake', chainId, poolAddress, userAddress }] as const,
-    mutationFn: async ({ lpAmount }, { pool }) => ({ hash: (await pool.unstake(lpAmount)) as Hex }),
-    pendingMessage: () => t`Unstaking LP tokens...`,
-    successMessage: () => t`LP tokens unstaked`,
-    validationSuite: unstakeValidationSuite,
-    syncWithChain: (_, __, ___, { pool, userAddress }) =>
-      invalidateTokenBalances(config, { chainId, userAddress, tokenAddresses: [pool.gauge.address as Address] }),
-  })
 }
 
 export const useWithdrawMutation = ({ chainId, poolAddress, onReset }: PoolQuery & { onReset: () => void }) => {
